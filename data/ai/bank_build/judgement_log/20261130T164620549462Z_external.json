@@ -1,0 +1,51 @@
+{
+  "recorded_at": "2026-11-30T16:46:20.548989+00:00",
+  "step": "ai_external",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_external_question_generator.md",
+      "sha": "1cb3c92a0faee380"
+    },
+    {
+      "path": "prompts/ai_external_question_evaluator.md",
+      "sha": "5ceb2ad12d881d90"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/ext2_record.json",
+    "sha": "0c6b40be54dfa9be"
+  },
+  "store": {
+    "path": "data/ai/banks/question_bank_external.json",
+    "sha": "5415add9cd0f1a14"
+  },
+  "output_snapshot": {
+    "GV.OC-03": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "How do your terms of use, contracts and licences set out what outside AI may do with your content and services, for example training on your content, using it in AI answers, scraping your site, or agents calling your services and APIs on behalf of users? How often are they reviewed against your legal position?"
+        },
+        {
+          "question_text": "How do you enforce and monitor what your terms allow outside AI to do with your content and services, for example rules for AI crawlers, API terms and usage limits, spotting misuse, or legal follow-up? Who owns this?"
+        }
+      ]
+    },
+    "ID.RA-04": {
+      "status": "needs_human_review",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "How have you re-rated the likelihood and impact of threats, and the priorities set from those ratings, now that outside AI makes some attacks cheap and frequent, for example personalised phishing, deepfake calls, automated probing, or a change at an AI platform cutting off your customers at once? Where are the new ratings recorded and kept up to date, for example a risk register or knowledge base?"
+        }
+      ],
+      "reasons": {
+        "1": "check 5: Chained: the follow-up asks both where the ratings are recorded and how they are kept up to date (a second practice smuggled into the 'where'), on top of a main 'how' that already covers ratings and priorities; drop 'and kept up to date'."
+      }
+    }
+  }
+}

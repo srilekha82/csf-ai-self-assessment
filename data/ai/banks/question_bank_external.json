@@ -3,17 +3,17 @@
   "subcategories": {
     "GV.OC-03": {
       "threat": "Outside AI may take the organisation's content for training or answers, and agents may use its services against its terms. Its terms, contracts and legal position need to say what AI may do with its content and services, and how that is enforced.",
-      "status": "needs_human_review",
+      "status": "pass",
       "cis_refs": [],
-      "turns": 2,
+      "turns": 1,
       "questions": [
         {
-          "question_text": "How do you enforce what outside AI tools and agents may do with your content and services, for example when they take your content for training or use your services against your terms? Who owns this?"
+          "question_text": "How do your terms of use, contracts and licences set out what outside AI may do with your content and services, for example training on your content, using it in AI answers, scraping your site, or agents calling your services and APIs on behalf of users? How often are they reviewed against your legal position?"
+        },
+        {
+          "question_text": "How do you enforce and monitor what your terms allow outside AI to do with your content and services, for example rules for AI crawlers, API terms and usage limits, spotting misuse, or legal follow-up? Who owns this?"
         }
-      ],
-      "review_reasons": {
-        "0": "Now asks only about enforcement, which can be answered with technical blocking alone; it drops the core of the threat for this legal/contractual outcome: whether the terms, contracts and legal position say what outside AI may do with the content and services."
-      }
+      ]
     },
     "GV.OC-04": {
       "threat": "Customers increasingly reach a business through AI answers, assistants and agents instead of its own site. If its site and documentation are not structured for AI to read correctly, AI answers may leave it out, describe it wrongly or rank others first. And because the business has no say over those AI platforms, a change in how they rank or summarise can cut customers off overnight, with no attack involved.",
@@ -180,15 +180,16 @@
       ]
     },
     "ID.RA-04": {
-      "threat": "AI outside changes both likelihood and impact: attacks that were rare become cheap and frequent (personalised phishing, deepfake calls, automated probing), and a change at an AI platform can cut off customers at once. Ratings made before AI understate both, so priorities set from them put these threats too low.",
+      "threat": "AI outside changes both likelihood and impact: attacks that were rare become cheap and frequent (personalised phishing, deepfake calls, automated probing), and a change at an AI platform can cut off customers at once. Ratings made before AI understate both, so priorities set from them put these threats too low. The new ratings need recording in the risk register and keeping up to date as AI threats change.",
+      "decided_by": "human",
       "status": "pass",
-      "cis_refs": [],
-      "turns": 1,
+      "turns": 2,
       "questions": [
         {
-          "question_text": "How have you re-rated the likelihood and impact of threats now that AI makes some attacks cheap and frequent, for example personalised phishing, deepfake calls or automated probing, and a change at an AI platform can cut off customers at once? Who agrees the new ratings?"
+          "question_text": "How have you re-rated the likelihood and impact of threats, and the priorities set from those ratings, now that outside AI makes some attacks cheap and frequent, for example personalised phishing, deepfake calls, automated probing, or a change at an AI platform cutting off your customers at once? Where are the new ratings recorded, for example a risk register or knowledge base?"
         }
-      ]
+      ],
+      "cis_refs": []
     },
     "ID.RA-08": {
       "threat": "Disclosures about MCP and agent components can affect you even if you do not run AI yourself, for example via suppliers or software you depend on. Handling should prioritize by exploitability, privileges and exposure, and by the criticality of the systems and data the affected component can reach, with remediation timelines.",
@@ -201,18 +202,14 @@
       ]
     },
     "PR.AA-02": {
-      "threat": "AI can fake a face, voice or document well enough to pass identity checks (customer onboarding, help-desk password resets, changes to a supplier's bank details), so proofing that relies on seeing or hearing a person is no longer enough.",
+      "threat": "The CSF sheet already asks how identities are proofed; this asks only what AI outside changes. Attackers can now fake a face, voice or document well enough to pass checks that rely on seeing or hearing a person (customer onboarding, help-desk password resets, a supplier asking to change bank details). Proofing for these must no longer rely on sight or sound alone, for example by using liveness or deepfake checks, a call back to a number already on file, or a second channel.",
+      "decided_by": "human",
       "status": "pass",
-      "cis_refs": [],
-      "turns": 1,
-      "questions": [
-        {
-          "question_text": "How do you verify identity when a face, voice or document could be faked by AI, for example at customer onboarding, help-desk password resets or a supplier asking to change bank details? Who decides which checks are strong enough?"
-        }
-      ]
+      "cis_refs": []
     },
     "PR.AA-05": {
-      "threat": "Outside AI agents can act on your systems with access your users, customers or partners delegated to them. Unlike a fixed integration, an agent decides what to do itself and can be steered by content it reads, so it may use everything that access allows, at machine speed. Least privilege should apply to delegated access: what can be delegated to an outside agent should be narrower than the person's own access, for example read-only or limited actions, with high-impact actions needing the person's confirmation.",
+      "threat": "Outside AI agents can act on your systems with access your customers or partners delegated to them. Unlike a fixed integration, an agent decides what to do itself and can be steered by content it reads, so it may use everything that access allows, at machine speed. Least privilege should apply to delegated access: what can be delegated to an outside agent should be narrower than the person's own access, for example read-only or limited actions, with high-impact actions needing the person's confirmation. Staff giving their own access to an AI agent is not here: the AI RMF sheet asks about it under invisible AI usage.",
+      "decided_by": "human",
       "status": "pass",
       "cis_refs": [
         "LLM-3.3",
@@ -224,12 +221,6 @@
         "AGENT-3.3",
         "AGENT-5.1",
         "AGENT-6.8"
-      ],
-      "turns": 1,
-      "questions": [
-        {
-          "question_text": "When your users, customers or partners delegate their access to an outside AI agent, how do you limit what that agent can do to less than the person's own access, for example read-only or limited actions, with the person confirming high-impact actions? Who reviews those limits?"
-        }
       ]
     },
     "PR.AT-01": {
@@ -286,7 +277,7 @@
       ]
     }
   },
-  "source_sha": "e7b56d68c79debfb",
+  "source_sha": "2714889df8eab354",
   "built_on": "2026-11-30",
   "guide_sha256_16": {
     "LLM": "fae3d032d78cd956",
