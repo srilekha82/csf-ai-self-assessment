@@ -167,6 +167,25 @@ class ExternalBank(unittest.TestCase):
         new, problems, changed = X.from_sheet([ln for ln in lines if ln["subcategory"] != "DE.AE-02"], doc)
         self.assertEqual((problems, changed, list(new["subcategories"])), ([], 1, ["PR.AA-05"]))   # dropped
 
+    def test_a_listed_subcategory_without_a_cis_link_is_covered_with_no_safeguards(self):
+        doc = json.loads(X.AI_BANK_EXTERNAL.read_text())
+        lines = X.sheet_rows(doc)
+        threat = "Customers reach the business through AI answers, which may leave it out or describe it wrongly."
+        new, problems, changed = X.from_sheet(lines + [dict(lines[0], subcategory="GV.OC-04", threat=threat,
+                                                            question_text="", q="")], doc)
+        self.assertEqual((problems, changed), ([], 1))                       # in external_bank.without_cis
+        self.assertEqual(new["subcategories"]["GV.OC-04"]["cis_refs"], [])
+        self.assertTrue(X.from_sheet(lines + [dict(lines[0], subcategory="GV.OC-01", threat=threat)], doc)[1])
+        X.write_bank(new)
+        self.assertEqual(self.record({"GV.OC-04": self.entry(Q)}), 0)
+        self.assertEqual(X.stored_bank_problems(), [])
+        self.inp["has_text"] = True
+        P.AI_WORK = self.tmp / "work"
+        item = json.loads(P.prepare_external(self.inp, ["GV.OC-04"], False, False).read_text())["items"][0]
+        self.assertEqual((item["threat"], item["cis_safeguards"]), (threat, []))
+        self.assertTrue(item["implementation_examples"])                     # NIST's evidence line still there
+        self.assertEqual(X.cis_reference([], X.rules()), "")                 # the client's CIS column stays empty
+
     def test_every_client_gets_every_reviewed_question(self):
         import audit
         self.assertEqual(self.record({"PR.AA-05": self.entry(Q, Q + " Who owns it?")}), 0)   # DE.AE-02: none yet

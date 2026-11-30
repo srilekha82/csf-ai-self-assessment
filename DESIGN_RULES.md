@@ -85,8 +85,11 @@ How it works, with a small example (AI area → AI RMF statement → question): 
 ## External AI track
 What AI outside the organisation (other people's agents, MCP clients, scrapers, AI-enabled attackers) changes for a
 CSF outcome. Every organisation gets it, whether it uses AI or not.
-- **Only CSF subcategories NIST links to CIS Controls v8.1,** by NIST's own CSF 2.0 references
+- **CSF subcategories NIST links to CIS Controls v8.1,** by NIST's own CSF 2.0 references
   (`data/csf/crosswalks/olir_cis_v81.json`, from `parse_csf_source.py`). CIS's own mapping spreadsheet is not used.
+  **Plus a short named list without a CIS link** (`question_rules.json` `external_bank.without_cis`): how AI outside
+  changes the business itself (how customers reach it through AI, its legal position, identity proofing, how
+  its risks are recorded and rated). They carry no CIS safeguards; the questions come from the threat and the outcome.
 - **The threat is a person's decision;** agents write only the questions, from the threat (one, or two when the threat
   holds two practices). A threat an agent seeds or carries over is stored as `needs_human_review`, and no question is
   written from it until a person sets it pass in the review sheet.

@@ -10,13 +10,13 @@ what it cannot.
 
 Batch file: `items`, per CSF subcategory: `outcome`, `threat` (what AI outside changes there; decided by a person),
 `implementation_examples` (NIST's, shown to the client as the evidence to provide), `cis_safeguards` (CIS AI
-companion guide safeguards NIST links to the outcome: id, title, AI text). `questions_per_subcategory`: min and max.
+companion guide safeguards NIST links to the outcome: id, title, AI text; empty where NIST links none). `questions_per_subcategory`: min and max.
 
 ## Fail a question if ANY of these is true
 1. **Checkbox.** It can be answered "yes / no" or "we have a policy" without showing how the organisation operates.
 2. **Not the threat.** It asks the CSF outcome itself, or general security, and would read the same with the threat
    removed; or it asks something other than the subcategory's `threat`.
-3. **Unsupported.** It claims or asks something the threat and the safeguard text do not support (an invented risk,
+3. **Unsupported.** It claims or asks something the threat, the outcome and the safeguard text (if any) do not support (an invented risk,
    number or practice), or copies safeguard text into the question.
 4. **Wrong audience.** It assumes the organisation uses AI, runs a model, tools or agents, or has an AI policy; it is
    about the organisation's own AI rather than AI outside reaching in.
