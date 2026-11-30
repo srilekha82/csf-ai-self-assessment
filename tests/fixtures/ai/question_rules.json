@@ -61,7 +61,7 @@
     "description": "The AI system inventory (GOVERN 1.6), the one per-system question, answered in its own sheet of questionnaire.xlsx so it reads as a table: one row per AI system, a Yes column per AI area (by its client label, data/ai/area_client_labels.json) and a drop-down per criticality band (docs/ai-rmf-model.md). write_questionnaire.py adds the sheet when the AI questions include the subcategory; the question text points to it and does not repeat the areas or bands. Decided 2026-10-29.",
     "subcategory": "GOVERN 1.6",
     "sheet": "AI systems",
-    "instructions": "One row per AI system your organisation uses or builds. Mark Yes under each thing it involves, then pick the worst realistic outcome if it gets things wrong.",
+    "instructions": "One row per AI system your organisation uses or builds. Mark Yes under each thing it involves, then answer the columns on the right for it: the worst realistic outcome if it gets things wrong, what it can act with, and the most sensitive data it uses.",
     "system_column": "AI system (name and what it is used for)",
     "criticality": {
       "Financial loss if it gets things wrong": [
@@ -74,9 +74,30 @@
         "Local",
         "Public or regulatory"
       ],
-      "Possible harm to people": [
+      "Possible harm to people (injury or loss of life, unfair treatment, harmful advice)": [
         "No",
         "Yes"
+      ],
+      "Disruption to operations if it fails or gets things wrong": [
+        "None",
+        "Hours",
+        "Days or more"
+      ],
+      "Effect on customers, partners or the supply chain if it gets things wrong": [
+        "None",
+        "Some affected",
+        "Many affected or a contract breached"
+      ],
+      "What it can act with": [
+        "No access",
+        "Read only",
+        "A person's or service's own rights (read and write)"
+      ],
+      "Most sensitive data it uses": [
+        "Public",
+        "Internal",
+        "Confidential",
+        "Regulated (personal / payment / health data)"
       ]
     },
     "rows": 30

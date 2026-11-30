@@ -2,9 +2,41 @@
   "description": "Priority (High / Medium / Low) of each AI RMF subcategory in the AI RMF profile XLS (its Priority column), from the AI system inventory (GOVERN 1.6, question_rules.json ai_system_inventory). Applied by scripts/ai_priority.py for the Stage 2 writer; it never changes which questions are asked. Decided 2026-11-02 (docs/ai-rmf-model.md).",
   "levels": ["Low", "Medium", "High"],
   "band_levels": {
-    "Financial loss if it gets things wrong": ["Low", "Medium", "High"],
-    "Reputational damage if it gets things wrong": ["Low", "Medium", "High"],
-    "Possible harm to people": ["Low", "High"]
+    "Financial loss if it gets things wrong": [
+      "Low",
+      "Medium",
+      "High"
+    ],
+    "Reputational damage if it gets things wrong": [
+      "Low",
+      "Medium",
+      "High"
+    ],
+    "Possible harm to people (injury or loss of life, unfair treatment, harmful advice)": [
+      "Low",
+      "High"
+    ],
+    "Disruption to operations if it fails or gets things wrong": [
+      "Low",
+      "Medium",
+      "High"
+    ],
+    "Effect on customers, partners or the supply chain if it gets things wrong": [
+      "Low",
+      "Medium",
+      "High"
+    ],
+    "What it can act with": [
+      "Low",
+      "Medium",
+      "High"
+    ],
+    "Most sensitive data it uses": [
+      "Low",
+      "Low",
+      "Medium",
+      "High"
+    ]
   },
   "band_levels_note": "One level per band, in the order of the bands in question_rules.json ai_system_inventory.criticality. A system's criticality is the highest level among its answers.",
   "blank": "High",

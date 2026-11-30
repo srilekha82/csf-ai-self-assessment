@@ -12,12 +12,18 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import ai_fixture  # noqa: E402,F401  (the frozen AI data: tests/fixtures/ai/)
 import ai_priority as AP  # noqa: E402
 
-FIN, REP, HARM = "Financial loss if it gets things wrong", "Reputational damage if it gets things wrong", \
-    "Possible harm to people"
+FIN, REP = "Financial loss if it gets things wrong", "Reputational damage if it gets things wrong"
+HARM = "Possible harm to people (injury or loss of life, unfair treatment, harmful advice)"
 
 
-def system(name, areas, fin="Under USD 100k", rep="None", harm="No"):
-    return {"name": name, "areas": areas, FIN: fin, REP: rep, HARM: harm}
+LOWEST = {"Disruption to operations if it fails or gets things wrong": "None",
+          "Effect on customers, partners or the supply chain if it gets things wrong": "None",
+          "What it can act with": "No access", "Most sensitive data it uses": "Public"}
+
+
+def system(name, areas, fin="Under USD 100k", rep="None", harm="No", **other):
+    """An AI systems sheet row: the given answers, the other bands at their lowest unless given (by header)."""
+    return {"name": name, "areas": areas, FIN: fin, REP: rep, HARM: harm, **LOWEST, **other}
 
 
 # A small mapping: MAP 1.4 reached by internal_process and by customer_facing; MAP 3.3 by customer_facing; MEASURE
@@ -41,6 +47,12 @@ class Priority(unittest.TestCase):
         self.assertEqual(lvl(fin="Over USD 500k"), "High")
         self.assertEqual(lvl(harm="Yes"), "High")
         self.assertEqual(lvl(fin=""), "High")
+        acts, data = "What it can act with", "Most sensitive data it uses"
+        self.assertEqual(lvl(**{acts: "Read only"}), "Medium")
+        self.assertEqual(lvl(**{acts: "A person's or service's own rights (read and write)"}), "High")
+        self.assertEqual(lvl(**{data: "Internal"}), "Low")
+        self.assertEqual(lvl(**{data: "Regulated (personal / payment / health data)"}), "High")
+        self.assertEqual(lvl(**{"Disruption to operations if it fails or gets things wrong": ""}), "High")   # blank
 
     def priorities(self, systems, sector="finance", areas=("internal_process", "customer_facing")):
         subs = ["GOVERN 1.1", "MAP 1.5", "MAP 1.4", "MAP 3.3", "MEASURE 2.11", "MEASURE 2.6"]
