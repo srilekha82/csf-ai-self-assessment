@@ -19,22 +19,12 @@
           "subcategory": "MAP 1.1",
           "cis_refs": [],
           "why": "The internal decisions and workflows (HR, finance, approvals, operations) that AI output feeds are documented with their purpose and business value, the task the AI performs in them (such as scoring, classifying, summarising or recommending), the staff who use it and the people those decisions affect.",
+          "status": "pass",
           "also_covers": [
             "MAP 1.4",
             "MAP 2.1"
           ],
-          "status": "needs_human_review",
-          "decided_by": "agent",
-          "review_reason": "Also covers MAP 1.4, which has its own row: keep one row, or clear the note."
-        },
-        {
-          "function": "MAP",
-          "subcategory": "MAP 1.4",
-          "cis_refs": [],
-          "why": "The business value of using AI output in each internal workflow, and what decisions and data depend on it, are defined.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -62,18 +52,6 @@
         },
         {
           "function": "MAP",
-          "subcategory": "MAP 3.2",
-          "cis_refs": [],
-          "why": "The likelihood and size of both the costs and the benefits of AI output in internal decisions (HR, finance, approvals, operations) are examined, using past use and feedback, so high-impact decisions are identified.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "also_covers": [
-            "MAP 5.1"
-          ],
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it. Also covers MAP 5.1, which has its own row: keep one row, or clear the note."
-        },
-        {
-          "function": "MAP",
           "subcategory": "MAP 3.3",
           "cis_refs": [],
           "why": "The internal decisions AI output may and may not be used for are specified, so staff do not stretch it to decisions it was not meant to drive.",
@@ -92,13 +70,12 @@
           "function": "MAP",
           "subcategory": "MAP 5.1",
           "cis_refs": [],
-          "why": "Internal decisions made on AI output are rated by likelihood and magnitude of harm to staff and others affected, so high-impact decisions are known and treated differently.",
+          "why": "Internal decisions made on AI output are rated by likelihood and magnitude of harm, the cost of errors to the organisation and the harm to staff and others affected, so high-impact decisions are known and treated differently.",
+          "status": "pass",
           "also_covers": [
             "MAP 3.2"
           ],
-          "status": "needs_human_review",
-          "decided_by": "agent",
-          "review_reason": "Also covers MAP 3.2, which has its own row: keep one row, or clear the note."
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
@@ -210,7 +187,11 @@
           "decided_by": "agent"
         }
       ],
-      "no_question": []
+      "no_question": [],
+      "removed_by_human": [
+        "MAP 1.4",
+        "MAP 3.2"
+      ]
     },
     "code_generation": {
       "recorded_on": "2026-11-27",
@@ -283,9 +264,8 @@
             "LLM-16.5"
           ],
           "why": "Dependencies suggested by the AI are checked against approved sources and for known vulnerabilities before they are used.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
@@ -371,18 +351,12 @@
           "function": "MAP",
           "subcategory": "MAP 1.1",
           "cis_refs": [],
-          "why": "Each customer-facing AI use is documented with its purpose, the public users it serves and their expectations, and the consumer laws and norms that apply to answers given directly to customers.",
+          "why": "Each customer-facing AI use is documented with its purpose and business value, the public users it serves and their expectations, how customers and the business use its answers, and the consumer laws and norms that apply to answers given directly to customers.",
           "status": "pass",
-          "decided_by": "agent"
-        },
-        {
-          "function": "MAP",
-          "subcategory": "MAP 1.4",
-          "cis_refs": [],
-          "why": "The business value of the customer-facing AI, and how its answers are used further by customers and the business, are defined.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "also_covers": [
+            "MAP 1.4"
+          ],
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -407,9 +381,8 @@
           "subcategory": "MAP 3.1",
           "cis_refs": [],
           "why": "The benefits customers are meant to get from the AI are examined, with customer input on what they value, so they can be weighed against the harms.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -445,9 +418,8 @@
           "subcategory": "MEASURE 2.3",
           "cis_refs": [],
           "why": "Performance of the customer-facing AI is measured under real public conditions (unexpected, non-optimised use by customers), not only in the lab.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
@@ -501,31 +473,20 @@
             "LLM-3.13"
           ],
           "why": "Leaks of personal or confidential data in answers to customers are monitored and examined.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
           "subcategory": "MEASURE 3.3",
           "cis_refs": [],
           "why": "Customers have a way to report wrong or harmful answers and appeal outcomes, and these reports are counted, categorised and used in evaluating the customer-facing AI.",
+          "status": "pass",
           "also_covers": [
             "MAP 5.2",
             "MEASURE 4.2"
           ],
-          "status": "needs_human_review",
-          "decided_by": "agent",
-          "review_reason": "Also covers MEASURE 4.2, which has its own row: keep one row, or clear the note."
-        },
-        {
-          "function": "MEASURE",
-          "subcategory": "MEASURE 4.2",
-          "cis_refs": [],
-          "why": "Customer feedback, positive and negative, and how often answers are overridden are used to check that the application performs as intended in front of customers.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "decided_by": "human"
         },
         {
           "function": "MANAGE",
@@ -553,9 +514,8 @@
           "subcategory": "MANAGE 4.1",
           "cis_refs": [],
           "why": "Post-deployment monitoring of the customer-facing AI is run in practice, capturing customer input, appeal and override, and changes to the application.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MANAGE",
@@ -580,7 +540,11 @@
           "decided_by": "agent"
         }
       ],
-      "no_question": []
+      "no_question": [],
+      "removed_by_human": [
+        "MAP 1.4",
+        "MEASURE 4.2"
+      ]
     },
     "vendor_ai": {
       "recorded_on": "2026-11-27",
@@ -600,18 +564,12 @@
           "function": "MAP",
           "subcategory": "MAP 1.1",
           "cis_refs": [],
-          "why": "For each vendor product, the AI features in use are documented: what each is for, who uses it, and which of the org's data and processes it acts on.",
+          "why": "For each vendor product, the AI features in use are documented: what each is for and the business purpose it serves, who owns and uses it, and which of the org's data and processes it acts on.",
           "status": "pass",
-          "decided_by": "agent"
-        },
-        {
-          "function": "MAP",
-          "subcategory": "MAP 1.4",
-          "cis_refs": [],
-          "why": "The business purpose each vendor AI feature serves in internal processes is decided and owned.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "also_covers": [
+            "MAP 1.4"
+          ],
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -640,9 +598,8 @@
           "subcategory": "MAP 3.3",
           "cis_refs": [],
           "why": "Each vendor AI feature is scoped to the systems, data classes and uses it may touch, so the data it is exposed to is limited.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -662,13 +619,9 @@
             "LLM-15.4",
             "LLM-15.5"
           ],
-          "why": "The risks of each vendor's AI are assessed and documented before and during use: its model provider, data retention and training use, terms of service, the vendor's security and tenant isolation, and what happens when the AI feature fails or is unavailable.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "also_covers": [
-            "MEASURE 2.7"
-          ],
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it. Also covers MEASURE 2.7, which has its own row: keep one row, or clear the note."
+          "why": "Before and during use, each vendor's AI is mapped for its technology and legal risks: the model provider it relies on, its terms of service and data-use terms, IP or licensing questions about what it produces, and what happens to the processes that depend on it when the feature fails or is withdrawn.",
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -676,10 +629,9 @@
           "cis_refs": [
             "LLM-15.4"
           ],
-          "why": "The controls for each vendor AI feature (training opt-out, history retention off, risky features disabled, which data classes may go to it) are identified and documented.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "why": "The controls for each vendor AI feature (training opt-out, history retention off, risky features disabled) are identified and documented.",
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -758,13 +710,11 @@
           "cis_refs": [
             "LLM-15.6",
             "LLM-15.2",
-            "LLM-15.4",
-            "LLM-3.1"
+            "LLM-15.4"
           ],
-          "why": "Each vendor's AI is monitored regularly for changes (new features, model provider, terms) and the agreed controls are checked as still applied.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "why": "Each vendor's AI is re-assessed on a set cycle and whenever the vendor gives notice of a change or one is detected: the agreed controls are checked as still applied, and a decision is recorded to accept, adjust the controls, or switch the feature off.",
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MANAGE",
@@ -791,6 +741,7 @@
       ],
       "no_question": [],
       "removed_by_human": [
+        "MAP 1.4",
         "MEASURE 2.10"
       ]
     },
@@ -824,9 +775,8 @@
           "subcategory": "MAP 1.2",
           "cis_refs": [],
           "why": "The people who build and tune the model bring the range of skills, domain and user experience and backgrounds needed to spot bias and misuse in what it is built for, and who took part is documented.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -841,16 +791,13 @@
         {
           "function": "MAP",
           "subcategory": "MAP 2.1",
-          "cis_refs": [
-            "LLM-16.4"
-          ],
-          "why": "The task the built or tuned model performs and the method used (base model, tuning approach, model type) are defined and documented, for example in a model card, with their assumptions and limits.",
+          "cis_refs": [],
+          "why": "The task the built or tuned model performs and the method used (base model, tuning approach, model type) are defined and documented, for example in a model card, with their assumptions and limits and how its output should be explained and interpreted.",
+          "status": "pass",
           "also_covers": [
             "MEASURE 2.9"
           ],
-          "status": "needs_human_review",
-          "decided_by": "agent",
-          "review_reason": "LLM-16.4 (AI/Model BOM of provenance, integrity and dependencies) is evidence for the component inventory in MAP 4.1, not for defining the model's task and method; the safeguard moved here from the dropped MEASURE 2.9 row without fitting this outcome."
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -932,9 +879,8 @@
           "subcategory": "MEASURE 3.3",
           "cis_refs": [],
           "why": "Recipients of a released model have a way to report problems with it, and the reports feed back into building and tuning.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MANAGE",
@@ -954,9 +900,8 @@
             "LLM-17.8"
           ],
           "why": "A problem found in a released model is responded to and recovered from by a defined procedure that covers rebuilding and restoring it",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MANAGE",
@@ -1026,9 +971,8 @@
           "subcategory": "MAP 3.1",
           "cis_refs": [],
           "why": "Why staff use unapproved AI, the benefit they get from it, is understood, and approved alternatives are checked to meet that need.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -1041,10 +985,9 @@
             "LLM-3.2",
             "LLM-3.8"
           ],
-          "why": "The org finds and lists the AI tools, features, PoCs and local models staff use without approval, what data they receive and where it goes, and the outside AI agents connecting in, not only the approved ones.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "why": "The org finds and lists the AI tools, features, PoCs and local models staff use without approval, what data they receive and where it goes, not only the approved ones.",
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -1067,10 +1010,9 @@
           "function": "MAP",
           "subcategory": "MAP 5.1",
           "cis_refs": [],
-          "why": "For the unapproved AI use and outside agents it finds, the org assesses how likely and how serious the harm is (what data, how sensitive, how often), to prioritise treatment.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "why": "For the unapproved AI use it finds, the org assesses how likely and how serious the harm is (what data, how sensitive, how often), to prioritise treatment.",
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -1276,11 +1218,13 @@
           "function": "MEASURE",
           "subcategory": "MEASURE 2.4",
           "cis_refs": [
-            "LLM-8.11"
+            "LLM-8.11",
+            "LLM-3.13",
+            "LLM-3.14"
           ],
-          "why": "Inputs reaching the model in production are monitored for adversarial prompt patterns, injection attempts and sensitive data being sent.",
+          "why": "Inputs reaching the model in production are monitored for adversarial prompt patterns, injection attempts, unexpected input (volumes, file types) and sensitive data being sent, with alerts when sensitive data appears or leaves the org.",
           "status": "pass",
-          "decided_by": "agent"
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
@@ -1302,27 +1246,19 @@
             "LLM-8.3"
           ],
           "why": "Prompts and responses are logged as a record with who sent what, who can read those logs , so exposure can be traced and accounted for.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
           "subcategory": "MEASURE 2.10",
           "cis_refs": [
-            "LLM-3.13",
-            "LLM-3.14",
             "LLM-3.1",
-            "LLM-3.7",
-            "LLM-8.11"
+            "LLM-3.7"
           ],
-          "why": "Personal and sensitive data in prompts and files, and what staff and systems send in production (volumes, file types, unexpected input), are monitored, with alerts when sensitive data appears or leaves the org.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "also_covers": [
-            "MEASURE 2.4"
-          ],
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it. Also covers MEASURE 2.4, which has its own row: keep one row, or clear the note."
+          "why": "The privacy risk of what reaches the model is examined and documented: which personal and sensitive data appears in prompts and files, where it then goes (provider, logs, retention), and whether that use is allowed for its purpose.",
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MANAGE",
@@ -1354,9 +1290,8 @@
           "subcategory": "MANAGE 4.3",
           "cis_refs": [],
           "why": "Exposures of sensitive input are recorded and communicated to the affected people, providers and regulators after they are found.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         }
       ],
       "no_question": [],
@@ -1384,9 +1319,8 @@
           "subcategory": "MAP 1.1",
           "cis_refs": [],
           "why": "The intended purpose and settings of the AI's answers, and what counts as a correct answer for them, are defined, so accuracy, consistency and bias tests have a target.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -1408,9 +1342,9 @@
           "function": "MAP",
           "subcategory": "MAP 2.3",
           "cis_refs": [],
-          "why": "How the AI's answers are to be tested for accuracy, consistency and bias is designed and documented: test design, how test cases are chosen and whether they represent real questions.",
+          "why": "How the AI's answers are to be tested for accuracy, consistency and bias is designed and documented before testing: the test design, how test cases are chosen, and whether they represent the real questions and users the AI will face.",
           "status": "pass",
-          "decided_by": "agent"
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -1435,21 +1369,16 @@
           "subcategory": "MEASURE 1.3",
           "cis_refs": [],
           "why": "Accuracy, consistency and bias tests of answers are done or reviewed by people other than those who built the system (independent assessors, domain experts, affected users).",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
           "subcategory": "MEASURE 2.1",
           "cis_refs": [],
-          "why": "The test sets, metrics and tools used to test answers for accuracy, consistency and bias are documented, with how the test data was chosen and why the tests measure what they claim.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "also_covers": [
-            "MAP 2.3"
-          ],
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it. Also covers MAP 2.3, which has its own row: keep one row, or clear the note."
+          "why": "The test sets, metrics and tools actually used to test answers for accuracy, consistency and bias are documented and kept with each test run, so results can be repeated and compared over time.",
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
@@ -1517,10 +1446,9 @@
           "function": "MEASURE",
           "subcategory": "MEASURE 2.9",
           "cis_refs": [],
-          "why": "Answers are presented with enough context (basis, confidence, limits) for people to judge how far to trust them before acting.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "why": "Answers are presented with enough context (basis, confidence, limits) for people to judge how far to trust them before acting, and the basis for each answer is kept for audit.",
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
@@ -1542,10 +1470,9 @@
           "function": "MEASURE",
           "subcategory": "MEASURE 4.2",
           "cis_refs": [],
-          "why": "Domain experts and users confirm that answers are valid, reliable and consistent in real use.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "why": "Domain experts and regular users review a sample of real answers on a set cycle and confirm they are valid, reliable and consistent in real use, and their findings are documented.",
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
@@ -1767,13 +1694,20 @@
             "LLM-17.4",
             "LLM-17.8"
           ],
-          "why": "When poisoned, tampered or unlawfully used data is discovered, the models trained or evaluated on it are identified, the data is restored from a clean copy, and the incident is recorded, reported to the owners of the affected models and reviewed.",
+          "why": "When poisoned, tampered or unlawfully used data is discovered, the models trained or evaluated on it are identified, the data is restored from a clean copy, and the incident is recorded, reported to the owners and users of the affected models and to the people whose data was misused (and regulators where required), and reviewed.",
+          "status": "pass",
           "also_covers": [
             "MANAGE 4.3"
           ],
-          "status": "needs_human_review",
-          "decided_by": "agent",
-          "review_reason": "also_covers still names MANAGE 4.3, but the why reports the incident only to the owners of the affected models; it does not tell the users of those models or the people whose data was unlawfully used (affected communities), which the round-1 finding asked for."
+          "decided_by": "human"
+        },
+        {
+          "function": "MANAGE",
+          "subcategory": "MANAGE 2.4",
+          "cis_refs": [],
+          "why": "A poisoned, tampered or unlawfully used dataset can be pulled from training and evaluation pipelines quickly, and models trained or evaluated on it can be stopped or rolled back to a version built without it, with someone responsible for deciding.",
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MANAGE",
@@ -1809,14 +1743,7 @@
           "decided_by": "agent"
         }
       ],
-      "no_question": [],
-      "missing": [
-        {
-          "function": "MANAGE",
-          "subcategory": "MANAGE 2.4",
-          "reason": "Dropped from MANAGE 2.3's also_covers and now unmapped: nothing checks that a poisoned or unlawfully used dataset can be pulled from training and evaluation pipelines and that models trained or evaluated on it are stopped or replaced."
-        }
-      ]
+      "no_question": []
     },
     "model": {
       "recorded_on": "2026-11-27",
@@ -1847,9 +1774,8 @@
             "LLM-2.1"
           ],
           "why": "The legal and IP risks of the model as an asset are mapped: who owns the weights and versions, the licence they are released under, and the risk of the model leaking or infringing rights.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -1889,9 +1815,8 @@
             "LLM-8.10"
           ],
           "why": "Access to weights, prompts and configurations, and changes to model versions, are logged so copying or tampering can be traced to who did it.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MANAGE",
@@ -1904,9 +1829,8 @@
             "LLM-11.2"
           ],
           "why": "Controls such as restricted access, encryption and protected backups are applied to weights, fine-tuned versions and system prompts.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MANAGE",
@@ -1986,18 +1910,16 @@
           "subcategory": "MAP 1.6",
           "cis_refs": [],
           "why": "Requirements for the store (who may see which content through the AI, privacy and entitlement expectations) are set, and retrieval entitlements follow them.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MAP",
           "subcategory": "MAP 2.2",
           "cis_refs": [],
           "why": "What the store does not cover, and where answers built on it should not be relied on, is documented and told to users so they know when to check elsewhere.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -2083,9 +2005,8 @@
           "subcategory": "MEASURE 2.6",
           "cis_refs": [],
           "why": "Retrieval fails safely: it refuses rather than exposing restricted content when permission or classification checks fail or the store misbehaves.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it. Note: Failing safely when a question is outside the store's coverage or the store is unavailable addresses wrong answers, which the area's threat (exposure, poisoning, copy-out) does not mention; the threat may be too narrow."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
@@ -2151,9 +2072,8 @@
             "LLM-17.4"
           ],
           "why": "When store content is found poisoned or leaked, it is cleaned, re-indexed and access reviewed by a defined procedure that is followed in practice.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MANAGE",
@@ -2170,9 +2090,8 @@
           "subcategory": "MANAGE 3.1",
           "cis_refs": [],
           "why": "Third-party and external content feeding the store is monitored over time, and its risks controlled, not only identified when it is added.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MANAGE",
@@ -2242,9 +2161,8 @@
           "subcategory": "MAP 3.5",
           "cis_refs": [],
           "why": "Tool actions that need a person to confirm them before they run (writes, deletes, payments, external sends) are identified, and the confirmation is enforced.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -2257,9 +2175,9 @@
             "MCP-15.1",
             "MCP-16.4"
           ],
-          "why": "The MCP servers and tools the AI can call, hosted inside or used from outside, are inventoried with who runs them, what each can reach, the asset it runs on and the credentials it uses.",
+          "why": "The MCP servers and tools the AI can call, hosted inside or used from outside, are inventoried with who runs them, what each can reach, the asset it runs on and the classification of the data on it, and the credentials it uses.",
           "status": "pass",
-          "decided_by": "agent"
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -2269,9 +2187,8 @@
             "MCP-2.5"
           ],
           "why": "Internal controls for each tool or MCP server (approval before use, allowed versions) are identified and documented.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
@@ -2290,9 +2207,8 @@
           "subcategory": "MEASURE 2.6",
           "cis_refs": [],
           "why": "The AI fails safely when a tool or MCP server errors, times out, is unavailable or returns something unexpected, instead of retrying or leaving partial changes.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
@@ -2341,9 +2257,9 @@
             "MCP-6.8",
             "MCP-12.2"
           ],
-          "why": "Access to tools is granted through a set process with credentials scoped to least privilege for the AI, not sized for a human or borrowed from the user, and reviewed against actual use.",
+          "why": "Access to tools is granted through a set process with credentials scoped to least privilege for the AI, not sized for a human or borrowed from the user, and reviewed against actual use. Tools and MCP servers on the machines of people with privileged access, or on assets holding classified data, are held to stricter controls, such as prior approval, isolation and no borrowed credentials.",
           "status": "pass",
-          "decided_by": "agent"
+          "decided_by": "human"
         },
         {
           "function": "MANAGE",
@@ -2380,9 +2296,8 @@
             "MCP-15.7"
           ],
           "why": "Post-deployment monitoring of tools covers change management for new tools or permissions and decommissioning of unused tools.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MANAGE",
@@ -2433,6 +2348,14 @@
         },
         {
           "function": "MAP",
+          "subcategory": "MAP 1.6",
+          "cis_refs": [],
+          "why": "Before an agent is built or switched on, its requirements are agreed with its operators and the people it acts for: what it may and may not do on its own, when it must hand back to a person, and whose identity and rights it acts with. Design decisions weigh what is lost when a person no longer does the step.",
+          "status": "pass",
+          "decided_by": "human"
+        },
+        {
+          "function": "MAP",
           "subcategory": "MAP 2.2",
           "cis_refs": [
             "AGENT-1.1"
@@ -2446,23 +2369,8 @@
           "subcategory": "MAP 3.1",
           "cis_refs": [],
           "why": "The benefit that justifies giving the agent autonomy (time saved, error rate against a person doing the task) is examined with its users.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
-        },
-        {
-          "function": "MAP",
-          "subcategory": "MAP 3.2",
-          "cis_refs": [
-            "AGENT-16.14"
-          ],
-          "why": "The likelihood and cost of agent errors, including chained actions, irreversible changes and actions triggered by manipulated input or poisoned memory, are examined and documented against the organisation's risk tolerance.",
-          "also_covers": [
-            "MAP 5.1"
-          ],
-          "status": "needs_human_review",
-          "decided_by": "agent",
-          "review_reason": "Also covers MAP 5.1, which has its own row: keep one row, or clear the note."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -2497,19 +2405,13 @@
           "function": "MAP",
           "subcategory": "MAP 4.2",
           "cis_refs": [
-            "AGENT-2.1",
             "AGENT-2.5",
             "AGENT-2.6",
-            "AGENT-16.4",
             "AGENT-16.5"
           ],
-          "why": "The components an agent is built on (models, orchestration frameworks, libraries, executors) are inventoried and held to approved versions, with their legal, IP and supply-chain risks documented.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "also_covers": [
-            "MAP 4.1"
-          ],
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it. Also covers MAP 4.1, which has its own row: keep one row, or clear the note."
+          "why": "Controls for the components an agent is built on (models, orchestration frameworks, libraries, memory stores, executors) are identified and applied: approved sources and versions only, integrity checks before use, and isolation of the executor that carries out its actions.",
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -2517,19 +2419,20 @@
           "cis_refs": [
             "AGENT-16.14"
           ],
-          "why": "The likelihood and magnitude of harm from agent actions are assessed, including irreversible changes and actions triggered by manipulated input.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "why": "The likelihood and magnitude of harm from agent actions, both the cost of errors to the organisation and the harm to others, are assessed against the organisation's risk tolerance, including chained actions, irreversible changes, actions triggered by manipulated input or poisoned memory, and actions taken with a privileged person's rights.",
+          "status": "pass",
+          "also_covers": [
+            "MAP 3.2"
+          ],
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
           "subcategory": "MEASURE 2.3",
           "cis_refs": [],
           "why": "The agent's task performance is measured in conditions like the real deployment (real systems, messy inputs), not only in tests.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
@@ -2549,9 +2452,8 @@
             "AGENT-16.13"
           ],
           "why": "The agent is shown to complete its tasks within its autonomy limits under realistic conditions, and where it must not act on its own is documented.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
@@ -2600,9 +2502,8 @@
           "subcategory": "MEASURE 2.10",
           "cis_refs": [],
           "why": "Privacy risk from personal data the agent keeps in memory across sessions and moves between systems by its actions is examined.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
@@ -2635,9 +2536,9 @@
             "AGENT-2.7",
             "AGENT-16.10"
           ],
-          "why": "Controls keep agents within their scope in use: least-privilege identities, separate credentials per component, allowlisted tools and scripts, and business rules limiting what actions they can take.",
+          "why": "Controls keep agents within their scope in use: least-privilege identities, separate credentials per component, allowlisted tools and scripts, and business rules limiting what actions they can take. Agents run by people with privileged access, or that reach classified data, are held to stricter controls, such as human approval for their actions and no inherited privileged rights.",
           "status": "pass",
-          "decided_by": "agent"
+          "decided_by": "human"
         },
         {
           "function": "MANAGE",
@@ -2670,9 +2571,8 @@
             "AGENT-16.1"
           ],
           "why": "Post-deployment plans for each agent cover change management of its configuration and tools, and retiring agents that are no longer needed.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MANAGE",
@@ -2693,14 +2593,8 @@
         }
       ],
       "no_question": [],
-      "missing": [
-        {
-          "function": "MAP",
-          "subcategory": "MAP 1.6",
-          "reason": "With also_covers dropped from MAP 3.3, nothing checks that the requirements for an agent (what it shall and shall not do alone, when it must hand back to a person) are elicited from the operators and the people it acts for, and that design decisions weigh the socio-technical effect of removing human oversight."
-        }
-      ],
       "removed_by_human": [
+        "MAP 3.2",
         "MEASURE 2.9"
       ]
     },
@@ -2869,9 +2763,8 @@
             "LLM-4.1"
           ],
           "why": "Controls that protect the hosted service are applied: authenticated access, network isolation, throttling, firewalling, scoped secrets and keys, and a hardened serving configuration.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MANAGE",
@@ -2923,13 +2816,12 @@
             "LLM-7.3"
           ],
           "why": "Post-deployment plans for the hosting environment cover patching and change management of the hosting stack.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         }
       ],
       "no_question": []
     }
   },
-  "source_sha": "b9368278fd60729d"
+  "source_sha": "c279de0337630b78"
 }
