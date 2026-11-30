@@ -89,7 +89,7 @@ class Intake(unittest.TestCase):
         self.assertEqual(usage["ai_areas"], ["internal_process", "customer_facing", "invisible_usage", "input", "output",
                                              "agent", "mcp_tools"])
         self.assertEqual((usage["role"], usage["producer"]), ("consumer", None))
-        self.assertEqual(set(usage), {"ai_in_use", "role", "producer", "ai_areas"})
+        self.assertEqual(set(usage), {"ai_in_use", "role", "producer", "ai_areas", "ai_energy"})
 
     def test_no_ai_keeps_only_invisible_usage(self):
         self.assertEqual(self.go(ai_in_use="1", role=None, ai_usage=None, ai_components=None, certs="3"), 0)

@@ -6,19 +6,20 @@ Why:       every later step needs the same facts about the organisation. Asked o
            before anything is built.
 Called by: /generate-questions (step 1)
 Input:     your answers, typed as menu numbers
-Output:    runs/<Org>_<date>/csf_intake.json (organisation, date, sector, certifications) and ai_intake.json (how it
-           uses AI)
+Output:    runs/<Org>_<date>/csf_intake.json (organisation, date, sector, certifications, most sensitive data held) and
+           ai_intake.json (how it uses AI, and whether it accounts for AI's energy use)
 
 Usage: .venv/bin/python ./scripts/intake.py menu [KEY]
-       .venv/bin/python ./scripts/intake.py write --org NAME --sector N --certs "N N" --ai-in-use N
-              [--role N [--built-on-existing-model N --given-to-others N] --ai-usage "N N" --ai-components "N N"]
-              [--date YYYY-MM-DD] [--runs-dir DIR] [--replace]
+       .venv/bin/python ./scripts/intake.py write --org NAME --sector N --certs "N N" --data-sensitivity N
+              --ai-in-use N [--role N [--built-on-existing-model N --given-to-others N] --ai-usage "N N"
+              --ai-components "N N"] --ai-energy N [--date YYYY-MM-DD] [--runs-dir DIR] [--replace]
 
   menu    prints the menus (from data/common/intake_options.json), or one of them. Ask one question at a time.
   write   turns the typed numbers into values and writes runs/<Org>_<date>/:
-            csf_intake.json  organisation, date, sector, certifications (the CSF sheet is picked from these)
+            csf_intake.json  organisation, date, sector, certifications (the CSF sheet is picked from these), the
+                             most sensitive data held (for the priority of CSF and External AI findings in Stage 2)
             ai_intake.json   how the organisation uses AI: AI in use, role, producer details, AI areas (the AI RMF
-                             sheet is picked from these)
+                             sheet is picked from these), and whether it accounts for AI's energy use (recorded only)
 
 Asked only when AI is in use (option 2): build / use / both; for builders the two producer details; then "How do you
 use AI?" and "What does your AI include?" (these give the AI areas; some areas are added automatically). Answers given
@@ -126,11 +127,12 @@ def write(args) -> None:
     order = [a["id"] for a in json.loads(AI_AREAS.read_text())["ai_areas"]]
     areas = ai_areas(gate, role, values.get("ai_usage", []), values.get("ai_components", []),
                      json.loads(AI_SCOPE_RULES.read_text()), order)
-    csf = {"org": args.org.strip(), "date": args.date, "sector": values["sector"], "certs": certs}
+    csf = {"org": args.org.strip(), "date": args.date, "sector": values["sector"], "certs": certs,
+           "data_sensitivity": values.get("data_sensitivity")}
     ai = {"ai_in_use": gate, "role": role,
           "producer": ({k: values[k] for k in ("built_on_existing_model", "given_to_others")}
                        if role in ("producer", "both") else None),
-          "ai_areas": areas}
+          "ai_areas": areas, "ai_energy": values.get("ai_energy")}
 
     ev = audit.begin(audit.run_log(run_dir), "intake", {"org": args.org, "date": args.date})
     run_dir.mkdir(parents=True, exist_ok=True)

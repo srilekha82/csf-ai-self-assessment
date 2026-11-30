@@ -19,6 +19,12 @@
   "questions": [
     {"key": "sector", "prompt": "Sector", "multi": false, "options": "sectors"},
     {"key": "certs", "prompt": "Certifications held (pick all that apply, e.g. \"2 3\")", "multi": true, "options": "certs"},
+    {"key": "data_sensitivity", "prompt": "The most sensitive data your organisation holds", "multi": false,
+     "options": [
+       {"value": "public", "label": "Public - only data you would publish anyway"},
+       {"value": "internal", "label": "Internal - business data, not for outside eyes"},
+       {"value": "confidential", "label": "Confidential - commercially sensitive (contracts, plans, pricing, IP)"},
+       {"value": "regulated", "label": "Regulated - personal, payment or health data, or other data a law or regulator protects"}]},
     {"key": "ai_in_use", "prompt": "AI in use (the gate)", "multi": false,
      "options": [
        {"value": "none", "label": "None - no AI in use or planned"},
@@ -48,6 +54,12 @@
        {"value": "source_data", "label": "RAG / knowledge graph - the AI reads your data to answer"},
        {"value": "mcp_tools", "label": "MCP / tools - the AI can call tools, hosted by you or outside"},
        {"value": "agent", "label": "Agents - the AI acts with little human oversight (MCP / tools are then included)"},
-       {"value": "hosting", "label": "A model you host yourself (including a PoC on your own infrastructure)"}]}
+       {"value": "hosting", "label": "A model you host yourself (including a PoC on your own infrastructure)"}]},
+    {"key": "ai_energy", "prompt": "Do you account for the energy use or carbon footprint of AI, including AI services you buy (for example in supplier or Scope 3 reporting)?", "multi": false,
+     "options": [
+       {"value": "yes_including_bought", "label": "Yes, including AI we buy"},
+       {"value": "own_only", "label": "Only AI we run ourselves"},
+       {"value": "no", "label": "No"},
+       {"value": "not_required", "label": "Not required for us today"}]}
   ]
 }
