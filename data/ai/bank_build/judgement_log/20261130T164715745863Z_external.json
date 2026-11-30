@@ -1,0 +1,45 @@
+{
+  "recorded_at": "2026-11-30T16:47:15.745507+00:00",
+  "step": "ai_external",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_external_question_generator.md",
+      "sha": "1cb3c92a0faee380"
+    },
+    {
+      "path": "prompts/ai_external_question_evaluator.md",
+      "sha": "5ceb2ad12d881d90"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/ext3_record.json",
+    "sha": "b0172735c9dd101d"
+  },
+  "store": {
+    "path": "data/ai/banks/question_bank_external.json",
+    "sha": "e84a8dccfe27e128"
+  },
+  "output_snapshot": {
+    "PR.AA-02": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "When you confirm who someone is by seeing or hearing them, for example at customer onboarding, a help-desk password reset or a supplier asking to change bank details, how do you check that the face, voice or document is not an AI-made fake? Who decides which of these requests need that extra check?"
+        }
+      ]
+    },
+    "PR.AA-05": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "When a customer or partner lets an outside AI agent act on your systems with their access, how do you keep what the agent can do narrower than what the person can do, for example read-only access or asking the person to confirm before a high-impact action? Who reviews those limits?"
+        }
+      ]
+    }
+  }
+}
