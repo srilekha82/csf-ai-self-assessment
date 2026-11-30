@@ -3,34 +3,20 @@
   "subcategories": {
     "GV.OC-03": {
       "threat": "Outside AI may take the organisation's content for training or answers, and agents may use its services against its terms. Its terms, contracts and legal position need to say what AI may do with its content and services, and how that is enforced.",
-      "status": "needs_human_review",
-      "review_reasons": {
-        "0": "Threat drafted in the session from the person's points: confirm or edit it, then set Status to pass. No questions are written until then."
-      },
+      "decided_by": "human",
+      "status": "pass",
       "cis_refs": []
     },
     "GV.OC-04": {
-      "threat": "Customers increasingly reach a business through AI answers, assistants and agents instead of its own site. If its site and documentation are not structured for AI to read correctly, AI answers may leave it out, describe it wrongly or rank others first, and customers stop arriving, with no attack involved.",
-      "status": "needs_human_review",
-      "review_reasons": {
-        "0": "Threat drafted in the session from the person's points: confirm or edit it, then set Status to pass. No questions are written until then."
-      },
-      "cis_refs": []
-    },
-    "GV.OC-05": {
-      "threat": "AI platforms between the organisation and its customers (AI search, assistants, agent marketplaces) become services it depends on, often without knowing it. A change in how they rank, summarise or route can cut it off from customers overnight.",
-      "status": "needs_human_review",
-      "review_reasons": {
-        "0": "Threat drafted in the session from the person's points: confirm or edit it, then set Status to pass. No questions are written until then."
-      },
+      "threat": "Customers increasingly reach a business through AI answers, assistants and agents instead of its own site. If its site and documentation are not structured for AI to read correctly, AI answers may leave it out, describe it wrongly or rank others first. And because the business has no say over those AI platforms, a change in how they rank or summarise can cut customers off overnight, with no attack involved.",
+      "decided_by": "human",
+      "status": "pass",
       "cis_refs": []
     },
     "GV.RM-02": {
       "threat": "Risk appetite and tolerance statements written before AI do not say how much exposure to AI outside the organisation accepts (AI-enabled fraud and impersonation, content taken by AI, dependence on AI platforms between it and its customers), so nobody can say when such a risk is too high.",
-      "status": "needs_human_review",
-      "review_reasons": {
-        "0": "Threat drafted in the session from the person's points: confirm or edit it, then set Status to pass. No questions are written until then."
-      },
+      "decided_by": "human",
+      "status": "pass",
       "cis_refs": []
     },
     "GV.RR-02": {
@@ -158,26 +144,14 @@
     },
     "ID.RA-03": {
       "threat": "AI outside creates new kinds of threat (AI-enabled attackers, other organisations' agents and scrapers, AI platforms between the organisation and its customers) that threat registers written before AI do not list, so they go unassessed.",
-      "status": "needs_human_review",
-      "review_reasons": {
-        "0": "Threat drafted in the session from the person's points: confirm or edit it, then set Status to pass. No questions are written until then."
-      },
+      "decided_by": "human",
+      "status": "pass",
       "cis_refs": []
     },
     "ID.RA-04": {
-      "threat": "AI outside changes both likelihood and impact: attacks that were rare become cheap and frequent (personalised phishing, deepfake calls, automated probing), and a change at an AI platform can cut off customers at once. Ratings made before AI understate both.",
-      "status": "needs_human_review",
-      "review_reasons": {
-        "0": "Threat drafted in the session from the person's points: confirm or edit it, then set Status to pass. No questions are written until then."
-      },
-      "cis_refs": []
-    },
-    "ID.RA-05": {
-      "threat": "Because AI outside changes likelihoods and impacts, risk priorities set before it may be wrong: threats from AI outside need to be weighed with the rest when deciding what to treat first, not handled as a separate, later topic.",
-      "status": "needs_human_review",
-      "review_reasons": {
-        "0": "Threat drafted in the session from the person's points: confirm or edit it, then set Status to pass. No questions are written until then."
-      },
+      "threat": "AI outside changes both likelihood and impact: attacks that were rare become cheap and frequent (personalised phishing, deepfake calls, automated probing), and a change at an AI platform can cut off customers at once. Ratings made before AI understate both, so priorities set from them put these threats too low.",
+      "decided_by": "human",
+      "status": "pass",
       "cis_refs": []
     },
     "ID.RA-08": {
@@ -192,10 +166,8 @@
     },
     "PR.AA-02": {
       "threat": "AI can fake a face, voice or document well enough to pass identity checks (customer onboarding, help-desk password resets, changes to a supplier's bank details), so proofing that relies on seeing or hearing a person is no longer enough.",
-      "status": "needs_human_review",
-      "review_reasons": {
-        "0": "Threat drafted in the session from the person's points: confirm or edit it, then set Status to pass. No questions are written until then."
-      },
+      "decided_by": "human",
+      "status": "pass",
       "cis_refs": []
     },
     "PR.AA-05": {
@@ -226,10 +198,8 @@
     },
     "PR.DS-01": {
       "threat": "Web pages and public documents can give away more than intended: AI scrapers collect, analyse and summarise them at scale, so details that are harmless one page at a time (staff names, internal structure, technology used, pricing logic) add up to a usable profile for attackers and competitors.",
-      "status": "needs_human_review",
-      "review_reasons": {
-        "0": "Threat drafted in the session from the person's points: confirm or edit it, then set Status to pass. No questions are written until then."
-      },
+      "decided_by": "human",
+      "status": "pass",
       "cis_refs": [
         "LLM-3.11",
         "MCP-3.11",
@@ -270,5 +240,5 @@
       ]
     }
   },
-  "source_sha": "ec7b9e60fbcaf5bd"
+  "source_sha": "86032963719c3e4a"
 }
