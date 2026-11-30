@@ -1,6 +1,6 @@
 """
-The External AI question bank: per CSF 2.0 subcategory that NIST links to CIS Controls v8.1, the threat AI outside the
-organisation brings there (other people's agents, MCP clients, scrapers, AI-enabled attackers) and one or two questions
+The External AI question bank: per CSF 2.0 subcategory that NIST links to CIS Controls v8.1 (and the few without a CIS
+link listed in question_rules.json external_bank.without_cis), the threat AI outside the organisation brings there (other people's agents, MCP clients, scrapers, AI-enabled attackers) and one or two questions
 on how the organisation's practice has changed for it. Every organisation gets them, whether it uses AI or not. Checks
 the generated questions before they are stored, says whether the bank is complete, and converts the bank to and from
 its review spreadsheet.
@@ -12,7 +12,7 @@ Called by: record_bank.py (ai-external, ai-assemble --kind external, ai-check, a
            (external), sheet_io.py (the external_questions sheet), check_freshness.py (bank external)
 Input:     data/ai/banks/question_bank_external.json, data/csf/crosswalks/olir_cis_v81.json (NIST's CSF -> CIS v8.1
            references), data/csf/csf2_core.json, data/ai/cis_ai_safeguard_ids.json, data/ai/question_rules.json
-           (external_bank, text_limits)
+           (external_bank, including without_cis; text_limits)
 Output:    data/ai/banks/question_bank_external.json
 
 A bank entry: `threat` (decided by a person: what AI outside changes for this outcome), `cis_refs` (the AI companion
@@ -183,8 +183,9 @@ def entry_problems(sid: str, e: dict, links: dict, active: dict, r: dict) -> lis
     """Problems of one stored entry that do not depend on its questions having been generated yet."""
     if sid not in active:
         return [f"{sid}: not an active CSF 2.0 subcategory"]
-    if sid not in links:
-        return [f"{sid}: NIST lists no CIS Controls v8.1 safeguard for it (External AI covers only those)"]
+    if sid not in links and sid not in r["without_cis"]["subcategories"]:
+        return [f"{sid}: NIST lists no CIS Controls v8.1 safeguard for it, and it is not in question_rules.json "
+                "external_bank.without_cis (External AI covers only those)"]
     if not isinstance(e.get("threat"), str) or len(e["threat"].strip()) < r["threat_min_chars"]:
         return [f"{sid}: threat must be at least {r['threat_min_chars']} characters"]
     return []
@@ -237,7 +238,7 @@ def sheet_rows(doc: dict) -> list[dict]:
 def from_sheet(lines: list[dict], doc: dict) -> tuple[dict, list[str], int]:
     """(new bank, problems, subcategories changed) from the review sheet. A person may edit a threat or a question, add
     or delete question lines, set Status, add a subcategory (one NIST links to CIS v8.1, with its threat; its questions
-    may be left blank for /build-ai-bank to write) or drop one (delete all its lines). Every line of a subcategory carries
+    may be left blank for /build-ai-bank to write) or drop one (delete all its lines); a subcategory without a CIS link must be in external_bank.without_cis. Every line of a subcategory carries
     the same threat. A changed subcategory is stored as decided_by human; clearing its questions leaves it for the
     next build. A subcategory with no questions yet carries a status too (its threat reviewed or not)."""
     from ai_questions import reason_from_lines

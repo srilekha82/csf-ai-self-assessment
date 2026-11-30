@@ -1,6 +1,38 @@
 {
   "bank": "external",
   "subcategories": {
+    "GV.OC-03": {
+      "threat": "Outside AI may take the organisation's content for training or answers, and agents may use its services against its terms. Its terms, contracts and legal position need to say what AI may do with its content and services, and how that is enforced.",
+      "status": "needs_human_review",
+      "review_reasons": {
+        "0": "Threat drafted in the session from the person's points: confirm or edit it, then set Status to pass. No questions are written until then."
+      },
+      "cis_refs": []
+    },
+    "GV.OC-04": {
+      "threat": "Customers increasingly reach a business through AI answers, assistants and agents instead of its own site. If its site and documentation are not structured for AI to read correctly, AI answers may leave it out, describe it wrongly or rank others first, and customers stop arriving, with no attack involved.",
+      "status": "needs_human_review",
+      "review_reasons": {
+        "0": "Threat drafted in the session from the person's points: confirm or edit it, then set Status to pass. No questions are written until then."
+      },
+      "cis_refs": []
+    },
+    "GV.OC-05": {
+      "threat": "AI platforms between the organisation and its customers (AI search, assistants, agent marketplaces) become services it depends on, often without knowing it. A change in how they rank, summarise or route can cut it off from customers overnight.",
+      "status": "needs_human_review",
+      "review_reasons": {
+        "0": "Threat drafted in the session from the person's points: confirm or edit it, then set Status to pass. No questions are written until then."
+      },
+      "cis_refs": []
+    },
+    "GV.RM-02": {
+      "threat": "Risk appetite and tolerance statements written before AI do not say how much exposure to AI outside the organisation accepts (AI-enabled fraud and impersonation, content taken by AI, dependence on AI platforms between it and its customers), so nobody can say when such a risk is too high.",
+      "status": "needs_human_review",
+      "review_reasons": {
+        "0": "Threat drafted in the session from the person's points: confirm or edit it, then set Status to pass. No questions are written until then."
+      },
+      "cis_refs": []
+    },
     "GV.RR-02": {
       "threat": "Roles and authorities for handling cybersecurity risk should be clear enough to cover new kinds of outside automated activity, such as agents calling your services. Someone needs the authority to block or disable access quickly when it is abused.",
       "decided_by": "human",
@@ -124,6 +156,30 @@
         "AGENT-15.1"
       ]
     },
+    "ID.RA-03": {
+      "threat": "AI outside creates new kinds of threat (AI-enabled attackers, other organisations' agents and scrapers, AI platforms between the organisation and its customers) that threat registers written before AI do not list, so they go unassessed.",
+      "status": "needs_human_review",
+      "review_reasons": {
+        "0": "Threat drafted in the session from the person's points: confirm or edit it, then set Status to pass. No questions are written until then."
+      },
+      "cis_refs": []
+    },
+    "ID.RA-04": {
+      "threat": "AI outside changes both likelihood and impact: attacks that were rare become cheap and frequent (personalised phishing, deepfake calls, automated probing), and a change at an AI platform can cut off customers at once. Ratings made before AI understate both.",
+      "status": "needs_human_review",
+      "review_reasons": {
+        "0": "Threat drafted in the session from the person's points: confirm or edit it, then set Status to pass. No questions are written until then."
+      },
+      "cis_refs": []
+    },
+    "ID.RA-05": {
+      "threat": "Because AI outside changes likelihoods and impacts, risk priorities set before it may be wrong: threats from AI outside need to be weighed with the rest when deciding what to treat first, not handled as a separate, later topic.",
+      "status": "needs_human_review",
+      "review_reasons": {
+        "0": "Threat drafted in the session from the person's points: confirm or edit it, then set Status to pass. No questions are written until then."
+      },
+      "cis_refs": []
+    },
     "ID.RA-08": {
       "threat": "Disclosures about MCP and agent components can affect you even if you do not run AI yourself, for example via suppliers or software you depend on. Handling should prioritize by exploitability, privileges and exposure, and by the criticality of the systems and data the affected component can reach, with remediation timelines.",
       "decided_by": "human",
@@ -133,6 +189,14 @@
         "MCP-7.2",
         "AGENT-7.2"
       ]
+    },
+    "PR.AA-02": {
+      "threat": "AI can fake a face, voice or document well enough to pass identity checks (customer onboarding, help-desk password resets, changes to a supplier's bank details), so proofing that relies on seeing or hearing a person is no longer enough.",
+      "status": "needs_human_review",
+      "review_reasons": {
+        "0": "Threat drafted in the session from the person's points: confirm or edit it, then set Status to pass. No questions are written until then."
+      },
+      "cis_refs": []
     },
     "PR.AA-05": {
       "threat": "Outside AI agents can act on your systems with access your users, customers or partners delegated to them. Unlike a fixed integration, an agent decides what to do itself and can be steered by content it reads, so it may use everything that access allows, at machine speed. Least privilege should apply to delegated access: what can be delegated to an outside agent should be narrower than the person's own access, for example read-only or limited actions, with high-impact actions needing the person's confirmation.",
@@ -158,6 +222,18 @@
         "LLM-14.1",
         "MCP-14.1",
         "AGENT-14.1"
+      ]
+    },
+    "PR.DS-01": {
+      "threat": "Web pages and public documents can give away more than intended: AI scrapers collect, analyse and summarise them at scale, so details that are harmless one page at a time (staff names, internal structure, technology used, pricing logic) add up to a usable profile for attackers and competitors.",
+      "status": "needs_human_review",
+      "review_reasons": {
+        "0": "Threat drafted in the session from the person's points: confirm or edit it, then set Status to pass. No questions are written until then."
+      },
+      "cis_refs": [
+        "LLM-3.11",
+        "MCP-3.11",
+        "AGENT-3.11"
       ]
     },
     "DE.CM-06": {
@@ -194,5 +270,5 @@
       ]
     }
   },
-  "source_sha": "359aa1dda3bdd68a"
+  "source_sha": "ec7b9e60fbcaf5bd"
 }

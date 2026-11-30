@@ -10,7 +10,8 @@ names (`prepare_ai_bank.py external`) and this file. Do not read PDFs or other d
 - `threat`: what AI outside the organisation changes for this outcome. A person decided it: write from it.
 - `implementation_examples`: NIST's examples, shown to the client as the evidence to provide.
 - `cis_safeguards`: the CIS AI companion guide safeguards NIST links to the outcome (id, title, AI text): background
-  on what the threat looks like in practice. Never copy their text into a question.
+  on what the threat looks like in practice. Never copy their text into a question. Empty for an outcome NIST links
+  to no CIS safeguard (how the business itself is affected): write from the threat and the outcome alone.
 
 `questions_per_subcategory`: `min` and `max` questions per subcategory.
 
@@ -24,7 +25,8 @@ names (`prepare_ai_bank.py external`) and this file. Do not read PDFs or other d
    follow-up: who owns it, how often, or where it is recorded.
 4. **Short and single.** One "how" about one practice. No lists of asks ("including A, B and C"); details go after "for
    example". Plain words an owner can answer without guessing; no CSF or CIS ids, no jargon, no vendor names.
-5. **Supported.** Nothing the threat and the safeguard text do not support: no invented risk, number or practice.
+5. **Supported.** Nothing the threat, the outcome and the safeguard text (if any) do not support: no invented risk,
+   number or practice.
 
 Example, for "Identities and credentials are managed" with the threat "outside agents sign in and call your services
 on behalf of users, at machine speed": "How do you tell when a sign-in or an API call comes from an automated agent
