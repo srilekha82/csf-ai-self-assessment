@@ -1,0 +1,225 @@
+{
+  "recorded_at": "2026-12-01T14:15:50.357152+00:00",
+  "step": "ai_evidence",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_rmf_evidence_writer.md",
+      "sha": "f06a42bc63a42dd2"
+    },
+    {
+      "path": "prompts/ai_rmf_evidence_evaluator.md",
+      "sha": "433496a1c31dfe6a"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/evidence_areas2.json",
+    "sha": "667e142b81e061cd"
+  },
+  "store": {
+    "path": "data/ai/banks/question_bank_ai_rmf_areas.json",
+    "sha": "2244e46d4aad9fdd"
+  },
+  "output_snapshot": {
+    "MAP 1.1": {
+      "1": "The record, if any, of what each highest-criticality AI system does in the internal workflows it feeds (scores, classifies or recommends, and whose decisions it affects), the systems it covers, its named keeper and its last update date.",
+      "2": "The purpose description, if any, for each customer-facing AI system that answers customers (customers served, their expectations, consumer laws that apply), its named owner, the systems it covers and its last review date.",
+      "6": "The inventory entry, if any, for each AI agent showing its intended task, the processes it acts in, how much it may do on its own and its recorded business owner, with the agents it covers and its last update date.",
+      "7": "The deployment record, if any, for each hosted model behind a highest-criticality AI system (country it runs in, data residency laws, products that call it), its named keeper and its last update date."
+    },
+    "MAP 2.1": {
+      "1": "The model card or equivalent record, if any, for each model built or tuned (task, base model, tuning approach, known limits, how to interpret its output), the models it covers, its keeper and its last update date."
+    },
+    "MAP 2.2": {
+      "7": "The connection record or architecture diagram, if any, listing the internal systems, outside providers and internet destinations each AI tool or MCP server connects to, the tools it covers, its keeper and its last update date.",
+      "8": "The record, if any, of uses and settings outside each AI agent's approved use, the agents it covers, its named keeper and its last update date.",
+      "9": "The record or diagram, if any, of which agents and AI systems each AI agent calls or is called by, the agents it covers, its named keeper and its last update date."
+    },
+    "MAP 3.3": {
+      "6": "The list of tools enabled per AI use and the review record, if any, for the latest new tool added on a known MCP server before use, with the reviewer named and the AI uses the list covers.",
+      "7": "The approved scope, if any, for each AI agent (systems, tools, data and action types it may touch), the approver and approval date, and the agents it covers."
+    },
+    "MAP 3.5": {
+      "3": "The rule or repository setting, if any, that tags AI-assisted commits or pull requests, and one recent tagged pull request showing its review and approval, with the repositories the rule covers."
+    },
+    "MAP 4.2": {
+      "2": "The settings, if any, for each vendor AI feature in use (training opt-out, history retention, disabled features), the latest check that they are still set, who did it, and the vendor features covered.",
+      "4": "The software allowlist, blocked AI service list or browser extension restrictions, if any, that stop unvetted AI tools, the devices and users they cover, their maintainer and their last update date.",
+      "6": "The access controls, if any, on training, tuning and evaluation data and the test harness (who curates versus who trains, third-party data handling), the datasets they cover and their latest review record.",
+      "9": "The approved sources and versions list, the integrity check settings and the action isolation settings, if any, for the components each AI agent is built on, the agents covered and the latest review record."
+    },
+    "MEASURE 2.1": {
+      "2": "The test record, if any, for the latest test of a highest-criticality AI system's answers (test questions, scoring method, tools used, supplier model version), where such records are kept and the systems they cover."
+    },
+    "MEASURE 2.2": {
+      "1": "The consent record or notice, if any, for people's data used in training, tuning or evaluation datasets, and the list of datasets built from personal data that it covers."
+    },
+    "MEASURE 2.6": {
+      "4": "The pre-release safety evaluation report, if any, for the latest version of a model built or tuned (safety behaviour after tuning, behaviour beyond its knowledge limits), and the models and versions such reports cover."
+    },
+    "MEASURE 2.7": {
+      "4": "The check procedure, if any, for self-downloaded models, local runtimes, MCP servers or agent plugins (unsafe model file formats, access requested), and the record of the latest such check, if any."
+    },
+    "MEASURE 2.8": {
+      "6": "The rule or filter, if any, that flags high-impact AI answers to customers, the audit record of the latest flagged answer, if any, with its reviewer, and the customer-facing systems the rule covers."
+    },
+    "MANAGE 1.1": {
+      "3": "The go or no-go record, if any, for the latest model version released to others, showing the purpose criteria checked, the result and who signed it off."
+    },
+    "MANAGE 2.2": {
+      "8": "The access list and approval records, if any, for the weights, fine-tuned versions and system prompts of the models behind the most critical AI systems, with their encryption and backup settings and the models covered."
+    },
+    "MANAGE 2.4": {
+      "7": "The thresholds and procedure, if any, for blocking an AI input path (file uploads, prompts sent to the provider) on data leakage or prompt injection, who decides, the systems covered, and the latest block, if any.",
+      "10": "The procedure, if any, for disabling a tool or MCP server and revoking its tokens and sessions, the person responsible, the tools it covers and the record of its latest use, if any."
+    }
+  },
+  "review": [
+    {
+      "subcategory_id": "MAP 1.1",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 1.1",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 1.1",
+      "question_number": 6,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 1.1",
+      "question_number": 7,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 2.1",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 2.2",
+      "question_number": 7,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 2.2",
+      "question_number": 8,
+      "verdict": "fail",
+      "reason": "Check 1: ambiguous; \"record of uses and settings outside approved use\" reads as a log of out-of-scope use rather than the documented prohibited uses (agent card or inventory section) the question asks for."
+    },
+    {
+      "subcategory_id": "MAP 2.2",
+      "question_number": 9,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.3",
+      "question_number": 6,
+      "verdict": "fail",
+      "reason": "Check 4: \"if any\" attaches only to the review record; the per-use list of enabled tools is assumed to exist."
+    },
+    {
+      "subcategory_id": "MAP 3.3",
+      "question_number": 7,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.5",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 4.2",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 4.2",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 4.2",
+      "question_number": 6,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 4.2",
+      "question_number": 9,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.1",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.2",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.6",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.7",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.8",
+      "question_number": 6,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 1.1",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.2",
+      "question_number": 8,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.4",
+      "question_number": 7,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.4",
+      "question_number": 10,
+      "verdict": "pass",
+      "reason": ""
+    }
+  ]
+}

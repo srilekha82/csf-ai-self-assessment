@@ -1,0 +1,38 @@
+{
+  "recorded_at": "2026-12-01T14:15:50.416549+00:00",
+  "step": "ai_evidence",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_rmf_evidence_writer.md",
+      "sha": "f06a42bc63a42dd2"
+    },
+    {
+      "path": "prompts/ai_rmf_evidence_evaluator.md",
+      "sha": "433496a1c31dfe6a"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/evidence_foundation3.json",
+    "sha": "4bcc647a96db8919"
+  },
+  "store": {
+    "path": "data/ai/banks/question_bank_ai_rmf_foundation.json",
+    "sha": "36ae8688c6b97983"
+  },
+  "output_snapshot": {
+    "GOVERN 1.2": {
+      "3": "The AI rules and the risk and data governance documents they reference, if any, showing how sensitive data used with AI and third-party AI are handled, the named owner who keeps them aligned and the last review date."
+    }
+  },
+  "review": [
+    {
+      "subcategory_id": "GOVERN 1.2",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    }
+  ]
+}

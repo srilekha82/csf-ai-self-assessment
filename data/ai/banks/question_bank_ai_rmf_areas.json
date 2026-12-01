@@ -44,7 +44,8 @@
             "MAP 1.1 — suggested action 11",
             "MAP 1.1 — suggested action 16"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The record, if any, of what each highest-criticality AI system does in the internal workflows it feeds (scores, classifies or recommends, and whose decisions it affects), the systems it covers, its named keeper and its last update date."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you document the purpose of AI that answers customers directly, for example the customers it serves, their expectations and the consumer laws that apply to its answers? Who owns this description?",
@@ -63,7 +64,8 @@
             "MAP 1.1 — suggested action 9",
             "MAP 1.1 — suggested action 10"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The purpose description, if any, for each customer-facing AI system that answers customers (customers served, their expectations, consumer laws that apply), its named owner, the systems it covers and its last review date."
         },
         {
           "question_text": "For the vendor products you use, how do you record what each AI feature you have switched on is for, for example the business purpose it serves and the data and processes it acts on? Who owns each feature?",
@@ -133,7 +135,8 @@
           ],
           "cis_refs": [
             "AGENT-1.1"
-          ]
+          ],
+          "evidence_prompt": "The inventory entry, if any, for each AI agent showing its intended task, the processes it acts in, how much it may do on its own and its recorded business owner, with the agents it covers and its last update date."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you record the setting the model you host is deployed in, for example the country it runs in, the data residency laws that apply there and the products that call it? Who keeps this record current?",
@@ -149,7 +152,8 @@
             "MAP 1.1 — suggested action 1",
             "MAP 1.1 — suggested action 13"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The deployment record, if any, for each hosted model behind a highest-criticality AI system (country it runs in, data residency laws, products that call it), its named keeper and its last update date."
         }
       ]
     },
@@ -449,7 +453,8 @@
           "playbook_refs": [
             "MAP 2.1 — suggested action 1"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The model card or equivalent record, if any, for each model built or tuned (task, base model, tuning approach, known limits, how to interpret its output), the models it covers, its keeper and its last update date."
         }
       ]
     },
@@ -615,7 +620,8 @@
           "cis_refs": [
             "MCP-12.3",
             "MCP-12.4"
-          ]
+          ],
+          "evidence_prompt": "The connection record or architecture diagram, if any, listing the internal systems, outside providers and internet destinations each AI tool or MCP server connects to, the tools it covers, its keeper and its last update date."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you record what each AI agent must not be used for, for example situations or settings outside its approved use? Who keeps this current?",
@@ -647,7 +653,8 @@
           "playbook_refs": [
             "MAP 2.2 — suggested action 5"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The record or diagram, if any, of which agents and AI systems each AI agent calls or is called by, the agents it covers, its named keeper and its last update date."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you record which systems rely on the answers of the model you host, for example your own products, agents or other AI models? Who keeps this record current?",
@@ -1136,7 +1143,8 @@
           ],
           "cis_refs": [
             "AGENT-2.1"
-          ]
+          ],
+          "evidence_prompt": "The approved scope, if any, for each AI agent (systems, tools, data and action types it may touch), the approver and approval date, and the agents it covers."
         }
       ]
     },
@@ -1212,7 +1220,8 @@
             "MAP 3.5 — suggested action 1",
             "MAP 3.5 — suggested action 2"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The rule or repository setting, if any, that tags AI-assisted commits or pull requests, and one recent tagged pull request showing its review and approval, with the repositories the rule covers."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are high-impact answers from AI that answers customers caught for human review or handed to a person? Who does the review?",
@@ -1594,7 +1603,8 @@
           ],
           "cis_refs": [
             "LLM-15.4"
-          ]
+          ],
+          "evidence_prompt": "The settings, if any, for each vendor AI feature in use (training opt-out, history retention, disabled features), the latest check that they are still set, who did it, and the vendor features covered."
         },
         {
           "question_text": "How are base models and other components checked before you use them to build or tune a model, for example integrity checks or review for poisoning, backdoors and unsafe code? Who does the check?",
@@ -1638,7 +1648,8 @@
             "LLM-9.3",
             "LLM-9.4",
             "MCP-9.4"
-          ]
+          ],
+          "evidence_prompt": "The software allowlist, blocked AI service list or browser extension restrictions, if any, that stop unvetted AI tools, the devices and users they cover, their maintainer and their last update date."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you decide which classes of data may be sent to which AI model, for example under your data classification scheme? Who sets these rules?",
@@ -1679,7 +1690,8 @@
             "LLM-3.12",
             "LLM-6.1",
             "LLM-6.8"
-          ]
+          ],
+          "evidence_prompt": "The access controls, if any, on training, tuning and evaluation data and the test harness (who curates versus who trains, third-party data handling), the datasets they cover and their latest review record."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are the data stores the AI retrieves from protected, for example access rights carried into retrieval, protection against unauthorised change and separation from untrusted inputs? Who reviews these controls?",
@@ -1745,7 +1757,8 @@
             "AGENT-2.5",
             "AGENT-2.6",
             "AGENT-16.5"
-          ]
+          ],
+          "evidence_prompt": "The approved sources and versions list, the integrity check settings and the action isolation settings, if any, for the components each AI agent is built on, the agents covered and the latest review record."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you control which software may load and run with the model you host, for example only approved ML frameworks, serving runtimes and GPU libraries? Who reviews these controls?",
@@ -2067,7 +2080,8 @@
           "playbook_refs": [
             "MEASURE 2.1 — suggested action 1"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The test record, if any, for the latest test of a highest-criticality AI system's answers (test questions, scoring method, tools used, supplier model version), where such records are kept and the systems they cover."
         }
       ]
     },
@@ -2095,7 +2109,8 @@
             "MEASURE 2.2 — suggested action 6",
             "MEASURE 2.2 — suggested action 14"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The consent record or notice, if any, for people's data used in training, tuning or evaluation datasets, and the list of datasets built from personal data that it covers."
         },
         {
           "question_text": "For the models behind your most critical AI systems, how are the training and evaluation datasets checked to represent the population the model will serve, for example by age, region or language? Who reviews the result?",
@@ -2682,7 +2697,8 @@
           ],
           "cis_refs": [
             "LLM-16.3"
-          ]
+          ],
+          "evidence_prompt": "The pre-release safety evaluation report, if any, for the latest version of a model built or tuned (safety behaviour after tuning, behaviour beyond its knowledge limits), and the models and versions such reports cover."
         },
         {
           "question_text": "For your highest-criticality AI systems, how is it tested whether the AI declines or flags uncertainty, rather than making up facts, when asked beyond what it knows? Who reviews the results?",
@@ -2900,7 +2916,8 @@
           "cis_refs": [
             "LLM-2.5",
             "MCP-2.5"
-          ]
+          ],
+          "evidence_prompt": "The check procedure, if any, for self-downloaded models, local runtimes, MCP servers or agent plugins (unsafe model file formats, access requested), and the record of the latest such check, if any."
         },
         {
           "question_text": "For the models you build or tune, how are training, tuning and evaluation data tested for poisoning or tampering before use? Where are the results recorded?",
@@ -3178,7 +3195,8 @@
           ],
           "cis_refs": [
             "LLM-8.10"
-          ]
+          ],
+          "evidence_prompt": "The rule or filter, if any, that flags high-impact AI answers to customers, the audit record of the latest flagged answer, if any, with its reviewer, and the customer-facing systems the rule covers."
         },
         {
           "question_text": "How are actions a supplier's AI takes on your systems and data logged under its own identity, separate from the supplier's staff and your own users? Who reviews these logs?",
@@ -4026,7 +4044,8 @@
           ],
           "cis_refs": [
             "LLM-16.8"
-          ]
+          ],
+          "evidence_prompt": "The go or no-go record, if any, for the latest model version released to others, showing the purpose criteria checked, the result and who signed it off."
         },
         {
           "question_text": "When an AI tool or experiment is found in use without approval, how is it decided whether it is brought under approval and support or stopped? Who makes that decision?",
@@ -4273,7 +4292,8 @@
             "LLM-6.8",
             "LLM-3.11",
             "LLM-11.2"
-          ]
+          ],
+          "evidence_prompt": "The access list and approval records, if any, for the weights, fine-tuned versions and system prompts of the models behind the most critical AI systems, with their encryption and backup settings and the models covered."
         },
         {
           "question_text": "For your highest-criticality AI systems, how is the content the AI retrieves answers from kept current, for example removing outdated documents and making sure deletion or correction requests reach the index and embeddings? Who owns this?",
@@ -4807,7 +4827,8 @@
           "cis_refs": [
             "LLM-9.2",
             "LLM-17.9"
-          ]
+          ],
+          "evidence_prompt": "The thresholds and procedure, if any, for blocking an AI input path (file uploads, prompts sent to the provider) on data leakage or prompt injection, who decides, the systems covered, and the latest block, if any."
         },
         {
           "question_text": "When a dataset is found poisoned, tampered with or used unlawfully, how is it pulled from training and evaluation, and models built with it stopped or rolled back to a version without it? Who decides?",
@@ -4864,7 +4885,8 @@
             "MCP-6.2",
             "MCP-15.7",
             "MCP-17.4"
-          ]
+          ],
+          "evidence_prompt": "The procedure, if any, for disabling a tool or MCP server and revoking its tokens and sessions, the person responsible, the tools it covers and the record of its latest use, if any."
         },
         {
           "question_text": "For your highest-criticality AI systems, how is a model endpoint you host taken offline and its keys revoked when set thresholds are crossed, for example signs of model extraction, tampered model files or unsafe answers? Who decides?",
@@ -5632,5 +5654,5 @@
     "MCP": "4faa140a9b5f3071",
     "AGENT": "824ab8a2e829a11a"
   },
-  "source_sha": "bc3a30d1f25ac75a"
+  "source_sha": "d94ea537f76f11fe"
 }

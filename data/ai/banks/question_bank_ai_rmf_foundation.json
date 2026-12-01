@@ -80,7 +80,8 @@
             "consumer",
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The AI rules and the risk and data governance documents they reference, if any, showing how sensitive data used with AI and third-party AI are handled, the named owner who keeps them aligned and the last review date."
         },
         {
           "question_text": "How do you know whether anyone in your organisation uses AI tools or features, which ones, who uses them and with what data? Who would notice, and what would they compare it against?",
@@ -1361,5 +1362,5 @@
     "MCP": "4faa140a9b5f3071",
     "AGENT": "824ab8a2e829a11a"
   },
-  "source_sha": "ce1fe4e13ed5e1ea"
+  "source_sha": "eae19bd028974e0e"
 }

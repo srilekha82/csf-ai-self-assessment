@@ -1,5 +1,5 @@
-# Runs the unit tests (tests/test_*.py) on every pull request and every push to main.
-# The data checks (tests/check_*.py) are not run here: they test the committed banks and run at the end-to-end step.
+# Runs the unit tests (tests/test_*.py) and the data checks (tests/check_*.py: the committed banks and data files,
+# which need no CIS text) on every pull request and every push to main.
 name: Unit tests
 
 on:
@@ -18,3 +18,14 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: python -m unittest discover -s tests
+
+  data-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p "check_*.py"
