@@ -1,0 +1,202 @@
+{
+  "recorded_at": "2026-12-01T10:57:09.632159+00:00",
+  "step": "ai_mapping",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_rmf_mapping_drafter.md",
+      "sha": "e9a178e715168650"
+    },
+    {
+      "path": "prompts/ai_rmf_mapping_evaluator.md",
+      "sha": "b4d3c4018495ae54"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/mapping_customer_facing_draft2.json",
+    "sha": "377a3a282be5809d"
+  },
+  "store": {
+    "path": "data/ai/mapping.json",
+    "sha": "64b538a3b89800a1"
+  },
+  "output_snapshot": {
+    "area": "customer_facing",
+    "rows": [
+      {
+        "function": "MAP",
+        "subcategory": "MAP 1.1",
+        "cis_refs": [],
+        "why": "The customer-facing AI's purpose, its business value and expected benefits for customers and the business, the public users it serves and their expectations, and the impacts of its answers on customers and on what they then do are understood and documented.",
+        "also_covers": [
+          "MAP 1.4",
+          "MAP 3.1"
+        ]
+      },
+      {
+        "function": "MAP",
+        "subcategory": "MAP 1.6",
+        "cis_refs": [],
+        "why": "Requirements for the customer-facing AI, such as telling customers they deal with AI, protecting their privacy, accessibility and handing them to a person, are gathered from customers and the business and taken into account before it is designed or launched."
+      },
+      {
+        "function": "MAP",
+        "subcategory": "MAP 2.2",
+        "cis_refs": [],
+        "why": "The limits of the customer-facing AI (what it must not answer or decide) are documented and told to customers, with which processes and services come to depend on the AI channel."
+      },
+      {
+        "function": "MAP",
+        "subcategory": "MAP 3.2",
+        "cis_refs": [],
+        "why": "The costs of wrong, harmful or leaked answers reaching customers, and of the AI channel failing, being withdrawn or switched off once customers depend on it, are rated for likelihood and magnitude from expected use, past and public incidents and customer feedback, and examined against risk tolerance.",
+        "also_covers": [
+          "MAP 5.1"
+        ]
+      },
+      {
+        "function": "MAP",
+        "subcategory": "MAP 3.3",
+        "cis_refs": [],
+        "why": "The topics and tasks the customer-facing AI may handle are narrowed and documented, taking into account likely abuse by public users and where it replaces an existing customer channel."
+      },
+      {
+        "function": "MAP",
+        "subcategory": "MAP 3.5",
+        "cis_refs": [],
+        "why": "Human oversight of the customer-facing AI is defined: which high-impact answers are caught for human review or handed to a person before or after they reach the customer."
+      },
+      {
+        "function": "MEASURE",
+        "subcategory": "MEASURE 2.3",
+        "cis_refs": [],
+        "why": "The customer-facing AI is tested before launch and after changes in conditions like real public use, with real customer phrasing, volumes and channels and with UI/UX input, and the results are documented."
+      },
+      {
+        "function": "MEASURE",
+        "subcategory": "MEASURE 2.4",
+        "cis_refs": [
+          "LLM-8.11",
+          "LLM-13.1",
+          "LLM-13.3",
+          "LLM-3.13"
+        ],
+        "why": "The customer-facing AI is monitored in production for abuse, prompt injection attempts, leaked or harmful answers and outages of the channel.",
+        "also_covers": [
+          "MANAGE 4.1"
+        ]
+      },
+      {
+        "function": "MEASURE",
+        "subcategory": "MEASURE 2.6",
+        "cis_refs": [
+          "LLM-16.13",
+          "LLM-17.9"
+        ],
+        "why": "The customer-facing AI is shown to fail safely when asked beyond its limits or when it is down, refusing or handing customers to a person or another channel instead of answering wrongly."
+      },
+      {
+        "function": "MEASURE",
+        "subcategory": "MEASURE 2.7",
+        "cis_refs": [
+          "LLM-16.3",
+          "LLM-18.1",
+          "LLM-18.2",
+          "LLM-18.3",
+          "LLM-16.11",
+          "LLM-16.13"
+        ],
+        "why": "The public interface of the AI is red-teamed for prompt injection, jailbreaks, abuse and data leakage, and its resilience to attack and load is evaluated with countermeasures such as throttling."
+      },
+      {
+        "function": "MEASURE",
+        "subcategory": "MEASURE 2.8",
+        "cis_refs": [
+          "LLM-8.1",
+          "LLM-8.2",
+          "LLM-8.5",
+          "LLM-8.10"
+        ],
+        "why": "Customers are told they are dealing with AI and can get an explanation of an answer, and customer conversations and high-impact answers are logged and kept so they can be audited and accounted for.",
+        "also_covers": [
+          "MEASURE 2.9"
+        ]
+      },
+      {
+        "function": "MEASURE",
+        "subcategory": "MEASURE 2.10",
+        "cis_refs": [
+          "LLM-3.13",
+          "LLM-3.14"
+        ],
+        "why": "The risk that the customer-facing AI discloses personal or confidential data to the wrong customer is examined and monitored."
+      },
+      {
+        "function": "MEASURE",
+        "subcategory": "MEASURE 3.3",
+        "cis_refs": [],
+        "why": "Customers can report problems, give negative feedback and appeal an AI answer, and those reports are tracked, used in evaluating the customer-facing AI and fed into measurable improvements in its updates.",
+        "also_covers": [
+          "MAP 5.2",
+          "MANAGE 4.2"
+        ]
+      },
+      {
+        "function": "MANAGE",
+        "subcategory": "MANAGE 1.1",
+        "cis_refs": [],
+        "why": "A documented decision is made on whether the customer-facing AI meets its purpose and may be put in front of the public, and it is revisited while customers depend on it."
+      },
+      {
+        "function": "MANAGE",
+        "subcategory": "MANAGE 2.2",
+        "cis_refs": [
+          "LLM-16.10",
+          "LLM-16.11",
+          "LLM-13.10"
+        ],
+        "why": "Business rules and guardrails restrict what the customer-facing AI may say or do, and controls such as authentication and throttling limit abuse by public users."
+      },
+      {
+        "function": "MANAGE",
+        "subcategory": "MANAGE 2.3",
+        "cis_refs": [
+          "LLM-17.4",
+          "LLM-17.7"
+        ],
+        "why": "When a new attack or harmful behaviour of the customer-facing AI is found, there are procedures to respond and recover, including contingency for serving customers while it is fixed."
+      },
+      {
+        "function": "MANAGE",
+        "subcategory": "MANAGE 2.4",
+        "cis_refs": [
+          "LLM-17.9"
+        ],
+        "why": "The customer-facing AI can be switched off or withdrawn by assigned people, with a backup channel so customers who depend on it can still be served as before."
+      },
+      {
+        "function": "MANAGE",
+        "subcategory": "MANAGE 4.3",
+        "cis_refs": [
+          "LLM-17.1",
+          "LLM-17.2",
+          "LLM-17.4",
+          "LLM-17.8"
+        ],
+        "why": "Incidents and errors in the customer-facing AI, such as wrong or leaked answers, are tracked, responded to and communicated to the affected customers."
+      }
+    ],
+    "no_question": []
+  },
+  "review_file": "data/ai/bank_build/work/mapping_customer_facing_eval2.json",
+  "review": [
+    {
+      "kind": "note",
+      "function": "MEASURE",
+      "subcategory": "MEASURE 2.7",
+      "reason": "Attack testing (and the related MEASURE 2.10 leakage and MANAGE 2.2 guardrail and throttling rows) follows the threat, but the scope speaks only of customer reporting and catching and auditing high-impact answers; the scope may be too narrow."
+    }
+  ]
+}
