@@ -4859,11 +4859,8 @@
       ]
     },
     "MANAGE 3.2": {
-      "status": "needs_human_review",
+      "status": "pass",
       "turns": 2,
-      "review_reasons": {
-        "3": "check 4: Asks a one-off intake check per new version taken in (checksums, licence review), which is third-party intake verification, not the ongoing monitoring of the base weights and their withdrawal when they exceed risk tolerance that MANAGE 3.2 and the model row's why are about; ask how the base weights in use are kept under watch for tampering or licence changes and withdrawn when too risky."
-      },
       "rows_sha": "e9ca2ac503a8cce0",
       "rows": {
         "model_building|MANAGE 3.2": {
@@ -4876,15 +4873,6 @@
       "questions": [
         {
           "question_text": "How are the pre-trained base models you build on watched for new vulnerabilities and problems, for example published flaws in a model family or ended support, with a decision to replace one that becomes too risky? Who makes that decision?",
-          "rows": [
-            "model_building|MANAGE 3.2"
-          ],
-          "roles": [
-            "producer"
-          ],
-          "producer_flags": [
-            "built_on_existing_model"
-          ],
           "playbook_refs": [
             "MANAGE 3.2 — suggested action 2",
             "MANAGE 3.2 — suggested action 5"
@@ -4892,30 +4880,6 @@
           "cis_refs": [
             "LLM-2.2",
             "LLM-16.2"
-          ]
-        },
-        {
-          "question_text": "How are the AI components your model building relies on, for example tokenizers and fine-tuning or serving frameworks, watched for AI-specific vulnerabilities such as model file formats that run code when loaded, and replaced when too risky? Who owns this?",
-          "rows": [
-            "model_building|MANAGE 3.2"
-          ],
-          "roles": [
-            "producer"
-          ],
-          "producer_flags": [],
-          "playbook_refs": [
-            "MANAGE 3.2 — suggested action 3",
-            "MANAGE 3.2 — suggested action 4"
-          ],
-          "cis_refs": [
-            "LLM-2.4",
-            "LLM-16.2"
-          ]
-        },
-        {
-          "question_text": "How are the third-party base weights under your fine-tuned models verified as untampered and licensed for your use, for example checksums against the publisher's and a licence review for each new version taken in? Who signs this off?",
-          "rows": [
-            "model|MANAGE 3.2"
           ],
           "roles": [
             "producer"
@@ -4923,15 +4887,49 @@
           "producer_flags": [
             "built_on_existing_model"
           ],
+          "rows": [
+            "model_building|MANAGE 3.2"
+          ]
+        },
+        {
+          "question_text": "How are the AI components your model building relies on, for example tokenizers and fine-tuning or serving frameworks, watched for AI-specific vulnerabilities such as model file formats that run code when loaded, and replaced when too risky? Who owns this?",
+          "playbook_refs": [
+            "MANAGE 3.2 — suggested action 3",
+            "MANAGE 3.2 — suggested action 4"
+          ],
+          "cis_refs": [
+            "LLM-2.4",
+            "LLM-16.2"
+          ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "rows": [
+            "model_building|MANAGE 3.2"
+          ]
+        },
+        {
+          "question_text": "How are the third-party base weights under your fine-tuned models verified as untampered and licensed for your use, for example checksums against the publisher's and a licence review for each new version taken in? Who signs this off?",
           "playbook_refs": [
             "MANAGE 3.2 — suggested action 2",
             "MANAGE 3.2 — suggested action 4"
           ],
           "cis_refs": [
             "LLM-2.1"
+          ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [
+            "built_on_existing_model"
+          ],
+          "rows": [
+            "model|MANAGE 3.2"
           ]
         }
-      ]
+      ],
+      "decided_by": "human"
     },
     "MANAGE 4.1": {
       "status": "pass",
@@ -5421,5 +5419,5 @@
     "MCP": "4faa140a9b5f3071",
     "AGENT": "824ab8a2e829a11a"
   },
-  "source_sha": "f08c09e0c12075d3"
+  "source_sha": "bc3a30d1f25ac75a"
 }
