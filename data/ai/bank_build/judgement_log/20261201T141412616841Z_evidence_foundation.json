@@ -1,0 +1,86 @@
+{
+  "recorded_at": "2026-12-01T14:14:12.616464+00:00",
+  "step": "ai_evidence",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_rmf_evidence_writer.md",
+      "sha": "f06a42bc63a42dd2"
+    },
+    {
+      "path": "prompts/ai_rmf_evidence_evaluator.md",
+      "sha": "433496a1c31dfe6a"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/evidence_foundation2.json",
+    "sha": "af2ffe4bc523360b"
+  },
+  "store": {
+    "path": "data/ai/banks/question_bank_ai_rmf_foundation.json",
+    "sha": "a4c73f6a9be9e7bc"
+  },
+  "output_snapshot": {
+    "GOVERN 1.2": {
+      "2": "For the most recent AI system approved or changed, its approval or change record, if any, showing the trustworthiness checks made and who made them, and the checklist or criteria used, if any, with the AI systems they apply to.",
+      "3": "The AI policy or rules, if any, with their cross-references to the risk and data governance policies (for example sensitive data and third-party AI sections), the date they were last aligned and who reviewed them.",
+      "4": "The list of approved AI tools, if any, and the latest discovery report or extract compared against it (software inventory, network or expense data), if any, with their dates and the teams, tools and data they cover."
+    },
+    "GOVERN 1.3": {
+      "1": "The AI risk rating method or criteria, if any, and for one recent AI system the rating given, the level of assessment and oversight it set, who decided and the date."
+    },
+    "GOVERN 1.6": {
+      "1": "The AI system inventory or register the list was drawn from, if any, with its last update date and which teams, vendors and AI features in other software it covers.",
+      "3": "The entry, if any, for the highest-criticality AI system (documentation links, data used, incident contact) beside the entry for a lower-risk one, and the rule, if any, setting what detail each risk level needs."
+    },
+    "GOVERN 2.1": {
+      "2": "Minutes or notes of the latest AI risk meeting, if any, the documented escalation route, if any, and the latest concern raised through it, if any, with dates and the teams taking part."
+    }
+  },
+  "review": [
+    {
+      "subcategory_id": "GOVERN 1.2",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 1.2",
+      "question_number": 3,
+      "verdict": "fail",
+      "reason": "Check 4: assumes the AI rules carry cross-references to risk and data governance policies and a date they were last aligned, with no 'if any' on either."
+    },
+    {
+      "subcategory_id": "GOVERN 1.2",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 1.3",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 1.6",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 1.6",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 2.1",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    }
+  ]
+}

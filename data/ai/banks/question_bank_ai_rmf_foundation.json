@@ -65,7 +65,8 @@
             "consumer",
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "For the most recent AI system approved or changed, its approval or change record, if any, showing the trustworthiness checks made and who made them, and the checklist or criteria used, if any, with the AI systems they apply to."
         },
         {
           "question_text": "How do your rules for AI tie into your existing risk and data governance, for example the handling of sensitive data used with AI or AI supplied by third parties? Who keeps them aligned?",
@@ -93,7 +94,8 @@
             "consumer",
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The list of approved AI tools, if any, and the latest discovery report or extract compared against it (software inventory, network or expense data), if any, with their dates and the teams, tools and data they cover."
         },
         {
           "question_text": "For the models you build or tune, how are your standards for training applied, for example data quality checks, experiment design and the tests a model must pass before use? Who checks that they are met?",
@@ -126,7 +128,8 @@
             "consumer",
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The AI risk rating method or criteria, if any, and for one recent AI system the rating given, the level of assessment and oversight it set, who decided and the date."
         },
         {
           "question_text": "How, if at all, are the risk ratings of your different AI systems made comparable, and how often is a system's rating revisited when it or its use changes?",
@@ -282,7 +285,8 @@
             "GOVERN 1.6 — suggested action 1",
             "GOVERN 1.6 — suggested action 3"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The AI system inventory or register the list was drawn from, if any, with its last update date and which teams, vendors and AI features in other software it covers."
         },
         {
           "question_text": "How are new or changed AI systems added to your list of AI systems, for example when an AI feature is bought or a model is retrained? Who keeps the list up to date?",
@@ -309,7 +313,8 @@
             "GOVERN 1.6 — suggested action 3",
             "GOVERN 1.6 — suggested action 4"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The entry, if any, for the highest-criticality AI system (documentation links, data used, incident contact) beside the entry for a lower-risk one, and the rule, if any, setting what detail each risk level needs."
         }
       ]
     },
@@ -389,7 +394,8 @@
             "consumer",
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "Minutes or notes of the latest AI risk meeting, if any, the documented escalation route, if any, and the latest concern raised through it, if any, with dates and the teams taking part."
         },
         {
           "question_text": "How do you keep the people who check or approve an AI system independent of the people who built or bought it? Where are conflicts of interest declared or recorded?",
@@ -1355,5 +1361,5 @@
     "MCP": "4faa140a9b5f3071",
     "AGENT": "824ab8a2e829a11a"
   },
-  "source_sha": "1c3ad27e96857f3f"
+  "source_sha": "ce1fe4e13ed5e1ea"
 }
