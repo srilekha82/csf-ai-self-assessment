@@ -1292,11 +1292,8 @@
       ]
     },
     "MAP 4.1": {
-      "status": "needs_human_review",
+      "status": "pass",
       "turns": 2,
-      "review_reasons": {
-        "4": "check 3: The second ask from round 1 is only moved after the example ('and the data sent to them'): it still asks how tools are found and what data reaches them, two discovery practices."
-      },
       "rows_sha": "ce9da67b58f15826",
       "rows": {
         "code_generation|MAP 4.1": {
@@ -1336,30 +1333,22 @@
       "questions": [
         {
           "question_text": "How do you identify licence or intellectual property risks in code produced by AI coding assistants, for example code reproduced from licensed sources? Who reviews them?",
-          "rows": [
-            "code_generation|MAP 4.1"
-          ],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "MAP 4.1 — suggested action 1"
           ],
           "cis_refs": [],
-          "evidence_prompt": "The procedure or tool settings for checking AI-generated code for licence or intellectual property issues, the repositories covered, and the latest finding and its review, if any."
-        },
-        {
-          "question_text": "How do you assess each vendor's AI for technology and legal risks before and during use, for example the model provider it relies on, its data-use terms or what happens if the feature is withdrawn? How often is this repeated?",
-          "rows": [
-            "vendor_ai|MAP 4.1"
-          ],
           "roles": [
             "consumer",
             "producer"
           ],
           "producer_flags": [],
+          "rows": [
+            "code_generation|MAP 4.1"
+          ],
+          "evidence_prompt": "The procedure or tool settings for checking AI-generated code for licence or intellectual property issues, the repositories covered, and the latest finding and its review, if any."
+        },
+        {
+          "question_text": "How do you assess each vendor's AI for technology and legal risks before and during use, for example the model provider it relies on, its data-use terms or what happens if the feature is withdrawn? How often is this repeated?",
           "playbook_refs": [
             "MAP 4.1 — suggested action 1",
             "MAP 4.1 — suggested action 2",
@@ -1370,17 +1359,18 @@
             "LLM-15.4",
             "LLM-15.5"
           ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "rows": [
+            "vendor_ai|MAP 4.1"
+          ],
           "evidence_prompt": "The latest AI risk assessment for one vendor (underlying model provider, data-use terms, withdrawal of the feature), the vendor inventory it covers, and the date of the previous one."
         },
         {
           "question_text": "How do you keep a list of the base models, libraries and other third-party components used to build or tune your models, for example the source, licence and intellectual property risks of each? Who keeps it current?",
-          "rows": [
-            "model_building|MAP 4.1"
-          ],
-          "roles": [
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "MAP 4.1 — suggested action 3"
           ],
@@ -1388,19 +1378,17 @@
             "LLM-2.1",
             "LLM-16.4"
           ],
-          "evidence_prompt": "The inventory of base models, libraries and third-party components used to build or tune models (source, licence, IP risk), and its last update date."
-        },
-        {
-          "question_text": "How do you find any AI tools staff use without approval, for example AI features, experiments or local models, and the data sent to them? Who keeps this list?",
-          "rows": [
-            "invisible_usage|MAP 4.1"
-          ],
           "roles": [
-            "none",
-            "consumer",
             "producer"
           ],
           "producer_flags": [],
+          "rows": [
+            "model_building|MAP 4.1"
+          ],
+          "evidence_prompt": "The inventory of base models, libraries and third-party components used to build or tune models (source, licence, IP risk), and its last update date."
+        },
+        {
+          "question_text": "How do you find any AI tools staff use without approval, for example AI features, experiments or local models? Who keeps this list?",
           "playbook_refs": [
             "MAP 4.1 — suggested action 3"
           ],
@@ -1410,67 +1398,68 @@
             "LLM-1.5",
             "LLM-3.2"
           ],
+          "roles": [
+            "none",
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "rows": [
+            "invisible_usage|MAP 4.1"
+          ],
           "evidence_prompt": "The current list of unapproved AI tools found, the discovery tool or log source used to find them, and the date of the latest scan."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you check the AI provider's terms for whether prompts and files sent to the model are kept, used for training or seen by the provider? How often is this rechecked?",
-          "rows": [
-            "input|MAP 4.1"
+          "playbook_refs": [
+            "MAP 4.1 — suggested action 1"
           ],
+          "cis_refs": [],
           "roles": [
             "consumer",
             "producer"
           ],
           "producer_flags": [],
-          "playbook_refs": [
-            "MAP 4.1 — suggested action 1"
+          "rows": [
+            "input|MAP 4.1"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The review of each AI provider's terms on prompt and file retention, training use and provider access, covering the AI systems in scope, with the date of the latest check."
         },
         {
           "question_text": "How do you check your right to use each source of training, tuning and test data, for example the licence of a third-party or public dataset, or consent for reused feedback? Where is this recorded?",
-          "rows": [
-            "test_tuning_data|MAP 4.1"
-          ],
-          "roles": [
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "MAP 4.1 — suggested action 1",
             "MAP 4.1 — suggested action 3"
           ],
           "cis_refs": [],
-          "evidence_prompt": "The rights record for each training, tuning and test data source (licence of third-party or public datasets, consent for reused feedback), and its last update date."
-        },
-        {
-          "question_text": "For the models behind your most critical AI systems, how do you map the legal and intellectual property risks of the model itself, for example who owns the weights, the licence it is released under or the risk of it infringing others' rights? Who reviews this?",
-          "rows": [
-            "model|MAP 4.1"
-          ],
           "roles": [
             "producer"
           ],
           "producer_flags": [],
+          "rows": [
+            "test_tuning_data|MAP 4.1"
+          ],
+          "evidence_prompt": "The rights record for each training, tuning and test data source (licence of third-party or public datasets, consent for reused feedback), and its last update date."
+        },
+        {
+          "question_text": "For the models behind your most critical AI systems, how do you map the legal and intellectual property risks of the model itself, for example who owns the weights, the licence it is released under or the risk of it infringing others' rights? Who reviews this?",
           "playbook_refs": [
             "MAP 4.1 — suggested action 1"
           ],
           "cis_refs": [
             "LLM-2.1"
           ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "rows": [
+            "model|MAP 4.1"
+          ],
           "evidence_prompt": "The legal and IP review for one critical model (ownership of weights, licence, infringement risk), with the reviewer and review date."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you list the sources that feed the data the AI retrieves from, for example their owners or licence limits on use by the AI? Who keeps this list current?",
-          "rows": [
-            "source_data|MAP 4.1"
-          ],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "MAP 4.1 — suggested action 1",
             "MAP 4.1 — suggested action 3"
@@ -1479,18 +1468,18 @@
             "LLM-1.1",
             "LLM-3.2"
           ],
-          "evidence_prompt": "The source list for one AI system's retrieval data (source, owner, licence limits on AI use), covering all sources it ingests, and its last update date."
-        },
-        {
-          "question_text": "For your highest-criticality AI systems, how do you keep a list of the MCP servers and tools the AI can call, for example who runs each, what it can reach and the credentials it uses? Who keeps it current?",
-          "rows": [
-            "mcp_tools|MAP 4.1"
-          ],
           "roles": [
             "consumer",
             "producer"
           ],
           "producer_flags": [],
+          "rows": [
+            "source_data|MAP 4.1"
+          ],
+          "evidence_prompt": "The source list for one AI system's retrieval data (source, owner, licence limits on AI use), covering all sources it ingests, and its last update date."
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how do you keep a list of the MCP servers and tools the AI can call, for example who runs each, what it can reach and the credentials it uses? Who keeps it current?",
           "playbook_refs": [
             "MAP 4.1 — suggested action 3"
           ],
@@ -1502,18 +1491,18 @@
             "MCP-15.1",
             "MCP-16.4"
           ],
-          "evidence_prompt": "The inventory of MCP servers and tools the AI can call (operator, what each reaches, credentials or service accounts used), covering all AI systems in scope, and its last update date."
-        },
-        {
-          "question_text": "For your highest-criticality AI systems, how do you map the technology and legal risks of the third-party components each AI agent is built from, for example orchestration frameworks, models, memory stores or plug-ins? Who reviews these risks?",
-          "rows": [
-            "agent|MAP 4.1"
-          ],
           "roles": [
             "consumer",
             "producer"
           ],
           "producer_flags": [],
+          "rows": [
+            "mcp_tools|MAP 4.1"
+          ],
+          "evidence_prompt": "The inventory of MCP servers and tools the AI can call (operator, what each reaches, credentials or service accounts used), covering all AI systems in scope, and its last update date."
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how do you map the technology and legal risks of the third-party components each AI agent is built from, for example orchestration frameworks, models, memory stores or plug-ins? Who reviews these risks?",
           "playbook_refs": [
             "MAP 4.1 — suggested action 1",
             "MAP 4.1 — suggested action 3"
@@ -1522,18 +1511,18 @@
             "AGENT-2.1",
             "AGENT-16.4"
           ],
-          "evidence_prompt": "The component list and risk review for one AI agent (orchestration framework, models, memory stores, plug-ins), the agents covered, and the review date."
-        },
-        {
-          "question_text": "For your highest-criticality AI systems, how do you keep track of the AI software the model you host runs on, for example its serving runtime, model registry and GPU drivers, with their versions? Who keeps this current?",
-          "rows": [
-            "hosting|MAP 4.1"
-          ],
           "roles": [
             "consumer",
             "producer"
           ],
           "producer_flags": [],
+          "rows": [
+            "agent|MAP 4.1"
+          ],
+          "evidence_prompt": "The component list and risk review for one AI agent (orchestration framework, models, memory stores, plug-ins), the agents covered, and the review date."
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how do you keep track of the AI software the model you host runs on, for example its serving runtime, model registry and GPU drivers, with their versions? Who keeps this current?",
           "playbook_refs": [
             "MAP 4.1 — suggested action 3"
           ],
@@ -1542,9 +1531,18 @@
             "LLM-2.2",
             "LLM-2.4"
           ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "rows": [
+            "hosting|MAP 4.1"
+          ],
           "evidence_prompt": "The software inventory for each self-hosted model (serving runtime, model registry, GPU drivers, versions, support status), and the date of its last automated or manual update."
         }
-      ]
+      ],
+      "decided_by": "human"
     },
     "MAP 4.2": {
       "status": "pass",
@@ -5668,5 +5666,5 @@
     "MCP": "4faa140a9b5f3071",
     "AGENT": "824ab8a2e829a11a"
   },
-  "source_sha": "fe0348d05298feec"
+  "source_sha": "633030804319cdc9"
 }
