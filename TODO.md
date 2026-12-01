@@ -13,6 +13,26 @@ the AI banks are next.
      question asked of AI in use "none" does not assume an AI policy exists), the 25 External AI threats (7 have no
      CIS safeguards: their questions come from the threat and the CSF outcome), the evidence lines, and
      `record_bank.py ai-check`.
+   - **Decided in the pilot review (2026-12-01), to carry into the data, `DESIGN_RULES.md` and the docs before the full
+     build:**
+     - External AI is unknown outside AI coming in after the organisation's information, directly (scrapers, outside
+       agents and MCP clients reaching its applications) or through its people (AI-made phishing, deepfakes). It has
+       no area (an area is how the organisation uses AI): only the threat and its impact on the organisation (data,
+       process, people, assets; process = the business process or application must change). Add an Impact column.
+     - Suppliers are vendors: GV.SC-01, 02, 04, 05, 06, 07, 08, 09, 10, ID.AM-04, DE.CM-06 and ID.RA-08 (and their
+       supplier-agent questions) leave External AI for the vendor AI area; widen vendor AI's scope to a supplier's AI
+       acting with access given to the supplier, then `/ai-mapping vendor_ai`.
+     - PR.AA-05 left External AI (done): an agent using a real customer's identity is an authorised user; detecting the
+       bot and preventing mass abuse is the CSF sheet's monitoring and access control. Unauthorised agents reaching the
+       applications stay External AI (ID.AM-02).
+     - PR.AA-02 (deepfakes at KYC, help desk, supplier bank changes) stays External AI, impact process.
+     - Business continuity for an organisation using AI is not recorded in the areas yet: add the dependence threat
+       (the process comes to depend on the AI and cannot run as before when it fails, is withdrawn or is wrong) to
+       internal process and customer-facing, then `/ai-mapping` for both.
+     - AI RMF pilot: GOVERN 1.2's question for AI in use "none" asks whether the organisation knows what AI is used,
+       by whom and with what data (no rules assumed); MAP 1.6 hosting adds monitoring for suspicious requests as a
+       requirement; MEASURE 2.8 is all logging, add transparency (people know AI is involved, can get an explanation)
+       via its mapping rows; MANAGE 3.2 Q3 (tampered or poisoned base weights) is right, set it pass.
 2. **Data checks into CI:** one more job in `.github/workflows/unit-tests.yml` running
    `-m unittest discover -s tests -p "check_*.py"`, once the build makes them pass.
 3. **End-to-end run:** the data checks, then `/generate-questions` for the five typical clients in

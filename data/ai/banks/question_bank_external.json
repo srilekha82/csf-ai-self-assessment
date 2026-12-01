@@ -212,27 +212,6 @@
         }
       ]
     },
-    "PR.AA-05": {
-      "threat": "Outside AI agents can act on your systems with access your customers or partners delegated to them. Unlike a fixed integration, an agent decides what to do itself and can be steered by content it reads, so it may use everything that access allows, at machine speed. Least privilege should apply to delegated access: what can be delegated to an outside agent should be narrower than the person's own access, for example read-only or limited actions, with high-impact actions needing the person's confirmation. Staff giving their own access to an AI agent is not here: the AI RMF sheet asks about it under invisible AI usage.",
-      "status": "pass",
-      "cis_refs": [
-        "LLM-3.3",
-        "LLM-5.1",
-        "LLM-6.8",
-        "MCP-3.3",
-        "MCP-5.1",
-        "MCP-6.8",
-        "AGENT-3.3",
-        "AGENT-5.1",
-        "AGENT-6.8"
-      ],
-      "turns": 1,
-      "questions": [
-        {
-          "question_text": "When a customer or partner lets an outside AI agent act on your systems with their access, how do you keep what the agent can do narrower than what the person can do, for example read-only access or asking the person to confirm before a high-impact action? Who reviews those limits?"
-        }
-      ]
-    },
     "PR.AT-01": {
       "threat": "AI lets attackers write fluent, personal messages at scale and fake the voice or video of a manager or supplier, so the usual warning signs (poor wording, an unknown voice) are gone. Awareness training should teach staff to check any request for money, access or data through a second, known channel, however genuine it looks or sounds.",
       "decided_by": "human",
@@ -287,7 +266,7 @@
       ]
     }
   },
-  "source_sha": "7ce443178c5771f3",
+  "source_sha": "98fb752c435f81c5",
   "built_on": "2026-11-30",
   "guide_sha256_16": {
     "LLM": "fae3d032d78cd956",
