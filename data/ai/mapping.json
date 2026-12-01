@@ -19,13 +19,12 @@
           "subcategory": "MAP 1.1",
           "cis_refs": [],
           "why": "The internal decisions and workflows (HR, finance, approvals, operations) that AI output feeds are documented with their purpose and business value, the task the AI performs in them (such as scoring, classifying, summarising or recommending), the staff who use it and the people those decisions affect.",
-          "status": "needs_human_review",
+          "status": "pass",
           "also_covers": [
             "MAP 1.4",
             "MAP 2.1"
           ],
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -64,12 +63,11 @@
           "subcategory": "MAP 5.1",
           "cis_refs": [],
           "why": "Internal decisions made on AI output are rated by likelihood and magnitude of harm, the cost of errors to the organisation and the harm to staff and others affected, so high-impact decisions are known and treated differently.",
-          "status": "needs_human_review",
+          "status": "pass",
           "also_covers": [
             "MAP 3.2"
           ],
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
@@ -118,13 +116,11 @@
           "subcategory": "MEASURE 2.10",
           "cis_refs": [
             "LLM-3.1",
-            "LLM-3.3",
             "LLM-3.14"
           ],
           "why": "The privacy risk to staff and other people that AI-driven HR and approval decisions are made about is examined: profiling, use of their personal data beyond the decision's purpose, and insiders using the AI to look people up.",
-          "status": "needs_human_review",
-          "decided_by": "agent",
-          "review_reason": "LLM-3.3 is access control on retrieval stores and long-term memory against poisoning and exfiltration (Source data), not evidence of the privacy risk to the people AI-driven internal decisions are made about; drop it (LLM-3.1 and LLM-3.14 support the row). Note: The privacy of staff and others that AI-driven HR and approval decisions are made about is checked here, but the area's scope speaks only of checking, challenging, overriding and auditing decisions; the scope may be too narrow, or this may sit closer to Input (personal data sent to the model)."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
@@ -357,12 +353,11 @@
           "subcategory": "MAP 1.1",
           "cis_refs": [],
           "why": "Each customer-facing AI use is documented with its purpose and business value, the public users it serves and their expectations, how customers and the business use its answers, and the consumer laws and norms that apply to answers given directly to customers.",
-          "status": "needs_human_review",
+          "status": "pass",
           "also_covers": [
             "MAP 1.4"
           ],
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -385,9 +380,8 @@
           "subcategory": "MAP 3.1",
           "cis_refs": [],
           "why": "The benefits customers are meant to get from the AI are examined, with customer input on what they value, so they can be weighed against the harms.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -421,9 +415,8 @@
           "subcategory": "MEASURE 2.3",
           "cis_refs": [],
           "why": "Performance of the customer-facing AI is measured under real public conditions (unexpected, non-optimised use by customers), not only in the lab.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
@@ -435,12 +428,8 @@
             "LLM-3.13"
           ],
           "why": "The customer-facing AI is monitored in production for abuse, prompt injection attempts, leaked or harmful answers and outages of the channel.",
-          "also_covers": [
-            "MANAGE 4.1"
-          ],
-          "status": "needs_human_review",
-          "decided_by": "agent",
-          "review_reason": "Also covers MANAGE 4.1, which has its own row: keep one row, or clear the note."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
@@ -465,9 +454,8 @@
             "LLM-16.13"
           ],
           "why": "The public interface of the AI is red-teamed for prompt injection, jailbreaks, abuse and data leakage, and its resilience to attack and load is evaluated with countermeasures such as throttling.",
-          "status": "needs_human_review",
-          "decided_by": "agent",
-          "review_reason": "Note: Attack testing (and the related MEASURE 2.10 leakage and MANAGE 2.2 guardrail and throttling rows) follows the threat, but the scope speaks only of customer reporting and catching and auditing high-impact answers; the scope may be too narrow."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
@@ -492,22 +480,20 @@
             "LLM-3.13"
           ],
           "why": "Leaks of personal or confidential data in answers to customers are monitored and examined.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
           "subcategory": "MEASURE 3.3",
           "cis_refs": [],
           "why": "Customers have a way to report wrong or harmful answers and appeal outcomes, and these reports are counted, categorised and used in evaluating the customer-facing AI.",
-          "status": "needs_human_review",
+          "status": "pass",
           "also_covers": [
             "MAP 5.2",
             "MEASURE 4.2"
           ],
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "decided_by": "human"
         },
         {
           "function": "MANAGE",
@@ -555,9 +541,8 @@
           "subcategory": "MANAGE 4.1",
           "cis_refs": [],
           "why": "Post-deployment monitoring of the customer-facing AI is run in practice, capturing customer input, appeal and override, and changes to the application.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MANAGE",
@@ -598,12 +583,11 @@
           "subcategory": "MAP 1.1",
           "cis_refs": [],
           "why": "For each vendor product, the AI features in use are documented: what each is for and the business purpose it serves, who owns and uses it, and which of the org's data and processes it acts on.",
-          "status": "needs_human_review",
+          "status": "pass",
           "also_covers": [
             "MAP 1.4"
           ],
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -628,18 +612,16 @@
           "subcategory": "MAP 3.3",
           "cis_refs": [],
           "why": "Each vendor AI feature is scoped to the systems, data classes and uses it may touch, so the data it is exposed to is limited.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MAP",
           "subcategory": "MAP 3.5",
           "cis_refs": [],
           "why": "Which actions a supplier's AI may take on the organisation's systems or data only with a person's approval (admin, infrastructure or destructive changes, bulk data access) is defined and documented.",
-          "status": "needs_human_review",
-          "decided_by": "agent",
-          "review_reason": "Note: Human approval of actions a supplier's AI takes on the organisation's systems is a sound question, but the scope's 'Here' list (found, contracts, checked, monitored, incident response, removal) does not name oversight of the supplier's AI actions; the scope may be too narrow."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -650,9 +632,8 @@
             "LLM-15.5"
           ],
           "why": "Before and during use, each vendor's AI is mapped for its technology and legal risks: the model provider it relies on, its terms of service and data-use terms, IP or licensing questions about what it produces, and what happens to the processes that depend on it when the feature fails or is withdrawn.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -661,9 +642,8 @@
             "LLM-15.4"
           ],
           "why": "The controls for each vendor AI feature (training opt-out, history retention off, risky features disabled) are identified and documented.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -764,10 +744,9 @@
             "LLM-15.2",
             "LLM-15.4"
           ],
-          "why": "Each vendor's AI is re-assessed on a set cycle and whenever the vendor gives notice of a change or one is detected: the agreed controls are checked as still applied, and a decision is recorded to accept, adjust the controls, or switch the feature off.",
-          "status": "needs_human_review",
-          "decided_by": "human",
-          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
+          "why": "Each supplier's AI is re-assessed on a set cycle, shorter than for software without AI given faster attacks and a larger attack surface, and whenever the supplier gives notice of a change or one is detected; the agreement gives a right to audit or requires the supplier's own audit reports covering its AI, and notice of AI incidents or issues; the agreed controls are checked as still applied, and a decision is recorded to accept, adjust the controls, or switch the feature off.",
+          "status": "pass",
+          "decided_by": "human"
         },
         {
           "function": "MANAGE",
@@ -2876,5 +2855,5 @@
       "no_question": []
     }
   },
-  "source_sha": "dc62212bc5c63fba"
+  "source_sha": "534f2d88c8559247"
 }

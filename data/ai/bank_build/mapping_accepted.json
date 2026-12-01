@@ -1,8 +1,8 @@
 {
-  "accepted_on": "2026-11-30",
-  "note": "mapping is good",
+  "accepted_on": "2026-12-01",
+  "note": "2026-12-01: user accepted the re-drafted internal_process, customer_facing and vendor_ai mapping (business continuity, suppliers' AI, MEASURE 2.8 transparency) after review; dropped LLM-3.3 on internal_process MEASURE 2.10, cleared MEASURE 2.4's also-covers MANAGE 4.1 (customer_facing), extended vendor_ai MANAGE 3.1 with audit rights or reports and incident notice; scope notes left to the CSF",
   "areas": 14,
-  "rows": 237,
+  "rows": 239,
   "unreached": [],
-  "mapping_sha": "cad5d4523d011286"
+  "mapping_sha": "a3a698bbb4129a2b"
 }
