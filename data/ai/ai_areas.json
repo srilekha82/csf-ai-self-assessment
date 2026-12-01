@@ -1,7 +1,7 @@
 {
   "description": "AI areas of the AI RMF assessment: the ways AI is used and the components of the AI ecosystem, each with its scope, its AI threat and the attack areas it impacts. Generated from data/ai/authoring/ai_areas.xlsx by scripts/sheet_io.py import; the spreadsheet is the decision, edit it, not this file. Model: docs/ai-rmf-model.md.",
   "source": "data/ai/authoring/ai_areas.xlsx",
-  "source_sha": "e6ee05ff0742543b",
+  "source_sha": "2372de6066bfa6db",
   "generated_by": "scripts/sheet_io.py import ai_areas",
   "ai_areas": [
     {
@@ -15,7 +15,7 @@
         "people"
       ],
       "scope": "AI output driving internal decisions and workflows (HR, finance, approvals, operations); staff are the users. Here: how staff check, challenge and override it, and how high-impact decisions made on it are caught and audited. Not here: whether the output is wrong or biased (Output).",
-      "threat": "Over-reliance, misuse by insiders, decisions made on wrong output, which in turn affect the other people involved."
+      "threat": "Over-reliance, misuse by insiders, decisions made on wrong output, which in turn affect the other people involved. The process comes to depend on the AI: when the AI fails, is withdrawn or proves wrong, the business cannot run the process as before (fewer staff, skills lost, no manual route left)."
     },
     {
       "id": "code_generation",
@@ -41,7 +41,7 @@
         "people"
       ],
       "scope": "AI the public uses, whose output reaches customers directly. Here: how customers report problems and negative feedback, and how high-impact answers are caught and audited. Not here: whether answers are wrong or biased (Output).",
-      "threat": "Public users can attack the AI (prompt injection, abuse); wrong, harmful or leaked answers in front of customers; incorrect information that changes what the customer or the process then does."
+      "threat": "Public users can attack the AI (prompt injection, abuse); wrong, harmful or leaked answers in front of customers; incorrect information that changes what the customer or the process then does. Customers come to depend on the AI channel: when it fails, is withdrawn or must be switched off, the business cannot serve them as before."
     },
     {
       "id": "vendor_ai",
@@ -50,10 +50,11 @@
       "applies_to": "both",
       "impact": [
         "data",
-        "process"
+        "process",
+        "assets"
       ],
-      "scope": "Vendors and products the org uses that run AI on the org's data (Jira, Slack, ServiceNow, GitHub, RPA).",
-      "threat": "The org does not control how the vendor uses its data with AI or LLMs: data flows to the vendor's model provider, the vendor may keep or train on it, and its AI features can change without notice, including how they read and act on the org's data. The same threats the org faces when using AI apply, on one more surface to know about."
+      "scope": "Vendors and suppliers the org uses that run AI on the org's data (Jira, Slack, ServiceNow, GitHub, RPA), or whose own AI (models, agents, MCP tools) acts on the org's systems or data with access given to the supplier. Here: how the supplier's AI is found, covered in contracts, checked before onboarding and when it changes, monitored, included in incident response, and removed when the relationship ends.",
+      "threat": "The org does not control how the vendor uses its data with AI or LLMs: data flows to the vendor's model provider, the vendor may keep or train on it, and its AI features can change without notice, including how they read and act on the org's data. The same threats the org faces when using AI apply, on one more surface to know about. A supplier with legitimate access may add AI that decides what to do with that access: its agents and tools can be steered or compromised while still using valid access, and contracts, due diligence and offboarding written for people and fixed software do not cover them."
     },
     {
       "id": "model_building",
