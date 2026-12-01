@@ -61,12 +61,17 @@
         "process",
         "assets"
       ],
-      "decided_by": "human",
       "status": "pass",
       "cis_refs": [
         "LLM-14.9",
         "MCP-14.9",
         "AGENT-14.9"
+      ],
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "Who has the authority to block or disable outside access quickly when automated callers, for example other people's AI agents calling your services, abuse it, and how is that authority made known to the people who must act on it?"
+        }
       ]
     },
     "ID.AM-02": {
@@ -75,12 +80,17 @@
         "assets",
         "data"
       ],
-      "decided_by": "human",
       "status": "pass",
       "cis_refs": [
         "LLM-2.1",
         "MCP-2.1",
         "AGENT-2.1"
+      ],
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "How does your inventory of software, services and systems record which of them outside callers, including bots and AI agents, can reach and through what interface, for example an API or an MCP server in front of cloud resources? Who keeps that part of the inventory current?"
+        }
       ]
     },
     "ID.RA-03": {
@@ -139,12 +149,17 @@
         "people",
         "data"
       ],
-      "decided_by": "human",
       "status": "pass",
       "cis_refs": [
         "LLM-14.1",
         "MCP-14.1",
         "AGENT-14.1"
+      ],
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "How do you train staff to check a request for money, access or data through a second, known channel, even when the message is fluent and personal or the voice or video seems to be a manager or supplier they know? How often is this tested?"
+        }
       ]
     },
     "PR.DS-01": {
@@ -152,12 +167,17 @@
       "impact": [
         "data"
       ],
-      "decided_by": "human",
       "status": "pass",
       "cis_refs": [
         "LLM-3.11",
         "MCP-3.11",
         "AGENT-3.11"
+      ],
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "How do you review what your public web pages and documents give away when AI tools can collect and combine them at scale, for example staff names, internal structure, technology used or pricing logic? Who decides what is removed?"
+        }
       ]
     },
     "RS.MA-01": {
@@ -166,12 +186,20 @@
         "process",
         "data"
       ],
-      "decided_by": "human",
       "status": "pass",
       "cis_refs": [
         "LLM-17.4",
         "MCP-17.4",
         "AGENT-17.4"
+      ],
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "How does your incident response plan handle an incident caused by AI from outside, for example blocking an outside agent or automated source quickly and quarantining the content that steered it so it cannot steer the next one?"
+        },
+        {
+          "question_text": "How do you update the response plan from each new AI-enabled attack, your own and those reported publicly, such as a new deepfake or agent technique? Who owns those updates?"
+        }
       ]
     },
     "RS.AN-03": {
@@ -180,17 +208,25 @@
         "data",
         "process"
       ],
-      "decided_by": "human",
       "status": "pass",
       "cis_refs": [
         "LLM-17.8",
         "MCP-17.8",
         "AGENT-17.8"
+      ],
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "When an outside AI agent has caused harm, how do you trace its actions back to the content that steered it, for example an email, document or web page with hidden instructions, using records of which agent acted, what it read and what it did?"
+        },
+        {
+          "question_text": "How is what each such incident shows about new ways of steering AI recorded and fed back into detection and the response plan? Who makes sure it happens?"
+        }
       ]
     }
   },
-  "source_sha": "5f0de9c52a070b5e",
-  "built_on": "2026-11-30",
+  "source_sha": "5dc0ca54cf3ff958",
+  "built_on": "2026-12-01",
   "guide_sha256_16": {
     "LLM": "fae3d032d78cd956",
     "MCP": "4faa140a9b5f3071",
