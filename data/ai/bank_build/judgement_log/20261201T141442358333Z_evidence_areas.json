@@ -1,0 +1,652 @@
+{
+  "recorded_at": "2026-12-01T14:14:42.357851+00:00",
+  "step": "ai_evidence",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_rmf_evidence_writer.md",
+      "sha": "f06a42bc63a42dd2"
+    },
+    {
+      "path": "prompts/ai_rmf_evidence_evaluator.md",
+      "sha": "433496a1c31dfe6a"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/evidence_areas_map.json",
+    "sha": "1ef8b08dd24449e3"
+  },
+  "store": {
+    "path": "data/ai/banks/question_bank_ai_rmf_areas.json",
+    "sha": "9350ef7a6e383d64"
+  },
+  "output_snapshot": {
+    "MAP 1.1": {
+      "1": "The use-case record for each AI system feeding an internal decision or workflow (what it does, decisions and people affected, owner), covering all such systems, and its last review date.",
+      "2": "The purpose statement for each customer-facing AI (customers served, their expectations, applicable consumer laws, owner), covering every such channel, with its last review date.",
+      "3": "The register of vendor AI features switched on (business purpose, data and processes acted on, owner per feature), covering all vendors in use, with its last update date.",
+      "4": "The intended-use document for one model built or tuned (uses, users, release settings) with its approval record, and the list of models it applies to.",
+      "5": "The definition of expected answers for one AI system, such as a reference set of typical questions with expected answers, who set it, and when it was last updated.",
+      "6": "The inventory entry for each AI agent (intended task, processes it acts in, level of autonomy, business owner), covering all agents in use, and its last update date.",
+      "7": "The deployment record for each self-hosted model (country it runs in, applicable data residency laws, calling products), covering all hosted models, and its last update date."
+    },
+    "MAP 1.4": {
+      "1": "The latest business case review for self-hosting versus a provider API (GPU and running costs against alternatives, decision), the hosted models it covers, and the dates of the last two reviews."
+    },
+    "MAP 1.6": {
+      "1": "The signed-off requirements for one AI use in an internal workflow (required accuracy, review points, manual fallback), showing input from process owners and staff, and the list of workflows covered.",
+      "2": "The signed-off requirements for one customer-facing AI (AI disclosure, handover to a person, other customer needs), with the customer or business input they came from and the sign-off date.",
+      "3": "The AI requirements set for suppliers (data use and retention, notice of feature changes, limits on agent actions) and the matching clauses in one recent supplier contract.",
+      "4": "The security, privacy and safety requirements for one model built or tuned, with records showing how they shaped base model choice and release, and who set them.",
+      "5": "The agreed rules for what may be sent to each AI model (data privacy, provider retention and training, residency), the parties who agreed them, and the date they were last reviewed.",
+      "6": "The agreed accuracy, consistency and fairness levels for one AI system's answers, with the record of agreement by the people relying on them and the date set.",
+      "7": "The decision record for one critical model listing which weights, system prompts and configurations must stay confidential or unaltered and what its API may expose, with who decided and when.",
+      "8": "The access rules applied to retrieved content (by role or data classification), the retrieval configuration enforcing them for one AI system, and who set them and when.",
+      "9": "The signed-off requirements for one AI agent (what it may do alone, hand-back points, whose rights it acts with), with operator and user input and the sign-off date, and the list of agents covered.",
+      "10": "The hosting requirements for one self-hosted model's serving endpoints (availability, isolation, spending limits, suspicious request monitoring), with who set them and when."
+    },
+    "MAP 2.1": {
+      "1": "The model card for one model built or tuned (task, base model, tuning approach, known limits, how to interpret output), the list of models with cards, and the date each was last updated."
+    },
+    "MAP 2.2": {
+      "1": "The user guidance on the AI's limits (unreliable topics, when to check or override output) for one AI system, where it is published to the people relying on it, and its last update date.",
+      "2": "The developer guidance on AI coding assistant limits (invented packages or APIs, outdated or unsafe patterns), where it is kept, and the date it was last updated.",
+      "3": "The limits shown to customers by one customer-facing AI (what it must not answer or decide), such as its disclosure text or screenshots, with the decision record setting them.",
+      "4": "The published limits for one model version given to others (knowledge gaps, out-of-scope uses, where a person should check output), such as its model card or release notes, and where recipients find it.",
+      "5": "The data flow record or diagram showing where prompts, pasted text and uploaded files go (models, outside providers) for each AI system covered, and its last update date.",
+      "6": "The user-facing note on what the retrieved data does not cover and where answers should not be relied on, for one AI system, and its last update date.",
+      "7": "The architecture diagram or connection register for each AI tool or MCP server (internal systems, outside providers, internet), covering all tools in use, and its last update date.",
+      "8": "The inventory entry for each AI agent listing prohibited uses and settings outside its approved use, covering all agents in use, and its last update date.",
+      "9": "The record or diagram of agent-to-agent and agent-to-AI system calls along each chain, covering all agents in use, and its last update date.",
+      "10": "The architecture diagram or dependency list of systems relying on each self-hosted model's answers (products, agents, other models), and its last update date."
+    },
+    "MAP 2.3": {
+      "1": "The test design for one AI system's answers (how test cases were chosen to match real questions and users), with the reviewer and review date.",
+      "2": "The data selection record for one model built or tuned (sources of training, tuning and evaluation data, checks of availability, representativeness and suitability) and the data inventory entries.",
+      "3": "The intake check record for content added to one AI system's retrieval data (source, suitability, currency), the latest completed check, and the procedure it follows."
+    },
+    "MAP 3.1": {
+      "1": "The latest review comparing expected and actual benefit of AI code generation (such as productivity or code quality measures), the teams it covers, and the dates of the last two reviews.",
+      "2": "The latest customer feedback results on the benefit of one customer-facing AI (survey or interviews), and the record weighing that benefit against identified harms.",
+      "3": "The benefit assessment for one recently enabled supplier AI feature or supplier agent access, with the record weighing it against the risks and who signed it off.",
+      "4": "The latest survey, interview notes or analysis of why staff use unapproved AI tools and the needs they meet, with the follow-up checking approved alternatives.",
+      "5": "The decision record for connecting one data store to an AI system, weighing its benefit against the data exposed, with who decided and when.",
+      "6": "The latest user review of one AI agent's benefit against its autonomy (time saved, error rate compared with a person), the agents it covers, and its date."
+    },
+    "MAP 3.2": {
+      "1": "The risk assessment for one customer-facing AI rating the cost of wrong or leaked answers and channel failure, compared against the stated risk tolerance, with its date.",
+      "2": "The risk assessment for one AI system rating the cost and people harmed by wrong, made-up, inconsistent or biased answers, compared against risk tolerance, and its date.",
+      "3": "The risk rating for one AI system's retrieval data (leakage to the wrong person, exfiltration through the AI, poisoning), compared against risk tolerance, and its date.",
+      "4": "The latest threat model or risk assessment for one AI tool or MCP server rating misuse of its permissions or attacker steering, the tools it covers, and the date of the previous one.",
+      "5": "The risk rating for one self-hosted model (compromise, endpoint outage, runaway GPU spend), compared against risk tolerance, and its date."
+    },
+    "MAP 3.3": {
+      "1": "The approved list of internal decisions and process steps AI output may and may not drive, for each AI system covered, with the latest change approval.",
+      "2": "The policy or standard setting where AI code generation is allowed (repositories, languages, tasks) and not allowed, and the latest approved exception, if any.",
+      "3": "The approved topic and task scope for one customer-facing AI, the configuration enforcing it, and the abuse cases considered when it was set.",
+      "4": "The approved scope for each vendor AI feature (systems, data classes, uses it may touch), the settings applying it, and the approval date.",
+      "5": "The approved data and classification levels for each retrieval store, set against who can query the AI, with the approval record and its date.",
+      "6": "The list of tools enabled per AI use with the reason each is needed, and the latest review record of a new tool on a known MCP server before use.",
+      "7": "The approved scope for each AI agent (systems, tools, data, kinds of action), the permission settings enforcing it, and the approval date, covering all agents in use."
+    },
+    "MAP 3.5": {
+      "1": "The list of AI outputs in internal decisions that need human review or sign-off, the procedure, and a recent review record showing who reviewed.",
+      "2": "The training material for staff on challenging AI output in internal decisions, its completion records, and the date of the latest session.",
+      "3": "The tagging rule for AI-assisted commits or pull requests, the branch protection or review settings requiring approval, and a recent example of an approved AI-assisted change.",
+      "4": "The escalation or handover rule for high-impact customer-facing AI answers, its configuration, and a recent review or handover record.",
+      "5": "The list of supplier AI actions on your systems or data that need a person's approval (admin, destructive, bulk access), the settings enforcing it, and a recent approval record, if any.",
+      "6": "The list of AI actions needing approval before they run (writes, deletes, payments, irreversible changes), the tool or agent settings enforcing it, and a recent approval record."
+    },
+    "MAP 4.1": {
+      "1": "The procedure or tool settings for checking AI-generated code for licence or intellectual property issues, the repositories covered, and the latest finding and its review, if any.",
+      "2": "The latest AI risk assessment for one vendor (underlying model provider, data-use terms, withdrawal of the feature), the vendor inventory it covers, and the date of the previous one.",
+      "3": "The inventory of base models, libraries and third-party components used to build or tune models (source, licence, IP risk), and its last update date.",
+      "4": "The current list of unapproved AI tools found, the discovery tool or log source used to find them, and the date of the latest scan.",
+      "5": "The review of each AI provider's terms on prompt and file retention, training use and provider access, covering the AI systems in scope, with the date of the latest check.",
+      "6": "The rights record for each training, tuning and test data source (licence of third-party or public datasets, consent for reused feedback), and its last update date.",
+      "7": "The legal and IP review for one critical model (ownership of weights, licence, infringement risk), with the reviewer and review date.",
+      "8": "The source list for one AI system's retrieval data (source, owner, licence limits on AI use), covering all sources it ingests, and its last update date.",
+      "9": "The inventory of MCP servers and tools the AI can call (operator, what each reaches, credentials or service accounts used), covering all AI systems in scope, and its last update date.",
+      "10": "The component list and risk review for one AI agent (orchestration framework, models, memory stores, plug-ins), the agents covered, and the review date.",
+      "11": "The software inventory for each self-hosted model (serving runtime, model registry, GPU drivers, versions, support status), and the date of its last automated or manual update."
+    },
+    "MAP 4.2": {
+      "1": "The approved package sources, the check that blocks unknown or unapproved packages suggested by AI coding assistants, and a recent extract of its results.",
+      "2": "The current settings of each vendor AI feature (training opt-out, history retention, disabled features), the matching contract terms, and the date of the last check they remain set.",
+      "3": "The pre-use check record for one base model or component (integrity check, review for poisoning, backdoors or unsafe code), and the procedure it follows.",
+      "4": "The software allowlist, blocked AI service or DNS and URL filter rules, and browser extension restrictions in place, with the date of their last update.",
+      "5": "The rules mapping data classes to the AI models allowed to receive them, the control enforcing them, and the date they were last reviewed.",
+      "6": "The access control list and role separation for training, tuning and evaluation data and the test harness, the integrity protection used, and the date of the last review.",
+      "7": "The access control settings of one retrieval store (permissions carried into retrieval, change protection, separation from untrusted inputs), and the date of the last control review.",
+      "8": "The approval record for one tool or MCP server, the allowlist of approved tools and versions, and the procedure for granting access.",
+      "9": "The approved sources and versions list for one AI agent's components, the integrity check settings, the isolation of its action runtime, and the date of the last review.",
+      "10": "The allowlist of software and libraries permitted with each self-hosted model (ML frameworks, serving runtimes, GPU libraries), how it is enforced, and the date of the last review."
+    },
+    "MAP 5.1": {
+      "1": "The rating scale for harm from internal decisions made on AI output and the completed rating for one AI system, with its date.",
+      "2": "The risk rating for one supplier's AI (data leakage or training use, damage from admin access), the suppliers covered, and the dates of the last two ratings.",
+      "3": "The assessment for the latest unapproved AI use found, if any (data involved, frequency, severity), and the prioritised list of follow-up actions.",
+      "4": "The risk assessment for inputs to one AI system (sensitive data in prompts, hidden instructions in uploaded files), with the reviewer and review date.",
+      "5": "The latest threat model or red team report for one AI system's answers, the systems it covers, and the date of the previous one.",
+      "6": "The risk assessment for one critical model covering theft, extraction through its API and tampering, with the reviewer and review date.",
+      "7": "The threat model or risk assessment for one AI agent's actions (chained or irreversible actions, manipulated input), compared against risk tolerance, and its date."
+    },
+    "MAP 5.2": {
+      "1": "The latest staff survey or interview record on AI tools and experiments in use and the needs behind them, the teams it covered, and the date of the previous one."
+    }
+  },
+  "review": [
+    {
+      "subcategory_id": "MAP 1.1",
+      "question_number": 1,
+      "verdict": "fail",
+      "reason": "Check 1: question is limited to the highest-criticality AI systems, but the prompt demands coverage of all AI systems feeding internal decisions, a different scope."
+    },
+    {
+      "subcategory_id": "MAP 1.1",
+      "question_number": 2,
+      "verdict": "fail",
+      "reason": "Check 1: question is limited to the highest-criticality AI systems, but the prompt demands coverage of all customer-facing channels, a different scope."
+    },
+    {
+      "subcategory_id": "MAP 1.1",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 1.1",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 1.1",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 1.1",
+      "question_number": 6,
+      "verdict": "fail",
+      "reason": "Check 1: question is limited to the highest-criticality AI systems, but the prompt demands coverage of all agents in use, a different scope."
+    },
+    {
+      "subcategory_id": "MAP 1.1",
+      "question_number": 7,
+      "verdict": "fail",
+      "reason": "Check 1: question is limited to the highest-criticality AI systems, but the prompt demands coverage of all hosted models, a different scope."
+    },
+    {
+      "subcategory_id": "MAP 1.4",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 1.6",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 1.6",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 1.6",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 1.6",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 1.6",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 1.6",
+      "question_number": 6,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 1.6",
+      "question_number": 7,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 1.6",
+      "question_number": 8,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 1.6",
+      "question_number": 9,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 1.6",
+      "question_number": 10,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 2.1",
+      "question_number": 1,
+      "verdict": "fail",
+      "reason": "Check 4: asserts a model card exists for each model; the question gives a model card only as an example, and no 'or equivalent' / 'if any'."
+    },
+    {
+      "subcategory_id": "MAP 2.2",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 2.2",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 2.2",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 2.2",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 2.2",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 2.2",
+      "question_number": 6,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 2.2",
+      "question_number": 7,
+      "verdict": "fail",
+      "reason": "Check 1: question is limited to the highest-criticality AI systems, but the prompt demands coverage of all tools in use, a different scope."
+    },
+    {
+      "subcategory_id": "MAP 2.2",
+      "question_number": 8,
+      "verdict": "fail",
+      "reason": "Check 1: question is limited to the highest-criticality AI systems, but the prompt demands coverage of all agents in use, a different scope."
+    },
+    {
+      "subcategory_id": "MAP 2.2",
+      "question_number": 9,
+      "verdict": "fail",
+      "reason": "Check 1: question is limited to the highest-criticality AI systems, but the prompt demands coverage of all agents in use, a different scope."
+    },
+    {
+      "subcategory_id": "MAP 2.2",
+      "question_number": 10,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 2.3",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 2.3",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 2.3",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.1",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.1",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.1",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.1",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.1",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.1",
+      "question_number": 6,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.2",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.2",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.2",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.2",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.2",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.3",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.3",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.3",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.3",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.3",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.3",
+      "question_number": 6,
+      "verdict": "fail",
+      "reason": "Check 4: assumes a new tool on a known MCP server has been reviewed recently; no 'if any'."
+    },
+    {
+      "subcategory_id": "MAP 3.3",
+      "question_number": 7,
+      "verdict": "fail",
+      "reason": "Check 1: question is limited to the highest-criticality AI systems, but the prompt demands coverage of all agents in use, a different scope."
+    },
+    {
+      "subcategory_id": "MAP 3.5",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.5",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.5",
+      "question_number": 3,
+      "verdict": "fail",
+      "reason": "Check 4: asserts a tagging rule for AI-assisted commits exists; tagging is only an example in the question, no 'if any'."
+    },
+    {
+      "subcategory_id": "MAP 3.5",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.5",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.5",
+      "question_number": 6,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 4.1",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 4.1",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 4.1",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 4.1",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 4.1",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 4.1",
+      "question_number": 6,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 4.1",
+      "question_number": 7,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 4.1",
+      "question_number": 8,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 4.1",
+      "question_number": 9,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 4.1",
+      "question_number": 10,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 4.1",
+      "question_number": 11,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 4.2",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 4.2",
+      "question_number": 2,
+      "verdict": "fail",
+      "reason": "Check 4: assumes contract terms matching each vendor AI setting exist, which the question does not ask about; no 'if any'."
+    },
+    {
+      "subcategory_id": "MAP 4.2",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 4.2",
+      "question_number": 4,
+      "verdict": "fail",
+      "reason": "Check 4: asserts allowlist, blocking rules and browser extension restrictions are all in place; the question lists them only as examples."
+    },
+    {
+      "subcategory_id": "MAP 4.2",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 4.2",
+      "question_number": 6,
+      "verdict": "fail",
+      "reason": "Check 4: asserts role separation between data curators and model trainers exists; the question gives it only as an example, no 'if any'."
+    },
+    {
+      "subcategory_id": "MAP 4.2",
+      "question_number": 7,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 4.2",
+      "question_number": 8,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 4.2",
+      "question_number": 9,
+      "verdict": "fail",
+      "reason": "Check 4: asserts an approved list, integrity check settings and isolated action runtime all exist; these are only examples in the question."
+    },
+    {
+      "subcategory_id": "MAP 4.2",
+      "question_number": 10,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 5.1",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 5.1",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 5.1",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 5.1",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 5.1",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 5.1",
+      "question_number": 6,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 5.1",
+      "question_number": 7,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 5.2",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    }
+  ]
+}

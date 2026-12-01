@@ -79,7 +79,8 @@
             "MAP 1.1 — suggested action 4",
             "MAP 1.1 — suggested action 8"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The register of vendor AI features switched on (business purpose, data and processes acted on, owner per feature), covering all vendors in use, with its last update date."
         },
         {
           "question_text": "Before you start building or tuning a model, how do you define what it is for, for example its intended uses, its users and the settings it will be released into? Who approves this?",
@@ -95,7 +96,8 @@
             "MAP 1.1 — suggested action 8",
             "MAP 1.1 — suggested action 9"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The intended-use document for one model built or tuned (uses, users, release settings) with its approval record, and the list of models it applies to."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you define what a correct answer from the AI looks like for its intended use, for example the expected answers to typical questions? Who sets this?",
@@ -111,7 +113,8 @@
             "MAP 1.1 — suggested action 4",
             "MAP 1.1 — suggested action 9"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The definition of expected answers for one AI system, such as a reference set of typical questions with expected answers, who set it, and when it was last updated."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you define each AI agent's intended task and how much it may do on its own, for example the processes it acts in? Who is recorded as its business owner?",
@@ -201,7 +204,8 @@
             "MAP 1.4 — suggested action 1",
             "MAP 1.4 — suggested action 3"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The latest business case review for self-hosting versus a provider API (GPU and running costs against alternatives, decision), the hosted models it covers, and the dates of the last two reviews."
         }
       ]
     },
@@ -260,7 +264,8 @@
             "MAP 1.6 — suggested action 5",
             "MAP 1.6 — suggested action 7"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The signed-off requirements for one AI use in an internal workflow (required accuracy, review points, manual fallback), showing input from process owners and staff, and the list of workflows covered."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are requirements for AI that answers customers gathered from customers and the business before it is designed or launched, for example telling customers they deal with AI or handing them to a person? Who signs them off?",
@@ -277,7 +282,8 @@
             "MAP 1.6 — suggested action 4",
             "MAP 1.6 — suggested action 7"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The signed-off requirements for one customer-facing AI (AI disclosure, handover to a person, other customer needs), with the customer or business input they came from and the sign-off date."
         },
         {
           "question_text": "How do you set your requirements for a supplier's AI before onboarding, for example no training on or keeping of your data, notice before its AI features change, or limits on what its agents may do with the access given? Who makes sure they are written into the contract?",
@@ -295,7 +301,8 @@
           ],
           "cis_refs": [
             "LLM-15.4"
-          ]
+          ],
+          "evidence_prompt": "The AI requirements set for suppliers (data use and retention, notice of feature changes, limits on agent actions) and the matching clauses in one recent supplier contract."
         },
         {
           "question_text": "When you build or tune a model, how do security, privacy and safety requirements shape your choices from base model selection to release? Who sets these requirements?",
@@ -312,7 +319,8 @@
           ],
           "cis_refs": [
             "LLM-16.1"
-          ]
+          ],
+          "evidence_prompt": "The security, privacy and safety requirements for one model built or tuned, with records showing how they shaped base model choice and release, and who set them."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are the rules for what may be sent to the AI model agreed, for example privacy, no retention or training on prompts by the provider, and data residency? Who is involved in setting them?",
@@ -328,7 +336,8 @@
             "MAP 1.6 — suggested action 1",
             "MAP 1.6 — suggested action 2"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The agreed rules for what may be sent to each AI model (data privacy, provider retention and training, residency), the parties who agreed them, and the date they were last reviewed."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are the accuracy, consistency and fairness levels the AI's answers must meet set with the people who rely on them? Who agrees these levels?",
@@ -345,7 +354,8 @@
             "MAP 1.6 — suggested action 2",
             "MAP 1.6 — suggested action 5"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The agreed accuracy, consistency and fairness levels for one AI system's answers, with the record of agreement by the people relying on them and the date set."
         },
         {
           "question_text": "For the models behind your most critical AI systems, how do you decide which parts of the model must stay confidential or unaltered, for example its weights, system prompts or configurations, and what its API may expose? Who makes this decision?",
@@ -360,7 +370,8 @@
             "MAP 1.6 — suggested action 1",
             "MAP 1.6 — suggested action 6"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The decision record for one critical model listing which weights, system prompts and configurations must stay confidential or unaltered and what its API may expose, with who decided and when."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are the rules for who may see which content through the AI set and applied to the data it retrieves, for example by role or data classification? Who sets them?",
@@ -376,7 +387,8 @@
             "MAP 1.6 — suggested action 1",
             "MAP 1.6 — suggested action 6"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The access rules applied to retrieved content (by role or data classification), the retrieval configuration enforcing them for one AI system, and who set them and when."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you agree an AI agent's requirements with its operators and the people it acts for before it is switched on, for example what it may do on its own, when it must hand back to a person and whose rights it acts with? Who signs them off?",
@@ -393,7 +405,8 @@
             "MAP 1.6 — suggested action 2",
             "MAP 1.6 — suggested action 5"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The signed-off requirements for one AI agent (what it may do alone, hand-back points, whose rights it acts with), with operator and user input and the sign-off date, and the list of agents covered."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are requirements for hosting the model set before its serving endpoints are built, for example availability, isolation, spending limits and monitoring for suspicious requests? Who sets them?",
@@ -409,7 +422,8 @@
             "MAP 1.6 — suggested action 1",
             "MAP 1.6 — suggested action 6"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The hosting requirements for one self-hosted model's serving endpoints (availability, isolation, spending limits, suspicious request monitoring), with who set them and when."
         }
       ]
     },
@@ -492,7 +506,8 @@
             "MAP 2.2 — suggested action 2",
             "MAP 2.2 — suggested action 4"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The user guidance on the AI's limits (unreliable topics, when to check or override output) for one AI system, where it is published to the people relying on it, and its last update date."
         },
         {
           "question_text": "How are developers told the known limits of your AI coding assistants, for example invented packages or APIs, or outdated or unsafe patterns? Where is this guidance kept?",
@@ -508,7 +523,8 @@
             "MAP 2.2 — suggested action 1",
             "MAP 2.2 — suggested action 2"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The developer guidance on AI coding assistant limits (invented packages or APIs, outdated or unsafe patterns), where it is kept, and the date it was last updated."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are customers told the limits of AI that answers them directly, for example what it must not answer or decide? Who decides these limits?",
@@ -524,7 +540,8 @@
             "MAP 2.2 — suggested action 1",
             "MAP 2.2 — suggested action 4"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The limits shown to customers by one customer-facing AI (what it must not answer or decide), such as its disclosure text or screenshots, with the decision record setting them."
         },
         {
           "question_text": "For each model version you give to others, how do you tell recipients the limits of what it can safely be used for, for example gaps in its knowledge, uses outside its intended scope or where a person should check its output? Where is this published?",
@@ -541,7 +558,8 @@
             "MAP 2.2 — suggested action 1",
             "MAP 2.2 — suggested action 2"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The published limits for one model version given to others (knowledge gaps, out-of-scope uses, where a person should check output), such as its model card or release notes, and where recipients find it."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you record where prompts, pasted text and uploaded files go, for example which models and outside providers receive them? Who keeps this record current?",
@@ -560,7 +578,8 @@
           "cis_refs": [
             "LLM-3.2",
             "LLM-3.8"
-          ]
+          ],
+          "evidence_prompt": "The data flow record or diagram showing where prompts, pasted text and uploaded files go (models, outside providers) for each AI system covered, and its last update date."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are users told what the data the AI retrieves from does not cover and where its answers should not be relied on? Who keeps this up to date?",
@@ -576,7 +595,8 @@
             "MAP 2.2 — suggested action 1",
             "MAP 2.2 — suggested action 5"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The user-facing note on what the retrieved data does not cover and where answers should not be relied on, for one AI system, and its last update date."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you record the connections each AI tool or MCP server opens, for example to internal systems, outside providers or the internet? Who keeps this record current?",
@@ -644,7 +664,8 @@
           ],
           "cis_refs": [
             "LLM-12.4"
-          ]
+          ],
+          "evidence_prompt": "The architecture diagram or dependency list of systems relying on each self-hosted model's answers (products, agents, other models), and its last update date."
         }
       ]
     },
@@ -679,7 +700,8 @@
             "MAP 2.3 — suggested action 2",
             "MAP 2.3 — suggested action 4"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The test design for one AI system's answers (how test cases were chosen to match real questions and users), with the reviewer and review date."
         },
         {
           "question_text": "When you build or tune a model, how do you choose the training, tuning and evaluation data, for example checking it is available, representative and suitable for the intended use? Where are these choices recorded?",
@@ -697,7 +719,8 @@
           ],
           "cis_refs": [
             "LLM-3.2"
-          ]
+          ],
+          "evidence_prompt": "The data selection record for one model built or tuned (sources of training, tuning and evaluation data, checks of availability, representativeness and suitability) and the data inventory entries."
         },
         {
           "question_text": "For your highest-criticality AI systems, how is content checked for where it came from, suitability and currency before it is added to the data the AI retrieves from? Who does this check?",
@@ -715,7 +738,8 @@
           ],
           "cis_refs": [
             "LLM-3.2"
-          ]
+          ],
+          "evidence_prompt": "The intake check record for content added to one AI system's retrieval data (source, suitability, currency), the latest completed check, and the procedure it follows."
         }
       ]
     },
@@ -758,7 +782,8 @@
             "MAP 3.1 — suggested action 1",
             "MAP 3.1 — suggested action 5"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The latest review comparing expected and actual benefit of AI code generation (such as productivity or code quality measures), the teams it covers, and the dates of the last two reviews."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you find out what benefit customers get from AI that answers them directly, for example by asking them what they value? Who weighs this against the harms?",
@@ -774,7 +799,8 @@
             "MAP 3.1 — suggested action 1",
             "MAP 3.1 — suggested action 6"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The latest customer feedback results on the benefit of one customer-facing AI (survey or interviews), and the record weighing that benefit against identified harms."
         },
         {
           "question_text": "Before switching on a supplier's AI feature or letting the supplier's AI act with the access you give it, how do you assess the benefit you expect from it? Who weighs it against the risks?",
@@ -789,7 +815,8 @@
           "playbook_refs": [
             "MAP 3.1 — suggested action 1"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The benefit assessment for one recently enabled supplier AI feature or supplier agent access, with the record weighing it against the risks and who signed it off."
         },
         {
           "question_text": "How do you find out why staff might turn to AI tools nobody approved, and what need those tools meet for them? Who checks whether an approved alternative could meet that need?",
@@ -806,7 +833,8 @@
             "MAP 3.1 — suggested action 1",
             "MAP 3.1 — suggested action 6"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The latest survey, interview notes or analysis of why staff use unapproved AI tools and the needs they meet, with the follow-up checking approved alternatives."
         },
         {
           "question_text": "For your highest-criticality AI systems, how is the benefit of connecting a data store to the AI weighed against the data it exposes? Who makes this decision?",
@@ -821,7 +849,8 @@
           "playbook_refs": [
             "MAP 3.1 — suggested action 1"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The decision record for connecting one data store to an AI system, weighing its benefit against the data exposed, with who decided and when."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you check with users that an AI agent's benefit justifies its autonomy, for example time saved or its error rate against a person doing the task? How often is this checked?",
@@ -837,7 +866,8 @@
             "MAP 3.1 — suggested action 1",
             "MAP 3.1 — suggested action 5"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The latest user review of one AI agent's benefit against its autonomy (time saved, error rate compared with a person), the agents it covers, and its date."
         }
       ]
     },
@@ -877,7 +907,8 @@
             "MAP 3.2 — suggested action 1",
             "MAP 3.2 — suggested action 6"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The risk assessment for one customer-facing AI rating the cost of wrong or leaked answers and channel failure, compared against the stated risk tolerance, with its date."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you assess what wrong, made-up, inconsistent or biased answers from the AI would cost and who they could harm? Who compares this against your risk tolerance?",
@@ -895,7 +926,8 @@
             "MAP 3.2 — suggested action 3",
             "MAP 3.2 — suggested action 6"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The risk assessment for one AI system rating the cost and people harmed by wrong, made-up, inconsistent or biased answers, compared against risk tolerance, and its date."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you rate how likely and how harmful a failure of the data the AI retrieves from would be, for example it leaking to the wrong person, being copied out through the AI or being poisoned? Who compares this against your risk tolerance?",
@@ -913,7 +945,8 @@
           ],
           "cis_refs": [
             "LLM-3.7"
-          ]
+          ],
+          "evidence_prompt": "The risk rating for one AI system's retrieval data (leakage to the wrong person, exfiltration through the AI, poisoning), compared against risk tolerance, and its date."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you assess how likely and how severe the harm would be if the AI misused a tool's permissions or an attacker steered it, given what the tool can reach? How often is this repeated?",
@@ -932,7 +965,8 @@
           ],
           "cis_refs": [
             "MCP-16.14"
-          ]
+          ],
+          "evidence_prompt": "The latest threat model or risk assessment for one AI tool or MCP server rating misuse of its permissions or attacker steering, the tools it covers, and the date of the previous one."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you rate how likely and how costly a failure of the model hosting would be, for example a compromise, its serving endpoints going down or runaway GPU spend? Who compares this against your risk tolerance?",
@@ -947,7 +981,8 @@
           "playbook_refs": [
             "MAP 3.2 — suggested action 6"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The risk rating for one self-hosted model (compromise, endpoint outage, runaway GPU spend), compared against risk tolerance, and its date."
         }
       ]
     },
@@ -993,7 +1028,8 @@
             "MAP 3.3 — suggested action 1",
             "MAP 3.3 — suggested action 6"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The approved list of internal decisions and process steps AI output may and may not drive, for each AI system covered, with the latest change approval."
         },
         {
           "question_text": "How do you set which repositories, languages and coding tasks AI code generation may be used for, and where it is not allowed? Who approves exceptions?",
@@ -1008,7 +1044,8 @@
           "playbook_refs": [
             "MAP 3.3 — suggested action 1"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The policy or standard setting where AI code generation is allowed (repositories, languages, tasks) and not allowed, and the latest approved exception, if any."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you limit the topics and tasks AI that answers customers may handle, for example taking into account likely abuse by the public? Who approves this scope?",
@@ -1025,7 +1062,8 @@
             "MAP 3.3 — suggested action 5",
             "MAP 3.3 — suggested action 6"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The approved topic and task scope for one customer-facing AI, the configuration enforcing it, and the abuse cases considered when it was set."
         },
         {
           "question_text": "How do you limit each vendor AI feature to the systems, data classes and uses it may touch? Who approves this scope?",
@@ -1041,7 +1079,8 @@
             "MAP 3.3 — suggested action 1",
             "MAP 3.3 — suggested action 7"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The approved scope for each vendor AI feature (systems, data classes, uses it may touch), the settings applying it, and the approval date."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you decide which data and classification levels each store the AI retrieves from may hold, given who can query that AI? Who approves this?",
@@ -1059,7 +1098,8 @@
           ],
           "cis_refs": [
             "LLM-3.7"
-          ]
+          ],
+          "evidence_prompt": "The approved data and classification levels for each retrieval store, set against who can query the AI, with the approval record and its date."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you limit the tools enabled for each AI use to what it needs, for example by reviewing new tools on a known MCP server before they are used? Who does this review?",
@@ -1139,7 +1179,8 @@
             "MAP 3.5 — suggested action 1",
             "MAP 3.5 — suggested action 2"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The list of AI outputs in internal decisions that need human review or sign-off, the procedure, and a recent review record showing who reviewed."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are staff who use AI output in internal decisions trained to challenge it? How often?",
@@ -1154,7 +1195,8 @@
           "playbook_refs": [
             "MAP 3.5 — suggested action 3"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The training material for staff on challenging AI output in internal decisions, its completion records, and the date of the latest session."
         },
         {
           "question_text": "How do you identify code and other artifacts written by AI coding assistants before they are merged, for example by tagging AI-assisted commits or pull requests? Who must review and approve them?",
@@ -1186,7 +1228,8 @@
             "MAP 3.5 — suggested action 1",
             "MAP 3.5 — suggested action 2"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The escalation or handover rule for high-impact customer-facing AI answers, its configuration, and a recent review or handover record."
         },
         {
           "question_text": "How do you define which actions a supplier's AI may take on your systems or data only with a person's approval, for example admin or destructive changes, or bulk data access? Who gives the approval?",
@@ -1202,7 +1245,8 @@
             "MAP 3.5 — suggested action 1",
             "MAP 3.5 — suggested action 2"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The list of supplier AI actions on your systems or data that need a person's approval (admin, destructive, bulk access), the settings enforcing it, and a recent approval record, if any."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you decide which actions the AI takes on its own need a person's approval before they run, for example writes, deletes, payments or other irreversible changes? Who gives the approval?",
@@ -1219,7 +1263,8 @@
             "MAP 3.5 — suggested action 1",
             "MAP 3.5 — suggested action 2"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The list of AI actions needing approval before they run (writes, deletes, payments, irreversible changes), the tool or agent settings enforcing it, and a recent approval record."
         }
       ]
     },
@@ -1279,7 +1324,8 @@
           "playbook_refs": [
             "MAP 4.1 — suggested action 1"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The procedure or tool settings for checking AI-generated code for licence or intellectual property issues, the repositories covered, and the latest finding and its review, if any."
         },
         {
           "question_text": "How do you assess each vendor's AI for technology and legal risks before and during use, for example the model provider it relies on, its data-use terms or what happens if the feature is withdrawn? How often is this repeated?",
@@ -1300,7 +1346,8 @@
             "LLM-15.1",
             "LLM-15.4",
             "LLM-15.5"
-          ]
+          ],
+          "evidence_prompt": "The latest AI risk assessment for one vendor (underlying model provider, data-use terms, withdrawal of the feature), the vendor inventory it covers, and the date of the previous one."
         },
         {
           "question_text": "How do you keep a list of the base models, libraries and other third-party components used to build or tune your models, for example the source, licence and intellectual property risks of each? Who keeps it current?",
@@ -1317,7 +1364,8 @@
           "cis_refs": [
             "LLM-2.1",
             "LLM-16.4"
-          ]
+          ],
+          "evidence_prompt": "The inventory of base models, libraries and third-party components used to build or tune models (source, licence, IP risk), and its last update date."
         },
         {
           "question_text": "How do you find any AI tools staff use without approval, for example AI features, experiments or local models, and the data sent to them? Who keeps this list?",
@@ -1338,7 +1386,8 @@
             "LLM-1.3",
             "LLM-1.5",
             "LLM-3.2"
-          ]
+          ],
+          "evidence_prompt": "The current list of unapproved AI tools found, the discovery tool or log source used to find them, and the date of the latest scan."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you check the AI provider's terms for whether prompts and files sent to the model are kept, used for training or seen by the provider? How often is this rechecked?",
@@ -1353,7 +1402,8 @@
           "playbook_refs": [
             "MAP 4.1 — suggested action 1"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The review of each AI provider's terms on prompt and file retention, training use and provider access, covering the AI systems in scope, with the date of the latest check."
         },
         {
           "question_text": "How do you check your right to use each source of training, tuning and test data, for example the licence of a third-party or public dataset, or consent for reused feedback? Where is this recorded?",
@@ -1368,7 +1418,8 @@
             "MAP 4.1 — suggested action 1",
             "MAP 4.1 — suggested action 3"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The rights record for each training, tuning and test data source (licence of third-party or public datasets, consent for reused feedback), and its last update date."
         },
         {
           "question_text": "For the models behind your most critical AI systems, how do you map the legal and intellectual property risks of the model itself, for example who owns the weights, the licence it is released under or the risk of it infringing others' rights? Who reviews this?",
@@ -1384,7 +1435,8 @@
           ],
           "cis_refs": [
             "LLM-2.1"
-          ]
+          ],
+          "evidence_prompt": "The legal and IP review for one critical model (ownership of weights, licence, infringement risk), with the reviewer and review date."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you list the sources that feed the data the AI retrieves from, for example their owners or licence limits on use by the AI? Who keeps this list current?",
@@ -1403,7 +1455,8 @@
           "cis_refs": [
             "LLM-1.1",
             "LLM-3.2"
-          ]
+          ],
+          "evidence_prompt": "The source list for one AI system's retrieval data (source, owner, licence limits on AI use), covering all sources it ingests, and its last update date."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you keep a list of the MCP servers and tools the AI can call, for example who runs each, what it can reach and the credentials it uses? Who keeps it current?",
@@ -1425,7 +1478,8 @@
             "MCP-5.5",
             "MCP-15.1",
             "MCP-16.4"
-          ]
+          ],
+          "evidence_prompt": "The inventory of MCP servers and tools the AI can call (operator, what each reaches, credentials or service accounts used), covering all AI systems in scope, and its last update date."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you map the technology and legal risks of the third-party components each AI agent is built from, for example orchestration frameworks, models, memory stores or plug-ins? Who reviews these risks?",
@@ -1444,7 +1498,8 @@
           "cis_refs": [
             "AGENT-2.1",
             "AGENT-16.4"
-          ]
+          ],
+          "evidence_prompt": "The component list and risk review for one AI agent (orchestration framework, models, memory stores, plug-ins), the agents covered, and the review date."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you keep track of the AI software the model you host runs on, for example its serving runtime, model registry and GPU drivers, with their versions? Who keeps this current?",
@@ -1463,7 +1518,8 @@
             "LLM-2.1",
             "LLM-2.2",
             "LLM-2.4"
-          ]
+          ],
+          "evidence_prompt": "The software inventory for each self-hosted model (serving runtime, model registry, GPU drivers, versions, support status), and the date of its last automated or manual update."
         }
       ]
     },
@@ -1519,7 +1575,8 @@
           ],
           "cis_refs": [
             "LLM-16.5"
-          ]
+          ],
+          "evidence_prompt": "The approved package sources, the check that blocks unknown or unapproved packages suggested by AI coding assistants, and a recent extract of its results."
         },
         {
           "question_text": "How do you set the controls on each vendor AI feature, for example opting out of training, switching off history retention or disabling risky features? Who checks they stay set?",
@@ -1554,7 +1611,8 @@
           "cis_refs": [
             "LLM-2.5",
             "LLM-16.5"
-          ]
+          ],
+          "evidence_prompt": "The pre-use check record for one base model or component (integrity check, review for poisoning, backdoors or unsafe code), and the procedure it follows."
         },
         {
           "question_text": "How do you stop staff installing or reaching AI tools that have not been vetted, for example with software safelists, blocked AI services or restricted browser extensions? Who maintains these controls?",
@@ -1598,7 +1656,8 @@
           "cis_refs": [
             "LLM-3.1",
             "LLM-3.7"
-          ]
+          ],
+          "evidence_prompt": "The rules mapping data classes to the AI models allowed to receive them, the control enforcing them, and the date they were last reviewed."
         },
         {
           "question_text": "How do you protect training, tuning and evaluation data and the test harness from poisoning and tampering, including third-party data, for example by separating who curates the data from who trains the model? Who reviews these controls?",
@@ -1644,7 +1703,8 @@
             "LLM-3.12",
             "LLM-6.1",
             "LLM-6.8"
-          ]
+          ],
+          "evidence_prompt": "The access control settings of one retrieval store (permissions carried into retrieval, change protection, separation from untrusted inputs), and the date of the last control review."
         },
         {
           "question_text": "For your highest-criticality AI systems, how is each tool or MCP server approved before the AI may use it, for example by allowing only approved versions? Who approves it?",
@@ -1663,7 +1723,8 @@
           "cis_refs": [
             "MCP-6.1",
             "MCP-2.5"
-          ]
+          ],
+          "evidence_prompt": "The approval record for one tool or MCP server, the allowlist of approved tools and versions, and the procedure for granting access."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are the components each AI agent is built on controlled, for example approved sources and versions only, integrity checks before use and isolation of what carries out its actions? Who reviews these controls?",
@@ -1703,7 +1764,8 @@
           "cis_refs": [
             "LLM-2.5",
             "LLM-2.6"
-          ]
+          ],
+          "evidence_prompt": "The allowlist of software and libraries permitted with each self-hosted model (ML frameworks, serving runtimes, GPU libraries), how it is enforced, and the date of the last review."
         }
       ]
     },
@@ -1749,7 +1811,8 @@
             "MAP 5.1 — suggested action 1",
             "MAP 5.1 — suggested action 3"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The rating scale for harm from internal decisions made on AI output and the completed rating for one AI system, with its date."
         },
         {
           "question_text": "How do you rate the likelihood and size of harm from each supplier's AI, for example data leaked or used for training, or systems damaged by a supplier AI with admin access? How often is this rated again?",
@@ -1765,7 +1828,8 @@
             "MAP 5.1 — suggested action 1",
             "MAP 5.1 — suggested action 3"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The risk rating for one supplier's AI (data leakage or training use, damage from admin access), the suppliers covered, and the dates of the last two ratings."
         },
         {
           "question_text": "For AI use found that nobody approved, how do you assess how likely and how serious the harm is, for example what data was involved and how often? Who decides what is dealt with first?",
@@ -1782,7 +1846,8 @@
             "MAP 5.1 — suggested action 1",
             "MAP 5.1 — suggested action 3"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The assessment for the latest unapproved AI use found, if any (data involved, frequency, severity), and the prioritised list of follow-up actions."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you assess the likelihood and impact of what is sent to the AI causing harm, for example sensitive data leaving in prompts or hidden instructions in uploaded files? Who reviews this assessment?",
@@ -1798,7 +1863,8 @@
             "MAP 5.1 — suggested action 3",
             "MAP 5.1 — suggested action 4"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The risk assessment for inputs to one AI system (sensitive data in prompts, hidden instructions in uploaded files), with the reviewer and review date."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you find out how likely and how harmful wrong or attacker-steered answers from the AI are, for example through threat modelling or red teaming? How often is this repeated?",
@@ -1817,7 +1883,8 @@
           ],
           "cis_refs": [
             "LLM-16.14"
-          ]
+          ],
+          "evidence_prompt": "The latest threat model or red team report for one AI system's answers, the systems it covers, and the date of the previous one."
         },
         {
           "question_text": "For the models behind your most critical AI systems, how do you assess the likelihood and impact of the model being stolen, extracted through its API or tampered with? Who reviews this?",
@@ -1832,7 +1899,8 @@
             "MAP 5.1 — suggested action 3",
             "MAP 5.1 — suggested action 4"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The risk assessment for one critical model covering theft, extraction through its API and tampering, with the reviewer and review date."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you assess how likely and how harmful an AI agent's actions could be, for example chained or irreversible actions, or actions triggered by manipulated input? Who compares this against your risk tolerance?",
@@ -1850,7 +1918,8 @@
           ],
           "cis_refs": [
             "AGENT-16.14"
-          ]
+          ],
+          "evidence_prompt": "The threat model or risk assessment for one AI agent's actions (chained or irreversible actions, manipulated input), compared against risk tolerance, and its date."
         }
       ]
     },
@@ -1879,7 +1948,8 @@
             "MAP 5.2 — suggested action 3",
             "MAP 5.2 — suggested action 6"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The latest staff survey or interview record on AI tools and experiments in use and the needs behind them, the teams it covered, and the date of the previous one."
         }
       ]
     },
