@@ -36,81 +36,78 @@
       ]
     },
     "GOVERN 1.2": {
-      "status": "needs_human_review",
+      "status": "pass",
       "turns": 2,
-      "review_reasons": {
-        "0": "Role 'none' still has no valid policy question: its only question (4) assumes AI rules exist, and none-tagged orgs get no question on whether AI is addressed in their rules, where those are kept and how staff come to know them.",
-        "4": "check 5: Tagged 'none' but presumes the organisation's rules already address AI use ('if any' qualifies the uses, not the rules), i.e. that an AI policy exists; an org with no AI and no AI rules cannot answer how they set this out. Ask whether and how its rules address staff use of AI tools, where kept and how staff learn of them."
-      },
       "questions": [
         {
           "question_text": "Where are your organisation's rules for managing AI risk kept, and how do the people they apply to come to know them and their changes?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 1.2 — suggested action 1",
             "GOVERN 1.2 — suggested action 14"
           ],
-          "cis_refs": []
-        },
-        {
-          "question_text": "When an AI system is approved or changed, how is it checked against qualities you expect of trustworthy AI, for example safety, privacy, fairness and being explainable? Who carries out this check?",
+          "cis_refs": [],
           "roles": [
             "consumer",
             "producer"
           ],
-          "producer_flags": [],
+          "producer_flags": []
+        },
+        {
+          "question_text": "When an AI system is approved or changed, how is it checked against qualities you expect of trustworthy AI, for example safety, privacy, fairness and being explainable? Who carries out this check?",
           "playbook_refs": [
             "GOVERN 1.2 — suggested action 14",
             "GOVERN 1.2 — suggested action 6",
             "GOVERN 1.2 — suggested action 9"
           ],
-          "cis_refs": []
-        },
-        {
-          "question_text": "How do your rules for AI tie into your existing risk and data governance, for example the handling of sensitive data used with AI or AI supplied by third parties? Who keeps them aligned?",
+          "cis_refs": [],
           "roles": [
             "consumer",
             "producer"
           ],
-          "producer_flags": [],
+          "producer_flags": []
+        },
+        {
+          "question_text": "How do your rules for AI tie into your existing risk and data governance, for example the handling of sensitive data used with AI or AI supplied by third parties? Who keeps them aligned?",
           "playbook_refs": [
             "GOVERN 1.2 — suggested action 2",
             "GOVERN 1.2 — suggested action 3",
             "GOVERN 1.2 — suggested action 15"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": []
         },
         {
-          "question_text": "How do your organisation's rules set out which uses of AI, if any, are allowed, for example which AI tools staff may use and what data may be put into them? Who decides this?",
+          "question_text": "How do you know whether anyone in your organisation uses AI tools or features, which ones, who uses them and with what data? Who would notice, and what would they compare it against?",
+          "playbook_refs": [
+            "GOVERN 1.2 — suggested action 1",
+            "GOVERN 1.2 — suggested action 3"
+          ],
+          "cis_refs": [],
           "roles": [
             "none",
             "consumer",
             "producer"
           ],
-          "producer_flags": [],
-          "playbook_refs": [
-            "GOVERN 1.2 — suggested action 1",
-            "GOVERN 1.2 — suggested action 3"
-          ],
-          "cis_refs": []
+          "producer_flags": []
         },
         {
           "question_text": "For the models you build or tune, how are your standards for training applied, for example data quality checks, experiment design and the tests a model must pass before use? Who checks that they are met?",
-          "roles": [
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 1.2 — suggested action 4",
             "GOVERN 1.2 — suggested action 6"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": []
         }
-      ]
+      ],
+      "decided_by": "human"
     },
     "GOVERN 1.3": {
       "status": "pass",
@@ -1354,5 +1351,5 @@
     "MCP": "4faa140a9b5f3071",
     "AGENT": "824ab8a2e829a11a"
   },
-  "source_sha": "cac174fcdc27f0e2"
+  "source_sha": "395b6296ca43ee11"
 }

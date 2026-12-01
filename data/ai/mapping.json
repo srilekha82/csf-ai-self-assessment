@@ -2664,9 +2664,9 @@
           "function": "MAP",
           "subcategory": "MAP 1.6",
           "cis_refs": [],
-          "why": "Requirements for hosting the model (availability, capacity, isolation, spending limits, key handling) are set before serving endpoints are built.",
+          "why": "Requirements for hosting the model (availability, capacity, isolation, spending limits, key handling, and monitoring of its serving endpoints for suspicious requests) are set before serving endpoints are built.",
           "status": "pass",
-          "decided_by": "agent"
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -2855,5 +2855,5 @@
       "no_question": []
     }
   },
-  "source_sha": "534f2d88c8559247"
+  "source_sha": "89b5f57eece00185"
 }
