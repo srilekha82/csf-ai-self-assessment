@@ -1,10 +1,10 @@
 {
   "areas": {
     "internal_process": {
-      "recorded_on": "2026-11-27",
+      "recorded_on": "2026-12-01",
       "inputs": {
-        "area": "581a65489d22698f",
-        "ai_areas": "03f31493ececacce",
+        "area": "c89f825ebb85d37e",
+        "ai_areas": "3bdb0ae09b8a7acd",
         "rules": "55d1624f0abf1d57",
         "playbook": "65d6101d80650287",
         "guides": {
@@ -19,18 +19,19 @@
           "subcategory": "MAP 1.1",
           "cis_refs": [],
           "why": "The internal decisions and workflows (HR, finance, approvals, operations) that AI output feeds are documented with their purpose and business value, the task the AI performs in them (such as scoring, classifying, summarising or recommending), the staff who use it and the people those decisions affect.",
-          "status": "pass",
+          "status": "needs_human_review",
           "also_covers": [
             "MAP 1.4",
             "MAP 2.1"
           ],
-          "decided_by": "human"
+          "decided_by": "human",
+          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
         },
         {
           "function": "MAP",
           "subcategory": "MAP 1.6",
           "cis_refs": [],
-          "why": "Requirements for how staff work with AI output in each internal process (review steps, override, which decisions a person must make) are gathered from the staff who use it and the people its decisions affect before the process relies on it.",
+          "why": "The requirements for using AI in the process (accuracy needed, review points, auditability, a manual fallback that keeps the process running) are gathered from the process owners and the staff who use it before the AI is put into the workflow.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -38,15 +39,7 @@
           "function": "MAP",
           "subcategory": "MAP 2.2",
           "cis_refs": [],
-          "why": "Staff using AI output in internal processes are told its knowledge limits and how they should check, challenge and override it before acting on it.",
-          "status": "pass",
-          "decided_by": "agent"
-        },
-        {
-          "function": "MAP",
-          "subcategory": "MAP 3.1",
-          "cis_refs": [],
-          "why": "The expected benefit of using AI output in each internal process is examined against the staff-only baseline, so its use is justified by the process and not by habit.",
+          "why": "The limits of the AI output and how staff are to use, check and override it in the process are documented, so staff know when it must not be relied on.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -54,7 +47,7 @@
           "function": "MAP",
           "subcategory": "MAP 3.3",
           "cis_refs": [],
-          "why": "The internal decisions AI output may and may not be used for are specified, so staff do not stretch it to decisions it was not meant to drive.",
+          "why": "Which decisions and process steps the AI output may drive, which it may not, and which existing manual steps it replaces are specified, limiting misuse by insiders and unplanned dependence.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -62,7 +55,7 @@
           "function": "MAP",
           "subcategory": "MAP 3.5",
           "cis_refs": [],
-          "why": "Human review of AI output in internal workflows is defined, including which decisions need a named person to check and sign off before they take effect.",
+          "why": "Human oversight of AI-driven internal decisions is defined: who reviews which outputs, when a human sign-off is required for high-impact decisions, and how staff are trained to challenge the output.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -71,17 +64,18 @@
           "subcategory": "MAP 5.1",
           "cis_refs": [],
           "why": "Internal decisions made on AI output are rated by likelihood and magnitude of harm, the cost of errors to the organisation and the harm to staff and others affected, so high-impact decisions are known and treated differently.",
-          "status": "pass",
+          "status": "needs_human_review",
           "also_covers": [
             "MAP 3.2"
           ],
-          "decided_by": "human"
+          "decided_by": "human",
+          "review_reason": "Decided by a person before this area was re-drafted: confirm it still fits the area's Scope and AI threat, and that no new row repeats it."
         },
         {
           "function": "MEASURE",
           "subcategory": "MEASURE 1.3",
           "cis_refs": [],
-          "why": "High-impact internal decisions made on AI output are regularly assessed by people independent of the process owners, such as internal audit or an independent reviewer.",
+          "why": "Someone independent of the process (internal audit, second line) regularly reviews high-impact AI-driven decisions and whether staff oversight of the output works in practice.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -89,7 +83,17 @@
           "function": "MEASURE",
           "subcategory": "MEASURE 2.3",
           "cis_refs": [],
-          "why": "The human-AI workflow, with staff checking and overriding AI output, is tried out with real staff under real working conditions (volume, time pressure) before go-live, and the results are documented.",
+          "why": "The process (staff plus AI) is tried in conditions like real use before rollout and in use, measuring whether staff catch wrong output and whether decisions are at least as good as under the manual process, so over-reliance is measured rather than assumed.",
+          "status": "pass",
+          "decided_by": "agent"
+        },
+        {
+          "function": "MEASURE",
+          "subcategory": "MEASURE 2.6",
+          "cis_refs": [
+            "LLM-17.7"
+          ],
+          "why": "The process is tested to fail safely when the AI is unavailable, withdrawn or out of its limits: the manual route is exercised and the time to switch to it is known.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -100,39 +104,40 @@
             "LLM-8.1",
             "LLM-8.2",
             "LLM-8.5",
-            "LLM-8.10",
             "LLM-8.11"
           ],
-          "why": "Decisions made on AI output are recorded with who reviewed, accepted or overrode it, and the records are reviewed so high-impact decisions and insider misuse can be audited.",
+          "why": "AI-driven internal decisions are traceable and transparent: who acted on which output and whether it was overridden is logged and reviewed for over-reliance and insider misuse, and the staff and others affected know AI was involved and can get an explanation of the decision.",
+          "also_covers": [
+            "MEASURE 2.9"
+          ],
           "status": "pass",
           "decided_by": "agent"
         },
         {
           "function": "MEASURE",
-          "subcategory": "MEASURE 2.9",
-          "cis_refs": [],
-          "why": "Staff receive AI output with enough context (reasons, sources, confidence) to interpret it in their process and challenge it rather than accept it as is.",
-          "status": "pass",
-          "decided_by": "agent"
+          "subcategory": "MEASURE 2.10",
+          "cis_refs": [
+            "LLM-3.1",
+            "LLM-3.3",
+            "LLM-3.14"
+          ],
+          "why": "The privacy risk to staff and other people that AI-driven HR and approval decisions are made about is examined: profiling, use of their personal data beyond the decision's purpose, and insiders using the AI to look people up.",
+          "status": "needs_human_review",
+          "decided_by": "agent",
+          "review_reason": "LLM-3.3 is access control on retrieval stores and long-term memory against poisoning and exfiltration (Source data), not evidence of the privacy risk to the people AI-driven internal decisions are made about; drop it (LLM-3.1 and LLM-3.14 support the row). Note: The privacy of staff and others that AI-driven HR and approval decisions are made about is checked here, but the area's scope speaks only of checking, challenging, overriding and auditing decisions; the scope may be too narrow, or this may sit closer to Input (personal data sent to the model)."
         },
         {
           "function": "MEASURE",
           "subcategory": "MEASURE 3.3",
-          "cis_refs": [],
-          "why": "Staff and the people affected by internal decisions made on AI output can report problems and appeal those decisions, and the reports are counted and analysed.",
-          "also_covers": [
-            "MAP 5.2"
+          "cis_refs": [
+            "LLM-14.6",
+            "LLM-17.3"
           ],
-          "status": "pass",
-          "decided_by": "agent"
-        },
-        {
-          "function": "MEASURE",
-          "subcategory": "MEASURE 4.2",
-          "cis_refs": [],
-          "why": "Over-reliance is measured: how often staff override or accept AI output unchanged in internal processes, and what they report about trusting it, and the results are used, with the staff involved, to change the process, its review steps or the AI use.",
+          "why": "Staff can report problems with the AI output and the people affected by AI-driven decisions can appeal them, and the reports and appeals are counted and fed into evaluation of the process.",
           "also_covers": [
-            "MANAGE 4.2"
+            "MAP 5.2",
+            "MEASURE 4.2",
+            "MANAGE 4.1"
           ],
           "status": "pass",
           "decided_by": "agent"
@@ -141,7 +146,7 @@
           "function": "MANAGE",
           "subcategory": "MANAGE 1.1",
           "cis_refs": [],
-          "why": "Each internal process using AI output is periodically judged on whether it meets its purpose and whether the AI use should continue, change or stop.",
+          "why": "The organisation decides before rollout, and re-decides periodically, whether using AI in each process achieves its purpose and should continue, weighing the benefits against the dependence and error costs mapped for it.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -149,7 +154,18 @@
           "function": "MANAGE",
           "subcategory": "MANAGE 2.2",
           "cis_refs": [],
-          "why": "Business rules in the workflow limit what AI output can decide on its own, such as thresholds above which a human approval is enforced before the decision takes effect.",
+          "why": "Business rules limit where AI output may drive decisions without human review, and the human-AI split is tracked so staff keep the skills and capacity to run the process without the AI.",
+          "status": "pass",
+          "decided_by": "agent"
+        },
+        {
+          "function": "MANAGE",
+          "subcategory": "MANAGE 2.3",
+          "cis_refs": [
+            "LLM-17.4",
+            "LLM-17.8"
+          ],
+          "why": "When the AI output is found to be wrong or misused, the decisions already made on it are identified, reviewed and reversed where needed, and the process recovers.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -159,15 +175,7 @@
           "cis_refs": [
             "LLM-17.9"
           ],
-          "why": "Staff can set aside AI output and the process can fall back to a manual route when the output proves unreliable, with named people deciding when to do so.",
-          "status": "pass",
-          "decided_by": "agent"
-        },
-        {
-          "function": "MANAGE",
-          "subcategory": "MANAGE 4.1",
-          "cis_refs": [],
-          "why": "Each internal process using AI output has a monitoring plan after go-live covering staff feedback, appeals and overrides, changes to the process or AI use, incident handling and retiring the AI use.",
+          "why": "Someone is responsible and able to stop or bypass the AI in the process, with set thresholds and a manual or backup route that keeps the business process running when the AI is switched off or withdrawn.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -175,14 +183,11 @@
           "function": "MANAGE",
           "subcategory": "MANAGE 4.3",
           "cis_refs": [
+            "LLM-17.2",
             "LLM-17.3",
-            "LLM-17.4",
             "LLM-17.8"
           ],
-          "why": "Wrong decisions made on AI output are tracked as incidents, communicated to the people affected, corrected and reviewed afterwards.",
-          "also_covers": [
-            "MANAGE 2.3"
-          ],
+          "why": "Errors and incidents from AI-driven internal decisions are recorded and tracked, and communicated to the staff and other people affected by those decisions.",
           "status": "pass",
           "decided_by": "agent"
         }
@@ -2871,5 +2876,5 @@
       "no_question": []
     }
   },
-  "source_sha": "c279de0337630b78"
+  "source_sha": "dc62212bc5c63fba"
 }

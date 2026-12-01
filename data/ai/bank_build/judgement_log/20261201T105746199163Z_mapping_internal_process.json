@@ -1,0 +1,185 @@
+{
+  "recorded_at": "2026-12-01T10:57:46.198693+00:00",
+  "step": "ai_mapping",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_rmf_mapping_drafter.md",
+      "sha": "e9a178e715168650"
+    },
+    {
+      "path": "prompts/ai_rmf_mapping_evaluator.md",
+      "sha": "b4d3c4018495ae54"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/mapping_internal_process_draft2.json",
+    "sha": "66215cfb22e88f96"
+  },
+  "store": {
+    "path": "data/ai/mapping.json",
+    "sha": "6563f0b762c85dbb"
+  },
+  "output_snapshot": {
+    "area": "internal_process",
+    "rows": [
+      {
+        "function": "MAP",
+        "subcategory": "MAP 1.1",
+        "cis_refs": [],
+        "why": "Each internal process that uses AI output (HR, finance, approvals, operations) has documented its purpose, the specific task the AI performs in it (classify, score, summarise, recommend) and how, the staff who use it, the people its decisions affect, and the expected benefits and harms to them.",
+        "also_covers": [
+          "MAP 2.1"
+        ]
+      },
+      {
+        "function": "MAP",
+        "subcategory": "MAP 1.6",
+        "cis_refs": [],
+        "why": "The requirements for using AI in the process (accuracy needed, review points, auditability, a manual fallback that keeps the process running) are gathered from the process owners and the staff who use it before the AI is put into the workflow."
+      },
+      {
+        "function": "MAP",
+        "subcategory": "MAP 2.2",
+        "cis_refs": [],
+        "why": "The limits of the AI output and how staff are to use, check and override it in the process are documented, so staff know when it must not be relied on."
+      },
+      {
+        "function": "MAP",
+        "subcategory": "MAP 3.2",
+        "cis_refs": [],
+        "why": "The cost of decisions made on wrong AI output, and of the process being unable to run when the AI fails, is withdrawn or proves wrong (fewer staff, lost skills, no manual route), is examined against the organisation's risk tolerance, with the likelihood and magnitude of each benefit and harm to the process and the people affected rated.",
+        "also_covers": [
+          "MAP 5.1"
+        ]
+      },
+      {
+        "function": "MAP",
+        "subcategory": "MAP 3.3",
+        "cis_refs": [],
+        "why": "Which decisions and process steps the AI output may drive, which it may not, and which existing manual steps it replaces are specified, limiting misuse by insiders and unplanned dependence."
+      },
+      {
+        "function": "MAP",
+        "subcategory": "MAP 3.5",
+        "cis_refs": [],
+        "why": "Human oversight of AI-driven internal decisions is defined: who reviews which outputs, when a human sign-off is required for high-impact decisions, and how staff are trained to challenge the output."
+      },
+      {
+        "function": "MEASURE",
+        "subcategory": "MEASURE 1.3",
+        "cis_refs": [],
+        "why": "Someone independent of the process (internal audit, second line) regularly reviews high-impact AI-driven decisions and whether staff oversight of the output works in practice."
+      },
+      {
+        "function": "MEASURE",
+        "subcategory": "MEASURE 2.3",
+        "cis_refs": [],
+        "why": "The process (staff plus AI) is tried in conditions like real use before rollout and in use, measuring whether staff catch wrong output and whether decisions are at least as good as under the manual process, so over-reliance is measured rather than assumed."
+      },
+      {
+        "function": "MEASURE",
+        "subcategory": "MEASURE 2.6",
+        "cis_refs": [
+          "LLM-17.7"
+        ],
+        "why": "The process is tested to fail safely when the AI is unavailable, withdrawn or out of its limits: the manual route is exercised and the time to switch to it is known."
+      },
+      {
+        "function": "MEASURE",
+        "subcategory": "MEASURE 2.8",
+        "cis_refs": [
+          "LLM-8.1",
+          "LLM-8.2",
+          "LLM-8.5",
+          "LLM-8.11"
+        ],
+        "why": "AI-driven internal decisions are traceable and transparent: who acted on which output and whether it was overridden is logged and reviewed for over-reliance and insider misuse, and the staff and others affected know AI was involved and can get an explanation of the decision.",
+        "also_covers": [
+          "MEASURE 2.9"
+        ]
+      },
+      {
+        "function": "MEASURE",
+        "subcategory": "MEASURE 2.10",
+        "cis_refs": [
+          "LLM-3.1",
+          "LLM-3.3",
+          "LLM-3.14"
+        ],
+        "why": "The privacy risk to staff and other people that AI-driven HR and approval decisions are made about is examined: profiling, use of their personal data beyond the decision's purpose, and insiders using the AI to look people up."
+      },
+      {
+        "function": "MEASURE",
+        "subcategory": "MEASURE 3.3",
+        "cis_refs": [
+          "LLM-14.6",
+          "LLM-17.3"
+        ],
+        "why": "Staff can report problems with the AI output and the people affected by AI-driven decisions can appeal them, and the reports and appeals are counted and fed into evaluation of the process.",
+        "also_covers": [
+          "MAP 5.2",
+          "MEASURE 4.2",
+          "MANAGE 4.1"
+        ]
+      },
+      {
+        "function": "MANAGE",
+        "subcategory": "MANAGE 1.1",
+        "cis_refs": [],
+        "why": "The organisation decides before rollout, and re-decides periodically, whether using AI in each process achieves its purpose and should continue, weighing the benefits against the dependence and error costs mapped for it."
+      },
+      {
+        "function": "MANAGE",
+        "subcategory": "MANAGE 2.2",
+        "cis_refs": [],
+        "why": "Business rules limit where AI output may drive decisions without human review, and the human-AI split is tracked so staff keep the skills and capacity to run the process without the AI."
+      },
+      {
+        "function": "MANAGE",
+        "subcategory": "MANAGE 2.3",
+        "cis_refs": [
+          "LLM-17.4",
+          "LLM-17.8"
+        ],
+        "why": "When the AI output is found to be wrong or misused, the decisions already made on it are identified, reviewed and reversed where needed, and the process recovers."
+      },
+      {
+        "function": "MANAGE",
+        "subcategory": "MANAGE 2.4",
+        "cis_refs": [
+          "LLM-17.9"
+        ],
+        "why": "Someone is responsible and able to stop or bypass the AI in the process, with set thresholds and a manual or backup route that keeps the business process running when the AI is switched off or withdrawn."
+      },
+      {
+        "function": "MANAGE",
+        "subcategory": "MANAGE 4.3",
+        "cis_refs": [
+          "LLM-17.2",
+          "LLM-17.3",
+          "LLM-17.8"
+        ],
+        "why": "Errors and incidents from AI-driven internal decisions are recorded and tracked, and communicated to the staff and other people affected by those decisions."
+      }
+    ],
+    "no_question": []
+  },
+  "review_file": "data/ai/bank_build/work/mapping_internal_process_eval2.json",
+  "review": [
+    {
+      "kind": "row",
+      "function": "MEASURE",
+      "subcategory": "MEASURE 2.10",
+      "reason": "LLM-3.3 is access control on retrieval stores and long-term memory against poisoning and exfiltration (Source data), not evidence of the privacy risk to the people AI-driven internal decisions are made about; drop it (LLM-3.1 and LLM-3.14 support the row)."
+    },
+    {
+      "kind": "note",
+      "function": "MEASURE",
+      "subcategory": "MEASURE 2.10",
+      "reason": "The privacy of staff and others that AI-driven HR and approval decisions are made about is checked here, but the area's scope speaks only of checking, challenging, overriding and auditing decisions; the scope may be too narrow, or this may sit closer to Input (personal data sent to the model)."
+    }
+  ]
+}
