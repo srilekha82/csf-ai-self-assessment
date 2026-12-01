@@ -1,0 +1,205 @@
+{
+  "recorded_at": "2026-12-01T10:57:22.725305+00:00",
+  "step": "ai_mapping",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_rmf_mapping_drafter.md",
+      "sha": "e9a178e715168650"
+    },
+    {
+      "path": "prompts/ai_rmf_mapping_evaluator.md",
+      "sha": "b4d3c4018495ae54"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/mapping_vendor_ai_draft2.json",
+    "sha": "a899ffaa011a5f3b"
+  },
+  "store": {
+    "path": "data/ai/mapping.json",
+    "sha": "0c01d2eae1bea629"
+  },
+  "output_snapshot": {
+    "area": "vendor_ai",
+    "rows": [
+      {
+        "function": "MAP",
+        "subcategory": "MAP 1.1",
+        "cis_refs": [],
+        "also_covers": [
+          "MAP 2.1"
+        ],
+        "why": "For each supplier's AI that is switched on or given access, the organisation documents why it is used: its intended purpose and task, the method (summariser, classifier, generative assistant, agent acting on systems), who in the organisation relies on it, and the laws, contract obligations and expectations that apply to the organisation's data and assets it processes or acts on."
+      },
+      {
+        "function": "MAP",
+        "subcategory": "MAP 4.1",
+        "cis_refs": [
+          "LLM-15.1",
+          "LLM-2.1",
+          "LLM-3.2"
+        ],
+        "why": "Suppliers that run AI on the organisation's data, or whose own models, agents or MCP tools act on its systems with access given to them, are found and listed with the model providers and sub-processors the data reaches, from their terms, contracts and change notices."
+      },
+      {
+        "function": "MAP",
+        "subcategory": "MAP 1.6",
+        "cis_refs": [
+          "LLM-15.4"
+        ],
+        "why": "Requirements for each supplier's AI (no training on or keeping of the organisation's data, residency, notice before AI features or models change, limits on what its agents and tools may do with granted access) are set before onboarding and written into the contract."
+      },
+      {
+        "function": "MAP",
+        "subcategory": "MAP 3.3",
+        "cis_refs": [
+          "LLM-15.2",
+          "LLM-15.3"
+        ],
+        "why": "For each supplier, which AI features are switched on, which data classes they may receive, and which systems and actions the supplier's AI may reach with the access given are decided and documented, starting from a conservative default."
+      },
+      {
+        "function": "MAP",
+        "subcategory": "MAP 3.1",
+        "cis_refs": [],
+        "why": "The benefit the organisation expects from switching on a supplier's AI feature or letting the supplier's own AI act with the access given is examined and documented, so the decision to keep or refuse it has something to weigh the risks against."
+      },
+      {
+        "function": "MAP",
+        "subcategory": "MAP 4.2",
+        "cis_refs": [
+          "LLM-15.3",
+          "LLM-3.13"
+        ],
+        "why": "The organisation's own controls around each supplier's AI (least-privilege access and credentials for its agents and tools, data allowed per supplier, DLP on what flows to it) are identified and documented."
+      },
+      {
+        "function": "MAP",
+        "subcategory": "MAP 3.5",
+        "cis_refs": [],
+        "why": "Which actions a supplier's AI may take on the organisation's systems or data only with a person's approval (admin, infrastructure or destructive changes, bulk data access) is defined and documented."
+      },
+      {
+        "function": "MAP",
+        "subcategory": "MAP 5.1",
+        "cis_refs": [],
+        "also_covers": [
+          "MAP 3.2"
+        ],
+        "why": "The likelihood and size of harm from each supplier's AI are rated, covering data leaked, kept or trained on and systems damaged or taken down by a supplier AI with infrastructure or admin access, using the supplier's history and public incident reports."
+      },
+      {
+        "function": "MEASURE",
+        "subcategory": "MEASURE 2.7",
+        "cis_refs": [
+          "LLM-15.5"
+        ],
+        "why": "A supplier's AI is assessed for security before onboarding and when it changes: tenant isolation of the organisation's data, and whether its agents and tools can be steered by injected content or compromised while using valid access."
+      },
+      {
+        "function": "MEASURE",
+        "subcategory": "MEASURE 2.10",
+        "cis_refs": [
+          "LLM-15.4",
+          "LLM-15.5"
+        ],
+        "why": "The privacy risk of personal data the organisation sends to a supplier's AI (retention, reuse for training, residency, onward flow to the supplier's model provider) is examined and documented."
+      },
+      {
+        "function": "MEASURE",
+        "subcategory": "MEASURE 2.6",
+        "cis_refs": [],
+        "why": "For a supplier's AI with infrastructure or admin access, the organisation checks what it can damage or take down if it fails or is misused, and that its actions are limited and can be stopped or rolled back safely."
+      },
+      {
+        "function": "MEASURE",
+        "subcategory": "MEASURE 2.4",
+        "cis_refs": [
+          "LLM-8.11",
+          "LLM-8.12"
+        ],
+        "why": "What a supplier's AI features and agents actually do with the organisation's data and access is monitored in use, so unexpected behaviour or a silent change in how they read or act on the data is detected."
+      },
+      {
+        "function": "MEASURE",
+        "subcategory": "MEASURE 2.8",
+        "cis_refs": [
+          "LLM-8.1",
+          "LLM-8.2",
+          "LLM-8.12",
+          "LLM-15.4"
+        ],
+        "why": "Actions a supplier's AI takes on the organisation's systems and data are logged under an identity distinct from the supplier's staff and the organisation's users, and the supplier discloses where AI is used, which model provider and version, and which actions or content its AI produced, so each can be traced and held to account."
+      },
+      {
+        "function": "MEASURE",
+        "subcategory": "MEASURE 3.3",
+        "cis_refs": [
+          "LLM-17.3"
+        ],
+        "why": "Staff can report problems with a supplier's AI features or actions, and those reports feed into how the supplier's AI is evaluated and reviewed."
+      },
+      {
+        "function": "MANAGE",
+        "subcategory": "MANAGE 1.1",
+        "cis_refs": [],
+        "why": "At onboarding and at each review, the organisation determines from the mapped benefits and the assessment, monitoring and incident results whether each supplier's AI feature or acting AI delivers its intended purpose with acceptable risk to the organisation's data and systems, and whether to keep using it, restrict it or stop."
+      },
+      {
+        "function": "MANAGE",
+        "subcategory": "MANAGE 3.1",
+        "cis_refs": [
+          "LLM-15.6"
+        ],
+        "why": "Each supplier's AI is reviewed regularly for changes in features, models, terms or data handling, and the contract terms and controls set for it are checked and enforced."
+      },
+      {
+        "function": "MANAGE",
+        "subcategory": "MANAGE 2.4",
+        "cis_refs": [
+          "LLM-17.9"
+        ],
+        "why": "A supplier's AI feature can be switched off, or the access its agents and tools use revoked, quickly when it misbehaves, with the work kept running without it."
+      },
+      {
+        "function": "MANAGE",
+        "subcategory": "MANAGE 2.3",
+        "cis_refs": [
+          "LLM-17.4"
+        ],
+        "why": "When a supplier's AI turns out to do something not known or agreed (an unannounced feature, an agent acting beyond its brief), the organisation contains it and recovers the affected data and systems."
+      },
+      {
+        "function": "MANAGE",
+        "subcategory": "MANAGE 4.3",
+        "cis_refs": [
+          "LLM-17.2",
+          "LLM-17.4",
+          "LLM-17.7"
+        ],
+        "why": "Incidents involving a supplier's AI are part of incident response: the supplier must notify, contacts at the supplier are known, and incidents are tracked, communicated to those affected and exercised."
+      },
+      {
+        "function": "MANAGE",
+        "subcategory": "MANAGE 4.1",
+        "cis_refs": [
+          "LLM-15.7"
+        ],
+        "why": "Changes to a supplier's AI go through change management, and when the relationship ends the access, credentials and integrations its AI used are revoked and the organisation's data is deleted from the supplier and its model provider."
+      }
+    ],
+    "no_question": []
+  },
+  "review_file": "data/ai/bank_build/work/mapping_vendor_ai_eval2.json",
+  "review": [
+    {
+      "kind": "note",
+      "function": "MAP",
+      "subcategory": "MAP 3.5",
+      "reason": "Human approval of actions a supplier's AI takes on the organisation's systems is a sound question, but the scope's 'Here' list (found, contracts, checked, monitored, incident response, removal) does not name oversight of the supplier's AI actions; the scope may be too narrow."
+    }
+  ]
+}
