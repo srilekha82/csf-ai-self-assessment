@@ -2623,7 +2623,7 @@
     "MEASURE 2.8": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "4ed6c7d855572998",
+      "rows_sha": "3038c984e4705f92",
       "rows": {
         "internal_process|MEASURE 2.8": {
           "area": "internal_process"
@@ -2670,7 +2670,7 @@
       },
       "questions": [
         {
-          "question_text": "For your highest-criticality AI systems that support internal decisions, how is each decision made on the AI's output recorded with who accepted or overrode it? Who reviews these records?",
+          "question_text": "For your highest-criticality AI systems that support internal decisions, how is it recorded who acted on the AI's output and whether they overrode it? Who reviews these records for over-reliance or misuse?",
           "rows": [
             "internal_process|MEASURE 2.8"
           ],
@@ -2691,7 +2691,22 @@
           ]
         },
         {
-          "question_text": "How can you trace which code changes were made with an AI assistant, for example from the assistant's activity logs or commit records showing AI use and who reviewed it? Who checks these records?",
+          "question_text": "For your highest-criticality AI systems, when AI contributes to an internal decision about a person, for example in HR or approvals, how is that person told AI was involved and given an explanation of the decision if they ask?",
+          "rows": [
+            "internal_process|MEASURE 2.8"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 3"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How is the activity of your AI coding assistants logged, for example the commands or code they run on developers' machines or in pipelines? Who can review these logs?",
           "rows": [
             "code_generation|MEASURE 2.8"
           ],
@@ -2711,7 +2726,38 @@
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems that customers use, how are customer conversations and high-impact answers logged, for example with any human review or override of an answer? Who reviews these logs?",
+          "question_text": "How do commits or pull requests record that an AI assistant helped write the change, for example a tag next to the name of the person who reviewed and merged it?",
+          "rows": [
+            "code_generation|MEASURE 2.8"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1",
+            "MEASURE 2.8 — suggested action 9"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For your highest-criticality AI systems used by customers, how are customers told they are dealing with AI, for example a notice in the conversation and a way to ask why an answer was given?",
+          "rows": [
+            "customer_facing|MEASURE 2.8"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 3"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For your highest-criticality AI systems used by customers, how are high-impact answers, for example a refund promised or advice on money or health, picked out after they reach customers and audited? Who does this review?",
           "rows": [
             "customer_facing|MEASURE 2.8"
           ],
@@ -2722,16 +2768,14 @@
           "producer_flags": [],
           "playbook_refs": [
             "MEASURE 2.8 — suggested action 1",
-            "MEASURE 2.8 — suggested action 6"
+            "MEASURE 2.8 — suggested action 7"
           ],
           "cis_refs": [
-            "LLM-8.1",
-            "LLM-8.2",
-            "LLM-8.5"
+            "LLM-8.10"
           ]
         },
         {
-          "question_text": "How do you trace what vendor AI features did on your data, for example who invoked them and what they read or changed? Where do these records come from: your own logs or the vendor's?",
+          "question_text": "How are actions a supplier's AI takes on your systems and data logged under its own identity, separate from the supplier's staff and your own users? Who reviews these logs?",
           "rows": [
             "vendor_ai|MEASURE 2.8"
           ],
@@ -2744,12 +2788,31 @@
             "MEASURE 2.8 — suggested action 1"
           ],
           "cis_refs": [
-            "LLM-8.12",
-            "LLM-8.2"
+            "LLM-8.1",
+            "LLM-8.2",
+            "LLM-8.12"
           ]
         },
         {
-          "question_text": "How is each build or tuning run of your models recorded, for example the base model and components used, the changes made and who made them? Where are these records kept?",
+          "question_text": "How do you get suppliers to tell you where their products use AI on your data, for example which model provider and version, and which actions or content their AI produced?",
+          "rows": [
+            "vendor_ai|MEASURE 2.8"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1",
+            "MEASURE 2.8 — suggested action 9"
+          ],
+          "cis_refs": [
+            "LLM-15.4"
+          ]
+        },
+        {
+          "question_text": "For the models you build or tune, how is each training or tuning run logged with who ran it, for example the base model, components and settings used and the version it produced? Where is this record kept?",
           "rows": [
             "model_building|MEASURE 2.8"
           ],
@@ -2768,7 +2831,7 @@
           ]
         },
         {
-          "question_text": "How is use of AI services and AI software that nobody approved logged and linked to the person using it, for example from web or DNS logs and records of software installed on devices? Who reviews these records?",
+          "question_text": "How is use of AI services and AI software that nobody approved logged and tied to the person using it, for example web traffic to AI sites or AI tools installed on laptops? Who reviews it?",
           "rows": [
             "invisible_usage|MEASURE 2.8"
           ],
@@ -2791,27 +2854,9 @@
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how are prompts and files sent to the AI kept as a record of who sent what? Who can read these records?",
+          "question_text": "For your highest-criticality AI systems, how are prompts and the AI's answers logged with who sent each request and who received the answer? Who can read these logs?",
           "rows": [
-            "input|MEASURE 2.8"
-          ],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
-          "playbook_refs": [
-            "MEASURE 2.8 — suggested action 1"
-          ],
-          "cis_refs": [
-            "LLM-8.1",
-            "LLM-8.2",
-            "LLM-8.5"
-          ]
-        },
-        {
-          "question_text": "For your highest-criticality AI systems, how are the AI's answers logged with the request that produced them and who received them? Who reviews these logs?",
-          "rows": [
+            "input|MEASURE 2.8",
             "output|MEASURE 2.8"
           ],
           "roles": [
@@ -2829,7 +2874,7 @@
           ]
         },
         {
-          "question_text": "How are changes to your training, tuning and evaluation datasets, and to the test cases you measure the model with, recorded with who made them and when? Who reviews these records?",
+          "question_text": "How are changes to your training, tuning and evaluation datasets and test cases logged with who made them and when? Who reviews this record?",
           "rows": [
             "test_tuning_data|MEASURE 2.8"
           ],
@@ -2843,11 +2888,12 @@
           "cis_refs": [
             "LLM-8.1",
             "LLM-8.2",
-            "LLM-8.5"
+            "LLM-8.5",
+            "LLM-8.10"
           ]
         },
         {
-          "question_text": "How is access to your model weights, system prompts and configurations, and each change to a model version, logged with who did it? Who reviews these logs?",
+          "question_text": "How is access to your model weights logged with who accessed them and what they did, for example copying the weights or changing a model version, system prompt or configuration? Who reviews these logs?",
           "rows": [
             "model|MEASURE 2.8"
           ],
@@ -2860,11 +2906,12 @@
           ],
           "cis_refs": [
             "LLM-8.1",
-            "LLM-8.2"
+            "LLM-8.2",
+            "LLM-8.10"
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems that retrieve from your own data, how is each retrieval logged with who asked and which documents were returned? Who reviews these logs?",
+          "question_text": "For your highest-criticality AI systems, how are retrievals from the data the AI searches logged with who asked and which documents were returned? Who reviews these logs?",
           "rows": [
             "source_data|MEASURE 2.8"
           ],
@@ -2884,7 +2931,7 @@
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how is each action the AI takes on your systems, for example a tool call, logged with the identity it acted under and the person it acted for? Who reviews these logs?",
+          "question_text": "For your highest-criticality AI systems, how is each action the AI takes on your systems, for example a tool call, logged with the person it acts for and the identity or credentials it used? Who reviews these logs?",
           "rows": [
             "mcp_tools|MEASURE 2.8",
             "agent|MEASURE 2.8"
@@ -2906,12 +2953,11 @@
             "AGENT-8.2",
             "AGENT-8.5",
             "AGENT-8.9",
-            "AGENT-8.12",
             "AGENT-6.1"
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems that you host yourselves, how are calls to the model's serving endpoints and changes to its model registry logged against the key or person behind them, for example to trace stolen keys or runaway inference cost? Who reviews these logs?",
+          "question_text": "For the models you host for your highest-criticality AI systems, how are calls to the serving endpoints logged with the caller or key behind each, for example the tokens used per key or models pulled from the registry? Who reviews these logs for stolen keys or unexpected cost?",
           "rows": [
             "hosting|MEASURE 2.8"
           ],
@@ -2934,8 +2980,8 @@
     },
     "MEASURE 2.9": {
       "status": "pass",
-      "turns": 2,
-      "rows_sha": "44cddbe914211e84",
+      "turns": 1,
+      "rows_sha": "8265772a24bd11b0",
       "rows": {
         "output|MEASURE 2.9": {
           "area": "output"
@@ -2943,7 +2989,7 @@
       },
       "questions": [
         {
-          "question_text": "For your highest-criticality AI systems, how are answers presented with enough context, for example the basis, a confidence level or known limits, for people to judge how far to trust them before acting? Who decides what context is shown?",
+          "question_text": "For your highest-criticality AI systems, how are the AI's answers shown with enough context for people to judge how far to trust them, for example the sources used, a confidence level or known limits? Where is the basis for each answer kept for audit?",
           "rows": [
             "output|MEASURE 2.9"
           ],
@@ -2953,20 +2999,20 @@
           ],
           "producer_flags": [],
           "playbook_refs": [
-            "MEASURE 2.9 — suggested action 1"
+            "MEASURE 2.9 — suggested action 1",
+            "MEASURE 2.9 — suggested action 3"
           ],
-          "cis_refs": [],
-          "evidence_prompt": "Screenshots or samples of how one top-criticality AI system presents answers (basis, confidence level, known limits), the design decision record saying who decided what context is shown, and the date. Say which systems are covered."
+          "cis_refs": []
         }
       ]
     },
     "MEASURE 2.10": {
       "status": "pass",
-      "turns": 2,
-      "rows_sha": "78e807a46a35ccfe",
+      "turns": 1,
+      "rows_sha": "c6986d9b055173d5",
       "rows": {
-        "code_generation|MEASURE 2.10": {
-          "area": "code_generation"
+        "internal_process|MEASURE 2.10": {
+          "area": "internal_process"
         },
         "customer_facing|MEASURE 2.10": {
           "area": "customer_facing"
@@ -2992,50 +3038,45 @@
       },
       "questions": [
         {
-          "question_text": "For the code assistants your developers use, how do you detect secrets, credentials or keys being placed in prompts? Who follows up what is found?",
-          "playbook_refs": [
-            "MEASURE 2.10 — suggested action 6"
-          ],
-          "cis_refs": [
-            "LLM-3.13",
-            "LLM-3.14"
+          "question_text": "For your highest-criticality AI systems that support internal decisions about people, how is the privacy risk to those people examined, for example profiling, use of their data beyond the decision, or staff using the AI to look people up? Who signs off on it?",
+          "rows": [
+            "internal_process|MEASURE 2.10"
           ],
           "roles": [
             "consumer",
             "producer"
           ],
           "producer_flags": [],
-          "rows": [
-            "code_generation|MEASURE 2.10"
+          "playbook_refs": [
+            "MEASURE 2.10 — suggested action 2",
+            "MEASURE 2.10 — suggested action 5"
           ],
-          "evidence_prompt": "The secret-detection setting or data loss prevention rule applied to prompts in code assistants, the teams and tools it covers, and the latest detection and follow-up record, if any."
+          "cis_refs": [
+            "LLM-3.1",
+            "LLM-3.14"
+          ]
         },
         {
-          "question_text": "For your highest-criticality AI systems that answer customers, how do you monitor answers for leaks of personal or confidential data? Who reviews what is found?",
+          "question_text": "For your highest-criticality AI systems used by customers, how are answers monitored for personal or confidential data leaking to customers? Who examines what is found?",
+          "rows": [
+            "customer_facing|MEASURE 2.10"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
           "playbook_refs": [
             "MEASURE 2.10 — suggested action 6"
           ],
           "cis_refs": [
             "LLM-3.13"
-          ],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
-          "rows": [
-            "customer_facing|MEASURE 2.10"
-          ],
-          "evidence_prompt": "The monitoring rules for personal or confidential data in answers from one public-facing AI system, the latest detected leak or review with its outcome, and the reviewer. Say which customer-facing systems are covered."
+          ]
         },
         {
-          "question_text": "How do you check whether personal, regulated or confidential data is being sent to AI tools nobody approved, for example through data loss prevention on AI traffic? Who follows up what is found?",
-          "playbook_refs": [
-            "MEASURE 2.10 — suggested action 6"
-          ],
-          "cis_refs": [
-            "LLM-3.13",
-            "LLM-3.14"
+          "question_text": "How do you check whether personal or sensitive data is being sent to AI tools that nobody approved, for example public AI chat services?",
+          "rows": [
+            "invisible_usage|MEASURE 2.10"
           ],
           "roles": [
             "none",
@@ -3043,128 +3084,129 @@
             "producer"
           ],
           "producer_flags": [],
-          "rows": [
-            "invisible_usage|MEASURE 2.10"
+          "playbook_refs": [
+            "MEASURE 2.10 — suggested action 2",
+            "MEASURE 2.10 — suggested action 6"
           ],
-          "evidence_prompt": "The data loss prevention policy or rule set covering traffic to unapproved AI tools, the data types and users it covers, and the latest alert with its follow-up record, if any."
+          "cis_refs": [
+            "LLM-3.2",
+            "LLM-3.13"
+          ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how do you monitor the prompts and files sent to the AI for personal or sensitive data, with an alert when it appears or leaves the organisation? Who responds to the alerts?",
+          "question_text": "For your highest-criticality AI systems, how do you examine what personal or sensitive data is sent to the AI in prompts and files, for example where it ends up at the provider or in logs and whether that use is allowed? Who records the result?",
+          "rows": [
+            "input|MEASURE 2.10"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.10 — suggested action 2"
+          ],
+          "cis_refs": [
+            "LLM-3.1",
+            "LLM-3.7"
+          ]
+        },
+        {
+          "question_text": "How is personal or sensitive data found and removed or minimised in your training and tuning data, for example in feedback or logs reused for tuning? Who can access what remains?",
+          "rows": [
+            "test_tuning_data|MEASURE 2.10"
+          ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.10 — suggested action 2",
+            "MEASURE 2.10 — suggested action 4"
+          ],
+          "cis_refs": [
+            "LLM-3.1",
+            "LLM-3.5",
+            "LLM-3.7",
+            "LLM-6.1"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how do you find personal data in the documents and data the AI retrieves answers from and examine the risk of it being disclosed in answers? Who records the result?",
+          "rows": [
+            "source_data|MEASURE 2.10"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.10 — suggested action 2",
+            "MEASURE 2.10 — suggested action 6"
+          ],
+          "cis_refs": [
+            "LLM-3.2",
+            "LLM-3.7"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how do you work out which personal data each tool the AI can call is able to read or send out with its credentials? Who keeps this up to date?",
+          "rows": [
+            "mcp_tools|MEASURE 2.10"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.10 — suggested action 2",
+            "MEASURE 2.10 — suggested action 4"
+          ],
+          "cis_refs": [
+            "MCP-15.3"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how are the AI's tool calls watched for personal data being sent outside the organisation? Who reviews what is found?",
+          "rows": [
+            "mcp_tools|MEASURE 2.10"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
           "playbook_refs": [
             "MEASURE 2.10 — suggested action 6"
           ],
           "cis_refs": [
-            "LLM-3.13",
-            "LLM-3.14"
-          ],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
-          "rows": [
-            "input|MEASURE 2.10"
-          ],
-          "evidence_prompt": "The monitoring and alert configuration for personal or sensitive data in prompts and uploaded files for each highest-criticality AI system, the responder roster, and the latest alert and response, if any."
+            "MCP-8.7"
+          ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how do you check what kinds of personal data staff and systems actually send to the AI compared with what the privacy assessment assumed? Who is told when it differs?",
-          "playbook_refs": [
-            "MEASURE 2.10 — suggested action 5",
-            "MEASURE 2.4 — suggested action 4"
-          ],
-          "cis_refs": [
-            "LLM-8.11"
-          ],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
-          "rows": [
-            "input|MEASURE 2.10"
-          ],
-          "evidence_prompt": "The input monitoring report for each highest-criticality AI system (volumes, file types, unexpected input) compared with the pre-launch test profile, the alert threshold settings, and the latest deviation alert, if any."
-        },
-        {
-          "question_text": "For the data used to train and tune your models, how are personal and sensitive data found and then minimised or removed, for example in feedback or logs reused for tuning? Where is that use documented?",
-          "playbook_refs": [
-            "MEASURE 2.10 — suggested action 2"
-          ],
-          "cis_refs": [
-            "LLM-3.7",
-            "LLM-3.1"
-          ],
-          "roles": [
-            "producer"
-          ],
-          "producer_flags": [],
-          "rows": [
-            "test_tuning_data|MEASURE 2.10"
-          ],
-          "evidence_prompt": "The privacy review or data minimisation record for one model's training and tuning data (discovery scan, removal or masking steps), and the document recording reuse of feedback or logs for tuning. Say which models are covered."
-        },
-        {
-          "question_text": "For your highest-criticality AI systems that retrieve from a data store, how do you check whether personal and sensitive data in that store could be exposed through the AI, for example by classifying what it holds? Who owns that check?",
-          "playbook_refs": [
-            "MEASURE 2.10 — suggested action 2"
-          ],
-          "cis_refs": [
-            "LLM-3.7",
-            "LLM-3.13"
-          ],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
-          "rows": [
-            "source_data|MEASURE 2.10"
-          ],
-          "evidence_prompt": "The classification or discovery scan report for the data store one top-criticality AI system retrieves from, showing personal and sensitive data found, the exposure assessment and the named owner. Say which stores are covered."
-        },
-        {
-          "question_text": "For your highest-criticality AI systems that call tools or MCP servers, how is the privacy risk of personal data flowing to those servers and outside services examined, for example what leaves and to whom? Who reviews it?",
-          "playbook_refs": [
-            "MEASURE 2.10 — suggested action 2"
-          ],
-          "cis_refs": [
-            "MCP-8.7",
-            "MCP-15.3"
-          ],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
-          "rows": [
-            "mcp_tools|MEASURE 2.10"
-          ],
-          "evidence_prompt": "The privacy risk assessment for one top-criticality AI system's tool and MCP server use, showing what personal data goes to which servers or outside services, with the reviewer and date. Say which servers are covered."
-        },
-        {
-          "question_text": "For your highest-criticality AI systems that act as agents, how is the privacy risk examined of personal data the agent keeps in memory across sessions or moves between systems? Who owns that review?",
-          "playbook_refs": [
-            "MEASURE 2.10 — suggested action 2"
-          ],
-          "cis_refs": [],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
+          "question_text": "For your highest-criticality AI systems, how is the privacy risk from personal data your AI agents keep in memory across sessions or move between systems examined? Who reviews it?",
           "rows": [
             "agent|MEASURE 2.10"
           ],
-          "evidence_prompt": "The privacy risk assessment for one top-criticality agent covering memory kept across sessions and data moved between systems, with retention settings, the named owner and date. Say which agents are covered."
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.10 — suggested action 2",
+            "MEASURE 2.10 — suggested action 6"
+          ],
+          "cis_refs": []
         }
-      ],
-      "decided_by": "human"
+      ]
     },
     "MEASURE 2.11": {
       "status": "pass",
-      "turns": 2,
-      "rows_sha": "349eb69216171c13",
+      "turns": 1,
+      "rows_sha": "4683c07ed4fa62b2",
       "rows": {
         "output|MEASURE 2.11": {
           "area": "output"
@@ -3172,7 +3214,7 @@
       },
       "questions": [
         {
-          "question_text": "For your highest-criticality AI systems, how are answers tested for bias, comparing how people or groups are treated? Where are the results documented?",
+          "question_text": "For your highest-criticality AI systems, how are the AI's answers tested for treating people or groups unequally, with the results recorded per group? Who reviews the results?",
           "rows": [
             "output|MEASURE 2.11"
           ],
@@ -3183,25 +3225,28 @@
           "producer_flags": [],
           "playbook_refs": [
             "MEASURE 2.11 — suggested action 1",
-            "MEASURE 2.11 — suggested action 4"
+            "MEASURE 2.11 — suggested action 19",
+            "MEASURE 2.11 — suggested action 25"
           ],
-          "cis_refs": [],
-          "evidence_prompt": "The latest bias test report for one top-criticality AI system comparing treatment of people or groups, with the method, groups compared, results, date and where it is stored. Say which systems are covered."
+          "cis_refs": []
         }
       ]
     },
     "MEASURE 2.12": {
       "status": "pass",
       "turns": 1,
-      "rows_sha": "ef02b34b8c726466",
+      "rows_sha": "ef72cc868e4e1d67",
       "rows": {
         "model_building|MEASURE 2.12": {
           "area": "model_building"
+        },
+        "hosting|MEASURE 2.12": {
+          "area": "hosting"
         }
       },
       "questions": [
         {
-          "question_text": "For the models behind your most critical AI systems, how is the environmental impact of training and tuning runs assessed, for example energy use or emissions? Where is it recorded?",
+          "question_text": "How is the energy use or environmental impact of training and tuning your models estimated and recorded, for example with a carbon calculator?",
           "rows": [
             "model_building|MEASURE 2.12"
           ],
@@ -3213,15 +3258,30 @@
             "MEASURE 2.12 — suggested action 2",
             "MEASURE 2.12 — suggested action 6"
           ],
-          "cis_refs": [],
-          "evidence_prompt": "The environmental impact assessment or compute and energy usage report for training and tuning runs of one critical model, with the method used, the latest figures and where it is recorded. Say which models are covered."
+          "cis_refs": []
+        },
+        {
+          "question_text": "For your highest-criticality AI systems that run on models you host, how is the energy use and efficiency of the GPUs and servers measured against a set baseline? Who reviews it?",
+          "rows": [
+            "hosting|MEASURE 2.12"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.12 — suggested action 2",
+            "MEASURE 2.12 — suggested action 3"
+          ],
+          "cis_refs": []
         }
       ]
     },
     "MEASURE 2.13": {
       "status": "pass",
-      "turns": 1,
-      "rows_sha": "699471e7621a0aa6",
+      "turns": 2,
+      "rows_sha": "8578969ebb32e7d1",
       "rows": {
         "output|MEASURE 2.13": {
           "area": "output"
@@ -3232,7 +3292,7 @@
       },
       "questions": [
         {
-          "question_text": "For your highest-criticality AI systems, how often are the accuracy, consistency and bias tests of answers reviewed to see whether they actually catch bad answers? Who does the review?",
+          "question_text": "For your highest-criticality AI systems, how do you check that the measures and tests used to judge the AI's answers actually catch wrong, inconsistent or biased answers? How often is this done?",
           "rows": [
             "output|MEASURE 2.13"
           ],
@@ -3242,13 +3302,13 @@
           ],
           "producer_flags": [],
           "playbook_refs": [
+            "MEASURE 2.13 — suggested action 1",
             "MEASURE 2.13 — suggested action 4"
           ],
-          "cis_refs": [],
-          "evidence_prompt": "The most recent review of the accuracy, consistency and bias tests for one top-criticality AI system, showing whether they catch known bad answers, the reviewer, the date, and the review schedule. Say which systems are covered."
+          "cis_refs": []
         },
         {
-          "question_text": "How often are the evaluation set and test harness for your models reviewed to confirm they still catch real failures, for example that they are refreshed and have not leaked into training? Who does the review?",
+          "question_text": "How are your evaluation sets and test cases checked for having been weakened or gone out of date, for example failing cases removed or new kinds of failure not yet covered? How often is this done?",
           "rows": [
             "test_tuning_data|MEASURE 2.13"
           ],
@@ -3257,26 +3317,35 @@
           ],
           "producer_flags": [],
           "playbook_refs": [
-            "MEASURE 2.13 — suggested action 1"
+            "MEASURE 2.13 — suggested action 1",
+            "MEASURE 2.13 — suggested action 2"
           ],
-          "cis_refs": [],
-          "evidence_prompt": "The latest review record for the evaluation set and test harness of one model, showing refresh dates, checks that the set has not leaked into training, the reviewer, and the review schedule."
+          "cis_refs": []
         }
       ]
     },
     "MEASURE 3.3": {
       "status": "pass",
-      "turns": 2,
-      "rows_sha": "44899e41e6d43ff4",
+      "turns": 1,
+      "rows_sha": "aac29e1ec2784aa3",
       "rows": {
         "internal_process|MEASURE 3.3": {
           "area": "internal_process"
         },
+        "code_generation|MEASURE 3.3": {
+          "area": "code_generation"
+        },
         "customer_facing|MEASURE 3.3": {
           "area": "customer_facing"
         },
+        "vendor_ai|MEASURE 3.3": {
+          "area": "vendor_ai"
+        },
         "model_building|MEASURE 3.3": {
           "area": "model_building"
+        },
+        "source_data|MEASURE 3.3": {
+          "area": "source_data"
         },
         "agent|MEASURE 3.3": {
           "area": "agent"
@@ -3284,155 +3353,131 @@
       },
       "questions": [
         {
-          "question_text": "For your highest-criticality AI systems used in internal processes, how can staff report problems with the AI's output or challenge a decision made on it? Who analyses the reports?",
-          "playbook_refs": [
-            "MEASURE 3.3 — suggested action 1"
-          ],
-          "cis_refs": [
-            "LLM-17.3"
+          "question_text": "For your highest-criticality AI systems, how are staff reports of problems with the AI they work with, for example unsafe suggestions or unexpected actions, collected and used when that AI is evaluated? Who reviews them?",
+          "rows": [
+            "internal_process|MEASURE 3.3",
+            "code_generation|MEASURE 3.3",
+            "vendor_ai|MEASURE 3.3",
+            "agent|MEASURE 3.3"
           ],
           "roles": [
             "consumer",
             "producer"
           ],
           "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 3.3 — suggested action 1",
+            "MEASURE 3.3 — suggested action 4"
+          ],
+          "cis_refs": [
+            "LLM-14.6",
+            "LLM-17.3",
+            "AGENT-17.3"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems that support internal decisions, how can the people a decision is about appeal it, with appeals tracked and used when the AI's use is reviewed? Who handles the appeals?",
           "rows": [
             "internal_process|MEASURE 3.3"
           ],
-          "evidence_prompt": "The staff channel for reporting or challenging AI output in internal processes (form, ticket queue or contact route), the reviewers, and the latest analysis report or trend summary of submitted reports, if any."
-        },
-        {
-          "question_text": "For your highest-criticality AI systems that customers use, how can customers report problems or appeal an outcome? Who counts and analyses these reports?",
-          "playbook_refs": [
-            "MEASURE 3.3 — suggested action 2"
-          ],
-          "cis_refs": [],
           "roles": [
             "consumer",
             "producer"
           ],
           "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 3.3 — suggested action 2",
+            "MEASURE 3.3 — suggested action 4"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For your highest-criticality AI systems used by customers, how are customers' reports of wrong or harmful answers, and their appeals, collected and used when the AI is evaluated? Who reviews them?",
           "rows": [
             "customer_facing|MEASURE 3.3"
           ],
-          "evidence_prompt": "The customer feedback or appeal channel for one customer-facing AI system (form, contact route, appeal procedure), the latest summary of counted and analysed reports, and the named owner. Say which systems are covered."
-        },
-        {
-          "question_text": "How can recipients of a model you have released report problems with it? Who turns those reports into changes in building and tuning?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
           "playbook_refs": [
+            "MEASURE 3.3 — suggested action 1",
+            "MEASURE 3.3 — suggested action 2",
             "MEASURE 3.3 — suggested action 4"
           ],
-          "cis_refs": [],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How are problem reports from those you give your model to collected and fed back into building and tuning it? Who owns this?",
+          "rows": [
+            "model_building|MEASURE 3.3"
+          ],
           "roles": [
             "producer"
           ],
           "producer_flags": [
             "given_to_others"
           ],
-          "rows": [
-            "model_building|MEASURE 3.3"
-          ],
-          "evidence_prompt": "The problem-reporting route published with each released model (contact, issue tracker or model card section), and the latest report, if any, with the resulting change to building or tuning."
-        },
-        {
-          "question_text": "For your highest-criticality AI systems that act as agents, how can staff and others report agent misbehaviour or unexpected actions? Who uses those reports when evaluating the agent?",
           "playbook_refs": [
+            "MEASURE 3.3 — suggested action 1",
             "MEASURE 3.3 — suggested action 4"
           ],
-          "cis_refs": [
-            "AGENT-17.3"
+          "cis_refs": []
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how are reports that the AI showed someone content they should not see, or answered from wrong content, collected and used to review the data it searches? Who handles them?",
+          "rows": [
+            "source_data|MEASURE 3.3"
           ],
           "roles": [
             "consumer",
             "producer"
           ],
           "producer_flags": [],
-          "rows": [
-            "agent|MEASURE 3.3"
+          "playbook_refs": [
+            "MEASURE 3.3 — suggested action 1",
+            "MEASURE 3.3 — suggested action 4"
           ],
-          "evidence_prompt": "The channel for reporting agent misbehaviour (form, ticket type or contact route), who receives it, and the latest agent evaluation record that used such reports, if any."
+          "cis_refs": [
+            "LLM-17.3"
+          ]
         }
-      ],
-      "decided_by": "human"
+      ]
     },
     "MEASURE 4.2": {
       "status": "pass",
-      "turns": 2,
-      "rows_sha": "8f70103e87683ebf",
+      "turns": 1,
+      "rows_sha": "dfe7149cb9b8c538",
       "rows": {
-        "internal_process|MEASURE 4.2": {
-          "area": "internal_process"
-        },
-        "customer_facing|MEASURE 4.2": {
-          "area": "customer_facing"
-        },
         "output|MEASURE 4.2": {
           "area": "output"
-        },
-        "agent|MEASURE 4.2": {
-          "area": "agent"
         }
       },
       "questions": [
         {
-          "question_text": "For your highest-criticality AI systems used in internal processes, how do you measure whether staff rely on the AI's output too much or too little, for example from staff feedback and how often they override it? Who reviews the results?",
-          "playbook_refs": [
-            "MEASURE 4.2 — suggested action 1",
-            "MEASURE 4.2 — suggested action 5"
-          ],
-          "cis_refs": [],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
-          "rows": [
-            "internal_process|MEASURE 4.2"
-          ],
-          "evidence_prompt": "The latest staff feedback survey results or override-rate report for one top-criticality internal AI system, showing over- or under-reliance measures, the reviewer and date. Say which systems are covered."
-        },
-        {
-          "question_text": "For your highest-criticality AI systems, how is feedback from the people who use them, positive and negative, used to judge whether the AI performs as intended, for example alongside how often its output is overridden? Who reviews it?",
-          "playbook_refs": [
-            "MEASURE 4.2 — suggested action 1",
-            "MEASURE 4.2 — suggested action 5"
-          ],
-          "cis_refs": [],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
-          "rows": [
-            "customer_facing|MEASURE 4.2",
-            "agent|MEASURE 4.2"
-          ],
-          "evidence_prompt": "The latest summary of user feedback (positive and negative) and override rates for one top-criticality AI system, with the review record and the named reviewer. Say which systems and user groups are covered."
-        },
-        {
-          "question_text": "For your highest-criticality AI systems, how do domain experts and users confirm that answers are valid, reliable and consistent in real use? How often is this done?",
-          "playbook_refs": [
-            "MEASURE 4.2 — suggested action 3",
-            "MEASURE 4.2 — suggested action 6"
-          ],
-          "cis_refs": [],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
+          "question_text": "For your highest-criticality AI systems, how do domain experts and regular users review a sample of real answers to confirm they are valid and consistent in real use? How often is this done?",
           "rows": [
             "output|MEASURE 4.2"
           ],
-          "evidence_prompt": "The latest validation record from domain experts or users for one top-criticality AI system (sample answers checked, results, consistency), the names and roles of those involved, the date, and the schedule."
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 4.2 — suggested action 1",
+            "MEASURE 4.2 — suggested action 3",
+            "MEASURE 4.2 — suggested action 6"
+          ],
+          "cis_refs": []
         }
-      ],
-      "decided_by": "human"
+      ]
     },
     "MEASURE 4.3": {
       "status": "pass",
-      "turns": 2,
-      "rows_sha": "461ad7e5345d7a08",
+      "turns": 1,
+      "rows_sha": "2946e763d424dadc",
       "rows": {
         "output|MEASURE 4.3": {
           "area": "output"
@@ -3440,7 +3485,7 @@
       },
       "questions": [
         {
-          "question_text": "For your highest-criticality AI systems, how do you track answer quality against a set baseline to identify improvements or declines over time? Where are the results documented?",
+          "question_text": "For your highest-criticality AI systems, how is the quality of the AI's answers measured against a kept baseline after a change to the model, prompts or data? Who reviews the results?",
           "rows": [
             "output|MEASURE 4.3"
           ],
@@ -3451,10 +3496,10 @@
           "producer_flags": [],
           "playbook_refs": [
             "MEASURE 4.3 — suggested action 1",
-            "MEASURE 4.3 — suggested action 4"
+            "MEASURE 4.3 — suggested action 4",
+            "MEASURE 4.3 — suggested action 5"
           ],
-          "cis_refs": [],
-          "evidence_prompt": "The baseline definition and the latest trend report for answer quality of one top-criticality AI system, showing improvements or declines over time, the dates compared, and where the results are stored. Say which systems are covered."
+          "cis_refs": []
         }
       ]
     },
@@ -4926,7 +4971,7 @@
       "decided_by": "human"
     }
   },
-  "built_on": "2026-11-30",
+  "built_on": "2026-12-01",
   "playbook_sha256_16": "65d6101d80650287",
   "guide_sha256_16": {
     "LLM": "fae3d032d78cd956",
