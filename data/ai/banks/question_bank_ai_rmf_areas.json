@@ -3842,7 +3842,8 @@
             "MANAGE 1.1 — suggested action 4",
             "MANAGE 1.1 — suggested action 5"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The latest go / continue / restrict decision record for each highest-criticality AI system in internal processes, code generation and customer-facing use, with the benefit and error-cost evidence weighed, the approver and the next review date."
         },
         {
           "question_text": "When a supplier's AI works on your data or acts on your systems, how do you decide, at onboarding and at each review, whether it delivers what you need at an acceptable risk and should be kept, restricted or switched off? Who records that decision?",
@@ -3858,7 +3859,8 @@
             "MANAGE 1.1 — suggested action 1",
             "MANAGE 1.1 — suggested action 3"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The onboarding assessment and the latest periodic review for each supplier AI feature that touches your data or systems, showing the keep, restrict or switch-off decision, who recorded it and when."
         },
         {
           "question_text": "Before a new or retuned version of your model is released to others, how is the go or no-go decision on whether it meets its purpose made? Who signs it off?",
@@ -3897,7 +3899,8 @@
             "LLM-2.2",
             "MCP-2.2",
             "AGENT-2.2"
-          ]
+          ],
+          "evidence_prompt": "The procedure for handling AI tools found in use without approval and the latest decision under it, if any (tool, adopt or stop outcome, decision maker, date), plus the list of AI software now approved and supported."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are test results on the accuracy, consistency and bias of the AI's answers used to decide whether it is good enough to deploy or keep in use? Who sets the bar it must meet?",
@@ -3913,7 +3916,8 @@
             "MANAGE 1.1 — suggested action 2",
             "MANAGE 1.1 — suggested action 4"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The acceptance thresholds set for accuracy, consistency and bias of each highest-criticality AI system, the latest test report compared against them and the resulting deploy or keep-in-use decision with its owner."
         },
         {
           "question_text": "For your highest-criticality AI systems, how is it decided from testing whether an AI agent may go into production and how much it may do without human approval? Where is that decision recorded?",
@@ -3928,7 +3932,8 @@
           "playbook_refs": [
             "MANAGE 1.1 — suggested action 2"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The production-readiness record for each AI agent in use, with the test results it relied on, the actions it may take without human approval and who approved it; include the latest such decision."
         }
       ]
     },
@@ -3982,7 +3987,8 @@
           "playbook_refs": [
             "MANAGE 2.2 — suggested action 4"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The written rules setting which decisions AI output may drive without human review (decision types, value or size limits) for each highest-criticality internal process, their owner and last review date."
         },
         {
           "question_text": "For your highest-criticality AI systems used in internal processes, how do you make sure staff keep the skills and capacity to run the process without the AI, for example by tracking which steps the AI now does? How often is this reviewed?",
@@ -3997,7 +4003,8 @@
           "playbook_refs": [
             "MANAGE 2.2 — suggested action 6"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The record of process steps now done by AI for each highest-criticality internal process, the fallback procedure or training that keeps staff able to run it manually, and the latest review of both."
         },
         {
           "question_text": "For your highest-criticality AI systems, how is what the AI may say or do limited in each context, for example guardrails, output filters or business rules enforced outside the prompt? Who maintains these rules?",
@@ -4017,7 +4024,8 @@
           "cis_refs": [
             "LLM-16.10",
             "LLM-16.11"
-          ]
+          ],
+          "evidence_prompt": "The guardrail, output filter and business-rule configuration enforced outside the prompt for each highest-criticality customer-facing AI system, its change history and named maintainer."
         },
         {
           "question_text": "For your highest-criticality AI systems used by the public, how is misuse of the AI by users limited, for example blocking repeated jailbreak attempts, filtering requests the AI should not receive, or caps that stop users running up model costs?",
@@ -4034,7 +4042,8 @@
           ],
           "cis_refs": [
             "LLM-13.10"
-          ]
+          ],
+          "evidence_prompt": "The abuse controls configured on each public-facing AI system (request filtering, blocking of repeated jailbreak attempts, per-user rate or cost caps), with a log extract showing them applied in the last month."
         },
         {
           "question_text": "How do you control what access staff can give AI tools to your data and accounts, for example OAuth consents or tokens that act with their permissions? How often are these grants reviewed for excess?",
@@ -4056,7 +4065,8 @@
             "LLM-6.7",
             "MCP-6.8",
             "AGENT-14.3"
-          ]
+          ],
+          "evidence_prompt": "The approval process for granting AI tools access to company data and accounts, the current list of such OAuth consents and tokens, and the latest access review with grants removed, if any."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are prompts and files checked before they reach the model, for example data loss prevention, removing sensitive data or keeping untrusted content apart from instructions? Who maintains these checks?",
@@ -4076,7 +4086,8 @@
             "LLM-3.1",
             "LLM-3.12",
             "LLM-3.13"
-          ]
+          ],
+          "evidence_prompt": "The data loss prevention, redaction and prompt-isolation rules applied to prompts and uploaded files before they reach each highest-criticality AI model, their maintainer and a recent log of blocked or cleaned inputs."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are the staff who use them taught what data they may enter or upload into the AI? How often is this refreshed?",
@@ -4094,7 +4105,8 @@
           "cis_refs": [
             "LLM-14.4",
             "LLM-14.5"
-          ]
+          ],
+          "evidence_prompt": "The training material on what data staff may enter or upload into AI, completion records for users of the highest-criticality AI systems, and the date of the last refresh."
         },
         {
           "question_text": "For the models behind your most critical AI systems, how are the weights, fine-tuned versions and system prompts protected, for example restricted access, encryption and protected backups? Who approves access to them?",
@@ -4133,7 +4145,8 @@
             "LLM-3.1",
             "LLM-3.4",
             "LLM-3.5"
-          ]
+          ],
+          "evidence_prompt": "The content-maintenance procedure for each highest-criticality retrieval knowledge base, the latest stale-content review, and the latest deletion or correction request traced to the index and embeddings, if any."
         },
         {
           "question_text": "For your highest-criticality AI systems, how is the AI given access to tools and MCP servers, for example credentials scoped to what the AI needs rather than a user's own rights? How often are these permissions reviewed against actual use?",
@@ -4153,7 +4166,8 @@
             "MCP-6.1",
             "MCP-6.3",
             "MCP-6.8"
-          ]
+          ],
+          "evidence_prompt": "The list of tools and MCP servers each highest-criticality AI system can reach, the scoped service credentials it uses, and the latest review comparing granted permissions against actual use."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are tools and MCP servers used by staff with privileged access, or that reach classified data, held to stricter rules, for example prior approval, isolation and no borrowed credentials?",
@@ -4197,7 +4211,8 @@
             "AGENT-2.5",
             "AGENT-2.7",
             "AGENT-16.10"
-          ]
+          ],
+          "evidence_prompt": "For each AI agent of the highest-criticality systems: its dedicated identity and role permissions, the tool and script allowlist, the action rules, and the approval record for the latest scope change."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are AI agents run by staff with privileged access, or that reach classified data, held to stricter rules, for example human approval of their actions and no inherited administrator rights?",
@@ -4215,7 +4230,8 @@
           ],
           "cis_refs": [
             "AGENT-6.8"
-          ]
+          ],
+          "evidence_prompt": "The rules for agents run by privileged staff or reaching classified data, the configuration showing required human approval of actions and no inherited admin rights, and an approval log extract."
         },
         {
           "question_text": "For your highest-criticality AI systems, how is a model endpoint you host protected against misuse of the model itself, for example only approved applications able to send it prompts, limits on queries that could be used to copy the model, and a locked-down serving configuration such as fixed token limits? Who reviews this configuration?",
@@ -4233,7 +4249,8 @@
           "cis_refs": [
             "LLM-12.3",
             "LLM-4.1"
-          ]
+          ],
+          "evidence_prompt": "The serving configuration of each hosted model endpoint (allowed client applications, query and rate limits, fixed token limits), network restrictions in front of it, and the latest review of it with reviewer and date."
         }
       ]
     },
@@ -4287,7 +4304,8 @@
           "cis_refs": [
             "LLM-17.4",
             "LLM-17.8"
-          ]
+          ],
+          "evidence_prompt": "The incident response procedure covering wrong or misused AI output in internal processes, and the latest case, if any, showing the affected decisions identified, reviewed and reversed, with its post-incident review."
         },
         {
           "question_text": "For your highest-criticality AI systems, when a new attack on a customer-facing AI or new harmful behaviour is found, how do you respond and keep serving customers while it is fixed? How often is this rehearsed?",
@@ -4306,7 +4324,8 @@
           "cis_refs": [
             "LLM-17.4",
             "LLM-17.7"
-          ]
+          ],
+          "evidence_prompt": "The response playbook for new attacks or harmful behaviour in customer-facing AI, including the degraded or fallback service mode, and the record of the latest rehearsal with its date and lessons."
         },
         {
           "question_text": "When a supplier's AI turns out to do something you did not know about or agree to, for example an unannounced feature or an agent acting beyond its brief, how do you contain it and recover the affected data and systems?",
@@ -4324,7 +4343,8 @@
           ],
           "cis_refs": [
             "LLM-17.4"
-          ]
+          ],
+          "evidence_prompt": "The procedure for containing supplier AI that acts beyond what was agreed, and the latest such case, if any, showing containment, recovery of affected data and systems, and the supplier communication."
         },
         {
           "question_text": "When a problem is found in a version of your model that is in use or released, how do you rebuild and restore a sound version? Who leads the response?",
@@ -4342,7 +4362,8 @@
           "cis_refs": [
             "LLM-17.4",
             "LLM-17.8"
-          ]
+          ],
+          "evidence_prompt": "The procedure for rebuilding and restoring a sound model version after a problem is found, the named response lead, and the latest use of it, if any, with its post-incident review."
         },
         {
           "question_text": "For your highest-criticality AI systems, when a new way the AI's answers go wrong or can be steered is found, for example a new prompt injection, how do you respond and recover? Who owns the fix?",
@@ -4362,7 +4383,8 @@
             "LLM-17.4",
             "LLM-17.7",
             "LLM-18.3"
-          ]
+          ],
+          "evidence_prompt": "The response procedure for new output failures or prompt injection, the latest case or penetration test finding, if any, with the fix, its owner and retest, and the date of the last rehearsal."
         },
         {
           "question_text": "When training, tuning or evaluation data is found poisoned, tampered with or used unlawfully, how do you find the models built or tested on it and restore the data from a clean copy? Who is told, for example the owners of those models, the people whose data was misused or regulators?",
@@ -4384,7 +4406,8 @@
             "LLM-11.5",
             "LLM-17.4",
             "LLM-17.8"
-          ]
+          ],
+          "evidence_prompt": "The procedure for tracing models built or tested on compromised training, tuning or evaluation data, the isolated clean backup of those datasets with its latest restore test, and the notification list it uses."
         },
         {
           "question_text": "When a version of your model is found tampered with or leaked, how is it taken out of use and a known-good version of the weights, prompts and configuration restored? How often is that restore tested?",
@@ -4404,7 +4427,8 @@
             "LLM-11.3",
             "LLM-11.4",
             "LLM-11.5"
-          ]
+          ],
+          "evidence_prompt": "The procedure for withdrawing a tampered or leaked model version, the protected backups of weights, prompts and configuration, and the record of the latest restore test with its date and result."
         },
         {
           "question_text": "For your highest-criticality AI systems, when content in the knowledge base the AI retrieves answers from is found poisoned or leaked, how is it cleaned up and re-indexed? Who leads this?",
@@ -4421,7 +4445,8 @@
           ],
           "cis_refs": [
             "LLM-17.4"
-          ]
+          ],
+          "evidence_prompt": "The procedure for cleaning and re-indexing a poisoned or leaked knowledge base for each highest-criticality AI system, its named lead, and the latest case, if any, with what was removed and when re-indexed."
         },
         {
           "question_text": "For your highest-criticality AI systems, when an attack on a model you host is found, for example attempts to extract or copy the model, tampered model files or abuse that runs up GPU costs, how do you respond and recover? How often is this rehearsed?",
@@ -4441,7 +4466,8 @@
             "LLM-17.1",
             "LLM-17.4",
             "LLM-17.7"
-          ]
+          ],
+          "evidence_prompt": "The response playbook for attacks on hosted models (extraction, tampered model files, cost abuse), the designated incident handlers, and the record of the latest rehearsal with its date and findings."
         }
       ]
     },
@@ -4512,7 +4538,8 @@
           "cis_refs": [
             "LLM-17.9",
             "AGENT-17.9"
-          ]
+          ],
+          "evidence_prompt": "The documented thresholds that trigger switching off or bypassing each highest-criticality AI system, the manual or backup route, the named decision maker, and the latest time it was used or tested."
         },
         {
           "question_text": "How can you disable an AI coding assistant or withdraw its access to your repositories and credentials when it produces unsafe output, for example set thresholds that trigger it? Who decides?",
@@ -4530,7 +4557,8 @@
           ],
           "cis_refs": [
             "LLM-17.9"
-          ]
+          ],
+          "evidence_prompt": "The procedure and thresholds for disabling an AI coding assistant and revoking its repository and credential access, the named decision maker, and the latest use or test of it, if any."
         },
         {
           "question_text": "When a supplier's AI misbehaves, how do you switch the feature off or revoke the access its agents and tools use, while keeping the work running? Who can make that call?",
@@ -4548,7 +4576,8 @@
           ],
           "cis_refs": [
             "LLM-17.9"
-          ]
+          ],
+          "evidence_prompt": "The procedure for switching off a supplier AI feature and revoking its agents' and tools' access while work continues, the people authorised to do so, and the latest use or test, if any."
         },
         {
           "question_text": "When a released version of your model behaves outside its intended use, how is it withdrawn or replaced, for example set thresholds that trigger it? Who is responsible?",
@@ -4567,7 +4596,8 @@
           ],
           "cis_refs": [
             "LLM-17.9"
-          ]
+          ],
+          "evidence_prompt": "The thresholds and procedure for withdrawing or replacing a released model version, the responsible role, and the latest withdrawal or rollback record, if any."
         },
         {
           "question_text": "How is AI software that was not approved, for example AI tools, browser extensions, agent frameworks or MCP servers, removed or blocked on your devices and systems? Who acts on it?",
@@ -4590,7 +4620,8 @@
             "AGENT-1.2",
             "AGENT-2.3",
             "MCP-13.7"
-          ]
+          ],
+          "evidence_prompt": "The blocking or removal controls for unapproved AI software, extensions, agent frameworks and MCP servers (application control or endpoint policy extract), who acts on detections, and the latest removal, if any."
         },
         {
           "question_text": "When staff leave or change role, how is the access they gave AI tools to your data and accounts revoked, for example OAuth consents and tokens?",
@@ -4609,7 +4640,8 @@
           "cis_refs": [
             "LLM-6.2",
             "MCP-6.2"
-          ]
+          ],
+          "evidence_prompt": "The leaver and role-change procedure step covering AI tool OAuth consents and tokens, and the record of the latest leavers showing those grants revoked."
         },
         {
           "question_text": "For your highest-criticality AI systems, how is a way of sending input to the AI, such as file uploads or the provider receiving your prompts, blocked quickly when it leaks data or is used for prompt injection, for example set thresholds that trigger the block? Who decides?",
@@ -4643,7 +4675,8 @@
             "MANAGE 2.4 — suggested action 4",
             "MANAGE 2.4 — suggested action 7"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The procedure for pulling a compromised dataset from training and evaluation and rolling back models built with it, the decision maker, the dataset-to-model lineage record, and the latest use, if any."
         },
         {
           "question_text": "For your highest-criticality AI systems, how can a knowledge base the AI retrieves from, or part of its content, be disconnected quickly when it leaks data or feeds poisoned answers? Who decides this?",
@@ -4661,7 +4694,8 @@
           ],
           "cis_refs": [
             "LLM-17.9"
-          ]
+          ],
+          "evidence_prompt": "The procedure and thresholds for disconnecting a knowledge base, or part of its content, from each highest-criticality AI system, the decision maker, and the latest use or test, if any."
         },
         {
           "question_text": "For your highest-criticality AI systems, how is a tool or MCP server the AI uses disabled quickly, with its tokens and sessions revoked? Who is responsible for doing it?",
@@ -4701,7 +4735,8 @@
           ],
           "cis_refs": [
             "LLM-17.9"
-          ]
+          ],
+          "evidence_prompt": "The thresholds (extraction signs, tampered model files, unsafe answers) for taking each hosted model endpoint offline and revoking its keys, the decision maker, and the latest use or test, if any."
         },
         {
           "question_text": "For your highest-criticality AI systems, how is service from a model endpoint you host restored after it has been taken offline, for example from a protected, known-good copy of the model files and serving configuration? How often is this restore tested?",
@@ -4721,7 +4756,8 @@
             "LLM-11.2",
             "LLM-11.3",
             "LLM-11.4"
-          ]
+          ],
+          "evidence_prompt": "The restore procedure for hosted model endpoints from protected known-good model files and serving configuration, the isolated backup location, and the record of the latest restore test."
         }
       ]
     },
@@ -4767,7 +4803,8 @@
           ],
           "cis_refs": [
             "LLM-15.6"
-          ]
+          ],
+          "evidence_prompt": "The review schedule for supplier AI showing its cycle against non-AI suppliers, the latest re-assessment for each supplier AI feature, and the keep, adjust or switch-off decision recorded."
         },
         {
           "question_text": "How are the third-party and public datasets and benchmarks you train or test on monitored, for example for licence changes, withdrawals or reported contamination? Who records the action taken?",
@@ -4782,7 +4819,8 @@
             "MANAGE 3.1 — suggested action 9",
             "MANAGE 3.1 — suggested action 3"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The register of third-party and public datasets and benchmarks used for training or testing, with licence status, the latest monitoring check, and the action taken on a change, if any."
         },
         {
           "question_text": "For your highest-criticality AI systems, how is third-party or external content feeding the knowledge base the AI retrieves from monitored over time, not only when it is added? Who owns this?",
@@ -4797,7 +4835,8 @@
           "playbook_refs": [
             "MANAGE 3.1 — suggested action 9"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The list of third-party or external sources feeding each highest-criticality knowledge base, their owner, and the latest periodic check of their content with any action taken."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are outside MCP servers and their providers monitored, for example for new versions, new tools, permission changes or security advisories? Who decides whether to keep using them?",
@@ -4817,7 +4856,8 @@
             "MCP-2.2",
             "MCP-15.6",
             "MCP-16.5"
-          ]
+          ],
+          "evidence_prompt": "The inventory of outside MCP servers with version and provider, the latest monitoring review of new versions, tools, permission changes or advisories, and the keep or drop decision and who made it."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are third-party agent platforms and outside agents your agents work with monitored, for example by collecting the provider's logs? Who reviews them?",
@@ -4836,7 +4876,8 @@
             "AGENT-8.12",
             "AGENT-16.5",
             "AGENT-2.2"
-          ]
+          ],
+          "evidence_prompt": "The list of third-party agent platforms and outside agents in use, the provider log feeds collected from them, and the latest log review with reviewer and date."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are the cloud, GPU and model-serving software providers behind the models you host monitored for risks and continued support? Who tracks this?",
@@ -4854,7 +4895,8 @@
           ],
           "cis_refs": [
             "LLM-2.2"
-          ]
+          ],
+          "evidence_prompt": "The list of cloud, GPU and model-serving software providers behind hosted models, with support end dates and the latest risk review, and who tracks it."
         }
       ]
     },
@@ -4889,7 +4931,8 @@
           ],
           "rows": [
             "model_building|MANAGE 3.2"
-          ]
+          ],
+          "evidence_prompt": "The inventory of pre-trained base models in use with version and support status, the vulnerability or advisory tracking for them, and the latest replace-or-keep decision with its decision maker."
         },
         {
           "question_text": "How are the AI components your model building relies on, for example tokenizers and fine-tuning or serving frameworks, watched for AI-specific vulnerabilities such as model file formats that run code when loaded, and replaced when too risky? Who owns this?",
@@ -4907,7 +4950,8 @@
           "producer_flags": [],
           "rows": [
             "model_building|MANAGE 3.2"
-          ]
+          ],
+          "evidence_prompt": "The software inventory of AI components used in model building (tokenizers, fine-tuning and serving frameworks), the vulnerability tracking for them, and the latest replacement or accepted risk, if any."
         },
         {
           "question_text": "How are the third-party base weights under your fine-tuned models verified as untampered and licensed for your use, for example checksums against the publisher's and a licence review for each new version taken in? Who signs this off?",
@@ -4926,7 +4970,8 @@
           ],
           "rows": [
             "model|MANAGE 3.2"
-          ]
+          ],
+          "evidence_prompt": "The record for each third-party base weight version taken in, showing checksum verification against the publisher's, the licence review and the sign-off; include the latest one."
         }
       ],
       "decided_by": "human"
@@ -4973,7 +5018,8 @@
             "MANAGE 4.1 — suggested action 1",
             "MANAGE 4.1 — suggested action 6"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The post-launch monitoring plan for each highest-criticality customer-facing AI, the feedback and appeals log with the latest review, and change records for the application in the last quarter."
         },
         {
           "question_text": "How do changes to a supplier's AI, for example a new model or a new AI feature, go through your change management before they reach your data or systems?",
@@ -4988,7 +5034,8 @@
           "playbook_refs": [
             "MANAGE 4.1 — suggested action 1"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The change management records for the latest supplier AI changes (new models or features), showing assessment and approval before they reached your data or systems, and the supplier change notices."
         },
         {
           "question_text": "When a supplier relationship ends, how are the access, credentials and integrations its AI used revoked and your data deleted from the supplier and its model provider?",
@@ -5005,7 +5052,8 @@
           ],
           "cis_refs": [
             "LLM-15.7"
-          ]
+          ],
+          "evidence_prompt": "The supplier offboarding checklist covering AI access, credentials and integrations, and the latest completed offboarding, if any, with the supplier's and model provider's data deletion confirmation."
         },
         {
           "question_text": "How are requests to delete or correct personal data tracked through to the training, tuning and evaluation datasets and reused feedback that hold it? Who confirms they are done?",
@@ -5023,7 +5071,8 @@
             "LLM-3.2",
             "LLM-3.4",
             "LLM-3.5"
-          ]
+          ],
+          "evidence_prompt": "The data inventory linking personal data to training, tuning, evaluation and feedback datasets, and the latest deletion or correction request traced through them, if any, with who confirmed completion."
         },
         {
           "question_text": "For the models behind your most critical AI systems, how are changes to model versions, system prompts and parameters controlled after deployment, for example version control, pinned versions and regular checks that what runs matches the approved version? Who approves these changes?",
@@ -5040,7 +5089,8 @@
           "cis_refs": [
             "LLM-4.1",
             "LLM-2.1"
-          ]
+          ],
+          "evidence_prompt": "The version-control history of model versions, system prompts and parameters for the most critical AI systems, the pinned versions, approval of the latest change, and the latest drift check."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are changes after go-live to what the AI can use and do managed, for example approving new tools, permissions or configuration and retiring what is no longer needed? Who approves these changes?",
@@ -5061,7 +5111,8 @@
             "MCP-15.7",
             "AGENT-2.4",
             "AGENT-16.1"
-          ]
+          ],
+          "evidence_prompt": "Change records for tools, permissions and configuration of AI agents and MCP connections in the highest-criticality systems, the approver, and the latest retirement of an unused tool, if any."
         },
         {
           "question_text": "For your highest-criticality AI systems, how is the stack you host models on patched and changed after go-live, for example serving frameworks, GPU drivers and runtimes, with the model's behaviour checked after updates? Who approves these changes?",
@@ -5079,7 +5130,8 @@
           "cis_refs": [
             "LLM-7.2",
             "LLM-7.3"
-          ]
+          ],
+          "evidence_prompt": "Patch and change records for the hosting stack (serving frameworks, GPU drivers, runtimes) over the last quarter, the approver, and the model behaviour check run after the latest update."
         }
       ]
     },
@@ -5114,7 +5166,8 @@
           ],
           "cis_refs": [
             "LLM-16.8"
-          ]
+          ],
+          "evidence_prompt": "The release record for the latest model version, showing user feedback reviewed, trade-offs assessed against requirements, the comparison with the previous version, and the sign-off."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are findings and feedback on wrong, inconsistent or biased answers turned into measured improvements to the model, prompts or data, for example re-running the same tests before and after each update? Who reviews the results?",
@@ -5130,7 +5183,8 @@
             "MANAGE 4.2 — suggested action 1",
             "MANAGE 4.2 — suggested action 2"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The log of findings on wrong, inconsistent or biased answers for each highest-criticality AI system, the before-and-after test results for the latest update, and who reviewed them."
         },
         {
           "question_text": "How are user feedback and logs checked before they are reused to tune or update your model, for example for quality, sensitive data and deliberate manipulation? Who approves their reuse?",
@@ -5146,7 +5200,8 @@
           ],
           "cis_refs": [
             "LLM-3.1"
-          ]
+          ],
+          "evidence_prompt": "The procedure for screening user feedback and logs before reuse in tuning (quality, sensitive data, manipulation), and the approval record for the latest batch reused."
         }
       ]
     },
@@ -5212,7 +5267,8 @@
           "cis_refs": [
             "LLM-17.3",
             "LLM-17.4"
-          ]
+          ],
+          "evidence_prompt": "The incident or error register entries for wrong, harmful or leaked AI answers in the highest-criticality systems, with impact and response, and the latest communication to affected people, if any."
         },
         {
           "question_text": "How are incidents caused by AI coding assistants handled, for example removing a malicious package it suggested or rotating a secret sent in a prompt? Who reviews them afterwards?",
@@ -5230,7 +5286,8 @@
           "cis_refs": [
             "LLM-17.4",
             "LLM-17.8"
-          ]
+          ],
+          "evidence_prompt": "The incident procedure covering AI coding assistant cases (malicious packages, leaked secrets), and the latest such incident, if any, with the secret rotation or removal done and its post-incident review."
         },
         {
           "question_text": "How are incidents involving a supplier's AI handled in your incident response, for example the supplier's duty to notify you, known contacts there and joint exercises? Who tells those affected?",
@@ -5250,7 +5307,8 @@
             "LLM-17.2",
             "LLM-17.4",
             "LLM-17.7"
-          ]
+          ],
+          "evidence_prompt": "The incident notification clauses in supplier AI contracts, the supplier security contacts list, and the latest joint exercise or supplier AI incident, if any, with who informed those affected."
         },
         {
           "question_text": "When an error or incident is found in a model you released to others, how are its recipients told? Who is responsible for telling them?",
@@ -5268,7 +5326,8 @@
           ],
           "cis_refs": [
             "LLM-17.2"
-          ]
+          ],
+          "evidence_prompt": "The list of recipients of each released model with contacts, the notification procedure and its owner, and the latest error or incident notice sent, if any."
         },
         {
           "question_text": "How is each change to how your model is built or tuned recorded in a version history, with the reason for it? Who keeps it?",
@@ -5285,7 +5344,8 @@
           ],
           "cis_refs": [
             "LLM-4.1"
-          ]
+          ],
+          "evidence_prompt": "The version history of the model build and tuning configuration, with the reason recorded for each change, its keeper, and the latest entries."
         },
         {
           "question_text": "How are incidents from AI use that was not approved, for example company data pasted into a public AI service, reported by staff and handled? Who reviews them afterwards?",
@@ -5308,7 +5368,8 @@
             "LLM-17.3",
             "LLM-17.4",
             "LLM-17.8"
-          ]
+          ],
+          "evidence_prompt": "The staff reporting channel and procedure for unapproved AI use, the related training record, and the latest reported incident, if any, with its handling and post-incident review."
         },
         {
           "question_text": "For your highest-criticality AI systems, when sensitive data is found to have been sent to the AI in prompts or files, how is the exposure recorded and communicated to the people, providers and regulators concerned?",
@@ -5324,7 +5385,8 @@
             "MANAGE 4.3 — suggested action 1",
             "MANAGE 4.3 — suggested action 2"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The procedure for recording and notifying exposure of sensitive data sent to AI in prompts or files, and the latest such case, if any, with the notifications made to people, providers or regulators."
         },
         {
           "question_text": "How are incidents of theft or extraction of your model, leaked system prompts or tampered versions reported and tracked? Who tells those affected?",
@@ -5344,7 +5406,8 @@
             "LLM-17.3",
             "LLM-17.4",
             "LLM-17.8"
-          ]
+          ],
+          "evidence_prompt": "The incident register entries or procedure for model theft, extraction, leaked system prompts or tampered versions, the contacts list for those affected, and the latest post-incident review, if any."
         },
         {
           "question_text": "For your highest-criticality AI systems, when data is exposed or altered through the knowledge base the AI retrieves from, how are its owners and the people affected told? Where are such incidents tracked?",
@@ -5363,7 +5426,8 @@
           "cis_refs": [
             "LLM-17.2",
             "LLM-17.3"
-          ]
+          ],
+          "evidence_prompt": "The incident tracking record for data exposed or altered through each highest-criticality knowledge base, the owner contacts list, and the latest notification to owners or affected people, if any."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are incidents involving tools or MCP servers handled, for example unauthorised tool calls, a compromised server or stolen tokens met by revoking tokens, disabling the tool and informing the server's operators? Who reviews them afterwards?",
@@ -5385,7 +5449,8 @@
             "MCP-17.3",
             "MCP-17.4",
             "MCP-17.8"
-          ]
+          ],
+          "evidence_prompt": "The incident playbook for tools and MCP servers (token revocation, tool disabling, operator contacts), the designated handlers, and the latest such incident, if any, with its post-incident review."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are AI agent incidents investigated by people who understand how agents fail, for example tracing the chain of actions, memory and tool outputs? Who tells the affected parties and providers?",
@@ -5407,7 +5472,8 @@
             "AGENT-17.4",
             "AGENT-17.5",
             "AGENT-17.8"
-          ]
+          ],
+          "evidence_prompt": "The agent incident procedure naming the trained investigators and their roles, the trace of actions, memory and tool outputs from the latest agent incident, if any, and the notices sent to parties and providers."
         }
       ]
     }
