@@ -14,28 +14,28 @@ read. Columns: ID, AI area, Applies to, Impact, What it covers, Example question
 
 | AI area | Applies to | Impact |
 |---|---|---|
-| Internal process | both | process, data |
-| Code generation (AI-specific part only; secure development is assessed by the CSF) | both | assets, data |
+| Internal process | both | process, data, people |
+| Code generation (AI-specific part only; secure development is assessed by the CSF) | both | assets, data, process |
 | Customer-facing application | both | process, data, people |
-| Vendor AI (vendors and products running AI on the org's data: Jira, Slack, ServiceNow, GitHub, RPA) | both | data |
+| Vendor AI (vendors and suppliers whose AI runs on the org's data or acts on its systems with access given to them: Jira, Slack, ServiceNow, GitHub, RPA, an MSP's agents) | both | data, process, assets |
 | Model building (owning a model, built from scratch or on an existing one: purpose and design, evaluation before use, the base model, release to others) | producer | assets |
-| Invisible AI usage (shadow AI: unapproved use inside; outside AI is on the External AI sheet) | both | data, access |
+| Invisible AI usage (shadow AI: unapproved use inside; outside AI is on the External AI sheet) | both | process, data, people, assets |
 
 **Components**
 
 | AI area | Applies to | Impact |
 |---|---|---|
-| Input | both | data |
-| Output (wrong answers that are then trusted: steered by an attacker, or simply inaccurate, inconsistent or drifting) | both | process, people |
+| Input | both | data, process |
+| Output (wrong answers that are then trusted: steered by an attacker, or simply inaccurate, inconsistent or drifting) | both | data, process, people |
 | Test, tuning and evaluation data (including the harness reliability is measured with, and feedback reused for tuning) | producer | data, assets |
 | Model (as IP) | producer | assets |
-| Source data (RAG / knowledge graph; includes data classification) | both | data, access |
-| MCP / tools (hosted inside or used from outside; an outside server is also a supplier) | both | access, process, data |
-| Agent | both | access, process, data |
+| Source data (RAG / knowledge graph; includes data classification) | both | data, assets |
+| MCP / tools (hosted inside or used from outside; an outside server is also a supplier) | both | process, data, assets |
+| Agent | both | process, data, assets |
 | Hosting (a model the org hosts, as a producer or for a proof of concept) | both | assets |
 
-- **Impact** is what a failure harms: **data** (exposed, leaked, poisoned), **access** (permissions and credentials
-  used or abused), **process** (a business process or decision goes wrong), **assets** (model, code or infrastructure
+- **Impact** is what a failure harms: **data** (exposed, leaked, poisoned), **process** (a business process or decision
+  goes wrong, or must change: business continuity), **assets** (model, code or infrastructure
   stolen, damaged or taken down), **people** (harm to individuals from what the AI says or decides). People harm is set
   where AI output reaches people directly (customer-facing, output); for agents, MCP tools and the model it is
   secondary and not listed. Defined in `data/ai/question_rules.json` `impacts`.
@@ -213,8 +213,9 @@ check.
   rows the questions were written for: a changed row makes them stale). Per question: `question_text`, `rows` (area
   bank), `roles`, `producer_flags`, `playbook_refs`, `cis_refs`, `evidence_prompt`. Each bank also records
   `built_on` and the hashes of the Playbook and guides it was built from.
-- **External AI bank file** (`question_bank_external.json`). Per CSF subcategory: `threat` (decided by a person in
-  `questions_external.xlsx`), `cis_refs` (worked out by `ai_external.py` from NIST's references), `status`,
+- **External AI bank file** (`question_bank_external.json`). Per CSF subcategory: `threat` and `impact` (decided by a
+  person in `questions_external.xlsx`; External AI has no AI area, only what the threat hits in the organisation),
+  `cis_refs` (worked out by `ai_external.py` from NIST's references), `status`,
   `review_reasons`, and the `questions` written by `/build-ai-bank`. Plus `source_sha` (the review sheet it was
   imported from).
 - **Area questions.** Each mapping row is asked by one question per role its area allows (the area's applies to, plus

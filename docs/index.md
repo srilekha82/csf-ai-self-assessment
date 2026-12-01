@@ -5,8 +5,9 @@ questionnaire (`questionnaire.xlsx`) with three sheets:
 
 - **NIST CSF 2.0**: cybersecurity, tailored to your sector and the certifications you hold.
 - **NIST AI RMF 1.0**: AI risk, tailored to how you use AI.
-- **External AI**: what AI outside your organisation (other people's agents, AI-enabled attackers) changes for your
-  cybersecurity. Everyone gets it, including organisations that use no AI.
+- **External AI**: what unknown AI outside your organisation (scrapers, other people's agents, AI-made phishing and
+  deepfakes) changes for your cybersecurity and your business processes. Everyone gets it, including organisations
+  that use no AI. Your suppliers' AI is not here: it is the vendor AI area of the AI RMF sheet.
 
 Setup and the quick start are in the [README](https://github.com/srilekha82/csf-ai-self-assessment#readme).
 
@@ -24,8 +25,8 @@ Intake  →  pick from the banks  →  questionnaire.xlsx  →  answers (Stage 2
   asked to show evidence or what you do beyond it, instead of starting from scratch.
 - **AI RMF sheet.** No ready-made question set exists, so the banks were generated from the NIST AI RMF Playbook, checked
   by a second AI agent and reviewed by a person. What you are asked depends on **how you use AI**, not on your sector.
-- **External AI sheet.** For each CSF outcome NIST links to the CIS Controls, a person decides the threat AI outside
-  brings there; an AI agent writes the question, a second checks it. The evidence asked for is NIST's own examples.
+- **External AI sheet.** For each CSF outcome where it matters, a person decides the threat AI outside brings there and
+  its impact on the organisation (data, process, assets, people; process means a business process must change); an AI agent writes the question, a second checks it. The evidence asked for is NIST's own examples.
 
 ### How the AI RMF sheet is tailored
 

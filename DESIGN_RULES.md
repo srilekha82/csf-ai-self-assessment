@@ -83,14 +83,24 @@ How it works, with a small example (AI area → AI RMF statement → question): 
 - **Profile XLS schemas are fixed by the Stage 2 writer;** reporting reads them as they are.
 
 ## External AI track
-What AI outside the organisation (other people's agents, MCP clients, scrapers, AI-enabled attackers) changes for a
+Unknown AI outside the organisation coming in after its information, directly (scrapers, other people's agents and MCP
+clients reaching its applications) or through its people (AI-made phishing, deepfakes), and what that changes for a
 CSF outcome. Every organisation gets it, whether it uses AI or not.
+- **External AI has no AI area.** An area is how the organisation uses AI; for AI outside, how it came about does not
+  matter, only what it hits. Each subcategory has its **threat** and its **impact** on the organisation (data,
+  process, assets, people, as in `question_rules.json` `impacts`). Business continuity is the **process** impact: a
+  business process or application must change (identity proofing that relies on seeing or hearing a person, customers
+  reaching the business through AI platforms).
+- **Not External AI:** a supplier's or vendor's AI (known, under contract: the vendor AI area of the AI RMF sheet); an
+  agent acting with a real customer's identity (an authorised user: detecting the bot and preventing mass abuse is
+  the CSF sheet's monitoring and access control); business continuity of the organisation's own AI use (the internal
+  process and customer-facing areas).
 - **CSF subcategories NIST links to CIS Controls v8.1,** by NIST's own CSF 2.0 references
   (`data/csf/crosswalks/olir_cis_v81.json`, from `parse_csf_source.py`). CIS's own mapping spreadsheet is not used.
   **Plus a short named list without a CIS link** (`question_rules.json` `external_bank.without_cis`): how AI outside
   changes the business itself (how customers reach it through AI, its legal position, identity proofing, how
   its risks are recorded and rated). They carry no CIS safeguards; the questions come from the threat and the outcome.
-- **The threat is a person's decision;** agents write only the questions, from the threat (one, or two when the threat
+- **The threat and its impact are a person's decision;** agents write only the questions, from the threat (one, or two when the threat
   holds two practices). A threat an agent seeds or carries over is stored as `needs_human_review`, and no question is
   written from it until a person sets it pass in the review sheet.
 - **The CIS safeguards come from NIST's references,** worked out by `ai_external.py`, never by an agent. The client sees

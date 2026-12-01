@@ -292,8 +292,10 @@ One folder per engagement. It holds client data, so keep it out of any shared re
 - **Stage 1 code is built.** The CSF banks are to be rebuilt from CISA's CSET (`/build-csf-bank`; every subcategory
   starts with CSET's own CSF 2.0 question). AI RMF: the sources are parsed (72 subcategories, 459 safeguards), the AI
   areas, intake and mapping are built, and both question banks (foundation, areas) are built and reviewed; the
-  invisible usage area is to be re-mapped (outside AI moved to External AI). External AI: 18 threats reviewed
-  in `questions_external.xlsx`; their questions are built by `/build-ai-bank`.
+  mapping was re-drafted for internal process and customer-facing (business continuity: dependence on the AI) and
+  vendor AI (now also suppliers' AI) and accepted on 2026-12-01. External AI: unknown outside AI only, with a threat
+  and an impact per subcategory (suppliers moved to vendor AI); threats in `questions_external.xlsx`, questions built
+  by `/build-ai-bank`.
 - The client run has been tested end to end with the scripts (tests and scratch runs); a run with a real organisation
   has not been done yet.
 - Stage 2 (answers → profile spreadsheets) is next; Stage 3 (reports) after it (`TODO.md`).
@@ -313,7 +315,8 @@ One folder per engagement. It holds client data, so keep it out of any shared re
 | **Producer / consumer** | Consumer: uses AI built by others (a vendor model, an API, AI inside products). Producer: builds or tunes its own model, from scratch or on an existing model, for itself or to give to others. Each question is tagged with the roles it is for; an organisation can be both. |
 | **Producer details** | Two follow-up answers for an organisation that builds its own model: is it built on an existing model (then it gets questions about that base model), and is it given to others (then it gets questions about releasing it). Stored as `producer_flags` in the data. |
 | **Covers note** | "This question covers: ..." on an area question that stands for several of the client's areas, naming only the client's own areas. |
-| **Impact** | What could go wrong if an AI area is handled badly: `process` (a business process or decision goes wrong), `data` (data exposed, leaked or poisoned), `access` (permissions or credentials abused), `assets` (model, code or infrastructure stolen or damaged), `people` (harm to individuals). Each AI area and mapping row carries one or more; they shape the evidence asked for. Defined in `data/ai/question_rules.json`. |
+| **Impact** | What could go wrong if an AI area is handled badly, or what an External AI threat hits: `process` (a business process or decision goes wrong, or must change: business continuity), `data` (data exposed, leaked or poisoned), `assets` (model, code or infrastructure stolen or damaged), `people` (harm to individuals). Each AI area, mapping row and External AI subcategory carries one or more; they shape the evidence asked for. Defined in `data/ai/question_rules.json`. |
+| **External AI** | Unknown AI outside the organisation coming in after its information, directly (scrapers, outside agents and MCP clients) or through its people (AI-made phishing, deepfakes). Asked of every client. It has no AI area: each CSF subcategory has a threat and an impact. A supplier's AI is the vendor AI area instead. |
 | **Folded subcategory** | A subcategory that would get the same question as another row of the same AI area, so it is merged into that row instead of getting its own. The row's question must cite it. |
 | **Required check** | A subcategory the rules say certain AI areas must always map, for example an audit trail and incident response for every area (`data/ai/mapping_rules.json` `required_checks`). |
 | **Candidate CIS safeguards** | The CIS safeguards an AI area is allowed to cite as evidence (`data/ai/mapping_rules.json` `area_cis`). |
