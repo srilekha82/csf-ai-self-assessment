@@ -50,7 +50,8 @@
             "consumer",
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The current AI policy or AI risk procedure with its version and approval date, where it is published, and the record of how its latest change was communicated (notice, training or acknowledgement) and to which teams."
         },
         {
           "question_text": "When an AI system is approved or changed, how is it checked against qualities you expect of trustworthy AI, for example safety, privacy, fairness and being explainable? Who carries out this check?",
@@ -104,7 +105,8 @@
           "roles": [
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The model development or training standard (data quality checks, experiment design, pre-release tests), and the release test record for the most recently built or tuned model, if any, with who checked it."
         }
       ],
       "decided_by": "human"
@@ -293,7 +295,8 @@
             "GOVERN 1.6 — suggested action 1",
             "GOVERN 1.6 — suggested action 2"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The procedure or intake step that adds new or changed AI systems to the inventory, its named owner, and the change history showing the most recent addition or update."
         },
         {
           "question_text": "How is the detail kept about each AI system matched to its risk, for example links to its documentation, the data it uses and who to contact in an incident for the highest-criticality ones?",
@@ -503,7 +506,8 @@
             "consumer",
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The membership or terms of reference of the group that decides on AI risks, listing roles and disciplines, and the attendance record for its latest AI risk decision."
         },
         {
           "question_text": "How do you get the views of people outside the AI team, such as users or people affected, into decisions on AI risk, and where is their input recorded?",
@@ -1351,5 +1355,5 @@
     "MCP": "4faa140a9b5f3071",
     "AGENT": "824ab8a2e829a11a"
   },
-  "source_sha": "395b6296ca43ee11"
+  "source_sha": "1c3ad27e96857f3f"
 }
