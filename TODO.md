@@ -9,8 +9,10 @@ the AI banks are next.
    External AI redefined (unknown outside AI, threat + impact, 12 subcategories; suppliers moved to vendor AI, PR.AA-05
    dropped); foundation (31), areas (41) and External AI (12) banks current; `record_bank.py ai-check` passes.
    Left for a person:
-   - MAP 1.6 Q7 (model: drop "and what its API may expose") and MAP 4.1 Q4 (invisible usage: drop "and the data sent
-     to them") need human review in `questions_areas.xlsx`: each asks two things.
+   - MAP 4.1 Q4 (invisible usage: drop "and the data sent to them"?) needs human review in `questions_areas.xlsx`:
+     it asks two things. (MAP 1.6 Q7 was split into two questions by the user's decision, 2026-12-01.)
+   - The user confirmed on 2026-12-01 the pilot acceptance, GOVERN 1.2 (incl. the question for AI in use "none"),
+     ID.RA-04, the 240 area questions and the data-checks CI job, after they had been recorded without asking first.
    - 4 area questions keep the generic evidence line (their written lines failed the check twice).
    - The CIS guide PDFs and `data/ai/cis_ai_safeguards.json` live only on the machine that ran the build: put the PDFs
      in `data/ai/source/` again before the next rebuild.

@@ -214,11 +214,8 @@
       ]
     },
     "MAP 1.6": {
-      "status": "needs_human_review",
+      "status": "pass",
       "turns": 2,
-      "review_reasons": {
-        "7": "check 3: A second ask follows the example ('and what its API may expose'), as well as which parts must stay confidential or unaltered; the follow-up must be who, how often or where recorded."
-      },
       "rows_sha": "1ab987dcc6223bd5",
       "rows": {
         "internal_process|MAP 1.6": {
@@ -255,50 +252,42 @@
       "questions": [
         {
           "question_text": "For your highest-criticality AI systems, how do you gather requirements from process owners and staff before putting AI into an internal workflow, for example the accuracy needed, review points and a manual fallback? Who signs them off?",
-          "rows": [
-            "internal_process|MAP 1.6"
-          ],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "MAP 1.6 — suggested action 1",
             "MAP 1.6 — suggested action 5",
             "MAP 1.6 — suggested action 7"
           ],
           "cis_refs": [],
-          "evidence_prompt": "The signed-off requirements for one AI use in an internal workflow (required accuracy, review points, manual fallback), showing input from process owners and staff, and the list of workflows covered."
-        },
-        {
-          "question_text": "For your highest-criticality AI systems, how are requirements for AI that answers customers gathered from customers and the business before it is designed or launched, for example telling customers they deal with AI or handing them to a person? Who signs them off?",
-          "rows": [
-            "customer_facing|MAP 1.6"
-          ],
           "roles": [
             "consumer",
             "producer"
           ],
           "producer_flags": [],
+          "rows": [
+            "internal_process|MAP 1.6"
+          ],
+          "evidence_prompt": "The signed-off requirements for one AI use in an internal workflow (required accuracy, review points, manual fallback), showing input from process owners and staff, and the list of workflows covered."
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how are requirements for AI that answers customers gathered from customers and the business before it is designed or launched, for example telling customers they deal with AI or handing them to a person? Who signs them off?",
           "playbook_refs": [
             "MAP 1.6 — suggested action 1",
             "MAP 1.6 — suggested action 4",
             "MAP 1.6 — suggested action 7"
           ],
           "cis_refs": [],
-          "evidence_prompt": "The signed-off requirements for one customer-facing AI (AI disclosure, handover to a person, other customer needs), with the customer or business input they came from and the sign-off date."
-        },
-        {
-          "question_text": "How do you set your requirements for a supplier's AI before onboarding, for example no training on or keeping of your data, notice before its AI features change, or limits on what its agents may do with the access given? Who makes sure they are written into the contract?",
-          "rows": [
-            "vendor_ai|MAP 1.6"
-          ],
           "roles": [
             "consumer",
             "producer"
           ],
           "producer_flags": [],
+          "rows": [
+            "customer_facing|MAP 1.6"
+          ],
+          "evidence_prompt": "The signed-off requirements for one customer-facing AI (AI disclosure, handover to a person, other customer needs), with the customer or business input they came from and the sign-off date."
+        },
+        {
+          "question_text": "How do you set your requirements for a supplier's AI before onboarding, for example no training on or keeping of your data, notice before its AI features change, or limits on what its agents may do with the access given? Who makes sure they are written into the contract?",
           "playbook_refs": [
             "MAP 1.6 — suggested action 1",
             "MAP 1.6 — suggested action 6"
@@ -306,17 +295,18 @@
           "cis_refs": [
             "LLM-15.4"
           ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "rows": [
+            "vendor_ai|MAP 1.6"
+          ],
           "evidence_prompt": "The AI requirements set for suppliers (data use and retention, notice of feature changes, limits on agent actions) and the matching clauses in one recent supplier contract."
         },
         {
           "question_text": "When you build or tune a model, how do security, privacy and safety requirements shape your choices from base model selection to release? Who sets these requirements?",
-          "rows": [
-            "model_building|MAP 1.6"
-          ],
-          "roles": [
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "MAP 1.6 — suggested action 1",
             "MAP 1.6 — suggested action 6"
@@ -324,112 +314,136 @@
           "cis_refs": [
             "LLM-16.1"
           ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "rows": [
+            "model_building|MAP 1.6"
+          ],
           "evidence_prompt": "The security, privacy and safety requirements for one model built or tuned, with records showing how they shaped base model choice and release, and who set them."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are the rules for what may be sent to the AI model agreed, for example privacy, no retention or training on prompts by the provider, and data residency? Who is involved in setting them?",
-          "rows": [
-            "input|MAP 1.6"
-          ],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "MAP 1.6 — suggested action 1",
             "MAP 1.6 — suggested action 2"
           ],
           "cis_refs": [],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "rows": [
+            "input|MAP 1.6"
+          ],
           "evidence_prompt": "The agreed rules for what may be sent to each AI model (data privacy, provider retention and training, residency), the parties who agreed them, and the date they were last reviewed."
         },
         {
           "question_text": "For your highest-criticality AI systems, how are the accuracy, consistency and fairness levels the AI's answers must meet set with the people who rely on them? Who agrees these levels?",
-          "rows": [
-            "output|MAP 1.6"
-          ],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "MAP 1.6 — suggested action 1",
             "MAP 1.6 — suggested action 2",
             "MAP 1.6 — suggested action 5"
           ],
           "cis_refs": [],
-          "evidence_prompt": "The agreed accuracy, consistency and fairness levels for one AI system's answers, with the record of agreement by the people relying on them and the date set."
-        },
-        {
-          "question_text": "For the models behind your most critical AI systems, how do you decide which parts of the model must stay confidential or unaltered, for example its weights, system prompts or configurations, and what its API may expose? Who makes this decision?",
-          "rows": [
-            "model|MAP 1.6"
-          ],
-          "roles": [
-            "producer"
-          ],
-          "producer_flags": [],
-          "playbook_refs": [
-            "MAP 1.6 — suggested action 1",
-            "MAP 1.6 — suggested action 6"
-          ],
-          "cis_refs": [],
-          "evidence_prompt": "The decision record for one critical model listing which weights, system prompts and configurations must stay confidential or unaltered and what its API may expose, with who decided and when."
-        },
-        {
-          "question_text": "For your highest-criticality AI systems, how are the rules for who may see which content through the AI set and applied to the data it retrieves, for example by role or data classification? Who sets them?",
-          "rows": [
-            "source_data|MAP 1.6"
-          ],
           "roles": [
             "consumer",
             "producer"
           ],
           "producer_flags": [],
+          "rows": [
+            "output|MAP 1.6"
+          ],
+          "evidence_prompt": "The agreed accuracy, consistency and fairness levels for one AI system's answers, with the record of agreement by the people relying on them and the date set."
+        },
+        {
+          "question_text": "For the models behind your most critical AI systems, how do you decide which parts of the model must stay confidential or unaltered, for example its weights, system prompts or configurations? Who makes this decision?",
           "playbook_refs": [
             "MAP 1.6 — suggested action 1",
             "MAP 1.6 — suggested action 6"
           ],
           "cis_refs": [],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "rows": [
+            "model|MAP 1.6"
+          ],
+          "evidence_prompt": "The decision record for one critical model listing which weights, system prompts and configurations must stay confidential or unaltered, with who decided and when."
+        },
+        {
+          "question_text": "For the models behind your most critical AI systems, how do you decide what the model's API may expose, for example which outputs, settings or model details callers can see? Who makes this decision?",
+          "playbook_refs": [
+            "MAP 1.6 — suggested action 1",
+            "MAP 1.6 — suggested action 6"
+          ],
+          "cis_refs": [],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "rows": [
+            "model|MAP 1.6"
+          ],
+          "evidence_prompt": "The decision record for one critical model setting out what its API may expose to callers, with who decided and when."
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how are the rules for who may see which content through the AI set and applied to the data it retrieves, for example by role or data classification? Who sets them?",
+          "playbook_refs": [
+            "MAP 1.6 — suggested action 1",
+            "MAP 1.6 — suggested action 6"
+          ],
+          "cis_refs": [],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "rows": [
+            "source_data|MAP 1.6"
+          ],
           "evidence_prompt": "The access rules applied to retrieved content (by role or data classification), the retrieval configuration enforcing them for one AI system, and who set them and when."
         },
         {
           "question_text": "For your highest-criticality AI systems, how do you agree an AI agent's requirements with its operators and the people it acts for before it is switched on, for example what it may do on its own, when it must hand back to a person and whose rights it acts with? Who signs them off?",
-          "rows": [
-            "agent|MAP 1.6"
-          ],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "MAP 1.6 — suggested action 1",
             "MAP 1.6 — suggested action 2",
             "MAP 1.6 — suggested action 5"
           ],
           "cis_refs": [],
-          "evidence_prompt": "The signed-off requirements for one AI agent (what it may do alone, hand-back points, whose rights it acts with), with operator and user input and the sign-off date, and the list of agents covered."
-        },
-        {
-          "question_text": "For your highest-criticality AI systems, how are requirements for hosting the model set before its serving endpoints are built, for example availability, isolation, spending limits and monitoring for suspicious requests? Who sets them?",
-          "rows": [
-            "hosting|MAP 1.6"
-          ],
           "roles": [
             "consumer",
             "producer"
           ],
           "producer_flags": [],
+          "rows": [
+            "agent|MAP 1.6"
+          ],
+          "evidence_prompt": "The signed-off requirements for one AI agent (what it may do alone, hand-back points, whose rights it acts with), with operator and user input and the sign-off date, and the list of agents covered."
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how are requirements for hosting the model set before its serving endpoints are built, for example availability, isolation, spending limits and monitoring for suspicious requests? Who sets them?",
           "playbook_refs": [
             "MAP 1.6 — suggested action 1",
             "MAP 1.6 — suggested action 6"
           ],
           "cis_refs": [],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "rows": [
+            "hosting|MAP 1.6"
+          ],
           "evidence_prompt": "The hosting requirements for one self-hosted model's serving endpoints (availability, isolation, spending limits, suspicious request monitoring), with who set them and when."
         }
-      ]
+      ],
+      "decided_by": "human"
     },
     "MAP 2.1": {
       "status": "pass",
@@ -5654,5 +5668,5 @@
     "MCP": "4faa140a9b5f3071",
     "AGENT": "824ab8a2e829a11a"
   },
-  "source_sha": "d94ea537f76f11fe"
+  "source_sha": "fe0348d05298feec"
 }
