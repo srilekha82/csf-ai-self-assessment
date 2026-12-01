@@ -40,24 +40,39 @@
       "turns": 2,
       "questions": [
         {
-          "question_text": "When an AI policy or procedure is written or revised, how do you check that it covers the trustworthy-AI characteristics that apply to your systems, and who approves it?",
+          "question_text": "Where are your organisation's rules for managing AI risk kept, and how do the people they apply to come to know them and their changes?",
           "playbook_refs": [
-            "GOVERN 1.2 — suggested action 2",
+            "GOVERN 1.2 — suggested action 1",
             "GOVERN 1.2 — suggested action 14"
           ],
           "cis_refs": [],
           "roles": [
-            "none",
             "consumer",
             "producer"
           ],
           "producer_flags": [],
-          "evidence_prompt": "The current AI risk management policy with version and approval date, plus onboarding or training content, acknowledgement records or the latest change announcement, and which staff groups and vendor account owners they reached."
+          "evidence_prompt": "The current AI policy or AI risk procedure with its version and approval date, where it is published, and the record of how its latest change was communicated (notice, training or acknowledgement) and to which teams."
         },
         {
-          "question_text": "How do your AI rules apply to AI that others built or sold to you, as well as AI you run yourself, so that it meets your existing legal obligations and risk controls? Who checks this?",
+          "question_text": "When an AI system is approved or changed, how is it checked against qualities you expect of trustworthy AI, for example safety, privacy, fairness and being explainable? Who carries out this check?",
           "playbook_refs": [
-            "GOVERN 1.2 — suggested action 13",
+            "GOVERN 1.2 — suggested action 14",
+            "GOVERN 1.2 — suggested action 6",
+            "GOVERN 1.2 — suggested action 9"
+          ],
+          "cis_refs": [],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "evidence_prompt": "For the most recent AI system approved or changed, its approval or change record, if any, showing the trustworthiness checks made and who made them, and the checklist or criteria used, if any, with the AI systems they apply to."
+        },
+        {
+          "question_text": "How do your rules for AI tie into your existing risk and data governance, for example the handling of sensitive data used with AI or AI supplied by third parties? Who keeps them aligned?",
+          "playbook_refs": [
+            "GOVERN 1.2 — suggested action 2",
+            "GOVERN 1.2 — suggested action 3",
             "GOVERN 1.2 — suggested action 15"
           ],
           "cis_refs": [],
@@ -66,47 +81,35 @@
             "producer"
           ],
           "producer_flags": [],
-          "evidence_prompt": "The AI policy's scope clause and any procurement or third-party review checklist showing it covers externally supplied AI, plus the latest compliance check or review record across in-house and vendor AI systems."
+          "evidence_prompt": "The AI rules and the risk and data governance documents they reference, if any, showing how sensitive data used with AI and third-party AI are handled, the named owner who keeps them aligned and the last review date."
         },
         {
-          "question_text": "What do your procedures require to happen before an AI system goes live and while it is in use (testing and validation, legal and risk review, ongoing monitoring), and what record shows these steps were followed for a recent AI system?",
+          "question_text": "How do you know whether anyone in your organisation uses AI tools or features, which ones, who uses them and with what data? Who would notice, and what would they compare it against?",
           "playbook_refs": [
-            "GOVERN 1.2 — suggested action 6",
-            "GOVERN 1.2 — suggested action 7",
-            "GOVERN 1.2 — suggested action 8"
+            "GOVERN 1.2 — suggested action 1",
+            "GOVERN 1.2 — suggested action 3"
           ],
           "cis_refs": [],
           "roles": [
+            "none",
             "consumer",
             "producer"
           ],
           "producer_flags": [],
-          "evidence_prompt": "The pre-go-live and in-use procedure for AI (test, validation, legal and risk review, monitoring steps) and the completed checklist, sign-offs and monitoring record for the most recent AI system put into use."
+          "evidence_prompt": "The list of approved AI tools, if any, and the latest discovery report or extract compared against it (software inventory, network or expense data), if any, with their dates and the teams, tools and data they cover."
         },
         {
-          "question_text": "How do your AI policies and procedures address qualities such as safety, security, fairness, explainability and privacy for your AI systems, and where can we see this applied to a recent AI system?",
+          "question_text": "For the models you build or tune, how are your standards for training applied, for example data quality checks, experiment design and the tests a model must pass before use? Who checks that they are met?",
           "playbook_refs": [
-            "GOVERN 1.2 — suggested action 14"
-          ],
-          "cis_refs": [],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
-          "evidence_prompt": "The AI policy sections on safety, security, fairness, explainability and privacy, and the assessment or review record showing them applied to one recent AI system, with its date."
-        },
-        {
-          "question_text": "How do your rules for building and training your own models set standards for data quality and model training? Where can we see them applied to your latest model?",
-          "playbook_refs": [
-            "GOVERN 1.2 — suggested action 4"
+            "GOVERN 1.2 — suggested action 4",
+            "GOVERN 1.2 — suggested action 6"
           ],
           "cis_refs": [],
           "roles": [
             "producer"
           ],
           "producer_flags": [],
-          "evidence_prompt": "The data quality and model training standard for in-house models, and the data checks, training records and approvals for the latest model built, if any is built."
+          "evidence_prompt": "The model development or training standard (data quality checks, experiment design, pre-release tests), and the release test record for the most recently built or tuned model, if any, with who checked it."
         }
       ],
       "decided_by": "human"
@@ -126,7 +129,8 @@
             "consumer",
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The AI risk rating method or criteria, if any, and for one recent AI system the rating given, the level of assessment and oversight it set, who decided and the date."
         },
         {
           "question_text": "How, if at all, are the risk ratings of your different AI systems made comparable, and how often is a system's rating revisited when it or its use changes?",
@@ -269,51 +273,51 @@
     },
     "GOVERN 1.6": {
       "status": "pass",
-      "turns": 2,
+      "turns": 1,
       "questions": [
         {
           "question_text": "In the 'AI systems' sheet, list each AI system your organisation uses or builds, with what it involves and the worst realistic outcome if it gets things wrong.",
-          "playbook_refs": [
-            "GOVERN 1.6 — suggested action 3",
-            "GOVERN 1.6 — suggested action 4"
-          ],
-          "cis_refs": [],
           "roles": [
             "consumer",
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.6 — suggested action 1",
+            "GOVERN 1.6 — suggested action 3"
+          ],
+          "cis_refs": [],
+          "evidence_prompt": "The AI system inventory or register the list was drawn from, if any, with its last update date and which teams, vendors and AI features in other software it covers."
         },
         {
-          "question_text": "How does a new or changed AI system get added to your AI system inventory, and who is responsible for that?",
+          "question_text": "How are new or changed AI systems added to your list of AI systems, for example when an AI feature is bought or a model is retrained? Who keeps the list up to date?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 1.6 — suggested action 1",
             "GOVERN 1.6 — suggested action 2"
           ],
           "cis_refs": [],
+          "evidence_prompt": "The procedure or intake step that adds new or changed AI systems to the inventory, its named owner, and the change history showing the most recent addition or update."
+        },
+        {
+          "question_text": "How is the detail kept about each AI system matched to its risk, for example links to its documentation, the data it uses and who to contact in an incident for the highest-criticality ones?",
           "roles": [
             "consumer",
             "producer"
           ],
           "producer_flags": [],
-          "evidence_prompt": "The procedure or workflow for adding or changing an entry in the AI inventory (intake form, change ticket), the named owner, and the most recent entry added or changed through it."
-        },
-        {
-          "question_text": "How does an AI system's criticality decide how much goes into its inventory entry — which details are recorded and how often it is reviewed — and where is that shown?",
           "playbook_refs": [
             "GOVERN 1.6 — suggested action 3",
             "GOVERN 1.6 — suggested action 4"
           ],
           "cis_refs": [],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
-          "evidence_prompt": "The inventory field standard or policy showing which details and review frequency apply by criticality, with two entries of different criticality showing the difference, and their last review dates."
+          "evidence_prompt": "The entry, if any, for the highest-criticality AI system (documentation links, data used, incident contact) beside the entry for a lower-risk one, and the rule, if any, setting what detail each risk level needs."
         }
-      ],
-      "decided_by": "human"
+      ]
     },
     "GOVERN 1.7": {
       "status": "pass",
@@ -391,7 +395,8 @@
             "consumer",
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "Minutes or notes of the latest AI risk meeting, if any, the documented escalation route, if any, and the latest concern raised through it, if any, with dates and the teams taking part."
         },
         {
           "question_text": "How do you keep the people who check or approve an AI system independent of the people who built or bought it? Where are conflicts of interest declared or recorded?",
@@ -508,7 +513,8 @@
             "consumer",
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The membership or terms of reference of the group that decides on AI risks, listing roles and disciplines, and the attendance record for its latest AI risk decision."
         },
         {
           "question_text": "How do you get the views of people outside the AI team, such as users or people affected, into decisions on AI risk, and where is their input recorded?",
@@ -1349,12 +1355,12 @@
       ]
     }
   },
-  "built_on": "2026-10-31",
+  "built_on": "2026-11-30",
   "playbook_sha256_16": "65d6101d80650287",
   "guide_sha256_16": {
     "LLM": "fae3d032d78cd956",
     "MCP": "4faa140a9b5f3071",
     "AGENT": "824ab8a2e829a11a"
   },
-  "source_sha": "a963a5f8e1eb453c"
+  "source_sha": "eae19bd028974e0e"
 }

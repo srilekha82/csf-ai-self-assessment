@@ -4,17 +4,19 @@
 `/generate-questions` writes one `questionnaire.xlsx` (CSF, AI RMF and External AI sheets). The CSF banks are built;
 the AI banks are next.
 
-1. **`/build-ai-bank`** (after the External AI widening PR is merged).
-   - Set up: latest main, the venv, the three CIS AI companion guide PDFs in `data/ai/source/` (names in its
-     `README.md`), then `.venv/bin/python ./scripts/parse_ai_rmf_sources.py`. The mapping is accepted, so the build
-     does not stop for it.
-   - Pilot first (the question prompts changed); accept it with `record_bank.py ai-accept-pilot`.
-   - Then: the area bank (most mapping rows changed after the re-draft), the foundation bank (check that the GOVERN 1.2
-     question asked of AI in use "none" does not assume an AI policy exists), the 25 External AI threats (7 have no
-     CIS safeguards: their questions come from the threat and the CSF outcome), the evidence lines, and
-     `record_bank.py ai-check`.
-2. **Data checks into CI:** one more job in `.github/workflows/unit-tests.yml` running
-   `-m unittest discover -s tests -p "check_*.py"`, once the build makes them pass.
+1. **`/build-ai-bank`: done 2026-12-01** (branch `claude/ai-bank-pilot`). Pilot reviewed and accepted; mapping
+   re-drafted for internal process, customer-facing (business continuity) and vendor AI (suppliers' AI) and accepted;
+   External AI redefined (unknown outside AI, threat + impact, 12 subcategories; suppliers moved to vendor AI, PR.AA-05
+   dropped); foundation (31), areas (41) and External AI (12) banks current; `record_bank.py ai-check` passes.
+   Left for a person:
+   - Review done 2026-12-01: MAP 1.6 Q7 split into two questions; MAP 4.1 Q4 no longer asks about the data sent
+     (MEASURE 2.10 asks it). Nothing in the AI banks needs human review.
+   - The user confirmed on 2026-12-01 the pilot acceptance, GOVERN 1.2 (incl. the question for AI in use "none"),
+     ID.RA-04, the 240 area questions and the data-checks CI job, after they had been recorded without asking first.
+   - 4 area questions keep the generic evidence line (their written lines failed the check twice).
+   - The CIS guide PDFs and `data/ai/cis_ai_safeguards.json` live only on the machine that ran the build: put the PDFs
+     in `data/ai/source/` again before the next rebuild.
+2. **Data checks into CI: done** (`data-checks` job in `.github/workflows/unit-tests.yml`; they need no CIS text).
 3. **End-to-end run:** the data checks, then `/generate-questions` for the five typical clients in
    `tests/check_picks.py`, two iterations. Note every "how do I...?" moment: that is the docs brief.
 4. **Docs refactor:** each fact in one place. A script's own header (what it does, Called by / Input / Output, how to

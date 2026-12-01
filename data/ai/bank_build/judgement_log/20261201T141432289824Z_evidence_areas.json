@@ -1,0 +1,644 @@
+{
+  "recorded_at": "2026-12-01T14:14:32.289159+00:00",
+  "step": "ai_evidence",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_rmf_evidence_writer.md",
+      "sha": "f06a42bc63a42dd2"
+    },
+    {
+      "path": "prompts/ai_rmf_evidence_evaluator.md",
+      "sha": "433496a1c31dfe6a"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/evidence_areas_measure.json",
+    "sha": "ccd7604ecb5ba686"
+  },
+  "store": {
+    "path": "data/ai/banks/question_bank_ai_rmf_areas.json",
+    "sha": "654a64a831b74f5d"
+  },
+  "output_snapshot": {
+    "MEASURE 1.3": {
+      "1": "The latest independent review report on human checking and override of AI output (scope, sample of decisions checked, findings), the list of high-criticality AI systems it covered, and the review schedule.",
+      "2": "The latest accuracy and bias test report for one high-criticality AI system showing who ran or reviewed it and their role, and the list of systems whose tests had an independent reviewer in the last 12 months.",
+      "3": "The access list for the evaluation sets and test cases of one critical model showing the holding team, the record of who changed them in the last 12 months, and the models whose sets are held this way."
+    },
+    "MEASURE 2.1": {
+      "1": "One recent test record for a high-criticality AI system showing the test set version, metrics and tool versions used, the location of these records, and the systems whose tests are recorded this way.",
+      "2": "The test record from the latest supplier model change for one high-criticality AI system (test questions version, scoring method, tools used), and the list of systems whose tests are recorded this way."
+    },
+    "MEASURE 2.2": {
+      "1": "The consent wording or lawful-basis record for one dataset built from people's data, the register of training, tuning and evaluation datasets showing each one's consent basis, and the latest review of that register.",
+      "2": "The latest representativeness check for one critical model's training and evaluation data (groups compared with the population served, gaps found), its reviewer's sign-off, and the models covered."
+    },
+    "MEASURE 2.3": {
+      "1": "The latest real-use study for one high-criticality AI system comparing staff decisions on AI output with the manual process (sample, error-catch rate, date), and the systems where this is measured.",
+      "2": "The latest production performance report for one customer-facing AI or agent (task success or correct-answer rate, how messy inputs are counted, period covered), its reviewer, and the systems reported on.",
+      "3": "The pre-deployment quality test report for the latest release of one high-criticality AI system, an extract of its test questions showing messy or unexpected cases, and where these results are kept.",
+      "4": "The procedure for building evaluation and test sets, and one current set's description showing how it reflects deployment conditions and which edge cases and messy data it includes, with the date last updated."
+    },
+    "MEASURE 2.4": {
+      "1": "The monitoring rules or report covering AI code generation (non-existent package suggestions, secrets in prompts, reverted AI-written changes), an extract from the last month, and the teams or repositories covered.",
+      "2": "The production monitoring rules and alert routing for one customer-facing AI (injection attempts, harmful or leaked answers), the latest alert and its handling, if any, and the systems covered.",
+      "3": "The log sources or reports used to watch supplier AI features and agents acting on your data, the latest review of them, and the list of suppliers covered.",
+      "4": "The detection rules or discovery-tool settings for unapproved AI tools, model runners and agent or MCP software, the latest findings report and its follow-up, and the endpoints and networks covered.",
+      "5": "The monitoring or DLP rules applied to prompts and files sent to one high-criticality AI system, the alert routing, the latest alert and its handling, if any, and the systems covered.",
+      "6": "The production quality dashboard or report for one high-criticality AI system next to its pre-deployment test baseline, the alert thresholds set, and the latest alert, if any.",
+      "7": "The monitoring rules for extraction patterns on one critical model's API (rate, query pattern, per-key volume), the latest alert and its handling, if any, and the models covered.",
+      "8": "The latest integrity check comparing production weights, system prompt and configuration with the approved version (hashes or diff, date, result), its schedule, and the models covered.",
+      "9": "The monitoring rules for changes to the retrieval content store and for unusual retrieval patterns, an extract of the latest review, and the high-criticality AI systems covered.",
+      "10": "The approved list of tools and MCP servers with their approved tool definitions, the monitoring rules for unusual use or changed definitions, the latest alert, if any, and the systems covered.",
+      "11": "The agent monitoring rules with their thresholds (tool calls, loops, cost), the latest alert and its handling, if any, and the list of agents covered.",
+      "12": "The baselines and alert rules for the model-serving hosts (GPU load and spend, errors, latency, model file changes), the latest alert review, and the hosts and endpoints covered."
+    },
+    "MEASURE 2.5": {
+      "1": "The pre-deployment validation report for one high-criticality AI system showing accuracy and repeat-question consistency results, and the documented limits of what was tested, with its date.",
+      "2": "The latest check for overlap between evaluation questions and training data for one model you build or tune (method, result, date), and the models checked this way.",
+      "3": "The documented autonomy limits for one agent (actions it must not take alone), the latest realistic test or penetration test of those limits and its results, and the agents covered."
+    },
+    "MEASURE 2.6": {
+      "1": "The latest fallback exercise for one AI-supported internal process (date, scenario, time taken to switch to manual), the manual procedure used, and the processes exercised in the last 12 months.",
+      "2": "The latest test of hand-off to a person or another channel for one customer-facing AI (scenarios including outage, results, date), and the configured hand-off triggers.",
+      "3": "The latest risk assessment for one supplier AI with admin or infrastructure access (what it can reach, how its actions are limited, stopped or rolled back), and the list of such suppliers covered.",
+      "4": "The pre-release safety evaluation for the latest version of one model (safety behaviour retained after tuning, out-of-scope tests, results, sign-off), and the release checklist that requires it.",
+      "5": "The latest test results for declining or flagging uncertainty on out-of-scope questions for one high-criticality AI system, an extract of the test questions, and the reviewer's sign-off.",
+      "6": "The latest test of retrieval when permission or classification checks fail (test cases, results, date) for one high-criticality AI system, and the systems tested this way.",
+      "7": "The latest failure test for tool or MCP server errors, timeouts and unexpected responses (scenarios, observed behaviour, date) for one high-criticality AI system, and the tools covered.",
+      "8": "The circuit-breaker or escalation settings for one agent, the latest test showing it stopped or escalated (scenarios, results, date), and the agents covered.",
+      "9": "The latest load or stress test report for the model-serving infrastructure (load reached, rejection behaviour, cost limits, date), and the rate-limit and quota settings in force."
+    },
+    "MEASURE 2.7": {
+      "1": "The latest prompt injection and jailbreak red-team report for one high-criticality AI system (scope including files and retrieved content, findings, fix status), and the systems tested in the last 12 months.",
+      "2": "The completed AI security assessment for one supplier (data isolation, injection risk to its agents, date), the trigger for reassessment on change, and the list of AI suppliers assessed.",
+      "3": "The threat model and red-team report for the latest release of one model you build or tune, including checks on the base model, with findings and their status.",
+      "4": "The procedure for checking self-downloaded models, runtimes, MCP servers and plugins, the allowlist it feeds, and the latest check record, if any (item, risks checked, decision).",
+      "5": "The latest poisoning or tampering check on one training, tuning or evaluation dataset (method, result, date), the data management procedure requiring it, and the datasets checked.",
+      "6": "The latest test of extraction resistance or weight theft for one model you build or tune (scope, method, findings, date), and the models tested.",
+      "7": "The latest test or red-team report on retrieving content beyond a user's access rights for one high-criticality AI system (test accounts used, findings, date), and the systems tested.",
+      "8": "The latest security test report for the tools and MCP servers one high-criticality AI system uses (tool poisoning, injection via tool output, permission abuse), its findings and status, and the tools covered.",
+      "9": "The latest agent red-team or threat model report (manipulated input, memory poisoning, access hijacking) with findings and fix status, and the list of agents tested in the last 12 months.",
+      "10": "The latest vulnerability scan and inference-endpoint test reports for the model-serving infrastructure, the latest model restore test with its integrity check, and the hosts covered."
+    },
+    "MEASURE 2.8": {
+      "1": "An extract of the decision record for one AI-supported internal process (who acted, AI output, override noted), the latest review of these records and its findings, and the processes covered.",
+      "2": "The notice given to a person when AI contributes to a decision about them, the procedure for answering explanation requests, and the latest request answered, if any.",
+      "3": "An extract of the activity log for one AI coding assistant (commands and code run, developer, machine or pipeline), the log retention setting, and the list of people who can read it.",
+      "4": "The commit or pull request convention or template for marking AI-assisted changes, and two recent merged changes showing the marking and the reviewer who merged them.",
+      "5": "A screenshot of the AI notice shown to customers in one high-criticality AI service, and the way customers ask why an answer was given, with the latest such request, if any.",
+      "6": "The selection rules for high-impact customer answers to audit, the latest audit sample and findings, the reviewer, and the log retention setting.",
+      "7": "An extract of the log of actions one supplier AI took on your systems, showing its own identity, the latest review of these logs, and the suppliers whose AI is logged this way.",
+      "8": "The contract clause or questionnaire requiring suppliers to disclose AI use on your data (model provider, version, AI-produced content or actions), and the latest disclosure received.",
+      "9": "An extract of the training or tuning run log for one model (who ran it, base model, components, settings, resulting version), and where these records are kept.",
+      "10": "The log sources used to spot unapproved AI services and software (DNS, web proxy, endpoint), an extract tying use to a person, and the latest review of these logs.",
+      "11": "An extract of the prompt and answer log for one high-criticality AI system showing sender and recipient, the retention setting, and the list of people with read access.",
+      "12": "An extract of the change log for one training, tuning or evaluation dataset (who, when, what), the latest review of it, and the retention setting.",
+      "13": "An extract of the access log for one model's weights and configuration (who, action, date), the latest review of these logs, and the retention setting.",
+      "14": "An extract of the retrieval log for one high-criticality AI system (who asked, documents returned), the latest review of these logs, and the retention setting.",
+      "15": "An extract of the action log for one agent or tool (person acted for, identity or credential used, action), the latest review of these logs, and the agents and tools covered.",
+      "16": "An extract of the serving endpoint log showing caller or key and tokens used, the latest review for stolen keys or unexpected cost, and the endpoints covered."
+    },
+    "MEASURE 2.9": {
+      "1": "A screenshot of one AI answer as shown to users with its sources, confidence or limits, and an extract of the stored record of that answer's basis with its retention setting."
+    },
+    "MEASURE 2.10": {
+      "1": "The latest privacy impact assessment for one AI system supporting decisions about people (profiling, secondary use, look-up misuse), its sign-off, and the systems assessed.",
+      "2": "The detection rules for personal or confidential data in customer-facing AI answers, the latest finding and its review, if any, and the systems covered.",
+      "3": "The DLP or web proxy rules for personal or sensitive data sent to unapproved AI services, and the latest report of findings with follow-up, if any.",
+      "4": "The latest data flow or privacy assessment of prompts and files sent to one high-criticality AI system (data types, where they go at the provider and in logs, lawful basis), and its sign-off.",
+      "5": "The procedure for finding and removing or minimising personal data in training and tuning data, the latest scan or clean-up record, and the access list for the remaining data.",
+      "6": "The latest scan or classification of personal data in one AI system's retrieval content, the disclosure risk assessment based on it, and who recorded it.",
+      "7": "The register of tools one high-criticality AI system can call, with the personal data each can read or send under its credentials, and the date it was last updated.",
+      "8": "The monitoring rules or URL logs for personal data leaving through AI tool calls, the latest finding and its review, if any, and the systems covered.",
+      "9": "The latest privacy review of agent memory and cross-system data movement (personal data kept, retention, where it goes), its reviewer, and the agents covered."
+    },
+    "MEASURE 2.11": {
+      "1": "The latest bias test report for one high-criticality AI system with results per group, the groups and metrics used, the reviewer's sign-off, and the systems tested."
+    },
+    "MEASURE 2.12": {
+      "1": "The energy or carbon estimate for the latest training or tuning run (method or calculator used, result), and where such estimates are recorded.",
+      "2": "The energy and efficiency report for the model-serving GPUs and servers against the set baseline, the latest review of it, and the hosts covered."
+    },
+    "MEASURE 2.13": {
+      "1": "The latest review of the measures and tests used to judge answers for one high-criticality AI system (known-bad answers seeded, catch rate, changes made), and its schedule.",
+      "2": "The latest review of one evaluation set for weakening or staleness (removed cases with reasons, new failure types added), and the review schedule."
+    },
+    "MEASURE 3.3": {
+      "1": "The channel and procedure for staff to report problems with AI, the latest report and how it fed into the AI's evaluation, if any, and the AI systems covered.",
+      "2": "The appeal procedure for people affected by an AI-supported decision, the appeals log, and the latest review of the AI's use that drew on it, if any.",
+      "3": "The customer reporting and appeal channel for one customer-facing AI, an extract of the reports log, and the latest evaluation that used them, if any.",
+      "4": "The channel for problem reports from those who receive your model, its owner, and the latest report and resulting change in building or tuning, if any.",
+      "5": "The procedure for reports of wrongly shown or wrong-source content, the latest report and resulting review of the content store, if any, and who handles them."
+    },
+    "MEASURE 4.2": {
+      "1": "The latest expert and user review of a sample of real answers for one high-criticality AI system (sample size, reviewers' roles, findings, date), and the review schedule."
+    },
+    "MEASURE 4.3": {
+      "1": "The kept quality baseline for one high-criticality AI system, the comparison run after its latest model, prompt or data change, and the reviewer's sign-off."
+    }
+  },
+  "review": [
+    {
+      "subcategory_id": "MEASURE 1.3",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 1.3",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 1.3",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.1",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.1",
+      "question_number": 2,
+      "verdict": "fail",
+      "reason": "Check 4: asserts a supplier model and a recent supplier model change; the question gives this only as an example, and the record may not exist (no 'if any')."
+    },
+    {
+      "subcategory_id": "MEASURE 2.2",
+      "question_number": 1,
+      "verdict": "fail",
+      "reason": "Check 4: assumes a dataset register with consent basis and a review of it, which the question does not ask about, without 'if any'."
+    },
+    {
+      "subcategory_id": "MEASURE 2.2",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.3",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.3",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.3",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.3",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.4",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.4",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.4",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.4",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.4",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.4",
+      "question_number": 6,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.4",
+      "question_number": 7,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.4",
+      "question_number": 8,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.4",
+      "question_number": 9,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.4",
+      "question_number": 10,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.4",
+      "question_number": 11,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.4",
+      "question_number": 12,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.5",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.5",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.5",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.6",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.6",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.6",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.6",
+      "question_number": 4,
+      "verdict": "fail",
+      "reason": "Check 4: assumes a release checklist that requires the safety evaluation, without 'if any'."
+    },
+    {
+      "subcategory_id": "MEASURE 2.6",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.6",
+      "question_number": 6,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.6",
+      "question_number": 7,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.6",
+      "question_number": 8,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.6",
+      "question_number": 9,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.7",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.7",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.7",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.7",
+      "question_number": 4,
+      "verdict": "fail",
+      "reason": "Check 4: assumes an allowlist fed by the check, which the question does not mention, without 'if any'."
+    },
+    {
+      "subcategory_id": "MEASURE 2.7",
+      "question_number": 5,
+      "verdict": "fail",
+      "reason": "Check 4: assumes a data management procedure that requires the poisoning check, without 'if any'."
+    },
+    {
+      "subcategory_id": "MEASURE 2.7",
+      "question_number": 6,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.7",
+      "question_number": 7,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.7",
+      "question_number": 8,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.7",
+      "question_number": 9,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.7",
+      "question_number": 10,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.8",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.8",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.8",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.8",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.8",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.8",
+      "question_number": 6,
+      "verdict": "fail",
+      "reason": "Check 1: the log retention setting is not evidence of picking out and auditing high-impact answers; the prompt drifts from the question."
+    },
+    {
+      "subcategory_id": "MEASURE 2.8",
+      "question_number": 7,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.8",
+      "question_number": 8,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.8",
+      "question_number": 9,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.8",
+      "question_number": 10,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.8",
+      "question_number": 11,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.8",
+      "question_number": 12,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.8",
+      "question_number": 13,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.8",
+      "question_number": 14,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.8",
+      "question_number": 15,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.8",
+      "question_number": 16,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.9",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.10",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.10",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.10",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.10",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.10",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.10",
+      "question_number": 6,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.10",
+      "question_number": 7,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.10",
+      "question_number": 8,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.10",
+      "question_number": 9,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.11",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.12",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.12",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.13",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 2.13",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 3.3",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 3.3",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 3.3",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 3.3",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 3.3",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 4.2",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 4.3",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    }
+  ]
+}

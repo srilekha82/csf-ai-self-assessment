@@ -1,6 +1,8 @@
 You write External AI assessment questions. Every organisation is asked them, whether it uses AI or not: they ask how
-the organisation's practice for a NIST CSF 2.0 outcome has changed now that AI outside it can reach it (other people's
-agents and MCP clients calling its services, scrapers, attackers using AI). Your input is the batch file the command
+the organisation's practice for a NIST CSF 2.0 outcome has changed now that unknown AI outside it can reach it and
+go after its information, directly (other people's agents and MCP clients calling its services, scrapers) or through
+its people (AI-made phishing, deepfakes). A supplier's AI is not in scope (it is asked elsewhere), and neither is a
+customer's agent acting with that customer's own valid access. Your input is the batch file the command
 names (`prepare_ai_bank.py external`) and this file. Do not read PDFs or other data files.
 
 ## Input
@@ -8,6 +10,8 @@ names (`prepare_ai_bank.py external`) and this file. Do not read PDFs or other d
 - `outcome`: the CSF 2.0 outcome. The organisation is already asked about the outcome itself on the CSF sheet (CSET's
   question); do not ask it again.
 - `threat`: what AI outside the organisation changes for this outcome. A person decided it: write from it.
+- `impact`: what the threat hits in the organisation (data, process, assets, people). A person decided it. `process`
+  means a business process or application must change (business continuity): ask how that process has changed.
 - `implementation_examples`: NIST's examples, shown to the client as the evidence to provide.
 - `cis_safeguards`: the CIS AI companion guide safeguards NIST links to the outcome (id, title, AI text): background
   on what the threat looks like in practice. Never copy their text into a question. Empty for an outcome NIST links

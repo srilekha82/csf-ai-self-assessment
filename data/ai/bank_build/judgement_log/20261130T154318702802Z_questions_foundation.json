@@ -1,0 +1,149 @@
+{
+  "recorded_at": "2026-11-30T15:43:18.702192+00:00",
+  "step": "ai_questions",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_rmf_question_generator.md",
+      "sha": "8bda5e5a7935224a"
+    },
+    {
+      "path": "prompts/ai_rmf_question_evaluator.md",
+      "sha": "475cde39f036debb"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/pilot_f_record.json",
+    "sha": "b2ce58db133f4439"
+  },
+  "store": {
+    "path": "data/ai/banks/question_bank_ai_rmf_foundation.json",
+    "sha": "6c3808a2f70206b5"
+  },
+  "output_snapshot": {
+    "GOVERN 1.2": {
+      "status": "needs_human_review",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "Where are your organisation's rules for managing AI risk kept, and how do the people they apply to come to know them and their changes?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.2 — suggested action 1",
+            "GOVERN 1.2 — suggested action 14"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "When an AI system is approved or changed, how is it checked against qualities you expect of trustworthy AI, for example safety, privacy, fairness and being explainable? Who carries out this check?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.2 — suggested action 14",
+            "GOVERN 1.2 — suggested action 6",
+            "GOVERN 1.2 — suggested action 9"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How do your rules for AI tie into your existing risk and data governance, for example the handling of sensitive data used with AI or AI supplied by third parties? Who keeps them aligned?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.2 — suggested action 2",
+            "GOVERN 1.2 — suggested action 3",
+            "GOVERN 1.2 — suggested action 15"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How do your organisation's rules set out which uses of AI, if any, are allowed, for example which AI tools staff may use and what data may be put into them? Who decides this?",
+          "roles": [
+            "none",
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.2 — suggested action 1",
+            "GOVERN 1.2 — suggested action 3"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For the models you build or tune, how are your standards for training applied, for example data quality checks, experiment design and the tests a model must pass before use? Who checks that they are met?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.2 — suggested action 4",
+            "GOVERN 1.2 — suggested action 6"
+          ],
+          "cis_refs": []
+        }
+      ],
+      "reasons": {
+        "0": "Role 'none' still has no valid policy question: its only question (4) assumes AI rules exist, and none-tagged orgs get no question on whether AI is addressed in their rules, where those are kept and how staff come to know them.",
+        "4": "check 5: Tagged 'none' but presumes the organisation's rules already address AI use ('if any' qualifies the uses, not the rules), i.e. that an AI policy exists; an org with no AI and no AI rules cannot answer how they set this out. Ask whether and how its rules address staff use of AI tools, where kept and how staff learn of them."
+      }
+    },
+    "GOVERN 1.6": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "In the 'AI systems' sheet, list each AI system your organisation uses or builds, with what it involves and the worst realistic outcome if it gets things wrong.",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.6 — suggested action 1",
+            "GOVERN 1.6 — suggested action 3"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How are new or changed AI systems added to your list of AI systems, for example when an AI feature is bought or a model is retrained? Who keeps the list up to date?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.6 — suggested action 1",
+            "GOVERN 1.6 — suggested action 2"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How is the detail kept about each AI system matched to its risk, for example links to its documentation, the data it uses and who to contact in an incident for the highest-criticality ones?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.6 — suggested action 3",
+            "GOVERN 1.6 — suggested action 4"
+          ],
+          "cis_refs": []
+        }
+      ]
+    }
+  }
+}

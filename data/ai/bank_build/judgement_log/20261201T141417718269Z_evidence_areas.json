@@ -1,0 +1,544 @@
+{
+  "recorded_at": "2026-12-01T14:14:17.717774+00:00",
+  "step": "ai_evidence",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_rmf_evidence_writer.md",
+      "sha": "f06a42bc63a42dd2"
+    },
+    {
+      "path": "prompts/ai_rmf_evidence_evaluator.md",
+      "sha": "433496a1c31dfe6a"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/evidence_areas_manage.json",
+    "sha": "adcd8827678e7f63"
+  },
+  "store": {
+    "path": "data/ai/banks/question_bank_ai_rmf_areas.json",
+    "sha": "60175fe93ad8d346"
+  },
+  "output_snapshot": {
+    "MANAGE 1.1": {
+      "1": "The latest go / continue / restrict decision record for each highest-criticality AI system in internal processes, code generation and customer-facing use, with the benefit and error-cost evidence weighed, the approver and the next review date.",
+      "2": "The onboarding assessment and the latest periodic review for each supplier AI feature that touches your data or systems, showing the keep, restrict or switch-off decision, who recorded it and when.",
+      "3": "The release checklist or go / no-go record for the latest model version released, with the evaluation results it relied on, the sign-off and evidence it was tested outside production.",
+      "4": "The procedure for handling AI tools found in use without approval and the latest decision under it, if any (tool, adopt or stop outcome, decision maker, date), plus the list of AI software now approved and supported.",
+      "5": "The acceptance thresholds set for accuracy, consistency and bias of each highest-criticality AI system, the latest test report compared against them and the resulting deploy or keep-in-use decision with its owner.",
+      "6": "The production-readiness record for each AI agent in use, with the test results it relied on, the actions it may take without human approval and who approved it; include the latest such decision."
+    },
+    "MANAGE 2.2": {
+      "1": "The written rules setting which decisions AI output may drive without human review (decision types, value or size limits) for each highest-criticality internal process, their owner and last review date.",
+      "2": "The record of process steps now done by AI for each highest-criticality internal process, the fallback procedure or training that keeps staff able to run it manually, and the latest review of both.",
+      "3": "The guardrail, output filter and business-rule configuration enforced outside the prompt for each highest-criticality customer-facing AI system, its change history and named maintainer.",
+      "4": "The abuse controls configured on each public-facing AI system (request filtering, blocking of repeated jailbreak attempts, per-user rate or cost caps), with a log extract showing them applied in the last month.",
+      "5": "The approval process for granting AI tools access to company data and accounts, the current list of such OAuth consents and tokens, and the latest access review with grants removed, if any.",
+      "6": "The data loss prevention, redaction and prompt-isolation rules applied to prompts and uploaded files before they reach each highest-criticality AI model, their maintainer and a recent log of blocked or cleaned inputs.",
+      "7": "The training material on what data staff may enter or upload into AI, completion records for users of the highest-criticality AI systems, and the date of the last refresh.",
+      "8": "The access list and approval records for model weights, fine-tuned versions and system prompts of the most critical AI systems, the MFA and encryption-at-rest settings, and the latest backup and its protection.",
+      "9": "The content-maintenance procedure for each highest-criticality retrieval knowledge base, the latest stale-content review, and the latest deletion or correction request traced to the index and embeddings, if any.",
+      "10": "The list of tools and MCP servers each highest-criticality AI system can reach, the scoped service credentials it uses, and the latest review comparing granted permissions against actual use.",
+      "11": "The stricter rules for tools and MCP servers used by privileged staff or reaching classified data (approval records, network isolation, dedicated admin accounts with MFA) and the list of tools they apply to.",
+      "12": "For each AI agent of the highest-criticality systems: its dedicated identity and role permissions, the tool and script allowlist, the action rules, and the approval record for the latest scope change.",
+      "13": "The rules for agents run by privileged staff or reaching classified data, the configuration showing required human approval of actions and no inherited admin rights, and an approval log extract.",
+      "14": "The serving configuration of each hosted model endpoint (allowed client applications, query and rate limits, fixed token limits), network restrictions in front of it, and the latest review of it with reviewer and date."
+    },
+    "MANAGE 2.3": {
+      "1": "The incident response procedure covering wrong or misused AI output in internal processes, and the latest case, if any, showing the affected decisions identified, reviewed and reversed, with its post-incident review.",
+      "2": "The response playbook for new attacks or harmful behaviour in customer-facing AI, including the degraded or fallback service mode, and the record of the latest rehearsal with its date and lessons.",
+      "3": "The procedure for containing supplier AI that acts beyond what was agreed, and the latest such case, if any, showing containment, recovery of affected data and systems, and the supplier communication.",
+      "4": "The procedure for rebuilding and restoring a sound model version after a problem is found, the named response lead, and the latest use of it, if any, with its post-incident review.",
+      "5": "The response procedure for new output failures or prompt injection, the latest case or penetration test finding, if any, with the fix, its owner and retest, and the date of the last rehearsal.",
+      "6": "The procedure for tracing models built or tested on compromised training, tuning or evaluation data, the isolated clean backup of those datasets with its latest restore test, and the notification list it uses.",
+      "7": "The procedure for withdrawing a tampered or leaked model version, the protected backups of weights, prompts and configuration, and the record of the latest restore test with its date and result.",
+      "8": "The procedure for cleaning and re-indexing a poisoned or leaked knowledge base for each highest-criticality AI system, its named lead, and the latest case, if any, with what was removed and when re-indexed.",
+      "9": "The response playbook for attacks on hosted models (extraction, tampered model files, cost abuse), the designated incident handlers, and the record of the latest rehearsal with its date and findings."
+    },
+    "MANAGE 2.4": {
+      "1": "The documented thresholds that trigger switching off or bypassing each highest-criticality AI system, the manual or backup route, the named decision maker, and the latest time it was used or tested.",
+      "2": "The procedure and thresholds for disabling an AI coding assistant and revoking its repository and credential access, the named decision maker, and the latest use or test of it, if any.",
+      "3": "The procedure for switching off a supplier AI feature and revoking its agents' and tools' access while work continues, the people authorised to do so, and the latest use or test, if any.",
+      "4": "The thresholds and procedure for withdrawing or replacing a released model version, the responsible role, and the latest withdrawal or rollback record, if any.",
+      "5": "The blocking or removal controls for unapproved AI software, extensions, agent frameworks and MCP servers (application control or endpoint policy extract), who acts on detections, and the latest removal, if any.",
+      "6": "The leaver and role-change procedure step covering AI tool OAuth consents and tokens, and the record of the latest leavers showing those grants revoked.",
+      "7": "The thresholds and block procedure for AI input channels such as file upload or provider prompt transfer, the DNS or proxy filter configuration that enforces it, and the decision maker.",
+      "8": "The procedure for pulling a compromised dataset from training and evaluation and rolling back models built with it, the decision maker, the dataset-to-model lineage record, and the latest use, if any.",
+      "9": "The procedure and thresholds for disconnecting a knowledge base, or part of its content, from each highest-criticality AI system, the decision maker, and the latest use or test, if any.",
+      "10": "The procedure for disabling a tool or MCP server and revoking its tokens and sessions, the responsible role, and the latest use, if any, or the latest dormant-account review for these tools.",
+      "11": "The thresholds (extraction signs, tampered model files, unsafe answers) for taking each hosted model endpoint offline and revoking its keys, the decision maker, and the latest use or test, if any.",
+      "12": "The restore procedure for hosted model endpoints from protected known-good model files and serving configuration, the isolated backup location, and the record of the latest restore test."
+    },
+    "MANAGE 3.1": {
+      "1": "The review schedule for supplier AI showing its cycle against non-AI suppliers, the latest re-assessment for each supplier AI feature, and the keep, adjust or switch-off decision recorded.",
+      "2": "The register of third-party and public datasets and benchmarks used for training or testing, with licence status, the latest monitoring check, and the action taken on a change, if any.",
+      "3": "The list of third-party or external sources feeding each highest-criticality knowledge base, their owner, and the latest periodic check of their content with any action taken.",
+      "4": "The inventory of outside MCP servers with version and provider, the latest monitoring review of new versions, tools, permission changes or advisories, and the keep or drop decision and who made it.",
+      "5": "The list of third-party agent platforms and outside agents in use, the provider log feeds collected from them, and the latest log review with reviewer and date.",
+      "6": "The list of cloud, GPU and model-serving software providers behind hosted models, with support end dates and the latest risk review, and who tracks it."
+    },
+    "MANAGE 3.2": {
+      "1": "The inventory of pre-trained base models in use with version and support status, the vulnerability or advisory tracking for them, and the latest replace-or-keep decision with its decision maker.",
+      "2": "The software inventory of AI components used in model building (tokenizers, fine-tuning and serving frameworks), the vulnerability tracking for them, and the latest replacement or accepted risk, if any.",
+      "3": "The record for each third-party base weight version taken in, showing checksum verification against the publisher's, the licence review and the sign-off; include the latest one."
+    },
+    "MANAGE 4.1": {
+      "1": "The post-launch monitoring plan for each highest-criticality customer-facing AI, the feedback and appeals log with the latest review, and change records for the application in the last quarter.",
+      "2": "The change management records for the latest supplier AI changes (new models or features), showing assessment and approval before they reached your data or systems, and the supplier change notices.",
+      "3": "The supplier offboarding checklist covering AI access, credentials and integrations, and the latest completed offboarding, if any, with the supplier's and model provider's data deletion confirmation.",
+      "4": "The data inventory linking personal data to training, tuning, evaluation and feedback datasets, and the latest deletion or correction request traced through them, if any, with who confirmed completion.",
+      "5": "The version-control history of model versions, system prompts and parameters for the most critical AI systems, the pinned versions, approval of the latest change, and the latest drift check.",
+      "6": "Change records for tools, permissions and configuration of AI agents and MCP connections in the highest-criticality systems, the approver, and the latest retirement of an unused tool, if any.",
+      "7": "Patch and change records for the hosting stack (serving frameworks, GPU drivers, runtimes) over the last quarter, the approver, and the model behaviour check run after the latest update."
+    },
+    "MANAGE 4.2": {
+      "1": "The release record for the latest model version, showing user feedback reviewed, trade-offs assessed against requirements, the comparison with the previous version, and the sign-off.",
+      "2": "The log of findings on wrong, inconsistent or biased answers for each highest-criticality AI system, the before-and-after test results for the latest update, and who reviewed them.",
+      "3": "The procedure for screening user feedback and logs before reuse in tuning (quality, sensitive data, manipulation), and the approval record for the latest batch reused."
+    },
+    "MANAGE 4.3": {
+      "1": "The incident or error register entries for wrong, harmful or leaked AI answers in the highest-criticality systems, with impact and response, and the latest communication to affected people, if any.",
+      "2": "The incident procedure covering AI coding assistant cases (malicious packages, leaked secrets), and the latest such incident, if any, with the secret rotation or removal done and its post-incident review.",
+      "3": "The incident notification clauses in supplier AI contracts, the supplier security contacts list, and the latest joint exercise or supplier AI incident, if any, with who informed those affected.",
+      "4": "The list of recipients of each released model with contacts, the notification procedure and its owner, and the latest error or incident notice sent, if any.",
+      "5": "The version history of the model build and tuning configuration, with the reason recorded for each change, its keeper, and the latest entries.",
+      "6": "The staff reporting channel and procedure for unapproved AI use, the related training record, and the latest reported incident, if any, with its handling and post-incident review.",
+      "7": "The procedure for recording and notifying exposure of sensitive data sent to AI in prompts or files, and the latest such case, if any, with the notifications made to people, providers or regulators.",
+      "8": "The incident register entries or procedure for model theft, extraction, leaked system prompts or tampered versions, the contacts list for those affected, and the latest post-incident review, if any.",
+      "9": "The incident tracking record for data exposed or altered through each highest-criticality knowledge base, the owner contacts list, and the latest notification to owners or affected people, if any.",
+      "10": "The incident playbook for tools and MCP servers (token revocation, tool disabling, operator contacts), the designated handlers, and the latest such incident, if any, with its post-incident review.",
+      "11": "The agent incident procedure naming the trained investigators and their roles, the trace of actions, memory and tool outputs from the latest agent incident, if any, and the notices sent to parties and providers."
+    }
+  },
+  "review": [
+    {
+      "subcategory_id": "MANAGE 1.1",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 1.1",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 1.1",
+      "question_number": 3,
+      "verdict": "fail",
+      "reason": "Check 4: asserts evidence it was tested outside production, which the question does not ask and the organisation may not have."
+    },
+    {
+      "subcategory_id": "MANAGE 1.1",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 1.1",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 1.1",
+      "question_number": 6,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.2",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.2",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.2",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.2",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.2",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.2",
+      "question_number": 6,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.2",
+      "question_number": 7,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.2",
+      "question_number": 8,
+      "verdict": "fail",
+      "reason": "Check 4: asserts MFA settings and a latest backup without 'if any'; MFA is not in the question."
+    },
+    {
+      "subcategory_id": "MANAGE 2.2",
+      "question_number": 9,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.2",
+      "question_number": 10,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.2",
+      "question_number": 11,
+      "verdict": "fail",
+      "reason": "Check 4: asserts dedicated admin accounts with MFA, beyond the question's rules and without 'if any'."
+    },
+    {
+      "subcategory_id": "MANAGE 2.2",
+      "question_number": 12,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.2",
+      "question_number": 13,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.2",
+      "question_number": 14,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.3",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.3",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.3",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.3",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.3",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.3",
+      "question_number": 6,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.3",
+      "question_number": 7,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.3",
+      "question_number": 8,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.3",
+      "question_number": 9,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.4",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.4",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.4",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.4",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.4",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.4",
+      "question_number": 6,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.4",
+      "question_number": 7,
+      "verdict": "fail",
+      "reason": "Check 4: assumes enforcement by a DNS or proxy filter; the block may be done another way."
+    },
+    {
+      "subcategory_id": "MANAGE 2.4",
+      "question_number": 8,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.4",
+      "question_number": 9,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.4",
+      "question_number": 10,
+      "verdict": "fail",
+      "reason": "Check 1: offers a dormant-account review as an alternative, which is not evidence of quickly disabling a tool and revoking its tokens."
+    },
+    {
+      "subcategory_id": "MANAGE 2.4",
+      "question_number": 11,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 2.4",
+      "question_number": 12,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 3.1",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 3.1",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 3.1",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 3.1",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 3.1",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 3.1",
+      "question_number": 6,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 3.2",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 3.2",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 3.2",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 4.1",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 4.1",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 4.1",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 4.1",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 4.1",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 4.1",
+      "question_number": 6,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 4.1",
+      "question_number": 7,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 4.2",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 4.2",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 4.2",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 4.3",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 4.3",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 4.3",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 4.3",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 4.3",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 4.3",
+      "question_number": 6,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 4.3",
+      "question_number": 7,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 4.3",
+      "question_number": 8,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 4.3",
+      "question_number": 9,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 4.3",
+      "question_number": 10,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 4.3",
+      "question_number": 11,
+      "verdict": "pass",
+      "reason": ""
+    }
+  ]
+}

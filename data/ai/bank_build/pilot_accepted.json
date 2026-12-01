@@ -1,12 +1,12 @@
 {
-  "accepted_on": "2026-10-29",
-  "note": "2026-10-29: user accepted the question pilot after four rounds (GOVERN 1.2, 1.6, 6.1; MAP 1.4, MAP 3.2, MEASURE 2.7, MEASURE 2.8, MANAGE 3.2); evaluator Opus from now on",
+  "accepted_on": "2026-12-01",
+  "note": "2026-12-01: user reviewed the pilot (GOVERN 1.2, 1.6; MAP 1.6, MAP 3.5, MEASURE 2.8, MANAGE 3.2; External AI GV.OC-03, GV.OC-04, GV.RM-02, ID.RA-03, ID.RA-04, PR.AA-02, PR.AA-05, GV.SC-05). Decisions: External AI redefined (outside AI, threat + impact, suppliers to vendor AI, PR.AA-05 dropped); GOVERN 1.2 none question asks whether the org knows what AI is used; MEASURE 2.8 transparency and business continuity through the mapping; MANAGE 3.2 Q3 kept (tampered weights)",
   "recorded": {
-    "foundation": 3,
-    "areas": 5
+    "foundation": 31,
+    "areas": 41
   },
   "prompts": {
-    "prompts/ai_rmf_question_generator.md": "25bab5f22ab9f3e2",
-    "prompts/ai_rmf_question_evaluator.md": "cf7c1fc84adb564b"
+    "prompts/ai_rmf_question_generator.md": "8bda5e5a7935224a",
+    "prompts/ai_rmf_question_evaluator.md": "475cde39f036debb"
   }
 }

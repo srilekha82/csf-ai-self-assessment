@@ -1,0 +1,621 @@
+{
+  "recorded_at": "2026-11-30T15:43:18.782101+00:00",
+  "step": "ai_questions",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_rmf_question_generator.md",
+      "sha": "8bda5e5a7935224a"
+    },
+    {
+      "path": "prompts/ai_rmf_question_evaluator.md",
+      "sha": "475cde39f036debb"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/pilot_a_record.json",
+    "sha": "c8029adb4167acd8"
+  },
+  "store": {
+    "path": "data/ai/banks/question_bank_ai_rmf_areas.json",
+    "sha": "632e4ebb4476bbee"
+  },
+  "output_snapshot": {
+    "MAP 1.6": {
+      "status": "pass",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "For your highest-criticality AI systems that support internal decisions, how do you agree with the staff who use the AI, and the people its decisions affect, how staff must work with its output before the process relies on it, for example which decisions a person must still make? Who signs this off?",
+          "rows": [
+            "internal_process|MAP 1.6"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 1.6 — suggested action 2",
+            "MAP 1.6 — suggested action 5"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For your highest-criticality AI systems that customers use, how are the requirements for how the AI treats customers set before it goes live, for example telling customers they are talking to AI and handing off to a person? Who signs them off?",
+          "rows": [
+            "customer_facing|MAP 1.6"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 1.6 — suggested action 1",
+            "MAP 1.6 — suggested action 7"
+          ],
+          "cis_refs": [
+            "LLM-16.1"
+          ]
+        },
+        {
+          "question_text": "Before a vendor's AI feature is used on your data, how are your requirements for it put to the vendor and agreed, for example no training on your data, retention limits and data residency? Who signs this off?",
+          "rows": [
+            "vendor_ai|MAP 1.6"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 1.6 — suggested action 1",
+            "MAP 1.6 — suggested action 2"
+          ],
+          "cis_refs": [
+            "LLM-15.2",
+            "LLM-15.4"
+          ]
+        },
+        {
+          "question_text": "When you build or tune a model, how are its security, privacy and safety requirements set at the start, for example before the base model or components are chosen? Who agrees them?",
+          "rows": [
+            "model_building|MAP 1.6"
+          ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 1.6 — suggested action 1",
+            "MAP 1.6 — suggested action 6"
+          ],
+          "cis_refs": [
+            "LLM-16.1"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is it decided which kinds of data may be sent to the AI in prompts and files, for example customer personal data or confidential documents? Who is consulted?",
+          "rows": [
+            "input|MAP 1.6"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 1.6 — suggested action 1",
+            "MAP 1.6 — suggested action 2"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how are the accuracy, consistency and fairness levels the AI's answers must meet agreed with the people who rely on those answers? Who owns these levels?",
+          "rows": [
+            "output|MAP 1.6"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 1.6 — suggested action 1",
+            "MAP 1.6 — suggested action 2"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "When you design a model, how do you decide which parts of it must stay confidential or unaltered, for example weights, system prompts and configurations, and what may be exposed through its API? Who decides?",
+          "rows": [
+            "model|MAP 1.6"
+          ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 1.6 — suggested action 1"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For your highest-criticality AI systems that retrieve from your own data, how is it decided who may see which content through the AI, for example by matching the access people already have to the source documents? Who owns this decision?",
+          "rows": [
+            "source_data|MAP 1.6"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 1.6 — suggested action 1",
+            "MAP 1.6 — suggested action 6"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, before an agent is built or switched on, how are its limits agreed with its operators and the people it acts for, for example what it may do on its own, when it must hand back to a person and whose rights it uses? Who signs them off?",
+          "rows": [
+            "agent|MAP 1.6"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 1.6 — suggested action 2",
+            "MAP 1.6 — suggested action 5",
+            "MAP 1.6 — suggested action 6"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For your highest-criticality AI systems that you host yourselves, how are the requirements for hosting the model set before serving endpoints are built, for example availability, capacity, isolation and spending limits? Who agrees them?",
+          "rows": [
+            "hosting|MAP 1.6"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 1.6 — suggested action 1"
+          ],
+          "cis_refs": []
+        }
+      ]
+    },
+    "MAP 3.5": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "For your highest-criticality AI systems that support internal decisions, how is it decided which decisions based on the AI's output need a named person to check and sign off before they take effect? Where is this recorded?",
+          "rows": [
+            "internal_process|MAP 3.5"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 3.5 — suggested action 1",
+            "MAP 3.5 — suggested action 2"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How is human review of AI-generated code set up, for example who must approve it before it is merged and how AI-written code is marked for that review? Where is this rule recorded?",
+          "rows": [
+            "code_generation|MAP 3.5"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 3.5 — suggested action 1",
+            "MAP 3.5 — suggested action 2"
+          ],
+          "cis_refs": [
+            "LLM-16.8"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems that customers use, how do you decide which answers or actions need a person to review them, or take over, before they reach the customer? Where is this recorded?",
+          "rows": [
+            "customer_facing|MAP 3.5"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 3.5 — suggested action 1",
+            "MAP 3.5 — suggested action 2"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For vendor AI features that can change your data, for example tickets, records or code, how is it decided which of their actions need a person to review them first? Who owns this decision?",
+          "rows": [
+            "vendor_ai|MAP 3.5"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 3.5 — suggested action 1",
+            "MAP 3.5 — suggested action 2"
+          ],
+          "cis_refs": [
+            "LLM-15.2"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how are the actions the AI can take on its own that need a person's approval identified and held until someone approves them, for example deletes, payments or sending data outside? Who decides which actions these are?",
+          "rows": [
+            "mcp_tools|MAP 3.5",
+            "agent|MAP 3.5"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 3.5 — suggested action 1",
+            "MAP 3.5 — suggested action 2"
+          ],
+          "cis_refs": []
+        }
+      ]
+    },
+    "MEASURE 2.8": {
+      "status": "pass",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "For your highest-criticality AI systems that support internal decisions, how is each decision made on the AI's output recorded with who accepted or overrode it? Who reviews these records?",
+          "rows": [
+            "internal_process|MEASURE 2.8"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1",
+            "MEASURE 2.8 — suggested action 6"
+          ],
+          "cis_refs": [
+            "LLM-8.1",
+            "LLM-8.2",
+            "LLM-8.5",
+            "LLM-8.11"
+          ]
+        },
+        {
+          "question_text": "How can you trace which code changes were made with an AI assistant, for example from the assistant's activity logs or commit records showing AI use and who reviewed it? Who checks these records?",
+          "rows": [
+            "code_generation|MEASURE 2.8"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1"
+          ],
+          "cis_refs": [
+            "LLM-8.1",
+            "LLM-8.2",
+            "LLM-8.5",
+            "LLM-8.8"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems that customers use, how are customer conversations and high-impact answers logged, for example with any human review or override of an answer? Who reviews these logs?",
+          "rows": [
+            "customer_facing|MEASURE 2.8"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1",
+            "MEASURE 2.8 — suggested action 6"
+          ],
+          "cis_refs": [
+            "LLM-8.1",
+            "LLM-8.2",
+            "LLM-8.5"
+          ]
+        },
+        {
+          "question_text": "How do you trace what vendor AI features did on your data, for example who invoked them and what they read or changed? Where do these records come from: your own logs or the vendor's?",
+          "rows": [
+            "vendor_ai|MEASURE 2.8"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1"
+          ],
+          "cis_refs": [
+            "LLM-8.12",
+            "LLM-8.2"
+          ]
+        },
+        {
+          "question_text": "How is each build or tuning run of your models recorded, for example the base model and components used, the changes made and who made them? Where are these records kept?",
+          "rows": [
+            "model_building|MEASURE 2.8"
+          ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1",
+            "MEASURE 2.8 — suggested action 9"
+          ],
+          "cis_refs": [
+            "LLM-8.1",
+            "LLM-8.2",
+            "LLM-8.8"
+          ]
+        },
+        {
+          "question_text": "How is use of AI services and AI software that nobody approved logged and linked to the person using it, for example from web or DNS logs and records of software installed on devices? Who reviews these records?",
+          "rows": [
+            "invisible_usage|MEASURE 2.8"
+          ],
+          "roles": [
+            "none",
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1"
+          ],
+          "cis_refs": [
+            "LLM-8.1",
+            "LLM-8.2",
+            "LLM-8.6",
+            "LLM-8.9",
+            "LLM-8.11",
+            "MCP-8.8"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how are prompts and files sent to the AI kept as a record of who sent what? Who can read these records?",
+          "rows": [
+            "input|MEASURE 2.8"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1"
+          ],
+          "cis_refs": [
+            "LLM-8.1",
+            "LLM-8.2",
+            "LLM-8.5"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how are the AI's answers logged with the request that produced them and who received them? Who reviews these logs?",
+          "rows": [
+            "output|MEASURE 2.8"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1"
+          ],
+          "cis_refs": [
+            "LLM-8.1",
+            "LLM-8.2",
+            "LLM-8.5"
+          ]
+        },
+        {
+          "question_text": "How are changes to your training, tuning and evaluation datasets, and to the test cases you measure the model with, recorded with who made them and when? Who reviews these records?",
+          "rows": [
+            "test_tuning_data|MEASURE 2.8"
+          ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1"
+          ],
+          "cis_refs": [
+            "LLM-8.1",
+            "LLM-8.2",
+            "LLM-8.5"
+          ]
+        },
+        {
+          "question_text": "How is access to your model weights, system prompts and configurations, and each change to a model version, logged with who did it? Who reviews these logs?",
+          "rows": [
+            "model|MEASURE 2.8"
+          ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1"
+          ],
+          "cis_refs": [
+            "LLM-8.1",
+            "LLM-8.2"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems that retrieve from your own data, how is each retrieval logged with who asked and which documents were returned? Who reviews these logs?",
+          "rows": [
+            "source_data|MEASURE 2.8"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1"
+          ],
+          "cis_refs": [
+            "LLM-8.1",
+            "LLM-8.2",
+            "LLM-8.5",
+            "LLM-3.14"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is each action the AI takes on your systems, for example a tool call, logged with the identity it acted under and the person it acted for? Who reviews these logs?",
+          "rows": [
+            "mcp_tools|MEASURE 2.8",
+            "agent|MEASURE 2.8"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1"
+          ],
+          "cis_refs": [
+            "MCP-8.1",
+            "MCP-8.2",
+            "MCP-8.5",
+            "MCP-8.12",
+            "AGENT-8.1",
+            "AGENT-8.2",
+            "AGENT-8.5",
+            "AGENT-8.9",
+            "AGENT-8.12",
+            "AGENT-6.1"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems that you host yourselves, how are calls to the model's serving endpoints and changes to its model registry logged against the key or person behind them, for example to trace stolen keys or runaway inference cost? Who reviews these logs?",
+          "rows": [
+            "hosting|MEASURE 2.8"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1"
+          ],
+          "cis_refs": [
+            "LLM-8.1",
+            "LLM-8.2",
+            "LLM-8.9",
+            "LLM-8.11"
+          ]
+        }
+      ]
+    },
+    "MANAGE 3.2": {
+      "status": "needs_human_review",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "How are the pre-trained base models you build on watched for new vulnerabilities and problems, for example published flaws in a model family or ended support, with a decision to replace one that becomes too risky? Who makes that decision?",
+          "rows": [
+            "model_building|MANAGE 3.2"
+          ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [
+            "built_on_existing_model"
+          ],
+          "playbook_refs": [
+            "MANAGE 3.2 — suggested action 2",
+            "MANAGE 3.2 — suggested action 5"
+          ],
+          "cis_refs": [
+            "LLM-2.2",
+            "LLM-16.2"
+          ]
+        },
+        {
+          "question_text": "How are the AI components your model building relies on, for example tokenizers and fine-tuning or serving frameworks, watched for AI-specific vulnerabilities such as model file formats that run code when loaded, and replaced when too risky? Who owns this?",
+          "rows": [
+            "model_building|MANAGE 3.2"
+          ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MANAGE 3.2 — suggested action 3",
+            "MANAGE 3.2 — suggested action 4"
+          ],
+          "cis_refs": [
+            "LLM-2.4",
+            "LLM-16.2"
+          ]
+        },
+        {
+          "question_text": "How are the third-party base weights under your fine-tuned models verified as untampered and licensed for your use, for example checksums against the publisher's and a licence review for each new version taken in? Who signs this off?",
+          "rows": [
+            "model|MANAGE 3.2"
+          ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [
+            "built_on_existing_model"
+          ],
+          "playbook_refs": [
+            "MANAGE 3.2 — suggested action 2",
+            "MANAGE 3.2 — suggested action 4"
+          ],
+          "cis_refs": [
+            "LLM-2.1"
+          ]
+        }
+      ],
+      "reasons": {
+        "3": "check 4: Asks a one-off intake check per new version taken in (checksums, licence review), which is third-party intake verification, not the ongoing monitoring of the base weights and their withdrawal when they exceed risk tolerance that MANAGE 3.2 and the model row's why are about; ask how the base weights in use are kept under watch for tampering or licence changes and withdrawn when too risky."
+      }
+    }
+  }
+}

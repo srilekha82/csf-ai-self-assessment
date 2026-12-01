@@ -1,10 +1,10 @@
 {
   "areas": {
     "internal_process": {
-      "recorded_on": "2026-11-27",
+      "recorded_on": "2026-12-01",
       "inputs": {
-        "area": "581a65489d22698f",
-        "ai_areas": "03f31493ececacce",
+        "area": "c89f825ebb85d37e",
+        "ai_areas": "3bdb0ae09b8a7acd",
         "rules": "55d1624f0abf1d57",
         "playbook": "65d6101d80650287",
         "guides": {
@@ -30,7 +30,7 @@
           "function": "MAP",
           "subcategory": "MAP 1.6",
           "cis_refs": [],
-          "why": "Requirements for how staff work with AI output in each internal process (review steps, override, which decisions a person must make) are gathered from the staff who use it and the people its decisions affect before the process relies on it.",
+          "why": "The requirements for using AI in the process (accuracy needed, review points, auditability, a manual fallback that keeps the process running) are gathered from the process owners and the staff who use it before the AI is put into the workflow.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -38,15 +38,7 @@
           "function": "MAP",
           "subcategory": "MAP 2.2",
           "cis_refs": [],
-          "why": "Staff using AI output in internal processes are told its knowledge limits and how they should check, challenge and override it before acting on it.",
-          "status": "pass",
-          "decided_by": "agent"
-        },
-        {
-          "function": "MAP",
-          "subcategory": "MAP 3.1",
-          "cis_refs": [],
-          "why": "The expected benefit of using AI output in each internal process is examined against the staff-only baseline, so its use is justified by the process and not by habit.",
+          "why": "The limits of the AI output and how staff are to use, check and override it in the process are documented, so staff know when it must not be relied on.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -54,7 +46,7 @@
           "function": "MAP",
           "subcategory": "MAP 3.3",
           "cis_refs": [],
-          "why": "The internal decisions AI output may and may not be used for are specified, so staff do not stretch it to decisions it was not meant to drive.",
+          "why": "Which decisions and process steps the AI output may drive, which it may not, and which existing manual steps it replaces are specified, limiting misuse by insiders and unplanned dependence.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -62,7 +54,7 @@
           "function": "MAP",
           "subcategory": "MAP 3.5",
           "cis_refs": [],
-          "why": "Human review of AI output in internal workflows is defined, including which decisions need a named person to check and sign off before they take effect.",
+          "why": "Human oversight of AI-driven internal decisions is defined: who reviews which outputs, when a human sign-off is required for high-impact decisions, and how staff are trained to challenge the output.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -81,7 +73,7 @@
           "function": "MEASURE",
           "subcategory": "MEASURE 1.3",
           "cis_refs": [],
-          "why": "High-impact internal decisions made on AI output are regularly assessed by people independent of the process owners, such as internal audit or an independent reviewer.",
+          "why": "Someone independent of the process (internal audit, second line) regularly reviews high-impact AI-driven decisions and whether staff oversight of the output works in practice.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -89,7 +81,17 @@
           "function": "MEASURE",
           "subcategory": "MEASURE 2.3",
           "cis_refs": [],
-          "why": "The human-AI workflow, with staff checking and overriding AI output, is tried out with real staff under real working conditions (volume, time pressure) before go-live, and the results are documented.",
+          "why": "The process (staff plus AI) is tried in conditions like real use before rollout and in use, measuring whether staff catch wrong output and whether decisions are at least as good as under the manual process, so over-reliance is measured rather than assumed.",
+          "status": "pass",
+          "decided_by": "agent"
+        },
+        {
+          "function": "MEASURE",
+          "subcategory": "MEASURE 2.6",
+          "cis_refs": [
+            "LLM-17.7"
+          ],
+          "why": "The process is tested to fail safely when the AI is unavailable, withdrawn or out of its limits: the manual route is exercised and the time to switch to it is known.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -100,39 +102,38 @@
             "LLM-8.1",
             "LLM-8.2",
             "LLM-8.5",
-            "LLM-8.10",
             "LLM-8.11"
           ],
-          "why": "Decisions made on AI output are recorded with who reviewed, accepted or overrode it, and the records are reviewed so high-impact decisions and insider misuse can be audited.",
+          "why": "AI-driven internal decisions are traceable and transparent: who acted on which output and whether it was overridden is logged and reviewed for over-reliance and insider misuse, and the staff and others affected know AI was involved and can get an explanation of the decision.",
+          "also_covers": [
+            "MEASURE 2.9"
+          ],
           "status": "pass",
           "decided_by": "agent"
         },
         {
           "function": "MEASURE",
-          "subcategory": "MEASURE 2.9",
-          "cis_refs": [],
-          "why": "Staff receive AI output with enough context (reasons, sources, confidence) to interpret it in their process and challenge it rather than accept it as is.",
+          "subcategory": "MEASURE 2.10",
+          "cis_refs": [
+            "LLM-3.1",
+            "LLM-3.14"
+          ],
+          "why": "The privacy risk to staff and other people that AI-driven HR and approval decisions are made about is examined: profiling, use of their personal data beyond the decision's purpose, and insiders using the AI to look people up.",
           "status": "pass",
-          "decided_by": "agent"
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
           "subcategory": "MEASURE 3.3",
-          "cis_refs": [],
-          "why": "Staff and the people affected by internal decisions made on AI output can report problems and appeal those decisions, and the reports are counted and analysed.",
-          "also_covers": [
-            "MAP 5.2"
+          "cis_refs": [
+            "LLM-14.6",
+            "LLM-17.3"
           ],
-          "status": "pass",
-          "decided_by": "agent"
-        },
-        {
-          "function": "MEASURE",
-          "subcategory": "MEASURE 4.2",
-          "cis_refs": [],
-          "why": "Over-reliance is measured: how often staff override or accept AI output unchanged in internal processes, and what they report about trusting it, and the results are used, with the staff involved, to change the process, its review steps or the AI use.",
+          "why": "Staff can report problems with the AI output and the people affected by AI-driven decisions can appeal them, and the reports and appeals are counted and fed into evaluation of the process.",
           "also_covers": [
-            "MANAGE 4.2"
+            "MAP 5.2",
+            "MEASURE 4.2",
+            "MANAGE 4.1"
           ],
           "status": "pass",
           "decided_by": "agent"
@@ -141,7 +142,7 @@
           "function": "MANAGE",
           "subcategory": "MANAGE 1.1",
           "cis_refs": [],
-          "why": "Each internal process using AI output is periodically judged on whether it meets its purpose and whether the AI use should continue, change or stop.",
+          "why": "The organisation decides before rollout, and re-decides periodically, whether using AI in each process achieves its purpose and should continue, weighing the benefits against the dependence and error costs mapped for it.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -149,7 +150,18 @@
           "function": "MANAGE",
           "subcategory": "MANAGE 2.2",
           "cis_refs": [],
-          "why": "Business rules in the workflow limit what AI output can decide on its own, such as thresholds above which a human approval is enforced before the decision takes effect.",
+          "why": "Business rules limit where AI output may drive decisions without human review, and the human-AI split is tracked so staff keep the skills and capacity to run the process without the AI.",
+          "status": "pass",
+          "decided_by": "agent"
+        },
+        {
+          "function": "MANAGE",
+          "subcategory": "MANAGE 2.3",
+          "cis_refs": [
+            "LLM-17.4",
+            "LLM-17.8"
+          ],
+          "why": "When the AI output is found to be wrong or misused, the decisions already made on it are identified, reviewed and reversed where needed, and the process recovers.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -159,15 +171,7 @@
           "cis_refs": [
             "LLM-17.9"
           ],
-          "why": "Staff can set aside AI output and the process can fall back to a manual route when the output proves unreliable, with named people deciding when to do so.",
-          "status": "pass",
-          "decided_by": "agent"
-        },
-        {
-          "function": "MANAGE",
-          "subcategory": "MANAGE 4.1",
-          "cis_refs": [],
-          "why": "Each internal process using AI output has a monitoring plan after go-live covering staff feedback, appeals and overrides, changes to the process or AI use, incident handling and retiring the AI use.",
+          "why": "Someone is responsible and able to stop or bypass the AI in the process, with set thresholds and a manual or backup route that keeps the business process running when the AI is switched off or withdrawn.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -175,14 +179,11 @@
           "function": "MANAGE",
           "subcategory": "MANAGE 4.3",
           "cis_refs": [
+            "LLM-17.2",
             "LLM-17.3",
-            "LLM-17.4",
             "LLM-17.8"
           ],
-          "why": "Wrong decisions made on AI output are tracked as incidents, communicated to the people affected, corrected and reviewed afterwards.",
-          "also_covers": [
-            "MANAGE 2.3"
-          ],
+          "why": "Errors and incidents from AI-driven internal decisions are recorded and tracked, and communicated to the staff and other people affected by those decisions.",
           "status": "pass",
           "decided_by": "agent"
         }
@@ -197,7 +198,7 @@
       "recorded_on": "2026-11-27",
       "inputs": {
         "area": "a514eff43379693f",
-        "ai_areas": "03f31493ececacce",
+        "ai_areas": "3bdb0ae09b8a7acd",
         "rules": "55d1624f0abf1d57",
         "playbook": "65d6101d80650287",
         "guides": {
@@ -334,10 +335,10 @@
       "no_question": []
     },
     "customer_facing": {
-      "recorded_on": "2026-11-27",
+      "recorded_on": "2026-12-01",
       "inputs": {
-        "area": "df88bc046f56fa31",
-        "ai_areas": "03f31493ececacce",
+        "area": "f0f4b45b8b71506b",
+        "ai_areas": "3bdb0ae09b8a7acd",
         "rules": "55d1624f0abf1d57",
         "playbook": "65d6101d80650287",
         "guides": {
@@ -361,10 +362,8 @@
         {
           "function": "MAP",
           "subcategory": "MAP 1.6",
-          "cis_refs": [
-            "LLM-16.1"
-          ],
-          "why": "Requirements for the customer-facing AI (telling customers they talk to AI, never disclosing other customers' data, handing off to a person) are set before it is built or deployed.",
+          "cis_refs": [],
+          "why": "Requirements for the customer-facing AI, such as telling customers they deal with AI, protecting their privacy, accessibility and handing them to a person, are gathered from customers and the business and taken into account before it is designed or launched.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -372,7 +371,7 @@
           "function": "MAP",
           "subcategory": "MAP 2.2",
           "cis_refs": [],
-          "why": "The knowledge limits of the customer-facing AI and the questions it must not answer are documented and made clear to customers, so they know when not to act on an answer.",
+          "why": "The limits of the customer-facing AI (what it must not answer or decide) are documented and told to customers, with which processes and services come to depend on the AI channel.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -386,9 +385,20 @@
         },
         {
           "function": "MAP",
+          "subcategory": "MAP 3.2",
+          "cis_refs": [],
+          "why": "The costs of wrong, harmful or leaked answers reaching customers, and of the AI channel failing, being withdrawn or switched off once customers depend on it, are rated for likelihood and magnitude from expected use, past and public incidents and customer feedback, and examined against risk tolerance.",
+          "also_covers": [
+            "MAP 5.1"
+          ],
+          "status": "pass",
+          "decided_by": "agent"
+        },
+        {
+          "function": "MAP",
           "subcategory": "MAP 3.3",
           "cis_refs": [],
-          "why": "The topics, channels and customer groups the public AI may serve are deliberately narrowed, taking into account the likelihood of misuse and abuse by public users.",
+          "why": "The topics and tasks the customer-facing AI may handle are narrowed and documented, taking into account likely abuse by public users and where it replaces an existing customer channel.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -396,20 +406,7 @@
           "function": "MAP",
           "subcategory": "MAP 3.5",
           "cis_refs": [],
-          "why": "The customer-facing answers and actions that are high-impact and need human review or hand-off before they reach or affect the customer are identified and documented.",
-          "status": "pass",
-          "decided_by": "agent"
-        },
-        {
-          "function": "MAP",
-          "subcategory": "MAP 5.1",
-          "cis_refs": [
-            "LLM-16.14"
-          ],
-          "why": "The likelihood and magnitude of harm from public attacks (prompt injection, abuse) and from wrong, harmful or leaked answers reaching customers are assessed and documented.",
-          "also_covers": [
-            "MAP 3.2"
-          ],
+          "why": "Human oversight of the customer-facing AI is defined: which high-impact answers are caught for human review or handed to a person before or after they reach the customer.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -426,19 +423,22 @@
           "subcategory": "MEASURE 2.4",
           "cis_refs": [
             "LLM-8.11",
-            "LLM-13.3"
+            "LLM-13.1",
+            "LLM-13.3",
+            "LLM-3.13"
           ],
-          "why": "Live customer conversations are monitored for abuse patterns, brute-force or extraction prompting and unreliable answers, with alerts when behaviour departs from what was tested.",
+          "why": "The customer-facing AI is monitored in production for abuse, prompt injection attempts, leaked or harmful answers and outages of the channel.",
           "status": "pass",
-          "decided_by": "agent"
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
           "subcategory": "MEASURE 2.6",
           "cis_refs": [
-            "LLM-16.13"
+            "LLM-16.13",
+            "LLM-17.9"
           ],
-          "why": "The customer-facing AI is tested to fail safely when asked beyond its limits or provoked, refusing or handing off rather than giving harmful answers to customers.",
+          "why": "The customer-facing AI is shown to fail safely when asked beyond its limits or when it is down, refusing or handing customers to a person or another channel instead of answering wrongly.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -448,11 +448,14 @@
           "cis_refs": [
             "LLM-16.3",
             "LLM-18.1",
-            "LLM-18.2"
+            "LLM-18.2",
+            "LLM-18.3",
+            "LLM-16.11",
+            "LLM-16.13"
           ],
-          "why": "The public-facing AI is red-teamed and penetration-tested for prompt injection, jailbreaks, abuse and data leakage by outside users, and the results are documented.",
+          "why": "The public interface of the AI is red-teamed for prompt injection, jailbreaks, abuse and data leakage, and its resilience to attack and load is evaluated with countermeasures such as throttling.",
           "status": "pass",
-          "decided_by": "agent"
+          "decided_by": "human"
         },
         {
           "function": "MEASURE",
@@ -460,9 +463,13 @@
           "cis_refs": [
             "LLM-8.1",
             "LLM-8.2",
-            "LLM-8.5"
+            "LLM-8.5",
+            "LLM-8.10"
           ],
-          "why": "Customer conversations and high-impact answers are logged with enough detail, and human reviews and overrides recorded, so what a customer was told can be audited and traced.",
+          "why": "Customers are told they are dealing with AI and can get an explanation of an answer, and customer conversations and high-impact answers are logged and kept so they can be audited and accounted for.",
+          "also_covers": [
+            "MEASURE 2.9"
+          ],
           "status": "pass",
           "decided_by": "agent"
         },
@@ -490,12 +497,32 @@
         },
         {
           "function": "MANAGE",
+          "subcategory": "MANAGE 1.1",
+          "cis_refs": [],
+          "why": "A documented decision is made on whether the customer-facing AI meets its purpose and may be put in front of the public, and it is revisited while customers depend on it.",
+          "status": "pass",
+          "decided_by": "agent"
+        },
+        {
+          "function": "MANAGE",
           "subcategory": "MANAGE 2.2",
           "cis_refs": [
             "LLM-16.10",
-            "LLM-16.11"
+            "LLM-16.11",
+            "LLM-13.10"
           ],
-          "why": "Guardrails, business rules and throttling restrict what the customer-facing AI can say or do and separate untrusted public input from system instructions.",
+          "why": "Business rules and guardrails restrict what the customer-facing AI may say or do, and controls such as authentication and throttling limit abuse by public users.",
+          "status": "pass",
+          "decided_by": "agent"
+        },
+        {
+          "function": "MANAGE",
+          "subcategory": "MANAGE 2.3",
+          "cis_refs": [
+            "LLM-17.4",
+            "LLM-17.7"
+          ],
+          "why": "When a new attack or harmful behaviour of the customer-facing AI is found, there are procedures to respond and recover, including contingency for serving customers while it is fixed.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -505,7 +532,7 @@
           "cis_refs": [
             "LLM-17.9"
           ],
-          "why": "The customer-facing AI can be quickly switched off or bypassed to a human channel when it misbehaves, with set thresholds and named people who decide.",
+          "why": "The customer-facing AI can be switched off or withdrawn by assigned people, with a backup channel so customers who depend on it can still be served as before.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -519,23 +546,14 @@
         },
         {
           "function": "MANAGE",
-          "subcategory": "MANAGE 4.2",
-          "cis_refs": [],
-          "why": "Customer complaints and negative feedback lead to measurable changes in the customer-facing AI's guardrails, scope and hand-off rules in its updates.",
-          "status": "pass",
-          "decided_by": "agent"
-        },
-        {
-          "function": "MANAGE",
           "subcategory": "MANAGE 4.3",
           "cis_refs": [
+            "LLM-17.1",
+            "LLM-17.2",
             "LLM-17.4",
             "LLM-17.8"
           ],
-          "why": "Incidents where customers received wrong, harmful or leaked answers are tracked, responded to, reviewed and communicated to the affected customers.",
-          "also_covers": [
-            "MANAGE 2.3"
-          ],
+          "why": "Incidents and errors in the customer-facing AI, such as wrong or leaked answers, are tracked, responded to and communicated to the affected customers.",
           "status": "pass",
           "decided_by": "agent"
         }
@@ -547,10 +565,10 @@
       ]
     },
     "vendor_ai": {
-      "recorded_on": "2026-11-27",
+      "recorded_on": "2026-12-01",
       "inputs": {
-        "area": "cf90fa07124bc3e3",
-        "ai_areas": "03f31493ececacce",
+        "area": "dd276128ac0ee725",
+        "ai_areas": "3bdb0ae09b8a7acd",
         "rules": "55d1624f0abf1d57",
         "playbook": "65d6101d80650287",
         "guides": {
@@ -575,21 +593,17 @@
           "function": "MAP",
           "subcategory": "MAP 1.6",
           "cis_refs": [
-            "LLM-15.2",
             "LLM-15.4"
           ],
-          "why": "The org sets requirements for vendor AI (no training on its data, retention limits, data residency, notice of AI changes) and puts them to the vendor before the feature is used.",
+          "why": "Requirements for each supplier's AI (no training on or keeping of the organisation's data, residency, notice before AI features or models change, limits on what its agents and tools may do with granted access) are set before onboarding and written into the contract.",
           "status": "pass",
           "decided_by": "agent"
         },
         {
           "function": "MAP",
-          "subcategory": "MAP 2.2",
-          "cis_refs": [
-            "LLM-3.2",
-            "LLM-3.8"
-          ],
-          "why": "Which org data each vendor AI feature reads and where it goes, including the vendor's own model provider, is documented as a data flow and dependency.",
+          "subcategory": "MAP 3.1",
+          "cis_refs": [],
+          "why": "The benefit the organisation expects from switching on a supplier's AI feature or letting the supplier's own AI act with the access given is examined and documented, so the decision to keep or refuse it has something to weigh the risks against.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -604,12 +618,10 @@
         {
           "function": "MAP",
           "subcategory": "MAP 3.5",
-          "cis_refs": [
-            "LLM-15.2"
-          ],
-          "why": "The vendor AI features that act on the org's data (changing tickets, records or code) are identified, and which of those actions need human review and how that review is set up is defined.",
+          "cis_refs": [],
+          "why": "Which actions a supplier's AI may take on the organisation's systems or data only with a person's approval (admin, infrastructure or destructive changes, bulk data access) is defined and documented.",
           "status": "pass",
-          "decided_by": "agent"
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -636,10 +648,11 @@
         {
           "function": "MAP",
           "subcategory": "MAP 5.1",
-          "cis_refs": [
-            "LLM-15.3"
+          "cis_refs": [],
+          "also_covers": [
+            "MAP 3.2"
           ],
-          "why": "The likelihood and magnitude of harm from each vendor's AI use of the org's data (by data classification, retention or training at the model provider) are assessed, so vendor AI features are ranked by impact.",
+          "why": "The likelihood and size of harm from each supplier's AI are rated, covering data leaked, kept or trained on and systems damaged or taken down by a supplier AI with infrastructure or admin access, using the supplier's history and public incident reports.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -647,9 +660,18 @@
           "function": "MEASURE",
           "subcategory": "MEASURE 2.4",
           "cis_refs": [
-            "LLM-15.6"
+            "LLM-8.11",
+            "LLM-8.12"
           ],
-          "why": "Vendor AI features are watched in use for changes the vendor makes without notice, such as new features, defaults, models or data handling.",
+          "why": "What a supplier's AI features and agents actually do with the organisation's data and access is monitored in use, so unexpected behaviour or a silent change in how they read or act on the data is detected.",
+          "status": "pass",
+          "decided_by": "agent"
+        },
+        {
+          "function": "MEASURE",
+          "subcategory": "MEASURE 2.6",
+          "cis_refs": [],
+          "why": "For a supplier's AI with infrastructure or admin access, the organisation checks what it can damage or take down if it fails or is misused, and that its actions are limited and can be stopped or rolled back safely.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -659,7 +681,7 @@
           "cis_refs": [
             "LLM-15.5"
           ],
-          "why": "The security of vendor AI features is evaluated, including how they handle hostile content in the org's data (prompt injection) and the vendor's own security test evidence.",
+          "why": "A supplier's AI is assessed for security before onboarding and when it changes: tenant isolation of the organisation's data, and whether its agents and tools can be steered by injected content or compromised while using valid access.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -667,10 +689,12 @@
           "function": "MEASURE",
           "subcategory": "MEASURE 2.8",
           "cis_refs": [
+            "LLM-8.1",
+            "LLM-8.2",
             "LLM-8.12",
-            "LLM-8.2"
+            "LLM-15.4"
           ],
-          "why": "Vendor AI activity on the org's data (who invoked it, what it read and changed) is logged and the vendor's logs are collected so actions can be traced.",
+          "why": "Actions a supplier's AI takes on the organisation's systems and data are logged under an identity distinct from the supplier's staff and the organisation's users, and the supplier discloses where AI is used, which model provider and version, and which actions or content its AI produced, so each can be traced and held to account.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -680,17 +704,25 @@
           "cis_refs": [
             "LLM-17.3"
           ],
-          "why": "Staff using a vendor's AI feature can report problems with it (wrong actions, unexpected data use), and these reports feed the evaluation of that vendor feature.",
+          "why": "Staff can report problems with a supplier's AI features or actions, and those reports feed into how the supplier's AI is evaluated and reviewed.",
           "status": "pass",
           "decided_by": "agent"
         },
         {
           "function": "MANAGE",
           "subcategory": "MANAGE 1.1",
+          "cis_refs": [],
+          "why": "At onboarding and at each review, the organisation determines from the mapped benefits and the assessment, monitoring and incident results whether each supplier's AI feature or acting AI delivers its intended purpose with acceptable risk to the organisation's data and systems, and whether to keep using it, restrict it or stop.",
+          "status": "pass",
+          "decided_by": "agent"
+        },
+        {
+          "function": "MANAGE",
+          "subcategory": "MANAGE 2.3",
           "cis_refs": [
-            "LLM-15.2"
+            "LLM-17.4"
           ],
-          "why": "Before a vendor AI feature is turned on or kept on, the org decides whether it meets its purpose and risk requirements, with features off by default until then.",
+          "why": "When a supplier's AI turns out to do something not known or agreed (an unannounced feature, an agent acting beyond its brief), the organisation contains it and recovers the affected data and systems.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -700,7 +732,7 @@
           "cis_refs": [
             "LLM-17.9"
           ],
-          "why": "The org can switch off a vendor AI feature, with someone responsible and set thresholds, when it misbehaves or the vendor changes how it uses the org's data.",
+          "why": "A supplier's AI feature can be switched off, or the access its agents and tools use revoked, quickly when it misbehaves, with the work kept running without it.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -712,7 +744,7 @@
             "LLM-15.2",
             "LLM-15.4"
           ],
-          "why": "Each vendor's AI is re-assessed on a set cycle and whenever the vendor gives notice of a change or one is detected: the agreed controls are checked as still applied, and a decision is recorded to accept, adjust the controls, or switch the feature off.",
+          "why": "Each supplier's AI is re-assessed on a set cycle, shorter than for software without AI given faster attacks and a larger attack surface, and whenever the supplier gives notice of a change or one is detected; the agreement gives a right to audit or requires the supplier's own audit reports covering its AI, and notice of AI incidents or issues; the agreed controls are checked as still applied, and a decision is recorded to accept, adjust the controls, or switch the feature off.",
           "status": "pass",
           "decided_by": "human"
         },
@@ -720,10 +752,9 @@
           "function": "MANAGE",
           "subcategory": "MANAGE 4.1",
           "cis_refs": [
-            "LLM-15.7",
-            "LLM-3.5"
+            "LLM-15.7"
           ],
-          "why": "When a vendor or its AI feature is dropped, the org's data held by the vendor and its model provider is deleted and access revoked.",
+          "why": "Changes to a supplier's AI go through change management, and when the relationship ends the access, credentials and integrations its AI used are revoked and the organisation's data is deleted from the supplier and its model provider.",
           "status": "pass",
           "decided_by": "agent"
         },
@@ -732,9 +763,10 @@
           "subcategory": "MANAGE 4.3",
           "cis_refs": [
             "LLM-17.2",
-            "LLM-17.4"
+            "LLM-17.4",
+            "LLM-17.7"
           ],
-          "why": "Incidents involving a vendor's AI and the org's data are reported to and from the vendor, tracked and responded to, with vendor contacts kept current.",
+          "why": "Incidents involving a supplier's AI are part of incident response: the supplier must notify, contacts at the supplier are known, and incidents are tracked, communicated to those affected and exercised.",
           "status": "pass",
           "decided_by": "agent"
         }
@@ -749,7 +781,7 @@
       "recorded_on": "2026-11-27",
       "inputs": {
         "area": "69d28fd408d0e2dc",
-        "ai_areas": "03f31493ececacce",
+        "ai_areas": "3bdb0ae09b8a7acd",
         "rules": "55d1624f0abf1d57",
         "playbook": "65d6101d80650287",
         "guides": {
@@ -956,7 +988,7 @@
       "recorded_on": "2026-11-27",
       "inputs": {
         "area": "2c8164b6700d5ed4",
-        "ai_areas": "03f31493ececacce",
+        "ai_areas": "3bdb0ae09b8a7acd",
         "rules": "55d1624f0abf1d57",
         "playbook": "65d6101d80650287",
         "guides": {
@@ -1155,7 +1187,7 @@
       "recorded_on": "2026-11-27",
       "inputs": {
         "area": "f2c7c8d7000f503e",
-        "ai_areas": "03f31493ececacce",
+        "ai_areas": "3bdb0ae09b8a7acd",
         "rules": "55d1624f0abf1d57",
         "playbook": "65d6101d80650287",
         "guides": {
@@ -1304,7 +1336,7 @@
       "recorded_on": "2026-11-27",
       "inputs": {
         "area": "88833db0fba3fb99",
-        "ai_areas": "03f31493ececacce",
+        "ai_areas": "3bdb0ae09b8a7acd",
         "rules": "55d1624f0abf1d57",
         "playbook": "65d6101d80650287",
         "guides": {
@@ -1549,7 +1581,7 @@
       "recorded_on": "2026-11-27",
       "inputs": {
         "area": "88830aaa7349d775",
-        "ai_areas": "03f31493ececacce",
+        "ai_areas": "3bdb0ae09b8a7acd",
         "rules": "55d1624f0abf1d57",
         "playbook": "65d6101d80650287",
         "guides": {
@@ -1749,7 +1781,7 @@
       "recorded_on": "2026-11-27",
       "inputs": {
         "area": "d9d9e404f05e3ec2",
-        "ai_areas": "03f31493ececacce",
+        "ai_areas": "3bdb0ae09b8a7acd",
         "rules": "55d1624f0abf1d57",
         "playbook": "65d6101d80650287",
         "guides": {
@@ -1895,7 +1927,7 @@
       "recorded_on": "2026-11-27",
       "inputs": {
         "area": "3f4bcc1a83e891bb",
-        "ai_areas": "03f31493ececacce",
+        "ai_areas": "3bdb0ae09b8a7acd",
         "rules": "55d1624f0abf1d57",
         "playbook": "65d6101d80650287",
         "guides": {
@@ -2111,7 +2143,7 @@
       "recorded_on": "2026-11-27",
       "inputs": {
         "area": "8f7c6fd9ddcf84ad",
-        "ai_areas": "03f31493ececacce",
+        "ai_areas": "3bdb0ae09b8a7acd",
         "rules": "55d1624f0abf1d57",
         "playbook": "65d6101d80650287",
         "guides": {
@@ -2323,7 +2355,7 @@
       "recorded_on": "2026-11-27",
       "inputs": {
         "area": "f27e263ad14087d1",
-        "ai_areas": "03f31493ececacce",
+        "ai_areas": "3bdb0ae09b8a7acd",
         "rules": "55d1624f0abf1d57",
         "playbook": "65d6101d80650287",
         "guides": {
@@ -2602,7 +2634,7 @@
       "recorded_on": "2026-11-27",
       "inputs": {
         "area": "9c723c429855d184",
-        "ai_areas": "03f31493ececacce",
+        "ai_areas": "3bdb0ae09b8a7acd",
         "rules": "55d1624f0abf1d57",
         "playbook": "65d6101d80650287",
         "guides": {
@@ -2632,9 +2664,9 @@
           "function": "MAP",
           "subcategory": "MAP 1.6",
           "cis_refs": [],
-          "why": "Requirements for hosting the model (availability, capacity, isolation, spending limits, key handling) are set before serving endpoints are built.",
+          "why": "Requirements for hosting the model (availability, capacity, isolation, spending limits, key handling, and monitoring of its serving endpoints for suspicious requests) are set before serving endpoints are built.",
           "status": "pass",
-          "decided_by": "agent"
+          "decided_by": "human"
         },
         {
           "function": "MAP",
@@ -2823,5 +2855,5 @@
       "no_question": []
     }
   },
-  "source_sha": "c279de0337630b78"
+  "source_sha": "89b5f57eece00185"
 }

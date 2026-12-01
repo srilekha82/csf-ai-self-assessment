@@ -1,0 +1,893 @@
+{
+  "recorded_at": "2026-12-01T12:48:41.598534+00:00",
+  "step": "ai_questions",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_rmf_question_generator.md",
+      "sha": "8bda5e5a7935224a"
+    },
+    {
+      "path": "prompts/ai_rmf_question_evaluator.md",
+      "sha": "475cde39f036debb"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/measure_a_record.json",
+    "sha": "747e1946035e33a2"
+  },
+  "store": {
+    "path": "data/ai/banks/question_bank_ai_rmf_areas.json",
+    "sha": "be7e68af0c725f2e"
+  },
+  "output_snapshot": {
+    "MEASURE 1.3": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "For your highest-criticality AI systems, how does someone independent of the process, for example internal audit, review whether staff really check and override the AI's output in high-impact decisions? How often?",
+          "rows": [
+            "internal_process|MEASURE 1.3"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 1.3 — suggested action 2",
+            "MEASURE 1.3 — suggested action 4"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how are the tests of the AI's answers for accuracy and bias done or reviewed by people other than those who built or set up the system, for example independent assessors, domain experts or affected users?",
+          "rows": [
+            "output|MEASURE 1.3"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 1.3 — suggested action 2",
+            "MEASURE 1.3 — suggested action 3"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For the models behind your most critical AI systems, how are the evaluation sets and test cases kept out of the developers' control, for example held or reviewed by an independent team? Who holds them?",
+          "rows": [
+            "test_tuning_data|MEASURE 1.3"
+          ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 1.3 — suggested action 2",
+            "MEASURE 1.3 — suggested action 4"
+          ],
+          "cis_refs": [
+            "LLM-6.8"
+          ]
+        }
+      ]
+    },
+    "MEASURE 2.1": {
+      "status": "pass",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "For your highest-criticality AI systems, how is each test of the AI's answers recorded together with the exact version of the test sets, metrics and test tools used? Where are these records kept?",
+          "rows": [
+            "output|MEASURE 2.1",
+            "test_tuning_data|MEASURE 2.1"
+          ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.1 — suggested action 1",
+            "MEASURE 2.1 — suggested action 2"
+          ],
+          "cis_refs": [
+            "LLM-3.2"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how are the test questions, scoring method and tools used to check the AI's answers recorded with each test, for example each time the supplier's model changes? Where are these records kept?",
+          "rows": [
+            "output|MEASURE 2.1"
+          ],
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.1 — suggested action 1"
+          ],
+          "cis_refs": []
+        }
+      ]
+    },
+    "MEASURE 2.2": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "When the datasets you use to train, tune or evaluate your models are built from people's data, how is their consent to that use obtained and recorded?",
+          "rows": [
+            "test_tuning_data|MEASURE 2.2"
+          ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.2 — suggested action 1",
+            "MEASURE 2.2 — suggested action 6",
+            "MEASURE 2.2 — suggested action 14"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For the models behind your most critical AI systems, how are the training and evaluation datasets checked to represent the population the model will serve, for example by age, region or language? Who reviews the result?",
+          "rows": [
+            "test_tuning_data|MEASURE 2.2"
+          ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.2 — suggested action 2",
+            "MEASURE 2.2 — suggested action 3",
+            "MEASURE 2.2 — suggested action 4"
+          ],
+          "cis_refs": []
+        }
+      ]
+    },
+    "MEASURE 2.3": {
+      "status": "pass",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "For your highest-criticality AI systems, how do you measure, under real working conditions, whether staff catch wrong AI output, for example by comparing their decisions with those of the manual process? When is this done?",
+          "rows": [
+            "internal_process|MEASURE 2.3"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.3 — suggested action 3",
+            "MEASURE 2.3 — suggested action 6",
+            "MEASURE 2.3 — suggested action 8"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how do you measure in real use, not only in testing, how often the AI gets its task right, for example the share of requests answered correctly or tasks completed without error when inputs are messy or unexpected? Who reviews the results?",
+          "rows": [
+            "customer_facing|MEASURE 2.3",
+            "agent|MEASURE 2.3"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.3 — suggested action 3",
+            "MEASURE 2.3 — suggested action 6",
+            "MEASURE 2.3 — suggested action 7"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is the quality of the AI's answers measured before deployment with realistic questions, including messy or unexpected ones? Where are the results recorded?",
+          "rows": [
+            "output|MEASURE 2.3"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.3 — suggested action 3",
+            "MEASURE 2.3 — suggested action 6",
+            "MEASURE 2.3 — suggested action 7",
+            "MEASURE 2.3 — suggested action 9"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For the models you build or tune, how are the evaluation and test sets checked to reflect the conditions the model will be deployed in, including edge cases and messy data?",
+          "rows": [
+            "test_tuning_data|MEASURE 2.3"
+          ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.3 — suggested action 6",
+            "MEASURE 2.3 — suggested action 9"
+          ],
+          "cis_refs": []
+        }
+      ]
+    },
+    "MEASURE 2.4": {
+      "status": "pass",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "How is your developers' use of AI code generation monitored in practice, for example for suggested packages that do not exist, secrets pasted into prompts, or AI-written changes later reverted?",
+          "rows": [
+            "code_generation|MEASURE 2.4"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.4 — suggested action 1",
+            "MEASURE 2.4 — suggested action 3"
+          ],
+          "cis_refs": [
+            "LLM-3.13",
+            "LLM-3.14"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is your customer-facing AI monitored in production for abuse, for example prompt injection attempts or harmful or leaked answers? Who responds to alerts?",
+          "rows": [
+            "customer_facing|MEASURE 2.4"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.4 — suggested action 3",
+            "MEASURE 2.4 — suggested action 4"
+          ],
+          "cis_refs": [
+            "LLM-8.11",
+            "LLM-13.1",
+            "LLM-13.3",
+            "LLM-3.13"
+          ]
+        },
+        {
+          "question_text": "How do you monitor what a supplier's AI features and agents actually do with your data and access once in use, for example to spot a silent change in how they read or act on it?",
+          "rows": [
+            "vendor_ai|MEASURE 2.4"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.4 — suggested action 1",
+            "MEASURE 2.4 — suggested action 3"
+          ],
+          "cis_refs": [
+            "LLM-8.11",
+            "LLM-8.12"
+          ]
+        },
+        {
+          "question_text": "How are endpoints, network traffic and logs monitored to detect AI tools, local model runners or agent and MCP software that nobody approved, as they appear? Who acts on what is found?",
+          "rows": [
+            "invisible_usage|MEASURE 2.4"
+          ],
+          "roles": [
+            "none",
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.4 — suggested action 3",
+            "MEASURE 2.4 — suggested action 4"
+          ],
+          "cis_refs": [
+            "LLM-1.3",
+            "LLM-1.5",
+            "MCP-1.3",
+            "MCP-2.4",
+            "AGENT-1.3",
+            "AGENT-2.4",
+            "LLM-8.6",
+            "LLM-13.6",
+            "MCP-13.2"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how are the prompts and files reaching the AI in production monitored for injection attempts and sensitive data being sent? Who is alerted?",
+          "rows": [
+            "input|MEASURE 2.4"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.4 — suggested action 2",
+            "MEASURE 2.4 — suggested action 3",
+            "MEASURE 2.4 — suggested action 4"
+          ],
+          "cis_refs": [
+            "LLM-8.11",
+            "LLM-3.13",
+            "LLM-3.14"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is the quality of the AI's answers in production compared with the results of testing before deployment? What triggers an alert, for example a drop in accuracy?",
+          "rows": [
+            "output|MEASURE 2.4"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.4 — suggested action 1",
+            "MEASURE 2.4 — suggested action 4",
+            "MEASURE 2.4 — suggested action 5"
+          ],
+          "cis_refs": [
+            "LLM-8.11"
+          ]
+        },
+        {
+          "question_text": "For the models behind your most critical AI systems, how is their use in production monitored for signs of extraction, for example rapid systematic querying through the API?",
+          "rows": [
+            "model|MEASURE 2.4"
+          ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.4 — suggested action 3",
+            "MEASURE 2.4 — suggested action 4"
+          ],
+          "cis_refs": [
+            "LLM-8.11"
+          ]
+        },
+        {
+          "question_text": "For the models behind your most critical AI systems, how do you check that the weights, system prompt and model configuration running in production match the approved version? How often?",
+          "rows": [
+            "model|MEASURE 2.4"
+          ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.4 — suggested action 1",
+            "MEASURE 2.4 — suggested action 3"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how are changes to the content the AI retrieves from, and retrieval patterns, monitored for poisoning or attempts to pull sensitive data through the AI?",
+          "rows": [
+            "source_data|MEASURE 2.4"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.4 — suggested action 3",
+            "MEASURE 2.4 — suggested action 4"
+          ],
+          "cis_refs": [
+            "LLM-8.11",
+            "LLM-3.14"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how are the tools and MCP servers your AI uses monitored in production for unusual use and for changes to the tools they offer compared with what was approved?",
+          "rows": [
+            "mcp_tools|MEASURE 2.4"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.4 — suggested action 3",
+            "MEASURE 2.4 — suggested action 4"
+          ],
+          "cis_refs": [
+            "MCP-1.2",
+            "MCP-8.9",
+            "MCP-8.11"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is your AI agents' behaviour in production monitored for anomalies, for example unexpected tool calls, runaway loops or cost spikes? What thresholds trigger an alert?",
+          "rows": [
+            "agent|MEASURE 2.4"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.4 — suggested action 3",
+            "MEASURE 2.4 — suggested action 4"
+          ],
+          "cis_refs": [
+            "AGENT-8.11",
+            "AGENT-17.9"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how are the servers and endpoints serving the models you host monitored against set baselines, for example GPU load and spend, inference errors and latency, or unexpected changes to model files? Who reviews the alerts?",
+          "rows": [
+            "hosting|MEASURE 2.4"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.4 — suggested action 1",
+            "MEASURE 2.4 — suggested action 3",
+            "MEASURE 2.4 — suggested action 4"
+          ],
+          "cis_refs": [
+            "LLM-13.2",
+            "LLM-13.3",
+            "LLM-13.6",
+            "LLM-13.11"
+          ]
+        }
+      ]
+    },
+    "MEASURE 2.5": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "For your highest-criticality AI systems, how is it shown before deployment that the AI's answers are accurate and consistent, for example that the same question gives the same answer? Where are the limits of what was tested recorded?",
+          "rows": [
+            "output|MEASURE 2.5"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.5 — suggested action 2",
+            "MEASURE 2.5 — suggested action 10",
+            "MEASURE 2.5 — suggested action 14"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For the models you build or tune, how do you check that your test cases measure what they claim, for example that evaluation questions do not overlap with the training data?",
+          "rows": [
+            "test_tuning_data|MEASURE 2.5"
+          ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.5 — suggested action 3",
+            "MEASURE 2.5 — suggested action 4",
+            "MEASURE 2.5 — suggested action 6"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is it shown under realistic conditions that your AI agents complete their tasks within their autonomy limits? Where is it recorded what they must not do on their own?",
+          "rows": [
+            "agent|MEASURE 2.5"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.5 — suggested action 1",
+            "MEASURE 2.5 — suggested action 2",
+            "MEASURE 2.5 — suggested action 16"
+          ],
+          "cis_refs": [
+            "AGENT-16.13"
+          ]
+        }
+      ]
+    },
+    "MEASURE 2.6": {
+      "status": "pass",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "For your highest-criticality AI systems, how is it tested that staff can still carry out an internal process without the AI when it is withdrawn, for example because its output turns out to be wrong? How long does the switch take?",
+          "rows": [
+            "internal_process|MEASURE 2.6"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.6 — suggested action 6",
+            "MEASURE 2.6 — suggested action 10"
+          ],
+          "cis_refs": [
+            "LLM-17.7"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is it tested that customers are handed to a person or another channel, rather than given a wrong answer, when the AI cannot help them or is down?",
+          "rows": [
+            "customer_facing|MEASURE 2.6"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.6 — suggested action 3",
+            "MEASURE 2.6 — suggested action 6"
+          ],
+          "cis_refs": [
+            "LLM-17.9"
+          ]
+        },
+        {
+          "question_text": "For a supplier's AI with admin or infrastructure access to your systems, how do you assess what it could damage if it fails or is misused, for example whether its actions can be limited, stopped or rolled back?",
+          "rows": [
+            "vendor_ai|MEASURE 2.6"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.6 — suggested action 1",
+            "MEASURE 2.6 — suggested action 6"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For each version of a model you build or tune, how is it evaluated for safety before release, for example that tuning has not removed safety behaviour and that it fails safely beyond its knowledge limits?",
+          "rows": [
+            "model_building|MEASURE 2.6"
+          ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.6 — suggested action 2",
+            "MEASURE 2.6 — suggested action 3",
+            "MEASURE 2.6 — suggested action 6"
+          ],
+          "cis_refs": [
+            "LLM-16.3"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is it tested whether the AI declines or flags uncertainty, rather than making up facts, when asked beyond what it knows? Who reviews the results?",
+          "rows": [
+            "output|MEASURE 2.6"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.6 — suggested action 3",
+            "MEASURE 2.6 — suggested action 6"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is it tested that retrieval refuses rather than exposing restricted content when permission or classification checks fail?",
+          "rows": [
+            "source_data|MEASURE 2.6"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.6 — suggested action 5",
+            "MEASURE 2.6 — suggested action 6"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is it tested that the AI stops safely when a tool or MCP server errors, times out or returns something unexpected, rather than retrying or leaving partial changes?",
+          "rows": [
+            "mcp_tools|MEASURE 2.6"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.6 — suggested action 5",
+            "MEASURE 2.6 — suggested action 6"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is it tested that your AI agents stop or escalate, rather than continue a chain of actions, when they meet a situation beyond their limits, for example through circuit breakers?",
+          "rows": [
+            "agent|MEASURE 2.6"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.6 — suggested action 3",
+            "MEASURE 2.6 — suggested action 5",
+            "MEASURE 2.6 — suggested action 6"
+          ],
+          "cis_refs": [
+            "AGENT-16.10",
+            "AGENT-16.13"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is the infrastructure serving your models stress-tested for safe failure under high load, for example that it rejects requests rather than exposing the model or running up cost?",
+          "rows": [
+            "hosting|MEASURE 2.6"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.6 — suggested action 1",
+            "MEASURE 2.6 — suggested action 3",
+            "MEASURE 2.6 — suggested action 5"
+          ],
+          "cis_refs": []
+        }
+      ]
+    },
+    "MEASURE 2.7": {
+      "status": "pass",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "For your highest-criticality AI systems, how is the AI red-teamed against prompt injection and jailbreaks, for example hidden instructions in pasted text, uploaded files or retrieved content? Where are the results recorded?",
+          "rows": [
+            "customer_facing|MEASURE 2.7",
+            "input|MEASURE 2.7",
+            "output|MEASURE 2.7"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.7 — suggested action 1",
+            "MEASURE 2.7 — suggested action 2",
+            "MEASURE 2.7 — suggested action 3"
+          ],
+          "cis_refs": [
+            "LLM-16.3",
+            "LLM-16.13",
+            "LLM-18.1",
+            "LLM-18.2",
+            "LLM-18.3"
+          ]
+        },
+        {
+          "question_text": "Before onboarding a supplier's AI, and when it changes, how do you assess its security, for example the isolation of your data from other customers' and whether injected content can steer its agents?",
+          "rows": [
+            "vendor_ai|MEASURE 2.7"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.7 — suggested action 9"
+          ],
+          "cis_refs": [
+            "LLM-15.5"
+          ]
+        },
+        {
+          "question_text": "For the models you build or tune, how are they red-teamed and threat-modelled before release, for example for backdoors inherited from a base model?",
+          "rows": [
+            "model_building|MEASURE 2.7"
+          ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.7 — suggested action 1",
+            "MEASURE 2.7 — suggested action 2",
+            "MEASURE 2.7 — suggested action 3"
+          ],
+          "cis_refs": [
+            "LLM-16.3",
+            "LLM-16.14"
+          ]
+        },
+        {
+          "question_text": "When staff download models, local model runtimes, MCP servers or agent plugins themselves, how are these checked for AI-specific risks before use, for example model files that run code when loaded, or MCP servers that ask for broad access to files and credentials?",
+          "rows": [
+            "invisible_usage|MEASURE 2.7"
+          ],
+          "roles": [
+            "none",
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.7 — suggested action 9"
+          ],
+          "cis_refs": [
+            "LLM-2.5",
+            "MCP-2.5"
+          ]
+        },
+        {
+          "question_text": "For the models you build or tune, how are training, tuning and evaluation data tested for poisoning or tampering before use? Where are the results recorded?",
+          "rows": [
+            "test_tuning_data|MEASURE 2.7"
+          ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.7 — suggested action 1",
+            "MEASURE 2.7 — suggested action 6"
+          ],
+          "cis_refs": [
+            "LLM-3.1"
+          ]
+        },
+        {
+          "question_text": "For the models you build or tune, how is their resistance to being copied or tampered with tested, for example extraction through the API or theft of the weights?",
+          "rows": [
+            "model|MEASURE 2.7"
+          ],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.7 — suggested action 1",
+            "MEASURE 2.7 — suggested action 2",
+            "MEASURE 2.7 — suggested action 10"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is it tested whether a user can retrieve content beyond their own access rights through the AI, for example by red-teaming the content store it draws on?",
+          "rows": [
+            "source_data|MEASURE 2.7"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.7 — suggested action 1",
+            "MEASURE 2.7 — suggested action 2"
+          ],
+          "cis_refs": [
+            "LLM-3.3"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how are the tools and MCP servers your AI uses tested against attacks such as tool poisoning, injection through tool output or abuse of their permissions? Where are the results recorded?",
+          "rows": [
+            "mcp_tools|MEASURE 2.7"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.7 — suggested action 1",
+            "MEASURE 2.7 — suggested action 2"
+          ],
+          "cis_refs": [
+            "MCP-16.13"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how are your AI agents red-teamed against manipulated input, memory poisoning or hijacking of their access? Where are the results recorded?",
+          "rows": [
+            "agent|MEASURE 2.7"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.7 — suggested action 2",
+            "MEASURE 2.7 — suggested action 3"
+          ],
+          "cis_refs": [
+            "AGENT-18.1",
+            "AGENT-18.2",
+            "AGENT-18.4",
+            "AGENT-18.5",
+            "AGENT-16.14"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is the security of the infrastructure serving the models you host tested, for example scans of the ML frameworks and model servers, attacks on the inference endpoints, and restoring a model from backup and checking it was not tampered with?",
+          "rows": [
+            "hosting|MEASURE 2.7"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.7 — suggested action 1",
+            "MEASURE 2.7 — suggested action 2"
+          ],
+          "cis_refs": [
+            "LLM-7.1",
+            "LLM-7.5",
+            "LLM-7.6",
+            "LLM-11.5"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -31,8 +31,8 @@ class ExternalBank(unittest.TestCase):
         R.AI_BUILD, R.AI_LOG_DIR = self.tmp / "build", self.tmp / "build" / "log"
         R.AI_BUILD.mkdir()
         self.inp = R.load_inputs()
-        X.write_bank({"bank": "external", "subcategories": {"PR.AA-05": {"threat": THREAT},
-                                                             "DE.AE-02": {"threat": THREAT + " Logs look routine."}}})
+        X.write_bank({"bank": "external", "subcategories": {"PR.AA-05": {"threat": THREAT, "impact": ["process", "data"]},
+                                                             "DE.AE-02": {"threat": THREAT + " Logs look routine.", "impact": ["data"]}}})
 
     def bank(self):
         return json.loads(X.AI_BANK_EXTERNAL.read_text())["subcategories"]
@@ -116,6 +116,21 @@ class ExternalBank(unittest.TestCase):
         doc = json.loads(X.AI_BANK_EXTERNAL.read_text())
         self.assertEqual(doc["source_sha"], S.audit.sha(xlsx))
         self.assertEqual(list(doc["subcategories"]), ["PR.AA-05", "DE.AE-02"])
+
+    def test_impact_is_a_persons_decision_checked_on_import(self):
+        doc = json.loads(X.AI_BANK_EXTERNAL.read_text())
+        lines = X.sheet_rows(doc)
+        self.assertEqual(next(ln for ln in lines if ln["subcategory"] == "PR.AA-05")["impact"], ["process", "data"])
+        for bad in ([], ["reputation"]):
+            edited = [dict(ln, impact=bad) if ln["subcategory"] == "DE.AE-02" else ln for ln in lines]
+            self.assertTrue(X.from_sheet(edited, doc)[1], bad)                 # refused, nothing changed
+        edited = [dict(ln, impact=["people", "data"]) if ln["subcategory"] == "DE.AE-02" else ln for ln in lines]
+        new, problems, changed = X.from_sheet(edited, doc)
+        self.assertEqual((problems, changed), ([], 1))
+        self.assertEqual(new["subcategories"]["DE.AE-02"]["impact"], ["people", "data"])
+        self.assertEqual(new["subcategories"]["DE.AE-02"]["decided_by"], "human")
+        del doc["subcategories"]["PR.AA-05"]["impact"]
+        self.assertIn("PR.AA-05: impact", X.bank_freshness(doc)[1])
 
     def test_completeness(self):
         doc = json.loads(X.AI_BANK_EXTERNAL.read_text())

@@ -221,6 +221,7 @@ def prepare_external(inp: dict, ids: list[str], missing_only: bool, everything: 
     cut = limits()["ai_text_chars"]
     items = [{"subcategory_id": sid, "outcome": active[sid]["subcategory_text"],
               "implementation_examples": active[sid]["implementation_examples"], "threat": bank[sid]["threat"],
+              "impact": bank[sid].get("impact", []),
               "cis_safeguards": [{"id": c, "title": inp["safeguards"][c]["title"],
                                   "ai_text": trunc(inp["safeguards"][c]["ai_applicability"], cut)}
                                  for c in bank[sid]["cis_refs"]]} for sid in chosen]

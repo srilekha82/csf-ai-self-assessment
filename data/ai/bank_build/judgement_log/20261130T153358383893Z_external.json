@@ -1,0 +1,105 @@
+{
+  "recorded_at": "2026-11-30T15:33:58.383541+00:00",
+  "step": "ai_external",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_external_question_generator.md",
+      "sha": "1cb3c92a0faee380"
+    },
+    {
+      "path": "prompts/ai_external_question_evaluator.md",
+      "sha": "5ceb2ad12d881d90"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/external_record.json",
+    "sha": "581adb2fa13fccff"
+  },
+  "store": {
+    "path": "data/ai/banks/question_bank_external.json",
+    "sha": "a4518d4e065b9e68"
+  },
+  "output_snapshot": {
+    "GV.OC-03": {
+      "status": "needs_human_review",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "How do you enforce what outside AI tools and agents may do with your content and services, for example when they take your content for training or use your services against your terms? Who owns this?"
+        }
+      ],
+      "reasons": {
+        "0": "Now asks only about enforcement, which can be answered with technical blocking alone; it drops the core of the threat for this legal/contractual outcome: whether the terms, contracts and legal position say what outside AI may do with the content and services."
+      }
+    },
+    "GV.OC-04": {
+      "status": "pass",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "How do you check that AI assistants and answer services describe your business and services correctly to customers, for example by asking them about you and reviewing how they read your site and documentation? Who does this?"
+        },
+        {
+          "question_text": "How do you plan to keep serving customers if a change at an AI platform you have no say over suddenly stops it sending customers to you, for example other ways for customers to reach you? Who owns that plan?"
+        }
+      ]
+    },
+    "GV.RM-02": {
+      "status": "pass",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "When a risk from AI outside the organisation comes up, for example AI-enabled fraud and impersonation or dependence on AI platforms between you and your customers, how do you decide whether it is within the level of risk you accept? Who makes that call?"
+        }
+      ]
+    },
+    "ID.RA-03": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "How do you identify and record threats from AI outside the organisation, for example AI-enabled attackers, other organisations' agents and scrapers, or AI platforms between you and your customers? How often is the record updated?"
+        }
+      ]
+    },
+    "ID.RA-04": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "How have you re-rated the likelihood and impact of threats now that AI makes some attacks cheap and frequent, for example personalised phishing, deepfake calls or automated probing, and a change at an AI platform can cut off customers at once? Who agrees the new ratings?"
+        }
+      ]
+    },
+    "PR.AA-02": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "How do you verify identity when a face, voice or document could be faked by AI, for example at customer onboarding, help-desk password resets or a supplier asking to change bank details? Who decides which checks are strong enough?"
+        }
+      ]
+    },
+    "PR.AA-05": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "When your users, customers or partners delegate their access to an outside AI agent, how do you limit what that agent can do to less than the person's own access, for example read-only or limited actions, with the person confirming high-impact actions? Who reviews those limits?"
+        }
+      ]
+    },
+    "GV.SC-05": {
+      "status": "pass",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "How do you keep a supplier's contract covering its access to your systems or data when the supplier adds AI that decides what to do with that access, for example by requiring it to tell you before the AI is used? Who checks this when contracts are agreed or renewed?"
+        }
+      ]
+    }
+  }
+}

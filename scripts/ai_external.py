@@ -15,7 +15,9 @@ Input:     data/ai/banks/question_bank_external.json, data/csf/crosswalks/olir_c
            (external_bank, including without_cis; text_limits)
 Output:    data/ai/banks/question_bank_external.json
 
-A bank entry: `threat` (decided by a person: what AI outside changes for this outcome), `cis_refs` (the AI companion
+A bank entry: `threat` (decided by a person: what AI outside changes for this outcome), `impact` (decided by a person:
+what the threat hits in the organisation, one or more of question_rules.json impacts; process = a business process or
+application must change), `cis_refs` (the AI companion
 guide safeguards with AI guidance for the CIS safeguards NIST lists, e.g. "AGENT-8.11"; written by this script), and,
 once generated, `questions` [{question_text}], `status`, `turns`, `review_reasons`, `decided_by`. An entry with no
 questions yet is waiting for /build-ai-bank. The Evidence Required line a client sees is NIST's implementation examples
@@ -47,7 +49,7 @@ def rules() -> dict:
     """question_rules.json external_bank (questions per subcategory, guides) and the text limits."""
     q = load_json(AI_QUESTION_RULES, "question_rules.json")
     return {**q["external_bank"], "min_chars": q["text_limits"]["min_chars"],
-            "threat_min_chars": q["text_limits"]["threat_min_chars"]}
+            "threat_min_chars": q["text_limits"]["threat_min_chars"], "impacts": list(q["impacts"])}
 
 
 def cis_links() -> dict[str, list[str]]:
@@ -188,6 +190,9 @@ def entry_problems(sid: str, e: dict, links: dict, active: dict, r: dict) -> lis
                 "external_bank.without_cis (External AI covers only those)"]
     if not isinstance(e.get("threat"), str) or len(e["threat"].strip()) < r["threat_min_chars"]:
         return [f"{sid}: threat must be at least {r['threat_min_chars']} characters"]
+    imp = e.get("impact")
+    if not isinstance(imp, list) or not imp or len(set(imp)) != len(imp) or not set(imp) <= set(r["impacts"]):
+        return [f"{sid}: impact must be one or more of {r['impacts']} (what the threat hits in the organisation)"]
     return []
 
 
@@ -226,7 +231,7 @@ def sheet_rows(doc: dict) -> list[dict]:
     active, lines = outcomes(), []
     for sid, e in doc["subcategories"].items():
         base = {"subcategory": sid, "outcome": active.get(sid, {}).get("subcategory_text", ""), "threat": e["threat"],
-                "cis_refs": e.get("cis_refs", []), "decided_by": e.get("decided_by", "agent")}
+                "impact": e.get("impact", []), "cis_refs": e.get("cis_refs", []), "decided_by": e.get("decided_by", "agent")}
         reasons = e.get("review_reasons", {}) if e.get("status") == "needs_human_review" else {}
         for n, q in enumerate(e.get("questions") or [None], 1):
             own = "\n".join(filter(None, [reasons.get(str(n)), WHOLE + reasons["0"] if "0" in reasons else ""]))
@@ -239,7 +244,7 @@ def from_sheet(lines: list[dict], doc: dict) -> tuple[dict, list[str], int]:
     """(new bank, problems, subcategories changed) from the review sheet. A person may edit a threat or a question, add
     or delete question lines, set Status, add a subcategory (one NIST links to CIS v8.1, with its threat; its questions
     may be left blank for /build-ai-bank to write) or drop one (delete all its lines); a subcategory without a CIS link must be in external_bank.without_cis. Every line of a subcategory carries
-    the same threat. A changed subcategory is stored as decided_by human; clearing its questions leaves it for the
+    the same threat and impact. A changed subcategory is stored as decided_by human; clearing its questions leaves it for the
     next build. A subcategory with no questions yet carries a status too (its threat reviewed or not)."""
     from ai_questions import reason_from_lines
     links, active, r = cis_links(), outcomes(), rules()
@@ -253,7 +258,12 @@ def from_sheet(lines: list[dict], doc: dict) -> tuple[dict, list[str], int]:
             problems.append(f"{sid}: every line of a subcategory carries the same threat")
             continue
         threat = threats.pop()
-        problems += entry_problems(sid, {"threat": threat}, links, active, r)
+        impacts = {tuple(ln.get("impact") or []) for ln in sub_lines}
+        if len(impacts) != 1:
+            problems.append(f"{sid}: every line of a subcategory carries the same impact")
+            continue
+        impact = list(impacts.pop())
+        problems += entry_problems(sid, {"threat": threat, "impact": impact}, links, active, r)
         asked = [ln for ln in sub_lines if str(ln["question_text"] or "").strip()]
         qs = [{"question_text": str(ln["question_text"]).strip()} for ln in asked]
         if qs:
@@ -262,10 +272,10 @@ def from_sheet(lines: list[dict], doc: dict) -> tuple[dict, list[str], int]:
         old = doc["subcategories"].get(sid)
         status = "needs_human_review" if parts else "pass"
         old_parts = old.get("review_reasons", {}) if old and old.get("status") == "needs_human_review" else {}
-        if old and old["threat"] == threat and (old.get("questions") or []) == qs and \
+        if old and old["threat"] == threat and old.get("impact") == impact and (old.get("questions") or []) == qs and \
                 old.get("status", "pass") == status and parts == old_parts:
             continue
-        e = {"threat": threat, "decided_by": "human", "status": status, **({"review_reasons": parts} if parts else {})}
+        e = {"threat": threat, "impact": impact, "decided_by": "human", "status": status, **({"review_reasons": parts} if parts else {})}
         if qs:
             e.update({"turns": (old or {}).get("turns", 1), "questions": qs})
         new["subcategories"][sid] = e

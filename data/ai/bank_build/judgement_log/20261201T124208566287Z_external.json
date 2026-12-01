@@ -1,0 +1,87 @@
+{
+  "recorded_at": "2026-12-01T12:42:08.565982+00:00",
+  "step": "ai_external",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_external_question_generator.md",
+      "sha": "4de1ff8da9754e17"
+    },
+    {
+      "path": "prompts/ai_external_question_evaluator.md",
+      "sha": "5ceb2ad12d881d90"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/ext4_record.json",
+    "sha": "5d159a9554cdb593"
+  },
+  "store": {
+    "path": "data/ai/banks/question_bank_external.json",
+    "sha": "60c39552df38d634"
+  },
+  "output_snapshot": {
+    "GV.RR-02": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "Who has the authority to block or disable outside access quickly when automated callers, for example other people's AI agents calling your services, abuse it, and how is that authority made known to the people who must act on it?"
+        }
+      ]
+    },
+    "ID.AM-02": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "How does your inventory of software, services and systems record which of them outside callers, including bots and AI agents, can reach and through what interface, for example an API or an MCP server in front of cloud resources? Who keeps that part of the inventory current?"
+        }
+      ]
+    },
+    "PR.AT-01": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "How do you train staff to check a request for money, access or data through a second, known channel, even when the message is fluent and personal or the voice or video seems to be a manager or supplier they know? How often is this tested?"
+        }
+      ]
+    },
+    "PR.DS-01": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "How do you review what your public web pages and documents give away when AI tools can collect and combine them at scale, for example staff names, internal structure, technology used or pricing logic? Who decides what is removed?"
+        }
+      ]
+    },
+    "RS.MA-01": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "How does your incident response plan handle an incident caused by AI from outside, for example blocking an outside agent or automated source quickly and quarantining the content that steered it so it cannot steer the next one?"
+        },
+        {
+          "question_text": "How do you update the response plan from each new AI-enabled attack, your own and those reported publicly, such as a new deepfake or agent technique? Who owns those updates?"
+        }
+      ]
+    },
+    "RS.AN-03": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "When an outside AI agent has caused harm, how do you trace its actions back to the content that steered it, for example an email, document or web page with hidden instructions, using records of which agent acted, what it read and what it did?"
+        },
+        {
+          "question_text": "How is what each such incident shows about new ways of steering AI recorded and fed back into detection and the response plan? Who makes sure it happens?"
+        }
+      ]
+    }
+  }
+}

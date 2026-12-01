@@ -1,0 +1,116 @@
+{
+  "recorded_at": "2026-12-01T14:13:18.263726+00:00",
+  "step": "ai_evidence",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_rmf_evidence_writer.md",
+      "sha": "f06a42bc63a42dd2"
+    },
+    {
+      "path": "prompts/ai_rmf_evidence_evaluator.md",
+      "sha": "433496a1c31dfe6a"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/evidence_foundation.json",
+    "sha": "98d1b634f138befc"
+  },
+  "store": {
+    "path": "data/ai/banks/question_bank_ai_rmf_foundation.json",
+    "sha": "7c876e26df8f08ad"
+  },
+  "output_snapshot": {
+    "GOVERN 1.2": {
+      "1": "The current AI policy or AI risk procedure with its version and approval date, where it is published, and the record of how its latest change was communicated (notice, training or acknowledgement) and to which teams.",
+      "2": "The approval or change checklist used for AI systems that lists the trustworthy-AI qualities checked, with one completed record from the last 12 months showing the result and who signed it off.",
+      "3": "The AI policy sections that refer to the risk management and data governance policies (sensitive data, third-party AI), the owner named for keeping them aligned, and the date of the latest joint review.",
+      "4": "A recent report or log extract showing AI tools or features in use (tool, users, data involved), the approved AI tool list it was compared against, and the latest unapproved use found, if any, with its follow-up.",
+      "5": "The model development or training standard (data quality checks, experiment design, pre-release tests), and the release test record for the most recently built or tuned model, if any, with who checked it."
+    },
+    "GOVERN 1.3": {
+      "1": "The AI risk rating method or tiering criteria (impact and likelihood) with the oversight each tier requires, and the completed rating for one AI system from the last 12 months showing who decided."
+    },
+    "GOVERN 1.6": {
+      "1": "The organisation's AI system inventory or register it was filled from, with its last update date and which business units and vendors it covers.",
+      "2": "The procedure or intake step that adds new or changed AI systems to the inventory, its named owner, and the change history showing the most recent addition or update.",
+      "3": "The inventory entry for one high-criticality AI system showing its documentation links, data sources and incident contact, compared with one lower-risk entry, and the rule setting the detail required per risk level."
+    },
+    "GOVERN 2.1": {
+      "2": "The terms of reference or calendar for the AI risk forum or meetings, minutes from the latest one, and the documented escalation route with the latest concern raised through it, if any."
+    },
+    "GOVERN 3.1": {
+      "1": "The membership or terms of reference of the group that decides on AI risks, listing roles and disciplines, and the attendance record for its latest AI risk decision."
+    }
+  },
+  "review": [
+    {
+      "subcategory_id": "GOVERN 1.2",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 1.2",
+      "question_number": 2,
+      "verdict": "fail",
+      "reason": "Check 4: assumes an AI approval/change checklist listing trustworthy-AI qualities exists, without 'if any'; the question does not presuppose one."
+    },
+    {
+      "subcategory_id": "GOVERN 1.2",
+      "question_number": 3,
+      "verdict": "fail",
+      "reason": "Check 4: asserts that AI policy sections cross-reference risk and data governance policies and that a joint review has taken place, without 'if any'."
+    },
+    {
+      "subcategory_id": "GOVERN 1.2",
+      "question_number": 4,
+      "verdict": "fail",
+      "reason": "Check 4: assumes a usage report/log of AI tools and an approved AI tool list exist; the question asks whether and how use would be noticed at all."
+    },
+    {
+      "subcategory_id": "GOVERN 1.2",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 1.3",
+      "question_number": 1,
+      "verdict": "fail",
+      "reason": "Check 4: assumes a risk rating method/tiering criteria and a completed rating exist; the question only gives rating as an example of how the decision might be made."
+    },
+    {
+      "subcategory_id": "GOVERN 1.6",
+      "question_number": 1,
+      "verdict": "fail",
+      "reason": "Check 4: asserts a pre-existing AI inventory or register the sheet 'was filled from', without 'if any'; the organisation may have compiled the list for this sheet."
+    },
+    {
+      "subcategory_id": "GOVERN 1.6",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 1.6",
+      "question_number": 3,
+      "verdict": "fail",
+      "reason": "Check 4: assumes a rule setting the detail required per risk level exists, without 'if any'."
+    },
+    {
+      "subcategory_id": "GOVERN 2.1",
+      "question_number": 2,
+      "verdict": "fail",
+      "reason": "Check 4: assumes a dedicated AI risk forum with terms of reference and minutes exists; the question gives meetings only as an example."
+    },
+    {
+      "subcategory_id": "GOVERN 3.1",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    }
+  ]
+}

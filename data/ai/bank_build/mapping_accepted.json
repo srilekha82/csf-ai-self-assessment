@@ -1,8 +1,8 @@
 {
-  "accepted_on": "2026-11-30",
-  "note": "mapping is good",
+  "accepted_on": "2026-12-01",
+  "note": "2026-12-01: user asked for monitoring of suspicious requests in the hosting MAP 1.6 requirements (pilot review); mapping otherwise as accepted earlier today",
   "areas": 14,
-  "rows": 237,
+  "rows": 239,
   "unreached": [],
-  "mapping_sha": "cad5d4523d011286"
+  "mapping_sha": "92c57e0677597d3a"
 }
