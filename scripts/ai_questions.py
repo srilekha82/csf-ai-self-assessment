@@ -493,6 +493,12 @@ def restamp_banks(stages: list[tuple[str, bool, str]]) -> tuple[str, bool]:
     return f"all AI banks current: built_on set to {today}", False
 
 
+def without_empty_needs(q: dict) -> dict:
+    """A question as stored: an empty needs_areas is left out (it means every organisation with the question's roles),
+    so the bank, the review sheet and a re-import agree on it."""
+    return {k: v for k, v in q.items() if not (k == "needs_areas" and not v)}
+
+
 def store_questions(data: dict, args, inp: dict) -> tuple[Path, str]:
     """Store checked questions in their bank (entries replaced per subcategory); returns (path, summary)."""
     today = date.today().isoformat()
@@ -505,7 +511,7 @@ def store_questions(data: dict, args, inp: dict) -> tuple[Path, str]:
             "status": entry["status"], "turns": entry["turns"],
             **({"review_reasons": entry["reasons"]} if entry.get("reasons") else {}),
             **(rows_record(ctx, sid) if args.bank == "areas" else {}),
-            "questions": entry["questions"]}
+            "questions": [without_empty_needs(q) for q in entry["questions"]]}
     bank["subcategories"] = {sid: bank["subcategories"][sid] for sid in inp["subs"] if sid in bank["subcategories"]}
     bank.pop("description", None)
     bank.update({"built_on": today,
