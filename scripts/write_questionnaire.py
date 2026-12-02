@@ -7,15 +7,18 @@ Called by: /csf-questionnaire and /ai-questionnaire (last steps)
 Input:     <run_dir>/csf_questions_draft.json, the two ai_questions_draft_<bank>.json files, or
            external_questions_draft.json; <run_dir>/ai_intake_<org>.json (which AI areas to show);
            templates/questionnaire_template.xlsx (the layout)
-Output:    <run_dir>/questionnaire_<org>.xlsx (its CSF sheet, its AI RMF and AI systems sheets, or its External AI sheet)
+Output:    <run_dir>/questionnaire_<org>.xlsx (its CSF sheet, its AI RMF, AI areas and AI systems sheets, or its External
+           AI sheet)
 
 Usage: .venv/bin/python ./scripts/write_questionnaire.py <questions_json>... <output_xlsx> [--framework csf|ai|external]
 
   csf (default)  csf_questions_draft.json -> sheet "CSF Questionnaire"
   ai             ai_questions_draft_foundation.json and ai_questions_draft_areas.json -> sheet "AI RMF Questionnaire",
-                 with an Area column (whole organisation, one AI area, or "This question covers: ...")
-  external       external_questions_draft.json -> sheet "External AI Questionnaire" (CSF subcategory, outcome, AI
-                 threat, question, NIST's evidence, CIS reference), in CSF order
+                 with an Area column ("Organisation", or the short names of the client's areas it covers, "; "
+                 between them) and an Impact column; and the "AI areas" legend: each of the client's areas with its
+                 kind, description, AI threat and impact
+  external       external_questions_draft.json -> sheet "External AI Questionnaire", the same columns as the AI RMF
+                 sheet with AI threat in place of Area (threat, impact, NIST's evidence, CIS reference), in CSF order
 
 The layout (sheets, headers, colours, widths, drop-downs) lives in the template, not here: change it in Excel. The first
 run copies the template into the run folder; each mode then clears and refills only its own sheet, writing each value
@@ -24,6 +27,7 @@ under its header by name, so the sheets can be written in any order and a column
 The AI systems sheet (the client lists its AI systems for the GOVERN 1.6 inventory question) is shown only when that
 question is asked: AI in use "none" does not get it, so it is hidden. Its AI area columns show only the client's own AI
 areas (ai_intake_<org>.json); for AI in use "unsure" all of them, since the sheet is how such a client finds out what AI it has.
+Its first row is a worked example in grey (question_rules.json ai_system_inventory example).
 """
 import argparse
 import json
@@ -32,32 +36,33 @@ import sys
 from pathlib import Path
 
 import openpyxl
-from openpyxl.styles import Alignment
+from openpyxl.styles import Alignment, Font
 from openpyxl.utils import get_column_letter
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (AI_AREA_LABELS, AI_FUNCTION_ORDER, AI_QUESTION_BANKS, AI_QUESTION_RULES,  # noqa: E402
+from config import (AI_AREA_LABELS, AI_AREAS, AI_FUNCTION_ORDER, AI_QUESTION_BANKS, AI_QUESTION_RULES,  # noqa: E402
                      CSF_FUNCTION_ORDER, QUESTIONNAIRE_TEMPLATE, run_file)
 import audit  # noqa: E402
 
 FRAMEWORKS = {"csf": {"sheet": "CSF Questionnaire", "order": CSF_FUNCTION_ORDER},
               "ai": {"sheet": "AI RMF Questionnaire", "order": AI_FUNCTION_ORDER},
               "external": {"sheet": "External AI Questionnaire", "order": CSF_FUNCTION_ORDER}}
+LEGEND_SHEET = "AI areas"   # what each name in the AI RMF sheet's Area column means (fill_legend)
 
 
 def row_values(framework: str, entry: dict, q_num: int, q: dict) -> dict:
     """{header: value} for one question row. Answer and Evidence stay blank for the client."""
-    if framework == "external":
-        return {"CSF subcategory": entry.get("subcategory_id", ""), "Outcome": entry.get("outcome", ""),
-                "AI threat": entry.get("threat", ""), "Question": q.get("question_text", ""),
-                "Evidence Required": entry.get("evidence_prompt", ""), "CIS reference": q.get("cis_reference", "")}
     row = {"Function": entry.get("function", ""), "Subcategory ID": entry.get("subcategory_id", ""), "Q#": q_num,
            "Outcome": entry.get("outcome", ""), "Question Type": entry.get("question_type", ""),
            "Question": q.get("question_text", ""), "Source": q.get("source_reference", ""),
            "Confidence": entry.get("confidence_flag", ""), "Evidence Required": entry.get("evidence_prompt", "")}
     if framework == "ai":
-        row.update({"Area": q.get("applies_to", ""), "CIS Reference": ", ".join(q.get("cis_refs", [])),
+        row.update({"Area": q.get("applies_to", ""), "Impact": ", ".join(q.get("impact", [])),
+                    "CIS Reference": ", ".join(q.get("cis_refs", [])),
                     "Evidence Required": q.get("evidence_prompt") or entry.get("evidence_prompt", "")})
+    if framework == "external":
+        row.update({"AI threat": entry.get("threat", ""), "Impact": ", ".join(entry.get("impact", [])),
+                    "Source": "External AI bank", "CIS Reference": q.get("cis_reference", "")})
     return row
 
 
@@ -85,6 +90,26 @@ def fill_questions(ws, framework: str, entries: list[dict]) -> int:
     return row - 2
 
 
+def fill_legend(wb, usage_path: Path) -> str:
+    """The AI areas sheet: what each name in the Area column means, for the organisation's own areas (all of them
+    when AI in use is unsure): its kind, the plain description, the AI threat and the impact."""
+    ws = wb[LEGEND_SHEET]
+    labels = json.loads(AI_AREA_LABELS.read_text())
+    usage = json.loads(usage_path.read_text()) if usage_path.is_file() else {}
+    areas = json.loads(AI_AREAS.read_text())["ai_areas"]
+    mine = set(usage.get("ai_areas") or [a["id"] for a in areas])
+    if ws.max_row > 1:
+        ws.delete_rows(2, ws.max_row - 1)
+    org = labels["organisation_legend"]
+    rows = [(org["area"], org["kind"], org["covers"], "", "")]
+    rows += [(labels["short_labels"][a["id"]], a["kind"].capitalize(), labels["labels"][a["id"]], a.get("threat", ""),
+              ", ".join(a["impact"])) for k in ("usage", "component") for a in areas if a["kind"] == k and a["id"] in mine]
+    for r, values in enumerate(rows, 2):
+        for c, v in enumerate(values, 1):
+            ws.cell(row=r, column=c, value=v).alignment = Alignment(wrap_text=True, vertical="top")
+    return f"{LEGEND_SHEET} sheet: {len(rows) - 1} areas"
+
+
 def show_inventory(wb, entries: list[dict], usage_path: Path) -> str:
     """Show the AI systems sheet only when the inventory question is asked, with the client's AI area columns."""
     inv = json.loads(AI_QUESTION_RULES.read_text())["ai_system_inventory"]
@@ -100,6 +125,11 @@ def show_inventory(wb, entries: list[dict], usage_path: Path) -> str:
     for cell in ws[2]:
         if cell.value in labels.values():
             ws.column_dimensions[cell.column_letter].hidden = cell.value not in shown
+    ex = inv["example"]
+    example = {inv["system_column"]: ex["system"], **{labels[a]: "Yes" for a in ex["areas"]}, **ex["values"]}
+    for cell in ws[2]:
+        if cell.value in example:
+            ws.cell(row=3, column=cell.column, value=example[cell.value]).font = Font(italic=True, color="808080")
     return f"{inv['sheet']} sheet: {'all' if show_all else len(shown)} AI area columns shown"
 
 
@@ -123,6 +153,7 @@ def main():
     line = f"{sheet}: {rows} question rows, {len(entries)} subcategories"
     if args.framework == "ai":
         line += "; " + show_inventory(wb, entries, run_file(outpath.parent, "ai_intake"))
+        line += "; " + fill_legend(wb, run_file(outpath.parent, "ai_intake"))
     wb.save(outpath)
     print(f"Written: {outpath} [{line}]")
     ev.finish(inputs=[*question_files, QUESTIONNAIRE_TEMPLATE], outputs=[outpath], detail=line)

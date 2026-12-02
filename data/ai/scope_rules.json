@@ -55,12 +55,18 @@
   },
   "usage_notes": {
     "none": "No AI use declared: only the AI policy and shadow-AI questions are asked",
-    "unsure": "AI use unconfirmed: asked as a consumer; discover what AI is in use before assuming any",
+    "unsure": "AI use unconfirmed: organisation-wide questions as for no AI (do you know what AI is used); area questions as a consumer for shadow AI, LLM input and LLM output",
     "some": "Role {role}; AI areas: {areas}"
   },
   "default_type": "full_discovery",
   "reason": "Picked by role ({roles}){areas}",
-  "covers_note": "This question covers: {areas}",
-  "foundation_label": "Whole organisation",
-  "review_flag": "LOW — bank entry flagged for human review; assessor verification required"
+  "covers_note": "{areas}",
+  "foundation_label": "Organisation",
+  "review_flag": "LOW — bank entry flagged for human review; assessor verification required",
+  "foundation_client_roles": {
+    "description": "Overrides client_roles for the foundation bank (organisation-wide questions: GOVERN and the MAP, MEASURE and MANAGE ones asked once). Unsure is asked as an organisation with no AI: it cannot be asked about AI governance it may not have, only whether it knows what AI is used (decided by the user 2026-12-02). Its area questions still follow client_roles.",
+    "unsure": [
+      "none"
+    ]
+  }
 }
