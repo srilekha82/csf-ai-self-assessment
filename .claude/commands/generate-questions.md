@@ -59,8 +59,9 @@ Close in a friendly way, in this order (short; the numbers come from the summary
       asked for.
    3. Generate a questionnaire for another organisation (`/generate-questions` again).
    4. Only if the SoA was skipped: run `/csf-questionnaire <run_dir>` again with the SoA for a more precise CSF sheet.
+   5. Exit: nothing more for now (the run folder keeps everything; come back to it any time).
 3. **When the answers come back:** keep the filled-in questionnaire in the run folder. Turning the answers into the
    maturity profiles (Stage 2) is not built yet: say so plainly, and that this step will then name the command to
    run on the filled-in file.
 
-Then ask which option they want, or whether that is all for now.
+Then ask which option they want. On "exit" (or 5), end with one line: where the questionnaire is.
