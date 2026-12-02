@@ -86,6 +86,10 @@ How it works, with a small example (AI area → AI RMF statement → question): 
 - **The maintainer rebuilds a bank when a source it was built from changed, or when it passes its age limit.** Editing a
   prompt only marks it stale. The pilot (`record_bank.py ai-accept-pilot`) is the one human gate.
 - **Profile XLS schemas are fixed by the Stage 2 writer;** reporting reads them as they are.
+- **Every question sheet asks for a scorable answer.** Its first row is an instruction line and the Answer, Evidence
+  and Evidence Required headers carry notes (`data/common/questionnaire_text.json`): the Answer says how it is done,
+  who does it and how often; the Evidence names what shows it. The CSF questions keep CSET's wording; the detail comes
+  from the answer. Question types show plain labels; Source and Confidence are hidden columns for the assessor.
 
 ## External AI track
 Unknown AI outside the organisation coming in after its information, directly (scrapers, other people's agents and MCP
@@ -110,5 +114,7 @@ CSF outcome. Every organisation gets it, whether it uses AI or not.
   written from it until a person sets it pass in the review sheet.
 - **The CIS safeguards come from NIST's references,** worked out by `ai_external.py`, never by an agent. The client sees
   their ids and companion guide names, never CIS text.
-- **Evidence Required is NIST's implementation examples,** word for word, as on the CSF sheet. No agent writes it.
+- **Evidence Required is the question's own evidence line** (what shows the practice changed for the threat),
+  written by the evidence pass of `/build-ai-bank` and checked by a second agent, as on the AI RMF sheet (decided by the
+  user 2026-12-02). A question without one yet shows NIST's implementation examples for the subcategory.
 - **A client run asks every reviewed question;** there is no intake filter, and nothing still needing review is asked.

@@ -507,11 +507,15 @@ class Scope(unittest.TestCase):
         self.assertEqual([s.title for s in wb if s.sheet_state == "visible"], ["CSF Questionnaire", "AI RMF Questionnaire",
                                                                                     "AI areas", "External AI Questionnaire"])
         ws = wb["AI RMF Questionnaire"]
-        header = [c.value for c in ws[1]]
-        area = [row[header.index("Area")].value for row in ws.iter_rows(min_row=2)]
+        header = [c.value for c in ws[2]]                                 # row 1: the instruction line
+        self.assertIn("cannot be scored", ws["A1"].value)
+        self.assertTrue(ws.cell(row=2, column=header.index("Answer") + 1).comment)   # a note on what to write
+        area = [row[header.index("Area")].value for row in ws.iter_rows(min_row=3)]
         self.assertEqual(area[0], "Organisation")                         # GOVERN (foundation) first
         self.assertTrue(any("; " in a for a in area))                     # a shared question names its areas
-        impact = [row[header.index("Impact")].value for row in ws.iter_rows(min_row=2)]
+        impact = [row[header.index("Impact")].value for row in ws.iter_rows(min_row=3)]
+        self.assertEqual({row[header.index("Question Type")].value for row in ws.iter_rows(min_row=3)},
+                         {"Describe in full"})                            # a plain label, not full_discovery
         self.assertEqual(impact[0], None)                                 # an organisation question has no area impact
         self.assertTrue(all(impact[i] for i, a in enumerate(area) if a != "Organisation"))
         legend = [[c.value for c in r] for r in wb["AI areas"].iter_rows()]

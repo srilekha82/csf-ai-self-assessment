@@ -29,6 +29,7 @@ DATA_AUDIT = DATA / "audit.jsonl"          # reference data refresh and freshnes
 # Shared by both tracks
 COMMON = DATA / "common"
 INTAKE_OPTIONS = COMMON / "intake_options.json"   # intake menus, sectors, certs, question types (shared lists below)
+QUESTIONNAIRE_TEXT = COMMON / "questionnaire_text.json"   # client-facing text of the questionnaire (instructions, notes)
 
 # CSF track
 CSF = DATA / "csf"

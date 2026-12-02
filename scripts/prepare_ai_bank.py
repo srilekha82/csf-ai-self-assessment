@@ -26,7 +26,8 @@ Usage: .venv/bin/python ./scripts/prepare_ai_bank.py mapping --area ID
   batch foundation    -> data/ai/bank_build/work/batch_foundation_<tag>.json: the subcategories asked once per
                          organisation (GOVERN and the other foundation subcategories).
   --missing           only subcategories not yet in that bank.
-  evidence            the questions in a bank that still have no evidence line, for the evidence writer.
+  evidence            the questions in a bank (areas, foundation or external) that still have no evidence line, for
+                      the evidence writer.
   external            -> data/ai/bank_build/work/batch_external.json, for the External AI question writer and
                          evaluator: per CSF subcategory of the External AI bank, its outcome, NIST's implementation
                          examples, the threat a person decided, and the AI text of the CIS safeguards NIST links to it.
@@ -184,6 +185,8 @@ def prepare_evidence(inp: dict, bank: str) -> Path:
     """The evidence writer's input: every question of the bank with no evidence_prompt yet, numbered as in the bank,
     with its outcome, the areas it is asked for and their impacts (area bank) and the titles of the safeguards it cites."""
     require_cis_text(inp, "the evidence input")
+    if bank == "external":
+        return prepare_external_evidence(inp)
     doc = json.loads(ai_bank_path(bank, AI_BANKS).read_text())
     areas = {a["id"]: a for a in json.loads(AI_AREAS.read_text())["ai_areas"]}
     items = {}
@@ -199,6 +202,25 @@ def prepare_evidence(inp: dict, bank: str) -> Path:
     out = AI_WORK / f"evidence_input_{bank}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"bank": bank, "items": items}, indent=2, ensure_ascii=False))
+    return out
+
+
+def prepare_external_evidence(inp: dict) -> Path:
+    """The evidence writer's input for the External AI bank: every question with no evidence_prompt yet, numbered as in
+    the bank, with the CSF outcome, the threat and impact a person decided, and the titles of the CIS safeguards."""
+    import ai_external as X
+    active = X.outcomes()
+    items = {}
+    for sid, e in X.load_bank()["subcategories"].items():
+        qs = [{"number": n, "question_text": q["question_text"],
+               "cis": [f"{c}: {inp['safeguards'][c]['title']}" for c in e.get("cis_refs", []) if c in inp["safeguards"]]}
+              for n, q in enumerate(e.get("questions") or [], 1) if not q.get("evidence_prompt")]
+        if qs:
+            items[sid] = {"outcome": active[sid]["subcategory_text"], "threat": e["threat"], "impact": e["impact"],
+                          "questions": qs}
+    out = AI_WORK / "evidence_input_external.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"bank": "external", "items": items}, indent=2, ensure_ascii=False))
     return out
 
 
@@ -235,7 +257,8 @@ def prepare_external(inp: dict, ids: list[str], missing_only: bool, everything: 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=["batch", "mapping", "evidence", "external"])
-    ap.add_argument("bank", nargs="?", choices=QUESTION_BANKS)
+    ap.add_argument("bank", nargs="?", choices=[*QUESTION_BANKS, "external"],
+                    help="batch: areas | foundation; evidence: areas | foundation | external")
     ap.add_argument("--ids", nargs="*", default=[])
     ap.add_argument("--function", choices=AI_FUNCTION_ORDER)
     ap.add_argument("--all", action="store_true")
@@ -250,10 +273,11 @@ def main():
     inp = load_inputs()
     if args.what == "evidence":
         if not args.bank:
-            ev.fail("[prepare_ai_bank] ERROR: evidence needs a bank (areas|foundation)")
+            ev.fail("[prepare_ai_bank] ERROR: evidence needs a bank (areas|foundation|external)")
         out = prepare_evidence(inp, args.bank)
         n = sum(len(i["questions"]) for i in json.loads(out.read_text())["items"].values())
-        ev.finish(inputs=[ai_bank_path(args.bank, AI_BANKS), AI_AREAS], outputs=[out],
+        ev.finish(inputs=[AI_BANK_EXTERNAL if args.bank == "external" else ai_bank_path(args.bank, AI_BANKS), AI_AREAS],
+                  outputs=[out],
                   detail=f"prepared {out.name}: {n} questions without an evidence prompt")
         print(f"[prepare_ai_bank] wrote {rel(out)}: {n} questions without an evidence prompt")
         return

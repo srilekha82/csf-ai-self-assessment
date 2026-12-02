@@ -7,6 +7,11 @@ guides or any other file.
 `items`: per AI RMF subcategory, its `outcome` and the `questions` that have no evidence prompt yet, each with its
 `number`, `question_text`, the `cis` safeguards it cites (id: title) and, in the area bank, the `areas` it is asked for
 with their areas' impacts (data, process, assets, people).
+External AI bank (`bank: "external"`): per CSF subcategory, its CSF `outcome`, the `threat` AI outside the
+organisation brings there and its `impact`, and the questions with the CIS safeguards NIST links to the outcome. These
+questions reach every client, with or without AI of its own: ask for what shows its practice has changed for that
+threat (e.g. its terms on AI use of its content and its AI-crawler rules; a re-rated risk register entry; the
+identity check that no longer relies on seeing or hearing a person), not for evidence of AI it may not have.
 
 ## Write, for every question
 One evidence prompt of 1 to 2 short sentences (at most 400 characters) that:

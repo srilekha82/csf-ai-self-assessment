@@ -38,7 +38,7 @@ ai_external.py)
                                             built_on to today (the age a client run checks), like a CSF rebuild
   ai-accept-pilot [--note T]                you approve the pilot questions (a new pilot is needed if the question
                                             prompts change)
-  ai-evidence <foundation|areas> <file> --review F
+  ai-evidence <foundation|areas|external> <file> --review F
                                             evidence lines the evaluator passed -> that bank   check: validate_evidence
 
 Related: prepare_ai_bank.py writes the AI agents' input; check_freshness.py reads the two approvals.
@@ -110,8 +110,10 @@ def parser() -> argparse.ArgumentParser:
 
     for m in ("mapping", "questions", "evidence", "external"):
         p = sub.add_parser(f"ai-{m}")
-        if m in ("questions", "evidence"):
+        if m == "questions":
             p.add_argument("bank", choices=AI_QUESTION_BANKS)
+        if m == "evidence":
+            p.add_argument("bank", choices=[*AI_QUESTION_BANKS, "external"])
         p.add_argument("file")
         if m in ("questions", "external"):
             p.add_argument("--replace-human", action="store_true",

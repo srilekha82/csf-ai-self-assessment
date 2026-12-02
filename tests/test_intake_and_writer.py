@@ -294,8 +294,8 @@ class Workbook(unittest.TestCase):
         wb = openpyxl.load_workbook(out)
         self.assertEqual(self.visible(wb), ["CSF Questionnaire", "AI RMF Questionnaire", "AI areas",
                                             "External AI Questionnaire"])
-        self.assertEqual(wb["AI RMF Questionnaire"].max_row, 2)
-        self.assertEqual(wb["CSF Questionnaire"].max_row, 2)
+        self.assertEqual(wb["AI RMF Questionnaire"].max_row, 3)          # instruction line, headers, one question
+        self.assertEqual(wb["CSF Questionnaire"].max_row, 3)
 
     def test_the_external_ai_sheet_has_one_row_per_question_in_csf_order(self):
         import openpyxl
@@ -311,8 +311,8 @@ class Workbook(unittest.TestCase):
                                    entry("PR", "PR.AA-05", ["How are agent sign-ins limited?", "Who reviews it?"])]))
         self.write("external", ext, out=out)
         ws = openpyxl.load_workbook(out)["External AI Questionnaire"]
-        rows = [[c.value for c in r] for r in ws.iter_rows()]
-        ai_rmf = [c.value for c in openpyxl.load_workbook(out)["AI RMF Questionnaire"][1]]
+        rows = [[c.value for c in r] for r in ws.iter_rows(min_row=2)]   # row 1: the instruction line
+        ai_rmf = [c.value for c in openpyxl.load_workbook(out)["AI RMF Questionnaire"][2]]
         self.assertEqual(rows[0], [("AI threat" if h == "Area" else h) for h in ai_rmf])  # the AI RMF sheet's columns
         col = {h: i for i, h in enumerate(rows[0])}
         self.assertEqual([r[col["Subcategory ID"]] for r in rows[1:]], ["PR.AA-05", "PR.AA-05", "DE.AE-02"])  # CSF order
