@@ -16,7 +16,12 @@ not needed to run the flows (`CLAUDE.md` covers that). `docs/guide.md` explains 
    script supplies only its validator and its store. Both bank builds: `record_bank.py` (one mode per kind of agent
    output; the checks live next to the data they guard: `build_csf_bank.py` for CSF, `ai_mapping.py`,
    `ai_questions.py`, `ai_external.py` for AI). A client run has no agent output: its scope and picks are fixed rules,
-   and where a rule cannot be sure (an SoA exclusion) it asks in full rather than ask an agent.
+   and where a rule cannot be sure (an SoA exclusion) it asks in full rather than ask an agent. The one exception is
+   reading the client's ISO 27001 SoA, which comes in any format (PDF, Excel, Word): an agent reads it
+   (`prompts/soa_reader.md`), `record_soa.py` checks the whole draft against the ISO 27001:2022 controls and stores it
+   only if every entry is valid, and the person confirms the summary before the scope is computed. The agent copies
+   what the SoA says and never guesses (unclear means null, which asks that control in full); it decides nothing
+   about scope.
 5. **Everything is audited.** Every script calls `scripts/audit.py` (`begin`, then `finish` / `fail` / `pending`), which
    appends to the folder's `audit.jsonl`. Do not invent another logging scheme. Use `audit.write_once_record` for
    write-once records.

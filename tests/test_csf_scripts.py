@@ -1,6 +1,6 @@
 """Run: .venv/bin/python -m unittest discover -s tests -v
 
-The CSF scripts' fixes from the design note's code review: SoA parsing, CSET replay order and freshness, SoA judgement
+The CSF scripts' fixes from the design note's code review: recording an SoA an agent read, CSET replay order and freshness, SoA judgement
 validation, fields the reviewer may not change, the intake date. Everything is written to a temp dir."""
 
 import json
@@ -10,71 +10,51 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import openpyxl
-
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import compute_scope as CS  # noqa: E402
 import extract_cset_candidates as EX  # noqa: E402
 
 
-def soa_file(rows, headers=("Control", "Control title", "Applicable", "Justification")) -> Path:
-    path = Path(tempfile.mkdtemp()) / "soa.xlsx"
-    wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Annex A controls"
-    ws.append(list(headers))
-    for r in rows:
-        ws.append(list(r))
-    wb.save(path)
-    return path
+def entry(cid, applicable=True, raw="Yes", reason=None, implemented=True):
+    return {"control_id_raw": cid, "applicable": applicable, "applicable_raw": raw, "exclusion_reason": reason,
+            "implemented": implemented}
 
 
-def parse(path: Path, *extra: str) -> tuple[int, list | None, str]:
-    run = Path(tempfile.mkdtemp())
-    p = subprocess.run([sys.executable, str(ROOT / "scripts" / "parse_soa.py"), str(run), str(path), *extra],
-                       capture_output=True, text=True)
+def record_soa(draft) -> tuple[int, list | None, str]:
+    """Runs record_soa.py on an agent draft (with a stand-in SoA file); returns (exit code, soa_parsed.json, output)."""
+    tmp = Path(tempfile.mkdtemp())
+    run, soa, f = tmp / "Acme_2026-12-02", tmp / "soa.pdf", tmp / "draft.json"
+    run.mkdir()
+    soa.write_bytes(b"%PDF-1.4 stand-in")
+    f.write_text(json.dumps(draft))
+    p = subprocess.run([sys.executable, str(ROOT / "scripts" / "record_soa.py"), str(run), str(soa), str(f),
+                        "--model", "test-model"], capture_output=True, text=True)
     out = run / "soa_parsed.json"
     return p.returncode, json.loads(out.read_text()) if out.exists() else None, p.stdout + p.stderr
 
 
-class ParseSoa(unittest.TestCase):
-    def test_numeric_ids_get_their_lost_zero_back_from_row_order(self):
-        rows = [(5.1, "Policies", "Yes", None), (5.9, "Inventory", "Yes", None),
-                (5.1, "Acceptable use", "Yes", None), (5.11, "Return of assets", "No", "No assets lent")]
-        code, parsed, _ = parse(soa_file(rows))
-        self.assertEqual(code, 0)
-        self.assertEqual([r["control_id_raw"] for r in parsed], ["5.1", "5.9", "5.10", "5.11"])
+class RecordSoa(unittest.TestCase):
+    def test_a_draft_is_stored_with_the_ids_compute_scope_reads(self):
+        code, parsed, out = record_soa([entry("A.5.10"), entry("8.1", False, "No", "No endpoints", None),
+                                        entry("6.1.3", None, "TBC", None, None)])
+        self.assertEqual(code, 0, out)
+        self.assertEqual([r["control_id"] for r in parsed],
+                         ["Annex A Controls: 5.10", "Annex A Controls: 8.1", "Mandatory Clause: 6.1.3"])
+        self.assertEqual(parsed[1]["exclusion_reason"], "No endpoints")
+        self.assertIn("unclear 1 (asked in full)", out)
+        self.assertIn("Annex A controls the SoA does not list: 5.1, 5.2", out)     # for the person to confirm
 
-    def test_a_duplicate_id_after_parsing_fails_and_writes_nothing(self):
-        code, parsed, out = parse(soa_file([("5.1", "a", "Yes", None), ("5.1", "b", "No", "x")]))
-        self.assertEqual((code, parsed), (1, None))
-        self.assertIn("more than once", out)
-
-    def test_the_id_column_is_not_the_title_column(self):
-        path = soa_file([("Policies", "5.1", "Yes", None)], headers=("Control title", "Control", "Applicable", "Notes"))
-        code, parsed, _ = parse(path)
-        self.assertEqual((code, parsed[0]["control_id_raw"]), (0, "5.1"))
-
-    def test_every_pick_is_printed_for_the_user_to_confirm(self):
-        code, _, out = parse(soa_file([("5.1", "Policies", "No", "Not used")]))
-        self.assertEqual(code, 0)
-        for part in ("sheet 'Annex A controls'", "control ID column 'control'", "applicable column 'applicable'",
-                     "reason column 'justification'", "implemented column none", "--id-col"):
-            self.assertIn(part, out)
-
-    def test_a_wrong_pick_is_corrected_by_naming_the_column(self):
-        # two id-like columns: the words pick "Control"; the user says the id is in "Ref"
-        path = soa_file([("A", "5.1", "Yes", None)], headers=("Control", "Ref", "Applicable", "Notes"))
-        code, parsed, _ = parse(path)
-        self.assertEqual((code, parsed[0]["control_id_raw"]), (0, "A"))
-        code, parsed, _ = parse(path, "--id-col", "Ref")
-        self.assertEqual((code, parsed[0]["control_id_raw"]), (0, "5.1"))
-
-    def test_a_named_column_that_does_not_exist_fails_and_writes_nothing(self):
-        code, parsed, out = parse(soa_file([("5.1", "a", "Yes", None)]), "--reason-col", "Why")
-        self.assertEqual((code, parsed), (1, None))
-        self.assertIn("--reason-col 'Why' is not a header", out)
+    def test_the_whole_draft_is_rejected_if_any_entry_is_wrong(self):
+        bad = {"not an ISO 27001:2022 control": [entry("A.18.1")],
+               "a control twice": [entry("5.1"), entry("A.5.1")],
+               "unknown without the SoA's words": [entry("5.1", None, "")],
+               "a value that is not true/false/null": [entry("5.1", "yes")],
+               "an extra field": [{**entry("5.1"), "title": "Policies"}],
+               "a reason on an applicable control": [entry("5.1", True, "Yes", "Not used")]}
+        for name, draft in bad.items():
+            code, parsed, _ = record_soa([entry("5.2"), *draft])
+            self.assertEqual((code, parsed), (1, None), name)
 
 
 class CsetReplay(unittest.TestCase):

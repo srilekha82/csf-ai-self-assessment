@@ -96,7 +96,7 @@ Sectors: `healthcare`, `finance`, `manufacturing_ot`, `saas_cloud`, `consulting`
 
 1. `intake.py` asks once, as numbered choices: org, sector, certs, the AI usage profile (AI in use none / some / unsure, then "How do you use AI?" and "What does your AI include?", which give the client's AI areas), and for an organisation that builds its own model the two producer details. It writes `csf_intake_<org>.json` (org, date, sector, certifications: the CSF sheet is picked from these) and `ai_intake_<org>.json` (the AI answers: the AI RMF sheet is picked from these); every later step reads them.
 2. `check_bank_age.py --run <run>` checks the build date of the CSF bank of the sector and the two AI RMF banks against the limits in `data/metadata.json` (`question_banks`: CSF 365 days, AI 90). If a bank is missing or too old the run stops and names the command to rebuild it (`/build-csf-bank`, `/build-ai-bank`); a client run never rebuilds a bank. It needs no source files.
-3. `/csf-questionnaire`: `parse_soa.py <run> <soa>` extracts the SoA and prints the sheet and columns it picked; the user confirms them (a wrong pick is corrected with `--sheet` / `--id-col` / ...). `compute_scope.py` gives each subcategory a type: `full_discovery`, `gap` (cert covers it, ask what goes beyond) or `confirmatory` (cert should cover it, ask for evidence); policy is in `data/csf/scope_rules.json`. When in doubt (a control the SoA excludes or whose entry cannot be read) it asks in full, with a note that the client may answer "Not applicable" with the reason. `pick_questions.py (--framework csf)` picks questions from the bank and words them for the certs held, producing `csf_questions_draft.json`.
+3. `/csf-questionnaire`: with ISO 27001 held, an agent reads the SoA in any format (PDF, Excel, Word, CSV) with `prompts/soa_reader.md`, `record_soa.py` checks every entry against the ISO 27001:2022 controls and writes `soa_parsed.json`, and the user confirms the summary it prints (counts, unclear entries, the Annex A controls the SoA does not list). `compute_scope.py` gives each subcategory a type: `full_discovery`, `gap` (cert covers it, ask what goes beyond) or `confirmatory` (cert should cover it, ask for evidence); policy is in `data/csf/scope_rules.json`. When in doubt (a control the SoA excludes or whose entry cannot be read) it asks in full, with a note that the client may answer "Not applicable" with the reason. `pick_questions.py (--framework csf)` picks questions from the bank and words them for the certs held, producing `csf_questions_draft.json`.
 4. `/ai-questionnaire`: see below.
 5. Each command ends with `write_questionnaire.py`, which writes that framework's sheet of `questionnaire_<org>.xlsx` (each replaces only its own sheet). Questions are reviewed once, when the banks are built, never per run; the picking is fixed rules, checked by `tests/check_picks.py` (nothing missing, right question types and flags, every question from the bank, nothing for a role, AI area or certification the org does not have).
 
@@ -133,9 +133,9 @@ flowchart TD
     AGE -- ok --> CQ["/csf-questionnaire"]:::cmd
     AGE -- ok --> AQ["/ai-questionnaire"]:::cmd
 
-    CQ -- "ISO 27001 held" --> SOA["parse_soa.py<br/><small>reads: the SoA Excel file</small>"]:::script --> SOAJ([soa_parsed.json]):::file
-    SOAJ --> OK1["you: confirm the sheet and columns it picked"]:::you
-    OK1 -- "a pick is wrong: run again naming the column" --> SOA
+    CQ -- "ISO 27001 held" --> SOAR["agent: soa_reader.md<br/><small>reads: the SoA, any format</small>"]:::agent --> SOA["record_soa.py<br/><small>checks every entry</small>"]:::script --> SOAJ([soa_parsed.json]):::file
+    SOAJ --> OK1["you: confirm the summary"]:::you
+    OK1 -- "an entry is wrong: the agent corrects it" --> SOAR
     OK1 -- right --> SC["compute_scope.py<br/><small>also reads: csf_intake_<org>.json</small>"]:::script
     CQ --> SC
     SC --> SCJ([csf_scope.json]):::file --> BQ["pick_questions.py --framework csf<br/><small>also reads: csf_intake_<org>.json, the CSF bank</small>"]:::script
@@ -235,8 +235,8 @@ data/
 ├── csf/
 │   ├── source/csf2.xlsx     NIST CPRT export (refreshed about yearly)
 │   ├── csf2_core.json       CSF 2.0 subcategories and examples
-│   ├── scope_rules.json     state → question type, max questions per type, sector bumps, function order; how
-│   │                        the SoA spreadsheet is read (soa_reading)
+│   ├── scope_rules.json     state → question type, max questions per type, sector bumps, function order; the
+│   │                        ISO 27001:2022 controls an SoA may list (soa)
 │   ├── bank_rules.json      how CSET questions are flagged and picked when a CSF bank is built: sector of each
 │   │                        question set, reject flags, the text shown for a practice with no question
 │   ├── crosswalks/          ISO 27001, PCI DSS and CIS Controls v8.1 mappings (from NIST's file)
