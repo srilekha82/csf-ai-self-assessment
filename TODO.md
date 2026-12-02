@@ -19,6 +19,27 @@ the AI banks are next.
 2. **Data checks into CI: done** (`data-checks` job in `.github/workflows/unit-tests.yml`; they need no CIS text).
 3. **End-to-end run:** the data checks, then `/generate-questions` for the five typical clients in
    `tests/check_picks.py`, two iterations. Note every "how do I...?" moment: that is the docs brief.
+   **Review of the first five runs (2026-12-02):**
+   - Done (PR #80): AI in use unsure gets the organisation-wide questions as for no AI; short names in the Area column
+     (LLM input, LLM output, Model development, LLM model, Shadow AI ...); an Impact column; External AI in the AI RMF
+     sheet's columns with AI threat in place of Area; an "AI areas" legend sheet; a worked example row in AI systems.
+   - In progress (branch `claude/foundation-usage`): a builder never gets the same question as a user. Organisation-wide
+     questions are for users or for builders, with their own wording ("how do you make sure the AI you build follows
+     the laws that apply, given the data you train it on"); a client that both builds and uses gets both. The user is
+     editing the 6-subcategory pilot in `questions_foundation.xlsx`; the other 25 are rebuilt from it after acceptance.
+     Area questions stay shared (running an agent or logging prompts is the same practice); fix only MEASURE 2.1/1.3
+     wording that assumes the client built the AI. needs_areas filters an organisation-wide question by type of use.
+   - Volume: AI RMF ~300 questions for a client that builds and uses AI, against ~106 on the CSF sheet. Decide how to
+     make it manageable: an Owner column (Legal, IT, Data, HR ...) to split it by control owner, a cap per
+     subcategory, or core / detail questions.
+   - Client-facing jargon: Question Type shows full_discovery / confirmatory / gap; Confidence shows "LOW — bank entry
+     flagged ..." on many CSF rows; Source shows Playbook action ids. Give plain labels to Question Type and move or
+     hide Source and Confidence (also makes the sheets narrower).
+   - Overlap between sheets, after the foundation rebuild: e.g. External AI GV.RM-02 (risk appetite for outside AI) and
+     AI RMF GOVERN 1.3 (AI risk tolerance). Check the three sheets for questions that ask the same thing.
+   - Open: CSF questions are CSET's own (often yes / no) while AI questions ask how; and External AI's Evidence
+     Required is NIST's generic examples for the CSF outcome, not AI-specific.
+
 4. **Docs refactor:** each fact in one place. A script's own header (what it does, Called by / Input / Output, how to
    run it) and the guide's diagrams (how the scripts fit together); the guide's step lists and tables point to them
    instead of repeating them. Bring up to date:
