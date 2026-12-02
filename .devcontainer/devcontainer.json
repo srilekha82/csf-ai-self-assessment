@@ -4,7 +4,7 @@
   "features": {
     "ghcr.io/devcontainers/features/node:1": {}
   },
-  "postCreateCommand": "python3 -m venv .venv && .venv/bin/pip install -r requirements.txt",
+  "postCreateCommand": "python3 -m venv .venv && .venv/bin/pip install -r requirements.txt && npm install -g @anthropic-ai/claude-code",
   "customizations": {
     "vscode": {
       "settings": {"python.defaultInterpreterPath": ".venv/bin/python"},
