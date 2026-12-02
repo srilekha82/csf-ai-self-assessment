@@ -5,7 +5,7 @@ Picks the CSF 2.0 questions for one organisation and writes the CSF sheet of its
 Argument: the run folder (`runs/<Org>_<date>`). Normally run by `/generate-questions`; run it alone only to redo
 the CSF sheet of an existing run folder.
 
-Tools: Bash, Read. Working directory: repo root. Say little: the script's summary line, and anything you need
+Tools: Bash, Read, Agent (to read the SoA). Working directory: repo root. Say little: the script's summary line, and anything you need
 from the user.
 
 ## 1 — Run folder
@@ -16,13 +16,19 @@ If no run folder was given: `ls runs/` and ask which one. It must contain `csf_i
 **STOP and ask, then wait for the answer; never assume it:** "Do you have your ISO 27001 Statement of Applicability
 (SoA)? (yes / no)"
 
-- yes: ask for the file path, then
-  `.venv/bin/python ./scripts/parse_soa.py <run_dir> /path/to/soa.xlsx`
-  It copies the SoA into `<run_dir>/inputs/` and writes `soa_parsed.json`, then prints which sheet, header row and
-  columns it used (control ID, applicable, reason, implemented) and the counts. **STOP and show the user those picks;
-  ask whether they are right.** If one is wrong, or it could not find a column (it lists the headers it saw), ask
-  which sheet or header to use and run it again with `--sheet NAME`, `--id-col`, `--applicable-col`,
-  `--reason-col` or `--implemented-col` followed by the header text. Never pick a column yourself.
+- yes: ask for the file path (any format: PDF, Excel, Word, CSV). Then:
+  1. **Read it** with a fresh subagent (Agent tool): give it `prompts/soa_reader.md`, the SoA's path and the output
+     path `<run_dir>/inputs/soa_draft.json` (create `<run_dir>/inputs/` first). Pass paths, not content. If it reports
+     the SoA is on ISO 27001:2013, tell the user it needs the 2022 version (or go on without it) and skip the rest.
+  2. **Check and store it:**
+     `.venv/bin/python ./scripts/record_soa.py <run_dir> /path/to/soa <run_dir>/inputs/soa_draft.json --model <the subagent's model id>`
+     It rejects the whole draft if any entry is wrong (not an ISO 27001:2022 control, a control twice, an unknown
+     applicability without the SoA's words ...): send the problems back to the same subagent to fix its file, and run it
+     again. On success it writes `soa_parsed.json` and prints the counts and the Annex A controls the SoA does not list.
+  3. **STOP and show the user** that summary line and the entries the subagent set to unknown (null), with why; ask
+     whether it is right. If not, tell the subagent what to correct and repeat from step 2. Never correct an entry
+     yourself. A control left unknown is asked in full; where none of a subcategory's controls is listed, it is asked for
+     evidence and marked LOW, as without an SoA.
 - no: tell the user that the subcategories ISO 27001 relates to will be asked for evidence, marked LOW in the
   questionnaire, and that running it again with an SoA later gives a more precise scope.
 
