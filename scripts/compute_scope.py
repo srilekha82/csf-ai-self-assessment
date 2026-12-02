@@ -6,7 +6,7 @@ Why:       a certification already covers part of the CSF. Asking everything fro
            and asking only for evidence where nothing covers it misses gaps. This applies the policy in
            data/csf/scope_rules.json to each client's certifications and SoA.
 Called by: /csf-questionnaire (step 3)
-Input:     <run_dir>/csf_intake.json (sector, certifications), <run_dir>/soa_parsed.json (if any), the crosswalks,
+Input:     <run_dir>/csf_intake_<org>.json (sector, certifications), <run_dir>/soa_parsed.json (if any), the crosswalks,
            data/csf/scope_rules.json (the policy)
 Output:    <run_dir>/csf_scope.json: per subcategory the question type, why, the confidence, a note for the client
            (if any) and the related controls
@@ -35,7 +35,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (CERT_FILES, CROSSWALK_DIRS, CSF_CORE, CSF_FUNCTION_ORDER, SCOPE_RULES, SEVERITY_ORDER,  # noqa: E402
-                    load_csf_intake)
+                    load_csf_intake, run_file)
 import audit  # noqa: E402
 
 
@@ -82,7 +82,7 @@ def main():
     intake = load_csf_intake(run_dir)
     sector, certs = intake["sector"], intake["certs"]
     ev = audit.begin(audit.run_log(run_dir), "compute_scope", {"sector": sector, "certs": certs})
-    inputs = [run_dir / "csf_intake.json", CSF_CORE, SCOPE_RULES]
+    inputs = [run_file(run_dir, "csf_intake"), CSF_CORE, SCOPE_RULES]
 
     rules = load_rules()
     rank = lambda state: SEVERITY_ORDER.index(rules["states"][state]["type"])  # noqa: E731

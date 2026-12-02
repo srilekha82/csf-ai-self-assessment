@@ -18,7 +18,7 @@ import prepare_ai_bank as P  # noqa: E402
 from ai_bank_modules import R  # noqa: E402
 from ai_bank_common import core_subcategories  # noqa: E402
 from config import AI_PROMPTS  # noqa: E402
-from config import AI_AREAS, AI_CORE, AI_MAPPING, AI_SAFEGUARDS, REPO_ROOT  # noqa: E402
+from config import AI_AREAS, AI_CORE, AI_MAPPING, AI_SAFEGUARDS, REPO_ROOT, run_file  # noqa: E402
 
 
 class ParsedSources(unittest.TestCase):
@@ -404,7 +404,7 @@ class Scope(unittest.TestCase):
         return self.profile(**{**p, **over})
 
     def go(self, profile):
-        (self.run / "ai_intake.json").write_text(json.dumps(profile))
+        run_file(self.run, "ai_intake").write_text(json.dumps(profile))
         sys.argv = ["x", str(self.run), "--framework", "ai"]
         try:
             BQ.main()
@@ -494,7 +494,7 @@ class Scope(unittest.TestCase):
                 "questions": [{"question_text": "How is risk managed?", "source_reference": "CSET: 1"}],
                 "evidence_prompt": "ep", "confidence_flag": ""}]
         (self.run / "csf_final.json").write_text(json.dumps(csf))
-        out = self.run / "questionnaire.xlsx"
+        out = run_file(self.run, "questionnaire")
         finals = [str(self.run / f"ai_questions_draft_{b}.json") for b in ("areas", "foundation")]
         for argv in (["x", str(self.run / "csf_final.json"), str(out)],
                      ["x", *finals, str(out), "--framework", "ai"],

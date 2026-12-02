@@ -1,7 +1,7 @@
 # csf-ai-self-assessment
 
 A self-assessment for cybersecurity and AI. You answer a short intake about your organisation, and the tool builds one
-questionnaire (`questionnaire.xlsx`) with three sheets:
+questionnaire (`questionnaire_<org>.xlsx`) with three sheets:
 
 - **NIST CSF 2.0**: cybersecurity, tailored to your sector and the certifications you hold.
 - **NIST AI RMF 1.0**: AI risk, tailored to how you use AI.
@@ -17,7 +17,7 @@ The tool never writes questions on the fly. Questions are prepared once, checked
 Each assessment then **picks** the questions that fit the organisation.
 
 ```
-Intake  →  pick from the banks  →  questionnaire.xlsx  →  answers (Stage 2)  →  maturity scores and reports (later)
+Intake  →  pick from the banks  →  questionnaire_<org>.xlsx  →  answers (Stage 2)  →  maturity scores and reports (later)
 ```
 
 - **CSF sheet.** The questions come from CISA's free assessment tool [CSET](https://github.com/cisagov/cset), one bank
@@ -72,7 +72,7 @@ The questions ask how something is done, by whom and with what proof, not just "
 | Part | Where | What it is |
 |---|---|---|
 | Intake menus | `data/common/intake_options.json` | Sectors, certifications, AI usage choices |
-| Intake answers | `runs/<Org>_<date>/csf_intake.json`, `ai_intake.json` | One folder per assessment. Holds client data, never committed. |
+| Intake answers | `runs/<Org>_<date>/csf_intake_<org>.json`, `ai_intake_<org>.json` | One folder per assessment. Holds client data, never committed. |
 | CSF framework | `data/csf/csf2_core.json` | The 106 CSF 2.0 subcategories, from NIST |
 | CSF question banks | `data/csf/banks/question_bank_<sector>.json` | CSET questions per subcategory, one file per sector |
 | CSF tailoring rules | `data/csf/scope_rules.json`, `data/csf/crosswalks/` | How certifications change each question; the ISO 27001, PCI DSS and CIS Controls v8.1 mappings to CSF (from NIST) |

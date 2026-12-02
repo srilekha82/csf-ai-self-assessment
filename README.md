@@ -1,7 +1,7 @@
 # csf-ai-self-assessment
 
 A self-assessment for cybersecurity and AI. From a short intake about your organisation, it builds one questionnaire
-(`questionnaire.xlsx`) with three sheets: NIST CSF 2.0 and NIST AI RMF 1.0, tailored to your sector, your certifications
+(`questionnaire_<org>.xlsx`) with three sheets: NIST CSF 2.0 and NIST AI RMF 1.0, tailored to your sector, your certifications
 and how you use AI, and External AI: what AI outside your organisation changes for your cybersecurity.
 
 ```
@@ -23,7 +23,7 @@ Then, in Claude Code from the repo root:
 /generate-questions
 ```
 
-It asks the intake as numbered choices and writes `runs/<Org>_<date>/questionnaire.xlsx`. Send that to the people who
+It asks the intake as numbered choices and writes `runs/<Org>_<date>/questionnaire_<org>.xlsx`. Send that to the people who
 own the controls.
 
 ## What's in each folder
@@ -35,7 +35,7 @@ own the controls.
 | `prompts/` | Instructions for the AI agents, used when they judge or write something a script can't decide |
 | `data/` | The prepared content: the frameworks, the question banks, and the rules for tailoring. Split into `csf/`, `ai/` and `common/`. |
 | `templates/` | The questionnaire layout (`questionnaire_template.xlsx`, filled for each assessment) and the empty CSF and AI RMF profile spreadsheets (for Stage 2) |
-| `runs/` | One folder per assessment: intake answers and the finished `questionnaire.xlsx`. Created when you run the tool. Holds your data, so it's never committed. |
+| `runs/` | One folder per assessment: intake answers and the finished `questionnaire_<org>.xlsx`. Created when you run the tool. Holds your data, so it's never committed. |
 | `tests/` | Checks for the scripts |
 | `docs/` | The detailed documentation |
 

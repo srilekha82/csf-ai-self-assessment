@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import ai_fixture  # noqa: E402,F401  (the frozen AI data: tests/fixtures/ai/)
 import intake as IN  # noqa: E402
 import config as OPT  # noqa: E402
+from config import run_file  # noqa: E402
 import write_questionnaire as WQ  # noqa: E402
 
 
@@ -79,11 +80,11 @@ class Intake(unittest.TestCase):
         return self.tmp / "Acme_Corp_2026-10-14"
 
     def usage(self):
-        return json.loads((self.run_dir() / "ai_intake.json").read_text())
+        return json.loads(run_file(self.run_dir(), "ai_intake").read_text())
 
     def test_numbers_become_the_csf_and_ai_answers(self):
         self.assertEqual(self.go(), 0)
-        intake = json.loads((self.run_dir() / "csf_intake.json").read_text())
+        intake = json.loads(run_file(self.run_dir(), "csf_intake").read_text())
         self.assertEqual((intake["sector"], intake["certs"]), ("finance", ["iso27001", "pci_dss"]))
         usage = self.usage()
         self.assertEqual(usage["ai_areas"], ["internal_process", "customer_facing", "invisible_usage", "input", "output",
@@ -133,9 +134,9 @@ class Intake(unittest.TestCase):
     def test_an_existing_intake_is_not_overwritten_without_replace(self):
         self.assertEqual(self.go(), 0)
         self.assertEqual(self.go(sector="2"), 1)
-        self.assertEqual(json.loads((self.run_dir() / "csf_intake.json").read_text())["sector"], "finance")
+        self.assertEqual(json.loads(run_file(self.run_dir(), "csf_intake").read_text())["sector"], "finance")
         self.assertEqual(self.go(sector="2", replace=True), 0)
-        self.assertEqual(json.loads((self.run_dir() / "csf_intake.json").read_text())["sector"], "healthcare")
+        self.assertEqual(json.loads(run_file(self.run_dir(), "csf_intake").read_text())["sector"], "healthcare")
 
     def test_downstream_scripts_find_sector_and_certs(self):
         self.go()
@@ -150,7 +151,7 @@ class ScopeWhenInDoubt(unittest.TestCase):
     def test_excluded_and_unreadable_controls_are_asked_in_full_with_a_note(self):
         run = Path(tempfile.mkdtemp()) / "Acme_Corp_2026-10-14"
         run.mkdir()
-        (run / "csf_intake.json").write_text(json.dumps({"org": "Acme Corp", "date": "2026-10-14", "sector": "finance",
+        run_file(run, "csf_intake").write_text(json.dumps({"org": "Acme Corp", "date": "2026-10-14", "sector": "finance",
                                                          "certs": ["iso27001"]}))
         (run / "soa_parsed.json").write_text(json.dumps([
             {"control_id": "Annex A Controls: 5.20", "control_id_raw": "5.20", "applicable": False,
@@ -284,7 +285,7 @@ class Workbook(unittest.TestCase):
     def test_either_sheet_can_be_rewritten_without_losing_the_other(self):
         import openpyxl
         tmp = Path(tempfile.mkdtemp())
-        csf, ai, out = tmp / "csf.json", tmp / "ai.json", tmp / "questionnaire.xlsx"
+        csf, ai, out = tmp / "csf.json", tmp / "ai.json", run_file(tmp, "questionnaire")
         csf.write_text(json.dumps(self.entries("GV", "GV.RM-01", "How is risk managed?")))
         ai.write_text(json.dumps(self.entries("GOVERN", "GOVERN 1.1", "How is AI governed?", bank="consumer")))
         self.write("ai", ai, out=out)       # AI first
@@ -298,7 +299,7 @@ class Workbook(unittest.TestCase):
     def test_the_external_ai_sheet_has_one_row_per_question_in_csf_order(self):
         import openpyxl
         tmp = Path(tempfile.mkdtemp())
-        ext, out = tmp / "external.json", tmp / "questionnaire.xlsx"
+        ext, out = tmp / "external.json", run_file(tmp, "questionnaire")
         entry = lambda f, sid, qs: {"subcategory_id": sid, "function": f, "outcome": "o " + sid, "threat": "t " + sid,  # noqa: E731
                                     "question_type": "full_discovery", "evidence_prompt": "Ex1: e",
                                     "confidence_flag": "", "questions": [
@@ -320,7 +321,7 @@ class Workbook(unittest.TestCase):
         import openpyxl
         from config import AI_QUESTION_RULES
         tmp = Path(tempfile.mkdtemp())
-        ai, out = tmp / "ai.json", tmp / "questionnaire.xlsx"
+        ai, out = tmp / "ai.json", run_file(tmp, "questionnaire")
         ai.write_text(json.dumps(self.entries("GOVERN", "GOVERN 1.1", "How is AI governed?", bank="foundation")))
         self.write("ai", ai, out=out)
         inv = json.loads(AI_QUESTION_RULES.read_text())["ai_system_inventory"]
@@ -334,15 +335,15 @@ class Workbook(unittest.TestCase):
                                             inv["sheet"]])
         ws = wb[inv["sheet"]]
         hidden = [c.value for c in ws[2] if ws.column_dimensions[c.column_letter].hidden]
-        self.assertEqual(hidden, [])                                      # no ai_intake.json: treated as unsure, all shown
+        self.assertEqual(hidden, [])                                      # no ai_intake_<org>.json: treated as unsure, all shown
 
     def area_columns_shown(self, usage):
         import openpyxl
         from config import AI_AREA_LABELS, AI_QUESTION_RULES
         tmp = Path(tempfile.mkdtemp())
-        (tmp / "ai_intake.json").write_text(json.dumps(usage))
+        run_file(tmp, "ai_intake").write_text(json.dumps(usage))
         inv = json.loads(AI_QUESTION_RULES.read_text())["ai_system_inventory"]
-        ai, out = tmp / "ai.json", tmp / "questionnaire.xlsx"
+        ai, out = tmp / "ai.json", run_file(tmp, "questionnaire")
         ai.write_text(json.dumps(self.entries("GOVERN", inv["subcategory"], "In the AI systems sheet, list ...",
                                               bank="foundation")))
         self.write("ai", ai, out=out)

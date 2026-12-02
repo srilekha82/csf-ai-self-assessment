@@ -11,6 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS = ROOT / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+from config import run_file  # noqa: E402
 
 
 def run(*args) -> subprocess.CompletedProcess:
@@ -36,8 +38,8 @@ class CommandLines(unittest.TestCase):
                 "--date", "2026-11-24", "--runs-dir", runs)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         run_dir = runs / "Smoke_2026-11-24"
-        self.assertEqual(json.loads((run_dir / "csf_intake.json").read_text())["data_sensitivity"], "internal")
-        self.assertEqual(json.loads((run_dir / "ai_intake.json").read_text())["ai_energy"], "no")
+        self.assertEqual(json.loads(run_file(run_dir, "csf_intake").read_text())["data_sensitivity"], "internal")
+        self.assertEqual(json.loads(run_file(run_dir, "ai_intake").read_text())["ai_energy"], "no")
         r = run(SCRIPTS / "compute_scope.py", run_dir)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertTrue(json.loads((run_dir / "csf_scope.json").read_text()))
@@ -45,9 +47,9 @@ class CommandLines(unittest.TestCase):
         draft.write_text(json.dumps([{"subcategory_id": "GV.OC-01", "function": "GV", "outcome": "o",
                                       "question_type": "full_discovery", "evidence_prompt": "e", "confidence_flag": "",
                                       "questions": [{"question_text": "How is the mission used?", "source_reference": "s"}]}]))
-        r = run(SCRIPTS / "write_questionnaire.py", draft, run_dir / "questionnaire.xlsx")
+        r = run(SCRIPTS / "write_questionnaire.py", draft, run_file(run_dir, "questionnaire"))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        self.assertTrue((run_dir / "questionnaire.xlsx").is_file())
+        self.assertTrue(run_file(run_dir, "questionnaire").is_file())
 
     def test_the_csf_bank_build_and_its_check(self):
         tmp = Path(tempfile.mkdtemp())

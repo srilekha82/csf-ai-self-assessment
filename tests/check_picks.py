@@ -23,7 +23,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
-from config import AI_BANK_AREAS, AI_QUESTION_BANKS, AI_SCOPE_RULES, CERT_LABELS, CSF_CORE, SCOPE_RULES, load_csf_intake  # noqa: E402
+from config import AI_BANK_AREAS, AI_QUESTION_BANKS, AI_SCOPE_RULES, CERT_LABELS, CSF_CORE, SCOPE_RULES, load_csf_intake, run_file  # noqa: E402
 from pick_questions import ai_client_roles, ai_questions_for  # noqa: E402
 
 CSF_DRAFT = "csf_questions_draft.json"
@@ -112,9 +112,9 @@ def check_external(run_dir: Path) -> list[str]:
 
 
 def check_ai(run_dir: Path) -> list[str]:
-    profile = load(run_dir / "ai_intake.json")
+    profile = load(run_file(run_dir, "ai_intake"))
     if profile is None:
-        return ["AI: ai_intake.json is missing (run the intake)"]
+        return ["AI: ai_intake_<org>.json is missing (run the intake)"]
     roles = ai_client_roles(profile, json.loads(AI_SCOPE_RULES.read_text()))
     flags = [f for f, v in (profile.get("producer") or {}).items() if v]
     areas = profile["ai_areas"]
@@ -243,7 +243,7 @@ class Picks(unittest.TestCase):
 
     def test_the_checks_catch_a_wrong_pick(self):
         # the checks themselves must fail on a broken draft
-        run = Path(tempfile.mkdtemp()) / "run"
+        run = Path(tempfile.mkdtemp()) / self.runs["iso_pci_builder"].name   # the folder name carries the org
         shutil.copytree(self.runs["iso_pci_builder"], run)
         csf = json.loads((run / CSF_DRAFT).read_text())
         csf.pop(0)

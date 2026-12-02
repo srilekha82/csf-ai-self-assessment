@@ -5,9 +5,9 @@ Why:       the client answers in Excel. Filling a fixed template (its layout edi
            client the same workbook, with what does not apply to them hidden.
 Called by: /csf-questionnaire and /ai-questionnaire (last steps)
 Input:     <run_dir>/csf_questions_draft.json, the two ai_questions_draft_<bank>.json files, or
-           external_questions_draft.json; <run_dir>/ai_intake.json (which AI areas to show);
+           external_questions_draft.json; <run_dir>/ai_intake_<org>.json (which AI areas to show);
            templates/questionnaire_template.xlsx (the layout)
-Output:    <run_dir>/questionnaire.xlsx (its CSF sheet, its AI RMF and AI systems sheets, or its External AI sheet)
+Output:    <run_dir>/questionnaire_<org>.xlsx (its CSF sheet, its AI RMF and AI systems sheets, or its External AI sheet)
 
 Usage: .venv/bin/python ./scripts/write_questionnaire.py <questions_json>... <output_xlsx> [--framework csf|ai|external]
 
@@ -23,7 +23,7 @@ under its header by name, so the sheets can be written in any order and a column
 
 The AI systems sheet (the client lists its AI systems for the GOVERN 1.6 inventory question) is shown only when that
 question is asked: AI in use "none" does not get it, so it is hidden. Its AI area columns show only the client's own AI
-areas (ai_intake.json); for AI in use "unsure" all of them, since the sheet is how such a client finds out what AI it has.
+areas (ai_intake_<org>.json); for AI in use "unsure" all of them, since the sheet is how such a client finds out what AI it has.
 """
 import argparse
 import json
@@ -37,7 +37,7 @@ from openpyxl.utils import get_column_letter
 
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (AI_AREA_LABELS, AI_FUNCTION_ORDER, AI_QUESTION_BANKS, AI_QUESTION_RULES,  # noqa: E402
-                     CSF_FUNCTION_ORDER, QUESTIONNAIRE_TEMPLATE)
+                     CSF_FUNCTION_ORDER, QUESTIONNAIRE_TEMPLATE, run_file)
 import audit  # noqa: E402
 
 FRAMEWORKS = {"csf": {"sheet": "CSF Questionnaire", "order": CSF_FUNCTION_ORDER},
@@ -122,7 +122,7 @@ def main():
     rows = fill_questions(wb[sheet], args.framework, entries)
     line = f"{sheet}: {rows} question rows, {len(entries)} subcategories"
     if args.framework == "ai":
-        line += "; " + show_inventory(wb, entries, outpath.parent / "ai_intake.json")
+        line += "; " + show_inventory(wb, entries, run_file(outpath.parent, "ai_intake"))
     wb.save(outpath)
     print(f"Written: {outpath} [{line}]")
     ev.finish(inputs=[*question_files, QUESTIONNAIRE_TEMPLATE], outputs=[outpath], detail=line)
