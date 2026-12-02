@@ -6,8 +6,8 @@ Why:       every later step needs the same facts about the organisation. Asked o
            before anything is built.
 Called by: /generate-questions (step 1)
 Input:     your answers, typed as menu numbers
-Output:    runs/<Org>_<date>/csf_intake.json (organisation, date, sector, certifications, most sensitive data held) and
-           ai_intake.json (how it uses AI, and whether it accounts for AI's energy use)
+Output:    runs/<Org>_<date>/csf_intake_<Org>.json (organisation, date, sector, certifications, most sensitive data held) and
+           ai_intake_<Org>.json (how it uses AI, and whether it accounts for AI's energy use)
 
 Usage: .venv/bin/python ./scripts/intake.py menu [KEY]
        .venv/bin/python ./scripts/intake.py write --org NAME --sector N --certs "N N" --data-sensitivity N
@@ -16,9 +16,9 @@ Usage: .venv/bin/python ./scripts/intake.py menu [KEY]
 
   menu    prints the menus (from data/common/intake_options.json), or one of them. Ask one question at a time.
   write   turns the typed numbers into values and writes runs/<Org>_<date>/:
-            csf_intake.json  organisation, date, sector, certifications (the CSF sheet is picked from these), the
+            csf_intake_<Org>.json  organisation, date, sector, certifications (the CSF sheet is picked from these), the
                              most sensitive data held (for the priority of CSF and External AI findings in Stage 2)
-            ai_intake.json   how the organisation uses AI: AI in use, role, producer details, AI areas (the AI RMF
+            ai_intake_<Org>.json   how the organisation uses AI: AI in use, role, producer details, AI areas (the AI RMF
                              sheet is picked from these), and whether it accounts for AI's energy use (recorded only)
 
 Asked only when AI is in use (option 2): build / use / both; for builders the two producer details; then "How do you
@@ -38,7 +38,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import AI_AREAS, AI_SCOPE_RULES, INTAKE_QUESTIONS, RUNS  # noqa: E402
+from config import AI_AREAS, AI_SCOPE_RULES, INTAKE_QUESTIONS, RUNS, org_slug, run_file  # noqa: E402
 import audit  # noqa: E402
 
 BY_KEY = {q["key"]: q for q in INTAKE_QUESTIONS}
@@ -81,7 +81,7 @@ def pick(q: dict, text: str) -> tuple[list, list[str]]:
 
 
 def run_folder_name(org: str, day: str) -> str:
-    return f"{re.sub(r'[^A-Za-z0-9._-]+', '_', org.strip()).strip('_')}_{day}"
+    return f"{org_slug(org)}_{day}"
 
 
 def ai_areas(gate: str, role: str | None, usage: list, components: list, rules: dict, order: list) -> list[str]:
@@ -118,7 +118,7 @@ def write(args) -> None:
         fail(errors)
 
     run_dir = Path(args.runs_dir) / run_folder_name(args.org, args.date)
-    if (run_dir / "csf_intake.json").is_file() and not args.replace:
+    if run_file(run_dir, "csf_intake").is_file() and not args.replace:
         fail([f"{run_dir} already has an intake. Use --replace to overwrite it (scope and drafts already in that folder "
               "would then be out of date: re-run /csf-questionnaire and /ai-questionnaire), or use another --date."])
 
@@ -137,11 +137,11 @@ def write(args) -> None:
     ev = audit.begin(audit.run_log(run_dir), "intake", {"org": args.org, "date": args.date})
     run_dir.mkdir(parents=True, exist_ok=True)
     outputs = []
-    for name, doc in (("csf_intake.json", csf), ("ai_intake.json", ai)):
-        (run_dir / name).write_text(json.dumps(doc, indent=2, ensure_ascii=False))
-        outputs.append(run_dir / name)
+    for kind, doc in (("csf_intake", csf), ("ai_intake", ai)):
+        run_file(run_dir, kind).write_text(json.dumps(doc, indent=2, ensure_ascii=False))
+        outputs.append(run_file(run_dir, kind))
     detail = f"{values['sector']}; certs {', '.join(certs) or 'none'}; AI {gate}: {', '.join(areas)}"
-    print(f"[intake] {run_dir}: {detail} → csf_intake.json, ai_intake.json")
+    print(f"[intake] {run_dir}: {detail} → {outputs[0].name}, {outputs[1].name}")
     ev.finish(outputs=outputs, detail=detail)
 
 

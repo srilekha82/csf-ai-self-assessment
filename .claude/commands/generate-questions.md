@@ -1,6 +1,6 @@
 # /generate-questions
 
-Makes one questionnaire (`questionnaire.xlsx`: a CSF sheet, an AI RMF sheet and an External AI sheet) for one
+Makes one questionnaire (`questionnaire_<org>.xlsx`: a CSF sheet, an AI RMF sheet and an External AI sheet) for one
 organisation.
 
 Steps: intake → check the banks are recent enough (stops and names the bank to rebuild if not) → `/csf-questionnaire`
@@ -24,8 +24,9 @@ role is Build or Both (the menu says so); the two "How / What" menus may be left
 It maps the numbers to values, rejects anything not on a menu (exit 1: ask the user again for those questions only; if it
 says the run folder already has an intake, ask whether to replace it and add `--replace`, knowing the old drafts are then
 stale) and
-prints the run folder (`runs/<Org>_<date>`) with `csf_intake.json` and `ai_intake.json` in it. Use that folder for every
-later step; nothing else needs the answers repeated.
+prints the run folder (`runs/<Org>_<date>`) with `csf_intake_<org>.json` and `ai_intake_<org>.json` in it. Use that folder for every
+later step; nothing else needs the answers repeated. `<org>` in a run's file names is the run folder's name without
+its date (e.g. `runs/Acme_Corp_2026-12-02/questionnaire_Acme_Corp.xlsx`).
 
 ## 2 — Check the banks are recent enough
 `.venv/bin/python ./scripts/check_bank_age.py --run <run_dir>`
@@ -47,5 +48,20 @@ the user's answer.
 Run `/ai-questionnaire <run_dir>` (AI RMF and External AI sheets).
 
 ## Done
-Tell the user: the run folder, the counts each step printed, and that `questionnaire.xlsx` (CSF, AI RMF and External
-AI sheets) is ready to send to the control owners. The answers filled into it go to Stage 2.
+Close in a friendly way, in this order (short; the numbers come from the summary lines the steps printed):
+
+1. **What is ready:** the file `runs/<Org>_<date>/questionnaire_<org>.xlsx`, and what is in it: the number of questions
+   on the CSF, AI RMF and External AI sheets, and whether the AI systems sheet is included. If the SoA was skipped,
+   say that the CSF scope is wider than it would be with it.
+2. **Next steps,** as numbered options the user can pick from:
+   1. Open and review the questionnaire (offer to explain any sheet, column or question).
+   2. Send it to the control owners to fill in: each answers the questions for their area, with the evidence
+      asked for.
+   3. Generate a questionnaire for another organisation (`/generate-questions` again).
+   4. Only if the SoA was skipped: run `/csf-questionnaire <run_dir>` again with the SoA for a more precise CSF sheet.
+   5. Exit: nothing more for now (the run folder keeps everything; come back to it any time).
+3. **When the answers come back:** keep the filled-in questionnaire in the run folder. Turning the answers into the
+   maturity profiles (Stage 2) is not built yet: say so plainly, and that this step will then name the command to
+   run on the filled-in file.
+
+Then ask which option they want. On "exit" (or 5), end with one line: where the questionnaire is.

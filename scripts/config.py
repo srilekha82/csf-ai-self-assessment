@@ -11,10 +11,12 @@ Output:    -
 
 Paths: the repository's folders and files (first part). Shared lists: sectors, certifications, intake
 menus, question types, the order of the framework functions, the AI bank names (second part), read once from the data
-files; to change one, edit the JSON. Also load_csf_intake, which reads a run's csf_intake.json.
+files; to change one, edit the JSON. Also run_file (a run's own files, named with the organisation:
+csf_intake_<org>.json, ai_intake_<org>.json, questionnaire_<org>.xlsx) and load_csf_intake.
 """
 
 import json
+import re
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -118,9 +120,27 @@ INTAKE_QUESTIONS = [{**q, "options": _menus[q["options"]] if isinstance(q["optio
                     for q in _common["questions"]]     # menus with their options spelled out
 
 
+def org_slug(org: str) -> str:
+    """The organisation's name as used in file and folder names: anything but letters, digits, . _ - becomes _."""
+    return re.sub(r"[^A-Za-z0-9._-]+", "_", org.strip()).strip("_")
+
+
+RUN_FILES = {"csf_intake": "csf_intake_{org}.json", "ai_intake": "ai_intake_{org}.json",
+             "questionnaire": "questionnaire_{org}.xlsx"}
+
+
+def run_file(run_dir, kind: str) -> Path:
+    """A run's own named file (RUN_FILES), carrying the organisation's name: the run folder is <org>_<YYYY-MM-DD>
+    (intake.py), so the name is the folder's name without its date."""
+    run_dir = Path(run_dir)
+    org = run_dir.name.rsplit("_", 1)[0] if re.search(r"_\d{4}-\d{2}-\d{2}$", run_dir.name) else run_dir.name
+    return run_dir / RUN_FILES[kind].format(org=org)
+
+
 def load_csf_intake(run_dir) -> dict:
-    """<run_dir>/csf_intake.json (written by intake.py): org, date, sector, certs. Exits with a pointer if it is missing."""
-    path = Path(run_dir) / "csf_intake.json"
+    """The run's csf_intake_<org>.json (written by intake.py): org, date, sector, certs. Exits with a pointer if it is
+    missing."""
+    path = run_file(run_dir, "csf_intake")
     if not path.is_file():
         raise SystemExit(f"ERROR: {path} not found. Run scripts/intake.py first (it records org, sector and certifications).")
     return json.loads(path.read_text())

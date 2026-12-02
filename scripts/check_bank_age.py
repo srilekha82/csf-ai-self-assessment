@@ -52,7 +52,7 @@ def bank_problems(sector: str, today: date | None = None, limits: dict | None = 
 def main():
     parser = argparse.ArgumentParser()
     where = parser.add_mutually_exclusive_group(required=True)
-    where.add_argument("--run", help="the run folder; the sector comes from its csf_intake.json")
+    where.add_argument("--run", help="the run folder; the sector comes from its csf_intake_<org>.json")
     where.add_argument("--sector", choices=SECTORS, help="the sector, when there is no run folder")
     args = parser.parse_args()
     sector = load_csf_intake(args.run)["sector"] if args.run else args.sector

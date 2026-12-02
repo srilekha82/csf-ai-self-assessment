@@ -6,10 +6,10 @@ Why:       the banks hold every question that could be asked. A client must get 
            for, worded for what they hold, in the same order every time.
 Called by: /csf-questionnaire (step 4) with --framework csf, /ai-questionnaire (steps 2 and 4) with --framework ai and
            --framework external
-Input:     csf: <run_dir>/csf_intake.json and csf_scope.json, the CSF bank of the client's sector,
+Input:     csf: <run_dir>/csf_intake_<org>.json and csf_scope.json, the CSF bank of the client's sector,
                 data/csf/scope_rules.json (how many questions, the wording), data/csf/csf2_core.json (the outcomes and
                 NIST's implementation examples)
-           ai:  <run_dir>/ai_intake.json, the two AI RMF banks, data/ai/scope_rules.json and question_rules.json,
+           ai:  <run_dir>/ai_intake_<org>.json, the two AI RMF banks, data/ai/scope_rules.json and question_rules.json,
                 data/ai/evidence_prompts.json, the AI area labels, data/ai/ai_rmf_core.json (the outcomes)
            external: the External AI bank, data/csf/csf2_core.json (the outcomes and NIST's implementation examples),
                 data/ai/question_rules.json external_bank (how the CIS reference is written)
@@ -34,7 +34,7 @@ AI rules: a question is picked when all three hold:
   AI area    (area questions) it covers one of the organisation's AI areas
 A question shared by several of the organisation's areas says "This question covers: ...". Every AI question is
 full_discovery: it asks about AI, so certifications change nothing. A bank entry still marked needs_human_review is
-flagged in the Confidence column. ai_intake.json is checked first (exit 1, nothing written, if it breaks a rule, e.g.
+flagged in the Confidence column. ai_intake_<org>.json is checked first (exit 1, nothing written, if it breaks a rule, e.g.
 after a hand edit):
   {"ai_in_use": "none" | "some" | "unsure", "role": "consumer" | "producer" | "both" | null,
    "producer": {"built_on_existing_model": bool, "given_to_others": bool} | null, "ai_areas": [AI area ids]}
@@ -56,7 +56,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (AI_AREAS, AI_AREA_LABELS, AI_BANK_EXTERNAL, AI_CORE, AI_EVIDENCE_PROMPTS, AI_FUNCTION_ORDER,  # noqa: E402
                     AI_QUESTION_BANKS, AI_QUESTION_RULES, AI_SCOPE_RULES, CERT_LABELS, CSF_CORE, CSF_FUNCTION_ORDER,
-                    SCOPE_RULES, ai_bank_path, bank_path, load_csf_intake)
+                    SCOPE_RULES, ai_bank_path, bank_path, load_csf_intake, run_file)
 from ai_bank_common import core_subcategories  # noqa: E402
 import audit  # noqa: E402
 
@@ -140,7 +140,7 @@ def pick_csf(run_dir: Path, ev) -> tuple[list, list, str]:
     by_type = {t: sum(1 for e in entries if e["question_type"] == t) for t in rules["max_questions"]}
     detail = (f"csf: {len(entries)} subcategories, {sum(len(e['questions']) for e in entries)} questions; "
               f"by type {by_type}; generic question (no bank match): {fallback}")
-    return [run_dir / "csf_intake.json", run_dir / "csf_scope.json", bank_file, SCOPE_RULES, CSF_CORE], \
+    return [run_file(run_dir, "csf_intake"), run_dir / "csf_scope.json", bank_file, SCOPE_RULES, CSF_CORE], \
         outputs, detail
 
 
@@ -148,7 +148,7 @@ def pick_csf(run_dir: Path, ev) -> tuple[list, list, str]:
 
 def ai_check_intake(p: dict, areas: list[str], qrules: dict) -> list[str]:
     if not isinstance(p, dict):
-        return ["ai_intake.json must be a JSON object"]
+        return ["ai_intake_<org>.json must be a JSON object"]
     if p.get("ai_in_use") not in ("none", "some", "unsure"):
         return ["ai_in_use must be none, some or unsure"]
     errors = []
@@ -218,7 +218,7 @@ def ai_entry(bank: str, sid: str, rec: dict, picked: list, outcome: str, names: 
 
 
 def pick_ai(run_dir: Path, ev) -> tuple[list, list, str]:
-    usage_path = run_dir / "ai_intake.json"
+    usage_path = run_file(run_dir, "ai_intake")
     inputs = [usage_path, AI_SCOPE_RULES, AI_QUESTION_RULES, AI_EVIDENCE_PROMPTS, AI_AREAS, AI_AREA_LABELS, AI_CORE]
     for p in inputs:
         if not p.is_file():
@@ -239,7 +239,7 @@ def pick_ai(run_dir: Path, ev) -> tuple[list, list, str]:
     profile = json.loads(usage_path.read_text())
     errors = ai_check_intake(profile, list(names), qrules)
     if errors:
-        ev.reject(errors, "ai_intake.json", inputs)
+        ev.reject(errors, usage_path.name, inputs)
 
     roles = ai_client_roles(profile, rules)
     flags = [f for f, v in (profile.get("producer") or {}).items() if v]
