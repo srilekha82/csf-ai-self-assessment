@@ -162,8 +162,10 @@ class Recording(unittest.TestCase):
                                           self.question(sid, 2, roles=["producer"], producer_flags=["given_to_others"])],
             "too many": [self.question(sid, n) for n in range(1, 6)],
             "five shared": [self.question(sid, n) for n in range(1, 5)] + [self.question(sid, 5, roles=["consumer"])],
-            "six": [self.question(sid, n) for n in range(1, 5)] + [self.question(sid, n, roles=["producer"])
-                                                                   for n in (5, 6)],
+            "seven": [self.question(sid, n) for n in range(1, 5)] + [self.question(sid, n, roles=["producer"])
+                                                                     for n in (5, 6, 7)],
+            "an unknown AI area": [dict(both, roles=["consumer", "producer"], needs_areas=["robots"]), prod],
+            "needs_areas on a none question": [dict(both, needs_areas=["vendor_ai"]), prod],
             "cis ref": [dict(both, cis_refs=["LLM-3.1"])],
             "unknown role": [dict(both, roles=["vendor"])],
             "rows on a foundation question": [dict(both, rows=[])],
@@ -172,8 +174,11 @@ class Recording(unittest.TestCase):
         for name, qs in cases.items():
             self.assertEqual(self.run_mode("questions", {sid: dict(good[sid], questions=qs)}, "foundation"), 1, name)
         self.assertEqual(self.run_mode("questions", {"MEASURE 2.8": good[sid]}, "foundation"), 1)   # an area subcategory
-        extra = [self.question(sid, n) for n in range(1, 5)] + [self.question(sid, 5, roles=["producer"])]
+        extra = [self.question(sid, n) for n in range(1, 5)] + [self.question(sid, n, roles=["producer"]) for n in (5, 6)]
         self.assertEqual(self.run_mode("questions", {sid: dict(good[sid], questions=extra)}, "foundation"), 0)
+        vendor = dict(self.question(sid, 3, roles=["consumer"]), needs_areas=["vendor_ai"])
+        self.assertEqual(self.run_mode("questions", {sid: dict(good[sid], questions=[both, prod, vendor])},
+                                       "foundation"), 0)
         self.assertEqual(self.run_mode("questions", good, "foundation"), 0)
         self.assertEqual(self.run_mode("questions", {"MANAGE 1.2": {"status": "pass", "turns": 1, "questions": [
             self.question("MANAGE 1.2")]}}, "foundation"), 0)          # a foundation subcategory outside GOVERN
@@ -366,7 +371,9 @@ class Scope(unittest.TestCase):
                 self.q("the AI policy", ["none", "consumer", "producer"]), self.q("model law", ["producer"])]},
             "GOVERN 6.1": {"status": "pass", "turns": 1, "questions": [
                 self.q("vendor AI risk", ["consumer"]),
-                self.q("base model risk", ["producer"], flags=["built_on_existing_model"])]}}}
+                self.q("base model risk", ["producer"], flags=["built_on_existing_model"])]},
+            "GOVERN 6.2": {"status": "pass", "turns": 1, "questions": [
+                dict(self.q("vendor feature contingency", ["consumer", "producer"]), needs_areas=["vendor_ai"])]}}}
         areas = {"subcategories": {
             "MEASURE 2.8": {"status": "pass", "turns": 1, "rows_sha": "x",
                             "rows": {m28("agent"): {"area": "agent"},
@@ -475,6 +482,12 @@ class Scope(unittest.TestCase):
         labels = json.loads(BQ.AI_AREA_LABELS.read_text())["labels"]
         self.assertEqual(sorted(labels), sorted(ids))
         self.assertTrue(all(str(v).strip() for v in labels.values()))
+
+    def test_a_foundation_question_with_needs_areas_reaches_only_those_uses(self):
+        self.assertEqual(self.go(self.profile()), 0)                                    # no vendor AI
+        self.assertNotIn("GOVERN 6.2", self.asked("foundation"))
+        self.assertEqual(self.go(self.profile(ai_areas=["invisible_usage", "vendor_ai"])), 0)
+        self.assertEqual(self.asked("foundation")["GOVERN 6.2"], ["vendor feature contingency"])
 
     def test_none_and_unsure(self):
         self.assertEqual(self.go(self.profile(ai_in_use="none", role=None, ai_areas=["invisible_usage"])), 0)

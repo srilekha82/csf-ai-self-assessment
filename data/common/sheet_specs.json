@@ -243,6 +243,8 @@
         {"key": "producer_flags", "header": "Producer flag", "type": "list", "required": false, "width": 18,
          "allowed": ["built_on_existing_model", "given_to_others"],
          "help": "Only for a question asked of producers alone: built_on_existing_model (base-model questions) or given_to_others (release questions). The question is then asked only of producers with that answer."},
+        {"key": "needs_areas", "header": "Needs AI areas", "type": "codes", "required": false, "width": 20,
+         "help": "AI area ids (data/ai/ai_areas.json) separated by commas, any of which makes the question relevant, e.g. vendor_ai. It is then asked only of organisations with at least one of them. Blank: every organisation with the roles in Asked of. Never on a question asked of none."},
         {"key": "question_text", "header": "Question", "type": "text", "required": true, "width": 70,
          "help": "The question as the client reads it. Practice-revealing (how, who, how often, what evidence), never yes / no."},
         {"key": "playbook_refs", "header": "Playbook actions", "type": "codes", "required": true, "width": 28,

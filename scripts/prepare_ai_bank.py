@@ -132,7 +132,7 @@ def prepare_batch(inp: dict, bank: str, ids: list[str], function: str | None, ev
     if bank == "foundation":
         doc = {"bank": bank, "definitions": definitions, "questions_per_subcategory": qrules["foundation_questions"],
                "ai_system_inventory": {k: qrules["ai_system_inventory"][k] for k in ("subcategory", "sheet")},
-               "ai_areas": [{**{k: a[k] for k in ("id", "name", "applies_to")},
+               "ai_areas": [{**{k: a[k] for k in ("id", "name", "kind", "applies_to", "scope")},
                              "client_label": load_json(AI_AREA_LABELS, "area_client_labels.json")["labels"][a["id"]]}
                             for a in load_json(AI_AREAS, "ai_areas.json")["ai_areas"]],
                "items": [sub_fields(inp["subs"][s]) for s in chosen]}

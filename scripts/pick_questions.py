@@ -32,7 +32,8 @@ AI rules: a question is picked when all three hold:
              none for the organisation-wide (foundation) questions; "both" -> consumer and producer; scope_rules.json
              client_roles and foundation_client_roles)
   producer   every producer detail it needs (built on an existing model, given to others) was answered yes
-  AI area    (area questions) it covers one of the organisation's AI areas
+  AI area    (area questions) it covers one of the organisation's AI areas; (foundation questions with needs_areas)
+             the organisation has one of those areas
 The Area column shows the short name of each of the organisation's areas a question covers (area_client_labels.json
 short_labels; "Organisation" for a foundation question), and Impact what those areas' failures hit. Every AI question is
 full_discovery: it asks about AI, so certifications change nothing. A bank entry still marked needs_human_review is
@@ -189,6 +190,8 @@ def ai_questions_for(bank: str, rec: dict, roles: list, flags: list, areas: list
             continue
         rows = [r for r in q.get("rows", []) if rec["rows"][r]["area"] in areas] if bank == "areas" else []
         if bank == "areas" and not rows:
+            continue
+        if q.get("needs_areas") and not set(q["needs_areas"]) & set(areas):   # foundation: only for these uses of AI
             continue
         out.append((q, rows))
     return out
