@@ -28,11 +28,13 @@ for word (scope_rules.json frames fallback_evidence if it has none). The Confide
 the client, else the LOW flag.
 
 AI rules: a question is picked when all three hold:
-  role       it is for a role the organisation is asked as ("none" -> none; "unsure" -> none and consumer;
-             "both" -> consumer and producer; scope_rules.json client_roles)
+  role       it is for a role the organisation is asked as ("none" -> none; "unsure" -> none and consumer, but only
+             none for the organisation-wide (foundation) questions; "both" -> consumer and producer; scope_rules.json
+             client_roles and foundation_client_roles)
   producer   every producer detail it needs (built on an existing model, given to others) was answered yes
   AI area    (area questions) it covers one of the organisation's AI areas
-A question shared by several of the organisation's areas says "This question covers: ...". Every AI question is
+The Area column shows the short name of each of the organisation's areas a question covers (area_client_labels.json
+short_labels; "Organisation" for a foundation question), and Impact what those areas' failures hit. Every AI question is
 full_discovery: it asks about AI, so certifications change nothing. A bank entry still marked needs_human_review is
 flagged in the Confidence column. ai_intake_<org>.json is checked first (exit 1, nothing written, if it breaks a rule, e.g.
 after a hand edit):
@@ -170,8 +172,13 @@ def ai_check_intake(p: dict, areas: list[str], qrules: dict) -> list[str]:
     return errors
 
 
-def ai_client_roles(p: dict, rules: dict) -> list[str]:
-    return rules["client_roles"][p["role"] if p["ai_in_use"] == "some" else p["ai_in_use"]]
+def ai_client_roles(p: dict, rules: dict, bank: str | None = None) -> list[str]:
+    """The question roles a client is asked as (scope_rules.json client_roles); for the foundation bank,
+    foundation_client_roles overrides them (unsure is asked as an organisation with no AI)."""
+    key = p["role"] if p["ai_in_use"] == "some" else p["ai_in_use"]
+    if bank == "foundation" and key in rules.get("foundation_client_roles", {}):
+        return rules["foundation_client_roles"][key]
+    return rules["client_roles"][key]
 
 
 def ai_questions_for(bank: str, rec: dict, roles: list, flags: list, areas: list) -> list[tuple[dict, list[str]]]:
@@ -201,6 +208,7 @@ def ai_entry(bank: str, sid: str, rec: dict, picked: list, outcome: str, names: 
     questions = []
     for q, rows in picked:
         client_areas = [names[rec["rows"][r]["area"]] for r in rows]
+        impacts = {i for r in rows for i in area_impacts[rec["rows"][r]["area"]]}
         questions.append({
             "question_text": q["question_text"],
             "source_reference": "AI RMF Playbook: " + "; ".join(q["playbook_refs"]),
@@ -208,6 +216,7 @@ def ai_entry(bank: str, sid: str, rec: dict, picked: list, outcome: str, names: 
             "applies_to": (rules["foundation_label"] if bank == "foundation" else
                            rules["covers_note"].format(areas="; ".join(client_areas)) if len(q["rows"]) > 1
                            else client_areas[0]),
+            "impact": [i for i in impact_order if i in impacts],
             "rows": rows,
             "evidence_prompt": q.get("evidence_prompt") or ai_evidence_prompt(bank, rec, rows, evidence, impact_order,
                                                                                 area_impacts),
@@ -228,7 +237,7 @@ def pick_ai(run_dir: Path, ev) -> tuple[list, list, str]:
     rules = json.loads(AI_SCOPE_RULES.read_text())
     qrules = json.loads(AI_QUESTION_RULES.read_text())
     evidence = json.loads(AI_EVIDENCE_PROMPTS.read_text())
-    labels = json.loads(AI_AREA_LABELS.read_text())["labels"]
+    labels = json.loads(AI_AREA_LABELS.read_text())["short_labels"]
     ai_areas = json.loads(AI_AREAS.read_text())["ai_areas"]
     names = {a["id"]: labels.get(a["id"]) for a in ai_areas}
     area_impacts = {a["id"]: a["impact"] for a in ai_areas}
@@ -251,9 +260,9 @@ def pick_ai(run_dir: Path, ev) -> tuple[list, list, str]:
         inputs.append(bank_file)
         entries, scope[bank] = [], []
         for sid, rec in json.loads(bank_file.read_text())["subcategories"].items():
-            picked = ai_questions_for(bank, rec, roles, flags, profile["ai_areas"])
+            picked = ai_questions_for(bank, rec, ai_client_roles(profile, rules, bank), flags, profile["ai_areas"])
             covered = sorted({rec["rows"][r]["area"] for _, rows in picked for r in rows})
-            reason = rules["reason"].format(roles=", ".join(roles),
+            reason = rules["reason"].format(roles=", ".join(ai_client_roles(profile, rules, bank)),
                                             areas=f"; areas {', '.join(names[a] for a in covered)}" if covered else "")
             scope[bank].append({"subcategory_id": sid, "questions": len(picked), "reason": reason if picked else
                                 "No question of this subcategory applies to the client's role, flags or AI areas"})
@@ -269,6 +278,7 @@ def pick_ai(run_dir: Path, ev) -> tuple[list, list, str]:
     scope_path = run_dir / "ai_scope.json"
     scope_path.write_text(json.dumps({
         "ai_in_use": profile["ai_in_use"], "role": profile.get("role"), "roles_asked_as": roles,
+        "foundation_roles_asked_as": ai_client_roles(profile, rules, "foundation"),
         "producer_flags": flags, "ai_areas": profile["ai_areas"],
         "usage_note": rules["usage_notes"][profile["ai_in_use"]].format(
             role=profile.get("role"), areas=", ".join(names[a] for a in profile["ai_areas"])),
@@ -295,7 +305,7 @@ def pick_external(run_dir: Path, ev) -> tuple[list, list, str]:
         questions = [{"question_text": q["question_text"], "source_reference": "", "cis_reference": cis}
                      for q in e["questions"]]
         entries.append(draft_entry(sid, sid.split(".")[0], core[sid]["subcategory_text"], "full_discovery", questions,
-                                   csf_evidence_prompt(core[sid], frames), "", threat=e["threat"]))
+                                   csf_evidence_prompt(core[sid], frames), "", threat=e["threat"], impact=e["impact"]))
     entries.sort(key=lambda e: (CSF_FUNCTION_ORDER.get(e["function"], 99), e["subcategory_id"]))
     outputs = write_draft(run_dir, "external_questions_draft.json", entries, AI_BANK_EXTERNAL,
                           "external_question_bank_used.json")

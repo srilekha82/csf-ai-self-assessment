@@ -229,11 +229,12 @@ check.
   only to producers with it.
 - **Similar rows share one question, no cap.** The generator's batch is one item per subcategory with every area's row
   on it, so it writes one question for rows that would get the same question and lists their row ids. A shared
-  question names no area and must read correctly for each area alone; the questionnaire shows "This question covers:
-  <the client's areas>" (`scope_rules.json` `covers_note`), and the one answer counts for every row it covers. Rows
+  question names no area and must read correctly for each area alone; the questionnaire's Area column lists the
+  client's areas it covers by short name (`scope_rules.json` `covers_note`), and the one answer counts for every row it covers. Rows
   share only when they check the same single practice; the shared question does not add up each row's details.
-- **Client labels** (`data/ai/area_client_labels.json`): area id -> the plain label the client sees (covers note, Area
-  column, the GOVERN 1.6 inventory sheet). Ids and names stay for experts, agents and scripts; a label is client text
+- **Client labels** (`data/ai/area_client_labels.json`): area id -> the plain label the client sees (the GOVERN 1.6
+  inventory sheet, the AI areas legend) and the short name in the Area column (`short_labels`: LLM input, LLM output,
+  Model development, LLM model ...). Ids and names stay for experts, agents and scripts; a label is client text
   only and never makes the mapping or a bank stale.
 - **Foundation questions.** 1 to 4 per subcategory, plus one asked of producers only where their practice really
   differs (e.g. GOVERN 1.2: standards for training their own models); a consumer is never asked more than 4. At least

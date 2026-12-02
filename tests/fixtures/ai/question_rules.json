@@ -58,7 +58,7 @@
     "description": "Questions per foundation subcategory: min to max, plus at most producer_only_extra more asked of producers only (roles ['producer']) where producers' practice really differs (e.g. standards for training their own models, GOVERN 1.2). A consumer or an org with no AI is never asked more than max. Decided 2026-10-29."
   },
   "ai_system_inventory": {
-    "description": "The AI system inventory (GOVERN 1.6), the one per-system question, answered in its own sheet of questionnaire.xlsx so it reads as a table: one row per AI system, a Yes column per AI area (by its client label, data/ai/area_client_labels.json) and a drop-down per criticality band (docs/ai-rmf-model.md). write_questionnaire.py adds the sheet when the AI questions include the subcategory; the question text points to it and does not repeat the areas or bands. Decided 2026-10-29.",
+    "description": "The AI system inventory (GOVERN 1.6), the one per-system question, answered in its own sheet of questionnaire.xlsx so it reads as a table: one row per AI system, a Yes column per AI area (by its client label, data/ai/area_client_labels.json) and a drop-down per criticality band (docs/ai-rmf-model.md). write_questionnaire.py adds the sheet when the AI questions include the subcategory; the question text points to it and does not repeat the areas or bands. Decided 2026-10-29. The first row is a worked example (example: the system name, the AI areas it involves, and a value per criticality column), shown in grey; Stage 2 skips a row whose system name starts with \"Example\" (decided by the user 2026-12-02).",
     "subcategory": "GOVERN 1.6",
     "sheet": "AI systems",
     "instructions": "One row per AI system your organisation uses or builds. Mark Yes under each thing it involves, then answer the columns on the right for it: the worst realistic outcome if it gets things wrong, what it can act with, and the most sensitive data it uses.",
@@ -100,17 +100,47 @@
         "Regulated (personal / payment / health data)"
       ]
     },
-    "rows": 30
+    "rows": 30,
+    "example": {
+      "system": "Example (overwrite or delete this row): CV screening assistant inside your HR software",
+      "areas": [
+        "internal_process",
+        "vendor_ai",
+        "input",
+        "output"
+      ],
+      "values": {
+        "Financial loss if it gets things wrong": "Under USD 100k",
+        "Reputational damage if it gets things wrong": "Local",
+        "Possible harm to people (injury or loss of life, unfair treatment, harmful advice)": "Yes",
+        "What it can act with": "Read only",
+        "Most sensitive data it uses": "Regulated (personal / payment / health data)"
+      }
+    }
   },
   "external_bank": {
     "description": "The External AI bank (ai_external.py): questions per CSF subcategory; which CIS companion guides give the safeguards shown with them (and their AI text to the question writer); and how the client's CIS reference column names them (one line per CIS safeguard).",
-    "questions": {"min": 1, "max": 2},
-    "guides": ["LLM", "MCP", "AGENT"],
-    "guide_labels": {"LLM": "AI and LLM", "MCP": "MCP", "AGENT": "AI Agents"},
+    "questions": {
+      "min": 1,
+      "max": 2
+    },
+    "guides": [
+      "LLM",
+      "MCP",
+      "AGENT"
+    ],
+    "guide_labels": {
+      "LLM": "AI and LLM",
+      "MCP": "MCP",
+      "AGENT": "AI Agents"
+    },
     "cis_reference": "CIS Controls v8.1 {cis_id} (companion guides: {guides})",
     "without_cis": {
       "description": "CSF subcategories NIST links to no CIS Controls v8.1 safeguard that External AI also covers.",
-      "subcategories": ["GV.OC-04", "PR.AA-02"]
+      "subcategories": [
+        "GV.OC-04",
+        "PR.AA-02"
+      ]
     }
   },
   "text_limits": {

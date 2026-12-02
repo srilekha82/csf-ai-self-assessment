@@ -390,7 +390,7 @@ class Scope(unittest.TestCase):
         self.addCleanup(setattr, BQ, "ai_bank_path", real)
         self.run = self.tmp / "run"
         self.run.mkdir()
-        self.names = json.loads(BQ.AI_AREA_LABELS.read_text())["labels"]
+        self.names = json.loads(BQ.AI_AREA_LABELS.read_text())["short_labels"]
 
     def profile(self, **over):
         p = {"ai_in_use": "some", "role": "consumer", "producer": None,
@@ -424,9 +424,9 @@ class Scope(unittest.TestCase):
         self.assertEqual(self.asked("areas"), {"MEASURE 2.8": ["action logging", "shadow AI logging"]})
         e = json.loads((self.run / "ai_questions_draft_areas.json").read_text())[0]
         shared, single = e["questions"]
-        self.assertEqual(shared["applies_to"], f"This question covers: {self.names['mcp_tools']}; {self.names['agent']}"
+        self.assertEqual(shared["applies_to"], f"{self.names['mcp_tools']}; {self.names['agent']}"
                          if shared["rows"][0].startswith("mcp") else
-                         f"This question covers: {self.names['agent']}; {self.names['mcp_tools']}")
+                         f"{self.names['agent']}; {self.names['mcp_tools']}")
         self.assertEqual(single["applies_to"], self.names["invisible_usage"])
         ev = json.loads(BQ.AI_EVIDENCE_PROMPTS.read_text())
         impacts = {i for a in json.loads(BQ.AI_AREAS.read_text())["ai_areas"] if a["id"] in ("agent", "mcp_tools")
@@ -435,7 +435,8 @@ class Scope(unittest.TestCase):
         self.assertEqual(shared["evidence_prompt"], " ".join(ev["by_impact"][i] for i in order if i in impacts))
         self.assertEqual(e["question_type"], "full_discovery")
         f = json.loads((self.run / "ai_questions_draft_foundation.json").read_text())
-        self.assertTrue(all(q["applies_to"] == "Whole organisation" for x in f for q in x["questions"]))
+        self.assertTrue(all(q["applies_to"] == "Organisation" and q["impact"] == [] for x in f for q in x["questions"]))
+        self.assertEqual(shared["impact"], [i for i in order if i in impacts])          # what its areas' failures hit
 
     def test_a_bank_evidence_prompt_replaces_the_generic_line(self):
         doc = json.loads(self.banks["areas"].read_text())
@@ -448,7 +449,7 @@ class Scope(unittest.TestCase):
     def test_a_shared_question_names_only_the_clients_areas(self):
         self.assertEqual(self.go(self.profile(ai_areas=["invisible_usage", "input", "output", "agent"])), 0)
         e = json.loads((self.run / "ai_questions_draft_areas.json").read_text())[0]
-        self.assertEqual(e["questions"][0]["applies_to"], f"This question covers: {self.names['agent']}")
+        self.assertEqual(e["questions"][0]["applies_to"], self.names["agent"])
         self.assertEqual(e["questions"][0]["rows"], ["agent|MEASURE 2.8"])
 
     def test_producer_flags_pick_the_flagged_questions(self):
@@ -481,9 +482,10 @@ class Scope(unittest.TestCase):
         self.assertEqual(self.asked("areas"), {"MEASURE 2.8": ["shadow AI logging"]})
         self.assertEqual(self.go(self.profile(ai_in_use="unsure", role=None,
                                               ai_areas=["invisible_usage", "input", "output"])), 0)
-        self.assertEqual(self.asked("foundation"), {"GOVERN 1.1": ["the AI policy"], "GOVERN 6.1": ["vendor AI risk"]})
+        # unsure: organisation-wide questions as for no AI; area questions as a consumer
+        self.assertEqual(self.asked("foundation"), {"GOVERN 1.1": ["the AI policy"]})
         scope = json.loads((self.run / "ai_scope.json").read_text())
-        self.assertEqual(scope["roles_asked_as"], ["none", "consumer"])
+        self.assertEqual((scope["roles_asked_as"], scope["foundation_roles_asked_as"]), (["none", "consumer"], ["none"]))
 
     def test_the_ai_drafts_go_into_one_workbook_with_the_csf_sheet(self):
         self.assertEqual(self.go(self.profile()), 0)
@@ -503,12 +505,19 @@ class Scope(unittest.TestCase):
             WQ.main()
         wb = openpyxl.load_workbook(out)
         self.assertEqual([s.title for s in wb if s.sheet_state == "visible"], ["CSF Questionnaire", "AI RMF Questionnaire",
-                                                                                    "External AI Questionnaire"])
+                                                                                    "AI areas", "External AI Questionnaire"])
         ws = wb["AI RMF Questionnaire"]
         header = [c.value for c in ws[1]]
         area = [row[header.index("Area")].value for row in ws.iter_rows(min_row=2)]
-        self.assertEqual(area[0], "Whole organisation")                   # GOVERN (foundation) first
-        self.assertTrue(any(a.startswith("This question covers:") for a in area))
+        self.assertEqual(area[0], "Organisation")                         # GOVERN (foundation) first
+        self.assertTrue(any("; " in a for a in area))                     # a shared question names its areas
+        impact = [row[header.index("Impact")].value for row in ws.iter_rows(min_row=2)]
+        self.assertEqual(impact[0], None)                                 # an organisation question has no area impact
+        self.assertTrue(all(impact[i] for i, a in enumerate(area) if a != "Organisation"))
+        legend = [[c.value for c in r] for r in wb["AI areas"].iter_rows()]
+        self.assertEqual(legend[0], ["Area", "Kind", "What it covers", "AI threat", "Impact"])
+        self.assertEqual(legend[1][0], "Organisation")
+        self.assertTrue({a for x in area for a in x.split("; ")} <= {r[0] for r in legend[1:]})   # every name explained
         self.assertNotIn("Rung", header)
         sys.argv = ["x", str(self.run / "csf_final.json"), finals[0], str(out)]
         with self.assertRaises(SystemExit):   # csf mode takes exactly one question file

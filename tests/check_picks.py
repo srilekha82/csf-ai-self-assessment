@@ -115,11 +115,12 @@ def check_ai(run_dir: Path) -> list[str]:
     profile = load(run_file(run_dir, "ai_intake"))
     if profile is None:
         return ["AI: ai_intake_<org>.json is missing (run the intake)"]
-    roles = ai_client_roles(profile, json.loads(AI_SCOPE_RULES.read_text()))
+    rules = json.loads(AI_SCOPE_RULES.read_text())
     flags = [f for f, v in (profile.get("producer") or {}).items() if v]
     areas = profile["ai_areas"]
     problems = []
     for name in AI_QUESTION_BANKS:
+        roles = ai_client_roles(profile, rules, name)
         draft = load(run_dir / f"ai_questions_draft_{name}.json")
         bank = load(run_dir / f"ai_question_bank_used_{name}.json")
         if draft is None or bank is None:

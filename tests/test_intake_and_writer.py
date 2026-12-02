@@ -292,7 +292,8 @@ class Workbook(unittest.TestCase):
         self.write("csf", csf, out=out)     # then CSF: used to wipe the AI sheet
         self.write("csf", csf, out=out)     # and a CSF re-run must keep it
         wb = openpyxl.load_workbook(out)
-        self.assertEqual(self.visible(wb), ["CSF Questionnaire", "AI RMF Questionnaire", "External AI Questionnaire"])
+        self.assertEqual(self.visible(wb), ["CSF Questionnaire", "AI RMF Questionnaire", "AI areas",
+                                            "External AI Questionnaire"])
         self.assertEqual(wb["AI RMF Questionnaire"].max_row, 2)
         self.assertEqual(wb["CSF Questionnaire"].max_row, 2)
 
@@ -301,6 +302,7 @@ class Workbook(unittest.TestCase):
         tmp = Path(tempfile.mkdtemp())
         ext, out = tmp / "external.json", run_file(tmp, "questionnaire")
         entry = lambda f, sid, qs: {"subcategory_id": sid, "function": f, "outcome": "o " + sid, "threat": "t " + sid,  # noqa: E731
+                                    "impact": ["process", "data"],
                                     "question_type": "full_discovery", "evidence_prompt": "Ex1: e",
                                     "confidence_flag": "", "questions": [
                                         {"question_text": q, "source_reference": "", "cis_reference": "CIS 8.11"}
@@ -310,12 +312,16 @@ class Workbook(unittest.TestCase):
         self.write("external", ext, out=out)
         ws = openpyxl.load_workbook(out)["External AI Questionnaire"]
         rows = [[c.value for c in r] for r in ws.iter_rows()]
-        self.assertEqual(rows[0], ["CSF subcategory", "Outcome", "AI threat", "Question", "Evidence Required",
-                                   "CIS reference", "Answer", "Evidence"])
-        self.assertEqual([r[0] for r in rows[1:]], ["PR.AA-05", "PR.AA-05", "DE.AE-02"])   # CSF order: PR before DE
-        self.assertEqual(rows[1][1:6], ["o PR.AA-05", "t PR.AA-05", "How are agent sign-ins limited?", "Ex1: e",
-                                        "CIS 8.11"])
-        self.assertEqual(rows[1][6:], [None, None])                                         # Answer, Evidence blank
+        ai_rmf = [c.value for c in openpyxl.load_workbook(out)["AI RMF Questionnaire"][1]]
+        self.assertEqual(rows[0], [("AI threat" if h == "Area" else h) for h in ai_rmf])  # the AI RMF sheet's columns
+        col = {h: i for i, h in enumerate(rows[0])}
+        self.assertEqual([r[col["Subcategory ID"]] for r in rows[1:]], ["PR.AA-05", "PR.AA-05", "DE.AE-02"])  # CSF order
+        first = {h: rows[1][i] for h, i in col.items()}
+        self.assertEqual({k: first[k] for k in ("Function", "Q#", "Outcome", "AI threat", "Impact", "Question",
+                                                 "Evidence Required", "CIS Reference", "Answer", "Evidence")},
+                         {"Function": "PR", "Q#": 1, "Outcome": "o PR.AA-05", "AI threat": "t PR.AA-05",
+                          "Impact": "process, data", "Question": "How are agent sign-ins limited?",
+                          "Evidence Required": "Ex1: e", "CIS Reference": "CIS 8.11", "Answer": None, "Evidence": None})
 
     def test_the_ai_system_inventory_sheet_shows_only_when_asked(self):
         import openpyxl
@@ -326,13 +332,18 @@ class Workbook(unittest.TestCase):
         self.write("ai", ai, out=out)
         inv = json.loads(AI_QUESTION_RULES.read_text())["ai_system_inventory"]
         self.assertEqual(self.visible(openpyxl.load_workbook(out)), ["CSF Questionnaire", "AI RMF Questionnaire",
-                                                                     "External AI Questionnaire"])
+                                                                     "AI areas", "External AI Questionnaire"])
         ai.write_text(json.dumps(self.entries("GOVERN", inv["subcategory"], "In the AI systems sheet, list ...",
                                               bank="foundation")))
         self.write("ai", ai, out=out)                                    # a re-run that asks it shows the sheet again
         wb = openpyxl.load_workbook(out)
-        self.assertEqual(self.visible(wb), ["CSF Questionnaire", "AI RMF Questionnaire", "External AI Questionnaire",
-                                            inv["sheet"]])
+        self.assertEqual(self.visible(wb), ["CSF Questionnaire", "AI RMF Questionnaire", "AI areas",
+                                            "External AI Questionnaire", inv["sheet"]])
+        ws = wb[inv["sheet"]]
+        header, example = [c.value for c in ws[2]], [c.value for c in ws[3]]
+        self.assertTrue(example[0].startswith("Example"))                    # a worked example row, for the client
+        self.assertEqual(example[header.index(inv["criticality"] and list(inv["example"]["values"])[0])],
+                         list(inv["example"]["values"].values())[0])
         ws = wb[inv["sheet"]]
         hidden = [c.value for c in ws[2] if ws.column_dimensions[c.column_letter].hidden]
         self.assertEqual(hidden, [])                                      # no ai_intake_<org>.json: treated as unsure, all shown
