@@ -1,0 +1,165 @@
+{
+  "recorded_at": "2026-12-03T06:49:12.225494+00:00",
+  "step": "ai_evidence",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_rmf_evidence_writer.md",
+      "sha": "03e10acd01e32f83"
+    },
+    {
+      "path": "prompts/ai_rmf_evidence_evaluator.md",
+      "sha": "e9df4cd62a9fda7e"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/evidence_external.json",
+    "sha": "50745057735c51eb"
+  },
+  "store": {
+    "path": "data/ai/banks/question_bank_external.json",
+    "sha": "450562a90bb67461"
+  },
+  "output_snapshot": {
+    "GV.OC-03": {
+      "1": "The current terms of use, API terms and content licences with their clauses on AI training, AI answers, scraping and agent access, the sites and services they cover, and the record of their last legal review.",
+      "2": "The current AI-crawler rules for each public site, the API usage limits and their settings, the procedure for spotting and following up misuse with its named owner, and the latest misuse case and action taken, if any."
+    },
+    "GV.OC-04": {
+      "1": "The record of the latest check of how AI assistants and answer services describe the business (questions asked, answers found, corrections made), the services and sites it covered, and its named owner.",
+      "2": "The continuity plan or risk entry for losing customers sent by AI platforms, the other customer channels it lists, its named owner and the date it was last reviewed."
+    },
+    "GV.RM-02": {
+      "1": "The current risk appetite or tolerance statement with its section on risks from AI outside the organisation, its approval record, and the latest decision made against it on such a risk, if any."
+    },
+    "GV.RR-02": {
+      "1": "The role description or authority matrix naming who may block or disable outside access, the procedure or runbook they follow, the training or briefing record for those who act on it, and the latest use, if any."
+    },
+    "ID.AM-02": {
+      "1": "An extract of the inventory showing the externally reachable entries with their interface (API, MCP server or other), the share of systems it covers, its named owner and the date it was last updated."
+    },
+    "ID.RA-03": {
+      "1": "The current threat register or threat assessment with its entries for AI outside the organisation, the sources it draws on, and the dates of its last two updates."
+    },
+    "ID.RA-04": {
+      "1": "The risk register entries for AI-enabled threats showing their earlier and current likelihood and impact ratings, the date and approver of the re-rating, and any priorities or treatment plans changed as a result."
+    },
+    "PR.AA-02": {
+      "1": "The identity-proofing procedure for each request type relying on sight or sound (onboarding, help-desk resets, bank-detail changes), the extra checks it requires, who approved that list, and a recent completed check record."
+    },
+    "PR.AT-01": {
+      "1": "The awareness training material on verifying requests through a second known channel, the staff groups and completion rate it covers, and the results of the latest phishing or voice and video impersonation test."
+    },
+    "PR.DS-01": {
+      "1": "The record of the latest review of public web pages and documents for what they disclose, the sites and document sets it covered, the items removed or changed, and who approved the decisions."
+    },
+    "RS.MA-01": {
+      "1": "The incident response plan section or playbook for incidents caused by outside AI (blocking an agent or source, quarantining steering content), the date it was last tested or exercised, and the latest such incident record, if any.",
+      "2": "The response plan's change log showing updates made from new AI-enabled attack techniques, the internal cases and public sources each update drew on, its named owner and the date of the latest update."
+    },
+    "RS.AN-03": {
+      "1": "The post-incident analysis procedure for agent-caused harm, the logs it relies on (agent identity, content read, actions) with their retention, and the latest such analysis record, if any.",
+      "2": "The record where lessons on new ways of steering AI are logged, the detection rules or response plan changes made from them with dates, and the named owner who checks the follow-up is done."
+    }
+  },
+  "review": [
+    {
+      "subcategory_id": "GV.OC-03",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GV.OC-03",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GV.OC-04",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GV.OC-04",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GV.RM-02",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GV.RR-02",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "ID.AM-02",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "ID.RA-03",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "ID.RA-04",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "PR.AA-02",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "PR.AT-01",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "PR.DS-01",
+      "question_number": 1,
+      "verdict": "fail",
+      "reason": "Check 1: does not show the practice changed for the threat; a pre-AI disclosure review would satisfy it, it does not ask for evidence that the review considered what AI scrapers can combine across pages (aggregated profile of staff, structure, technology, pricing)."
+    },
+    {
+      "subcategory_id": "RS.MA-01",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "RS.MA-01",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "RS.AN-03",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "RS.AN-03",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    }
+  ]
+}

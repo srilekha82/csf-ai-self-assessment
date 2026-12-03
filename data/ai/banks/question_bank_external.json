@@ -12,10 +12,12 @@
       "turns": 1,
       "questions": [
         {
-          "question_text": "How do your terms of use, contracts and licences set out what outside AI may do with your content and services, for example training on your content, using it in AI answers, scraping your site, or agents calling your services and APIs on behalf of users? How often are they reviewed against your legal position?"
+          "question_text": "How do your terms of use, contracts and licences set out what outside AI may do with your content and services, for example training on your content, using it in AI answers, scraping your site, or agents calling your services and APIs on behalf of users? How often are they reviewed against your legal position?",
+          "evidence_prompt": "The current terms of use, API terms and content licences with their clauses on AI training, AI answers, scraping and agent access, the sites and services they cover, and the record of their last legal review."
         },
         {
-          "question_text": "How do you enforce and monitor what your terms allow outside AI to do with your content and services, for example rules for AI crawlers, API terms and usage limits, spotting misuse, or legal follow-up? Who owns this?"
+          "question_text": "How do you enforce and monitor what your terms allow outside AI to do with your content and services, for example rules for AI crawlers, API terms and usage limits, spotting misuse, or legal follow-up? Who owns this?",
+          "evidence_prompt": "The current AI-crawler rules for each public site, the API usage limits and their settings, the procedure for spotting and following up misuse with its named owner, and the latest misuse case and action taken, if any."
         }
       ],
       "cis_refs": []
@@ -30,10 +32,12 @@
       "turns": 2,
       "questions": [
         {
-          "question_text": "How do you check that AI assistants and answer services describe your business and services correctly to customers, for example by asking them about you and reviewing how they read your site and documentation? Who does this?"
+          "question_text": "How do you check that AI assistants and answer services describe your business and services correctly to customers, for example by asking them about you and reviewing how they read your site and documentation? Who does this?",
+          "evidence_prompt": "The record of the latest check of how AI assistants and answer services describe the business (questions asked, answers found, corrections made), the services and sites it covered, and its named owner."
         },
         {
-          "question_text": "How do you plan to keep serving customers if a change at an AI platform you have no say over suddenly stops it sending customers to you, for example other ways for customers to reach you? Who owns that plan?"
+          "question_text": "How do you plan to keep serving customers if a change at an AI platform you have no say over suddenly stops it sending customers to you, for example other ways for customers to reach you? Who owns that plan?",
+          "evidence_prompt": "The continuity plan or risk entry for losing customers sent by AI platforms, the other customer channels it lists, its named owner and the date it was last reviewed."
         }
       ],
       "cis_refs": []
@@ -50,7 +54,8 @@
       "turns": 2,
       "questions": [
         {
-          "question_text": "When a risk from AI outside the organisation comes up, for example AI-enabled fraud and impersonation or dependence on AI platforms between you and your customers, how do you decide whether it is within the level of risk you accept? Who makes that call?"
+          "question_text": "When a risk from AI outside the organisation comes up, for example AI-enabled fraud and impersonation or dependence on AI platforms between you and your customers, how do you decide whether it is within the level of risk you accept? Who makes that call?",
+          "evidence_prompt": "The current risk appetite or tolerance statement with its section on risks from AI outside the organisation, its approval record, and the latest decision made against it on such a risk, if any."
         }
       ],
       "cis_refs": []
@@ -70,7 +75,8 @@
       "turns": 1,
       "questions": [
         {
-          "question_text": "Who has the authority to block or disable outside access quickly when automated callers, for example other people's AI agents calling your services, abuse it, and how is that authority made known to the people who must act on it?"
+          "question_text": "Who has the authority to block or disable outside access quickly when automated callers, for example other people's AI agents calling your services, abuse it, and how is that authority made known to the people who must act on it?",
+          "evidence_prompt": "The role description or authority matrix naming who may block or disable outside access, the procedure or runbook they follow, the training or briefing record for those who act on it, and the latest use, if any."
         }
       ]
     },
@@ -89,7 +95,8 @@
       "turns": 1,
       "questions": [
         {
-          "question_text": "How does your inventory of software, services and systems record which of them outside callers, including bots and AI agents, can reach and through what interface, for example an API or an MCP server in front of cloud resources? Who keeps that part of the inventory current?"
+          "question_text": "How does your inventory of software, services and systems record which of them outside callers, including bots and AI agents, can reach and through what interface, for example an API or an MCP server in front of cloud resources? Who keeps that part of the inventory current?",
+          "evidence_prompt": "An extract of the inventory showing the externally reachable entries with their interface (API, MCP server or other), the share of systems it covers, its named owner and the date it was last updated."
         }
       ]
     },
@@ -105,7 +112,8 @@
       "turns": 1,
       "questions": [
         {
-          "question_text": "How do you identify and record threats from AI outside the organisation, for example AI-enabled attackers, other organisations' agents and scrapers, or AI platforms between you and your customers? How often is the record updated?"
+          "question_text": "How do you identify and record threats from AI outside the organisation, for example AI-enabled attackers, other organisations' agents and scrapers, or AI platforms between you and your customers? How often is the record updated?",
+          "evidence_prompt": "The current threat register or threat assessment with its entries for AI outside the organisation, the sources it draws on, and the dates of its last two updates."
         }
       ],
       "cis_refs": []
@@ -122,7 +130,8 @@
       "turns": 2,
       "questions": [
         {
-          "question_text": "How have you re-rated the likelihood and impact of threats, and the priorities set from those ratings, now that outside AI makes some attacks cheap and frequent, for example personalised phishing, deepfake calls, automated probing, or a change at an AI platform cutting off your customers at once? Where are the new ratings recorded, for example a risk register or knowledge base?"
+          "question_text": "How have you re-rated the likelihood and impact of threats, and the priorities set from those ratings, now that outside AI makes some attacks cheap and frequent, for example personalised phishing, deepfake calls, automated probing, or a change at an AI platform cutting off your customers at once? Where are the new ratings recorded, for example a risk register or knowledge base?",
+          "evidence_prompt": "The risk register entries for AI-enabled threats showing their earlier and current likelihood and impact ratings, the date and approver of the re-rating, and any priorities or treatment plans changed as a result."
         }
       ],
       "cis_refs": []
@@ -138,7 +147,8 @@
       "turns": 1,
       "questions": [
         {
-          "question_text": "When you confirm who someone is by seeing or hearing them, for example at customer onboarding, a help-desk password reset or a supplier asking to change bank details, how do you check that the face, voice or document is not an AI-made fake? Who decides which of these requests need that extra check?"
+          "question_text": "When you confirm who someone is by seeing or hearing them, for example at customer onboarding, a help-desk password reset or a supplier asking to change bank details, how do you check that the face, voice or document is not an AI-made fake? Who decides which of these requests need that extra check?",
+          "evidence_prompt": "The identity-proofing procedure for each request type relying on sight or sound (onboarding, help-desk resets, bank-detail changes), the extra checks it requires, who approved that list, and a recent completed check record."
         }
       ],
       "cis_refs": []
@@ -158,7 +168,8 @@
       "turns": 1,
       "questions": [
         {
-          "question_text": "How do you train staff to check a request for money, access or data through a second, known channel, even when the message is fluent and personal or the voice or video seems to be a manager or supplier they know? How often is this tested?"
+          "question_text": "How do you train staff to check a request for money, access or data through a second, known channel, even when the message is fluent and personal or the voice or video seems to be a manager or supplier they know? How often is this tested?",
+          "evidence_prompt": "The awareness training material on verifying requests through a second known channel, the staff groups and completion rate it covers, and the results of the latest phishing or voice and video impersonation test."
         }
       ]
     },
@@ -195,10 +206,12 @@
       "turns": 1,
       "questions": [
         {
-          "question_text": "How does your incident response plan handle an incident caused by AI from outside, for example blocking an outside agent or automated source quickly and quarantining the content that steered it so it cannot steer the next one?"
+          "question_text": "How does your incident response plan handle an incident caused by AI from outside, for example blocking an outside agent or automated source quickly and quarantining the content that steered it so it cannot steer the next one?",
+          "evidence_prompt": "The incident response plan section or playbook for incidents caused by outside AI (blocking an agent or source, quarantining steering content), the date it was last tested or exercised, and the latest such incident record, if any."
         },
         {
-          "question_text": "How do you update the response plan from each new AI-enabled attack, your own and those reported publicly, such as a new deepfake or agent technique? Who owns those updates?"
+          "question_text": "How do you update the response plan from each new AI-enabled attack, your own and those reported publicly, such as a new deepfake or agent technique? Who owns those updates?",
+          "evidence_prompt": "The response plan's change log showing updates made from new AI-enabled attack techniques, the internal cases and public sources each update drew on, its named owner and the date of the latest update."
         }
       ]
     },
@@ -217,15 +230,17 @@
       "turns": 1,
       "questions": [
         {
-          "question_text": "When an outside AI agent has caused harm, how do you trace its actions back to the content that steered it, for example an email, document or web page with hidden instructions, using records of which agent acted, what it read and what it did?"
+          "question_text": "When an outside AI agent has caused harm, how do you trace its actions back to the content that steered it, for example an email, document or web page with hidden instructions, using records of which agent acted, what it read and what it did?",
+          "evidence_prompt": "The post-incident analysis procedure for agent-caused harm, the logs it relies on (agent identity, content read, actions) with their retention, and the latest such analysis record, if any."
         },
         {
-          "question_text": "How is what each such incident shows about new ways of steering AI recorded and fed back into detection and the response plan? Who makes sure it happens?"
+          "question_text": "How is what each such incident shows about new ways of steering AI recorded and fed back into detection and the response plan? Who makes sure it happens?",
+          "evidence_prompt": "The record where lessons on new ways of steering AI are logged, the detection rules or response plan changes made from them with dates, and the named owner who checks the follow-up is done."
         }
       ]
     }
   },
-  "source_sha": "55b78a92a6fecd25",
+  "source_sha": "67e97948ec17253f",
   "built_on": "2026-12-01",
   "guide_sha256_16": {
     "LLM": "fae3d032d78cd956",
