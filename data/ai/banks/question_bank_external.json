@@ -174,21 +174,25 @@
       ]
     },
     "PR.DS-01": {
-      "threat": "Web pages and public documents can give away more than intended: AI scrapers collect, analyse and summarise them at scale, so details that are harmless one page at a time (staff names, internal structure, technology used, pricing logic) add up to a usable profile for attackers and competitors.",
+      "threat": "Web pages and public documents can give away more than intended: AI scrapers collect, analyse and summarise them at scale, so details that are harmless one page at a time (staff names, internal structure, technology used, pricing logic) add up to a usable profile for attackers and competitors. Data that was never meant to be public but can be reached (open storage, shared links, exposed backups) or is stolen can now be found by AI crawlers and analysed at scale in minutes, so unencrypted data is worth far more to an attacker. Encryption and access control of stored data, especially where outsiders could reach it, matter more.",
       "impact": [
         "data"
       ],
       "status": "pass",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "How do you review what your public web pages and documents give away when AI tools can collect and combine them at scale, for example staff names, internal structure, technology used or pricing logic? Who decides what is removed?",
+          "evidence_prompt": "The latest review, if any, of public pages and documents that judged what AI tools could combine across them (for example an AI-built profile of staff, structure, technology or pricing), the sites it covered, the items removed or changed as a result, and who approved them."
+        },
+        {
+          "question_text": "How do you find your own stored data that outsiders could reach, for example open cloud storage, shared links or exposed backups, and make sure it is encrypted and closed before AI crawlers or attackers using AI find and mine it? How often is this checked?"
+        }
+      ],
       "cis_refs": [
         "LLM-3.11",
         "MCP-3.11",
         "AGENT-3.11"
-      ],
-      "turns": 1,
-      "questions": [
-        {
-          "question_text": "How do you review what your public web pages and documents give away when AI tools can collect and combine them at scale, for example staff names, internal structure, technology used or pricing logic? Who decides what is removed?"
-        }
       ]
     },
     "RS.MA-01": {
@@ -240,8 +244,8 @@
       ]
     }
   },
-  "source_sha": "67e97948ec17253f",
-  "built_on": "2026-12-01",
+  "source_sha": "818ef06d7a5b189c",
+  "built_on": "2026-12-03",
   "guide_sha256_16": {
     "LLM": "fae3d032d78cd956",
     "MCP": "4faa140a9b5f3071",

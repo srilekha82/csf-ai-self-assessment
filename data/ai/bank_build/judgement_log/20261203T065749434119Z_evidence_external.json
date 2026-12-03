@@ -1,0 +1,45 @@
+{
+  "recorded_at": "2026-12-03T06:57:49.433932+00:00",
+  "step": "ai_evidence",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_rmf_evidence_writer.md",
+      "sha": "03e10acd01e32f83"
+    },
+    {
+      "path": "prompts/ai_rmf_evidence_evaluator.md",
+      "sha": "e9df4cd62a9fda7e"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/evidence_external3.json",
+    "sha": "7305dc67840c10c9"
+  },
+  "store": {
+    "path": "data/ai/banks/question_bank_external.json",
+    "sha": "828630fe3a0fbdb9"
+  },
+  "output_snapshot": {
+    "PR.DS-01": {
+      "1": "The latest review, if any, of public pages and documents that judged what AI tools could combine across them (for example an AI-built profile of staff, structure, technology or pricing), the sites it covered, the items removed or changed as a result, and who approved them.",
+      "2": "The latest scan or report, if any, of stored data reachable from outside (open cloud storage, public or shared links, exposed backups), the storage accounts and backup locations it covered, each item found and how it was closed or encrypted, the scan schedule, and the encryption-at-rest settings for those stores."
+    }
+  },
+  "review": [
+    {
+      "subcategory_id": "PR.DS-01",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "PR.DS-01",
+      "question_number": 2,
+      "verdict": "fail",
+      "reason": "Check 1: names a standard external-exposure scan with nothing showing the practice changed for the AI threat (e.g. scan frequency or scope set because AI crawlers find and mine exposed data in minutes); it would fit the same question without AI."
+    }
+  ]
+}
