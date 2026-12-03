@@ -1492,7 +1492,8 @@
           "roles": [
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The procedure or channel that gathers complaints, error rates and incident reports for the models you build, the risk register or tracker entries it feeds, if any, the models it covers and the date of its latest entry."
         }
       ],
       "decided_by": "human"
@@ -1789,5 +1790,5 @@
     "MCP": "4faa140a9b5f3071",
     "AGENT": "824ab8a2e829a11a"
   },
-  "source_sha": "97e23d8ad417f3df"
+  "source_sha": "f57579d7d9776106"
 }

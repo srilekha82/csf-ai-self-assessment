@@ -1,0 +1,56 @@
+{
+  "recorded_at": "2026-12-03T08:51:22.665956+00:00",
+  "step": "ai_evidence",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_rmf_evidence_writer.md",
+      "sha": "f06a42bc63a42dd2"
+    },
+    {
+      "path": "prompts/ai_rmf_evidence_evaluator.md",
+      "sha": "433496a1c31dfe6a"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/evidence_foundation2.json",
+    "sha": "14db74011f84583a"
+  },
+  "store": {
+    "path": "data/ai/banks/question_bank_ai_rmf_foundation.json",
+    "sha": "51b0d978d0a5e5dd"
+  },
+  "output_snapshot": {
+    "GOVERN 2.1": {
+      "3": "The documented reporting line or procedure for raising AI risks and issues, the latest AI risk report or meeting minutes sent to senior management, if any, with its date, and the AI systems and teams it covers."
+    },
+    "MEASURE 1.2": {
+      "3": "The list of third-party AI services, data and tools in use with the person who monitors each, the monitoring or provider notification settings, if any, and the record of the latest provider model change or outage noticed, if any."
+    },
+    "MEASURE 3.1": {
+      "4": "The procedure or channel that gathers complaints, error rates and incident reports for the models you build, the risk register or tracker entries it feeds, if any, the models it covers and the date of its latest entry."
+    }
+  },
+  "review": [
+    {
+      "subcategory_id": "GOVERN 2.1",
+      "question_number": 3,
+      "verdict": "fail",
+      "reason": "Check 4: asserts a 'documented reporting line or procedure' without 'if any'; the question only presumes risks are shared, possibly informally."
+    },
+    {
+      "subcategory_id": "MEASURE 1.2",
+      "question_number": 3,
+      "verdict": "fail",
+      "reason": "Check 4: assumes a list of third-party AI services exists and that a named person monitors each one, without 'if any'."
+    },
+    {
+      "subcategory_id": "MEASURE 3.1",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    }
+  ]
+}
