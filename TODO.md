@@ -29,9 +29,11 @@ the AI banks are next.
      editing the 6-subcategory pilot in `questions_foundation.xlsx`; the other 25 are rebuilt from it after acceptance.
      Area questions stay shared (running an agent or logging prompts is the same practice); fix only MEASURE 2.1/1.3
      wording that assumes the client built the AI. needs_areas filters an organisation-wide question by type of use.
-   - Volume: AI RMF ~300 questions for a client that builds and uses AI, against ~106 on the CSF sheet. Decide how to
-     make it manageable: an Owner column (Legal, IT, Data, HR ...) to split it by control owner, a cap per
-     subcategory, or core / detail questions.
+   - Volume (own session): AI RMF ~300 questions for a client that builds and uses AI, against ~106 on the CSF sheet.
+     Make the AI RMF sheet leaner along CSET's lines: one core question per subcategory and group that every client
+     gets, the others marked as detail (asked only when the core answer shows the practice exists, or left to the
+     assessor); plus an Owner column (Legal, IT, Data, HR ...) to split it by control owner. Until then each group gets
+     at most 4 organisation-wide questions per subcategory (the user, 2026-12-03).
    - Client-facing jargon: Question Type shows full_discovery / confirmatory / gap; Confidence shows "LOW — bank entry
      flagged ..." on many CSF rows; Source shows Playbook action ids. Give plain labels to Question Type and move or
      hide Source and Confidence (also makes the sheets narrower).
