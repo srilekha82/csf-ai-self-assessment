@@ -35,8 +35,19 @@ the AI banks are next.
    Include the **overlap check**: questions that ask the same thing twice, between sheets (External AI GV.RM-02 risk
    appetite for outside AI vs AI RMF GOVERN 1.3 AI risk tolerance; External AI PR.AT-01 vs AI RMF GOVERN 2.2 training)
    or within the AI RMF sheet (GOVERN 6.1 third-party AI rules vs the vendor AI area questions): keep, merge or drop.
-   Until then each group gets at most 4 organisation-wide questions per subcategory. Then the final end-to-end run. It may mean
-   rebuilding part of the AI banks.
+   Until then each group gets at most 4 organisation-wide questions per subcategory. It may mean rebuilding part of the
+   AI banks; tagging the existing questions (core / detail, owner, keep / merge / drop) comes first.
+   **CSF sheet volume, decide in the same session:**
+   - The finance bank is 313 questions (CSET's CSF 2.0 question plus 207 from ACET, the FFIEC assessment CSET maps to
+     CSF 2.0; saas_cloud adds 63 from SSG IT), against 106 for the other sectors, so a finance client gets ~190-220 CSF
+     questions (up to 4 per subcategory) instead of ~107. Decide whether the sector detail is core or detail, as for
+     the AI RMF sheet.
+   - An ISO 27001 client with an SoA gets more CSF questions than one without (finance: 223 vs 193), because
+     `data/csf/scope_rules.json` `states` gives "implemented" the gap type (up to 3 questions: what you do beyond the
+     certification) while "no SoA" is confirmatory (up to 2). Proposed: "implemented" -> confirmatory with high
+     confidence (the SoA proves coverage: just show the evidence); "no SoA" stays confirmatory with low confidence;
+     not implemented / excluded / unreadable stay full_discovery. A data change only, no bank rebuild.
+   Then the final end-to-end run.
 5. **Docs refactor** (after step 4): each fact in one place. A script's own header (what it does, Called by / Input / Output, how to
    run it) and the guide's diagrams (how the scripts fit together); the guide's step lists and tables point to them
    instead of repeating them. Bring up to date:
