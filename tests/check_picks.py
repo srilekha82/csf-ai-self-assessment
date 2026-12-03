@@ -107,7 +107,10 @@ def check_external(run_dir: Path) -> list[str]:
         if got[sid].get("threat") != want[sid]["threat"]:
             problems.append(f"External AI {sid}: threat differs from the bank")
         if got[sid].get("evidence_prompt") != "\n".join(core[sid]["implementation_examples"]):
-            problems.append(f"External AI {sid}: Evidence Required is not NIST's implementation examples")
+            problems.append(f"External AI {sid}: the fallback Evidence Required is not NIST's implementation examples")
+        if [q.get("evidence_prompt") for q in got[sid]["questions"]] != \
+                [q.get("evidence_prompt") for q in want[sid]["questions"]]:
+            problems.append(f"External AI {sid}: a question's evidence line is not the bank's")
     return problems
 
 

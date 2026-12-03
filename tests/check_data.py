@@ -87,8 +87,12 @@ class QuestionnaireTemplate(unittest.TestCase):
         from config import AI_AREAS, AI_AREA_LABELS, AI_QUESTION_RULES, QUESTIONNAIRE_TEMPLATE
         wb = openpyxl.load_workbook(QUESTIONNAIRE_TEMPLATE)
         for framework, spec in WQ.FRAMEWORKS.items():
-            heads = {c.value for c in wb[spec["sheet"]][1]}
+            heads = {c.value for c in wb[spec["sheet"]][WQ.HEADER_ROW]}
             self.assertLessEqual(set(WQ.row_values(framework, {}, 0, {})) | {"Answer", "Evidence"}, heads, framework)
+            self.assertIn(spec["sheet"], WQ.TEXT["instructions"], framework)            # its instruction line
+        self.assertLessEqual(set(WQ.TEXT["question_type_labels"]),
+                             set(json.loads((Path(__file__).parent.parent / "data/common/intake_options.json")
+                                            .read_text())["severity_order"]))         # a label per question type
         inv = json.loads(AI_QUESTION_RULES.read_text())["ai_system_inventory"]
         labels = json.loads(AI_AREA_LABELS.read_text())["labels"]
         areas = [labels[a["id"]] for a in json.loads(AI_AREAS.read_text())["ai_areas"]]

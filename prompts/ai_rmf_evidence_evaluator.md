@@ -5,7 +5,8 @@ this file. Do not read any other file.
 
 ## Fail a prompt if ANY of these is true
 1. **Does not fit.** It asks for evidence of something other than what its question asks, or of a different area than
-   the question's `areas`.
+   the question's `areas`. External AI (`bank: "external"`): it does not show the practice changed for the item's
+   `threat`, or it assumes the organisation uses AI of its own.
 2. **Generic.** It would fit most questions ("policy document, screenshot or process owner") instead of naming the
    artefacts that show this practice.
 3. **Asks instead of anchoring.** It repeats the question, adds a new question, or can be answered yes / no.

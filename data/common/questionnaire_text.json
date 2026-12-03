@@ -1,0 +1,18 @@
+{
+  "description": "Client-facing text of the questionnaire, written by write_questionnaire.py into the template (templates/questionnaire_template.xlsx) on every run. instructions: the line above the column headers of each question sheet; column_notes: the note on a column header (hover in Excel); question_type_labels: what the Question Type column shows for each question type (the drafts keep the type id). Decided by the user 2026-12-02: the CSF questions keep CSET's wording, and every sheet asks for the detail in the Answer and Evidence columns.",
+  "instructions": {
+    "CSF Questionnaire": "For each question, describe in the Answer column how this is done in your organisation: what is done, who does it and how often. A 'Yes' or 'No' on its own cannot be scored. In the Evidence column, name what shows it (see Evidence Required).",
+    "AI RMF Questionnaire": "For each question, describe in the Answer column how this is done for your AI: what is done, who does it and how often. A 'Yes' or 'No' on its own cannot be scored. In the Evidence column, name what shows it (see Evidence Required). The Area column says which of your AI areas a question is about; the AI areas sheet explains each one.",
+    "External AI Questionnaire": "These questions are about AI outside your organisation (other people's AI agents, scrapers, AI-made phishing and deepfakes) and are asked of every organisation, whether it uses AI or not. Describe in the Answer column what you do: what, who and how often. A 'Yes' or 'No' on its own cannot be scored. In the Evidence column, name what shows it (see Evidence Required)."
+  },
+  "column_notes": {
+    "Answer": "Describe how this is done in practice: what is done, who does it and how often. If it is not done, say so and why (e.g. not applicable to you).",
+    "Evidence": "Name the document, record, setting or system that shows it: its title, owner, where it is kept and its date. Use Evidence Required as a guide.",
+    "Evidence Required": "What an assessor will ask to see for this question."
+  },
+  "question_type_labels": {
+    "full_discovery": "Describe in full",
+    "gap": "What you do beyond your certification",
+    "confirmatory": "Confirm with evidence"
+  }
+}

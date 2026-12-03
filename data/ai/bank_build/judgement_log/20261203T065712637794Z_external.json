@@ -1,0 +1,39 @@
+{
+  "recorded_at": "2026-12-03T06:57:12.637588+00:00",
+  "step": "ai_external",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_external_question_generator.md",
+      "sha": "4de1ff8da9754e17"
+    },
+    {
+      "path": "prompts/ai_external_question_evaluator.md",
+      "sha": "5ceb2ad12d881d90"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/ext5_record.json",
+    "sha": "44ad4e068c34e5b1"
+  },
+  "store": {
+    "path": "data/ai/banks/question_bank_external.json",
+    "sha": "0308f1a82c114ddd"
+  },
+  "output_snapshot": {
+    "PR.DS-01": {
+      "status": "pass",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "How do you review what your public web pages and documents give away when AI tools can collect and combine them at scale, for example staff names, internal structure, technology used or pricing logic? Who decides what is removed?"
+        },
+        {
+          "question_text": "How do you find your own stored data that outsiders could reach, for example open cloud storage, shared links or exposed backups, and make sure it is encrypted and closed before AI crawlers or attackers using AI find and mine it? How often is this checked?"
+        }
+      ]
+    }
+  }
+}

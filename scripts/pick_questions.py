@@ -302,7 +302,8 @@ def pick_external(run_dir: Path, ev) -> tuple[list, list, str]:
             not_asked.append(sid)
             continue
         cis = X.cis_reference(e["cis_refs"], r)
-        questions = [{"question_text": q["question_text"], "source_reference": "", "cis_reference": cis}
+        questions = [{"question_text": q["question_text"], "source_reference": "", "cis_reference": cis,
+                      **({"evidence_prompt": q["evidence_prompt"]} if q.get("evidence_prompt") else {})}
                      for q in e["questions"]]
         entries.append(draft_entry(sid, sid.split(".")[0], core[sid]["subcategory_text"], "full_discovery", questions,
                                    csf_evidence_prompt(core[sid], frames), "", threat=e["threat"], impact=e["impact"]))

@@ -199,10 +199,15 @@ def validate_questions(data, bank: str, inp: dict, ctx: dict) -> list[str]:
 EVIDENCE_MAX_CHARS = TEXT_LIMITS["evidence_max_chars"]
 
 
+def evidence_bank_path(bank: str) -> Path:
+    """The bank file the evidence pass writes to: an AI RMF bank (foundation, areas) or the External AI bank."""
+    return AI_BANK_EXTERNAL if bank == "external" else ai_bank_path(bank, AI_BANKS)
+
+
 def evidence_targets(bank: str) -> dict[tuple[str, int], dict]:
     """{(subcategory, question number 1-based): question} for the bank's questions with no evidence_prompt yet."""
-    doc = load_json(ai_bank_path(bank, AI_BANKS), f"{bank} bank")
-    return {(sid, n): q for sid, e in doc["subcategories"].items() for n, q in enumerate(e["questions"], 1)
+    doc = load_json(evidence_bank_path(bank), f"{bank} bank")
+    return {(sid, n): q for sid, e in doc["subcategories"].items() for n, q in enumerate(e.get("questions") or [], 1)
             if not q.get("evidence_prompt")}
 
 
@@ -514,7 +519,7 @@ def store_evidence(data: dict, args, inp: dict) -> tuple[Path, str]:
     """Store the evidence lines the evaluator passed in their bank; returns (path, summary)."""
     review = load_json(Path(args.review), "review file")
     failed = {(v["subcategory_id"], v["question_number"]) for v in review if v["verdict"] == "fail"}
-    path = ai_bank_path(args.bank, AI_BANKS)
+    path = evidence_bank_path(args.bank)
     bank = load_json(path, path.name)
     stored = 0
     for sid, per in data.items():

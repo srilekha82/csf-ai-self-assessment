@@ -36,24 +36,28 @@ import sys
 from pathlib import Path
 
 import openpyxl
+from openpyxl.comments import Comment
 from openpyxl.styles import Alignment, Font
 from openpyxl.utils import get_column_letter
 
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (AI_AREA_LABELS, AI_AREAS, AI_FUNCTION_ORDER, AI_QUESTION_BANKS, AI_QUESTION_RULES,  # noqa: E402
-                     CSF_FUNCTION_ORDER, QUESTIONNAIRE_TEMPLATE, run_file)
+                     CSF_FUNCTION_ORDER, QUESTIONNAIRE_TEMPLATE, QUESTIONNAIRE_TEXT, run_file)
 import audit  # noqa: E402
 
 FRAMEWORKS = {"csf": {"sheet": "CSF Questionnaire", "order": CSF_FUNCTION_ORDER},
               "ai": {"sheet": "AI RMF Questionnaire", "order": AI_FUNCTION_ORDER},
               "external": {"sheet": "External AI Questionnaire", "order": CSF_FUNCTION_ORDER}}
+HEADER_ROW = 2   # row 1 of a question sheet is the instruction line (questionnaire_text.json), row 2 the headers
+TEXT = json.loads(QUESTIONNAIRE_TEXT.read_text())
 LEGEND_SHEET = "AI areas"   # what each name in the AI RMF sheet's Area column means (fill_legend)
 
 
 def row_values(framework: str, entry: dict, q_num: int, q: dict) -> dict:
     """{header: value} for one question row. Answer and Evidence stay blank for the client."""
     row = {"Function": entry.get("function", ""), "Subcategory ID": entry.get("subcategory_id", ""), "Q#": q_num,
-           "Outcome": entry.get("outcome", ""), "Question Type": entry.get("question_type", ""),
+           "Outcome": entry.get("outcome", ""),
+           "Question Type": TEXT["question_type_labels"].get(entry.get("question_type", ""), entry.get("question_type", "")),
            "Question": q.get("question_text", ""), "Source": q.get("source_reference", ""),
            "Confidence": entry.get("confidence_flag", ""), "Evidence Required": entry.get("evidence_prompt", "")}
     if framework == "ai":
@@ -62,32 +66,48 @@ def row_values(framework: str, entry: dict, q_num: int, q: dict) -> dict:
                     "Evidence Required": q.get("evidence_prompt") or entry.get("evidence_prompt", "")})
     if framework == "external":
         row.update({"AI threat": entry.get("threat", ""), "Impact": ", ".join(entry.get("impact", [])),
-                    "Source": "External AI bank", "CIS Reference": q.get("cis_reference", "")})
+                    "Source": "External AI bank", "CIS Reference": q.get("cis_reference", ""),
+                    "Evidence Required": q.get("evidence_prompt") or entry.get("evidence_prompt", "")})
     return row
 
 
 def fill_questions(ws, framework: str, entries: list[dict]) -> int:
     """Clear the sheet below its header and write one row per question; returns the number of rows."""
-    columns = {c.value: c.column for c in ws[1] if c.value}
+    columns = {c.value: c.column for c in ws[HEADER_ROW] if c.value}
     missing = sorted(set(row_values(framework, {}, 0, {})) - set(columns))
     if missing:
         sys.exit(f"[write_questionnaire] ERROR: the template's '{ws.title}' sheet has no column {missing}; "
                  f"fix {QUESTIONNAIRE_TEMPLATE.name}. Nothing written.")
-    if ws.max_row > 1:
-        ws.delete_rows(2, ws.max_row - 1)
+    if ws.max_row > HEADER_ROW:
+        ws.delete_rows(HEADER_ROW + 1, ws.max_row - HEADER_ROW)
+    guide(ws, columns)
     bank_order = {b: i for i, b in enumerate(AI_QUESTION_BANKS)}
     order = FRAMEWORKS[framework]["order"]
     entries = sorted(entries, key=lambda e: (order.get(e.get("function", ""), 99), e.get("subcategory_id", ""),
                                              bank_order.get(e.get("bank"), 9)))
-    row = 2
+    row = HEADER_ROW + 1
     for entry in entries:
         for q_num, q in enumerate(entry.get("questions", []), 1):
             for header, value in row_values(framework, entry, q_num, q).items():
                 ws.cell(row=row, column=columns[header], value=value).alignment = Alignment(wrap_text=True,
                                                                                             vertical="top")
             row += 1
-    ws.auto_filter.ref = f"A1:{get_column_letter(ws.max_column)}{max(row - 1, 1)}"
-    return row - 2
+    ws.auto_filter.ref = f"A{HEADER_ROW}:{get_column_letter(ws.max_column)}{max(row - 1, HEADER_ROW)}"
+    return row - HEADER_ROW - 1
+
+
+def guide(ws, columns: dict) -> None:
+    """The sheet's instruction line above the headers, and a note on the Answer, Evidence and Evidence Required
+    headers (questionnaire_text.json): what a scorable answer and its evidence look like."""
+    last = get_column_letter(max(columns.values()))
+    if f"A1:{last}1" not in {str(r) for r in ws.merged_cells.ranges}:
+        ws.merge_cells(f"A1:{last}1")
+    ws["A1"].value = TEXT["instructions"][ws.title]
+    ws["A1"].alignment = Alignment(wrap_text=True, vertical="top")
+    ws["A1"].font = Font(italic=True)
+    for header, note in TEXT["column_notes"].items():
+        if header in columns:
+            ws.cell(row=HEADER_ROW, column=columns[header]).comment = Comment(note, "Questionnaire")
 
 
 def fill_legend(wb, usage_path: Path) -> str:
