@@ -192,10 +192,12 @@ def validate_questions(data, bank: str, inp: dict, ctx: dict) -> list[str]:
         else:
             fc = ctx["foundation_count"]
             lo, hi, extra = fc["min"], fc["max"], fc["producer_only_extra"]
-            shared = sum(1 for q in qs if q["roles"] != ["producer"])
-            if not lo <= len(qs) <= hi + extra or shared > hi:
-                errors.append(f"{sid}: {len(qs)} questions ({shared} not producer-only); a foundation subcategory has "
-                              f"{lo} to {hi}, plus up to {extra} asked of producers only")
+            asked = {role: sum(1 for q in qs if role in q["roles"]) for role in ("none", "consumer", "producer")}
+            limit = {"none": hi, "consumer": hi, "producer": hi + extra}
+            if len(qs) < lo or any(asked[r] > limit[r] for r in asked):
+                errors.append(f"{sid}: asked of none {asked['none']}, consumer {asked['consumer']}, producer "
+                              f"{asked['producer']}; a foundation subcategory has at least {lo} question and asks each "
+                              f"group at most {hi} (producers {hi + extra})")
             for role in ("consumer", "producer"):
                 if not any(role in q["roles"] and not q["producer_flags"] for q in qs):
                     errors.append(f"{sid}: no {role} question without producer flags (every {role} is scored on it)")

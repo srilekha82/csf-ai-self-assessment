@@ -7,66 +7,63 @@
       "questions": [
         {
           "question_text": "How does your organisation find out which laws and regulations apply to AI in your organisation, for example the EU AI Act, data protection or sector rules, and keep track of changes to them? Who owns this?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 1.1 — suggested action 1"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": []
         },
         {
           "question_text": "Where does your organisation record the legal and regulatory requirements that apply to its AI, for example a register linking each requirement to the AI systems it affects? How often is this record reviewed?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 1.1 — suggested action 1",
             "GOVERN 1.1 — suggested action 2"
           ],
-          "cis_refs": []
-        },
-        {
-          "question_text": "Before an AI system is put into use, how is it checked against the legal and regulatory requirements that apply to it, for example data protection or telling people they are dealing with AI? Who signs this off?",
+          "cis_refs": [],
           "roles": [
-            "consumer",
-            "producer"
+            "consumer"
           ],
-          "producer_flags": [],
-          "playbook_refs": [
-            "GOVERN 1.1 — suggested action 2"
-          ],
-          "cis_refs": []
+          "producer_flags": []
         },
         {
           "question_text": "How are staff who choose, use or oversee AI trained on the legal and regulatory rules that affect their work with it? How often is this training refreshed?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 1.1 — suggested action 3"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": []
         },
         {
-          "question_text": "How are legal and regulatory requirements taken into account when your teams design, train or tune your own models, for example rules on using personal or copyrighted data for training? Who checks this?",
+          "question_text": "What safeguard documentation or notices do you provide to the users of the AI you build?",
+          "playbook_refs": [
+            "GOVERN 1.1 — suggested action 3"
+          ],
+          "cis_refs": [],
           "roles": [
             "producer"
           ],
-          "producer_flags": [],
+          "producer_flags": []
+        },
+        {
+          "question_text": "How are legal and regulatory requirements taken into account when your teams design, train or tune your own models, for example rules on using personal or copyrighted data for training? Who checks this?",
           "playbook_refs": [
             "GOVERN 1.1 — suggested action 2",
             "GOVERN 1.1 — suggested action 3"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": []
         }
-      ]
+      ],
+      "decided_by": "human"
     },
     "GOVERN 1.2": {
       "status": "pass",
@@ -80,8 +77,7 @@
           ],
           "cis_refs": [],
           "roles": [
-            "consumer",
-            "producer"
+            "consumer"
           ],
           "producer_flags": [],
           "evidence_prompt": "The current AI policy or AI risk procedure with its version and approval date, where it is published, and the record of how its latest change was communicated (notice, training or acknowledgement) and to which teams."
@@ -95,8 +91,7 @@
           ],
           "cis_refs": [],
           "roles": [
-            "consumer",
-            "producer"
+            "consumer"
           ],
           "producer_flags": [],
           "evidence_prompt": "For the most recent AI system approved or changed, its approval or change record, if any, showing the trustworthiness checks made and who made them, and the checklist or criteria used, if any, with the AI systems they apply to."
@@ -110,8 +105,7 @@
           ],
           "cis_refs": [],
           "roles": [
-            "consumer",
-            "producer"
+            "consumer"
           ],
           "producer_flags": [],
           "evidence_prompt": "The AI rules and the risk and data governance documents they reference, if any, showing how sensitive data used with AI and third-party AI are handled, the named owner who keeps them aligned and the last review date."
@@ -124,9 +118,20 @@
           ],
           "cis_refs": [],
           "roles": [
-            "none",
-            "consumer",
-            "producer"
+            "none"
+          ],
+          "producer_flags": [],
+          "evidence_prompt": "The list of approved AI tools, if any, and the latest discovery report or extract compared against it (software inventory, network or expense data), if any, with their dates and the teams, tools and data they cover."
+        },
+        {
+          "question_text": "How do you know whether anyone in your organisation uses AI tools or features, which are not approved? What process is followed to onboard new system and new users to these systems.",
+          "playbook_refs": [
+            "GOVERN 1.2 — suggested action 1",
+            "GOVERN 1.2 — suggested action 3"
+          ],
+          "cis_refs": [],
+          "roles": [
+            "consumer"
           ],
           "producer_flags": [],
           "evidence_prompt": "The list of approved AI tools, if any, and the latest discovery report or extract compared against it (software inventory, network or expense data), if any, with their dates and the teams, tools and data they cover."
@@ -187,20 +192,6 @@
       "turns": 2,
       "questions": [
         {
-          "question_text": "What information do you record about each AI system, for example its purpose, limits, known risks and test results? Where are these records kept?",
-          "playbook_refs": [
-            "GOVERN 1.4 — suggested action 1",
-            "GOVERN 1.4 — suggested action 16"
-          ],
-          "cis_refs": [],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
-          "evidence_prompt": "Two or three AI system records (model card, fact sheet or inventory entry) showing purpose, limits, known risks and test results, and the location where they are kept and who maintains them."
-        },
-        {
           "question_text": "How are the outcomes of your AI risk management (decisions, accepted risks, open actions) recorded so that people outside the AI team can see them, and who maintains that record?",
           "playbook_refs": [
             "GOVERN 1.4 — suggested action 17",
@@ -208,8 +199,7 @@
           ],
           "cis_refs": [],
           "roles": [
-            "consumer",
-            "producer"
+            "consumer"
           ],
           "producer_flags": [],
           "evidence_prompt": "The schedule or report of the last review of the AI risk management process, with findings, named owners for follow-up actions and their status."
@@ -221,7 +211,18 @@
           ],
           "cis_refs": [],
           "roles": [
-            "consumer",
+            "consumer"
+          ],
+          "producer_flags": [],
+          "evidence_prompt": "The disclosure procedure or communication approval record for AI use and risks to customers, regulators or the public, and the latest published statement or notice, if any, with its approver."
+        },
+        {
+          "question_text": "How do you decide what to tell customers, regulators or the public about the risks they face while using the models - does the information depend on your license agreement with them? How much generic idea is given so that your customers can make an informed choice",
+          "playbook_refs": [
+            "GOVERN 1.4 — suggested action 19"
+          ],
+          "cis_refs": [],
+          "roles": [
             "producer"
           ],
           "producer_flags": [],
@@ -235,8 +236,7 @@
           ],
           "cis_refs": [],
           "roles": [
-            "consumer",
-            "producer"
+            "consumer"
           ],
           "producer_flags": [],
           "evidence_prompt": "The index or repository listing of AI risk policies and procedures with version dates, plus onboarding, training or announcement evidence showing how the audiences were told of the latest change."
@@ -255,7 +255,6 @@
           ],
           "cis_refs": [],
           "roles": [
-            "consumer",
             "producer"
           ],
           "producer_flags": [],
@@ -268,8 +267,7 @@
           ],
           "cis_refs": [],
           "roles": [
-            "consumer",
-            "producer"
+            "consumer"
           ],
           "producer_flags": [],
           "evidence_prompt": "The AI incident handling procedure with version date, plus training attendance, drill record or announcement showing how the involved roles learned it and its latest change."
@@ -281,8 +279,7 @@
           ],
           "cis_refs": [],
           "roles": [
-            "consumer",
-            "producer"
+            "consumer"
           ],
           "producer_flags": [],
           "evidence_prompt": "The RACI, role description or policy section assigning AI monitoring and incident response to roles or teams, with its approval date and the named contacts."
@@ -295,8 +292,7 @@
           ],
           "cis_refs": [],
           "roles": [
-            "consumer",
-            "producer"
+            "consumer"
           ],
           "producer_flags": [],
           "evidence_prompt": "Minutes or a report of the latest review of AI monitoring and incident results, the reviewer names, the review frequency in the procedure, and any resulting change to AI risk management."
@@ -310,47 +306,47 @@
       "questions": [
         {
           "question_text": "In the 'AI systems' sheet, list each AI system your organisation uses or builds, with what it involves and the worst realistic outcome if it gets things wrong.",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 1.6 — suggested action 1",
             "GOVERN 1.6 — suggested action 3"
           ],
           "cis_refs": [],
-          "evidence_prompt": "The AI system inventory or register the list was drawn from, if any, with its last update date and which teams, vendors and AI features in other software it covers."
-        },
-        {
-          "question_text": "How are new or changed AI systems added to your list of AI systems, for example when an AI feature is bought or a model is retrained? Who keeps the list up to date?",
           "roles": [
             "consumer",
             "producer"
           ],
           "producer_flags": [],
+          "evidence_prompt": "The AI system inventory or register the list was drawn from, if any, with its last update date and which teams, vendors and AI features in other software it covers."
+        },
+        {
+          "question_text": "How are new or changed AI systems added to your list of AI systems, for example when an AI feature is bought? Or if you build models, what is the  process followed too record changes when you train/tune a new/existing model.Who keeps the list up to date?",
           "playbook_refs": [
             "GOVERN 1.6 — suggested action 1",
             "GOVERN 1.6 — suggested action 2"
           ],
           "cis_refs": [],
-          "evidence_prompt": "The procedure or intake step that adds new or changed AI systems to the inventory, its named owner, and the change history showing the most recent addition or update."
-        },
-        {
-          "question_text": "How is the detail kept about each AI system matched to its risk, for example links to its documentation, the data it uses and who to contact in an incident for the highest-criticality ones?",
           "roles": [
             "consumer",
             "producer"
           ],
           "producer_flags": [],
+          "evidence_prompt": "The procedure or intake step that adds new or changed AI systems to the inventory, its named owner, and the change history showing the most recent addition or update."
+        },
+        {
+          "question_text": "How is the detail kept about each AI system matched to its risk, for example links to its documentation, the data it uses and who to contact in an incident for the highest-criticality ones?",
           "playbook_refs": [
             "GOVERN 1.6 — suggested action 3",
             "GOVERN 1.6 — suggested action 4"
           ],
           "cis_refs": [],
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
           "evidence_prompt": "The entry, if any, for the highest-criticality AI system (documentation links, data used, incident contact) beside the entry for a lower-risk one, and the rule, if any, setting what detail each risk level needs."
         }
-      ]
+      ],
+      "decided_by": "human"
     },
     "GOVERN 1.7": {
       "status": "pass",
@@ -358,47 +354,59 @@
       "questions": [
         {
           "question_text": "When an AI system is retired or replaced, how do you carry it out safely, for example moving to the replacement and checking what depends on it? Who signs it off?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 1.7 — suggested action 1",
             "GOVERN 1.7 — suggested action 7",
             "GOVERN 1.7 — suggested action 4"
           ],
           "cis_refs": [],
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
           "evidence_prompt": "The AI system retirement or replacement procedure or checklist, and the completed record for the latest retirement, if any (dependency check, migration steps, sign-off with approver and date)."
         },
         {
-          "question_text": "What happens to the models, data and records of a retired AI system, and for how long are they kept?",
+          "question_text": "How do you inform your consumer when you decomission a model",
+          "playbook_refs": [
+            "GOVERN 1.7 — suggested action 1",
+            "GOVERN 1.7 — suggested action 7",
+            "GOVERN 1.7 — suggested action 4"
+          ],
+          "cis_refs": [],
           "roles": [
-            "consumer",
             "producer"
           ],
           "producer_flags": [],
+          "evidence_prompt": "The AI system retirement or replacement procedure or checklist, and the completed record for the latest retirement, if any (dependency check, migration steps, sign-off with approver and date)."
+        },
+        {
+          "question_text": "What happens to the models, data and records of a retired AI system, and for how long are they kept? How do you inform the consumers about them?",
           "playbook_refs": [
             "GOVERN 1.7 — suggested action 8",
             "GOVERN 1.7 — suggested action 10"
           ],
           "cis_refs": [],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
           "evidence_prompt": "The retention and disposal rules for retired AI models, training data, logs and records, and evidence for the latest retired system (deletion or archive record, retention period set), if any."
         },
         {
           "question_text": "Where is your procedure for retiring AI systems kept, and how do the people it applies to come to know it and its changes (for example onboarding, training, announcements)?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 1.7 — suggested action 1"
           ],
           "cis_refs": [],
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
           "evidence_prompt": "The AI retirement procedure with version date, and the onboarding, training or announcement evidence showing how the people it applies to learned of it and its latest change."
         }
-      ]
+      ],
+      "decided_by": "human"
     },
     "GOVERN 2.1": {
       "status": "pass",
@@ -406,66 +414,51 @@
       "questions": [
         {
           "question_text": "How are responsibilities for AI risk assigned in your organisation, for example who approves a new AI system, who monitors it and who acts when it goes wrong? Where is this recorded?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 2.1 — suggested action 1"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": []
         },
         {
-          "question_text": "How do the people with a part in AI risk, for example AI system owners, buyers and reviewers, come to know their responsibilities and changes to them? Who makes sure they are told?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
+          "question_text": "How do the people with a part in AI risk, for example AI system  buyers and reviewers, come to know their responsibilities and changes to them? Who makes sure they are told?",
           "playbook_refs": [
             "GOVERN 2.1 — suggested action 1"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": []
         },
         {
-          "question_text": "How do the people involved in AI risk, for example AI system owners, security, legal, compliance and risk, share AI risks and issues with each other and with senior management? How often?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
+          "question_text": "How do the people involved in AI risk share AI risks and issues with each other and with senior management? How often?",
           "playbook_refs": [
             "GOVERN 2.1 — suggested action 14",
             "GOVERN 2.1 — suggested action 18"
           ],
-          "cis_refs": []
-        },
-        {
-          "question_text": "How are conflicts of interest in decisions about AI handled, for example when the person approving an AI system is also the one who benefits from adopting it?",
+          "cis_refs": [],
           "roles": [
-            "consumer",
-            "producer"
+            "consumer"
           ],
-          "producer_flags": [],
-          "playbook_refs": [
-            "GOVERN 2.1 — suggested action 16",
-            "GOVERN 2.1 — suggested action 17"
-          ],
-          "cis_refs": []
+          "producer_flags": []
         },
         {
           "question_text": "How is testing of your own models kept independent from the team that builds them? Who can stop a release when tests fail?",
-          "roles": [
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 2.1 — suggested action 15"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": []
         }
-      ]
+      ],
+      "decided_by": "human"
     },
     "GOVERN 2.2": {
       "status": "pass",
@@ -498,19 +491,6 @@
           ],
           "producer_flags": [],
           "evidence_prompt": "The acknowledgement records for AI responsibilities (signed policy or system confirmation), and the latest communication about a significant AI system or policy change with its audience."
-        },
-        {
-          "question_text": "How do you check that AI risk training has worked, for example through tests, refresher cycles or tracking who has not completed it? Who follows up on gaps?",
-          "playbook_refs": [
-            "GOVERN 2.2 — suggested action 10"
-          ],
-          "cis_refs": [],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
-          "evidence_prompt": "Training assessment results or completion tracking for AI risk training, the refresher schedule, and the latest follow-up on overdue staff."
         }
       ],
       "decided_by": "human"
@@ -610,8 +590,7 @@
           ],
           "cis_refs": [],
           "roles": [
-            "consumer",
-            "producer"
+            "consumer"
           ],
           "producer_flags": [],
           "evidence_prompt": "The competency requirements and training or skills check records for people who operate or oversee AI, the named owner, and the latest completion or assessment results."
@@ -639,66 +618,64 @@
       "questions": [
         {
           "question_text": "Where are your organisation's rules for a careful, safety-first approach to AI kept, for example how AI decisions are reviewed and challenged and how harm is prevented, and how do the staff they apply to come to know them and their changes?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 4.1 — suggested action 3",
             "GOVERN 4.1 — suggested action 5"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": []
         },
         {
           "question_text": "When a new use of AI is planned in your organisation, how are legal, compliance and risk people involved from the start? At what point do they first see it?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 4.1 — suggested action 1"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": []
         },
         {
           "question_text": "How are decisions to adopt or change an AI system challenged before they are made, for example an independent review or a test that tries to make the AI fail? Who carries this out?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 4.1 — suggested action 2",
             "GOVERN 4.1 — suggested action 3"
           ],
-          "cis_refs": []
-        },
-        {
-          "question_text": "How can staff raise concerns about serious problems with AI in your organisation without fear of reprisal, for example through a confidential reporting channel? Who handles these reports?",
+          "cis_refs": [],
           "roles": [
             "consumer",
             "producer"
           ],
-          "producer_flags": [],
+          "producer_flags": []
+        },
+        {
+          "question_text": "How can staff raise concerns about serious problems with AI in your organisation without fear of reprisal, for example through a confidential reporting channel? Who handles these reports?",
           "playbook_refs": [
             "GOVERN 4.1 — suggested action 4"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": []
         },
         {
           "question_text": "How are possible harms reviewed at each stage of building your own models, for example at design, before training and before release? Who can stop the work?",
-          "roles": [
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 4.1 — suggested action 5"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": []
         }
-      ]
+      ],
+      "decided_by": "human"
     },
     "GOVERN 4.2": {
       "status": "pass",
@@ -880,55 +857,53 @@
       "questions": [
         {
           "question_text": "Where are your rules for AI obtained from third parties kept, for example AI services, data and AI features in products you buy, and how do the staff who buy or use them come to know these rules and their changes?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 6.1 — suggested action 1",
             "GOVERN 6.1 — suggested action 6"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": []
         },
         {
           "question_text": "Before a third-party AI service or data source is taken into use, how is it assessed, for example what it was trained on, its known limits and how it was tested? Who decides?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 6.1 — suggested action 3",
             "GOVERN 6.1 — suggested action 4",
             "GOVERN 6.1 — suggested action 5"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": []
         },
         {
           "question_text": "How do you check that AI services and data you obtain from others, and the outputs you use from them, do not infringe someone else's intellectual property or other rights, for example through licence terms or supplier warranties?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 6.1 — suggested action 7"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": []
         },
         {
           "question_text": "Before your teams train or tune your own models on data, code or models from others, how do you confirm you are permitted to use them for training, for example a dataset licence that forbids training or a model licence that limits commercial use? Who approves this?",
-          "roles": [
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 6.1 — suggested action 7"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": []
         }
-      ]
+      ],
+      "decided_by": "human"
     },
     "GOVERN 6.2": {
       "status": "pass",
@@ -936,76 +911,82 @@
       "questions": [
         {
           "question_text": "How does your incident response handle a failure or incident in a third-party AI service or data source you rely on, for example a provider outage, a harmful change to its model or a data leak at the provider? Who leads it?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 6.2 — suggested action 2"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": []
         },
         {
           "question_text": "For your highest-criticality AI systems that depend on a third-party AI service or data source, how would you keep working if it failed, for example a fallback provider or a manual process? How often is this tested?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 6.2 — suggested action 1"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": []
         }
-      ]
+      ],
+      "decided_by": "human"
     },
     "MAP 1.3": {
-      "status": "needs_human_review",
+      "status": "pass",
       "turns": 2,
-      "review_reasons": {
-        "1": "check 2: Now cites only action 5 (evaluate the purpose against risks, societal values and principles), but the question asks how the purpose and benefit are defined, recorded and approved, which action 5 does not support (that evaluation is Q2); cite action 2 (review the documented system purpose) instead."
-      },
       "questions": [
         {
           "question_text": "How is the business purpose of each AI system defined and recorded before it is put into use, for example the problem it solves and the benefit expected? Who approves it?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "MAP 1.3 — suggested action 1",
             "MAP 1.3 — suggested action 2"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": []
         },
         {
           "question_text": "How is the purpose of an AI system checked against your organisation's values and code of ethics, for example its effect on customers, staff or society? Who carries out this review?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "MAP 1.3 — suggested action 2",
             "MAP 1.3 — suggested action 3"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": []
         },
         {
           "question_text": "How are goals or incentives that could push the use of AI toward harm spotted and reviewed, for example targets that reward speed or volume over accuracy?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "MAP 1.3 — suggested action 4"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": []
+        },
+        {
+          "question_text": "How are goals or incentives that could push the use of AI models that you build to do harm to people and society is spotted ? For example, scraping data and analysing data which can harm the data owner.",
+          "playbook_refs": [
+            "MAP 1.3 — suggested action 4"
+          ],
+          "cis_refs": [],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": []
         }
-      ]
+      ],
+      "decided_by": "human"
     },
     "MAP 1.5": {
       "status": "pass",
@@ -1013,33 +994,33 @@
       "questions": [
         {
           "question_text": "How does your organisation decide how much risk it will accept from AI, for example by type of harm and by level of impact? Where are these limits recorded?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "MAP 1.5 — suggested action 2",
             "MAP 1.5 — suggested action 3"
           ],
           "cis_refs": [],
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
           "evidence_prompt": "The documented AI risk tolerance statement or thresholds by type of harm and impact level, its approver and approval date, and where it is published to staff."
         },
         {
-          "question_text": "What happens when an AI system goes beyond the risk your organisation is willing to accept, or is used for a purpose it was not approved for? Can you give a recent example and the record of the decision?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
+          "question_text": "What happens when an AI system/model goes beyond the risk your organisation is willing to accept, or is used for a purpose it was not approved for? Can you give a recent example and the record of the decision?",
           "playbook_refs": [
             "MAP 1.5 — suggested action 4",
             "MAP 1.5 — suggested action 6"
           ],
           "cis_refs": [],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
           "evidence_prompt": "The record of the latest case where an AI system exceeded tolerance or was used outside its approved purpose (incident, exception or decision log), with the decision, decider and date, if any."
         }
-      ]
+      ],
+      "decided_by": "human"
     },
     "MAP 3.4": {
       "status": "pass",
@@ -1083,7 +1064,7 @@
       "turns": 2,
       "questions": [
         {
-          "question_text": "How does your organisation choose which AI risks to measure first? Where are the chosen measures recorded?",
+          "question_text": "How does your organisation choose which AI risks to measure/ not to measure and prioritized? Where are the chosen measures recorded?",
           "playbook_refs": [
             "MEASURE 1.1 — suggested action 1",
             "MEASURE 1.1 — suggested action 2",
@@ -1098,7 +1079,7 @@
           "evidence_prompt": "The AI risk measurement plan or metrics register showing how risks were prioritised, the metrics selected for the most significant risks, the systems covered, and its latest approval or update date."
         },
         {
-          "question_text": "How are AI risks you decided not to measure, or cannot yet measure, recorded, and who accepted that decision?",
+          "question_text": "Who accepted the decision on the risk prioritization",
           "playbook_refs": [
             "MEASURE 1.1 — suggested action 12"
           ],
@@ -1365,58 +1346,57 @@
       "questions": [
         {
           "question_text": "When your organisation plans to use AI, how does it check that it has the staff, skills and budget to manage the risks? Who decides?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "MANAGE 2.1 — suggested action 1",
             "MANAGE 2.1 — suggested action 2"
           ],
           "cis_refs": [],
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
           "evidence_prompt": "Evidence: 'The business case, resourcing plan or approval record for the latest AI adoption showing staff, skills and budget for managing its risks, with the decider and date.'"
         },
         {
           "question_text": "Before choosing an AI system, how do you consider a non-AI or manual alternative, and where is that decision recorded?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "MANAGE 2.1 — suggested action 3"
           ],
           "cis_refs": [],
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
           "evidence_prompt": "The business case or option analysis for the latest AI adoption showing a non-AI or manual alternative considered, the decision and its approver, if any."
         },
         {
           "question_text": "How do you use past AI failures and negative impacts to avoid repeating them? Can you show a recent example?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "MANAGE 2.1 — suggested action 6"
           ],
           "cis_refs": [],
-          "evidence_prompt": "The lessons-learned log or post-incident review of a past AI failure, with the resulting change to policy, design or testing, the owner and date, and the process requiring such reviews, if any."
-        },
-        {
-          "question_text": "Where your own team lacks the expertise to manage AI risks, how do you bring in outside expertise? Can you show a recent example?",
           "roles": [
             "consumer",
             "producer"
           ],
           "producer_flags": [],
+          "evidence_prompt": "The lessons-learned log or post-incident review of a past AI failure, with the resulting change to policy, design or testing, the owner and date, and the process requiring such reviews, if any."
+        },
+        {
+          "question_text": "Where your own team lacks the expertise to manage AI risks, how do you bring in outside expertise? Can you show a recent example?",
           "playbook_refs": [
             "MANAGE 2.1 — suggested action 12"
           ],
           "cis_refs": [],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
           "evidence_prompt": "The engagement record for outside AI expertise (contract, statement of work, advisory report), the trigger for using it, the decider, and the latest case with its date, if any."
         }
-      ]
+      ],
+      "decided_by": "human"
     }
   },
   "built_on": "2026-12-02",
@@ -1426,5 +1406,5 @@
     "MCP": "4faa140a9b5f3071",
     "AGENT": "824ab8a2e829a11a"
   },
-  "source_sha": "73fe98c91c2f9929"
+  "source_sha": "6ccc33a91657c94f"
 }

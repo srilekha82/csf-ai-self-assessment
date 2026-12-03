@@ -176,6 +176,10 @@ class Recording(unittest.TestCase):
         self.assertEqual(self.run_mode("questions", {"MEASURE 2.8": good[sid]}, "foundation"), 1)   # an area subcategory
         extra = [self.question(sid, n) for n in range(1, 5)] + [self.question(sid, n, roles=["producer"]) for n in (5, 6)]
         self.assertEqual(self.run_mode("questions", {sid: dict(good[sid], questions=extra)}, "foundation"), 0)
+        per_group = [self.question(sid, n, roles=["consumer"]) for n in range(1, 5)] + \
+            [self.question(sid, 5, roles=["none"]), self.question(sid, 6, roles=["producer"])]
+        self.assertEqual(self.run_mode("questions", {sid: dict(good[sid], questions=per_group)}, "foundation"),
+                         0)                                              # counted per group: 4 consumer, 1 none
         vendor = dict(self.question(sid, 3, roles=["consumer"]), needs_areas=["vendor_ai"])
         self.assertEqual(self.run_mode("questions", {sid: dict(good[sid], questions=[both, prod, vendor])},
                                        "foundation"), 0)

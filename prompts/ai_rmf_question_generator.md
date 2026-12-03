@@ -64,7 +64,7 @@ batch file the command names (`prepare_ai_bank.py batch`) and this file. Do not 
 
 ## Foundation bank
 Asked once for the organisation, not per area.
-- **How many.** `min` to `max` questions per subcategory, as few as cover the outcome, each on a different angle
+- **How many.** Each group (`none`, `consumer`, `producer`) is asked `min` to `max` questions of the subcategory, as few as cover the outcome, each on a different angle
   (practice, ownership, evidence and frequency, third parties); never a paraphrase. At most `producer_only_extra` more,
   `roles: ["producer"]`, only where producers' practice really differs and nothing asks it yet: building, training,
   tuning or releasing their own model (GOVERN 1.2: standards for data quality and training of their own models).

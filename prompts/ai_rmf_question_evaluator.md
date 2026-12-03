@@ -52,8 +52,8 @@ Fail when unsure.
 Fail it (`question_number` 0, check `complete`) when something the questions should ask is missing: a covered row's
 `why` is asked by none of them; (foundation) the core of the outcome is not asked, or a policy-in-place outcome has no
 question on where it is kept and how people come to know it. The suggested actions are examples, not a checklist: a
-foundation subcategory has at most `questions_per_subcategory.max` questions (plus `producer_only_extra` asked of
-producers only). A producer-only question beyond `max` fails check 5 unless producers' practice really differs there.
+foundation subcategory asks each group (`none`, `consumer`, `producer`) at most `questions_per_subcategory.max`
+questions (producers up to `producer_only_extra` more, asked of producers only). A producer-only question beyond `max` fails check 5 unless producers' practice really differs there.
 
 ## Output
 Go through checks 1 to 9 for EACH question and record each as `pass`, `fail` or `n/a` (`n/a` only for 6 and 9 in the
