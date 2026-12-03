@@ -586,76 +586,62 @@
       ]
     },
     "GOVERN 3.1": {
-      "status": "needs_human_review",
+      "status": "pass",
       "turns": 2,
-      "review_reasons": {
-        "2": "check 4: Unchanged from round 1: asks how users' and affected people's views get into AI risk decisions, which is outside stakeholder feedback (GOVERN 5.1), not a diverse decision team; action 4 is outside expertise supplementing internal diversity (its evidence prompt already says so)."
-      },
       "questions": [
         {
           "question_text": "How do you make sure the people who decide on AI risks bring different disciplines and backgrounds, for example legal, security, business and technical staff? Where is who took part recorded?",
-          "roles": [
-            "consumer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 3.1 — suggested action 1",
             "GOVERN 3.1 — suggested action 2"
           ],
           "cis_refs": [],
-          "evidence_prompt": "The membership or terms of reference of the group that decides on AI risks, listing roles and disciplines, and the attendance record for its latest AI risk decision."
-        },
-        {
-          "question_text": "How do you get the views of people outside the AI team, such as users or people affected, into decisions on AI risk, and where is their input recorded?",
           "roles": [
             "consumer"
           ],
           "producer_flags": [],
-          "playbook_refs": [
-            "GOVERN 3.1 — suggested action 4"
-          ],
-          "cis_refs": [],
-          "evidence_prompt": "The procedure or log of use of outside experts, advisers or reviewers for AI risk, the trigger and named decider, and the latest engagement or approval record, if any."
+          "evidence_prompt": "The membership or terms of reference of the group that decides on AI risks, listing roles and disciplines, and the attendance record for its latest AI risk decision."
         },
         {
           "question_text": "How do you make sure the teams that design, train and test your own models bring different disciplines and backgrounds, for example domain experts, legal and security staff alongside data scientists? Where is who took part recorded?",
-          "roles": [
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 3.1 — suggested action 1",
             "GOVERN 3.1 — suggested action 2",
             "GOVERN 3.1 — suggested action 5"
           ],
           "cis_refs": [],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
           "evidence_prompt": "The model project team composition or staffing rule naming required disciplines, and the participant list with roles for the most recent model's design, training and testing reviews."
         },
         {
           "question_text": "Where the teams that design and test your own models lack a discipline or background they need, how do you bring in outside expertise, for example external reviewers or domain specialists? Who decides when this is needed?",
-          "roles": [
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 3.1 — suggested action 4"
           ],
           "cis_refs": [],
-          "evidence_prompt": "The criteria or procedure for engaging outside expertise in model design or testing, and the engagement record or report from the most recent external reviewer or domain specialist, if any."
-        },
-        {
-          "question_text": "How can staff who build or test your own models raise concerns about a model's risks without fear of reprisal? Who receives these concerns?",
           "roles": [
             "producer"
           ],
           "producer_flags": [],
+          "evidence_prompt": "The criteria or procedure for engaging outside expertise in model design or testing, and the engagement record or report from the most recent external reviewer or domain specialist, if any."
+        },
+        {
+          "question_text": "How can staff who build or test your own models raise concerns about a model's risks without fear of reprisal? Who receives these concerns?",
           "playbook_refs": [
             "GOVERN 3.1 — suggested action 2"
           ],
           "cis_refs": [],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
           "evidence_prompt": "The speak-up or concern-raising procedure covering model risk, the named recipient, the non-retaliation statement, and the log of model risk concerns raised in the last 12 months, if any."
         }
-      ]
+      ],
+      "decided_by": "human"
     },
     "GOVERN 3.2": {
       "status": "pass",
@@ -1451,31 +1437,24 @@
       ]
     },
     "MEASURE 3.1": {
-      "status": "needs_human_review",
+      "status": "pass",
       "turns": 2,
-      "review_reasons": {
-        "0": "The rewrite of question 2 dropped tracking new or unexpected risks in real use for producers: question 1 (the core of the outcome) is consumer-only, so a producer is asked only the simpler-alternative comparison and the support-staff feedback, never how emergent risks of its deployed models are spotted and tracked."
-      },
       "questions": [
         {
           "question_text": "Once the AI you use is in service, how are new or unexpected risks from it spotted and tracked, for example by comparing user complaints with its error rates or with how staff did the task before? Who owns this tracking?",
-          "roles": [
-            "consumer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "MEASURE 3.1 — suggested action 1",
             "MEASURE 3.1 — suggested action 5"
           ],
           "cis_refs": [],
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
           "evidence_prompt": "The AI risk tracking log or register for AI in use, the monitoring report comparing complaints, error rates or pre-AI baselines, the systems covered, and the owner."
         },
         {
           "question_text": "For the models you build, how are their errors and risks compared with a simpler alternative, for example a rules-based approach or people doing the same task? Who reviews this comparison?",
-          "roles": [
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "MEASURE 3.1 — suggested action 1",
             "MEASURE 3.1 — suggested action 2",
@@ -1483,23 +1462,40 @@
             "MEASURE 3.1 — suggested action 4"
           ],
           "cis_refs": [],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
           "evidence_prompt": "The comparison report for the most recent model measuring its errors and risks against a rules-based or human baseline, with the reviewer and date."
         },
         {
           "question_text": "How do the staff who support your AI systems or respond to their incidents tell you what they lack to resolve problems, for example missing logs, unclear explanations of answers or too few people? Who acts on it?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "playbook_refs": [
             "MEASURE 3.1 — suggested action 8",
             "MEASURE 3.1 — suggested action 11"
           ],
           "cis_refs": [],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
           "evidence_prompt": "The support or incident retrospective records capturing gaps in logs, explanations or staffing for AI systems, and the action log showing the latest gap and its owner."
+        },
+        {
+          "question_text": "Once the models you build are in use, how are new or unexpected risks from them spotted and tracked, for example from user complaints, error rates or incident reports from the people using them? Who owns this tracking?",
+          "playbook_refs": [
+            "MEASURE 3.1 — suggested action 1",
+            "MEASURE 3.1 — suggested action 5"
+          ],
+          "cis_refs": [],
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": []
         }
-      ]
+      ],
+      "decided_by": "human"
     },
     "MEASURE 3.2": {
       "status": "pass",
@@ -1793,5 +1789,5 @@
     "MCP": "4faa140a9b5f3071",
     "AGENT": "824ab8a2e829a11a"
   },
-  "source_sha": "c50688e9cfb9f14d"
+  "source_sha": "97e23d8ad417f3df"
 }
