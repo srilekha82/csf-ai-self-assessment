@@ -178,6 +178,7 @@
       "impact": [
         "data"
       ],
+      "decided_by": "human",
       "status": "pass",
       "turns": 2,
       "questions": [
@@ -186,7 +187,8 @@
           "evidence_prompt": "The latest review, if any, of public pages and documents that judged what AI tools could combine across them (for example an AI-built profile of staff, structure, technology or pricing), the sites it covered, the items removed or changed as a result, and who approved them."
         },
         {
-          "question_text": "How do you find your own stored data that outsiders could reach, for example open cloud storage, shared links or exposed backups, and make sure it is encrypted and closed before AI crawlers or attackers using AI find and mine it? How often is this checked?"
+          "question_text": "Now that AI gives attackers more ways in, works faster and can quickly analyse any data it collects, what have you changed in how you find and protect stored data outsiders could reach, for example checking more often, covering shared links and backups, or encrypting more of it? Who decided?",
+          "evidence_prompt": "The decision or risk record, if any, that changed how often or how widely reachable stored data is checked or encrypted because of AI, and the latest result of the changed check, if any."
         }
       ],
       "cis_refs": [
@@ -244,7 +246,7 @@
       ]
     }
   },
-  "source_sha": "818ef06d7a5b189c",
+  "source_sha": "53ab9bfef7d3b714",
   "built_on": "2026-12-03",
   "guide_sha256_16": {
     "LLM": "fae3d032d78cd956",
