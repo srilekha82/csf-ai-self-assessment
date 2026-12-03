@@ -8,7 +8,7 @@ The questions go into a bank of every possible question; a script picks a client
 twice per allowed role, ids, roles, flags, safeguards given for the row); you judge what it cannot.
 
 Batch file: `bank`, `definitions` (roles, producer flags, `criticality_frame`, `criticality_frame_optional`),
-`items` (`outcome`, numbered `suggested_actions`; area bank: `rows` with `row_id`, `area`, `why`, `cis_refs`), and for the area bank `areas` (name, applies to, scope) and `cis_safeguards` (title, AI text).
+`items` (`outcome`, numbered `suggested_actions`; area bank: `rows` with `row_id`, `area`, `why`, `cis_refs`), and for the area bank `areas` (name, applies to, scope) and `cis_safeguards` (title, AI text); for the foundation bank `ai_areas` (id, name, kind, applies to, scope).
 
 ## Fail a question if ANY of these is true
 1. **Checkbox.** It can be answered "yes / no" or "we have a policy" without showing how the organisation operates.
@@ -25,11 +25,14 @@ Batch file: `bank`, `definitions` (roles, producer flags, `criticality_frame`, `
    of a covered row's `why` (trimming extra details is fine), or it asks what the area's `scope` gives to another
    area.
 5. **Wrong audience.** It does not make sense for one of its `roles` (a producer question about only using a vendor's
-   AI, a consumer question about training the model); a `none` question assumes the organisation has AI or an AI
-   policy; a producer flag the question does not depend on, or a missing one where it only makes sense with it.
-   Foundation: only some organisations with its roles could answer it, because it depends on how they use AI
-   (vendors' AI in products, a hosted model, AI in internal decisions, agents): that belongs to the area questions. A
-   question only about a base model without `built_on_existing_model` fails too.
+   AI); a `none` question assumes the organisation has AI or an AI policy; a producer flag the question does not
+   depend on, or a missing one where it only makes sense with it. A question with `consumer` mentions the
+   organisation building, training, tuning, developing or releasing its own AI, even as one option of two ("use or
+   build", "the teams that buy, build and run AI", "built or bought", "build or deploy"); a vendor training on the
+   client's data, or staff training, is fine. A question only about a base model without `built_on_existing_model`
+   fails too. Foundation `needs_areas`: the question only makes sense for some ways of using AI but `needs_areas` is
+   empty; or `needs_areas` leaves out an area whose organisations need the question, or names one that has nothing to
+   do with it; or it is set on a question with `none`.
 6. **Sharing wrong** (area bank). A shared question (several `rows`) names an area or does not read correctly for a
    client with only one of its areas; covers rows whose `why` check different things; or adds up each row's extra
    details instead of asking the one practice they share.
@@ -49,8 +52,8 @@ Fail when unsure.
 Fail it (`question_number` 0, check `complete`) when something the questions should ask is missing: a covered row's
 `why` is asked by none of them; (foundation) the core of the outcome is not asked, or a policy-in-place outcome has no
 question on where it is kept and how people come to know it. The suggested actions are examples, not a checklist: a
-foundation subcategory has at most `questions_per_subcategory.max` questions (plus `producer_only_extra` asked of
-producers only). A producer-only question beyond `max` fails check 5 unless producers' practice really differs there.
+foundation subcategory asks each group (`none`, `consumer`, `producer`) at most `questions_per_subcategory.max`
+questions (producers up to `producer_only_extra` more, asked of producers only). A producer-only question beyond `max` fails check 5 unless producers' practice really differs there.
 
 ## Output
 Go through checks 1 to 9 for EACH question and record each as `pass`, `fail` or `n/a` (`n/a` only for 6 and 9 in the

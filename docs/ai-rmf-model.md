@@ -211,7 +211,9 @@ check.
   a person's reason per question number, `"0"` for the whole subcategory), `turns`, `decided_by` (`human` after an edit
   in the review sheet). Area bank also: `rows` (each mapping row's area and impact) and `rows_sha` (the hash of the
   rows the questions were written for: a changed row makes them stale). Per question: `question_text`, `rows` (area
-  bank), `roles`, `producer_flags`, `playbook_refs`, `cis_refs`, `evidence_prompt`. Each bank also records
+  bank), `needs_areas` (foundation bank, optional: the AI areas any of which makes the question relevant; it is
+  asked only of organisations with one of them), `roles`, `producer_flags`, `playbook_refs`, `cis_refs`, `evidence_prompt`. A
+  question asked of `consumer` never mentions the organisation building, training or releasing AI. Each bank also records
   `built_on` and the hashes of the Playbook and guides it was built from.
 - **External AI bank file** (`question_bank_external.json`). Per CSF subcategory: `threat` and `impact` (decided by a
   person in `questions_external.xlsx`; External AI has no AI area, only what the threat hits in the organisation),

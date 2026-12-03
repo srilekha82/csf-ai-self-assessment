@@ -1,0 +1,385 @@
+{
+  "recorded_at": "2026-12-02T10:28:35.592807+00:00",
+  "step": "ai_questions",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_rmf_question_generator.md",
+      "sha": "2f575bc020626135"
+    },
+    {
+      "path": "prompts/ai_rmf_question_evaluator.md",
+      "sha": "c952fff1f2aca75e"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/fpilot_record.json",
+    "sha": "d7b285e8afb25f5f"
+  },
+  "store": {
+    "path": "data/ai/banks/question_bank_ai_rmf_foundation.json",
+    "sha": "9f24397ff8aa85bf"
+  },
+  "output_snapshot": {
+    "GOVERN 1.1": {
+      "status": "pass",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "How does your organisation find out which laws and regulations apply to AI in your organisation, for example the EU AI Act, data protection or sector rules, and keep track of changes to them? Who owns this?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 1.1 — suggested action 1"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "Where does your organisation record the legal and regulatory requirements that apply to its AI, for example a register linking each requirement to the AI systems it affects? How often is this record reviewed?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 1.1 — suggested action 1",
+            "GOVERN 1.1 — suggested action 2"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "Before an AI system is put into use, how is it checked against the legal and regulatory requirements that apply to it, for example data protection or telling people they are dealing with AI? Who signs this off?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 1.1 — suggested action 2"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How are staff who choose, use or oversee AI trained on the legal and regulatory rules that affect their work with it? How often is this training refreshed?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 1.1 — suggested action 3"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How are legal and regulatory requirements taken into account when your teams design, train or tune your own models, for example rules on using personal or copyrighted data for training? Who checks this?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 1.1 — suggested action 2",
+            "GOVERN 1.1 — suggested action 3"
+          ],
+          "cis_refs": []
+        }
+      ]
+    },
+    "GOVERN 2.1": {
+      "status": "pass",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "How are responsibilities for AI risk assigned in your organisation, for example who approves a new AI system, who monitors it and who acts when it goes wrong? Where is this recorded?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 2.1 — suggested action 1"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How do the people with a part in AI risk, for example AI system owners, buyers and reviewers, come to know their responsibilities and changes to them? Who makes sure they are told?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 2.1 — suggested action 1"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How do the people involved in AI risk, for example AI system owners, security, legal, compliance and risk, share AI risks and issues with each other and with senior management? How often?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 2.1 — suggested action 14",
+            "GOVERN 2.1 — suggested action 18"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How are conflicts of interest in decisions about AI handled, for example when the person approving an AI system is also the one who benefits from adopting it?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 2.1 — suggested action 16",
+            "GOVERN 2.1 — suggested action 17"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How is testing of your own models kept independent from the team that builds them? Who can stop a release when tests fail?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 2.1 — suggested action 15"
+          ],
+          "cis_refs": []
+        }
+      ]
+    },
+    "GOVERN 4.1": {
+      "status": "pass",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "Where are your organisation's rules for a careful, safety-first approach to AI kept, for example how AI decisions are reviewed and challenged and how harm is prevented, and how do the staff they apply to come to know them and their changes?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 4.1 — suggested action 3",
+            "GOVERN 4.1 — suggested action 5"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "When a new use of AI is planned in your organisation, how are legal, compliance and risk people involved from the start? At what point do they first see it?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 4.1 — suggested action 1"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How are decisions to adopt or change an AI system challenged before they are made, for example an independent review or a test that tries to make the AI fail? Who carries this out?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 4.1 — suggested action 2",
+            "GOVERN 4.1 — suggested action 3"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How can staff raise concerns about serious problems with AI in your organisation without fear of reprisal, for example through a confidential reporting channel? Who handles these reports?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 4.1 — suggested action 4"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How are possible harms reviewed at each stage of building your own models, for example at design, before training and before release? Who can stop the work?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 4.1 — suggested action 5"
+          ],
+          "cis_refs": []
+        }
+      ]
+    },
+    "GOVERN 6.1": {
+      "status": "pass",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "Where are your rules for AI obtained from third parties kept, for example AI services, data and AI features in products you buy, and how do the staff who buy or use them come to know these rules and their changes?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 6.1 — suggested action 1",
+            "GOVERN 6.1 — suggested action 6"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "Before a third-party AI service or data source is taken into use, how is it assessed, for example what it was trained on, its known limits and how it was tested? Who decides?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 6.1 — suggested action 3",
+            "GOVERN 6.1 — suggested action 4",
+            "GOVERN 6.1 — suggested action 5"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How do you check that AI services and data you obtain from others, and the outputs you use from them, do not infringe someone else's intellectual property or other rights, for example through licence terms or supplier warranties?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 6.1 — suggested action 7"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "Before your teams train or tune your own models on data, code or models from others, how do you confirm you are permitted to use them for training, for example a dataset licence that forbids training or a model licence that limits commercial use? Who approves this?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 6.1 — suggested action 7"
+          ],
+          "cis_refs": []
+        }
+      ]
+    },
+    "GOVERN 6.2": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "How does your incident response handle a failure or incident in a third-party AI service or data source you rely on, for example a provider outage, a harmful change to its model or a data leak at the provider? Who leads it?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 6.2 — suggested action 2"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For your highest-criticality AI systems that depend on a third-party AI service or data source, how would you keep working if it failed, for example a fallback provider or a manual process? How often is this tested?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 6.2 — suggested action 1"
+          ],
+          "cis_refs": []
+        }
+      ]
+    },
+    "MAP 1.3": {
+      "status": "needs_human_review",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "How is the business purpose of each AI system defined and recorded before it is put into use, for example the problem it solves and the benefit expected? Who approves it?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "MAP 1.3 — suggested action 1",
+            "MAP 1.3 — suggested action 2"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How is the purpose of an AI system checked against your organisation's values and code of ethics, for example its effect on customers, staff or society? Who carries out this review?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "MAP 1.3 — suggested action 2",
+            "MAP 1.3 — suggested action 3"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How are goals or incentives that could push the use of AI toward harm spotted and reviewed, for example targets that reward speed or volume over accuracy?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "MAP 1.3 — suggested action 4"
+          ],
+          "cis_refs": []
+        }
+      ],
+      "reasons": {
+        "1": "check 2: Now cites only action 5 (evaluate the purpose against risks, societal values and principles), but the question asks how the purpose and benefit are defined, recorded and approved, which action 5 does not support (that evaluation is Q2); cite action 2 (review the documented system purpose) instead."
+      }
+    }
+  }
+}

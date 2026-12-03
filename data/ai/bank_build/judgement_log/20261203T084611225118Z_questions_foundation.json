@@ -1,0 +1,509 @@
+{
+  "recorded_at": "2026-12-03T08:46:11.224725+00:00",
+  "step": "ai_questions",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_rmf_question_generator.md",
+      "sha": "80d60ac3b12318ed"
+    },
+    {
+      "path": "prompts/ai_rmf_question_evaluator.md",
+      "sha": "ef36b75c0b2b9b24"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/rest9_record.json",
+    "sha": "777d2d633c0c15ff"
+  },
+  "store": {
+    "path": "data/ai/banks/question_bank_ai_rmf_foundation.json",
+    "sha": "63cc4e4a83fd16f5"
+  },
+  "output_snapshot": {
+    "GOVERN 4.3": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "How are the people who check the AI you use, before and after it goes live, given what they need to test it, for example time, test data and a safe place to try it? Who provides this?",
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 4.3 — suggested action 1"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How do staff report a problem with the AI you use, for example a harmful answer, data shared with an AI tool by mistake or a vendor's AI failing? Who decides how it is handled?",
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 4.3 — suggested action 3",
+            "GOVERN 4.3 — suggested action 5"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How are known limitations of the AI you use shared with the staff who rely on it, for example tasks it gets wrong or should not be used for? Who passes this on?",
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 4.3 — suggested action 2"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How do you decide whether to tell people outside the organisation about an AI incident, for example customers, regulators or a supplier? Who makes this decision?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 4.3 — suggested action 4"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How are your teams given what they need to test the models you build before release, for example test data, tools, time and the authority to hold back a release? Who decides that a model is ready?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 4.3 — suggested action 1"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How are incidents involving the AI you build reported and handled, for example harmful output, a model behaving differently after an update or misuse reported by users? Who owns the response?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 4.3 — suggested action 3",
+            "GOVERN 4.3 — suggested action 5"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How are the limitations found while building and testing your own models shared with the teams and users who rely on them, for example known failure cases? Who passes this on?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 4.3 — suggested action 2"
+          ],
+          "cis_refs": []
+        }
+      ]
+    },
+    "GOVERN 5.2": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "How is feedback about the AI you use gathered from the staff and others who work with it or are affected by it, for example complaints, error reports or user surveys? Who reviews it?",
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 5.2 — suggested action 3"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How is reviewed feedback turned into changes to how you set up and use the AI, for example new instructions, changed settings, more human oversight or a request to the vendor? Who decides which changes are made?",
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 5.2 — suggested action 3"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How is feedback about the AI you build gathered from its users and others affected by it, for example complaints, error reports or user research? Who reviews it?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 5.2 — suggested action 3"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How is reviewed feedback fed into the design and training of the models you build, for example as new test cases, changes to training data or design changes? Who decides what is acted on?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "GOVERN 5.2 — suggested action 3"
+          ],
+          "cis_refs": []
+        }
+      ]
+    },
+    "MEASURE 1.2": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "How often are the measures you use to judge the AI you use reviewed to check they still show whether it works well and safely, for example error rates, complaint counts or how often staff override it? Who carries out this review?",
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "MEASURE 1.2 — suggested action 2",
+            "MEASURE 1.2 — suggested action 4"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How are reported errors and harms from your AI systems used to check whether the controls around them still work, for example human review steps, filters or usage limits? Who decides when a control must change?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "MEASURE 1.2 — suggested action 3",
+            "MEASURE 1.2 — suggested action 2"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How do you track the quality of the third-party AI services, data and tools your AI systems depend on, for example a change in a provider model's behaviour or availability? Who watches for this?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "MEASURE 1.2 — suggested action 5"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How often are the metrics used to evaluate the models you build reviewed to check they still fit how the models are actually used, for example whether test results hold up in real use? Who updates them when they fall short?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "MEASURE 1.2 — suggested action 1",
+            "MEASURE 1.2 — suggested action 4"
+          ],
+          "cis_refs": []
+        }
+      ]
+    },
+    "MEASURE 3.1": {
+      "status": "needs_human_review",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "Once the AI you use is in service, how are new or unexpected risks from it spotted and tracked, for example by comparing user complaints with its error rates or with how staff did the task before? Who owns this tracking?",
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "MEASURE 3.1 — suggested action 1",
+            "MEASURE 3.1 — suggested action 5"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For the models you build, how are their errors and risks compared with a simpler alternative, for example a rules-based approach or people doing the same task? Who reviews this comparison?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "MEASURE 3.1 — suggested action 1",
+            "MEASURE 3.1 — suggested action 2",
+            "MEASURE 3.1 — suggested action 3",
+            "MEASURE 3.1 — suggested action 4"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How do the staff who support your AI systems or respond to their incidents tell you what they lack to resolve problems, for example missing logs, unclear explanations of answers or too few people? Who acts on it?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "MEASURE 3.1 — suggested action 8",
+            "MEASURE 3.1 — suggested action 11"
+          ],
+          "cis_refs": []
+        }
+      ],
+      "reasons": {
+        "0": "The rewrite of question 2 dropped tracking new or unexpected risks in real use for producers: question 1 (the core of the outcome) is consumer-only, so a producer is asked only the simpler-alternative comparison and the support-staff feedback, never how emergent risks of its deployed models are spotted and tracked."
+      }
+    },
+    "MEASURE 3.2": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "How are AI risks that you cannot yet measure with numbers tracked, for example subtle unfairness or staff relying too much on the AI's answers? Who is responsible for this?",
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "MEASURE 3.2 — suggested action 1",
+            "MEASURE 3.2 — suggested action 7"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "For the models you build, how are risks that your current tests cannot measure tracked and weighed in the decision to release the next version, for example through bug bounties, user research or outside testers? Who makes that decision?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "MEASURE 3.2 — suggested action 1",
+            "MEASURE 3.2 — suggested action 3",
+            "MEASURE 3.2 — suggested action 12"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How can people who receive a wrong or harmful AI answer or decision get it corrected, for example a route to a person who can review and reverse it? Who tracks these requests?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [
+            "internal_process",
+            "customer_facing"
+          ],
+          "playbook_refs": [
+            "MEASURE 3.2 — suggested action 2"
+          ],
+          "cis_refs": []
+        }
+      ]
+    },
+    "MEASURE 4.1": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "How do the staff and domain experts who use the AI in their work help decide how its quality is judged, for example by defining what counts as a wrong answer for their task? Where is this recorded?",
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "MEASURE 4.1 — suggested action 1",
+            "MEASURE 4.1 — suggested action 5"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "When deciding how to test the models you build, how are users and domain experts from the settings they will be used in consulted, for example to write test cases or define what counts as an error? Where is this recorded?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "MEASURE 4.1 — suggested action 1",
+            "MEASURE 4.1 — suggested action 5"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How is what users say about your AI systems compared with the measures you track for them, for example problems users report that the figures do not show? Who reviews the differences?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "MEASURE 4.1 — suggested action 10",
+            "MEASURE 4.1 — suggested action 11"
+          ],
+          "cis_refs": []
+        }
+      ]
+    },
+    "MANAGE 1.2": {
+      "status": "pass",
+      "turns": 1,
+      "questions": [
+        {
+          "question_text": "How do you decide which AI risks to deal with first, for example by ranking their impact and likelihood or by giving your most critical AI systems more oversight? Who makes this decision?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "MANAGE 1.2 — suggested action 1",
+            "MANAGE 1.2 — suggested action 2"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How often are your AI risk priorities and the level of AI risk you accept reviewed against what monitoring shows, for example after incidents or a change in how the AI is used? Where are these decisions recorded?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "MANAGE 1.2 — suggested action 3",
+            "MANAGE 1.2 — suggested action 2"
+          ],
+          "cis_refs": []
+        }
+      ]
+    },
+    "MANAGE 1.3": {
+      "status": "pass",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "For each high-priority AI risk, how is the response chosen and planned, for example reducing it, passing it to a supplier or insurer, avoiding it by dropping the use case, or accepting it? Who approves the choice?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "MANAGE 1.3 — suggested action 2",
+            "MANAGE 1.3 — suggested action 3",
+            "MANAGE 1.3 — suggested action 4"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How is the response to each high-priority AI risk given to a team able to carry it out, for example with the authority to pause the AI, its system records and the supplier's contacts? Who checks that it is done?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "MANAGE 1.3 — suggested action 4",
+            "MANAGE 1.3 — suggested action 5"
+          ],
+          "cis_refs": []
+        }
+      ]
+    },
+    "MANAGE 1.4": {
+      "status": "pass",
+      "turns": 2,
+      "questions": [
+        {
+          "question_text": "How are the AI risks you accept or only partly reduce recorded, for example in a risk register noting who accepted each one? How often is this record reviewed?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "MANAGE 1.4 — suggested action 1"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How do you find out and record the risks your AI suppliers say remain in their products, for example known limits stated in model cards or terms of use? Who keeps this up to date?",
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "MANAGE 1.4 — suggested action 1",
+            "MANAGE 1.4 — suggested action 3"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "How are the people who use or are affected by your AI told about the risks that remain, for example known limits or when not to rely on its answers? Who decides what they are told?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "needs_areas": [],
+          "playbook_refs": [
+            "MANAGE 1.4 — suggested action 2",
+            "MANAGE 1.4 — suggested action 3"
+          ],
+          "cis_refs": []
+        },
+        {
+          "question_text": "When you give your models to others, how are they told about the risks that remain and what safe use requires, for example known limitations, conditions of use and warnings? Who approves this information?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [
+            "given_to_others"
+          ],
+          "needs_areas": [],
+          "playbook_refs": [
+            "MANAGE 1.4 — suggested action 2",
+            "MANAGE 1.4 — suggested action 3"
+          ],
+          "cis_refs": []
+        }
+      ]
+    }
+  }
+}

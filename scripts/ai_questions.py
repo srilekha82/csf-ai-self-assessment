@@ -53,7 +53,7 @@ def question_context(inp: dict) -> dict:
                 "roles": roles, "cis_refs": r["cis_refs"], "also_covers": r.get("also_covers", []),
                 "area": area_id, "impact": areas[area_id]["impact"], "sig": [r["why"], r["cis_refs"]]}
     return {"rows": rows, "foundation": foundation_subcategories(load_json(AI_MAPPING_RULES, "mapping_rules.json"), inp),
-            "roles": list(qrules["roles"]), "flags": list(qrules["producer_flags"]),
+            "roles": list(qrules["roles"]), "flags": list(qrules["producer_flags"]), "area_ids": list(areas),
             "foundation_count": qrules["foundation_questions"], "row_max": qrules["row_questions"]["max"]}
 
 
@@ -85,8 +85,9 @@ def bank_freshness(bank: str, doc: dict, inp: dict) -> tuple[bool, str]:
 def check_question(tag: str, sid: str, q, bank: str, inp: dict, ctx: dict) -> list[str]:
     """Problems of one question (fields, refs, roles, flags; area bank: the rows it covers)."""
     need = {"question_text", "playbook_refs", "cis_refs", "roles", "producer_flags"} | ({"rows"} if bank == "areas" else set())
-    if not isinstance(q, dict) or not need <= set(q) <= need | {"evidence_prompt"}:
-        return [f"{tag}: fields must be exactly {sorted(need)} (and an optional evidence_prompt)"
+    optional = {"evidence_prompt"} | ({"needs_areas"} if bank == "foundation" else set())
+    if not isinstance(q, dict) or not need <= set(q) <= need | optional:
+        return [f"{tag}: fields must be exactly {sorted(need)} (and optionally {sorted(optional)})"
                 + (f"; diff {sorted(set(q) ^ need)}" if isinstance(q, dict) else "")]
     if "evidence_prompt" in q and (not isinstance(q["evidence_prompt"], str)
                                    or len(q["evidence_prompt"].strip()) < MIN_QUESTION_CHARS):
@@ -122,6 +123,11 @@ def check_question(tag: str, sid: str, q, bank: str, inp: dict, ctx: dict) -> li
     if not roles or len(set(roles)) != len(roles) or set(roles) - allowed_roles:
         errors.append(f"{tag}: roles {roles} must be distinct and from {sorted(allowed_roles)}"
                       + (" (the roles every covered row's area allows)" if bank == "areas" else ""))
+    needs = q.get("needs_areas", [])
+    if not isinstance(needs, list) or set(needs) - set(ctx["area_ids"]) or len(set(needs)) != len(needs):
+        errors.append(f"{tag}: needs_areas must be distinct AI area ids from {ctx['area_ids']}")
+    elif needs and "none" in roles:
+        errors.append(f"{tag}: a question asked of none needs no AI area (needs_areas must be empty)")
     flags = q["producer_flags"]
     if set(flags) - set(ctx["flags"]) or len(set(flags)) != len(flags):
         errors.append(f"{tag}: producer_flags must be distinct and from {ctx['flags']}")
@@ -186,10 +192,12 @@ def validate_questions(data, bank: str, inp: dict, ctx: dict) -> list[str]:
         else:
             fc = ctx["foundation_count"]
             lo, hi, extra = fc["min"], fc["max"], fc["producer_only_extra"]
-            shared = sum(1 for q in qs if q["roles"] != ["producer"])
-            if not lo <= len(qs) <= hi + extra or shared > hi:
-                errors.append(f"{sid}: {len(qs)} questions ({shared} not producer-only); a foundation subcategory has "
-                              f"{lo} to {hi}, plus up to {extra} asked of producers only")
+            asked = {role: sum(1 for q in qs if role in q["roles"]) for role in ("none", "consumer", "producer")}
+            limit = {"none": hi, "consumer": hi, "producer": hi + extra}
+            if len(qs) < lo or any(asked[r] > limit[r] for r in asked):
+                errors.append(f"{sid}: asked of none {asked['none']}, consumer {asked['consumer']}, producer "
+                              f"{asked['producer']}; a foundation subcategory has at least {lo} question and asks each "
+                              f"group at most {hi} (producers {hi + extra})")
             for role in ("consumer", "producer"):
                 if not any(role in q["roles"] and not q["producer_flags"] for q in qs):
                     errors.append(f"{sid}: no {role} question without producer flags (every {role} is scored on it)")
@@ -302,6 +310,7 @@ def question_sheet_rows(bank: str, doc: dict, inp: dict) -> list[dict]:
             lines.append({
                 "subcategory": sid, "outcome": inp["subs"][sid]["outcome"], "q": str(n), "areas": areas,
                 "area_names": "; ".join(names.get(a, a) for a in areas), "roles": q["roles"],
+                "needs_areas": q.get("needs_areas", []),
                 "producer_flags": q["producer_flags"], "question_text": q["question_text"],
                 "playbook_refs": q["playbook_refs"], "cis_refs": q["cis_refs"],
                 "evidence_prompt": q.get("evidence_prompt", ""), "status": status,
@@ -340,6 +349,8 @@ def questions_from_sheet(bank: str, lines: list[dict], doc: dict, inp: dict) -> 
                  "roles": ln["roles"], "producer_flags": ln["producer_flags"]}
             if bank == "areas":
                 q["rows"] = [row_id(a, sid) for a in ln["areas"]]
+            elif ln.get("needs_areas"):
+                q["needs_areas"] = ln["needs_areas"]
             evidence = str(ln.get("evidence_prompt") or "").strip() or old_evidence.get(ln["question_text"])
             if evidence:   # a blank cell keeps what the bank has for the same question
                 q["evidence_prompt"] = evidence
@@ -489,6 +500,12 @@ def restamp_banks(stages: list[tuple[str, bool, str]]) -> tuple[str, bool]:
     return f"all AI banks current: built_on set to {today}", False
 
 
+def without_empty_needs(q: dict) -> dict:
+    """A question as stored: an empty needs_areas is left out (it means every organisation with the question's roles),
+    so the bank, the review sheet and a re-import agree on it."""
+    return {k: v for k, v in q.items() if not (k == "needs_areas" and not v)}
+
+
 def store_questions(data: dict, args, inp: dict) -> tuple[Path, str]:
     """Store checked questions in their bank (entries replaced per subcategory); returns (path, summary)."""
     today = date.today().isoformat()
@@ -501,7 +518,7 @@ def store_questions(data: dict, args, inp: dict) -> tuple[Path, str]:
             "status": entry["status"], "turns": entry["turns"],
             **({"review_reasons": entry["reasons"]} if entry.get("reasons") else {}),
             **(rows_record(ctx, sid) if args.bank == "areas" else {}),
-            "questions": entry["questions"]}
+            "questions": [without_empty_needs(q) for q in entry["questions"]]}
     bank["subcategories"] = {sid: bank["subcategories"][sid] for sid in inp["subs"] if sid in bank["subcategories"]}
     bank.pop("description", None)
     bank.update({"built_on": today,
