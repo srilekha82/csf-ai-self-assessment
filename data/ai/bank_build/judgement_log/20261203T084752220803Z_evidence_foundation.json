@@ -1,0 +1,582 @@
+{
+  "recorded_at": "2026-12-03T08:47:52.220314+00:00",
+  "step": "ai_evidence",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/ai_rmf_evidence_writer.md",
+      "sha": "f06a42bc63a42dd2"
+    },
+    {
+      "path": "prompts/ai_rmf_evidence_evaluator.md",
+      "sha": "433496a1c31dfe6a"
+    }
+  ],
+  "input_file": {
+    "path": "data/ai/bank_build/work/evidence_foundation.json",
+    "sha": "a24542fc88e35f2e"
+  },
+  "store": {
+    "path": "data/ai/banks/question_bank_ai_rmf_foundation.json",
+    "sha": "a451c5917a0e18fc"
+  },
+  "output_snapshot": {
+    "GOVERN 1.1": {
+      "1": "The named owner's role description, the list of AI laws and regulations currently tracked with the source used to watch for changes, and the record of the latest change assessed and when.",
+      "2": "The register of AI legal and regulatory requirements, if any, showing each requirement against the AI systems it affects, its owner, and the date and sign-off of its last review.",
+      "3": "The AI legal and regulatory training material, the roles it is assigned to, and completion records from the last 12 months with the refresh interval set.",
+      "4": "The user-facing notices, terms or safeguard documentation for each AI product you build (for example AI disclosure, limits of use, data handling), with the date each was last updated.",
+      "5": "The legal checklist or review step in the model development procedure covering training data (personal, copyrighted, licensed), and the completed review record for the most recent model trained or tuned."
+    },
+    "GOVERN 1.3": {
+      "3": "The procedure or rating scheme that sets required assessment and testing depth by model impact and likelihood, and the completed rating with the decision-maker's approval for the most recent model built or tuned.",
+      "4": "The development procedure naming the stages and changes that trigger a re-rating, and the rating history for one model showing the latest update after retraining or before release, with who updated it."
+    },
+    "GOVERN 2.1": {
+      "1": "The AI roles and responsibilities document or RACI covering approval, monitoring and incident response, the AI systems it covers, and its last review date.",
+      "2": "The onboarding or role briefing material for AI buyers, reviewers and other AI risk roles, and the record of how the latest change to those responsibilities was communicated and to whom.",
+      "3": "The terms of reference of the AI risk forum or reporting line, the AI risk report or minutes sent to senior management in the last two meetings, and the set reporting frequency.",
+      "4": "The organisation chart or procedure showing the model test team reports separately from the build team, the release gate defining who can block a release, and the latest test sign-off or blocked release, if any."
+    },
+    "GOVERN 2.3": {
+      "3": "The document naming the accountable executive for model development and release risk, and the signed approval record for the most recent model approved for use or release.",
+      "4": "The leadership-approved AI risk appetite statement for model development, with its limits on training data and permitted release uses, its approval date and the date it was last revisited."
+    },
+    "GOVERN 3.1": {
+      "3": "The model project team composition or staffing rule naming required disciplines, and the participant list with roles for the most recent model's design, training and testing reviews.",
+      "4": "The criteria or procedure for engaging outside expertise in model design or testing, and the engagement record or report from the most recent external reviewer or domain specialist, if any.",
+      "5": "The speak-up or concern-raising procedure covering model risk, the named recipient, the non-retaliation statement, and the log of model risk concerns raised in the last 12 months, if any."
+    },
+    "GOVERN 4.1": {
+      "1": "The AI policy or standard covering review and challenge of AI decisions and harm prevention, its last approval date, the staff groups it applies to, and the record of how its latest change was communicated.",
+      "2": "The AI intake or project initiation procedure showing the step where legal, compliance and risk review starts, and the completed intake record for the most recent AI use case.",
+      "3": "The procedure for independent review or adversarial testing of AI adoption or change decisions, and the review or test report for the most recent AI system adopted or changed, with who performed it.",
+      "4": "The whistleblowing or confidential reporting procedure covering AI concerns, the channel details given to staff, the named handler, and the case log for AI-related reports in the last 12 months, if any.",
+      "5": "The model development lifecycle procedure showing harm-review gates at design, pre-training and pre-release with stop authority, and the gate records for the most recent model built."
+    },
+    "GOVERN 4.2": {
+      "4": "The model harm or impact assessment template, and the completed assessments for the most recent model at design and after its latest retraining or before release, with the assessor named.",
+      "5": "The model cards or design records for the models you build, listing known risks and assessed impacts, with each record's owner and last update date.",
+      "6": "The communication procedure for model risks and impacts, and the most recent risk summary, release note or model card shared with leadership or user teams and customers, with its distribution."
+    },
+    "GOVERN 4.3": {
+      "1": "The test plan for the most recent AI system checked before go-live, the test environment and test data used, and the record of post-go-live checks, with who provided the resources.",
+      "2": "The AI issue reporting procedure or form, the triage owner, and the log of AI problems reported in the last 12 months with the latest one's handling, if any.",
+      "3": "The known-limitations guidance or usage notes given to staff for each AI system in use, its owner, last update date, and how it is distributed.",
+      "4": "The AI incident disclosure procedure or decision criteria for customers, regulators and suppliers, the named decision-maker, and the decision record for the latest AI incident assessed, if any.",
+      "5": "The pre-release test procedure for models you build, the test resources and data set used for the most recent release, and the release-readiness sign-off naming who approved it.",
+      "6": "The incident response procedure covering AI you build, the named response owner, and the incident record for the latest model incident, if any, with its root cause and fix.",
+      "7": "The known failure cases or limitations section of model documentation or release notes for the models you build, and the record of how the latest version was shared with user teams and users."
+    },
+    "GOVERN 5.1": {
+      "3": "The external feedback channels for models you build (user feedback, external testing, bug bounty, if any), and the feedback log or tracker with entries from the last 6 months.",
+      "4": "The user research or participatory testing plan for the most recent model, the groups consulted including any accessibility or age considerations, and the findings report.",
+      "5": "The change log or backlog linking outside feedback to new test cases, training data changes or tuning decisions for the most recent model version, with the approver of each change."
+    },
+    "GOVERN 5.2": {
+      "1": "The feedback channels for AI in use (complaint, error report, survey), the reviewer named, and the feedback log or summary report for the last 6 months covering which AI systems.",
+      "2": "The record linking reviewed feedback to changes made (updated instructions, settings, oversight steps or vendor requests), with the approver, for the latest change.",
+      "3": "The feedback channels for AI you build, the reviewer named, and the feedback log or summary covering each model in use over the last 6 months.",
+      "4": "The backlog or decision record showing reviewed feedback accepted or rejected for model design and training, with the decision-maker, for the most recent model version."
+    },
+    "GOVERN 6.1": {
+      "1": "The third-party AI policy or procurement standard covering AI services, data and AI features, its last update date, and the record of how its latest change was communicated to buyers and users.",
+      "2": "The third-party AI assessment checklist (training data, limits, testing evidence), and the completed assessment and approval for the most recent AI service or data source taken into use.",
+      "3": "The licence terms, IP warranty or indemnity clauses for third-party AI services and data in use, and the IP review record for the most recent one, covering which services it applies to.",
+      "4": "The licence review record for training data, code and models from others used in the most recent model trained or tuned, showing permitted use for training and commercial use, with the approver."
+    },
+    "GOVERN 6.2": {
+      "1": "The incident response plan or playbook section covering third-party AI services and data sources, the named lead, and the record of the latest third-party AI incident handled, if any.",
+      "2": "The list of highest-criticality AI systems with third-party dependencies, their documented fallback or manual procedure, and the date and results of the latest test."
+    },
+    "MAP 1.3": {
+      "1": "The AI use case or business case template recording purpose and expected benefit, and the approved record for the most recent AI system put into use, with the approver.",
+      "2": "The ethics or values review checklist for AI use cases, and the completed review for the most recent AI system, with who carried it out.",
+      "3": "The review record or checklist step assessing targets and incentives tied to AI use (for example speed or volume goals), and the latest review covering which AI systems.",
+      "4": "The design or project review step assessing incentives and data collection practices (such as scraping) for models you build, and the completed review for the most recent model."
+    },
+    "MAP 3.4": {
+      "3": "The operating documentation or training material for each model you build, stating capabilities, known limits and operating boundaries, with its owner and last update date.",
+      "4": "The operator acceptance or field trial plan and results for the most recent model release, showing the operators involved, the agreed performance thresholds and the decision-maker.",
+      "5": "The usability or interpretability test plan and results with operators for the most recent model's outputs and explanations, with who ran the check and changes made.",
+      "6": "The competency requirements for model operators, the assessment method, and the records of operators assessed before production use in the last 12 months."
+    },
+    "MEASURE 1.2": {
+      "1": "The list of measures tracked for each AI system in use, the record of the latest metrics review with changes made, the reviewer, and the set review frequency.",
+      "2": "The control effectiveness review record linking reported AI errors or harms to the controls checked, and the latest control change made as a result, if any, with its approver.",
+      "3": "The monitoring dashboard or report for third-party AI services, data and tools (behaviour changes, availability), the services covered, the owner, and the latest provider change notice reviewed.",
+      "4": "The evaluation metric definitions for models you build, the latest review comparing test results with production performance, and any metric updates made, with the owner."
+    },
+    "MEASURE 3.1": {
+      "1": "The AI risk tracking log or register for AI in use, the monitoring report comparing complaints, error rates or pre-AI baselines, the systems covered, and the owner.",
+      "2": "The comparison report for the most recent model measuring its errors and risks against a rules-based or human baseline, with the reviewer and date.",
+      "3": "The support or incident retrospective records capturing gaps in logs, explanations or staffing for AI systems, and the action log showing the latest gap and its owner."
+    },
+    "MEASURE 3.2": {
+      "1": "The register or log of AI risks tracked qualitatively (such as unfairness or over-reliance), the tracking method used, the owner, and the latest review entry.",
+      "2": "The release decision record for the most recent model version showing unmeasured risks considered, with input from bug bounty, user research or outside testers, if any, and the decision-maker.",
+      "3": "The correction or appeal procedure for AI answers and decisions, the request log with the latest request and its outcome, if any, and the owner tracking requests."
+    },
+    "MEASURE 4.1": {
+      "1": "The quality criteria or error definitions agreed with users and domain experts for each AI system in use, with who contributed and the date recorded.",
+      "2": "The test plan for the most recent model listing the users and domain experts consulted, the test cases or error definitions they contributed, and the date.",
+      "3": "The review record comparing user-reported issues with tracked AI metrics, the systems covered, the reviewer, and the latest discrepancy found, if any."
+    },
+    "MANAGE 1.2": {
+      "1": "The AI risk prioritisation method (impact and likelihood scale, criticality tiers), the prioritised AI risk register, and the decision-maker for the latest ranking.",
+      "2": "The record or minutes of the latest review of AI risk priorities and risk acceptance against monitoring results or incidents, its date, and the set review frequency."
+    },
+    "MANAGE 1.3": {
+      "1": "The risk treatment plans for high-priority AI risks showing the response chosen (mitigate, transfer, avoid, accept), the rationale and approver, for each AI system covered.",
+      "2": "The treatment assignment for each high-priority AI risk naming the responsible team, its authority (such as pausing the AI) and the resources provided, and the latest completion check."
+    },
+    "MANAGE 1.4": {
+      "1": "The AI risk register entries for accepted or partly reduced risks showing residual rating, the person who accepted each, and the date of the last review.",
+      "2": "The record of supplier-stated residual risks and limits for each AI product in use (model cards, terms of use), its owner, and the date it was last updated.",
+      "3": "The user-facing notices, guidance or training stating remaining risks and when not to rely on AI answers, the AI systems they cover, the approver, and last update date.",
+      "4": "The documentation supplied to recipients of your models (model cards, conditions of use, warnings) for the most recent release, and its approval record."
+    }
+  },
+  "review": [
+    {
+      "subcategory_id": "GOVERN 1.1",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 1.1",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 1.1",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 1.1",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 1.1",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 1.3",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 1.3",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 2.1",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 2.1",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 2.1",
+      "question_number": 3,
+      "verdict": "fail",
+      "reason": "Check 4: assumes an AI risk forum with meetings ('last two meetings'); the question does not say one exists and there is no 'if any'."
+    },
+    {
+      "subcategory_id": "GOVERN 2.1",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 2.3",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 2.3",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 3.1",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 3.1",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 3.1",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 4.1",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 4.1",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 4.1",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 4.1",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 4.1",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 4.2",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 4.2",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 4.2",
+      "question_number": 6,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 4.3",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 4.3",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 4.3",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 4.3",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 4.3",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 4.3",
+      "question_number": 6,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 4.3",
+      "question_number": 7,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 5.1",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 5.1",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 5.1",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 5.2",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 5.2",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 5.2",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 5.2",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 6.1",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 6.1",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 6.1",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 6.1",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 6.2",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "GOVERN 6.2",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 1.3",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 1.3",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 1.3",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 1.3",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.4",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.4",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.4",
+      "question_number": 5,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MAP 3.4",
+      "question_number": 6,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 1.2",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 1.2",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 1.2",
+      "question_number": 3,
+      "verdict": "fail",
+      "reason": "Check 4: assumes a monitoring dashboard for third-party AI and a provider change notice ('latest provider change notice reviewed') without 'if any'."
+    },
+    {
+      "subcategory_id": "MEASURE 1.2",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 3.1",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 3.1",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 3.1",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 3.2",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 3.2",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 3.2",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 4.1",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 4.1",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MEASURE 4.1",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 1.2",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 1.2",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 1.3",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 1.3",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 1.4",
+      "question_number": 1,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 1.4",
+      "question_number": 2,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 1.4",
+      "question_number": 3,
+      "verdict": "pass",
+      "reason": ""
+    },
+    {
+      "subcategory_id": "MANAGE 1.4",
+      "question_number": 4,
+      "verdict": "pass",
+      "reason": ""
+    }
+  ]
+}

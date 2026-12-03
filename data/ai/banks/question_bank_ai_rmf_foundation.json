@@ -14,7 +14,8 @@
           "roles": [
             "consumer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The named owner's role description, the list of AI laws and regulations currently tracked with the source used to watch for changes, and the record of the latest change assessed and when."
         },
         {
           "question_text": "Where does your organisation record the legal and regulatory requirements that apply to its AI, for example a register linking each requirement to the AI systems it affects? How often is this record reviewed?",
@@ -26,7 +27,8 @@
           "roles": [
             "consumer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The register of AI legal and regulatory requirements, if any, showing each requirement against the AI systems it affects, its owner, and the date and sign-off of its last review."
         },
         {
           "question_text": "How are staff who choose, use or oversee AI trained on the legal and regulatory rules that affect their work with it? How often is this training refreshed?",
@@ -37,7 +39,8 @@
           "roles": [
             "consumer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The AI legal and regulatory training material, the roles it is assigned to, and completion records from the last 12 months with the refresh interval set."
         },
         {
           "question_text": "What safeguard documentation or notices do you provide to the users of the AI you build?",
@@ -48,7 +51,8 @@
           "roles": [
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The user-facing notices, terms or safeguard documentation for each AI product you build (for example AI disclosure, limits of use, data handling), with the date each was last updated."
         },
         {
           "question_text": "How are legal and regulatory requirements taken into account when your teams design, train or tune your own models, for example rules on using personal or copyrighted data for training? Who checks this?",
@@ -60,7 +64,8 @@
           "roles": [
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The legal checklist or review step in the model development procedure covering training data (personal, copyrighted, licensed), and the completed review record for the most recent model trained or tuned."
         }
       ],
       "decided_by": "human"
@@ -193,7 +198,8 @@
             "GOVERN 1.3 — suggested action 2",
             "GOVERN 1.3 — suggested action 4"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The procedure or rating scheme that sets required assessment and testing depth by model impact and likelihood, and the completed rating with the decision-maker's approval for the most recent model built or tuned."
         },
         {
           "question_text": "For the models you build or tune, at which stages of building and after which changes is a model's risk rating revisited, for example after retraining or before a new release? Who updates it?",
@@ -205,7 +211,8 @@
             "GOVERN 1.3 — suggested action 1",
             "GOVERN 1.3 — suggested action 5"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The development procedure naming the stages and changes that trigger a re-rating, and the rating history for one model showing the latest update after retraining or before release, with who updated it."
         }
       ]
     },
@@ -443,7 +450,8 @@
           "roles": [
             "consumer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The AI roles and responsibilities document or RACI covering approval, monitoring and incident response, the AI systems it covers, and its last review date."
         },
         {
           "question_text": "How do the people with a part in AI risk, for example AI system  buyers and reviewers, come to know their responsibilities and changes to them? Who makes sure they are told?",
@@ -454,7 +462,8 @@
           "roles": [
             "consumer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The onboarding or role briefing material for AI buyers, reviewers and other AI risk roles, and the record of how the latest change to those responsibilities was communicated and to whom."
         },
         {
           "question_text": "How do the people involved in AI risk share AI risks and issues with each other and with senior management? How often?",
@@ -477,7 +486,8 @@
           "roles": [
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The organisation chart or procedure showing the model test team reports separately from the build team, the release gate defining who can block a release, and the latest test sign-off or blocked release, if any."
         }
       ],
       "decided_by": "human"
@@ -558,7 +568,8 @@
             "GOVERN 2.3 — suggested action 2",
             "GOVERN 2.3 — suggested action 5"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The document naming the accountable executive for model development and release risk, and the signed approval record for the most recent model approved for use or release."
         },
         {
           "question_text": "How has leadership set how much risk it accepts when your teams build or tune your own models, for example limits on the data used for training or on the uses a model may be released for? How often is this revisited?",
@@ -569,7 +580,8 @@
           "playbook_refs": [
             "GOVERN 2.3 — suggested action 2"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The leadership-approved AI risk appetite statement for model development, with its limits on training data and permitted release uses, its approval date and the date it was last revisited."
         }
       ]
     },
@@ -616,7 +628,8 @@
             "GOVERN 3.1 — suggested action 2",
             "GOVERN 3.1 — suggested action 5"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The model project team composition or staffing rule naming required disciplines, and the participant list with roles for the most recent model's design, training and testing reviews."
         },
         {
           "question_text": "Where the teams that design and test your own models lack a discipline or background they need, how do you bring in outside expertise, for example external reviewers or domain specialists? Who decides when this is needed?",
@@ -627,7 +640,8 @@
           "playbook_refs": [
             "GOVERN 3.1 — suggested action 4"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The criteria or procedure for engaging outside expertise in model design or testing, and the engagement record or report from the most recent external reviewer or domain specialist, if any."
         },
         {
           "question_text": "How can staff who build or test your own models raise concerns about a model's risks without fear of reprisal? Who receives these concerns?",
@@ -638,7 +652,8 @@
           "playbook_refs": [
             "GOVERN 3.1 — suggested action 2"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The speak-up or concern-raising procedure covering model risk, the named recipient, the non-retaliation statement, and the log of model risk concerns raised in the last 12 months, if any."
         }
       ]
     },
@@ -704,7 +719,8 @@
           "roles": [
             "consumer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The AI policy or standard covering review and challenge of AI decisions and harm prevention, its last approval date, the staff groups it applies to, and the record of how its latest change was communicated."
         },
         {
           "question_text": "When a new use of AI is planned in your organisation, how are legal, compliance and risk people involved from the start? At what point do they first see it?",
@@ -715,7 +731,8 @@
           "roles": [
             "consumer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The AI intake or project initiation procedure showing the step where legal, compliance and risk review starts, and the completed intake record for the most recent AI use case."
         },
         {
           "question_text": "How are decisions to adopt or change an AI system challenged before they are made, for example an independent review or a test that tries to make the AI fail? Who carries this out?",
@@ -728,7 +745,8 @@
             "consumer",
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The procedure for independent review or adversarial testing of AI adoption or change decisions, and the review or test report for the most recent AI system adopted or changed, with who performed it."
         },
         {
           "question_text": "How can staff raise concerns about serious problems with AI in your organisation without fear of reprisal, for example through a confidential reporting channel? Who handles these reports?",
@@ -739,7 +757,8 @@
           "roles": [
             "consumer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The whistleblowing or confidential reporting procedure covering AI concerns, the channel details given to staff, the named handler, and the case log for AI-related reports in the last 12 months, if any."
         },
         {
           "question_text": "How are possible harms reviewed at each stage of building your own models, for example at design, before training and before release? Who can stop the work?",
@@ -750,7 +769,8 @@
           "roles": [
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The model development lifecycle procedure showing harm-review gates at design, pre-training and pre-release with stop authority, and the gate records for the most recent model built."
         }
       ],
       "decided_by": "human"
@@ -807,7 +827,8 @@
             "GOVERN 4.2 — suggested action 1",
             "GOVERN 4.2 — suggested action 3"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The model harm or impact assessment template, and the completed assessments for the most recent model at design and after its latest retraining or before release, with the assessor named."
         },
         {
           "question_text": "Where are the known risks and assessed impacts of the models you build recorded, for example in model cards or design records? Who keeps them up to date?",
@@ -819,7 +840,8 @@
             "GOVERN 4.2 — suggested action 2",
             "GOVERN 4.2 — suggested action 4"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The model cards or design records for the models you build, listing known risks and assessed impacts, with each record's owner and last update date."
         },
         {
           "question_text": "How are the known risks and impacts of the models you build shared beyond the building team, for example with leadership or with the teams and customers that use the model? Who decides what is shared?",
@@ -830,7 +852,8 @@
           "playbook_refs": [
             "GOVERN 4.2 — suggested action 4"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The communication procedure for model risks and impacts, and the most recent risk summary, release note or model card shared with leadership or user teams and customers, with its distribution."
         }
       ]
     },
@@ -847,7 +870,8 @@
           "playbook_refs": [
             "GOVERN 4.3 — suggested action 1"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The test plan for the most recent AI system checked before go-live, the test environment and test data used, and the record of post-go-live checks, with who provided the resources."
         },
         {
           "question_text": "How do staff report a problem with the AI you use, for example a harmful answer, data shared with an AI tool by mistake or a vendor's AI failing? Who decides how it is handled?",
@@ -859,7 +883,8 @@
             "GOVERN 4.3 — suggested action 3",
             "GOVERN 4.3 — suggested action 5"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The AI issue reporting procedure or form, the triage owner, and the log of AI problems reported in the last 12 months with the latest one's handling, if any."
         },
         {
           "question_text": "How are known limitations of the AI you use shared with the staff who rely on it, for example tasks it gets wrong or should not be used for? Who passes this on?",
@@ -870,7 +895,8 @@
           "playbook_refs": [
             "GOVERN 4.3 — suggested action 2"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The known-limitations guidance or usage notes given to staff for each AI system in use, its owner, last update date, and how it is distributed."
         },
         {
           "question_text": "How do you decide whether to tell people outside the organisation about an AI incident, for example customers, regulators or a supplier? Who makes this decision?",
@@ -882,7 +908,8 @@
           "playbook_refs": [
             "GOVERN 4.3 — suggested action 4"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The AI incident disclosure procedure or decision criteria for customers, regulators and suppliers, the named decision-maker, and the decision record for the latest AI incident assessed, if any."
         },
         {
           "question_text": "How are your teams given what they need to test the models you build before release, for example test data, tools, time and the authority to hold back a release? Who decides that a model is ready?",
@@ -893,7 +920,8 @@
           "playbook_refs": [
             "GOVERN 4.3 — suggested action 1"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The pre-release test procedure for models you build, the test resources and data set used for the most recent release, and the release-readiness sign-off naming who approved it."
         },
         {
           "question_text": "How are incidents involving the AI you build reported and handled, for example harmful output, a model behaving differently after an update or misuse reported by users? Who owns the response?",
@@ -905,7 +933,8 @@
             "GOVERN 4.3 — suggested action 3",
             "GOVERN 4.3 — suggested action 5"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The incident response procedure covering AI you build, the named response owner, and the incident record for the latest model incident, if any, with its root cause and fix."
         },
         {
           "question_text": "How are the limitations found while building and testing your own models shared with the teams and users who rely on them, for example known failure cases? Who passes this on?",
@@ -916,7 +945,8 @@
           "playbook_refs": [
             "GOVERN 4.3 — suggested action 2"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The known failure cases or limitations section of model documentation or release notes for the models you build, and the record of how the latest version was shared with user teams and users."
         }
       ]
     },
@@ -960,7 +990,8 @@
             "GOVERN 5.1 — suggested action 3",
             "GOVERN 5.1 — suggested action 6"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The external feedback channels for models you build (user feedback, external testing, bug bounty, if any), and the feedback log or tracker with entries from the last 6 months."
         },
         {
           "question_text": "How do you involve the people who will use or be affected by a model you build in its design and testing, for example user research or testing with older people or people with disabilities? Who decides whose views are sought?",
@@ -973,7 +1004,8 @@
             "GOVERN 5.1 — suggested action 5",
             "GOVERN 5.1 — suggested action 7"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The user research or participatory testing plan for the most recent model, the groups consulted including any accessibility or age considerations, and the findings report."
         },
         {
           "question_text": "How is outside feedback taken into the design, training or tuning of your own models, for example as new test cases or changes to training data? Who decides what is changed?",
@@ -984,7 +1016,8 @@
           "playbook_refs": [
             "GOVERN 5.1 — suggested action 7"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The change log or backlog linking outside feedback to new test cases, training data changes or tuning decisions for the most recent model version, with the approver of each change."
         }
       ]
     },
@@ -1001,7 +1034,8 @@
           "playbook_refs": [
             "GOVERN 5.2 — suggested action 3"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The feedback channels for AI in use (complaint, error report, survey), the reviewer named, and the feedback log or summary report for the last 6 months covering which AI systems."
         },
         {
           "question_text": "How is reviewed feedback turned into changes to how you set up and use the AI, for example new instructions, changed settings, more human oversight or a request to the vendor? Who decides which changes are made?",
@@ -1012,7 +1046,8 @@
           "playbook_refs": [
             "GOVERN 5.2 — suggested action 3"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The record linking reviewed feedback to changes made (updated instructions, settings, oversight steps or vendor requests), with the approver, for the latest change."
         },
         {
           "question_text": "How is feedback about the AI you build gathered from its users and others affected by it, for example complaints, error reports or user research? Who reviews it?",
@@ -1023,7 +1058,8 @@
           "playbook_refs": [
             "GOVERN 5.2 — suggested action 3"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The feedback channels for AI you build, the reviewer named, and the feedback log or summary covering each model in use over the last 6 months."
         },
         {
           "question_text": "How is reviewed feedback fed into the design and training of the models you build, for example as new test cases, changes to training data or design changes? Who decides what is acted on?",
@@ -1034,7 +1070,8 @@
           "playbook_refs": [
             "GOVERN 5.2 — suggested action 3"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The backlog or decision record showing reviewed feedback accepted or rejected for model design and training, with the decision-maker, for the most recent model version."
         }
       ]
     },
@@ -1052,7 +1089,8 @@
           "roles": [
             "consumer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The third-party AI policy or procurement standard covering AI services, data and AI features, its last update date, and the record of how its latest change was communicated to buyers and users."
         },
         {
           "question_text": "Before a third-party AI service or data source is taken into use, how is it assessed, for example what it was trained on, its known limits and how it was tested? Who decides?",
@@ -1065,7 +1103,8 @@
           "roles": [
             "consumer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The third-party AI assessment checklist (training data, limits, testing evidence), and the completed assessment and approval for the most recent AI service or data source taken into use."
         },
         {
           "question_text": "How do you check that AI services and data you obtain from others, and the outputs you use from them, do not infringe someone else's intellectual property or other rights, for example through licence terms or supplier warranties?",
@@ -1076,7 +1115,8 @@
           "roles": [
             "consumer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The licence terms, IP warranty or indemnity clauses for third-party AI services and data in use, and the IP review record for the most recent one, covering which services it applies to."
         },
         {
           "question_text": "Before your teams train or tune your own models on data, code or models from others, how do you confirm you are permitted to use them for training, for example a dataset licence that forbids training or a model licence that limits commercial use? Who approves this?",
@@ -1087,7 +1127,8 @@
           "roles": [
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The licence review record for training data, code and models from others used in the most recent model trained or tuned, showing permitted use for training and commercial use, with the approver."
         }
       ],
       "decided_by": "human"
@@ -1106,7 +1147,8 @@
             "consumer",
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The incident response plan or playbook section covering third-party AI services and data sources, the named lead, and the record of the latest third-party AI incident handled, if any."
         },
         {
           "question_text": "For your highest-criticality AI systems that depend on a third-party AI service or data source, how would you keep working if it failed, for example a fallback provider or a manual process? How often is this tested?",
@@ -1117,7 +1159,8 @@
           "roles": [
             "consumer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The list of highest-criticality AI systems with third-party dependencies, their documented fallback or manual procedure, and the date and results of the latest test."
         }
       ],
       "decided_by": "human"
@@ -1136,7 +1179,8 @@
           "roles": [
             "consumer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The AI use case or business case template recording purpose and expected benefit, and the approved record for the most recent AI system put into use, with the approver."
         },
         {
           "question_text": "How is the purpose of an AI system checked against your organisation's values and code of ethics, for example its effect on customers, staff or society? Who carries out this review?",
@@ -1148,7 +1192,8 @@
           "roles": [
             "consumer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The ethics or values review checklist for AI use cases, and the completed review for the most recent AI system, with who carried it out."
         },
         {
           "question_text": "How are goals or incentives that could push the use of AI toward harm spotted and reviewed, for example targets that reward speed or volume over accuracy?",
@@ -1159,7 +1204,8 @@
           "roles": [
             "consumer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The review record or checklist step assessing targets and incentives tied to AI use (for example speed or volume goals), and the latest review covering which AI systems."
         },
         {
           "question_text": "How are goals or incentives that could push the use of AI models that you build to do harm to people and society is spotted ? For example, scraping data and analysing data which can harm the data owner.",
@@ -1170,7 +1216,8 @@
           "roles": [
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "evidence_prompt": "The design or project review step assessing incentives and data collection practices (such as scraping) for models you build, and the completed review for the most recent model."
         }
       ],
       "decided_by": "human"
@@ -1253,7 +1300,8 @@
             "MAP 3.4 — suggested action 3",
             "MAP 3.4 — suggested action 4"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The operating documentation or training material for each model you build, stating capabilities, known limits and operating boundaries, with its owner and last update date."
         },
         {
           "question_text": "How are the people who will operate a model you build included in its testing before release, for example trials in conditions like real use to set acceptable performance? Who decides the outcome?",
@@ -1264,7 +1312,8 @@
           "playbook_refs": [
             "MAP 3.4 — suggested action 5"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The operator acceptance or field trial plan and results for the most recent model release, showing the operators involved, the agreed performance thresholds and the decision-maker."
         },
         {
           "question_text": "How do you check that the outputs and explanations of the models you build are clear enough for the people who act on them, for example by testing them with operators? Who does the check?",
@@ -1276,7 +1325,8 @@
             "MAP 3.4 — suggested action 7",
             "MAP 3.4 — suggested action 8"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The usability or interpretability test plan and results with operators for the most recent model's outputs and explanations, with who ran the check and changes made."
         },
         {
           "question_text": "For the models you build, how are the skills the people who operate them need defined and then checked, for example a competency assessment before someone may run the model in production? Where are the results recorded?",
@@ -1289,7 +1339,8 @@
             "MAP 3.4 — suggested action 3",
             "MAP 3.4 — suggested action 4"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The competency requirements for model operators, the assessment method, and the records of operators assessed before production use in the last 12 months."
         }
       ]
     },
@@ -1355,7 +1406,8 @@
             "MEASURE 1.2 — suggested action 2",
             "MEASURE 1.2 — suggested action 4"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The list of measures tracked for each AI system in use, the record of the latest metrics review with changes made, the reviewer, and the set review frequency."
         },
         {
           "question_text": "How are reported errors and harms from your AI systems used to check whether the controls around them still work, for example human review steps, filters or usage limits? Who decides when a control must change?",
@@ -1368,7 +1420,8 @@
             "MEASURE 1.2 — suggested action 3",
             "MEASURE 1.2 — suggested action 2"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The control effectiveness review record linking reported AI errors or harms to the controls checked, and the latest control change made as a result, if any, with its approver."
         },
         {
           "question_text": "How do you track the quality of the third-party AI services, data and tools your AI systems depend on, for example a change in a provider model's behaviour or availability? Who watches for this?",
@@ -1392,7 +1445,8 @@
             "MEASURE 1.2 — suggested action 1",
             "MEASURE 1.2 — suggested action 4"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The evaluation metric definitions for models you build, the latest review comparing test results with production performance, and any metric updates made, with the owner."
         }
       ]
     },
@@ -1413,7 +1467,8 @@
             "MEASURE 3.1 — suggested action 1",
             "MEASURE 3.1 — suggested action 5"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The AI risk tracking log or register for AI in use, the monitoring report comparing complaints, error rates or pre-AI baselines, the systems covered, and the owner."
         },
         {
           "question_text": "For the models you build, how are their errors and risks compared with a simpler alternative, for example a rules-based approach or people doing the same task? Who reviews this comparison?",
@@ -1427,7 +1482,8 @@
             "MEASURE 3.1 — suggested action 3",
             "MEASURE 3.1 — suggested action 4"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The comparison report for the most recent model measuring its errors and risks against a rules-based or human baseline, with the reviewer and date."
         },
         {
           "question_text": "How do the staff who support your AI systems or respond to their incidents tell you what they lack to resolve problems, for example missing logs, unclear explanations of answers or too few people? Who acts on it?",
@@ -1440,7 +1496,8 @@
             "MEASURE 3.1 — suggested action 8",
             "MEASURE 3.1 — suggested action 11"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The support or incident retrospective records capturing gaps in logs, explanations or staffing for AI systems, and the action log showing the latest gap and its owner."
         }
       ]
     },
@@ -1458,7 +1515,8 @@
             "MEASURE 3.2 — suggested action 1",
             "MEASURE 3.2 — suggested action 7"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The register or log of AI risks tracked qualitatively (such as unfairness or over-reliance), the tracking method used, the owner, and the latest review entry."
         },
         {
           "question_text": "For the models you build, how are risks that your current tests cannot measure tracked and weighed in the decision to release the next version, for example through bug bounties, user research or outside testers? Who makes that decision?",
@@ -1471,7 +1529,8 @@
             "MEASURE 3.2 — suggested action 3",
             "MEASURE 3.2 — suggested action 12"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The release decision record for the most recent model version showing unmeasured risks considered, with input from bug bounty, user research or outside testers, if any, and the decision-maker."
         },
         {
           "question_text": "How can people who receive a wrong or harmful AI answer or decision get it corrected, for example a route to a person who can review and reverse it? Who tracks these requests?",
@@ -1487,7 +1546,8 @@
           "playbook_refs": [
             "MEASURE 3.2 — suggested action 2"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The correction or appeal procedure for AI answers and decisions, the request log with the latest request and its outcome, if any, and the owner tracking requests."
         }
       ]
     },
@@ -1505,7 +1565,8 @@
             "MEASURE 4.1 — suggested action 1",
             "MEASURE 4.1 — suggested action 5"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The quality criteria or error definitions agreed with users and domain experts for each AI system in use, with who contributed and the date recorded."
         },
         {
           "question_text": "When deciding how to test the models you build, how are users and domain experts from the settings they will be used in consulted, for example to write test cases or define what counts as an error? Where is this recorded?",
@@ -1517,7 +1578,8 @@
             "MEASURE 4.1 — suggested action 1",
             "MEASURE 4.1 — suggested action 5"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The test plan for the most recent model listing the users and domain experts consulted, the test cases or error definitions they contributed, and the date."
         },
         {
           "question_text": "How is what users say about your AI systems compared with the measures you track for them, for example problems users report that the figures do not show? Who reviews the differences?",
@@ -1530,7 +1592,8 @@
             "MEASURE 4.1 — suggested action 10",
             "MEASURE 4.1 — suggested action 11"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The review record comparing user-reported issues with tracked AI metrics, the systems covered, the reviewer, and the latest discrepancy found, if any."
         }
       ]
     },
@@ -1549,7 +1612,8 @@
             "MANAGE 1.2 — suggested action 1",
             "MANAGE 1.2 — suggested action 2"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The AI risk prioritisation method (impact and likelihood scale, criticality tiers), the prioritised AI risk register, and the decision-maker for the latest ranking."
         },
         {
           "question_text": "How often are your AI risk priorities and the level of AI risk you accept reviewed against what monitoring shows, for example after incidents or a change in how the AI is used? Where are these decisions recorded?",
@@ -1562,7 +1626,8 @@
             "MANAGE 1.2 — suggested action 3",
             "MANAGE 1.2 — suggested action 2"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The record or minutes of the latest review of AI risk priorities and risk acceptance against monitoring results or incidents, its date, and the set review frequency."
         }
       ]
     },
@@ -1582,7 +1647,8 @@
             "MANAGE 1.3 — suggested action 3",
             "MANAGE 1.3 — suggested action 4"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The risk treatment plans for high-priority AI risks showing the response chosen (mitigate, transfer, avoid, accept), the rationale and approver, for each AI system covered."
         },
         {
           "question_text": "How is the response to each high-priority AI risk given to a team able to carry it out, for example with the authority to pause the AI, its system records and the supplier's contacts? Who checks that it is done?",
@@ -1595,7 +1661,8 @@
             "MANAGE 1.3 — suggested action 4",
             "MANAGE 1.3 — suggested action 5"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The treatment assignment for each high-priority AI risk naming the responsible team, its authority (such as pausing the AI) and the resources provided, and the latest completion check."
         }
       ]
     },
@@ -1613,7 +1680,8 @@
           "playbook_refs": [
             "MANAGE 1.4 — suggested action 1"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The AI risk register entries for accepted or partly reduced risks showing residual rating, the person who accepted each, and the date of the last review."
         },
         {
           "question_text": "How do you find out and record the risks your AI suppliers say remain in their products, for example known limits stated in model cards or terms of use? Who keeps this up to date?",
@@ -1625,7 +1693,8 @@
             "MANAGE 1.4 — suggested action 1",
             "MANAGE 1.4 — suggested action 3"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The record of supplier-stated residual risks and limits for each AI product in use (model cards, terms of use), its owner, and the date it was last updated."
         },
         {
           "question_text": "How are the people who use or are affected by your AI told about the risks that remain, for example known limits or when not to rely on its answers? Who decides what they are told?",
@@ -1638,7 +1707,8 @@
             "MANAGE 1.4 — suggested action 2",
             "MANAGE 1.4 — suggested action 3"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The user-facing notices, guidance or training stating remaining risks and when not to rely on AI answers, the AI systems they cover, the approver, and last update date."
         },
         {
           "question_text": "When you give your models to others, how are they told about the risks that remain and what safe use requires, for example known limitations, conditions of use and warnings? Who approves this information?",
@@ -1652,7 +1722,8 @@
             "MANAGE 1.4 — suggested action 2",
             "MANAGE 1.4 — suggested action 3"
           ],
-          "cis_refs": []
+          "cis_refs": [],
+          "evidence_prompt": "The documentation supplied to recipients of your models (model cards, conditions of use, warnings) for the most recent release, and its approval record."
         }
       ]
     },
@@ -1722,5 +1793,5 @@
     "MCP": "4faa140a9b5f3071",
     "AGENT": "824ab8a2e829a11a"
   },
-  "source_sha": "6ccc33a91657c94f"
+  "source_sha": "c50688e9cfb9f14d"
 }
