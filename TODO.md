@@ -17,32 +17,38 @@ the AI banks are next.
    - The CIS guide PDFs and `data/ai/cis_ai_safeguards.json` live only on the machine that ran the build: put the PDFs
      in `data/ai/source/` again before the next rebuild.
 2. **Data checks into CI: done** (`data-checks` job in `.github/workflows/unit-tests.yml`; they need no CIS text).
-3. **End-to-end run:** the data checks, then `/generate-questions` for the five typical clients in
-   `tests/check_picks.py`, two iterations. Note every "how do I...?" moment: that is the docs brief.
+3. **End-to-end run: done 2026-12-02** (the user ran five clients in a Codespace; the review below is its result). One
+   final run after the leaner AI RMF sheet (step 4), not before: the CI data checks already re-check the typical clients'
+   picks on every PR.
    **Review of the first five runs (2026-12-02):**
    - Done (PR #80): AI in use unsure gets the organisation-wide questions as for no AI; short names in the Area column
      (LLM input, LLM output, Model development, LLM model, Shadow AI ...); an Impact column; External AI in the AI RMF
      sheet's columns with AI threat in place of Area; an "AI areas" legend sheet; a worked example row in AI systems.
-   - In progress (branch `claude/foundation-usage`): a builder never gets the same question as a user. Organisation-wide
-     questions are for users or for builders, with their own wording ("how do you make sure the AI you build follows
-     the laws that apply, given the data you train it on"); a client that both builds and uses gets both. The user is
-     editing the 6-subcategory pilot in `questions_foundation.xlsx`; the other 25 are rebuilt from it after acceptance.
-     Area questions stay shared (running an agent or logging prompts is the same practice); fix only MEASURE 2.1/1.3
-     wording that assumes the client built the AI. needs_areas filters an organisation-wide question by type of use.
-   - Volume (own session): AI RMF ~300 questions for a client that builds and uses AI, against ~106 on the CSF sheet.
-     Make the AI RMF sheet leaner along CSET's lines: one core question per subcategory and group that every client
-     gets, the others marked as detail (asked only when the core answer shows the practice exists, or left to the
-     assessor); plus an Owner column (Legal, IT, Data, HR ...) to split it by control owner. Until then each group gets
-     at most 4 organisation-wide questions per subcategory (the user, 2026-12-03).
-   - Client-facing jargon: Question Type shows full_discovery / confirmatory / gap; Confidence shows "LOW — bank entry
-     flagged ..." on many CSF rows; Source shows Playbook action ids. Give plain labels to Question Type and move or
-     hide Source and Confidence (also makes the sheets narrower).
-   - Overlap between sheets, after the foundation rebuild: e.g. External AI GV.RM-02 (risk appetite for outside AI) and
-     AI RMF GOVERN 1.3 (AI risk tolerance). Check the three sheets for questions that ask the same thing.
-   - Open: CSF questions are CSET's own (often yes / no) while AI questions ask how; and External AI's Evidence
-     Required is NIST's generic examples for the CSF outcome, not AI-specific.
-
-4. **Docs refactor:** each fact in one place. A script's own header (what it does, Called by / Input / Output, how to
+   - Done since: PR #81 (instructions for Answer and Evidence on every sheet, plain labels, Source and Confidence
+     hidden, External AI evidence lines; PR.DS-01 gets an AI-specific second question, the encryption control itself
+     stays on the CSF sheet) and PR #82 (foundation rebuilt after the accepted pilot: separate user and builder
+     questions, per-group limit 4, needs_areas).
+4. **Leaner AI RMF sheet (own session; the user is working on the design rule).** ~300 AI RMF questions for a client
+   that builds and uses AI, against ~106 on the CSF sheet. Along CSET's lines: one core question per subcategory and
+   group that every client gets, the others marked as detail (asked only when the core answer shows the practice
+   exists, or left to the assessor); an Owner column (Legal, IT, Data, HR ...) to split the sheet by control owner.
+   Include the **overlap check**: questions that ask the same thing twice, between sheets (External AI GV.RM-02 risk
+   appetite for outside AI vs AI RMF GOVERN 1.3 AI risk tolerance; External AI PR.AT-01 vs AI RMF GOVERN 2.2 training)
+   or within the AI RMF sheet (GOVERN 6.1 third-party AI rules vs the vendor AI area questions): keep, merge or drop.
+   Until then each group gets at most 4 organisation-wide questions per subcategory. It may mean rebuilding part of the
+   AI banks; tagging the existing questions (core / detail, owner, keep / merge / drop) comes first.
+   **CSF sheet volume, decide in the same session:**
+   - The finance bank is 313 questions (CSET's CSF 2.0 question plus 207 from ACET, the FFIEC assessment CSET maps to
+     CSF 2.0; saas_cloud adds 63 from SSG IT), against 106 for the other sectors, so a finance client gets ~190-220 CSF
+     questions (up to 4 per subcategory) instead of ~107. Decide whether the sector detail is core or detail, as for
+     the AI RMF sheet.
+   - An ISO 27001 client with an SoA gets more CSF questions than one without (finance: 223 vs 193), because
+     `data/csf/scope_rules.json` `states` gives "implemented" the gap type (up to 3 questions: what you do beyond the
+     certification) while "no SoA" is confirmatory (up to 2). Proposed: "implemented" -> confirmatory with high
+     confidence (the SoA proves coverage: just show the evidence); "no SoA" stays confirmatory with low confidence;
+     not implemented / excluded / unreadable stay full_discovery. A data change only, no bank rebuild.
+   Then the final end-to-end run.
+5. **Docs refactor** (after step 4): each fact in one place. A script's own header (what it does, Called by / Input / Output, how to
    run it) and the guide's diagrams (how the scripts fit together); the guide's step lists and tables point to them
    instead of repeating them. Bring up to date:
    - `docs/ai-rmf-model.md`: the AI areas columns (Scope and AI threat; impact is what is harmed, without access) and
@@ -52,6 +58,9 @@ the AI banks are next.
      in the guide and its glossary.
    - AI outside and business continuity: why External AI also covers a few CSF subcategories without a CIS link
      (`question_rules.json` `external_bank.without_cis`).
+   - Everything that changed on 2026-12-01 to 12-03: run file names with the organisation, the SoA read in any format
+     (`record_soa.py`), External AI as outside AI with threat and impact (suppliers in vendor AI), short area names and
+     the AI areas sheet, the instruction line and plain labels, separate user and builder questions and needs_areas.
 
 ## Stage 2: answers → profile XLS — next
 - Freeze the Stage 1 → Stage 2 contract first: questionnaire columns, stable ids for the AI and External AI
