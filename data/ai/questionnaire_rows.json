@@ -1,0 +1,2949 @@
+{
+ "description": "How the AI RMF and External AI sheets show the bank questions: one row per subcategory (decided by the user 2026-12-04, review rounds 1-3). Each row has one core question (organisation-wide AI RMF rows: one per role, consumer / producer / both), its 'Show:' evidence line and its bullets ('Cover in your answer'). A bullet's `from` lists the bank questions (1-based, in the bank's order) it stands for; pick_questions.py shows it when at least one of them is picked for the client, and tags it with the client's areas those questions cover. Every bank question is a bullet's source or is listed in `not_bullets` (merged into another bullet or dropped, with why); tests/check_data.py checks it, so a rebuilt bank fails until this file is updated. Foundation bullets carry `roles`: who gets them (a general bullet goes to users and builders even where its bank question is tagged consumer only; user-only bullets are about AI the client uses or buys). A bullet with no `from` is new text: `roles` (foundation) or `areas` (area bank) say who gets it. `joined_into`: the subcategory is answered in another row (one answer covers both). `themes`: the bullets of a row that covers several AI areas, grouped; each theme lists only the client's areas and is left out when none apply. external: the External AI sheet's rows, with the threat's short name shown in the AI threat column.",
+ "ai_rmf": {
+  "GOVERN 1.1": {
+   "bank": "foundation",
+   "question": {
+    "consumer": "Do you keep track of the laws and regulations that apply to the AI you use?",
+    "producer": "Do you keep track of the laws and regulations that apply to the AI models you build, including their training data?",
+    "both": "Do you keep track of the laws and regulations that apply to the AI you use and the models you build?"
+   },
+   "show": "Register of AI legal requirements with its last review; training records",
+   "bullets": [
+    {
+     "text": "how you learn of new or changed rules (EU AI Act, data protection, sector rules)",
+     "from": [1],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "where the requirements are recorded, linked to the AI systems they affect, and how often it is reviewed",
+     "from": [2],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how staff who choose, use or oversee AI are trained on them, and how often",
+     "from": [3],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "rules on personal or copyrighted training data",
+     "from": [5],
+     "roles": ["producer"]
+    },
+    {
+     "text": "the notices and safeguard documents you give its users",
+     "from": [4],
+     "roles": ["producer"]
+    }
+   ]
+  },
+  "GOVERN 1.2": {
+   "bank": "foundation",
+   "question": {
+    "consumer": "Do you have written rules for managing the risk of the AI you use, tied into your risk and data governance?",
+    "producer": "Do you have written rules and standards for building AI models, tied into your risk and data governance?",
+    "both": "Do you have written rules for managing the risk of the AI you use and build, tied into your risk and data governance?"
+   },
+   "show": "AI policy or standard; approval checklist; link to risk and data governance",
+   "bullets": [
+    {
+     "text": "where the rules are kept and how the people they apply to learn of them and their changes",
+     "from": [1],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how a new or changed AI system is checked against trustworthy-AI qualities (safety, privacy, fairness, explainability)",
+     "from": [2],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how the rules tie into risk and data governance, e.g. sensitive data used with AI, third-party AI",
+     "from": [3],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "training standards (data quality, experiment design, tests a model must pass)",
+     "from": [6],
+     "roles": ["producer"]
+    },
+    {
+     "text": "how unapproved AI tools are handled by your rules: the approval route for new AI tools and onboarding new users",
+     "from": [5],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "the rules cover business criticality (process stability, business continuity), not only data classification",
+     "from": [],
+     "roles": ["consumer", "producer"]
+    }
+   ],
+   "not_bullets": {
+    "4": {
+     "kind": "merge",
+     "note": "MAP 4.1 Q4 (Shadow AI: finding AI tools in use). Every client gets the Shadow AI rows, so the no-AI client is still asked."
+    }
+   }
+  },
+  "GOVERN 1.3": {
+   "bank": "foundation",
+   "question": {
+    "consumer": "Do you have a method for rating the risk and potential harm of the AI you use, that decides how much oversight each system gets?",
+    "producer": "Do you have a method for rating the risk and potential harm of the models you build, that decides how much testing each gets before release?",
+    "both": "Do you have a method for rating the risk and potential harm of the AI you use and build, that decides how much oversight and testing each gets?"
+   },
+   "show": "AI risk rating method; ratings and impact assessments per AI system with review dates",
+   "bullets": [
+    {
+     "text": "how the rating is produced: the criteria (impact, likelihood, business criticality), the method and who gives input",
+     "from": [],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how the rating sets the level of assessment, testing and oversight before use or release",
+     "from": [1, 3],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how ratings are kept comparable across AI systems",
+     "from": [2],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "when a rating or harm assessment is revisited: before use, after a change in use, retraining or a new release",
+     "from": [2, 4],
+     "roles": ["consumer", "producer"]
+    }
+   ]
+  },
+  "GOVERN 1.4": {
+   "bank": "foundation",
+   "question": {
+    "consumer": "Are the outcomes of your AI risk management recorded and shared beyond the AI team?",
+    "producer": "Are the outcomes of your AI risk management recorded and shared beyond the AI team?",
+    "both": "Are the outcomes of your AI risk management recorded and shared beyond the AI team?"
+   },
+   "show": "Record of AI risk decisions and open actions; approved external statements on AI",
+   "bullets": [
+    {
+     "text": "where decisions, accepted risks and open actions are recorded, visible to people outside the AI team",
+     "from": [1],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how you decide what to tell customers, regulators or the public about your AI and its risks",
+     "from": [2],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "what you tell their users about the risks, and whether it depends on the licence",
+     "from": [3],
+     "roles": ["producer"]
+    }
+   ],
+   "not_bullets": {
+    "4": {
+     "kind": "merge",
+     "note": "GOVERN 1.2 bullet 1 (where AI rules are kept and how people learn of them): the same question."
+    }
+   }
+  },
+  "GOVERN 1.5": {
+   "bank": "foundation",
+   "question": {
+    "consumer": "Is the AI you use monitored to a plan, with the results reviewed to improve how you manage AI risk?",
+    "producer": "Are the models you build monitored after release to a plan, with the results reviewed to improve how you manage AI risk?",
+    "both": "Is the AI you use and build monitored to a plan, with the results reviewed to improve how you manage AI risk?"
+   },
+   "show": "Monitoring plan; latest monitoring results; review minutes",
+   "bullets": [
+    {
+     "text": "which systems are monitored, what is checked and how often",
+     "from": [2],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "monitoring for performance, bias and security problems, and the latest results",
+     "from": [1],
+     "roles": ["producer"]
+    },
+    {
+     "text": "how often monitoring results and incidents are reviewed to change your approach",
+     "from": [4],
+     "roles": ["consumer", "producer"]
+    }
+   ],
+   "not_bullets": {
+    "3": {
+     "kind": "drop",
+     "note": "Which roles monitor and respond: now the 'Who does it' column; responsibilities overall are GOVERN 2.1."
+    }
+   }
+  },
+  "GOVERN 1.6": {
+   "bank": "foundation",
+   "question": {
+    "consumer": "Do you keep a list of the AI systems you use? (Fill in the AI systems sheet.)",
+    "producer": "Do you keep a list of the AI models you build or tune? (Fill in the AI systems sheet.)",
+    "both": "Do you keep a list of the AI systems you use and the models you build? (Fill in the AI systems sheet.)"
+   },
+   "show": "The AI systems sheet; the inventory it comes from with its last update",
+   "bullets": [
+    {
+     "text": "list each AI system in the AI systems sheet, with the worst realistic outcome if it gets things wrong",
+     "from": [1],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how new or changed AI is added, e.g. a bought AI feature, or a new or retuned model",
+     "from": [2],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how much detail is kept per system, matched to its risk (documentation, data used, incident contact)",
+     "from": [3],
+     "roles": ["consumer", "producer"]
+    }
+   ]
+  },
+  "GOVERN 1.7": {
+   "bank": "foundation",
+   "question": {
+    "consumer": "Do you have a procedure for retiring the AI systems you use safely?",
+    "producer": "Do you have a procedure for retiring the models you build, including telling their users?",
+    "both": "Do you have a procedure for retiring the AI you use and the models you build?"
+   },
+   "show": "Retirement procedure; sign-off of the last AI system retired",
+   "bullets": [
+    {
+     "text": "moving to the replacement and checking what depends on the system",
+     "from": [1],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "where the procedure is kept and how the people it applies to learn of it",
+     "from": [4],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "what happens to its models, data and records, for how long, and how users are told",
+     "from": [3],
+     "roles": ["producer"]
+    }
+   ],
+   "not_bullets": {
+    "2": {
+     "kind": "merge",
+     "note": "GOVERN 1.7 Q3: both ask how consumers are told when a model is retired."
+    }
+   }
+  },
+  "GOVERN 2.1": {
+   "bank": "foundation",
+   "question": "Are responsibilities for AI risk assigned and written down?",
+   "show": "RACI or role descriptions for AI; AI risk reports to management",
+   "bullets": [
+    {
+     "text": "who approves a new AI system, who monitors it, who acts when it goes wrong",
+     "from": [1],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how people learn their responsibilities and changes to them",
+     "from": [2],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how AI risks and issues reach senior management, and how often",
+     "from": [3],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how testing stays independent of the builders, and who can stop a release",
+     "from": [4],
+     "roles": ["producer"]
+    }
+   ]
+  },
+  "GOVERN 2.2": {
+   "bank": "foundation",
+   "question": "Do staff and partners get training on AI risk suited to their role?",
+   "show": "AI risk training material; completion records; acknowledgements",
+   "bullets": [
+    {
+     "text": "what it covers (laws, AI policies, possible harms) and how it differs for technical and oversight roles",
+     "from": [1],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how staff acknowledge their AI responsibilities and learn of significant changes",
+     "from": [2],
+     "roles": ["consumer", "producer"]
+    }
+   ]
+  },
+  "GOVERN 2.3": {
+   "bank": "foundation",
+   "question": {
+    "consumer": "Is a named executive accountable for decisions on the AI you use, with leadership reviewing high-risk AI?",
+    "producer": "Is a named executive accountable for building and releasing your models, with leadership setting their limits?",
+    "both": "Is a named executive accountable for decisions on the AI you use and build, with leadership reviewing high-risk AI?"
+   },
+   "show": "Named accountable executive; board or committee minutes on AI risk",
+   "bullets": [
+    {
+     "text": "which executive, and how that is shown when an AI system or model is approved for use or release",
+     "from": [1, 3],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how often leadership or a board committee reviews AI risks and approves high-risk use",
+     "from": [2],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "the limits leadership has set (training data, permitted uses), and how often revisited",
+     "from": [4],
+     "roles": ["producer"]
+    }
+   ]
+  },
+  "GOVERN 3.1": {
+   "bank": "foundation",
+   "question": {
+    "consumer": "Do the people who decide on the risks of the AI you use bring different disciplines and backgrounds?",
+    "producer": "Do the teams that build and test your models bring different disciplines and backgrounds?",
+    "both": "Do the people who decide on AI risks, and who build and test your models, bring different disciplines and backgrounds?"
+   },
+   "show": "Membership of AI risk and model teams; record of who took part in decisions",
+   "bullets": [
+    {
+     "text": "legal, security, business and technical people in AI risk decisions, and where who took part is recorded",
+     "from": [1],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "domain experts, legal and security alongside data scientists",
+     "from": [2],
+     "roles": ["producer"]
+    },
+    {
+     "text": "how outside expertise is brought in when a discipline is missing",
+     "from": [3],
+     "roles": ["producer"]
+    },
+    {
+     "text": "how staff can raise concerns about a model's risks without fear of reprisal",
+     "from": [4],
+     "roles": ["producer"]
+    }
+   ]
+  },
+  "GOVERN 3.2": {
+   "bank": "foundation",
+   "question": "Are the roles of the people who use, oversee or override AI written down, with the authority and time to do it?",
+   "show": "Role descriptions for AI oversight; log of problems in how people work with AI",
+   "bullets": [
+    {
+     "text": "how reviewers get the authority and time to override AI outputs",
+     "from": [2],
+     "roles": ["consumer"]
+    },
+    {
+     "text": "how problems such as over-reliance or confusing screens are captured and tracked",
+     "from": [3],
+     "roles": ["consumer", "producer"]
+    }
+   ],
+   "not_bullets": {
+    "1": {
+     "kind": "drop",
+     "note": "Where roles are written down: GOVERN 2.1 and the 'Who does it' column cover it (reviewer, your round-1 question)."
+    }
+   }
+  },
+  "GOVERN 4.1": {
+   "bank": "foundation",
+   "question": {
+    "consumer": "Do you have a forum or process (e.g. an AI review board) that reviews and challenges decisions on the AI you use, with legal and risk people involved from the start?",
+    "producer": "Do you have a forum or process (e.g. an AI review board) that reviews possible harms at each stage of building your models, and can stop the work?",
+    "both": "Do you have a forum or process (e.g. an AI review board) that reviews and challenges decisions on the AI you use and build, with legal and risk people involved from the start?"
+   },
+   "show": "Safety-first AI rules; review records of recent AI decisions; reporting channel",
+   "bullets": [
+    {
+     "text": "where your safety-first rules for AI are kept (how decisions are reviewed and challenged, how harm is prevented)",
+     "from": [1],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "when legal, compliance and risk people first see a planned use of AI",
+     "from": [2],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how decisions to adopt or change AI are challenged, e.g. an independent review or a test that tries to make it fail",
+     "from": [3],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how harms are reviewed at each stage, and who can stop the work",
+     "from": [5],
+     "roles": ["producer"]
+    },
+    {
+     "text": "how staff can raise serious AI concerns without fear of reprisal",
+     "from": [4],
+     "roles": ["consumer", "producer"]
+    }
+   ]
+  },
+  "GOVERN 4.2": {
+   "bank": "foundation",
+   "joined_into": "GOVERN 1.3",
+   "bullets": [
+    {
+     "text": "where the results are recorded (e.g. model cards) and who they are shared with (leadership, affected users, customers)",
+     "from": [2, 3, 5, 6],
+     "roles": ["consumer", "producer"]
+    }
+   ],
+   "not_bullets": {
+    "1": {
+     "kind": "merge",
+     "note": "GOVERN 1.3 bullet 'when a rating or harm assessment is revisited' (same row)."
+    },
+    "4": {
+     "kind": "merge",
+     "note": "GOVERN 1.3 bullet 'when a rating or harm assessment is revisited' (same row)."
+    }
+   }
+  },
+  "GOVERN 4.3": {
+   "bank": "foundation",
+   "question": {
+    "consumer": "Can your people test the AI you use, report problems with it, and decide what to tell outsiders about an AI incident?",
+    "producer": "Can your teams test the models you build before release, report problems with them, and decide what to tell outsiders about an incident?",
+    "both": "Can your people test the AI you use and build, report AI problems, and decide what to tell outsiders about an AI incident?"
+   },
+   "show": "Test environment and data for AI; AI problem reports; incident disclosure decisions",
+   "bullets": [
+    {
+     "text": "what testers get (time, test data, a safe place to try it, authority to hold back a release)",
+     "from": [1, 5],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how staff report an AI problem (harmful answer, data sent by mistake, a vendor AI failing) and who handles it",
+     "from": [2, 6],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how you decide whether to tell customers, regulators or suppliers about an AI incident",
+     "from": [4],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "a process for passing the known limits of the AI you use to the staff who rely on it",
+     "from": [3],
+     "roles": ["consumer"]
+    },
+    {
+     "text": "a process for sharing limits found while building and testing with the teams and users who rely on the model",
+     "from": [7],
+     "roles": ["producer"]
+    }
+   ]
+  },
+  "GOVERN 5.1": {
+   "bank": "foundation",
+   "question": {
+    "consumer": "Do you collect feedback on the AI you use from staff, users and people affected, and turn it into changes?",
+    "producer": "Do you collect feedback on the models you build from users, testers and people affected, and feed it into design and training?",
+    "both": "Do you collect feedback on the AI you use and build, and turn it into changes?"
+   },
+   "show": "Feedback log; user research or outside testing records",
+   "bullets": [
+    {
+     "text": "how feedback is collected from users, customers, affected people, outside testers or a bug bounty, and where it is recorded",
+     "from": [1, 3],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how future users and affected people are involved in design and testing",
+     "from": [4],
+     "roles": ["producer"]
+    }
+   ],
+   "not_bullets": {
+    "2": {
+     "kind": "merge",
+     "note": "GOVERN 5.2 Q2: reviewing feedback and deciding changes."
+    },
+    "5": {
+     "kind": "merge",
+     "note": "GOVERN 5.2 Q4: feeding feedback into training and design."
+    }
+   }
+  },
+  "GOVERN 5.2": {
+   "bank": "foundation",
+   "joined_into": "GOVERN 5.1",
+   "bullets": [
+    {
+     "text": "how feedback from staff and others who work with the AI is gathered and reviewed",
+     "from": [1],
+     "roles": ["consumer"]
+    },
+    {
+     "text": "how it becomes changes in setup and use (instructions, settings, more human oversight, a request to the vendor)",
+     "from": [2],
+     "roles": ["consumer"]
+    },
+    {
+     "text": "how it feeds design and training (new test cases, data or design changes)",
+     "from": [4],
+     "roles": ["producer"]
+    }
+   ],
+   "not_bullets": {
+    "3": {
+     "kind": "merge",
+     "note": "GOVERN 5.1 bullet 1 (collecting feedback on the models you build): the same question."
+    }
+   }
+  },
+  "GOVERN 6.1": {
+   "bank": "foundation",
+   "question": {
+    "consumer": "Do you have rules for AI you obtain from third parties, and assess it before use?",
+    "producer": "Do you have rules for the third-party data, code and models you build on, and confirm you may use them?",
+    "both": "Do you have rules for AI, data and models you obtain from third parties, and assess them before use?"
+   },
+   "show": "Third-party AI rules; supplier AI assessments; licence and IP checks",
+   "bullets": [
+    {
+     "text": "where the rules for third-party AI (services, data, AI features in products) are kept and how buyers and users learn of them",
+     "from": [1],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how a third-party AI service or data source is assessed before use (what it was trained on, limits, testing)",
+     "from": [2],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how you check it and its outputs do not infringe others' IP or rights (licence terms, warranties)",
+     "from": [3],
+     "roles": ["consumer"]
+    },
+    {
+     "text": "confirming you may train on others' data, code or models",
+     "from": [4],
+     "roles": ["producer"]
+    }
+   ]
+  },
+  "GOVERN 6.2": {
+   "bank": "foundation",
+   "question": {
+    "consumer": "Can you keep working, and respond, if the AI you rely on fails (a third party's or your own)?",
+    "producer": "Can you keep working, and respond, if the AI you rely on fails (a third party's or your own)?",
+    "both": "Can you keep working, and respond, if the AI you rely on fails (a third party's or your own)?"
+   },
+   "show": "Incident procedure for third-party AI; continuity plan and its last test",
+   "bullets": [
+    {
+     "text": "how incident response handles a provider outage, a harmful model change or a leak at the provider",
+     "from": [1],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "for your most critical AI: the fallback (another provider, a manual process) and how often it is tested",
+     "from": [2],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "your own AI failing: the fallback that keeps work running",
+     "from": [],
+     "roles": ["consumer", "producer"]
+    }
+   ]
+  },
+  "MAP 1.1": {
+   "bank": "areas",
+   "question": "Do you document what each AI system is for and the setting it works in?",
+   "show": "Purpose description per AI system with owner and date",
+   "bullets": [
+    {
+     "text": "what the AI does in each internal decision or workflow (scores, classifies, recommends) and whose decisions it affects",
+     "from": [1]
+    },
+    {
+     "text": "the customers it serves, their expectations, the consumer laws that apply",
+     "from": [2]
+    },
+    {
+     "text": "its business purpose and the data and processes it acts on",
+     "from": [3]
+    },
+    {
+     "text": "intended uses, users and the settings it will be released into",
+     "from": [4]
+    },
+    {
+     "text": "what a correct answer looks like for its intended use",
+     "from": [5]
+    },
+    {
+     "text": "its intended task and how much it may do on its own",
+     "from": [6]
+    },
+    {
+     "text": "where it runs, the data residency laws there and the products that call it",
+     "from": [7]
+    }
+   ],
+   "themes": [
+    {
+     "title": "What it is for",
+     "bullets": [
+      ["MAP 1.1", 1],
+      ["MAP 1.1", 3],
+      ["MAP 1.1", 4],
+      ["MAP 1.1", 6]
+     ]
+    },
+    {
+     "title": "Who it serves and where it runs",
+     "bullets": [
+      ["MAP 1.1", 2],
+      ["MAP 1.1", 7]
+     ]
+    },
+    {
+     "title": "What a correct answer looks like for its intended use",
+     "bullets": [
+      ["MAP 1.1", 5]
+     ]
+    }
+   ]
+  },
+  "MAP 1.2": {
+   "bank": "areas",
+   "question": "Do the people who build and tune your models bring a range of backgrounds, skills and user experience?",
+   "show": "Team composition for the model; record of who took part",
+   "bullets": [
+    {
+     "text": "range of backgrounds, skills, domain and user experience to spot bias and misuse, and where it is recorded",
+     "from": [1]
+    }
+   ]
+  },
+  "MAP 1.3": {
+   "bank": "foundation",
+   "joined_into": "MAP 1.5",
+   "bullets": [
+    {
+     "text": "the problem it solves and the benefit expected, and who approves it",
+     "from": [1],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how the purpose is checked against your values and code of ethics",
+     "from": [2],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how goals or incentives that could push AI toward harm are spotted, e.g. speed targets, harmful scraping",
+     "from": [3, 4],
+     "roles": ["consumer", "producer"]
+    }
+   ]
+  },
+  "MAP 1.4": {
+   "bank": "areas",
+   "question": "Is the business case for hosting models yourself, rather than using a provider's API, reviewed?",
+   "show": "Hosting business case and its last review",
+   "bullets": [
+    {
+     "text": "reviewed against GPU spend, and how often",
+     "from": [1]
+    }
+   ]
+  },
+  "MAP 1.5": {
+   "bank": "foundation",
+   "question": {
+    "consumer": "Have you set how much risk you accept from your own use of AI, and checked each AI system's purpose against it and your values?",
+    "producer": "Have you set how much risk you accept from the models you build, and checked each model's purpose against it and your values?",
+    "both": "Have you set how much risk you accept from the AI you use and build, and checked each one's purpose against it and your values?"
+   },
+   "show": "AI risk tolerance statement; approved purpose and values review per AI system",
+   "bullets": [
+    {
+     "text": "limits by type of harm and level of impact, and where they are recorded",
+     "from": [1],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "what happens when an AI system goes beyond them or is used for an unapproved purpose (a recent example)",
+     "from": [2],
+     "roles": ["consumer", "producer"]
+    }
+   ]
+  },
+  "MAP 1.6": {
+   "bank": "areas",
+   "question": "Do you agree the requirements for each AI system with the people involved before it is built or switched on?",
+   "show": "Signed-off requirements per AI system; supplier contract clauses",
+   "bullets": [
+    {
+     "text": "accuracy needed, review points, manual fallback, agreed with process owners",
+     "from": [1]
+    },
+    {
+     "text": "telling them they deal with AI, handing them to a person",
+     "from": [2]
+    },
+    {
+     "text": "no training on or keeping of your data, notice of changes, limits on its agents, written into the contract",
+     "from": [3]
+    },
+    {
+     "text": "security, privacy and safety requirements from base model choice to release",
+     "from": [4]
+    },
+    {
+     "text": "what may be sent to the model: privacy, no retention or training by the provider, data residency",
+     "from": [5]
+    },
+    {
+     "text": "the accuracy, consistency and fairness levels its answers must meet",
+     "from": [6]
+    },
+    {
+     "text": "which parts of your model must stay confidential or unaltered (weights, system prompts, configuration)",
+     "from": [7]
+    },
+    {
+     "text": "what your model's API may expose to callers",
+     "from": [8]
+    },
+    {
+     "text": "who may see which content through the AI (by role or data classification)",
+     "from": [9]
+    },
+    {
+     "text": "what they may do on their own, when they hand back to a person, whose rights they act with",
+     "from": [10]
+    },
+    {
+     "text": "availability, isolation, spending limits, monitoring for suspicious requests",
+     "from": [11]
+    }
+   ],
+   "themes": [
+    {
+     "title": "Business requirements",
+     "bullets": [
+      ["MAP 1.6", 1],
+      ["MAP 1.6", 2],
+      ["MAP 1.6", 6]
+     ]
+    },
+    {
+     "title": "Data requirements",
+     "bullets": [
+      ["MAP 1.6", 5],
+      ["MAP 1.6", 3],
+      ["MAP 1.6", 9]
+     ]
+    },
+    {
+     "title": "What the AI may do",
+     "bullets": [
+      ["MAP 1.6", 10],
+      ["MAP 1.6", 8]
+     ]
+    },
+    {
+     "title": "Security of what you build and host",
+     "bullets": [
+      ["MAP 1.6", 4],
+      ["MAP 1.6", 7],
+      ["MAP 1.6", 11]
+     ]
+    }
+   ]
+  },
+  "MAP 2.1": {
+   "bank": "areas",
+   "question": "Do you record, for each model you build or tune, the task it performs and the method used (e.g. a model card)?",
+   "show": "Model cards",
+   "bullets": [
+    {
+     "text": "base model, tuning approach, known limits, how its output should be interpreted",
+     "from": [1]
+    },
+    {
+     "text": "the model's known security limits (e.g. prompt injection, extraction) and where each training run is logged",
+     "from": [],
+     "areas": ["model_building"]
+    }
+   ]
+  },
+  "MAP 2.2": {
+   "bank": "areas",
+   "question": "Are the limits of your AI and where its data goes recorded, and told to the people who rely on it?",
+   "show": "Usage guidance per AI system; data-flow and dependency records",
+   "bullets": [
+    {
+     "text": "limits told to the people who rely on its output: where it is unreliable, when to check or override",
+     "from": [1]
+    },
+    {
+     "text": "known limits of AI coding assistants told to developers (invented packages, unsafe patterns)",
+     "from": [2]
+    },
+    {
+     "text": "limits of AI that answers customers: what it must not answer or decide",
+     "from": [3]
+    },
+    {
+     "text": "for each model version you give to others: the limits of safe use, and where they are published",
+     "from": [4]
+    },
+    {
+     "text": "where prompts, pasted text and files go (which models and outside providers)",
+     "from": [5]
+    },
+    {
+     "text": "what the data the AI retrieves from does not cover",
+     "from": [6]
+    },
+    {
+     "text": "the connections each tool or MCP server opens (internal systems, providers, internet)",
+     "from": [7]
+    },
+    {
+     "text": "what each AI agent must not be used for",
+     "from": [8]
+    },
+    {
+     "text": "which other agents and AI systems each agent calls or is called by",
+     "from": [9]
+    },
+    {
+     "text": "which systems rely on the answers of a model you host",
+     "from": [10]
+    }
+   ],
+   "themes": [
+    {
+     "title": "Limits told to the people who rely on it",
+     "bullets": [
+      ["MAP 2.2", 1],
+      ["MAP 2.2", 2],
+      ["MAP 2.2", 3],
+      ["MAP 2.2", 8],
+      ["MAP 2.2", 4]
+     ]
+    },
+    {
+     "title": "Where data goes",
+     "bullets": [
+      ["MAP 2.2", 5],
+      ["MAP 2.2", 7]
+     ]
+    },
+    {
+     "title": "Dependencies and gaps",
+     "bullets": [
+      ["MAP 2.2", 6],
+      ["MAP 2.2", 9],
+      ["MAP 2.2", 10]
+     ]
+    }
+   ]
+  },
+  "MAP 2.3": {
+   "bank": "areas",
+   "question": "Are test designs, training data and retrieval content chosen and checked for fitness before use?",
+   "show": "Test plans; data selection records; content intake checks",
+   "bullets": [
+    {
+     "text": "how tests of the AI's answers are designed to match the real questions and users",
+     "from": [1]
+    },
+    {
+     "text": "how training, tuning and evaluation data is chosen (available, representative, suitable)",
+     "from": [2]
+    },
+    {
+     "text": "how content is checked (source, suitability, currency) before it is added to the data the AI retrieves from",
+     "from": [3]
+    },
+    {
+     "text": "data and content checked for tampering or poisoning before it is used",
+     "from": [],
+     "areas": ["test_tuning_data", "source_data"]
+    }
+   ]
+  },
+  "MAP 3.1": {
+   "bank": "areas",
+   "question": "Do you assess the benefit you expect from each use of AI, and check it is delivered?",
+   "show": "Benefit assessments; reviews of expected against actual benefit",
+   "bullets": [
+    {
+     "text": "expected against actual benefit (productivity, quality), and how often reviewed",
+     "from": [1]
+    },
+    {
+     "text": "what benefit customers get, weighed against the harms",
+     "from": [2]
+    },
+    {
+     "text": "the benefit expected before switching it on or giving it access",
+     "from": [3]
+    },
+    {
+     "text": "the benefit against the data it exposes",
+     "from": [5]
+    },
+    {
+     "text": "whether the benefit justifies the autonomy (time saved, error rate against a person), and how often checked",
+     "from": [6]
+    }
+   ],
+   "not_bullets": {
+    "4": {
+     "kind": "merge",
+     "note": "MAP 5.2 (asking staff which AI tools they use and why): the same question."
+    }
+   },
+   "themes": [
+    {
+     "title": "Expected benefit, before switching on or connecting",
+     "bullets": [
+      ["MAP 3.1", 3],
+      ["MAP 3.1", 2],
+      ["MAP 3.1", 4]
+     ]
+    },
+    {
+     "title": "Benefit checked afterwards, and how often",
+     "bullets": [
+      ["MAP 3.1", 1],
+      ["MAP 3.1", 5]
+     ]
+    }
+   ]
+  },
+  "MAP 3.2": {
+   "bank": "areas",
+   "joined_into": "MAP 5.1",
+   "bullets": [
+    {
+     "text": "wrong or leaked answers, or the channel failing once customers depend on it",
+     "from": [1]
+    },
+    {
+     "text": "wrong, made-up, inconsistent or biased answers, and who they could harm",
+     "from": [2]
+    },
+    {
+     "text": "leaking, being copied out through the AI, being poisoned",
+     "from": [3]
+    },
+    {
+     "text": "the AI misusing a tool's permissions or being steered by an attacker, and how often repeated",
+     "from": [4]
+    },
+    {
+     "text": "compromise, endpoints going down, runaway GPU spend",
+     "from": [5]
+    }
+   ]
+  },
+  "MAP 3.3": {
+   "bank": "areas",
+   "question": "Have you set what each AI system, tool and agent may be used for, and what it may not?",
+   "show": "Approved scope per AI system; exceptions log",
+   "bullets": [
+    {
+     "text": "internal decisions and process steps AI output may and may not drive",
+     "from": [1]
+    },
+    {
+     "text": "repositories, languages and coding tasks AI code generation may be used for",
+     "from": [2]
+    },
+    {
+     "text": "topics and tasks AI that answers customers may handle, given likely abuse by the public",
+     "from": [3]
+    },
+    {
+     "text": "the systems, data classes and uses each vendor AI feature may touch",
+     "from": [4]
+    },
+    {
+     "text": "which data and classification levels each store the AI retrieves from may hold",
+     "from": [5]
+    },
+    {
+     "text": "tools enabled for each AI use limited to what it needs (incl. new tools on a known MCP server)",
+     "from": [6]
+    },
+    {
+     "text": "the systems, tools, data and actions each AI agent may touch",
+     "from": [7]
+    }
+   ],
+   "themes": [
+    {
+     "title": "Decisions and tasks AI may drive",
+     "bullets": [
+      ["MAP 3.3", 1],
+      ["MAP 3.3", 2],
+      ["MAP 3.3", 3]
+     ]
+    },
+    {
+     "title": "Systems, data and actions it may touch",
+     "bullets": [
+      ["MAP 3.3", 4],
+      ["MAP 3.3", 7],
+      ["MAP 3.3", 6],
+      ["MAP 3.3", 5]
+     ]
+    }
+   ]
+  },
+  "MAP 3.4": {
+   "bank": "foundation",
+   "question": {
+    "consumer": "Are the people who operate the AI you use trained for it, and checked that they can tell when its outputs are wrong?",
+    "producer": "Do you tell and train the people who will operate the models you build, and check they can judge the outputs?",
+    "both": "Are the people who operate AI trained for it, and checked that they can tell when its outputs are wrong?"
+   },
+   "show": "Operator training and competency records; operating documentation",
+   "bullets": [
+    {
+     "text": "the skills and training required before someone operates AI, and where records are kept",
+     "from": [1, 6],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how you check operators can judge when outputs are wrong or out of bounds",
+     "from": [2],
+     "roles": ["consumer"]
+    },
+    {
+     "text": "operating documentation on capabilities, limits and boundaries",
+     "from": [3],
+     "roles": ["producer"]
+    },
+    {
+     "text": "operators included in testing before release",
+     "from": [4],
+     "roles": ["producer"]
+    },
+    {
+     "text": "outputs and explanations tested with operators for clarity",
+     "from": [5],
+     "roles": ["producer"]
+    }
+   ]
+  },
+  "MAP 3.5": {
+   "bank": "areas",
+   "question": "Have you decided which AI outputs and actions need a person to review or approve them?",
+   "show": "Human review rules; approval records",
+   "bullets": [
+    {
+     "text": "which AI outputs a person must sign off (e.g. HR, finance)",
+     "from": [1]
+    },
+    {
+     "text": "how staff using AI output in decisions are trained to challenge it, and how often",
+     "from": [2]
+    },
+    {
+     "text": "how it is identified before merge, and who must review it",
+     "from": [3]
+    },
+    {
+     "text": "how high-impact answers are caught for review or handed to a person",
+     "from": [4]
+    },
+    {
+     "text": "which actions on your systems or data need a person's approval",
+     "from": [5]
+    },
+    {
+     "text": "actions the AI or agent takes on its own (writes, deletes, payments) that need approval first",
+     "from": [6]
+    }
+   ],
+   "themes": [
+    {
+     "title": "Outputs a person must review",
+     "bullets": [
+      ["MAP 3.5", 1],
+      ["MAP 3.5", 3],
+      ["MAP 3.5", 4]
+     ]
+    },
+    {
+     "title": "Actions that need approval first",
+     "bullets": [
+      ["MAP 3.5", 5],
+      ["MAP 3.5", 6]
+     ]
+    },
+    {
+     "title": "Staff trained to challenge AI output, and how often",
+     "bullets": [
+      ["MAP 3.5", 2]
+     ]
+    }
+   ]
+  },
+  "MAP 4.1": {
+   "bank": "areas",
+   "question": "Do you list the third-party components and sources your AI relies on, and map their legal and technology risks?",
+   "show": "Component, source and tool lists with licences; legal risk reviews",
+   "bullets": [
+    {
+     "text": "how you find AI tools, features, experiments or local models staff use without approval, and who keeps that list",
+     "from": [4]
+    },
+    {
+     "text": "licence or IP risks in code produced by AI coding assistants",
+     "from": [1]
+    },
+    {
+     "text": "each vendor's AI during use: the model provider behind it, data-use terms, what if it is withdrawn, and how often repeated",
+     "from": [2]
+    },
+    {
+     "text": "base models, libraries and components used to build your models, with source and licence",
+     "from": [3]
+    },
+    {
+     "text": "the AI provider's terms: whether prompts and files are kept, used for training or seen, and how often rechecked",
+     "from": [5]
+    },
+    {
+     "text": "your right to use each source of training, tuning and test data (licence, consent)",
+     "from": [6]
+    },
+    {
+     "text": "legal and IP risks of your model itself (ownership of weights, licence, infringement)",
+     "from": [7]
+    },
+    {
+     "text": "the sources that feed the data the AI retrieves from, their owners and licence limits",
+     "from": [8]
+    },
+    {
+     "text": "the MCP servers and tools the AI can call: who runs each, what it reaches, the credentials it uses",
+     "from": [9]
+    },
+    {
+     "text": "third-party components each AI agent is built from (frameworks, models, memory stores, plug-ins)",
+     "from": [10]
+    },
+    {
+     "text": "the AI software the model you host runs on (serving runtime, registry, GPU drivers) with versions",
+     "from": [11]
+    }
+   ],
+   "themes": [
+    {
+     "title": "Finding AI nobody approved",
+     "bullets": [
+      ["MAP 4.1", 1]
+     ]
+    },
+    {
+     "title": "Suppliers and providers",
+     "bullets": [
+      ["MAP 4.1", 3],
+      ["MAP 4.1", 5],
+      ["MAP 4.1", 9]
+     ]
+    },
+    {
+     "title": "Components and software",
+     "bullets": [
+      ["MAP 4.1", 4],
+      ["MAP 4.1", 10],
+      ["MAP 4.1", 11]
+     ]
+    },
+    {
+     "title": "Rights and IP",
+     "bullets": [
+      ["MAP 4.1", 2],
+      ["MAP 4.1", 6],
+      ["MAP 4.1", 7],
+      ["MAP 4.1", 8]
+     ]
+    }
+   ]
+  },
+  "MAP 4.2": {
+   "bank": "areas",
+   "question": "Are the AI components, tools, data and settings you rely on controlled before and during use?",
+   "show": "Approved sources and versions; vendor AI settings; integrity checks",
+   "bullets": [
+    {
+     "text": "packages suggested by AI coding assistants checked against approved sources",
+     "from": [1]
+    },
+    {
+     "text": "controls on each vendor AI feature (training opt-out, no history retention, risky features off) and checks they stay set",
+     "from": [2]
+    },
+    {
+     "text": "base models and components checked before use (integrity, poisoning, backdoors, unsafe code)",
+     "from": [3]
+    },
+    {
+     "text": "stopping staff installing or reaching unvetted AI tools (safelists, blocked services, extensions)",
+     "from": [4]
+    },
+    {
+     "text": "which classes of data may be sent to which AI model (your data classification)",
+     "from": [5]
+    },
+    {
+     "text": "training, tuning and evaluation data protected from poisoning and tampering",
+     "from": [6]
+    },
+    {
+     "text": "the data stores the AI retrieves from protected (access rights carried into retrieval, change protection)",
+     "from": [7]
+    },
+    {
+     "text": "each tool or MCP server approved before use, approved versions only",
+     "from": [8]
+    },
+    {
+     "text": "the components each AI agent is built on: approved sources and versions, integrity checks, isolation",
+     "from": [9]
+    },
+    {
+     "text": "which software may load and run with the model you host",
+     "from": [10]
+    }
+   ],
+   "themes": [
+    {
+     "title": "Approved sources and versions, checked before use",
+     "bullets": [
+      ["MAP 4.2", 1],
+      ["MAP 4.2", 3],
+      ["MAP 4.2", 8],
+      ["MAP 4.2", 9],
+      ["MAP 4.2", 10]
+     ]
+    },
+    {
+     "title": "Settings that stay set",
+     "bullets": [
+      ["MAP 4.2", 2],
+      ["MAP 4.2", 5]
+     ]
+    },
+    {
+     "title": "Data protected",
+     "bullets": [
+      ["MAP 4.2", 6],
+      ["MAP 4.2", 7]
+     ]
+    },
+    {
+     "title": "Stopping unvetted AI tools",
+     "bullets": [
+      ["MAP 4.2", 4]
+     ]
+    }
+   ]
+  },
+  "MAP 5.1": {
+   "bank": "areas",
+   "question": "Do you rate the likelihood and size of harm from each AI system, including what it would cost if it went wrong, against your risk tolerance?",
+   "show": "Risk ratings per AI system with the cost if it went wrong; threat models or red-team reports",
+   "bullets": [
+    {
+     "text": "internal decisions made on AI output: cost of errors, harm to staff and others affected",
+     "from": [1]
+    },
+    {
+     "text": "data leaked or used for training, damage from admin access, and how often re-rated",
+     "from": [2]
+    },
+    {
+     "text": "Shadow AI found in use: data involved and frequency, and what is dealt with first",
+     "from": [3]
+    },
+    {
+     "text": "what is sent to the AI: sensitive data leaving in prompts, hidden instructions in files",
+     "from": [4]
+    },
+    {
+     "text": "wrong or attacker-steered answers, e.g. through threat modelling or red teaming, and how often",
+     "from": [5]
+    },
+    {
+     "text": "your model being stolen, extracted through its API or tampered with",
+     "from": [6]
+    },
+    {
+     "text": "chained or irreversible actions, actions triggered by manipulated input",
+     "from": [7]
+    }
+   ],
+   "themes": [
+    {
+     "title": "Wrong or steered answers and decisions",
+     "bullets": [
+      ["MAP 5.1", 1],
+      ["MAP 5.1", 5],
+      ["MAP 3.2", 2],
+      ["MAP 3.2", 1],
+      ["MAP 5.1", 7]
+     ]
+    },
+    {
+     "title": "Data leaving or misused",
+     "bullets": [
+      ["MAP 5.1", 4],
+      ["MAP 5.1", 2],
+      ["MAP 5.1", 3],
+      ["MAP 3.2", 3]
+     ]
+    },
+    {
+     "title": "Misuse and failure of what the AI runs on",
+     "bullets": [
+      ["MAP 3.2", 4],
+      ["MAP 3.2", 5],
+      ["MAP 5.1", 6]
+     ]
+    }
+   ]
+  },
+  "MAP 5.2": {
+   "bank": "areas",
+   "question": "Do you regularly ask staff which AI tools and experiments they use, and why?",
+   "show": "Staff survey or review results",
+   "bullets": [
+    {
+     "text": "the needs behind them, and how often you ask",
+     "from": [1]
+    }
+   ]
+  },
+  "MEASURE 1.1": {
+   "bank": "foundation",
+   "question": "Have you chosen which AI risks to measure, and how?",
+   "show": "List of prioritised AI risks with chosen metrics and test methods",
+   "bullets": [
+    {
+     "text": "which risks are measured and which are not, and where the choice is recorded",
+     "from": [1],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "the metrics and test methods for each, and who confirms they are suitable",
+     "from": [3],
+     "roles": ["consumer", "producer"]
+    }
+   ],
+   "not_bullets": {
+    "2": {
+     "kind": "drop",
+     "note": "Who accepted the prioritisation: now the 'Who does it' column."
+    }
+   }
+  },
+  "MEASURE 1.2": {
+   "bank": "foundation",
+   "question": "Do you regularly review whether your measures and controls for AI still work?",
+   "show": "Metric reviews; control changes made after errors",
+   "bullets": [
+    {
+     "text": "how often the measures (error rates, complaints, overrides, test results) are reviewed against real use",
+     "from": [1, 4],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how reported errors and harms are used to check controls (human review, filters, limits)",
+     "from": [2],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "tracking the quality of third-party AI services, data and tools, e.g. a provider model change",
+     "from": [3],
+     "roles": ["consumer", "producer"]
+    }
+   ]
+  },
+  "MEASURE 1.3": {
+   "bank": "areas",
+   "question": "Are the checks and tests of your AI done or reviewed by people independent of those who built or run it?",
+   "show": "Independent review or audit reports",
+   "bullets": [
+    {
+     "text": "internal audit or others reviewing whether staff really check and override AI in high-impact decisions",
+     "from": [1]
+    },
+    {
+     "text": "tests of answers for accuracy and bias done or reviewed by independent assessors, domain experts or affected users",
+     "from": [2]
+    },
+    {
+     "text": "evaluation sets held or reviewed outside the developers' control",
+     "from": [3]
+    }
+   ],
+   "themes": [
+    {
+     "title": "Independent review of how AI is checked",
+     "bullets": [
+      ["MEASURE 1.3", 1],
+      ["MEASURE 1.3", 2]
+     ]
+    },
+    {
+     "title": "Evaluation sets held outside the developers' control",
+     "bullets": [
+      ["MEASURE 1.3", 3]
+     ]
+    }
+   ]
+  },
+  "MEASURE 2.1": {
+   "bank": "areas",
+   "question": "Is each test of the AI's answers recorded with the test sets, scoring method and tools used?",
+   "show": "Test records with versions",
+   "bullets": [
+    {
+     "text": "the exact version of test sets, metrics and tools, e.g. each time the supplier's model changes",
+     "from": [1, 2]
+    }
+   ]
+  },
+  "MEASURE 2.2": {
+   "bank": "areas",
+   "question": "Is the data you train and evaluate on obtained with consent and representative of the people the model serves?",
+   "show": "Consent records; dataset representativeness reviews",
+   "bullets": [
+    {
+     "text": "consent for people's data used in training or evaluation",
+     "from": [1]
+    },
+    {
+     "text": "representation of the population served (age, region, language)",
+     "from": [2]
+    }
+   ]
+  },
+  "MEASURE 2.3": {
+   "bank": "areas",
+   "question": "Do you measure how well the AI performs in realistic conditions, before and after deployment?",
+   "show": "Pre-deployment and in-use performance results",
+   "bullets": [
+    {
+     "text": "whether staff catch wrong AI output in real work, compared with the manual process",
+     "from": [1]
+    },
+    {
+     "text": "how often the AI or agent gets its task right in real use, with messy or unexpected input",
+     "from": [2]
+    },
+    {
+     "text": "answer quality before deployment with realistic and messy questions",
+     "from": [3]
+    },
+    {
+     "text": "evaluation sets reflecting the deployment conditions, incl. edge cases",
+     "from": [4]
+    }
+   ],
+   "themes": [
+    {
+     "title": "Before deployment",
+     "bullets": [
+      ["MEASURE 2.3", 3],
+      ["MEASURE 2.3", 4]
+     ]
+    },
+    {
+     "title": "In real use",
+     "bullets": [
+      ["MEASURE 2.3", 2],
+      ["MEASURE 2.3", 1]
+     ]
+    }
+   ]
+  },
+  "MEASURE 2.4": {
+   "bank": "areas",
+   "question": "Do you monitor your AI in production for misuse, failures and unexpected change?",
+   "show": "Monitoring dashboards and alert rules; recent alerts and responses",
+   "bullets": [
+    {
+     "text": "developers' use of AI code generation (non-existent packages, secrets in prompts, reverted AI changes)",
+     "from": [1]
+    },
+    {
+     "text": "customer-facing AI for abuse, prompt injection, harmful or leaked answers",
+     "from": [2]
+    },
+    {
+     "text": "what suppliers' AI features and agents actually do with your data and access",
+     "from": [3]
+    },
+    {
+     "text": "endpoints, traffic and logs for unapproved AI tools, local models, agent and MCP software",
+     "from": [4]
+    },
+    {
+     "text": "prompts and files reaching the AI for injection attempts and sensitive data",
+     "from": [5]
+    },
+    {
+     "text": "answer quality in production against pre-deployment results, and what triggers an alert",
+     "from": [6]
+    },
+    {
+     "text": "your model's API for signs of extraction",
+     "from": [7]
+    },
+    {
+     "text": "content the AI retrieves from, and retrieval patterns, for poisoning or data pulling",
+     "from": [9]
+    },
+    {
+     "text": "tools and MCP servers for unusual use and changes from what was approved",
+     "from": [10]
+    },
+    {
+     "text": "AI agents for anomalies (unexpected tool calls, runaway loops, cost spikes), and alert thresholds",
+     "from": [11]
+    },
+    {
+     "text": "servers and endpoints serving your models against baselines (GPU load and spend, errors, model file changes)",
+     "from": [12]
+    },
+    {
+     "text": "that the weights, system prompt and configuration running match the approved version, and how often",
+     "from": [8]
+    }
+   ],
+   "themes": [
+    {
+     "title": "What goes in",
+     "bullets": [
+      ["MEASURE 2.4", 5],
+      ["MEASURE 2.4", 8]
+     ]
+    },
+    {
+     "title": "What comes out",
+     "bullets": [
+      ["MEASURE 2.4", 6],
+      ["MEASURE 2.4", 2]
+     ]
+    },
+    {
+     "title": "What the AI and its users do",
+     "bullets": [
+      ["MEASURE 2.4", 3],
+      ["MEASURE 2.4", 10],
+      ["MEASURE 2.4", 9],
+      ["MEASURE 2.4", 1]
+     ]
+    },
+    {
+     "title": "Your model and its hosting",
+     "bullets": [
+      ["MEASURE 2.4", 7],
+      ["MEASURE 2.4", 12],
+      ["MEASURE 2.4", 11]
+     ]
+    },
+    {
+     "title": "Unapproved AI",
+     "bullets": [
+      ["MEASURE 2.4", 4]
+     ]
+    }
+   ]
+  },
+  "MEASURE 2.5": {
+   "bank": "areas",
+   "question": "Is it shown before deployment that the AI is accurate, consistent and stays within its limits?",
+   "show": "Validation results; recorded limits of what was tested",
+   "bullets": [
+    {
+     "text": "accuracy and consistency of answers (same question, same answer), and the limits of what was tested",
+     "from": [1]
+    },
+    {
+     "text": "test cases measure what they claim (no overlap with training data)",
+     "from": [2]
+    },
+    {
+     "text": "AI agents complete tasks within their autonomy limits under realistic conditions",
+     "from": [3]
+    }
+   ]
+  },
+  "MEASURE 2.6": {
+   "bank": "areas",
+   "question": "Is it tested that your AI fails safely, and that work continues without it?",
+   "show": "Safe-failure and fallback test results",
+   "bullets": [
+    {
+     "text": "staff can run the internal process without the AI, and how long the switch takes",
+     "from": [1]
+    },
+    {
+     "text": "customers are handed to a person or another channel when the AI cannot help or is down",
+     "from": [2]
+    },
+    {
+     "text": "what a supplier's AI with admin access could damage, and whether its actions can be stopped or rolled back",
+     "from": [3]
+    },
+    {
+     "text": "safety behaviour kept after tuning, safe failure beyond its knowledge",
+     "from": [4]
+    },
+    {
+     "text": "the AI declines or flags uncertainty rather than making up facts",
+     "from": [5]
+    },
+    {
+     "text": "retrieval refuses rather than exposing restricted content when checks fail",
+     "from": [6]
+    },
+    {
+     "text": "the AI stops safely when a tool errors or returns something unexpected",
+     "from": [7]
+    },
+    {
+     "text": "agents stop or escalate when beyond their limits (circuit breakers)",
+     "from": [8]
+    },
+    {
+     "text": "model hosting fails safely under high load",
+     "from": [9]
+    }
+   ],
+   "themes": [
+    {
+     "title": "Work continues without the AI",
+     "bullets": [
+      ["MEASURE 2.6", 1],
+      ["MEASURE 2.6", 2],
+      ["MEASURE 2.6", 9]
+     ]
+    },
+    {
+     "title": "The AI fails safely",
+     "bullets": [
+      ["MEASURE 2.6", 5],
+      ["MEASURE 2.6", 6],
+      ["MEASURE 2.6", 7],
+      ["MEASURE 2.6", 8],
+      ["MEASURE 2.6", 4]
+     ]
+    },
+    {
+     "title": "Suppliers' AI with admin access",
+     "bullets": [
+      ["MEASURE 2.6", 3]
+     ]
+    }
+   ]
+  },
+  "MEASURE 2.7": {
+   "bank": "areas",
+   "question": "Is your AI security-tested (red-teamed) against AI-specific attacks?",
+   "show": "Red-team and security test reports",
+   "bullets": [
+    {
+     "text": "prompt injection and jailbreaks, incl. hidden instructions in pasted text, files or retrieved content",
+     "from": [1]
+    },
+    {
+     "text": "suppliers' AI before onboarding and when it changes: isolation of your data, injection steering its agents",
+     "from": [2]
+    },
+    {
+     "text": "before release, incl. backdoors inherited from a base model",
+     "from": [3]
+    },
+    {
+     "text": "models, runtimes, MCP servers or plugins staff download, checked before use",
+     "from": [4]
+    },
+    {
+     "text": "training, tuning and evaluation data for poisoning or tampering",
+     "from": [5]
+    },
+    {
+     "text": "your model's resistance to extraction or theft of weights",
+     "from": [6]
+    },
+    {
+     "text": "whether users can retrieve content beyond their access rights through the AI",
+     "from": [7]
+    },
+    {
+     "text": "tools and MCP servers against tool poisoning, injection through tool output, permission abuse",
+     "from": [8]
+    },
+    {
+     "text": "AI agents against manipulated input, memory poisoning, hijacked access",
+     "from": [9]
+    },
+    {
+     "text": "infrastructure serving your models (framework scans, endpoint attacks, restore and tamper check)",
+     "from": [10]
+    }
+   ],
+   "themes": [
+    {
+     "title": "Injection and manipulation",
+     "bullets": [
+      ["MEASURE 2.7", 1],
+      ["MEASURE 2.7", 8],
+      ["MEASURE 2.7", 9]
+     ]
+    },
+    {
+     "title": "Data",
+     "bullets": [
+      ["MEASURE 2.7", 5],
+      ["MEASURE 2.7", 7]
+     ]
+    },
+    {
+     "title": "Your model and infrastructure",
+     "bullets": [
+      ["MEASURE 2.7", 6],
+      ["MEASURE 2.7", 3],
+      ["MEASURE 2.7", 10]
+     ]
+    },
+    {
+     "title": "Third-party and downloaded AI",
+     "bullets": [
+      ["MEASURE 2.7", 2],
+      ["MEASURE 2.7", 4]
+     ]
+    }
+   ]
+  },
+  "MEASURE 2.8": {
+   "bank": "areas",
+   "question": "Are AI use and AI actions logged, and are people told when AI is involved?",
+   "show": "Log settings and retention; review records; AI disclosure notices",
+   "bullets": [
+    {
+     "text": "who acted on AI output in internal decisions and whether they overrode it",
+     "from": [1]
+    },
+    {
+     "text": "people told when AI contributed to a decision about them, with an explanation on request",
+     "from": [2]
+    },
+    {
+     "text": "AI coding assistant activity, and AI-assisted commits tagged with the reviewer",
+     "from": [3, 4]
+    },
+    {
+     "text": "customers told they deal with AI, with a way to ask why an answer was given",
+     "from": [5]
+    },
+    {
+     "text": "high-impact answers to customers picked out and audited",
+     "from": [6]
+    },
+    {
+     "text": "actions by a supplier's AI logged under its own identity",
+     "from": [7]
+    },
+    {
+     "text": "suppliers telling you where they use AI on your data (provider, version, what it produced)",
+     "from": [8]
+    },
+    {
+     "text": "each training or tuning run logged (who, base model, settings, version produced)",
+     "from": [9]
+    },
+    {
+     "text": "Shadow AI use logged and tied to the person",
+     "from": [10]
+    },
+    {
+     "text": "prompts and answers logged with sender and receiver",
+     "from": [11]
+    },
+    {
+     "text": "changes to training and evaluation data logged",
+     "from": [12]
+    },
+    {
+     "text": "access to your model weights, prompts and configuration logged",
+     "from": [13]
+    },
+    {
+     "text": "retrievals logged with who asked and which documents were returned",
+     "from": [14]
+    },
+    {
+     "text": "each AI tool call logged with the person it acts for and the credentials used",
+     "from": [15]
+    },
+    {
+     "text": "calls to your model endpoints logged per caller or key, to spot stolen keys or cost",
+     "from": [16]
+    },
+    {
+     "text": "the logs themselves: how long they are kept, and that they cannot be changed or deleted without a trace",
+     "from": [],
+     "areas": ["input", "output"]
+    }
+   ],
+   "themes": [
+    {
+     "title": "Who acted is logged",
+     "bullets": [
+      ["MEASURE 2.8", 1],
+      ["MEASURE 2.8", 6],
+      ["MEASURE 2.8", 14],
+      ["MEASURE 2.8", 9],
+      ["MEASURE 2.8", 3]
+     ]
+    },
+    {
+     "title": "What went in and out is logged",
+     "bullets": [
+      ["MEASURE 2.8", 10],
+      ["MEASURE 2.8", 13],
+      ["MEASURE 2.8", 5],
+      ["MEASURE 2.8", 16]
+     ]
+    },
+    {
+     "title": "Changes and access to what you build are logged",
+     "bullets": [
+      ["MEASURE 2.8", 8],
+      ["MEASURE 2.8", 11],
+      ["MEASURE 2.8", 12],
+      ["MEASURE 2.8", 15]
+     ]
+    },
+    {
+     "title": "People told when AI is involved",
+     "bullets": [
+      ["MEASURE 2.8", 2],
+      ["MEASURE 2.8", 4],
+      ["MEASURE 2.8", 7]
+     ]
+    }
+   ]
+  },
+  "MEASURE 2.9": {
+   "bank": "areas",
+   "question": "Are AI answers shown with enough context for people to judge how far to trust them?",
+   "show": "Example answers showing sources or confidence; audit records",
+   "bullets": [
+    {
+     "text": "sources used, a confidence level or known limits, and where the basis for each answer is kept",
+     "from": [1]
+    }
+   ]
+  },
+  "MEASURE 2.10": {
+   "bank": "areas",
+   "question": "Do you examine the privacy risk of your AI and check what personal data goes into and comes out of it?",
+   "show": "Privacy assessments (DPIA) for AI; data-leak monitoring results",
+   "bullets": [
+    {
+     "text": "profiling, use of their data beyond the decision, staff looking people up",
+     "from": [1]
+    },
+    {
+     "text": "monitoring for personal or confidential data leaking in answers",
+     "from": [2]
+    },
+    {
+     "text": "personal or sensitive data sent to unapproved AI tools",
+     "from": [3]
+    },
+    {
+     "text": "personal or sensitive data in prompts and files: where it ends up at the provider or in logs",
+     "from": [4]
+    },
+    {
+     "text": "personal data found and removed or minimised in training and tuning data",
+     "from": [5]
+    },
+    {
+     "text": "personal data in the content the AI retrieves from, and the risk of it appearing in answers",
+     "from": [6]
+    },
+    {
+     "text": "personal data each tool can read or send out, and tool calls watched for it leaving",
+     "from": [7, 8]
+    },
+    {
+     "text": "personal data AI agents keep in memory or move between systems",
+     "from": [9]
+    }
+   ],
+   "themes": [
+    {
+     "title": "Personal data going in",
+     "bullets": [
+      ["MEASURE 2.10", 4],
+      ["MEASURE 2.10", 3],
+      ["MEASURE 2.10", 7]
+     ]
+    },
+    {
+     "title": "Personal data the AI holds",
+     "bullets": [
+      ["MEASURE 2.10", 5],
+      ["MEASURE 2.10", 6],
+      ["MEASURE 2.10", 8]
+     ]
+    },
+    {
+     "title": "Personal data coming out, and decisions about people",
+     "bullets": [
+      ["MEASURE 2.10", 2],
+      ["MEASURE 2.10", 1]
+     ]
+    }
+   ]
+  },
+  "MEASURE 2.11": {
+   "bank": "areas",
+   "question": "Are the AI's answers tested for treating people or groups unequally?",
+   "show": "Fairness test results per group",
+   "bullets": [
+    {
+     "text": "results recorded per group, and who reviews them",
+     "from": [1]
+    }
+   ]
+  },
+  "MEASURE 2.12": {
+   "bank": "areas",
+   "question": "Do you estimate and record the energy use of training and running your models?",
+   "show": "Energy or carbon estimates",
+   "bullets": [
+    {
+     "text": "estimated with e.g. a carbon calculator",
+     "from": [1]
+    },
+    {
+     "text": "GPU and server energy against a baseline",
+     "from": [2]
+    }
+   ],
+   "themes": [
+    {
+     "title": "Energy estimated",
+     "bullets": [
+      ["MEASURE 2.12", 1],
+      ["MEASURE 2.12", 2]
+     ]
+    }
+   ]
+  },
+  "MEASURE 2.13": {
+   "bank": "areas",
+   "question": "Do you check that your tests and evaluation sets still catch what they should?",
+   "show": "Reviews of measures and evaluation sets",
+   "bullets": [
+    {
+     "text": "measures catch wrong, inconsistent or biased answers, and how often checked",
+     "from": [1]
+    },
+    {
+     "text": "evaluation sets not weakened or out of date (failing cases removed, new failure kinds missing)",
+     "from": [2]
+    }
+   ]
+  },
+  "MEASURE 3.1": {
+   "bank": "foundation",
+   "question": {
+    "consumer": "Once the AI you use is in service, are new or unexpected risks from it spotted and tracked?",
+    "producer": "Once the models you build are in use, are new or unexpected risks from them spotted and tracked?",
+    "both": "Once your AI is in use, are new or unexpected risks from it spotted and tracked?"
+   },
+   "show": "Risk tracking for AI in use",
+   "bullets": [
+    {
+     "text": "from complaints, error rates, incident reports, or comparing with how the task was done before",
+     "from": [1, 4],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "errors compared with a simpler alternative (rules or people)",
+     "from": [2],
+     "roles": ["producer"]
+    },
+    {
+     "text": "what support and incident staff say they lack (logs, explanations, people)",
+     "from": [3],
+     "roles": ["consumer", "producer"]
+    }
+   ]
+  },
+  "MEASURE 3.2": {
+   "bank": "foundation",
+   "question": {
+    "consumer": "Are risks of the AI you use that you cannot yet measure with numbers tracked?",
+    "producer": "Are risks of your models that your tests cannot yet measure tracked and weighed in each release?",
+    "both": "Are AI risks you cannot yet measure with numbers tracked?"
+   },
+   "show": "Record of unmeasured AI risks",
+   "bullets": [
+    {
+     "text": "e.g. subtle unfairness or over-reliance on the AI's answers",
+     "from": [1],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "weighed in the release decision (bug bounties, user research, outside testers)",
+     "from": [2],
+     "roles": ["producer"]
+    }
+   ],
+   "not_bullets": {
+    "3": {
+     "kind": "merge",
+     "note": "MEASURE 3.3 Q2/Q3 (appeals for internal decisions and customers): the same question for the same areas."
+    }
+   }
+  },
+  "MEASURE 3.3": {
+   "bank": "areas",
+   "question": "Are reports of problems with your AI, and appeals against its decisions, collected and used when it is evaluated?",
+   "show": "Problem report and appeal logs; evaluation records using them",
+   "bullets": [
+    {
+     "text": "staff reports of problems (unsafe suggestions, unexpected actions)",
+     "from": [1]
+    },
+    {
+     "text": "appeals by people an internal decision is about, tracked and used in reviews",
+     "from": [2]
+    },
+    {
+     "text": "customers' reports of wrong or harmful answers, and their appeals",
+     "from": [3]
+    },
+    {
+     "text": "problem reports from those you give your model to",
+     "from": [4]
+    },
+    {
+     "text": "reports that the AI showed content someone should not see, or answered from wrong content",
+     "from": [5]
+    }
+   ],
+   "themes": [
+    {
+     "title": "Problem reports collected",
+     "bullets": [
+      ["MEASURE 3.3", 1],
+      ["MEASURE 3.3", 3],
+      ["MEASURE 3.3", 4],
+      ["MEASURE 3.3", 5]
+     ]
+    },
+    {
+     "title": "Appeals tracked and used in reviews",
+     "bullets": [
+      ["MEASURE 3.3", 2]
+     ]
+    }
+   ]
+  },
+  "MEASURE 4.1": {
+   "bank": "foundation",
+   "question": {
+    "consumer": "Do the staff and domain experts who use the AI help decide how its quality is judged?",
+    "producer": "Do future users and domain experts help decide how the models you build are tested?",
+    "both": "Do users and domain experts help decide how the quality of your AI is judged?"
+   },
+   "show": "Quality criteria with who defined them; user-feedback comparisons",
+   "bullets": [
+    {
+     "text": "how users and domain experts define what counts as a wrong answer or write test cases, and where recorded",
+     "from": [1, 2],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how what users say is compared with the measures you track",
+     "from": [3],
+     "roles": ["consumer", "producer"]
+    }
+   ]
+  },
+  "MEASURE 4.2": {
+   "bank": "areas",
+   "question": "Do domain experts and regular users review samples of real answers?",
+   "show": "Sample review records",
+   "bullets": [
+    {
+     "text": "validity and consistency in real use, and how often",
+     "from": [1]
+    }
+   ]
+  },
+  "MEASURE 4.3": {
+   "bank": "areas",
+   "question": "Is answer quality measured against a kept baseline after each change to the model, prompts or data?",
+   "show": "Before and after test results",
+   "bullets": [
+    {
+     "text": "who reviews the results",
+     "from": [1]
+    }
+   ]
+  },
+  "MANAGE 1.1": {
+   "bank": "areas",
+   "question": "Do you decide, before rollout and at set intervals, whether each AI use achieves its purpose and should continue?",
+   "show": "Go or no-go records; periodic continue or stop decisions",
+   "bullets": [
+    {
+     "text": "benefits weighed against the cost of errors and of depending on it: continue, restrict or stop",
+     "from": [1]
+    },
+    {
+     "text": "suppliers' AI at onboarding and each review: keep, restrict or switch off",
+     "from": [2]
+    },
+    {
+     "text": "go or no-go for each new or retuned version of your model released to others",
+     "from": [3]
+    },
+    {
+     "text": "Shadow AI found in use: bring under approval or stop",
+     "from": [4]
+    },
+    {
+     "text": "the bar on accuracy, consistency and bias the AI's answers must meet",
+     "from": [5]
+    },
+    {
+     "text": "whether an AI agent may go into production and how much it may do without approval",
+     "from": [6]
+    }
+   ],
+   "themes": [
+    {
+     "title": "Go / no-go before rollout",
+     "bullets": [
+      ["MANAGE 1.1", 5],
+      ["MANAGE 1.1", 6],
+      ["MANAGE 1.1", 3]
+     ]
+    },
+    {
+     "title": "Continue, restrict or stop at set intervals",
+     "bullets": [
+      ["MANAGE 1.1", 1],
+      ["MANAGE 1.1", 2],
+      ["MANAGE 1.1", 4]
+     ]
+    }
+   ]
+  },
+  "MANAGE 1.2": {
+   "bank": "foundation",
+   "question": "Do you prioritise AI risks and review the priorities against what monitoring shows?",
+   "show": "Prioritised AI risk list; review records",
+   "bullets": [
+    {
+     "text": "ranking by impact and likelihood, more oversight for your most critical AI",
+     "from": [1],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how often priorities and the level of risk accepted are reviewed (after incidents, changes in use)",
+     "from": [2],
+     "roles": ["consumer", "producer"]
+    }
+   ]
+  },
+  "MANAGE 1.3": {
+   "bank": "foundation",
+   "question": "Is a response chosen and assigned for each high-priority AI risk?",
+   "show": "Risk treatment plans with owners",
+   "bullets": [
+    {
+     "text": "reduce, transfer (supplier, insurer), avoid (drop the use case) or accept",
+     "from": [1],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "given to a team able to act (authority to pause the AI, system records, supplier contacts)",
+     "from": [2],
+     "roles": ["consumer", "producer"]
+    }
+   ]
+  },
+  "MANAGE 1.4": {
+   "bank": "foundation",
+   "question": {
+    "consumer": "Are the risks that remain from the AI you use recorded, and are its users told about them?",
+    "producer": "Are the risks that remain from the models you build recorded, and are their users and recipients told?",
+    "both": "Are the AI risks that remain recorded, and are users told about them?"
+   },
+   "show": "Risk register entries for accepted AI risks; user guidance on limits",
+   "bullets": [
+    {
+     "text": "accepted or partly reduced risks recorded with who accepted each, and how often reviewed",
+     "from": [1],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "the risks your AI suppliers say remain (model cards, terms of use)",
+     "from": [2],
+     "roles": ["consumer"]
+    },
+    {
+     "text": "users and affected people told the known limits and when not to rely on the AI",
+     "from": [3],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "when you give your models to others: telling them the risks that remain and what safe use requires",
+     "from": [4],
+     "roles": ["producer"]
+    }
+   ]
+  },
+  "MANAGE 2.1": {
+   "bank": "foundation",
+   "question": "Before using AI, do you check you have the people, skills and budget to manage its risks, and consider non-AI options?",
+   "show": "Resourcing decision; alternatives considered; lessons-learned record",
+   "bullets": [
+    {
+     "text": "staff, skills and budget to manage the risks",
+     "from": [1],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "a non-AI or manual alternative considered, and where the decision is recorded",
+     "from": [2],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "past AI failures used to avoid repeating them (a recent example)",
+     "from": [3],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "outside expertise brought in where your team lacks it (a recent example)",
+     "from": [4],
+     "roles": ["consumer", "producer"]
+    }
+   ]
+  },
+  "MANAGE 2.2": {
+   "bank": "areas",
+   "question": "Are controls in place that limit what your AI can be sent, say, reach and do?",
+   "show": "Guardrail and filter settings; access scopes and their reviews; protection of model files",
+   "bullets": [
+    {
+     "text": "where AI output may drive an internal decision without a person reviewing it",
+     "from": [1]
+    },
+    {
+     "text": "staff keep the skills to run the process without the AI, and how often reviewed",
+     "from": [2]
+    },
+    {
+     "text": "guardrails, output filters or business rules enforced outside the prompt",
+     "from": [3]
+    },
+    {
+     "text": "public misuse limited (blocking jailbreak attempts, request filters, cost caps)",
+     "from": [4]
+    },
+    {
+     "text": "access staff give AI tools to data and accounts (OAuth consents, tokens), and how often reviewed",
+     "from": [5]
+    },
+    {
+     "text": "prompts and files checked before they reach the model (DLP, removing sensitive data, separating untrusted content)",
+     "from": [6]
+    },
+    {
+     "text": "staff taught what data they may enter into the AI, and how often refreshed",
+     "from": [7]
+    },
+    {
+     "text": "your weights, fine-tuned versions and system prompts protected (access, encryption, backups)",
+     "from": [8]
+    },
+    {
+     "text": "retrieval content kept current, with deletion and correction requests reaching the index",
+     "from": [9]
+    },
+    {
+     "text": "tool and MCP access with credentials scoped to what the AI needs, and how often reviewed",
+     "from": [10]
+    },
+    {
+     "text": "stricter rules for tools used by privileged staff or reaching classified data",
+     "from": [11]
+    },
+    {
+     "text": "agents kept to scope (own least-privilege identity, tool allowlist, permitted actions)",
+     "from": [12]
+    },
+    {
+     "text": "stricter rules for agents run by privileged staff or reaching classified data",
+     "from": [13]
+    },
+    {
+     "text": "your model endpoint protected against misuse (approved callers, query limits, locked configuration)",
+     "from": [14]
+    }
+   ],
+   "themes": [
+    {
+     "title": "What goes in",
+     "bullets": [
+      ["MANAGE 2.2", 6],
+      ["MANAGE 2.2", 7],
+      ["MANAGE 2.2", 4]
+     ]
+    },
+    {
+     "title": "What comes out",
+     "bullets": [
+      ["MANAGE 2.2", 3],
+      ["MANAGE 2.2", 1]
+     ]
+    },
+    {
+     "title": "What it can reach and do",
+     "bullets": [
+      ["MANAGE 2.2", 10],
+      ["MANAGE 2.2", 12],
+      ["MANAGE 2.2", 11],
+      ["MANAGE 2.2", 13],
+      ["MANAGE 2.2", 5]
+     ]
+    },
+    {
+     "title": "Protecting your model and endpoint",
+     "bullets": [
+      ["MANAGE 2.2", 8],
+      ["MANAGE 2.2", 14]
+     ]
+    },
+    {
+     "title": "Keeping it current, keeping skills",
+     "bullets": [
+      ["MANAGE 2.2", 9],
+      ["MANAGE 2.2", 2]
+     ]
+    }
+   ]
+  },
+  "MANAGE 2.3": {
+   "bank": "areas",
+   "question": "Can you respond to and recover from a newly found AI failure or attack?",
+   "show": "AI response procedures; rehearsal or restore test records",
+   "bullets": [
+    {
+     "text": "internal decisions already made on wrong AI output found, reviewed and reversed",
+     "from": [1]
+    },
+    {
+     "text": "a new attack or harmful behaviour in customer-facing AI handled while still serving customers, and how often rehearsed",
+     "from": [2]
+    },
+    {
+     "text": "a supplier's AI doing something you did not agree to: contain it and recover data and systems",
+     "from": [3]
+    },
+    {
+     "text": "rebuild and restore a sound version of your model",
+     "from": [4]
+    },
+    {
+     "text": "a new way the AI's answers go wrong or can be steered (e.g. a new prompt injection)",
+     "from": [5]
+    },
+    {
+     "text": "poisoned or unlawfully used data: find affected models, restore clean data, tell those concerned",
+     "from": [6]
+    },
+    {
+     "text": "a tampered or leaked model: take it out of use and restore a known-good version, and how often tested",
+     "from": [7]
+    },
+    {
+     "text": "poisoned or leaked content in the knowledge base: clean up and re-index",
+     "from": [8]
+    },
+    {
+     "text": "an attack on a model you host (extraction, tampered files, GPU cost abuse), and how often rehearsed",
+     "from": [9]
+    }
+   ],
+   "themes": [
+    {
+     "title": "Restoring what you build or feed it",
+     "bullets": [
+      ["MANAGE 2.3", 7],
+      ["MANAGE 2.3", 4],
+      ["MANAGE 2.3", 6],
+      ["MANAGE 2.3", 8]
+     ]
+    },
+    {
+     "title": "New failures and attacks handled",
+     "bullets": [
+      ["MANAGE 2.3", 5],
+      ["MANAGE 2.3", 2],
+      ["MANAGE 2.3", 9],
+      ["MANAGE 2.3", 3]
+     ]
+    },
+    {
+     "title": "Decisions already made on wrong AI output found, reviewed and reversed",
+     "bullets": [
+      ["MANAGE 2.3", 1]
+     ]
+    }
+   ]
+  },
+  "MANAGE 2.4": {
+   "bank": "areas",
+   "question": "Can you quickly switch off or cut off an AI system, tool or access when it misbehaves, while keeping work running?",
+   "show": "Switch-off procedures and thresholds; last use or test",
+   "bullets": [
+    {
+     "text": "set thresholds and a manual or backup route when AI behaves outside its intended use",
+     "from": [1]
+    },
+    {
+     "text": "disabling an AI coding assistant or withdrawing its repository and credential access",
+     "from": [2]
+    },
+    {
+     "text": "switching off a supplier's AI feature or revoking the access its agents use",
+     "from": [3]
+    },
+    {
+     "text": "withdrawing or replacing a released version of your model",
+     "from": [4]
+    },
+    {
+     "text": "removing or blocking unapproved AI software (tools, extensions, agent frameworks, MCP servers)",
+     "from": [5]
+    },
+    {
+     "text": "revoking access leavers gave AI tools (OAuth consents, tokens)",
+     "from": [6]
+    },
+    {
+     "text": "blocking an input route (file uploads, a provider) when it leaks data or carries injection",
+     "from": [7]
+    },
+    {
+     "text": "pulling a poisoned or unlawful dataset and rolling back models built with it",
+     "from": [8]
+    },
+    {
+     "text": "disconnecting a knowledge base or part of it",
+     "from": [9]
+    },
+    {
+     "text": "disabling a tool or MCP server and revoking its tokens and sessions",
+     "from": [10]
+    },
+    {
+     "text": "taking a hosted model endpoint offline and revoking its keys when thresholds are crossed",
+     "from": [11]
+    },
+    {
+     "text": "restoring a hosted endpoint from a known-good copy, and how often tested",
+     "from": [12]
+    }
+   ],
+   "themes": [
+    {
+     "title": "Thresholds and a manual or backup route",
+     "bullets": [
+      ["MANAGE 2.4", 1]
+     ]
+    },
+    {
+     "title": "Switching off or cutting access",
+     "bullets": [
+      ["MANAGE 2.4", 2],
+      ["MANAGE 2.4", 3],
+      ["MANAGE 2.4", 10],
+      ["MANAGE 2.4", 7],
+      ["MANAGE 2.4", 9],
+      ["MANAGE 2.4", 11],
+      ["MANAGE 2.4", 5],
+      ["MANAGE 2.4", 6]
+     ]
+    },
+    {
+     "title": "Withdrawing and rolling back",
+     "bullets": [
+      ["MANAGE 2.4", 4],
+      ["MANAGE 2.4", 8],
+      ["MANAGE 2.4", 12]
+     ]
+    }
+   ]
+  },
+  "MANAGE 3.1": {
+   "bank": "areas",
+   "question": "Are the third-party AI, data and services you depend on monitored over time, not only when first taken in?",
+   "show": "Re-assessment records; monitoring of providers and sources",
+   "bullets": [
+    {
+     "text": "each supplier's AI re-assessed on a set cycle and when the supplier changes it",
+     "from": [1]
+    },
+    {
+     "text": "third-party and public datasets and benchmarks (licence changes, withdrawals, contamination)",
+     "from": [2]
+    },
+    {
+     "text": "external content feeding the knowledge base",
+     "from": [3]
+    },
+    {
+     "text": "outside MCP servers and providers (new versions, new tools, permission changes, advisories)",
+     "from": [4]
+    },
+    {
+     "text": "third-party agent platforms and outside agents your agents work with",
+     "from": [5]
+    },
+    {
+     "text": "cloud, GPU and model-serving providers behind models you host",
+     "from": [6]
+    }
+   ],
+   "themes": [
+    {
+     "title": "AI services and providers re-assessed on a cycle and on change",
+     "bullets": [
+      ["MANAGE 3.1", 1],
+      ["MANAGE 3.1", 4],
+      ["MANAGE 3.1", 5],
+      ["MANAGE 3.1", 6]
+     ]
+    },
+    {
+     "title": "Outside data and content re-checked",
+     "bullets": [
+      ["MANAGE 3.1", 2],
+      ["MANAGE 3.1", 3]
+     ]
+    }
+   ]
+  },
+  "MANAGE 3.2": {
+   "bank": "areas",
+   "question": "Are the base models and AI components your models are built on watched for vulnerabilities and verified?",
+   "show": "Component watch list; checksum and licence checks",
+   "bullets": [
+    {
+     "text": "pre-trained base models watched for flaws or ended support, and replaced if too risky",
+     "from": [1]
+    },
+    {
+     "text": "tokenizers and fine-tuning or serving frameworks (e.g. model file formats that run code)",
+     "from": [2]
+    },
+    {
+     "text": "third-party base weights verified untampered and licensed for each new version",
+     "from": [3]
+    }
+   ],
+   "themes": [
+    {
+     "title": "Base models watched and verified",
+     "bullets": [
+      ["MANAGE 3.2", 1],
+      ["MANAGE 3.2", 3]
+     ]
+    },
+    {
+     "title": "Frameworks and tools",
+     "bullets": [
+      ["MANAGE 3.2", 2]
+     ]
+    }
+   ]
+  },
+  "MANAGE 4.1": {
+   "bank": "areas",
+   "question": "After go-live, are changes to your AI, its suppliers and its setup controlled and monitored?",
+   "show": "Change records; post-change checks; supplier exit records",
+   "bullets": [
+    {
+     "text": "customer-facing AI monitored after launch (feedback, appeals, changes to the application)",
+     "from": [1]
+    },
+    {
+     "text": "changes to a supplier's AI (new model, new feature) through your change management",
+     "from": [2]
+    },
+    {
+     "text": "at supplier exit: its AI's access revoked and your data deleted from it and its model provider",
+     "from": [3]
+    },
+    {
+     "text": "deletion or correction requests tracked into training and evaluation data",
+     "from": [4]
+    },
+    {
+     "text": "model versions, system prompts and parameters under change control, with checks that what runs is approved",
+     "from": [5]
+    },
+    {
+     "text": "new tools, permissions or configuration for AI and agents approved, and old ones retired",
+     "from": [6]
+    },
+    {
+     "text": "the hosting stack patched, with the model's behaviour checked after updates",
+     "from": [7]
+    }
+   ],
+   "themes": [
+    {
+     "title": "Changes to your AI under change control",
+     "bullets": [
+      ["MANAGE 4.1", 5],
+      ["MANAGE 4.1", 6],
+      ["MANAGE 4.1", 7]
+     ]
+    },
+    {
+     "title": "Supplier changes and exit",
+     "bullets": [
+      ["MANAGE 4.1", 2],
+      ["MANAGE 4.1", 3]
+     ]
+    },
+    {
+     "title": "After launch",
+     "bullets": [
+      ["MANAGE 4.1", 1],
+      ["MANAGE 4.1", 4]
+     ]
+    }
+   ]
+  },
+  "MANAGE 4.2": {
+   "bank": "areas",
+   "question": "Are findings and feedback turned into measured improvements to your AI?",
+   "show": "Before and after test results for each update",
+   "bullets": [
+    {
+     "text": "feedback and trade-offs assessed before a new model version replaces the old one",
+     "from": [1]
+    },
+    {
+     "text": "wrong, inconsistent or biased answers turned into fixes, re-running the same tests before and after",
+     "from": [2]
+    },
+    {
+     "text": "feedback and logs checked (quality, sensitive data, manipulation) before reuse for tuning",
+     "from": [3]
+    }
+   ],
+   "themes": [
+    {
+     "title": "Fixes measured before and after",
+     "bullets": [
+      ["MANAGE 4.2", 2],
+      ["MANAGE 4.2", 1]
+     ]
+    },
+    {
+     "title": "Feedback and logs checked before reuse for tuning",
+     "bullets": [
+      ["MANAGE 4.2", 3]
+     ]
+    }
+   ]
+  },
+  "MANAGE 4.3": {
+   "bank": "areas",
+   "question": "Are AI errors and incidents recorded, tracked to resolution, and the people affected told?",
+   "show": "AI incident records with impact, response and notifications",
+   "bullets": [
+    {
+     "text": "wrong, harmful or leaked answers and decisions made on them recorded as incidents",
+     "from": [1]
+    },
+    {
+     "text": "incidents caused by AI coding assistants (malicious package, secret sent in a prompt)",
+     "from": [2]
+    },
+    {
+     "text": "suppliers' AI incidents (their duty to notify you, contacts, joint exercises)",
+     "from": [3]
+    },
+    {
+     "text": "recipients of your model told of an error or incident",
+     "from": [4]
+    },
+    {
+     "text": "Shadow AI incidents, e.g. company data pasted into a public AI service",
+     "from": [6]
+    },
+    {
+     "text": "sensitive data sent to the AI: exposure recorded and communicated",
+     "from": [7]
+    },
+    {
+     "text": "theft or extraction of your model, leaked system prompts, tampered versions",
+     "from": [8]
+    },
+    {
+     "text": "data exposed or altered through the knowledge base",
+     "from": [9]
+    },
+    {
+     "text": "tool and MCP incidents (unauthorised calls, compromised server, stolen tokens)",
+     "from": [10]
+    },
+    {
+     "text": "agent incidents investigated by tracing actions, memory and tool outputs",
+     "from": [11]
+    }
+   ],
+   "not_bullets": {
+    "5": {
+     "kind": "merge",
+     "note": "MEASURE 2.8 Q9 (each training or tuning run logged with version): the same record."
+    }
+   },
+   "themes": [
+    {
+     "title": "Wrong, harmful or leaked answers recorded as incidents",
+     "bullets": [
+      ["MANAGE 4.3", 1]
+     ]
+    },
+    {
+     "title": "Data incidents",
+     "bullets": [
+      ["MANAGE 4.3", 6],
+      ["MANAGE 4.3", 5],
+      ["MANAGE 4.3", 8]
+     ]
+    },
+    {
+     "title": "Attacks on AI and its tools",
+     "bullets": [
+      ["MANAGE 4.3", 2],
+      ["MANAGE 4.3", 9],
+      ["MANAGE 4.3", 10],
+      ["MANAGE 4.3", 7]
+     ]
+    },
+    {
+     "title": "Telling others",
+     "bullets": [
+      ["MANAGE 4.3", 3],
+      ["MANAGE 4.3", 4]
+     ]
+    }
+   ]
+  }
+ },
+ "external": {
+  "GV.OC-03": {
+   "short_name": "AI taking your content",
+   "question": "Do your terms, contracts and licences say what outside AI may do with your content and services, and do you enforce them?",
+   "show": "Terms of use / API terms with AI clauses; crawler rules; enforcement records",
+   "bullets": [
+    {
+     "text": "training on your content, using it in AI answers, scraping, agents calling your APIs; how often reviewed",
+     "from": [1]
+    },
+    {
+     "text": "enforcement and monitoring (AI crawler rules, API limits, spotting misuse, legal follow-up)",
+     "from": [2]
+    }
+   ]
+  },
+  "GV.OC-04": {
+   "short_name": "Losing customers to AI answers",
+   "question": "Do you check how AI assistants describe your business, and plan for an AI platform cutting off customers?",
+   "show": "Checks of AI answers about you; continuity plan for customer channels",
+   "bullets": [
+    {
+     "text": "asking AI assistants about you and reviewing how they read your site and documentation",
+     "from": [1]
+    },
+    {
+     "text": "other ways for customers to reach you if an AI platform stops sending them",
+     "from": [2]
+    }
+   ]
+  },
+  "GV.RM-02": {
+   "short_name": "AI exposure missing from risk appetite",
+   "question": "Have you set how much risk you accept from AI outside your organisation (not your own AI)?",
+   "show": "Risk appetite statement covering outside AI",
+   "bullets": [
+    {
+     "text": "e.g. AI-enabled fraud and impersonation, dependence on AI platforms between you and customers",
+     "from": [1]
+    }
+   ]
+  },
+  "GV.RR-02": {
+   "short_name": "No one can block outside agents",
+   "question": "Does someone have the authority to block outside automated access, such as other people's AI agents, quickly when it is abused?",
+   "show": "Named authority; runbook",
+   "bullets": [
+    {
+     "text": "how that authority is made known to the people who must act",
+     "from": [1]
+    }
+   ]
+  },
+  "ID.AM-02": {
+   "short_name": "AI agents reaching your systems",
+   "question": "Does your inventory record which systems outside callers, including bots and AI agents, can reach, and through what interface?",
+   "show": "Inventory with external interfaces (APIs, MCP servers)",
+   "bullets": [
+    {
+     "text": "e.g. an API or an MCP server in front of cloud resources",
+     "from": [1]
+    }
+   ]
+  },
+  "ID.RA-03": {
+   "short_name": "New AI threats not assessed",
+   "question": "Are threats from AI outside your organisation identified and recorded?",
+   "show": "Threat register entries",
+   "bullets": [
+    {
+     "text": "AI-enabled attackers, other organisations' agents and scrapers, AI platforms between you and customers; how often updated",
+     "from": [1]
+    }
+   ]
+  },
+  "ID.RA-04": {
+   "short_name": "Risk ratings understate AI",
+   "question": "Have you re-rated the likelihood and impact of threats now that outside AI makes some attacks cheap and frequent?",
+   "show": "Updated risk register ratings",
+   "bullets": [
+    {
+     "text": "personalised phishing, deepfake calls, automated probing, an AI platform cutting off customers; where recorded",
+     "from": [1]
+    }
+   ]
+  },
+  "PR.AA-02": {
+   "short_name": "Deepfakes passing identity checks",
+   "question": "When you confirm who someone is by seeing or hearing them, do you check for AI-made fakes?",
+   "show": "Identity checks for onboarding, resets and payment changes",
+   "bullets": [
+    {
+     "text": "customer onboarding, help-desk resets, supplier bank-detail changes; which requests need the extra check",
+     "from": [1]
+    }
+   ]
+  },
+  "PR.AT-01": {
+   "short_name": "AI phishing and fake voices",
+   "question": "Are staff trained to verify requests for money, access or data through a second, known channel, however genuine they seem?",
+   "show": "Training material; test results (e.g. simulated deepfake or phishing)",
+   "bullets": [
+    {
+     "text": "fluent personal messages, faked voice or video of a manager or supplier; how often tested",
+     "from": [1]
+    }
+   ]
+  },
+  "PR.DS-01": {
+   "short_name": "AI scrapers profiling you",
+   "question": "Have you reviewed what your public and reachable data gives away, now that AI can scrape it faster and analyse it at scale?",
+   "show": "Public-content review; data exposure checks; encryption decisions",
+   "bullets": [
+    {
+     "text": "AI scrapes faster than before and combines what it collects into a usable profile of you",
+     "from": [1, 2]
+    },
+    {
+     "text": "public pages and documents (staff names, structure, technology, pricing logic)",
+     "from": [1]
+    },
+    {
+     "text": "stored data outsiders could reach (shared links, backups, open storage): checked more often, encrypted",
+     "from": [2]
+    }
+   ]
+  },
+  "RS.MA-01": {
+   "short_name": "Incidents caused by outside AI",
+   "question": "Does your incident response plan cover incidents caused by AI from outside?",
+   "show": "Incident response plan section on outside AI; update log",
+   "bullets": [
+    {
+     "text": "blocking an outside agent or automated source quickly, quarantining the content that steered it",
+     "from": [1]
+    },
+    {
+     "text": "updating the plan from each new AI-enabled attack, yours and public ones",
+     "from": [2]
+    }
+   ]
+  },
+  "RS.AN-03": {
+   "short_name": "Agents misled by hidden instructions",
+   "question": "Can you trace harm by an outside AI agent back to the content that steered it?",
+   "show": "Logs of agent identity, content read and actions; incident write-ups",
+   "bullets": [
+    {
+     "text": "records of which agent acted, what it read and what it did",
+     "from": [1]
+    },
+    {
+     "text": "lessons on new steering techniques fed into detection and the plan",
+     "from": [2]
+    }
+   ]
+  }
+ }
+}

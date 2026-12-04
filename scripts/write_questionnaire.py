@@ -1,33 +1,40 @@
 """
-Writes the picked questions into the questionnaire workbook, one row per question.
+Writes the picked rows into the questionnaire workbook: one row per subcategory, the same columns on every sheet.
 
 Why:       the client answers in Excel. Filling a fixed template (its layout edited in Excel, not in code) gives every
-           client the same workbook, with what does not apply to them hidden.
+           client the same workbook, with what does not apply to them hidden. The workbook explains every term it
+           shows, so a client, or a Stage 2 agent with only the file, can fill every row.
 Called by: /csf-questionnaire and /ai-questionnaire (last steps)
-Input:     <run_dir>/csf_questions_draft.json, the two ai_questions_draft_<bank>.json files, or
-           external_questions_draft.json; <run_dir>/ai_intake_<org>.json (which AI areas to show);
-           templates/questionnaire_template.xlsx (the layout)
+Input:     <run_dir>/csf_rows.json, ai_rows.json or external_rows.json (pick_questions.py); the run folder's
+           csf_intake_<org>.json and ai_intake_<org>.json (who the file was built for, which AI areas to show) and its
+           *_bank_used*.json snapshots (the hidden Run sheet); templates/questionnaire_template.xlsx (the layout);
+           data/common/questionnaire_text.json (the client text)
 Output:    <run_dir>/questionnaire_<org>.xlsx (its CSF sheet, its AI RMF, AI areas and AI systems sheets, or its External
-           AI sheet)
+           AI sheet; the Read me and the hidden Run sheet every time)
 
-Usage: .venv/bin/python ./scripts/write_questionnaire.py <questions_json>... <output_xlsx> [--framework csf|ai|external]
+Usage: .venv/bin/python ./scripts/write_questionnaire.py <rows_json> <output_xlsx> [--framework csf|ai|external]
 
-  csf (default)  csf_questions_draft.json -> sheet "CSF Questionnaire"
-  ai             ai_questions_draft_foundation.json and ai_questions_draft_areas.json -> sheet "AI RMF Questionnaire",
-                 with an Area column ("Organisation", or the short names of the client's areas it covers, "; "
-                 between them) and an Impact column; and the "AI areas" legend: each of the client's areas with its
-                 kind, description, AI threat and impact
-  external       external_questions_draft.json -> sheet "External AI Questionnaire", the same columns as the AI RMF
-                 sheet with AI threat in place of Area (threat, impact, NIST's evidence, CIS reference), in CSF order
+Every question sheet has the columns of questionnaire_text.json visible_columns: Subcategory | Category (CSF), Area
+(AI RMF) or AI threat (External AI) | Question | Cover in your answer (the bullets, then "Show: ...") | Status | How you
+do it (process) | Who does it (team) | People | Data | Operations | Systems and assets | Evidence (document /
+record). The client fills the last eight; Who does it is never pre-filled. Hidden, for the assessor: the default
+impact (used when the client leaves the four impact columns blank), the question type, the confidence, the source and
+the CIS reference.
 
 The layout (sheets, headers, colours, widths, drop-downs) lives in the template, not here: change it in Excel. The first
 run copies the template into the run folder; each mode then clears and refills only its own sheet, writing each value
 under its header by name, so the sheets can be written in any order and a column can be moved in the template.
 
+Read me: rewritten on every run from the run folder: who the file was built for, the column legend, the rows that
+cover two outcomes, and what each External AI threat means. Run (hidden): the run folder and the banks and row layout
+used (sha256), so answers can be matched back to the exact questions.
+
 The AI systems sheet (the client lists its AI systems for the GOVERN 1.6 inventory question) is shown only when that
 question is asked: AI in use "none" does not get it, so it is hidden. Its AI area columns show only the client's own AI
-areas (ai_intake_<org>.json); for AI in use "unsure" all of them, since the sheet is how such a client finds out what AI it has.
-Its first row is a worked example in grey (question_rules.json ai_system_inventory example).
+areas (ai_intake_<org>.json); for AI in use "unsure" all of them, since the sheet is how such a client finds out what AI
+it has. Its first row is a worked example in grey (question_rules.json ai_system_inventory example). The AI areas sheet
+lists the client's own areas (all of them when unsure): kind, description, AI threat, impact and where a related topic
+is asked instead.
 """
 import argparse
 import json
@@ -41,8 +48,8 @@ from openpyxl.styles import Alignment, Font
 from openpyxl.utils import get_column_letter
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (AI_AREA_LABELS, AI_AREAS, AI_FUNCTION_ORDER, AI_QUESTION_BANKS, AI_QUESTION_RULES,  # noqa: E402
-                     CSF_FUNCTION_ORDER, QUESTIONNAIRE_TEMPLATE, QUESTIONNAIRE_TEXT, run_file)
+from config import (AI_AREA_LABELS, AI_AREAS, AI_FUNCTION_ORDER, AI_QUESTION_RULES, AI_QUESTIONNAIRE_ROWS,  # noqa: E402
+                    CERT_LABELS, CSF_FUNCTION_ORDER, QUESTIONNAIRE_TEMPLATE, QUESTIONNAIRE_TEXT, SECTOR_LABELS, run_file)
 import audit  # noqa: E402
 
 FRAMEWORKS = {"csf": {"sheet": "CSF Questionnaire", "order": CSF_FUNCTION_ORDER},
@@ -51,95 +58,162 @@ FRAMEWORKS = {"csf": {"sheet": "CSF Questionnaire", "order": CSF_FUNCTION_ORDER}
 HEADER_ROW = 2   # row 1 of a question sheet is the instruction line (questionnaire_text.json), row 2 the headers
 TEXT = json.loads(QUESTIONNAIRE_TEXT.read_text())
 LEGEND_SHEET = "AI areas"   # what each name in the AI RMF sheet's Area column means (fill_legend)
+README_SHEET, RUN_SHEET = "Read me", "Run"
+WRAP = Alignment(wrap_text=True, vertical="top")
 
 
-def row_values(framework: str, entry: dict, q_num: int, q: dict) -> dict:
-    """{header: value} for one question row. Answer and Evidence stay blank for the client."""
-    row = {"Function": entry.get("function", ""), "Subcategory ID": entry.get("subcategory_id", ""), "Q#": q_num,
-           "Outcome": entry.get("outcome", ""),
-           "Question Type": TEXT["question_type_labels"].get(entry.get("question_type", ""), entry.get("question_type", "")),
-           "Question": q.get("question_text", ""), "Source": q.get("source_reference", ""),
-           "Confidence": entry.get("confidence_flag", ""), "Evidence Required": entry.get("evidence_prompt", "")}
-    if framework == "ai":
-        row.update({"Area": q.get("applies_to", ""), "Impact": ", ".join(q.get("impact", [])),
-                    "CIS Reference": ", ".join(q.get("cis_refs", [])),
-                    "Evidence Required": q.get("evidence_prompt") or entry.get("evidence_prompt", "")})
-    if framework == "external":
-        row.update({"AI threat": entry.get("threat", ""), "Impact": ", ".join(entry.get("impact", [])),
-                    "Source": "External AI bank", "CIS Reference": q.get("cis_reference", ""),
-                    "Evidence Required": q.get("evidence_prompt") or entry.get("evidence_prompt", "")})
-    return row
+def headers(framework: str) -> list[str]:
+    """The sheet's columns: visible ones (the second named for the sheet), then the hidden ones."""
+    label = TEXT["label_header"][framework]
+    return [h.replace("{label}", label) for h in TEXT["visible_columns"]] + TEXT["hidden_columns"]
 
 
-def fill_questions(ws, framework: str, entries: list[dict]) -> int:
-    """Clear the sheet below its header and write one row per question; returns the number of rows."""
+def cover(row: dict) -> str:
+    """'Cover in your answer': one bullet per line, then the evidence to show."""
+    return "\n".join([f"• {b}" for b in row.get("bullets", [])] + [f"Show: {row.get('show', '')}"])
+
+
+def row_values(framework: str, row: dict) -> dict:
+    """{header: value} for one row. The client's columns stay blank."""
+    impact = TEXT["impact_columns"]
+    return {"Subcategory": row.get("row_id", ""), TEXT["label_header"][framework]: row.get("label", ""),
+            "Question": row.get("question", ""), "Cover in your answer": cover(row),
+            "Default impact": ", ".join(impact[i] for i in impact if i in row.get("impact", [])),
+            "Question type": TEXT["question_type_labels"].get(row.get("question_type", ""), row.get("question_type", "")),
+            "Confidence": row.get("confidence", ""), "Source": row.get("source", ""),
+            "CIS Reference": row.get("cis_reference", "")}
+
+
+def fill_questions(ws, framework: str, rows: list[dict]) -> int:
+    """Clear the sheet below its header and write one row per subcategory; returns the number of rows."""
     columns = {c.value: c.column for c in ws[HEADER_ROW] if c.value}
-    missing = sorted(set(row_values(framework, {}, 0, {})) - set(columns))
+    missing = sorted(set(headers(framework)) - set(columns))
     if missing:
         sys.exit(f"[write_questionnaire] ERROR: the template's '{ws.title}' sheet has no column {missing}; "
                  f"fix {QUESTIONNAIRE_TEMPLATE.name}. Nothing written.")
     if ws.max_row > HEADER_ROW:
         ws.delete_rows(HEADER_ROW + 1, ws.max_row - HEADER_ROW)
     guide(ws, columns)
-    bank_order = {b: i for i, b in enumerate(AI_QUESTION_BANKS)}
     order = FRAMEWORKS[framework]["order"]
-    entries = sorted(entries, key=lambda e: (order.get(e.get("function", ""), 99), e.get("subcategory_id", ""),
-                                             bank_order.get(e.get("bank"), 9)))
-    row = HEADER_ROW + 1
-    for entry in entries:
-        for q_num, q in enumerate(entry.get("questions", []), 1):
-            for header, value in row_values(framework, entry, q_num, q).items():
-                ws.cell(row=row, column=columns[header], value=value).alignment = Alignment(wrap_text=True,
-                                                                                            vertical="top")
-            row += 1
-    ws.auto_filter.ref = f"A{HEADER_ROW}:{get_column_letter(ws.max_column)}{max(row - 1, HEADER_ROW)}"
-    return row - HEADER_ROW - 1
+    rows = sorted(rows, key=lambda r: (order.get(r.get("function", ""), 99), r.get("_order", 0)))
+    for n, row in enumerate(rows, HEADER_ROW + 1):
+        for header, value in row_values(framework, row).items():
+            ws.cell(row=n, column=columns[header], value=value).alignment = WRAP
+    ws.auto_filter.ref = f"A{HEADER_ROW}:{get_column_letter(len(TEXT['visible_columns']))}{HEADER_ROW + len(rows)}"
+    return len(rows)
 
 
 def guide(ws, columns: dict) -> None:
-    """The sheet's instruction line above the headers, and a note on the Answer, Evidence and Evidence Required
-    headers (questionnaire_text.json): what a scorable answer and its evidence look like."""
-    last = get_column_letter(max(columns.values()))
+    """The sheet's instruction line above the headers, and a note on the headers the client fills
+    (questionnaire_text.json)."""
+    last = get_column_letter(len(TEXT["visible_columns"]))
     if f"A1:{last}1" not in {str(r) for r in ws.merged_cells.ranges}:
         ws.merge_cells(f"A1:{last}1")
     ws["A1"].value = TEXT["instructions"][ws.title]
-    ws["A1"].alignment = Alignment(wrap_text=True, vertical="top")
+    ws["A1"].alignment = WRAP
     ws["A1"].font = Font(italic=True)
     for header, note in TEXT["column_notes"].items():
         if header in columns:
             ws.cell(row=HEADER_ROW, column=columns[header]).comment = Comment(note, "Questionnaire")
 
 
-def fill_legend(wb, usage_path: Path) -> str:
-    """The AI areas sheet: what each name in the Area column means, for the organisation's own areas (all of them
-    when AI in use is unsure): its kind, the plain description, the AI threat and the impact."""
-    ws = wb[LEGEND_SHEET]
-    labels = json.loads(AI_AREA_LABELS.read_text())
-    usage = json.loads(usage_path.read_text()) if usage_path.is_file() else {}
-    areas = json.loads(AI_AREAS.read_text())["ai_areas"]
-    mine = set(usage.get("ai_areas") or [a["id"] for a in areas])
+def load(path: Path):
+    return json.loads(path.read_text()) if path.is_file() else None
+
+
+def built_for(run_dir: Path) -> str:
+    """'Built for: Acme. Sector: Financial. ...' from the run's intake files ('' if there is none)."""
+    csf, ai = load(run_file(run_dir, "csf_intake")), load(run_file(run_dir, "ai_intake"))
+    if not csf and not ai:
+        return ""
+    t, labels = TEXT["readme"], json.loads(AI_AREA_LABELS.read_text())["short_labels"]
+    ai = ai or {}
+    use = ai.get("ai_in_use", "unsure")
+    ai_text = t["ai_in_use"][use].format(role=t["roles"].get(ai.get("role"), ""),
+                                         areas=", ".join(labels.get(a, a) for a in ai.get("ai_areas", [])))
+    csf = csf or {}
+    return t["built_for"].format(org=csf.get("org") or run_dir.name, sector=SECTOR_LABELS.get(csf.get("sector"), csf.get("sector", "")),
+                                 certs=", ".join(CERT_LABELS.get(c, c) for c in csf.get("certs", [])) or "none",
+                                 ai=ai_text)
+
+
+def fill_readme(wb, run_dir: Path, framework: str, rows: list[dict]) -> None:
+    """The Read me sheet, rebuilt from the run folder (and the rows being written): who the file was built for, the
+    columns, the rows that cover two outcomes and what each External AI threat means."""
+    current = {"ai": "ai_rows.json", "external": "external_rows.json"}.get(framework)
+    rows_of = lambda name: rows if name == current else load(run_dir / name) or []  # noqa: E731
+    ws, t = wb[README_SHEET], TEXT["readme"]
+    if ws.max_row > 0:
+        ws.delete_rows(1, ws.max_row)
+    lines: list[tuple] = [(t["title"],), (t["intro"],)]
+    if built_for(run_dir):
+        lines.append((built_for(run_dir),))
+    lines += [(), (t["columns_heading"],), *[tuple(r) for r in TEXT["legend"]]]
+    ai_rows = rows_of("ai_rows.json")
+    joined = [r for r in ai_rows if len(r.get("subcategories", [])) > 1]
+    if joined:
+        lines += [(), (t["joined_heading"],), *[(r["row_id"], r["question"]) for r in joined]]
+    ext = rows_of("external_rows.json")
+    if ext:
+        lines += [(), (t["threats_heading"],), *[(r["label"], r.get("threat", "")) for r in ext]]
+    lines += [(), (t["ai_systems"],)]
+    for n, values in enumerate(lines, 1):
+        for c, v in enumerate(values, 1):
+            ws.cell(row=n, column=c, value=v).alignment = WRAP
+        if len(values) == 1:
+            ws.cell(row=n, column=1).font = Font(bold=n == 1 or values[0] in (t["columns_heading"], t["joined_heading"],
+                                                                              t["threats_heading"]), size=13 if n == 1 else 11)
+
+
+def fill_run(wb, run_dir: Path) -> None:
+    """The hidden Run sheet: the run folder and the sha256 of every bank snapshot and of the row layout used."""
+    ws = wb[RUN_SHEET]
     if ws.max_row > 1:
         ws.delete_rows(2, ws.max_row - 1)
+    used = sorted(run_dir.glob("*_bank_used*.json"))
+    for n, (key, value) in enumerate([("run_folder", run_dir.name),
+                                      *[(p.name, audit.sha(p)) for p in used],
+                                      ("questionnaire_rows.json", audit.sha(AI_QUESTIONNAIRE_ROWS))], 2):
+        ws.cell(row=n, column=1, value=key)
+        ws.cell(row=n, column=2, value=value)
+
+
+def fill_legend(wb, usage_path: Path) -> str:
+    """The AI areas sheet: what each name in the Area column means, for the organisation's own areas (all of them
+    when AI in use is unsure): its kind, the plain description, the AI threat, the impact and where a related topic is
+    asked instead."""
+    ws = wb[LEGEND_SHEET]
+    labels = json.loads(AI_AREA_LABELS.read_text())
+    usage = load(usage_path) or {}
+    areas = json.loads(AI_AREAS.read_text())["ai_areas"]
+    mine = set(usage.get("ai_areas") or [a["id"] for a in areas])
+    if ws.max_row > HEADER_ROW:
+        ws.delete_rows(HEADER_ROW + 1, ws.max_row - HEADER_ROW)
+    if "A1:F1" not in {str(r) for r in ws.merged_cells.ranges}:
+        ws.merge_cells("A1:F1")
+    ws["A1"].value, ws["A1"].alignment, ws["A1"].font = TEXT["ai_areas_intro"], WRAP, Font(italic=True)
+    impact, elsewhere = TEXT["impact_columns"], labels.get("covered_elsewhere", {})
     org = labels["organisation_legend"]
-    rows = [(org["area"], org["kind"], org["covers"], "", "")]
+    rows = [(org["area"], org["kind"], org["covers"], "", ", ".join(impact.values()), "")]
     rows += [(labels["short_labels"][a["id"]], a["kind"].capitalize(), labels["labels"][a["id"]], a.get("threat", ""),
-              ", ".join(a["impact"])) for k in ("usage", "component") for a in areas if a["kind"] == k and a["id"] in mine]
-    for r, values in enumerate(rows, 2):
+              ", ".join(impact[i] for i in impact if i in a["impact"]), elsewhere.get(a["id"], ""))
+             for k in ("usage", "component") for a in areas if a["kind"] == k and a["id"] in mine]
+    for r, values in enumerate(rows, HEADER_ROW + 1):
         for c, v in enumerate(values, 1):
-            ws.cell(row=r, column=c, value=v).alignment = Alignment(wrap_text=True, vertical="top")
+            ws.cell(row=r, column=c, value=v).alignment = WRAP
     return f"{LEGEND_SHEET} sheet: {len(rows) - 1} areas"
 
 
-def show_inventory(wb, entries: list[dict], usage_path: Path) -> str:
+def show_inventory(wb, rows: list[dict], usage_path: Path) -> str:
     """Show the AI systems sheet only when the inventory question is asked, with the client's AI area columns."""
     inv = json.loads(AI_QUESTION_RULES.read_text())["ai_system_inventory"]
     ws = wb[inv["sheet"]]
-    if not any(e.get("subcategory_id") == inv["subcategory"] for e in entries):
+    if not any(inv["subcategory"] in r.get("subcategories", []) for r in rows):
         ws.sheet_state = "veryHidden"
         return f"{inv['sheet']} sheet hidden (the inventory question is not asked)"
     ws.sheet_state = "visible"
     labels = json.loads(AI_AREA_LABELS.read_text())["labels"]
-    usage = json.loads(usage_path.read_text()) if usage_path.is_file() else {}
+    usage = load(usage_path) or {}
     show_all = usage.get("ai_in_use", "unsure") == "unsure"
     shown = set(labels.values()) if show_all else {labels[a] for a in usage.get("ai_areas", [])}
     for cell in ws[2]:
@@ -155,28 +229,30 @@ def show_inventory(wb, entries: list[dict], usage_path: Path) -> str:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("paths", nargs="+", help="question file(s), then the output xlsx")
+    parser.add_argument("rows", help="the rows file of the sheet (csf_rows.json, ai_rows.json or external_rows.json)")
+    parser.add_argument("output", help="the questionnaire xlsx")
     parser.add_argument("--framework", choices=list(FRAMEWORKS), default="csf")
     args = parser.parse_args()
-    if len(args.paths) < 2 or (args.framework != "ai" and len(args.paths) != 2):
-        parser.error("give one question file (csf, external) or one or two (ai), then the output xlsx")
-    *question_files, output = args.paths
-    entries = [e for f in question_files for e in json.loads(Path(f).read_text())]
-    outpath = Path(output)
+    rows = json.loads(Path(args.rows).read_text())
+    for n, r in enumerate(rows):
+        r["_order"] = n                      # the picker's order within a function
+    outpath = Path(args.output)
     ev = audit.begin(audit.run_log(outpath.parent), "write_questionnaire",
-                     {"questions": question_files, "output": output, "framework": args.framework})
+                     {"rows": args.rows, "output": args.output, "framework": args.framework})
     if not outpath.is_file():
         shutil.copyfile(QUESTIONNAIRE_TEMPLATE, outpath)
     wb = openpyxl.load_workbook(outpath)
     sheet = FRAMEWORKS[args.framework]["sheet"]
-    rows = fill_questions(wb[sheet], args.framework, entries)
-    line = f"{sheet}: {rows} question rows, {len(entries)} subcategories"
+    n = fill_questions(wb[sheet], args.framework, rows)
+    line = f"{sheet}: {n} rows"
     if args.framework == "ai":
-        line += "; " + show_inventory(wb, entries, run_file(outpath.parent, "ai_intake"))
+        line += "; " + show_inventory(wb, rows, run_file(outpath.parent, "ai_intake"))
         line += "; " + fill_legend(wb, run_file(outpath.parent, "ai_intake"))
+    fill_readme(wb, outpath.parent, args.framework, rows)
+    fill_run(wb, outpath.parent)
     wb.save(outpath)
     print(f"Written: {outpath} [{line}]")
-    ev.finish(inputs=[*question_files, QUESTIONNAIRE_TEMPLATE], outputs=[outpath], detail=line)
+    ev.finish(inputs=[args.rows, QUESTIONNAIRE_TEMPLATE], outputs=[outpath], detail=line)
 
 
 if __name__ == "__main__":

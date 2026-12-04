@@ -50,15 +50,16 @@ Run `/ai-questionnaire <run_dir>` (AI RMF and External AI sheets).
 ## Done
 Close in a friendly way, in this order (short; the numbers come from the summary lines the steps printed):
 
-1. **What is ready:** the file `runs/<Org>_<date>/questionnaire_<org>.xlsx`, and what is in it: the number of questions
-   on the CSF, AI RMF and External AI sheets, and whether the AI systems sheet is included. If the SoA was skipped,
-   say that the CSF scope is wider than it would be with it.
+1. **What is ready:** the file `runs/<Org>_<date>/questionnaire_<org>.xlsx`, and what is in it: the number of rows
+   (one per subcategory) on the CSF, AI RMF and External AI sheets, and whether the AI systems sheet is included. If the
+   SoA was skipped, say that the CSF rows carry no SoA line (with it, implemented controls are marked for confirmation).
 2. **Next steps,** as numbered options the user can pick from:
    1. Open and review the questionnaire (offer to explain any sheet, column or question).
-   2. Send it to the control owners to fill in: each answers the questions for their area, with the evidence
-      asked for.
+   2. Send it to the control owners to fill in: they can filter on "Who does it (team)"; the Read me sheet explains
+      every column.
    3. Generate a questionnaire for another organisation (`/generate-questions` again).
-   4. Only if the SoA was skipped: run `/csf-questionnaire <run_dir>` again with the SoA for a more precise CSF sheet.
+   4. Only if the SoA was skipped: run `/csf-questionnaire <run_dir>` again with the SoA, to mark what it says is
+      implemented.
    5. Exit: nothing more for now (the run folder keeps everything; come back to it any time).
 3. **When the answers come back:** keep the filled-in questionnaire in the run folder. Turning the answers into the
    maturity profiles (Stage 2) is not built yet: say so plainly, and that this step will then name the command to

@@ -1,0 +1,87 @@
+{
+  "description": "Default impact of each CSF category: what a failure there harms (people, data, process = operations, assets = systems and assets; question_rules.json impacts). Used only when the client leaves all four impact columns of a CSF row blank (not sure); the client's own Yes / No always wins. Decided by the user 2026-12-04. A data check fails if a category of the CSF banks has none.",
+  "categories": {
+    "GV.OC": [
+      "process"
+    ],
+    "GV.RM": [
+      "process"
+    ],
+    "GV.RR": [
+      "people",
+      "process"
+    ],
+    "GV.PO": [
+      "people",
+      "process"
+    ],
+    "GV.OV": [
+      "process"
+    ],
+    "GV.SC": [
+      "data",
+      "process",
+      "assets"
+    ],
+    "ID.AM": [
+      "data",
+      "assets"
+    ],
+    "ID.RA": [
+      "process",
+      "assets"
+    ],
+    "ID.IM": [
+      "process"
+    ],
+    "PR.AA": [
+      "people",
+      "data",
+      "assets"
+    ],
+    "PR.AT": [
+      "people"
+    ],
+    "PR.DS": [
+      "data"
+    ],
+    "PR.PS": [
+      "assets"
+    ],
+    "PR.IR": [
+      "process",
+      "assets"
+    ],
+    "DE.CM": [
+      "data",
+      "assets"
+    ],
+    "DE.AE": [
+      "data",
+      "assets"
+    ],
+    "RS.MA": [
+      "process"
+    ],
+    "RS.AN": [
+      "data",
+      "assets"
+    ],
+    "RS.CO": [
+      "people",
+      "process"
+    ],
+    "RS.MI": [
+      "data",
+      "assets"
+    ],
+    "RC.RP": [
+      "process",
+      "assets"
+    ],
+    "RC.CO": [
+      "people",
+      "process"
+    ]
+  }
+}

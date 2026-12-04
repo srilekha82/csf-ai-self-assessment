@@ -35,7 +35,7 @@ not needed to run the flows (`CLAUDE.md` covers that). `docs/guide.md` explains 
    run folder and only fills rows, writing each value under its header by name. Per client it only hides: the AI
    systems sheet when the inventory question (GOVERN 1.6) is not asked (AI in use "none"), and the AI area columns the
    client did not tick (all are shown for AI in use "unsure"). A test fails if the template no longer matches the data
-   it shows (AI area labels, criticality bands, question headers).
+   it shows (AI area labels, criticality bands, question headers, drop-down lists).
 7. **Every agent that writes is checked by another, in a fresh context** (a subagent with only the files it needs):
    questions, notes, mapping rows. The same loop everywhere: a verdict on every item, fail when unsure; one revision
    turn on the failures; round 2 judges only what changed (an unchanged item keeps its pass, and the recording script
@@ -60,6 +60,53 @@ not needed to run the flows (`CLAUDE.md` covers that). `docs/guide.md` explains 
     definitions (AI areas in `data/ai/ai_areas.json`; roles, producer details and impacts in `data/ai/question_rules.json`)
     reach agents through the files scripts prepare.
 
+## The questionnaire (all three sheets)
+Decided by the user 2026-12-04 (review rounds 1-3). The layout is `data/ai/questionnaire_rows.json` (AI RMF and
+External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/questionnaire_text.json` (the client text).
+1. **One row per subcategory.** Each AI RMF, CSF and External AI subcategory is one row with one answer. The
+   exception is a fixed list of joined rows (`joined_into`): GOVERN 1.3 + 4.2, GOVERN 5.1 + 5.2, MAP 1.5 + 1.3,
+   MAP 5.1 + 3.2. The Subcategory column shows both ids, and the Read me says one answer covers both.
+2. **The same columns on every sheet:** Subcategory | Category (CSF) / Area (AI RMF) / AI threat (External AI) |
+   Question | Cover in your answer | Status | How you do it (process) | Who does it (team) | People | Data |
+   Operations | Systems and assets | Evidence (document / record). Status is Yes / Partly / No / Not applicable. Hidden,
+   for the assessor: default impact, question type, confidence, source, CIS reference.
+3. **Repeated details are columns, not questions.** Who, how, how often and evidence are answered in their columns.
+   No question asks only "who owns this" or "where is it documented".
+4. **"Cover in your answer" is a guide, not a checklist.** The bullets list what a full answer covers, and they end
+   with "Show: …" (the evidence). The client does not answer each bullet. No bullet appears twice in one client's file.
+5. **Themes.** A row that covers several AI areas groups its bullets into themes (for example "What goes in" or
+   "Unapproved AI"). Each theme lists examples only for the client's own areas, tagged with the area's short name. A
+   theme with no matching area is left out.
+6. **What each AI RMF function asks.** GOVERN: a policy, process, forum or role exists. MAP: it is identified and
+   documented. MEASURE: it is tested or measured. MANAGE: it is acted on. A bullet belongs to the function whose
+   verb it uses.
+7. **Roles.** Organisation-wide rows have one core question per role (uses AI / builds AI / both). A client who only
+   uses AI never sees words about building AI. Role tags are never shown to the client. General bullets go to users
+   and builders. A bullet is user-only only when it is about AI the client uses or buys.
+8. **Impact.** The client marks Yes or No in each impact column. Blank means "not sure", and the run fills it from
+   a fallback: AI area rows, the impacts of the row's areas (`ai_areas.json`); organisation-wide rows, the whole
+   organisation; CSF rows, the category default (`data/csf/category_impacts.json`); External AI rows, the impact in the
+   bank. The client's answer always wins. The banks keep their impacts only as this fallback.
+9. **Legal or regulatory trouble is not an impact.** It is a column on the AI systems sheet, one answer per AI
+   system: None / A complaint or a contract dispute / A regulator could act or fine us. It sets a Low / Medium /
+   High level in `severity_rules.json`. A drop-down choice never contains a comma (Excel splits the list on it).
+10. **"Who does it (team)" is never pre-filled.** The client picks a team from the list.
+11. **The file is self-contained.** A client, or a Stage 2 agent with only the file, can fill every row. The Read me
+    explains every column, who the file was built for (AI in use, role, areas), the joined rows, what each External
+    AI threat means and what a blank impact means; the AI areas sheet explains every area name (Usage, Component,
+    impact, covered elsewhere); the AI systems sheet's headers carry their help. The hidden Run sheet keeps the run
+    folder and the sha256 of the banks and the layout used. `tests/check_data.py` fails if a column has no legend entry.
+12. **Covered elsewhere.** AI and External AI questions never repeat the CSF sheet. Where a client might look for a
+    topic in the AI sheet, the AI areas sheet says where it is asked (`area_client_labels.json` `covered_elsewhere`,
+    e.g. secure development for code generation is CSF PR.PS-06).
+13. **External AI stays its own sheet.** It is never merged into the CSF sheet. A row may name the CSF category it
+    relates to.
+14. **The layout follows the banks.** Every bank question is a bullet's source or is listed in `not_bullets` (merged
+    into another bullet, or dropped, with why). `tests/check_data.py` fails after a bank rebuild until the layout is
+    updated; until then a subcategory the layout lacks is shown with its first question as the question, so nothing
+    picked is lost. `tests/check_picks.py` pins the rows per typical client: a change there is a change to the
+    client's questionnaire and is reviewed.
+
 ## CSF track
 - **CSF questions come from CSET only; they are never generated.** CSF is a mature practice: the
   bank holds CSET's own CSF 2.0 set (`NCSF_V2`, one question per subcategory, first) and the maturity-model questions
@@ -67,8 +114,14 @@ not needed to run the flows (`CLAUDE.md` covers that). `docs/guide.md` explains 
   client run never rewords them; CSET's own CSF 2.0 question is always kept (`tests/check_picks.py` checks it).
   Only if the bank has no question for a subcategory does a client run ask the fixed fallback in `scope_rules.json`
   (built from NIST's outcome text); the run's summary counts these.
-  The Evidence Required line is NIST's implementation examples for the subcategory, word for word; no agent
+  The row's question is CSET's own CSF 2.0 question; the sector's other CSET questions (ACET for finance, SSG IT for
+  SaaS / cloud) are its bullets, word for word. "Show:" is NIST's implementation examples for the subcategory; no agent
   writes it. The AI RMF track builds on CSF, not beside it.
+- **The SoA adds a line, not questions.** A control the SoA says is implemented adds "Your SoA says ISO 27001
+  control(s) … are implemented. Confirm it and name the evidence: your ISO evidence may be enough." as the row's first
+  bullet (confirmatory, high confidence); an excluded or unreadable control adds the "Not applicable" note; no SoA, no
+  certification and GOVERN add nothing. Status is never pre-filled. `sector_bumps` raise a row's priority one level in
+  Stage 2; they no longer add questions.
 
 ## AI RMF track
 How it works, with a small example (AI area → AI RMF statement → question): `docs/index.md`; the full model:
@@ -86,10 +139,8 @@ How it works, with a small example (AI area → AI RMF statement → question): 
 - **The maintainer rebuilds a bank when a source it was built from changed, or when it passes its age limit.** Editing a
   prompt only marks it stale. The pilot (`record_bank.py ai-accept-pilot`) is the one human gate.
 - **Profile XLS schemas are fixed by the Stage 2 writer;** reporting reads them as they are.
-- **Every question sheet asks for a scorable answer.** Its first row is an instruction line and the Answer, Evidence
-  and Evidence Required headers carry notes (`data/common/questionnaire_text.json`): the Answer says how it is done,
-  who does it and how often; the Evidence names what shows it. The CSF questions keep CSET's wording; the detail comes
-  from the answer. Question types show plain labels; Source and Confidence are hidden columns for the assessor.
+- **Every question sheet asks for a scorable answer:** the same columns on every sheet (see The questionnaire). Its
+  first row is an instruction line and the headers the client fills carry notes (`data/common/questionnaire_text.json`).
 
 ## External AI track
 Unknown AI outside the organisation coming in after its information, directly (scrapers, other people's agents and MCP
@@ -114,7 +165,8 @@ CSF outcome. Every organisation gets it, whether it uses AI or not.
   written from it until a person sets it pass in the review sheet.
 - **The CIS safeguards come from NIST's references,** worked out by `ai_external.py`, never by an agent. The client sees
   their ids and companion guide names, never CIS text.
-- **Evidence Required is the question's own evidence line** (what shows the practice changed for the threat),
+- **Each bank question has its own evidence line** (what shows the practice changed for the threat),
   written by the evidence pass of `/build-ai-bank` and checked by a second agent, as on the AI RMF sheet (decided by the
-  user 2026-12-02). A question without one yet shows NIST's implementation examples for the subcategory.
+  user 2026-12-02); the client run keeps it in the draft. The sheet's row shows the row's "Show:" line
+  (`questionnaire_rows.json`) and its short threat name; the long threat is in the Read me.
 - **A client run asks every reviewed question;** there is no intake filter, and nothing still needing review is asked.

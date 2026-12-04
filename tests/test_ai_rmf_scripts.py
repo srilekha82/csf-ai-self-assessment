@@ -446,7 +446,7 @@ class Scope(unittest.TestCase):
         self.assertEqual(shared["evidence_prompt"], " ".join(ev["by_impact"][i] for i in order if i in impacts))
         self.assertEqual(e["question_type"], "full_discovery")
         f = json.loads((self.run / "ai_questions_draft_foundation.json").read_text())
-        self.assertTrue(all(q["applies_to"] == "Organisation" and q["impact"] == [] for x in f for q in x["questions"]))
+        self.assertTrue(all(q["applies_to"] == "Organisation-wide" and q["impact"] == [] for x in f for q in x["questions"]))
         self.assertEqual(shared["impact"], [i for i in order if i in impacts])          # what its areas' failures hit
 
     def test_a_bank_evidence_prompt_replaces_the_generic_line(self):
@@ -504,45 +504,91 @@ class Scope(unittest.TestCase):
         scope = json.loads((self.run / "ai_scope.json").read_text())
         self.assertEqual((scope["roles_asked_as"], scope["foundation_roles_asked_as"]), (["none", "consumer"], ["none"]))
 
-    def test_the_ai_drafts_go_into_one_workbook_with_the_csf_sheet(self):
+    def test_the_ai_rows_go_into_one_workbook_with_the_csf_sheet(self):
         self.assertEqual(self.go(self.profile()), 0)
-        # one workbook for the client: the CSF sheet first, then one AI sheet holding both banks with an Area column
+        # one workbook for the client: one row per subcategory, the same columns as the CSF sheet, an Area column
         import openpyxl
         import write_questionnaire as WQ
-        csf = [{"subcategory_id": "GV.RM-01", "function": "GV", "outcome": "o", "question_type": "full_discovery",
-                "questions": [{"question_text": "How is risk managed?", "source_reference": "CSET: 1"}],
-                "evidence_prompt": "ep", "confidence_flag": ""}]
-        (self.run / "csf_final.json").write_text(json.dumps(csf))
+        csf = [BQ.row("GV.RM-01", ["GV.RM-01"], "GV", "Govern › Risk Management Strategy", "Is risk managed?",
+                      ["a bullet"], "a risk strategy", ["process"], "full_discovery", "", "CSET: 1")]
+        (self.run / "csf_rows.json").write_text(json.dumps(csf))
         out = run_file(self.run, "questionnaire")
-        finals = [str(self.run / f"ai_questions_draft_{b}.json") for b in ("areas", "foundation")]
-        for argv in (["x", str(self.run / "csf_final.json"), str(out)],
-                     ["x", *finals, str(out), "--framework", "ai"],
-                     ["x", *finals, str(out), "--framework", "ai"]):   # the last call replaces the AI sheet
+        rows = str(self.run / "ai_rows.json")
+        for argv in (["x", str(self.run / "csf_rows.json"), str(out)],
+                     ["x", rows, str(out), "--framework", "ai"],
+                     ["x", rows, str(out), "--framework", "ai"]):   # the last call replaces the AI sheet
             sys.argv = argv
             WQ.main()
         wb = openpyxl.load_workbook(out)
-        self.assertEqual([s.title for s in wb if s.sheet_state == "visible"], ["CSF Questionnaire", "AI RMF Questionnaire",
-                                                                                    "AI areas", "External AI Questionnaire"])
+        self.assertEqual([s.title for s in wb if s.sheet_state == "visible"],
+                         ["Read me", "CSF Questionnaire", "AI RMF Questionnaire", "AI areas", "External AI Questionnaire"])
         ws = wb["AI RMF Questionnaire"]
         header = [c.value for c in ws[2]]                                 # row 1: the instruction line
-        self.assertIn("cannot be scored", ws["A1"].value)
-        self.assertTrue(ws.cell(row=2, column=header.index("Answer") + 1).comment)   # a note on what to write
-        area = [row[header.index("Area")].value for row in ws.iter_rows(min_row=3)]
-        self.assertEqual(area[0], "Organisation")                         # GOVERN (foundation) first
-        self.assertTrue(any("; " in a for a in area))                     # a shared question names its areas
-        impact = [row[header.index("Impact")].value for row in ws.iter_rows(min_row=3)]
-        self.assertEqual({row[header.index("Question Type")].value for row in ws.iter_rows(min_row=3)},
-                         {"Describe in full"})                            # a plain label, not full_discovery
-        self.assertEqual(impact[0], None)                                 # an organisation question has no area impact
-        self.assertTrue(all(impact[i] for i, a in enumerate(area) if a != "Organisation"))
-        legend = [[c.value for c in r] for r in wb["AI areas"].iter_rows()]
-        self.assertEqual(legend[0], ["Area", "Kind", "What it covers", "AI threat", "Impact"])
-        self.assertEqual(legend[1][0], "Organisation")
-        self.assertTrue({a for x in area for a in x.split("; ")} <= {r[0] for r in legend[1:]})   # every name explained
-        self.assertNotIn("Rung", header)
-        sys.argv = ["x", str(self.run / "csf_final.json"), finals[0], str(out)]
-        with self.assertRaises(SystemExit):   # csf mode takes exactly one question file
+        self.assertEqual(header[:12], [c.value for c in wb["CSF Questionnaire"][2]][:1] + ["Area"] +
+                         [c.value for c in wb["CSF Questionnaire"][2]][2:12])   # the CSF sheet's columns
+        self.assertTrue(ws.cell(row=2, column=header.index("Status") + 1).comment)   # a note on what to choose
+        got = {r[0].value: {h: r[i].value for i, h in enumerate(header)} for r in ws.iter_rows(min_row=3)}
+        self.assertEqual(list(got)[:2], ["GOVERN 1.1", "GOVERN 6.1"])      # GOVERN first, one row per subcategory
+        self.assertEqual(got["GOVERN 1.1"]["Area"], "Organisation-wide")
+        self.assertEqual(got["GOVERN 1.1"]["Default impact"], "People, Data, Operations, Systems and assets")
+        self.assertEqual({r["Question type"] for r in got.values()}, {"Describe in full"})
+        self.assertIsNone(got["GOVERN 1.1"]["Who does it (team)"])        # never pre-filled
+        m28 = got["MEASURE 2.8"]
+        self.assertEqual(m28["Area"], ", ".join(sorted(self.names[a] for a in ("agent", "mcp_tools", "invisible_usage"))))
+        self.assertTrue(m28["Cover in your answer"].startswith("• [") and "\nShow: " in m28["Cover in your answer"])
+        legend = [[c.value for c in r] for r in wb["AI areas"].iter_rows(min_row=2)]
+        self.assertEqual(legend[0], ["Area", "Kind", "What it covers", "AI threat", "Impact", "Covered elsewhere"])
+        self.assertEqual(legend[1][0], "Organisation-wide")
+        named = {a for r in got.values() for a in r["Area"].split(", ")}
+        self.assertTrue(named <= {r[0] for r in legend[1:]})               # every area name explained
+        sys.argv = ["x", str(self.run / "csf_rows.json"), rows, str(out)]
+        with self.assertRaises(SystemExit):   # one rows file per call
             WQ.main()
+
+    def layout(self, doc):
+        f = self.tmp / "layout.json"
+        f.write_text(json.dumps({"ai_rmf": doc, "external": {}}))
+        self.addCleanup(setattr, BQ, "AI_QUESTIONNAIRE_ROWS", BQ.AI_QUESTIONNAIRE_ROWS)
+        BQ.AI_QUESTIONNAIRE_ROWS = f
+
+    def rows(self):
+        return {r["row_id"]: r for r in json.loads((self.run / "ai_rows.json").read_text())}
+
+    def test_the_layout_sets_the_rows(self):
+        self.layout({
+            "GOVERN 1.1": {"bank": "foundation", "show": "the policy",
+                           "question": {"consumer": "Use?", "producer": "Build?", "both": "Use and build?"},
+                           "bullets": [{"text": "policy kept", "from": [1], "roles": ["none", "consumer", "producer"]},
+                                       {"text": "model law", "from": [2], "roles": ["producer"]}]},
+            "GOVERN 6.1": {"bank": "foundation", "joined_into": "GOVERN 1.1",
+                           "bullets": [{"text": "third-party AI risk", "from": [1], "roles": ["consumer", "producer"]},
+                                       {"text": "base model", "from": [2], "roles": ["producer"]}]},
+            "GOVERN 6.2": {"bank": "foundation", "question": "Fallback?", "show": "plans",
+                           "bullets": [{"text": "vendor feature", "from": [1], "roles": ["consumer", "producer"]}]},
+            "MEASURE 2.8": {"bank": "areas", "question": "Logged?", "show": "logs",
+                            "bullets": [{"text": "actions", "from": [1]}, {"text": "weights", "from": [2]},
+                                        {"text": "shadow AI", "from": [3]}, {"text": "the logs kept", "from": [],
+                                                                            "areas": ["agent", "model"]}],
+                            "themes": [{"title": "What the AI does", "bullets": [["MEASURE 2.8", 1], ["MEASURE 2.8", 4]]},
+                                       {"title": "Your model", "bullets": [["MEASURE 2.8", 2]]},
+                                       {"title": "shadow AI", "bullets": [["MEASURE 2.8", 3]]}]}})
+        self.assertEqual(self.go(self.producer(ai_areas=["invisible_usage", "model", "agent", "mcp_tools"])), 0)
+        rows = self.rows()
+        self.assertEqual(list(rows), ["GOVERN 1.1 + 6.1", "MEASURE 2.8"])  # joined; 6.2 needs vendor AI
+        g = rows["GOVERN 1.1 + 6.1"]
+        self.assertEqual(g["question"], "Build?")                          # the core question for the client's role
+        # the general bullet reaches a builder although its bank question is for consumers only
+        self.assertEqual(g["bullets"], ["policy kept", "model law", "third-party AI risk", "base model"])
+        m = rows["MEASURE 2.8"]
+        n = self.names
+        self.assertEqual(m["bullets"], [f"What the AI does: actions [{', '.join(sorted([n['agent'], n['mcp_tools']]))}]; "
+                                        f"the logs kept [{', '.join(sorted([n['agent'], n['model']]))}]",
+                                        f"Your model: weights [{n['model']}]", f"shadow AI [{n['invisible_usage']}]"])
+        self.assertEqual(self.go(self.profile(ai_areas=["invisible_usage"])), 0)
+        rows = self.rows()
+        self.assertEqual(rows["MEASURE 2.8"]["bullets"], [f"shadow AI [{n['invisible_usage']}]"])   # themes with no area left out
+        self.assertEqual(rows["GOVERN 1.1 + 6.1"]["question"], "Use?")
+        self.assertEqual(rows["GOVERN 1.1 + 6.1"]["bullets"], ["policy kept", "third-party AI risk"])   # no builder bullets
 
     def test_every_ai_question_is_full_discovery(self):
         self.assertEqual(self.go(self.profile()), 0)

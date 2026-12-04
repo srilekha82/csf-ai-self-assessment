@@ -33,7 +33,7 @@
   "hosting": "Model hosting"
  },
  "organisation_legend": {
-  "area": "Organisation",
+  "area": "Organisation-wide",
   "kind": "Organisation",
   "covers": "Questions asked once for the whole organisation: governance, policies, roles, training, the AI systems inventory and how AI risks are rated and handled overall."
  }

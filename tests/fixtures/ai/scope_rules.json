@@ -61,7 +61,7 @@
   "default_type": "full_discovery",
   "reason": "Picked by role ({roles}){areas}",
   "covers_note": "{areas}",
-  "foundation_label": "Organisation",
+  "foundation_label": "Organisation-wide",
   "review_flag": "LOW — bank entry flagged for human review; assessor verification required",
   "foundation_client_roles": {
     "description": "Overrides client_roles for the foundation bank (organisation-wide questions: GOVERN and the MAP, MEASURE and MANAGE ones asked once). Unsure is asked as an organisation with no AI: it cannot be asked about AI governance it may not have, only whether it knows what AI is used (decided by the user 2026-12-02). Its area questions still follow client_roles.",

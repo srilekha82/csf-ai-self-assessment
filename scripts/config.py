@@ -81,6 +81,9 @@ AI_QUESTIONS_AREAS_XLSX = AI_AUTHORING / "questions_areas.xlsx"             # th
 AI_BANK_EXTERNAL = AI_BANKS / "question_bank_external.json"   # External AI: per CSF subcategory, the threat from AI
                                                               # outside and its questions (ai_external.py)
 AI_EXTERNAL_XLSX = AI_AUTHORING / "questions_external.xlsx"   # the External AI bank for review (sheet_io.py)
+AI_QUESTIONNAIRE_ROWS = AI / "questionnaire_rows.json"   # how the AI RMF and External AI sheets show the bank questions:
+                                                        # one row per subcategory, core question, bullets, themes
+CSF_CATEGORY_IMPACTS = CSF / "category_impacts.json"   # default impact per CSF category (client left it blank)
 SHEET_SPECS = COMMON / "sheet_specs.json"   # columns and allowed values of every spreadsheet sheet_io.py converts
 
 # Which folder each crosswalk file lives in (also used to resolve metadata.json keys)

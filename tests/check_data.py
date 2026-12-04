@@ -42,12 +42,6 @@ class Options(unittest.TestCase):
         self.assertEqual(set(roles), set(menu["role"]) | {"none", "unsure"})
         self.assertTrue({r for v in roles.values() for r in v} <= set(qrules["roles"]))
 
-    def test_no_bump_names_a_subcategory_that_is_always_asked_in_full(self):
-        rules = json.loads(OPT.SCOPE_RULES.read_text())
-        always = tuple(rules["function_states"])          # e.g. GV: GOVERN is always full_discovery, a bump does nothing
-        noop = {s: [x for x in ids if x.startswith(always)] for s, ids in rules["sector_bumps"].items() if s != "description"}
-        self.assertEqual({s: x for s, x in noop.items() if x}, {})
-
     def test_every_sector_has_its_bumps_and_every_cert_a_file(self):
         bumps = json.loads(OPT.SCOPE_RULES.read_text())["sector_bumps"]
         self.assertEqual(set(bumps) - {"description"}, set(OPT.SECTORS))
@@ -84,28 +78,123 @@ class QuestionnaireTemplate(unittest.TestCase):
 
     def test_the_template_matches_the_data(self):
         import openpyxl
+        from openpyxl.utils.cell import range_boundaries
         from config import AI_AREAS, AI_AREA_LABELS, AI_QUESTION_RULES, QUESTIONNAIRE_TEMPLATE
         wb = openpyxl.load_workbook(QUESTIONNAIRE_TEMPLATE)
+        text = WQ.TEXT
         for framework, spec in WQ.FRAMEWORKS.items():
-            heads = {c.value for c in wb[spec["sheet"]][WQ.HEADER_ROW]}
-            self.assertLessEqual(set(WQ.row_values(framework, {}, 0, {})) | {"Answer", "Evidence"}, heads, framework)
-            self.assertIn(spec["sheet"], WQ.TEXT["instructions"], framework)            # its instruction line
-        self.assertLessEqual(set(WQ.TEXT["question_type_labels"]),
-                             set(json.loads((Path(__file__).parent.parent / "data/common/intake_options.json")
-                                            .read_text())["severity_order"]))         # a label per question type
+            ws = wb[spec["sheet"]]
+            heads = [c.value for c in ws[WQ.HEADER_ROW]]
+            self.assertEqual(heads, WQ.headers(framework), framework)
+            self.assertIn(spec["sheet"], text["instructions"], framework)               # its instruction line
+            lists = {range_boundaries(str(dv.sqref))[0]: dv.formula1.strip('"').split(",")
+                     for dv in ws.data_validations.dataValidation}
+            self.assertEqual(lists[heads.index("Status") + 1], text["status_values"], framework)
+            self.assertEqual(lists[heads.index("Who does it (team)") + 1], text["teams"], framework)
+            for column in text["impact_columns"].values():
+                self.assertEqual(lists[heads.index(column) + 1], ["Yes", "No"], framework)
+            hidden = [h for h in heads if ws.column_dimensions[ws.cell(WQ.HEADER_ROW, heads.index(h) + 1).column_letter].hidden]
+            self.assertEqual(hidden, text["hidden_columns"], framework)
+        self.assertEqual([c.value for c in wb[WQ.LEGEND_SHEET][WQ.HEADER_ROW]],
+                         ["Area", "Kind", "What it covers", "AI threat", "Impact", "Covered elsewhere"])
+        self.assertEqual(wb[WQ.RUN_SHEET].sheet_state, "veryHidden")
+        self.assertEqual(wb.sheetnames[0], WQ.README_SHEET)
         inv = json.loads(AI_QUESTION_RULES.read_text())["ai_system_inventory"]
         labels = json.loads(AI_AREA_LABELS.read_text())["labels"]
         areas = [labels[a["id"]] for a in json.loads(AI_AREAS.read_text())["ai_areas"]]
         ws = wb[inv["sheet"]]
         self.assertEqual(ws["A1"].value, inv["instructions"])
         self.assertEqual([c.value for c in ws[2]], [inv["system_column"], *areas, *inv["criticality"]])
-        from openpyxl.utils.cell import range_boundaries
         bounds = [(range_boundaries(str(dv.sqref)), dv) for dv in ws.data_validations.dataValidation]
         lists = {b[0]: dv.formula1.strip('"').split(",") for b, dv in bounds}
         self.assertEqual([lists[c] for c in range(2, 2 + len(areas))], [["Yes"]] * len(areas))
         self.assertEqual([lists[2 + len(areas) + i] for i in range(len(inv["criticality"]))],
                          list(inv["criticality"].values()))
         self.assertEqual({b[3] for b, _ in bounds}, {2 + inv["rows"]})
+        choices = [v for vs in inv["criticality"].values() for v in vs] + text["status_values"] + text["teams"]
+        self.assertEqual([v for v in choices if "," in v], [])          # Excel splits a drop-down list on commas
+        notes = {c.value: c.comment.text for c in ws[2] if c.comment}
+        self.assertEqual(notes, inv.get("help", {}))                     # each column's help is in the file
+
+    def test_the_file_explains_every_term_it_shows(self):
+        # a client, or a Stage 2 agent with only the file, can fill every row (decided by the user 2026-12-04)
+        text = WQ.TEXT
+        legend = {r[0] for r in text["legend"]}
+        visible = [h for h in text["visible_columns"] if h != "{label}"]
+        self.assertEqual([h for h in visible if h not in legend], [])     # every column has a legend entry
+        self.assertTrue(all(any(text["label_header"][f] in r[0] for r in text["legend"]) for f in text["label_header"]))
+        self.assertTrue(all(v in text["column_notes"]["Status"] or v in next(r[1] for r in text["legend"]
+                                                                             if r[0] == "Status")
+                            for v in text["status_values"]))             # every status value explained
+        self.assertEqual(set(text["impact_columns"]), set(json.loads(OPT.AI_QUESTION_RULES.read_text())["impacts"]))
+        labels = json.loads(OPT.AI_AREA_LABELS.read_text())
+        self.assertEqual(set(labels["short_labels"]), {a["id"] for a in json.loads(AI_AREAS.read_text())["ai_areas"]})
+        self.assertTrue(set(labels.get("covered_elsewhere", {})) <= set(labels["short_labels"]))
+        self.assertIn("Usage", text["ai_areas_intro"])
+        self.assertIn("Component", text["ai_areas_intro"])
+
+
+class QuestionnaireRows(unittest.TestCase):
+    """data/ai/questionnaire_rows.json (one row per subcategory, decided by the user) covers the committed banks:
+    every bank question is a bullet's source or listed in not_bullets, once. A rebuilt bank fails here until the
+    layout is updated."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.layout = json.loads(OPT.AI_QUESTIONNAIRE_ROWS.read_text())
+        cls.banks = {b: json.loads(OPT.ai_bank_path(b).read_text())["subcategories"] for b in OPT.AI_QUESTION_BANKS}
+
+    def test_every_ai_rmf_bank_question_is_accounted_for_once(self):
+        layout, problems = self.layout["ai_rmf"], []
+        self.assertEqual(set(layout), {s for b in self.banks.values() for s in b})
+        roles = set(json.loads(OPT.AI_QUESTION_RULES.read_text())["roles"])
+        for sid, spec in layout.items():
+            qs = self.banks[spec["bank"]][sid]["questions"]
+            used = [n for b in spec["bullets"] for n in b["from"]]
+            dropped = [int(n) for n in spec.get("not_bullets", {})]
+            if sorted(set(used) | set(dropped)) != list(range(1, len(qs) + 1)) or set(used) & set(dropped):
+                problems.append(f"{sid}: bank questions {list(range(1, len(qs) + 1))}, bullets {sorted(set(used))}, "
+                                f"not_bullets {dropped}")
+            for b in spec["bullets"]:
+                if spec["bank"] == "foundation" and not (b.get("roles") and set(b["roles"]) <= roles):
+                    problems.append(f"{sid}: an organisation-wide bullet needs its roles: {b['text'][:40]}")
+                if not b["from"] and spec["bank"] == "areas" and not b.get("areas"):
+                    problems.append(f"{sid}: a new area bullet needs its areas: {b['text'][:40]}")
+            if "joined_into" in spec:
+                if spec["joined_into"] not in layout or "joined_into" in layout[spec["joined_into"]]:
+                    problems.append(f"{sid}: joined into {spec['joined_into']}, which is not a row")
+                continue
+            q = spec.get("question")
+            if not (isinstance(q, str) and q) and not (isinstance(q, dict) and set(q) == {"consumer", "producer", "both"}):
+                problems.append(f"{sid}: the core question must be text or one per role (consumer, producer, both)")
+            if not spec.get("show"):
+                problems.append(f"{sid}: no Show line")
+            if "themes" in spec:
+                subs = [sid] + [s for s, v in layout.items() if v.get("joined_into") == sid]
+                want = [[s, i] for s in subs for i in range(1, len(layout[s]["bullets"]) + 1)]
+                items = [it for th in spec["themes"] for it in th["bullets"]]
+                if sorted(items) != sorted(want):
+                    problems.append(f"{sid}: every bullet of the row must be in exactly one theme")
+        self.assertEqual(problems, [])
+
+    def test_every_external_subcategory_has_a_row(self):
+        bank = json.loads(OPT.AI_BANK_EXTERNAL.read_text())["subcategories"]
+        layout = self.layout["external"]
+        self.assertEqual(set(layout), set(bank))
+        for sid, spec in layout.items():
+            used = sorted({n for b in spec["bullets"] for n in b["from"]})
+            self.assertEqual(used, list(range(1, len(bank[sid]["questions"]) + 1)), sid)
+            self.assertTrue(spec["short_name"] and spec["question"] and spec["show"], sid)
+
+    def test_every_csf_category_has_a_default_impact(self):
+        impacts = json.loads(OPT.CSF_CATEGORY_IMPACTS.read_text())["categories"]
+        known = set(json.loads(OPT.AI_QUESTION_RULES.read_text())["impacts"])
+        cats = {sid.split("-")[0] for sec in OPT.SECTORS
+                for sid in json.loads(OPT.bank_path(sec).read_text())["questions"]}
+        self.assertEqual(set(impacts), cats)
+        self.assertTrue(all(v and set(v) <= known for v in impacts.values()))
+
+
 
 
 if __name__ == "__main__":

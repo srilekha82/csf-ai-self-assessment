@@ -28,26 +28,16 @@ the AI banks are next.
      hidden, External AI evidence lines; PR.DS-01 gets an AI-specific second question, the encryption control itself
      stays on the CSF sheet) and PR #82 (foundation rebuilt after the accepted pilot: separate user and builder
      questions, per-group limit 4, needs_areas).
-4. **Leaner AI RMF sheet (own session; the user is working on the design rule).** ~300 AI RMF questions for a client
-   that builds and uses AI, against ~106 on the CSF sheet. Along CSET's lines: one core question per subcategory and
-   group that every client gets, the others marked as detail (asked only when the core answer shows the practice
-   exists, or left to the assessor); an Owner column (Legal, IT, Data, HR ...) to split the sheet by control owner.
-   Include the **overlap check**: questions that ask the same thing twice, between sheets (External AI GV.RM-02 risk
-   appetite for outside AI vs AI RMF GOVERN 1.3 AI risk tolerance; External AI PR.AT-01 vs AI RMF GOVERN 2.2 training)
-   or within the AI RMF sheet (GOVERN 6.1 third-party AI rules vs the vendor AI area questions): keep, merge or drop.
-   Until then each group gets at most 4 organisation-wide questions per subcategory. It may mean rebuilding part of the
-   AI banks; tagging the existing questions (core / detail, owner, keep / merge / drop) comes first.
-   **CSF sheet volume, decide in the same session:**
-   - The finance bank is 313 questions (CSET's CSF 2.0 question plus 207 from ACET, the FFIEC assessment CSET maps to
-     CSF 2.0; saas_cloud adds 63 from SSG IT), against 106 for the other sectors, so a finance client gets ~190-220 CSF
-     questions (up to 4 per subcategory) instead of ~107. Decide whether the sector detail is core or detail, as for
-     the AI RMF sheet.
-   - An ISO 27001 client with an SoA gets more CSF questions than one without (finance: 223 vs 193), because
-     `data/csf/scope_rules.json` `states` gives "implemented" the gap type (up to 3 questions: what you do beyond the
-     certification) while "no SoA" is confirmatory (up to 2). Proposed: "implemented" -> confirmatory with high
-     confidence (the SoA proves coverage: just show the evidence); "no SoA" stays confirmatory with low confidence;
-     not implemented / excluded / unreadable stay full_discovery. A data change only, no bank rebuild.
-   Then the final end-to-end run.
+4. **Leaner questionnaire: done 2026-12-04** (branch `claude/leaner-questionnaire`; three review rounds with the user
+   and a second reviewer). One row per subcategory on every sheet, the same 12 columns (Status, How you do it, Who does
+   it, four impact columns, Evidence), bullets as a guide ("Cover in your answer"), themes for rows that span several AI
+   areas, role-based core questions, four joined rows, general bullets for builders too, the overlap check applied
+   (`data/ai/questionnaire_rows.json`). AI RMF rows per typical client 12 / 28 / 62 / 68 / 67 (was 15 / 51 / 188 / 222
+   / 249 questions); CSF 106 rows for every sector (ACET and SSG IT as bullets); External AI 12 with short threat
+   names. The SoA adds a line ("implemented: confirm with evidence") instead of questions; sector bumps become a
+   priority raise for Stage 2; CSF category impacts; legal or regulatory trouble as an AI systems column; a
+   self-contained file (Read me, AI areas with Usage / Component and "covered elsewhere", a hidden Run sheet).
+   **Next: the final end-to-end run** on the five clients, to check the real workbooks.
 5. **Docs refactor** (after step 4): each fact in one place. A script's own header (what it does, Called by / Input / Output, how to
    run it) and the guide's diagrams (how the scripts fit together); the guide's step lists and tables point to them
    instead of repeating them. Bring up to date:

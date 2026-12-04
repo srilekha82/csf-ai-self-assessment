@@ -4,6 +4,7 @@
   "band_levels": {
     "Financial loss if it gets things wrong": ["Low", "Medium", "High"],
     "Reputational damage if it gets things wrong": ["Low", "Medium", "High"],
+    "Legal or regulatory trouble if it gets things wrong": ["Low", "Medium", "High"],
     "Possible harm to people (injury or loss of life, unfair treatment, harmful advice)": ["Low", "High"],
     "Disruption to operations if it fails or gets things wrong": ["Low", "Medium", "High"],
     "Effect on customers, partners or the supply chain if it gets things wrong": ["Low", "Medium", "High"],

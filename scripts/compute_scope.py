@@ -9,7 +9,7 @@ Called by: /csf-questionnaire (step 3)
 Input:     <run_dir>/csf_intake_<org>.json (sector, certifications), <run_dir>/soa_parsed.json (if any), the crosswalks,
            data/csf/scope_rules.json (the policy)
 Output:    <run_dir>/csf_scope.json: per subcategory the question type, why, the confidence, a note for the client
-           (if any) and the related controls
+           (if any; the first line of the row's "Cover in your answer"), the related controls and sector_bump
 
 Usage: .venv/bin/python ./scripts/compute_scope.py <run_dir>
 
@@ -22,9 +22,12 @@ For each subcategory it works out a STATE (a fact) and looks up its type in scop
   related controls, no SoA (PCI DSS always)  no_soa, or not_in_soa (only mandatory clauses, which an SoA never lists)
   ISO 27001 with an SoA, per related control implemented / applicable_not_implemented / implementation_unknown /
                                              excluded / unreadable
-With several certifications or controls, the most demanding type wins. Then `sector_bumps` raise a few subcategories
-one step for the client's sector. When in doubt (an excluded control, or an SoA entry that cannot be read) the
-subcategory is asked in full, with a note telling the client they may answer "Not applicable" with the reason.
+With several certifications or controls, the most demanding type wins. Each subcategory is one row of the CSF sheet,
+whatever its type: the type and confidence are kept for the assessor, and a state's note tells the client what its SoA
+says (e.g. "Your SoA says ISO 27001 control(s) 5.9 are implemented ..."). `sector_bumps` mark the subcategories
+that matter most in the client's sector (sector_bump: true): Stage 2 raises their priority one level. When in doubt
+(an excluded control, or an SoA entry that cannot be read) the subcategory is asked in full, with a note telling the
+client they may answer "Not applicable" with the reason.
 """
 
 import argparse
@@ -114,15 +117,15 @@ def main():
 
         policy = rules["states"][state]
         row = soa.get(ctl, {}) if soa else {}
+        listed = [c for c in controls if c in soa] if soa else controls
         facts = {"cert": cert, "control": ctl, "control_no": ctl.replace("Annex A Controls: ", ""),
+                 "controls_no": ", ".join(c.replace("Annex A Controls: ", "") for c in listed),
                  "soa_reason": f'"{row["exclusion_reason"]}"' if row.get("exclusion_reason") else "no reason given",
                  "applicable_raw": f'"{row.get("applicable_raw", "")}"'}
-        qtype, reason = policy["type"], policy["reason"].format(**facts)
-        if sid in bumps and qtype != SEVERITY_ORDER[-1]:
-            qtype, reason = SEVERITY_ORDER[SEVERITY_ORDER.index(qtype) + 1], reason + " [sector bump applied]"
-        scope.append({"subcategory_id": sid, "question_type": qtype, "state": state, "reason": reason,
-                      "confidence": policy["confidence"], "note": policy.get("note", "").format(**facts),
-                      "mapped_controls": controls})
+        scope.append({"subcategory_id": sid, "question_type": policy["type"], "state": state,
+                      "reason": policy["reason"].format(**facts), "confidence": policy["confidence"],
+                      "note": policy.get("note", "").format(**facts), "mapped_controls": controls,
+                      "sector_bump": sid in bumps})
 
     scope.sort(key=lambda e: (CSF_FUNCTION_ORDER.get(e["subcategory_id"][:2], 99), e["subcategory_id"]))
     out = run_dir / "csf_scope.json"
