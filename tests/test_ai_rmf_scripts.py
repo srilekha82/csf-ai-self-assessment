@@ -521,7 +521,7 @@ class Scope(unittest.TestCase):
             WQ.main()
         wb = openpyxl.load_workbook(out)
         self.assertEqual([s.title for s in wb if s.sheet_state == "visible"],
-                         ["Read me", "CSF Questionnaire", "AI RMF Questionnaire", "AI areas", "External AI Questionnaire"])
+                         ["Read me", "CSF Questionnaire", "AI RMF Questionnaire", "External AI Questionnaire"])
         ws = wb["AI RMF Questionnaire"]
         header = [c.value for c in ws[2]]                                 # row 1: the instruction line
         self.assertEqual(header[:12], [c.value for c in wb["CSF Questionnaire"][2]][:1] + ["Area"] +
@@ -536,11 +536,12 @@ class Scope(unittest.TestCase):
         m28 = got["MEASURE 2.8"]
         self.assertEqual(m28["Area"], ", ".join(sorted(self.names[a] for a in ("agent", "mcp_tools", "invisible_usage"))))
         self.assertTrue(m28["Cover in your answer"].startswith("• [") and "\nShow: " in m28["Cover in your answer"])
-        legend = [[c.value for c in r] for r in wb["AI areas"].iter_rows(min_row=2)]
-        self.assertEqual(legend[0], ["Area", "Kind", "What it covers", "AI threat", "Impact", "Covered elsewhere"])
-        self.assertEqual(legend[1][0], "Organisation-wide")
+        readme = [[c.value for c in r] for r in wb["Read me"].iter_rows()]
+        start = readme.index(["Area", "Kind", "What it covers", "AI threat", "Impact", "Covered elsewhere"])
+        legend = readme[start + 1:]                                       # the AI areas table on the Read me
+        self.assertEqual(legend[0][0], "Organisation-wide")
         named = {a for r in got.values() for a in r["Area"].split(", ")}
-        self.assertTrue(named <= {r[0] for r in legend[1:]})               # every area name explained
+        self.assertTrue(named <= {r[0] for r in legend})                  # every area name explained
         sys.argv = ["x", str(self.run / "csf_rows.json"), rows, str(out)]
         with self.assertRaises(SystemExit):   # one rows file per call
             WQ.main()

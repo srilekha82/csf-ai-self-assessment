@@ -95,8 +95,6 @@ class QuestionnaireTemplate(unittest.TestCase):
                 self.assertEqual(lists[heads.index(column) + 1], ["Yes", "No"], framework)
             hidden = [h for h in heads if ws.column_dimensions[ws.cell(WQ.HEADER_ROW, heads.index(h) + 1).column_letter].hidden]
             self.assertEqual(hidden, text["hidden_columns"], framework)
-        self.assertEqual([c.value for c in wb[WQ.LEGEND_SHEET][WQ.HEADER_ROW]],
-                         ["Area", "Kind", "What it covers", "AI threat", "Impact", "Covered elsewhere"])
         self.assertEqual(wb[WQ.RUN_SHEET].sheet_state, "veryHidden")
         self.assertEqual(wb.sheetnames[0], WQ.README_SHEET)
         inv = json.loads(AI_QUESTION_RULES.read_text())["ai_system_inventory"]
@@ -117,21 +115,20 @@ class QuestionnaireTemplate(unittest.TestCase):
         self.assertEqual(notes, inv.get("help", {}))                     # each column's help is in the file
 
     def test_the_file_explains_every_term_it_shows(self):
-        # a client, or a Stage 2 agent with only the file, can fill every row (decided by the user 2026-12-04)
+        # a client, or a Stage 2 agent with only the file, can fill every row (decided by the user 2026-12-04): every
+        # column has a header note, every sheet a line in the Read me
         text = WQ.TEXT
-        legend = {r[0] for r in text["legend"]}
-        visible = [h for h in text["visible_columns"] if h != "{label}"]
-        self.assertEqual([h for h in visible if h not in legend], [])     # every column has a legend entry
-        self.assertTrue(all(any(text["label_header"][f] in r[0] for r in text["legend"]) for f in text["label_header"]))
-        self.assertTrue(all(v in text["column_notes"]["Status"] or v in next(r[1] for r in text["legend"]
-                                                                             if r[0] == "Status")
-                            for v in text["status_values"]))             # every status value explained
+        heads = {h for f in WQ.FRAMEWORKS for h in WQ.headers(f)} - set(text["hidden_columns"])
+        self.assertEqual(sorted(heads - set(text["column_notes"])), [])
+        self.assertTrue(all(v in text["column_notes"]["Status"] for v in text["status_values"]))
+        inv = json.loads(OPT.AI_QUESTION_RULES.read_text())["ai_system_inventory"]
+        self.assertEqual(set(text["readme"]["sheets"]), {s["sheet"] for s in WQ.FRAMEWORKS.values()} | {inv["sheet"]})
         self.assertEqual(set(text["impact_columns"]), set(json.loads(OPT.AI_QUESTION_RULES.read_text())["impacts"]))
         labels = json.loads(OPT.AI_AREA_LABELS.read_text())
         self.assertEqual(set(labels["short_labels"]), {a["id"] for a in json.loads(AI_AREAS.read_text())["ai_areas"]})
         self.assertTrue(set(labels.get("covered_elsewhere", {})) <= set(labels["short_labels"]))
-        self.assertIn("Usage", text["ai_areas_intro"])
-        self.assertIn("Component", text["ai_areas_intro"])
+        self.assertIn("Usage", text["readme"]["areas_intro"])
+        self.assertIn("Component", text["readme"]["areas_intro"])
 
 
 class QuestionnaireRows(unittest.TestCase):
