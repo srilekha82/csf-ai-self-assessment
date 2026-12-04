@@ -55,7 +55,7 @@ import audit  # noqa: E402
 FRAMEWORKS = {"csf": {"sheet": "CSF Questionnaire", "order": CSF_FUNCTION_ORDER},
               "ai": {"sheet": "AI RMF Questionnaire", "order": AI_FUNCTION_ORDER},
               "external": {"sheet": "External AI Questionnaire", "order": CSF_FUNCTION_ORDER}}
-HEADER_ROW = 2   # row 1 of a question sheet is the instruction line (questionnaire_text.json), row 2 the headers
+HEADER_ROW = 2   # row 1 of a question sheet is the instructions, one bullet a line (questionnaire_text.json), row 2 the headers
 TEXT = json.loads(QUESTIONNAIRE_TEXT.read_text())
 README_SHEET, RUN_SHEET = "Read me", "Run"
 WRAP = Alignment(wrap_text=True, vertical="top")
@@ -103,12 +103,14 @@ def fill_questions(ws, framework: str, rows: list[dict]) -> int:
 
 
 def guide(ws, columns: dict) -> None:
-    """The sheet's instruction line above the headers, and a note on the headers the client fills
+    """The sheet's instructions above the headers (one bullet a line), and a note on the headers the client fills
     (questionnaire_text.json)."""
     last = get_column_letter(len(TEXT["visible_columns"]))
     if f"A1:{last}1" not in {str(r) for r in ws.merged_cells.ranges}:
         ws.merge_cells(f"A1:{last}1")
-    ws["A1"].value = TEXT["instructions"][ws.title]
+    bullets = TEXT["instructions"][ws.title]
+    ws["A1"].value = "\n".join(f"• {line}" for line in bullets)
+    ws.row_dimensions[1].height = 15 * len(bullets) + 6
     ws["A1"].alignment = WRAP
     ws["A1"].font = Font(italic=True)
     for header, note in TEXT["column_notes"].items():

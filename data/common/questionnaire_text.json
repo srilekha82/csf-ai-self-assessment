@@ -1,9 +1,34 @@
 {
-  "description": "Client-facing text of the questionnaire, written by write_questionnaire.py into the template (templates/questionnaire_template.xlsx) on every run: instructions (the line above the column headers of each question sheet), label_header (the second column's header per sheet), column_notes (the note on every column header, hover in Excel: what each column means), status_values and teams (the drop-downs: the template's lists must match), impact_columns (the four impact columns, by the impact id of question_rules.json impacts), question_type_labels (the hidden Question type column), readme (the Read me sheet: who it was built for, one line per sheet, the client's AI areas with the same columns the AI areas sheet had, what each External AI threat means). Decided by the user 2026-12-02 and 2026-12-04 (review rounds 1-3): the same columns on every sheet; the file explains every term it shows, so a client or a Stage 2 agent can fill it with nothing else. Short Read me (decided by the user 2026-12-04): it explains the sheets, the client's AI areas (a table, not a sheet) and the External AI threats; each column is explained in its header note.",
+  "description": "Client-facing text of the questionnaire, written by write_questionnaire.py into the template (templates/questionnaire_template.xlsx) on every run: instructions (the bullets above the column headers of each question sheet, one line each), label_header (the second column's header per sheet), column_notes (the note on every column header, hover in Excel: what each column means), status_values and teams (the drop-downs: the template's lists must match), impact_columns (the four impact columns, by the impact id of question_rules.json impacts), question_type_labels (the hidden Question type column), readme (the Read me sheet: who it was built for, one line per sheet, the client's AI areas with the same columns the AI areas sheet had, what each External AI threat means). Decided by the user 2026-12-02 and 2026-12-04 (review rounds 1-3): the same columns on every sheet; the file explains every term it shows, so a client or a Stage 2 agent can fill it with nothing else. Short Read me (decided by the user 2026-12-04): it explains the sheets, the client's AI areas (a table, not a sheet) and the External AI threats; each column is explained in its header note.",
   "instructions": {
-    "CSF Questionnaire": "One row per CSF outcome. Pick a Status, then say in 'How you do it (process)' what is done, who does it and how often, using 'Cover in your answer' as a guide. Mark the impact columns Yes or No (blank if not sure) and name the evidence. Hover over a column header for what to write.",
-    "AI RMF Questionnaire": "One row per AI RMF outcome, for the AI your organisation uses or builds. Pick a Status, then say in 'How you do it (process)' what is done, who does it and how often, using 'Cover in your answer' as a guide. Mark the impact columns Yes or No (blank if not sure) and name the evidence. The Area column says which of your AI areas a row covers; the Read me lists them.",
-    "External AI Questionnaire": "These rows are about AI outside your organisation (other people's AI agents, scrapers, AI-made phishing and deepfakes) and are asked of every organisation, whether it uses AI or not. Pick a Status, then say in 'How you do it (process)' what you do, who does it and how often. The Read me sheet explains each AI threat."
+    "CSF Questionnaire": [
+      "One row per CSF outcome.",
+      "Status: pick Yes, Partly, No or Not applicable.",
+      "How you do it (process): what is done, who does it and how often. Use 'Cover in your answer' as a guide.",
+      "Who does it (team): pick a team from the list.",
+      "People, Data, Operations, Systems and assets: Yes or No (blank if not sure).",
+      "Evidence: name the document or record that shows it.",
+      "Hover over a column header for what to write."
+    ],
+    "AI RMF Questionnaire": [
+      "One row per AI RMF outcome, for the AI your organisation uses or builds.",
+      "Area: which of your AI areas the row covers. The Read me lists them.",
+      "Status: pick Yes, Partly, No or Not applicable.",
+      "How you do it (process): what is done, who does it and how often. Use 'Cover in your answer' as a guide.",
+      "Who does it (team): pick a team from the list.",
+      "People, Data, Operations, Systems and assets: Yes or No (blank if not sure).",
+      "Evidence: name the document or record that shows it."
+    ],
+    "External AI Questionnaire": [
+      "About AI outside your organisation: other people's AI agents, scrapers, AI-made phishing and deepfakes.",
+      "Asked of every organisation, whether it uses AI or not.",
+      "AI threat: the Read me sheet explains each one.",
+      "Status: pick Yes, Partly, No or Not applicable.",
+      "How you do it (process): what you do, who does it and how often.",
+      "Who does it (team): pick a team from the list.",
+      "People, Data, Operations, Systems and assets: Yes or No (blank if not sure).",
+      "Evidence: name the document or record that shows it."
+    ]
   },
   "label_header": {
     "csf": "Category",
