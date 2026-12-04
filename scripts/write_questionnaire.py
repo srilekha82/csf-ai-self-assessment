@@ -152,9 +152,10 @@ def fill_readme(wb, run_dir: Path, framework: str, rows: list[dict]) -> None:
     if built_for(run_dir):
         lines.append((built_for(run_dir),))
     lines += [(t["how"],), (), (t["sheets_heading"],)]
-    lines += [(sheet, text) for sheet, text in t["sheets"].items()
-              if sheet in wb.sheetnames and wb[sheet].sheet_state == "visible"]
     usage = load(run_file(run_dir, "ai_intake"))
+    no_ai = (usage or {}).get("ai_in_use") == "none"
+    lines += [(sheet, t["sheets_no_ai"].get(sheet, text) if no_ai else text) for sheet, text in t["sheets"].items()
+              if sheet in wb.sheetnames and wb[sheet].sheet_state == "visible"]
     areas = json.loads(AI_AREAS.read_text())["ai_areas"]
     mine = set() if usage is None else ({a["id"] for a in areas} if usage.get("ai_in_use") == "unsure"
                                         else set(usage.get("ai_areas") or []))
@@ -163,7 +164,9 @@ def fill_readme(wb, run_dir: Path, framework: str, rows: list[dict]) -> None:
         elsewhere = labels.get("covered_elsewhere", {})
         lines += [(), (t["areas_heading"],), (t["areas_intro"],), tuple(t["areas_columns"])]
         impact, org = TEXT["impact_columns"], labels["organisation_legend"]
-        lines += [(org["area"], org["kind"], org["covers"], "", ", ".join(impact.values()), "")]
+        ai_rows = rows if framework == "ai" else load(run_dir / "ai_rows.json") or []
+        if any(r.get("label") == org["area"] for r in ai_rows):     # only when the client has organisation-wide rows
+            lines += [(org["area"], org["kind"], org["covers"], "", ", ".join(impact.values()), "")]
         lines += [(labels["short_labels"][a["id"]], a["kind"].capitalize(), labels["labels"][a["id"]], a.get("threat", ""),
                    ", ".join(impact[i] for i in impact if i in a["impact"]), elsewhere.get(a["id"], ""))
                   for k in ("usage", "component") for a in areas if a["kind"] == k and a["id"] in mine]

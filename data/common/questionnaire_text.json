@@ -144,6 +144,9 @@
       "Impact",
       "Covered elsewhere"
     ],
-    "threats_heading": "External AI: what each AI threat means"
+    "threats_heading": "External AI: what each AI threat means",
+    "sheets_no_ai": {
+      "AI RMF Questionnaire": "How you find and control AI that staff use without approval (shadow AI), since you said you use no AI: one row per NIST AI RMF outcome."
+    }
   }
 }

@@ -129,8 +129,9 @@ def pick_csf(run_dir: Path, ev) -> tuple[list, list, str]:
     core = {s["subcategory_id"]: s for s in json.loads(CSF_CORE.read_text())["subcategories"]}
     outcomes = {sid: s["subcategory_text"] for sid, s in core.items()}
 
-    entries, rows, fallback = [], [], 0
-    for scope in json.loads((run_dir / "csf_scope.json").read_text()):
+    entries, rows, fallback, shown = [], [], 0, set()
+    for scope in sorted(json.loads((run_dir / "csf_scope.json").read_text()),
+                        key=lambda x: (CSF_FUNCTION_ORDER.get(x["subcategory_id"].split(".")[0], 99), x["subcategory_id"])):
         sid, qtype = scope["subcategory_id"], scope["question_type"]
         selected = bank.get(sid, {}).get("candidates", [])
         if not selected:
@@ -144,12 +145,16 @@ def pick_csf(run_dir: Path, ev) -> tuple[list, list, str]:
                                  else "NIST CSF 2.0"),
             "cset_question_id": c.get("cset_question_id"),
         } for c in selected]
-        flag = scope.get("note") or ("LOW — assessor verification required"
-                                     if scope.get("confidence") == "low" or qtype == "confirmatory" else "")
+        # the confidence level only, for the assessor; the SoA's note is the row's first bullet, not repeated here
+        flag = ("LOW — assessor verification required" if scope.get("confidence") == "low"
+                else "High" if scope.get("confidence") == "high" else "")
+        # a sector question CSET maps to several subcategories is shown once, under the first (CSF order)
+        details = [q["question_text"] for q in questions[1:] if q["question_text"] not in shown]
+        shown.update(details)
         evidence = csf_evidence_prompt(core.get(sid, {}), rules["frames"])
         entries.append(draft_entry(sid, sid.split(".")[0], outcomes.get(sid, ""), qtype, questions, evidence, flag))
         rows.append(row(sid, [sid], sid.split(".")[0], csf_category(core.get(sid)), questions[0]["question_text"],
-                        ([scope["note"]] if scope.get("note") else []) + [q["question_text"] for q in questions[1:]],
+                        ([scope["note"]] if scope.get("note") else []) + details,
                         "; ".join(e.split(": ", 1)[-1] for e in evidence.split("\n")),
                         impacts.get(sid.split("-")[0], []), qtype, flag,
                         "; ".join(q["source_reference"] for q in questions)))
