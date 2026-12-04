@@ -523,11 +523,11 @@ class Scope(unittest.TestCase):
         self.assertEqual([s.title for s in wb if s.sheet_state == "visible"],
                          ["Read me", "CSF Questionnaire", "AI RMF Questionnaire", "External AI Questionnaire"])
         ws = wb["AI RMF Questionnaire"]
-        header = [c.value for c in ws[2]]                                 # row 1: the instruction line
-        self.assertEqual(header[:12], [c.value for c in wb["CSF Questionnaire"][2]][:1] + ["Area"] +
-                         [c.value for c in wb["CSF Questionnaire"][2]][2:12])   # the CSF sheet's columns
-        self.assertTrue(ws.cell(row=2, column=header.index("Status") + 1).comment)   # a note on what to choose
-        got = {r[0].value: {h: r[i].value for i, h in enumerate(header)} for r in ws.iter_rows(min_row=3)}
+        header = [c.value for c in ws[WQ.HEADER_ROW]]                     # above it: the instructions
+        self.assertEqual(header[:12], [c.value for c in wb["CSF Questionnaire"][WQ.HEADER_ROW]][:1] + ["Area"] +
+                         [c.value for c in wb["CSF Questionnaire"][WQ.HEADER_ROW]][2:12])   # the CSF sheet's columns
+        self.assertTrue(ws.cell(row=WQ.HEADER_ROW, column=header.index("Status") + 1).comment)   # a note on what to choose
+        got = {r[0].value: {h: r[i].value for i, h in enumerate(header)} for r in ws.iter_rows(min_row=WQ.HEADER_ROW + 1)}
         self.assertEqual(list(got)[:2], ["GOVERN 1.1", "GOVERN 6.1"])      # GOVERN first, one row per subcategory
         self.assertEqual(got["GOVERN 1.1"]["Area"], "Organisation-wide")
         self.assertEqual(got["GOVERN 1.1"]["Default impact"], "People, Data, Operations, Systems and assets")

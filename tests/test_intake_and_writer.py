@@ -302,8 +302,8 @@ class Workbook(unittest.TestCase):
         wb = openpyxl.load_workbook(out)
         self.assertEqual(self.visible(wb), ["Read me", "CSF Questionnaire", "AI RMF Questionnaire",
                                             "External AI Questionnaire"])
-        self.assertEqual(wb["AI RMF Questionnaire"].max_row, 3)          # instruction line, headers, one row
-        self.assertEqual(wb["CSF Questionnaire"].max_row, 3)
+        self.assertEqual(wb["AI RMF Questionnaire"].max_row, WQ.HEADER_ROW + 1)   # instructions, headers, one row
+        self.assertEqual(wb["CSF Questionnaire"].max_row, WQ.HEADER_ROW + 1)
         self.assertEqual(wb["Run"].sheet_state, "veryHidden")             # the run and banks used, for Stage 2
 
     def test_every_sheet_has_the_same_columns_and_a_bulleted_cover(self):
@@ -317,21 +317,21 @@ class Workbook(unittest.TestCase):
         self.write("external", ext, out)
         wb = openpyxl.load_workbook(out)
         ws = wb["External AI Questionnaire"]
-        head = [c.value for c in ws[2]]                                   # row 1: the instruction line
-        csf = [c.value for c in wb["CSF Questionnaire"][2]]
+        head = [c.value for c in ws[WQ.HEADER_ROW]]                       # above it: the instructions
+        csf = [c.value for c in wb["CSF Questionnaire"][WQ.HEADER_ROW]]
         self.assertEqual(head, [("AI threat" if h == "Category" else h) for h in csf])   # the CSF sheet's columns
         self.assertEqual(head[:12], ["Subcategory", "AI threat", "Question", "Cover in your answer", "Status",
                                      "How you do it (process)", "Who does it (team)", "People", "Data", "Operations",
                                      "Systems and assets", "Evidence (document / record)"])
-        self.assertTrue(all(ws.column_dimensions[c.column_letter].hidden for c in ws[2][12:]))   # the assessor's
-        got = [{h: c.value for h, c in zip(head, r)} for r in ws.iter_rows(min_row=3)]
+        self.assertTrue(all(ws.column_dimensions[c.column_letter].hidden for c in ws[WQ.HEADER_ROW][12:]))   # the assessor's
+        got = [{h: c.value for h, c in zip(head, r)} for r in ws.iter_rows(min_row=WQ.HEADER_ROW + 1)]
         self.assertEqual([r["Subcategory"] for r in got], ["PR.AA-05", "DE.AE-02"])   # CSF order
         self.assertEqual({k: got[0][k] for k in ("AI threat", "Cover in your answer", "Default impact", "CIS Reference",
                                                  "Status", "Who does it (team)")},
                          {"AI threat": "Sign-ins", "Cover in your answer": "• b1\n• b2\nShow: ev",
                           "Default impact": "Operations", "CIS Reference": "CIS 8.11", "Status": None,
                           "Who does it (team)": None})
-        notes = {c.value for c in ws[2] if c.comment}
+        notes = {c.value for c in ws[WQ.HEADER_ROW] if c.comment}
         self.assertTrue(set(head[:12]) <= notes)                          # every column explained in its header note
         readme = [r[0].value for r in wb["Read me"].iter_rows()]
         self.assertIn("External AI Questionnaire", readme)                # the Read me explains the sheets

@@ -86,7 +86,7 @@ class QuestionnaireTemplate(unittest.TestCase):
             ws = wb[spec["sheet"]]
             heads = [c.value for c in ws[WQ.HEADER_ROW]]
             self.assertEqual(heads, WQ.headers(framework), framework)
-            self.assertIn(spec["sheet"], text["instructions"], framework)               # its instruction line
+            self.assertEqual(len(text["instructions"][spec["sheet"]]), WQ.HEADER_ROW - 1, framework)   # a bullet a row
             lists = {range_boundaries(str(dv.sqref))[0]: dv.formula1.strip('"').split(",")
                      for dv in ws.data_validations.dataValidation}
             self.assertEqual(lists[heads.index("Status") + 1], text["status_values"], framework)
