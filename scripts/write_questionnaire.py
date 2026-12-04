@@ -26,8 +26,9 @@ run copies the template into the run folder; each mode then clears and refills o
 under its header by name, so the sheets can be written in any order and a column can be moved in the template.
 
 Read me: short, rewritten on every run from the run folder: who the file was built for, how to fill it, one line per
-sheet shown, and the client's AI areas (Usage or Component, what each covers, where a related topic is asked instead).
-Each column is explained in its header note; each External AI threat in a note on its cell. Run (hidden): the run
+sheet shown, the client's AI areas as a table (the columns the AI areas sheet had: kind, what it covers, AI threat,
+impact, where a related topic is asked instead) and what each External AI threat means. Each column is explained in
+its header note. Run (hidden): the run
 folder and the banks and row layout used (sha256), so answers can be matched back to the exact questions.
 
 The AI systems sheet (the client lists its AI systems for the GOVERN 1.6 inventory question) is shown only when that
@@ -97,9 +98,6 @@ def fill_questions(ws, framework: str, rows: list[dict]) -> int:
     for n, row in enumerate(rows, HEADER_ROW + 1):
         for header, value in row_values(framework, row).items():
             ws.cell(row=n, column=columns[header], value=value).alignment = WRAP
-        if row.get("threat"):            # External AI: what the threat means, on its cell
-            ws.cell(row=n, column=columns[TEXT["label_header"][framework]]).comment = Comment(
-                row["threat"], "Questionnaire", width=400, height=200)
     ws.auto_filter.ref = f"A{HEADER_ROW}:{get_column_letter(len(TEXT['visible_columns']))}{HEADER_ROW + len(rows)}"
     return len(rows)
 
@@ -138,15 +136,16 @@ def built_for(run_dir: Path) -> str:
                                  ai=ai_text)
 
 
-def fill_readme(wb, run_dir: Path) -> None:
-    """The Read me sheet, short: who the file was built for, how to fill it, one line per sheet, and the client's AI
-    areas (all of them when AI in use is unsure). Each column is explained in its header note."""
+def fill_readme(wb, run_dir: Path, framework: str, rows: list[dict]) -> None:
+    """The Read me sheet, short: who the file was built for, how to fill it, one line per sheet, the client's AI areas
+    as a table (all of them when AI in use is unsure) and what each External AI threat means (from the rows being
+    written or the run folder). Each column is explained in its header note."""
     ws, t = wb[README_SHEET], TEXT["readme"]
     for merged in list(ws.merged_cells.ranges):
         ws.unmerge_cells(str(merged))
     if ws.max_row > 0:
         ws.delete_rows(1, ws.max_row)
-    bold = {t["title"], t["sheets_heading"], t["areas_heading"]}
+    bold = {t["title"], t["sheets_heading"], t["areas_heading"], t["threats_heading"]}
     lines: list[tuple] = [(t["title"],)]
     if built_for(run_dir):
         lines.append((built_for(run_dir),))
@@ -161,12 +160,17 @@ def fill_readme(wb, run_dir: Path) -> None:
         labels = json.loads(AI_AREA_LABELS.read_text())
         elsewhere = labels.get("covered_elsewhere", {})
         lines += [(), (t["areas_heading"],), (t["areas_intro"],), tuple(t["areas_columns"])]
-        lines += [(labels["short_labels"][a["id"]], a["kind"].capitalize(),
-                   labels["labels"][a["id"]] + (f". Not here: {elsewhere[a['id']]}" if a["id"] in elsewhere else ""))
+        impact, org = TEXT["impact_columns"], labels["organisation_legend"]
+        lines += [(org["area"], org["kind"], org["covers"], "", ", ".join(impact.values()), "")]
+        lines += [(labels["short_labels"][a["id"]], a["kind"].capitalize(), labels["labels"][a["id"]], a.get("threat", ""),
+                   ", ".join(impact[i] for i in impact if i in a["impact"]), elsewhere.get(a["id"], ""))
                   for k in ("usage", "component") for a in areas if a["kind"] == k and a["id"] in mine]
+    ext = rows if framework == "external" else load(run_dir / "external_rows.json") or []
+    if ext:
+        lines += [(), (t["threats_heading"],), *[(r["label"], r.get("threat", "")) for r in ext]]
     for n, values in enumerate(lines, 1):
         if len(values) in (1, 2):        # a line of text spans the sheet; a sheet's description spans B:C
-            ws.merge_cells(start_row=n, start_column=len(values), end_row=n, end_column=3)
+            ws.merge_cells(start_row=n, start_column=len(values), end_row=n, end_column=len(t["areas_columns"]))
         for c, v in enumerate(values, 1):
             cell = ws.cell(row=n, column=c, value=v)
             cell.alignment = WRAP
@@ -230,7 +234,7 @@ def main():
     line = f"{sheet}: {n} rows"
     if args.framework == "ai":
         line += "; " + show_inventory(wb, rows, run_file(outpath.parent, "ai_intake"))
-    fill_readme(wb, outpath.parent)
+    fill_readme(wb, outpath.parent, args.framework, rows)
     fill_run(wb, outpath.parent)
     wb.save(outpath)
     print(f"Written: {outpath} [{line}]")

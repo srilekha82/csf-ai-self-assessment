@@ -65,7 +65,7 @@ Decided by the user 2026-12-04 (review rounds 1-3). The layout is `data/ai/quest
 External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/questionnaire_text.json` (the client text).
 1. **One row per subcategory.** Each AI RMF, CSF and External AI subcategory is one row with one answer. The
    exception is a fixed list of joined rows (`joined_into`): GOVERN 1.3 + 4.2, GOVERN 5.1 + 5.2, MAP 1.5 + 1.3,
-   MAP 5.1 + 3.2. The Subcategory column shows both ids, and the Read me says one answer covers both.
+   MAP 5.1 + 3.2. The Subcategory column shows both ids, and its header note says one answer covers both.
 2. **The same columns on every sheet:** Subcategory | Category (CSF) / Area (AI RMF) / AI threat (External AI) |
    Question | Cover in your answer | Status | How you do it (process) | Who does it (team) | People | Data |
    Operations | Systems and assets | Evidence (document / record). Status is Yes / Partly / No / Not applicable. Hidden,
@@ -92,12 +92,14 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
    High level in `severity_rules.json`. A drop-down choice never contains a comma (Excel splits the list on it).
 10. **"Who does it (team)" is never pre-filled.** The client picks a team from the list.
 11. **The file is self-contained.** A client, or a Stage 2 agent with only the file, can fill every row. The Read me
-    explains every column, who the file was built for (AI in use, role, areas), the joined rows, what each External
-    AI threat means and what a blank impact means; the AI areas sheet explains every area name (Usage, Component,
-    impact, covered elsewhere); the AI systems sheet's headers carry their help. The hidden Run sheet keeps the run
-    folder and the sha256 of the banks and the layout used. `tests/check_data.py` fails if a column has no legend entry.
+    is short (decided by the user 2026-12-04): who the file was built for (AI in use, role), one line per sheet, the
+    client's AI areas as a small table (area, Usage or Component, what it covers, AI threat, impact, covered
+    elsewhere; no separate AI areas sheet) and what each External AI threat means. Every column, the joined rows and
+    a blank impact are explained in the column header notes; the AI systems sheet's headers carry their help. The
+    hidden Run sheet keeps the run folder and the sha256 of the banks and the layout used. `tests/check_data.py`
+    fails if a column has no header note.
 12. **Covered elsewhere.** AI and External AI questions never repeat the CSF sheet. Where a client might look for a
-    topic in the AI sheet, the AI areas sheet says where it is asked (`area_client_labels.json` `covered_elsewhere`,
+    topic in the AI sheet, the Read me's AI areas table says where it is asked (`area_client_labels.json` `covered_elsewhere`,
     e.g. secure development for code generation is CSF PR.PS-06).
 13. **External AI stays its own sheet.** It is never merged into the CSF sheet. A row may name the CSF category it
     relates to.

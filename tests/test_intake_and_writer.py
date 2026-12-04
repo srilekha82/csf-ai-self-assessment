@@ -331,11 +331,11 @@ class Workbook(unittest.TestCase):
                          {"AI threat": "Sign-ins", "Cover in your answer": "• b1\n• b2\nShow: ev",
                           "Default impact": "Operations", "CIS Reference": "CIS 8.11", "Status": None,
                           "Who does it (team)": None})
-        self.assertEqual(ws["B3"].comment.text, "t PR")                   # the threat is explained on its cell
         notes = {c.value for c in ws[2] if c.comment}
         self.assertTrue(set(head[:12]) <= notes)                          # every column explained in its header note
         readme = [r[0].value for r in wb["Read me"].iter_rows()]
         self.assertIn("External AI Questionnaire", readme)                # the Read me explains the sheets
+        self.assertIn("Sign-ins", readme)                                 # and what each threat means
         lists = {str(dv.sqref).split(":")[0].rstrip("0123456789"): dv.formula1 for dv in ws.data_validations.dataValidation}
         self.assertEqual(lists["E"], '"' + ",".join(WQ.TEXT["status_values"]) + '"')
         self.assertEqual(lists["G"], '"' + ",".join(WQ.TEXT["teams"]) + '"')

@@ -30,8 +30,8 @@ here. Exit 1 lists what is wrong with `ai_intake_<org>.json`: tell the user, fix
 ## 3 — Write the AI RMF sheet
 `.venv/bin/python ./scripts/write_questionnaire.py <run_dir>/ai_rows.json <run_dir>/questionnaire_<org>.xlsx --framework ai`
 
-It fills the AI RMF sheet and the AI areas sheet, shows the AI systems sheet with the client's own AI areas when the
-inventory question is asked (it stays hidden otherwise), and rewrites the Read me.
+It fills the AI RMF sheet, shows the AI systems sheet with the client's own AI areas when the
+inventory question is asked (it stays hidden otherwise), and rewrites the Read me (with the client's AI areas table).
 
 ## 4 — External AI questions
 `.venv/bin/python ./scripts/pick_questions.py <run_dir> --framework external`

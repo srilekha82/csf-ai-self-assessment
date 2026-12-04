@@ -537,10 +537,11 @@ class Scope(unittest.TestCase):
         self.assertEqual(m28["Area"], ", ".join(sorted(self.names[a] for a in ("agent", "mcp_tools", "invisible_usage"))))
         self.assertTrue(m28["Cover in your answer"].startswith("• [") and "\nShow: " in m28["Cover in your answer"])
         readme = [[c.value for c in r] for r in wb["Read me"].iter_rows()]
-        start = next(i for i, r in enumerate(readme) if r[:3] == WQ.TEXT["readme"]["areas_columns"])
-        explained = {r[0] for r in readme[start + 1:] if r[0]}
-        named = {a for r in got.values() for a in r["Area"].split(", ") if a != "Organisation-wide"}
-        self.assertTrue(named <= explained)                               # every area name explained in the Read me
+        start = readme.index(["Area", "Kind", "What it covers", "AI threat", "Impact", "Covered elsewhere"])
+        legend = readme[start + 1:]                                       # the AI areas table on the Read me
+        self.assertEqual(legend[0][0], "Organisation-wide")
+        named = {a for r in got.values() for a in r["Area"].split(", ")}
+        self.assertTrue(named <= {r[0] for r in legend})                  # every area name explained
         sys.argv = ["x", str(self.run / "csf_rows.json"), rows, str(out)]
         with self.assertRaises(SystemExit):   # one rows file per call
             WQ.main()
