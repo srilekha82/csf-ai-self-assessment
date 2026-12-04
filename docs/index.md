@@ -3,7 +3,8 @@
 A self-assessment for cybersecurity and AI. You answer a short intake about your organisation, and the tool builds one
 questionnaire (`questionnaire_<org>.xlsx`) with three sheets:
 
-- **NIST CSF 2.0**: cybersecurity, tailored to your sector and the certifications you hold.
+- **NIST CSF 2.0**: cybersecurity, tailored to the certifications you hold. Your sector sets the priority of findings;
+  only finance (CISA's ACET questions) and SaaS / cloud (SSG IT) also get sector questions, from CSET.
 - **NIST AI RMF 1.0**: AI risk, tailored to how you use AI.
 - **External AI**: what unknown AI outside your organisation (scrapers, other people's agents, AI-made phishing and
   deepfakes) changes for your cybersecurity and your business processes. Everyone gets it, including organisations

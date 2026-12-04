@@ -81,7 +81,9 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
    documented. MEASURE: it is tested or measured. MANAGE: it is acted on. A bullet belongs to the function whose
    verb it uses.
 7. **Roles.** Organisation-wide rows have one core question per role (uses AI / builds AI / both). A client who only
-   uses AI never sees words about building AI. Role tags are never shown to the client. General bullets go to users
+   uses AI never sees words about building AI. An area row that reaches a client only through Shadow AI (for example an organisation with no
+   AI) asks its `question_shadow_ai`; `tests/check_picks.py` fails if building words reach a client who does not build
+   AI. Role tags are never shown to the client. General bullets go to users
    and builders. A bullet is user-only only when it is about AI the client uses or buys.
 8. **Impact.** The client marks Yes or No in each impact column. Blank means "not sure", and the run fills it from
    a fallback: AI area rows, the impacts of the row's areas (`ai_areas.json`); organisation-wide rows, the whole
@@ -123,7 +125,10 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
   control(s) … are implemented. Confirm it and name the evidence: your ISO evidence may be enough." as the row's first
   bullet (confirmatory, high confidence); an excluded or unreadable control adds the "Not applicable" note; no SoA, no
   certification and GOVERN add nothing. Status is never pre-filled. `sector_bumps` raise a row's priority one level in
-  Stage 2; they no longer add questions.
+  Stage 2; they no longer add questions. CSET links sector questions to CSF 2.0 only for finance (ACET) and SaaS / cloud (SSG IT); CSET's
+  health (HHS 405d) and OT (SP 800-82, ISA/IEC 62443) sets are not linked to CSF 2.0 in its public source, so other
+  sectors get CSET's CSF 2.0 question only and the sector sets priority (decided by the user 2026-12-04). A CSET sector
+  question linked to several subcategories is a bullet under the first only.
 
 ## AI RMF track
 How it works, with a small example (AI area → AI RMF statement → question): `docs/index.md`; the full model:

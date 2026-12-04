@@ -1,5 +1,5 @@
 {
- "description": "How the AI RMF and External AI sheets show the bank questions: one row per subcategory (decided by the user 2026-12-04, review rounds 1-3). Each row has one core question (organisation-wide AI RMF rows: one per role, consumer / producer / both), its 'Show:' evidence line and its bullets ('Cover in your answer'). A bullet's `from` lists the bank questions (1-based, in the bank's order) it stands for; pick_questions.py shows it when at least one of them is picked for the client, and tags it with the client's areas those questions cover. Every bank question is a bullet's source or is listed in `not_bullets` (merged into another bullet or dropped, with why); tests/check_data.py checks it, so a rebuilt bank fails until this file is updated. Foundation bullets carry `roles`: who gets them (a general bullet goes to users and builders even where its bank question is tagged consumer only; user-only bullets are about AI the client uses or buys). A bullet with no `from` is new text: `roles` (foundation) or `areas` (area bank) say who gets it. `joined_into`: the subcategory is answered in another row (one answer covers both). `themes`: the bullets of a row that covers several AI areas, grouped; each theme lists only the client's areas and is left out when none apply. external: the External AI sheet's rows, with the threat's short name shown in the AI threat column.",
+ "description": "How the AI RMF and External AI sheets show the bank questions: one row per subcategory (decided by the user 2026-12-04, review rounds 1-3). Each row has one core question (organisation-wide AI RMF rows: one per role, consumer / producer / both), its 'Show:' evidence line and its bullets ('Cover in your answer'). A bullet's `from` lists the bank questions (1-based, in the bank's order) it stands for; pick_questions.py shows it when at least one of them is picked for the client, and tags it with the client's areas those questions cover. Every bank question is a bullet's source or is listed in `not_bullets` (merged into another bullet or dropped, with why); tests/check_data.py checks it, so a rebuilt bank fails until this file is updated. Foundation bullets carry `roles`: who gets them (a general bullet goes to users and builders even where its bank question is tagged consumer only; user-only bullets are about AI the client uses or buys). A bullet with no `from` is new text: `roles` (foundation) or `areas` (area bank) say who gets it. `joined_into`: the subcategory is answered in another row (one answer covers both). `themes`: the bullets of a row that covers several AI areas, grouped; each theme lists only the client's areas and is left out when none apply. external: the External AI sheet's rows, with the threat's short name shown in the AI threat column. An area row may carry question_shadow_ai: its question when Shadow AI (invisible_usage) is the only one of the client's areas the row covers, e.g. for an organisation with no AI (decided by the user 2026-12-04).",
  "ai_rmf": {
   "GOVERN 1.1": {
    "bank": "foundation",
@@ -99,7 +99,7 @@
      "roles": ["consumer", "producer"]
     },
     {
-     "text": "how the rating sets the level of assessment, testing and oversight before use or release",
+     "text": "how the rating sets the level of assessment, testing and oversight before an AI system goes into use",
      "from": [1, 3],
      "roles": ["consumer", "producer"]
     },
@@ -109,7 +109,7 @@
      "roles": ["consumer", "producer"]
     },
     {
-     "text": "when a rating or harm assessment is revisited: before use, after a change in use, retraining or a new release",
+     "text": "when a rating or harm assessment is revisited: before use, and after a change in how it is used or in the AI itself (e.g. a new version)",
      "from": [2, 4],
      "roles": ["consumer", "producer"]
     }
@@ -291,7 +291,7 @@
    "show": "Named accountable executive; board or committee minutes on AI risk",
    "bullets": [
     {
-     "text": "which executive, and how that is shown when an AI system or model is approved for use or release",
+     "text": "which executive, and how that is shown when an AI system is approved for use",
      "from": [1, 3],
      "roles": ["consumer", "producer"]
     },
@@ -428,7 +428,7 @@
    "show": "Test environment and data for AI; AI problem reports; incident disclosure decisions",
    "bullets": [
     {
-     "text": "what testers get (time, test data, a safe place to try it, authority to hold back a release)",
+     "text": "what testers get (time, test data, a safe place to try it, authority to stop it going into use)",
      "from": [1, 5],
      "roles": ["consumer", "producer"]
     },
@@ -694,7 +694,7 @@
   },
   "MAP 1.6": {
    "bank": "areas",
-   "question": "Do you agree the requirements for each AI system with the people involved before it is built or switched on?",
+   "question": "Do you agree the requirements for each AI system with the people involved before it is put into use?",
    "show": "Signed-off requirements per AI system; supplier contract clauses",
    "bullets": [
     {
@@ -868,7 +868,7 @@
   },
   "MAP 2.3": {
    "bank": "areas",
-   "question": "Are test designs, training data and retrieval content chosen and checked for fitness before use?",
+   "question": "Are the data and tests your AI relies on chosen and checked for fitness before use?",
    "show": "Test plans; data selection records; content intake checks",
    "bullets": [
     {
@@ -1113,6 +1113,7 @@
   "MAP 4.1": {
    "bank": "areas",
    "question": "Do you list the third-party components and sources your AI relies on, and map their legal and technology risks?",
+   "question_shadow_ai": "Do you find the AI tools, features or models staff use without approval, and keep a list of them?",
    "show": "Component, source and tool lists with licences; legal risk reviews",
    "bullets": [
     {
@@ -1197,6 +1198,7 @@
   "MAP 4.2": {
    "bank": "areas",
    "question": "Are the AI components, tools, data and settings you rely on controlled before and during use?",
+   "question_shadow_ai": "Do you stop staff installing or reaching AI tools that have not been vetted?",
    "show": "Approved sources and versions; vendor AI settings; integrity checks",
    "bullets": [
     {
@@ -1276,6 +1278,7 @@
   "MAP 5.1": {
    "bank": "areas",
    "question": "Do you rate the likelihood and size of harm from each AI system, including what it would cost if it went wrong, against your risk tolerance?",
+   "question_shadow_ai": "When you find AI used without approval, do you rate how likely and how serious the harm could be?",
    "show": "Risk ratings per AI system with the cost if it went wrong; threat models or red-team reports",
    "bullets": [
     {
@@ -1395,7 +1398,7 @@
   },
   "MEASURE 1.3": {
    "bank": "areas",
-   "question": "Are the checks and tests of your AI done or reviewed by people independent of those who built or run it?",
+   "question": "Are the checks and tests of your AI done or reviewed by people independent of the people responsible for it?",
    "show": "Independent review or audit reports",
    "bullets": [
     {
@@ -1495,6 +1498,7 @@
   "MEASURE 2.4": {
    "bank": "areas",
    "question": "Do you monitor your AI in production for misuse, failures and unexpected change?",
+   "question_shadow_ai": "Do you watch for AI tools and software staff use without approval?",
    "show": "Monitoring dashboards and alert rules; recent alerts and responses",
    "bullets": [
     {
@@ -1677,6 +1681,7 @@
   "MEASURE 2.7": {
    "bank": "areas",
    "question": "Is your AI security-tested (red-teamed) against AI-specific attacks?",
+   "question_shadow_ai": "Are AI tools, models or plugins that staff download checked for security risks before use?",
    "show": "Red-team and security test reports",
    "bullets": [
     {
@@ -1756,6 +1761,7 @@
   "MEASURE 2.8": {
    "bank": "areas",
    "question": "Are AI use and AI actions logged, and are people told when AI is involved?",
+   "question_shadow_ai": "Is use of AI tools nobody approved logged and tied to the person using it?",
    "show": "Log settings and retention; review records; AI disclosure notices",
    "bullets": [
     {
@@ -1877,6 +1883,7 @@
   "MEASURE 2.10": {
    "bank": "areas",
    "question": "Do you examine the privacy risk of your AI and check what personal data goes into and comes out of it?",
+   "question_shadow_ai": "Do you check whether personal or sensitive data is sent to AI tools nobody approved?",
    "show": "Privacy assessments (DPIA) for AI; data-leak monitoring results",
    "bullets": [
     {
@@ -2131,6 +2138,7 @@
   "MANAGE 1.1": {
    "bank": "areas",
    "question": "Do you decide, before rollout and at set intervals, whether each AI use achieves its purpose and should continue?",
+   "question_shadow_ai": "When you find AI in use without approval, do you decide whether to approve it or stop it?",
    "show": "Go or no-go records; periodic continue or stop decisions",
    "bullets": [
     {
@@ -2272,6 +2280,7 @@
   "MANAGE 2.2": {
    "bank": "areas",
    "question": "Are controls in place that limit what your AI can be sent, say, reach and do?",
+   "question_shadow_ai": "Do you limit the access staff can give AI tools to your data and accounts?",
    "show": "Guardrail and filter settings; access scopes and their reviews; protection of model files",
    "bullets": [
     {
@@ -2417,7 +2426,7 @@
    ],
    "themes": [
     {
-     "title": "Restoring what you build or feed it",
+     "title": "Restoring what the AI relies on",
      "bullets": [
       ["MANAGE 2.3", 7],
       ["MANAGE 2.3", 4],
@@ -2445,6 +2454,7 @@
   "MANAGE 2.4": {
    "bank": "areas",
    "question": "Can you quickly switch off or cut off an AI system, tool or access when it misbehaves, while keeping work running?",
+   "question_shadow_ai": "Can you quickly remove or block AI software nobody approved?",
    "show": "Switch-off procedures and thresholds; last use or test",
    "bullets": [
     {
@@ -2705,6 +2715,7 @@
   "MANAGE 4.3": {
    "bank": "areas",
    "question": "Are AI errors and incidents recorded, tracked to resolution, and the people affected told?",
+   "question_shadow_ai": "Are incidents from AI use nobody approved, such as company data pasted into a public AI service, recorded and handled?",
    "show": "AI incident records with impact, response and notifications",
    "bullets": [
     {

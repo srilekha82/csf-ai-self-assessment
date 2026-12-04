@@ -1,7 +1,7 @@
 # csf-ai-self-assessment
 
 A self-assessment for cybersecurity and AI. From a short intake about your organisation, it builds one questionnaire
-(`questionnaire_<org>.xlsx`) with three sheets: NIST CSF 2.0 and NIST AI RMF 1.0, tailored to your sector, your certifications
+(`questionnaire_<org>.xlsx`) with three sheets: NIST CSF 2.0 and NIST AI RMF 1.0, tailored to your certifications
 and how you use AI, and External AI: what AI outside your organisation changes for your cybersecurity.
 
 ```

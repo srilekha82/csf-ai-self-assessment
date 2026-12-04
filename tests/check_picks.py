@@ -5,7 +5,7 @@ A data check (it needs the committed banks): run it at the end-to-end step, afte
     .venv/bin/python -m unittest discover -s tests -p "check_*.py"
 
 CSF:    every subcategory in scope has questions and none outside it; the right question type; GOVERN always asked in
-        full; "confirm with evidence" questions flagged LOW; no blank or repeated questions; every bank question of the
+        full; low-confidence questions flagged LOW; a sector question shown once; no blank or repeated questions; every bank question of the
         subcategory, CSET's own CSF 2.0 question first, word for word.
 AI RMF: every question is in the bank; each is for a role, producer details and AI areas the organisation has; nothing
         the bank gives this organisation is missing.
@@ -17,6 +17,7 @@ Rows:   one row per subcategory (CSF: the CSF 2.0 question, the scope's note fir
 Always:  every client, AI in use or not, gets every shadow AI (invisible_usage) question and the External AI questions.
 """
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -31,6 +32,11 @@ from config import (AI_BANK_AREAS, AI_QUESTION_BANKS, AI_QUESTIONNAIRE_ROWS, AI_
 from pick_questions import ai_client_roles, ai_questions_for  # noqa: E402
 
 CSF_DRAFT = "csf_questions_draft.json"
+SHADOW_LABEL = json.loads((REPO / "data/ai/area_client_labels.json").read_text())["short_labels"]["invisible_usage"]
+# words about building AI a client who only uses it (or has none) must not see; a vendor training on your data, staff
+# training and an agent built from components are fine
+BUILD_WORDS = re.compile(r"\b(releases?|retrain\w*|fine-tun\w*|training data|models? you build|your own models?|"
+                         r"you build|built or|or built|build or|or build)\b", re.I)
 DETAIL_WORDS = {"built_on_existing_model": "built on an existing model", "given_to_others": "given to others"}
 
 
@@ -101,10 +107,13 @@ def check_rows(run_dir: Path) -> list[str]:
     rows = load(run_dir / "csf_rows.json") or []
     if [r["row_id"] for r in rows] != [e for e in draft]:
         problems.append("CSF rows: not one row per subcategory of the draft, in its order")
+    shown = set()   # a sector question shown under an earlier row is not repeated (rows are in CSF order)
     for r in rows:
         sid, qs = r["row_id"], draft.get(r["row_id"], {}).get("questions", [])
         note = scope.get(sid, {}).get("note")
-        want = ([note] if note else []) + [q["question_text"] for q in qs[1:]]
+        details = [q["question_text"] for q in qs[1:] if q["question_text"] not in shown]
+        shown.update(details)
+        want = ([note] if note else []) + details
         if not qs or r["question"] != qs[0]["question_text"] or r["bullets"] != want:
             problems.append(f"CSF row {sid}: the question must be the first bank question and the bullets the note "
                             "and the others")
@@ -129,8 +138,16 @@ def check_rows(run_dir: Path) -> list[str]:
     for r in rows:
         spec = layout["ai_rmf"].get(r["subcategories"][0], {})
         q = spec.get("question")
-        if r["question"] != (q[key] if isinstance(q, dict) else q):
+        want = q[key] if isinstance(q, dict) else q
+        if r["label"] == SHADOW_LABEL and spec.get("question_shadow_ai"):
+            want = spec["question_shadow_ai"]      # the row reaches the client only through Shadow AI
+        if r["question"] != want:
             problems.append(f"AI RMF row {r['row_id']}: not the core question for the client's role ({key})")
+        if profile["role"] in (None, "consumer"):   # no AI, unsure, or uses AI only: never words about building it
+            for text in [r["question"], *r["bullets"]]:
+                if BUILD_WORDS.search(text):
+                    problems.append(f"AI RMF row {r['row_id']}: building words for a client who does not build AI: "
+                                    f"{BUILD_WORDS.search(text).group(0)!r} in {text[:80]!r}")
         if r["subcategories"][1:] != [s for s, v in layout["ai_rmf"].items()
                                       if v.get("joined_into") == r["subcategories"][0] and s in r["subcategories"]]:
             problems.append(f"AI RMF row {r['row_id']}: joins a subcategory the layout does not join to it")
