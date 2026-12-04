@@ -46,7 +46,8 @@ The rows (questionnaire_rows.json): a bullet is shown when one of its bank quest
 bullet's own roles in place of the question's for an organisation-wide bullet (a general bullet goes to users and
 builders); a new bullet (no bank question) by its roles or areas. An area row tags each bullet with the client's areas
 its questions cover; a row with themes groups them ("What goes in: ... [LLM input]; ... [Source data (RAG)]") and
-leaves out a theme with none. Organisation-wide rows ask the core question for the client's role (uses, builds, both)
+leaves out a theme with none. An area row whose only client area is Shadow AI asks its question_shadow_ai, if it has
+one. Organisation-wide rows ask the core question for the client's role (uses, builds, both)
 and carry no tags. A joined subcategory (joined_into) is answered in its target's row. Every AI question is
 full_discovery: it asks about AI, so certifications change nothing. ai_intake_<org>.json is checked first (exit 1,
 nothing written, if it breaks a rule, e.g. after a hand edit):
@@ -314,6 +315,8 @@ def ai_rows(profile: dict, rules: dict, banks: dict, layout: dict, names: dict, 
             continue
         area_row = spec["bank"] == "areas"
         question = spec["question"][key] if isinstance(spec["question"], dict) else spec["question"]
+        if area_row and covered == {"invisible_usage"} and spec.get("question_shadow_ai"):
+            question = spec["question_shadow_ai"]   # the row reaches the client only through Shadow AI
         recs = [banks[layout[s]["bank"]][s] for s in subs]
         picked = [q for r, s in zip(recs, subs) for q, _ in ai_questions_for(layout[s]["bank"], r, roles[layout[s]["bank"]],
                                                                                flags, profile["ai_areas"])]
