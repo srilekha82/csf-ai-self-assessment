@@ -20,12 +20,12 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import AI_QUESTION_RULES, AI_SEVERITY_RULES as SEVERITY_RULES  # noqa: E402
+from config import AI_QUESTION_RULES, AI_SEVERITY_RULES  # noqa: E402
 
 
 def load_rules() -> dict:
     """The severity rules, checked against the inventory's bands so the two files cannot drift apart."""
-    rules = json.loads(SEVERITY_RULES.read_text())
+    rules = json.loads(AI_SEVERITY_RULES.read_text())
     bands = json.loads(AI_QUESTION_RULES.read_text())["ai_system_inventory"]["criticality"]
     if set(rules["band_levels"]) != set(bands) or any(len(rules["band_levels"][h]) != len(b) for h, b in bands.items()):
         sys.exit("[ai_priority] ERROR: severity_rules.json band_levels must have one level per band of "

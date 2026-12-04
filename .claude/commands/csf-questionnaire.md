@@ -36,19 +36,21 @@ If no run folder was given: `ls runs/` and ask which one. It must contain `csf_i
 `.venv/bin/python ./scripts/compute_scope.py <run_dir>`
 
 It writes `csf_scope.json` and prints the count per question type. The policy is in `data/csf/scope_rules.json`: do not
-read it or re-apply it by hand. A control the SoA excludes, or whose entry cannot be read, makes its subcategories
-asked in full, with a note telling the client they may answer "Not applicable" with the reason.
+read it or re-apply it by hand. Every subcategory is one row whatever its type; the SoA adds a line to the row: a
+control it says is implemented ("confirm it and name the evidence"), or one it excludes or whose entry cannot be read
+("answer Not applicable with the reason").
 
 ## 4 — Questions from the bank
 `.venv/bin/python ./scripts/pick_questions.py <run_dir> --framework csf`
 
-Picks candidates from `data/csf/banks/question_bank_<sector>.json` per subcategory and writes `csf_questions_draft.json` and
-a snapshot `csf_question_bank_used.json`.
+Takes the questions of `data/csf/banks/question_bank_<sector>.json` per subcategory and writes `csf_questions_draft.json`,
+`csf_rows.json` (one row per subcategory: CSET's CSF 2.0 question, the sector's other CSET questions as bullets) and a
+snapshot `csf_question_bank_used.json`.
 
 ## 5 — Write the CSF sheet
-`.venv/bin/python ./scripts/write_questionnaire.py <run_dir>/csf_questions_draft.json <run_dir>/questionnaire_<org>.xlsx`
+`.venv/bin/python ./scripts/write_questionnaire.py <run_dir>/csf_rows.json <run_dir>/questionnaire_<org>.xlsx`
 
-It writes or replaces only the CSF sheet.
+It writes or replaces only the CSF sheet, and rewrites the Read me.
 
 ## Done
 Tell the user: the run folder, the counts by type and how many subcategories used the generic fallback question (no bank

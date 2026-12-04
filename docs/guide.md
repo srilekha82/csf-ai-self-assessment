@@ -36,7 +36,10 @@ Rules and wording live in data files, not code. Each file's own `description` sa
 | To change | File (key) | Then |
 |---|---|---|
 | Which CSET question sets go to which sector; which questions are left out | `data/csf/bank_rules.json` (`sector_by_model`, `reject_flags`, `statement_only_text`) | `/build-csf-bank` (scripts only), then the data checks |
-| Question type per state, questions per type, the certification sentences, the fallback question and evidence line, sector bumps, how the SoA is read | `data/csf/scope_rules.json` | Nothing: the next client run uses it |
+| Question type per state, the SoA line shown to the client (a state's note), the fallback question and evidence line, sector bumps (a priority raise), how the SoA is read | `data/csf/scope_rules.json` | Nothing: the next client run uses it |
+| How the AI RMF and External AI sheets show the bank questions: one row per subcategory, core question per role, bullets, themes, joined rows, short threat names | `data/ai/questionnaire_rows.json` | Run the data checks: they fail until every bank question is a bullet's source or in `not_bullets` |
+| The default impact of each CSF category (used when the client leaves the impact columns blank) | `data/csf/category_impacts.json` | Nothing |
+| The questionnaire's client text: columns, legend, drop-down lists, instructions | `data/common/questionnaire_text.json` | Update `templates/questionnaire_template.xlsx` to match (data check) |
 | Intake menus, sectors, certifications, question-type order | `data/common/intake_options.json` | Nothing. A new sector also needs its `sector_bumps` entry and a bank (`/build-csf-bank`); a new certification needs its crosswalk (`parse_csf_source.py`) |
 | How old a bank may be | `data/metadata.json` (`question_banks`) | Nothing |
 | The AI areas (usage, components, impacts) | `data/ai/authoring/ai_areas.xlsx` (Usage and Components tabs), then `sheet_io.py import ai_areas` | `/ai-mapping <area>` (re-draft; you review and accept), then `/build-ai-bank` (it rechecks the other areas without an agent and rebuilds the questions of changed rows). Keep `area_client_labels.json` and the questionnaire template's AI systems sheet in step (data check) |
@@ -74,8 +77,8 @@ Rules and wording live in data files, not code. Each file's own `description` sa
 | Command | What it does |
 |---|---|
 | `/generate-questions` | The whole flow: intake (numbered choices) → bank age check (stops if a bank is missing or too old) → `/csf-questionnaire` → `/ai-questionnaire` → one `questionnaire_<org>.xlsx`. Stops at the SoA question and to confirm the SoA columns. Send the XLSX to control owners. |
-| `/csf-questionnaire` | The CSF sheet for a run folder: SoA question (and confirming its columns), scope, questions from the bank, check, sheet. Writes `csf_scope.json`, `csf_questions_draft.json` and the CSF sheet of `questionnaire_<org>.xlsx`. |
-| `/ai-questionnaire` | The AI RMF sheet for a run folder: picks the client's questions by role, producer details and AI areas from `ai_intake_<org>.json`, checks them, writes the sheet. Writes `ai_scope.json`, `ai_questions_draft_<foundation|areas>.json` and the AI RMF sheet of `questionnaire_<org>.xlsx`. |
+| `/csf-questionnaire` | The CSF sheet for a run folder: SoA question (and confirming its columns), scope, questions from the bank, check, sheet. Writes `csf_scope.json`, `csf_questions_draft.json`, `csf_rows.json` and the CSF sheet of `questionnaire_<org>.xlsx`. |
+| `/ai-questionnaire` | The AI RMF sheet for a run folder: picks the client's questions by role, producer details and AI areas from `ai_intake_<org>.json`, checks them, writes the sheet. Writes `ai_scope.json`, `ai_questions_draft_<foundation|areas>.json`, `ai_rows.json` and the AI RMF sheet of `questionnaire_<org>.xlsx`. |
 | `/build-csf-bank` | Builds the six CSF question banks, all sectors together, from the CSET repo (occasional; reused by every engagement). |
 | `/ai-mapping` | Maps each AI area to the AI RMF subcategories that check it, with the CIS safeguards that prove them (`data/ai/mapping.json`); you review and accept it. Rarely redone. |
 | `/build-ai-bank` | Builds the two AI RMF question banks (foundation, areas) from the Playbook and CIS companion guides, from the accepted mapping, and the External AI questions from the threats you accepted (quarterly, or when a source changes). Pilot first, then full run. |
@@ -88,7 +91,7 @@ The intake is `scripts/intake.py`: it prints the numbered menus (from `data/comm
 
 1. `extract_cset_candidates.py` replays the CSET SQL migrations into `cset_candidates.json` (skipped if CSET has not changed): CSET's own CSF 2.0 set (`NCSF_V2`, one question for each of the 106 subcategories) and the maturity-model questions (ACET, CPG, SSG…) CSET maps to CSF 2.0.
 2. `build_csf_bank.py` writes all six `data/csf/banks/question_bank_<sector>.json` at once, with no agent: per subcategory, CSET's own CSF 2.0 question first, then the CSET questions linked to it from the sets for that sector (`data/csf/bank_rules.json` `sector_by_model`: ACET for finance, SSG IT for saas_cloud; an unlisted set goes to every sector). Questions CSET marks not answerable, or with no text, are left out; an SSG IT practice with no question text is shown as its CSET outcome text.
-3. Nothing else is written: the "Evidence Required" line of the CSF sheet is NIST's implementation examples for the subcategory (`csf2_core.json`), word for word, read by `pick_questions.py` in a client run.
+3. Nothing else is written: the "Show:" line of the CSF sheet is NIST's implementation examples for the subcategory (`csf2_core.json`), word for word, read by `pick_questions.py` in a client run.
 
 Sectors: `healthcare`, `finance`, `manufacturing_ot`, `saas_cloud`, `consulting`, `other`.
 
@@ -96,7 +99,7 @@ Sectors: `healthcare`, `finance`, `manufacturing_ot`, `saas_cloud`, `consulting`
 
 1. `intake.py` asks once, as numbered choices: org, sector, certs, the AI usage profile (AI in use none / some / unsure, then "How do you use AI?" and "What does your AI include?", which give the client's AI areas), and for an organisation that builds its own model the two producer details. It writes `csf_intake_<org>.json` (org, date, sector, certifications: the CSF sheet is picked from these) and `ai_intake_<org>.json` (the AI answers: the AI RMF sheet is picked from these); every later step reads them.
 2. `check_bank_age.py --run <run>` checks the build date of the CSF bank of the sector and the two AI RMF banks against the limits in `data/metadata.json` (`question_banks`: CSF 365 days, AI 90). If a bank is missing or too old the run stops and names the command to rebuild it (`/build-csf-bank`, `/build-ai-bank`); a client run never rebuilds a bank. It needs no source files.
-3. `/csf-questionnaire`: with ISO 27001 held, an agent reads the SoA in any format (PDF, Excel, Word, CSV) with `prompts/soa_reader.md`, `record_soa.py` checks every entry against the ISO 27001:2022 controls and writes `soa_parsed.json`, and the user confirms the summary it prints (counts, unclear entries, the Annex A controls the SoA does not list). `compute_scope.py` gives each subcategory a type: `full_discovery`, `gap` (cert covers it, ask what goes beyond) or `confirmatory` (cert should cover it, ask for evidence); policy is in `data/csf/scope_rules.json`. When in doubt (a control the SoA excludes or whose entry cannot be read) it asks in full, with a note that the client may answer "Not applicable" with the reason. `pick_questions.py (--framework csf)` picks questions from the bank and words them for the certs held, producing `csf_questions_draft.json`.
+3. `/csf-questionnaire`: with ISO 27001 held, an agent reads the SoA in any format (PDF, Excel, Word, CSV) with `prompts/soa_reader.md`, `record_soa.py` checks every entry against the ISO 27001:2022 controls and writes `soa_parsed.json`, and the user confirms the summary it prints (counts, unclear entries, the Annex A controls the SoA does not list). `compute_scope.py` gives each subcategory a type: `full_discovery`, `gap` (cert covers it, ask what goes beyond) or `confirmatory` (cert should cover it, ask for evidence); policy is in `data/csf/scope_rules.json`. When in doubt (a control the SoA excludes or whose entry cannot be read) it asks in full, with a note that the client may answer "Not applicable" with the reason. Every subcategory is one row whatever its type: the type and confidence are kept for the assessor, and a control the SoA says is implemented adds a line asking the client to confirm it with evidence. `pick_questions.py (--framework csf)` takes the bank's questions word for word, producing `csf_questions_draft.json` and `csf_rows.json` (CSET's CSF 2.0 question, the sector's other CSET questions as bullets).
 4. `/ai-questionnaire`: see below.
 5. Each command ends with `write_questionnaire.py`, which writes that framework's sheet of `questionnaire_<org>.xlsx` (each replaces only its own sheet). Questions are reviewed once, when the banks are built, never per run; the picking is fixed rules, checked by `tests/check_picks.py` (nothing missing, right question types and flags, every question from the bank, nothing for a role, AI area or certification the org does not have).
 
@@ -109,7 +112,7 @@ Sectors: `healthcare`, `finance`, `manufacturing_ot`, `saas_cloud`, `consulting`
 4. Questions, generated and evaluated with subagents (`prompts/ai_rmf_question_generator.md`, `prompts/ai_rmf_question_evaluator.md`), two turns at most, into two banks: **foundation** (GOVERN and the 12 foundation subcategories, asked once for the organisation) and **areas** (one item per subcategory with every area's mapping row on it; a question may stand for several rows). Every question carries the roles it is asked of and any producer details it needs. `prepare_ai_bank.py batch <foundation|areas>` prepares each batch; `record_bank.py ai-assemble` and `ai-questions` store the result (every row asked once, or twice when its check holds two practices, per role its area allows). Pilot first; once the user accepts it (`record_bank.py ai-accept-pilot`, tied to the current generator and evaluator prompts) later rebuilds need no pilot.
 5. External AI questions: per CSF subcategory NIST links to CIS Controls v8.1 (`data/csf/crosswalks/olir_cis_v81.json`), the threat a person decided (review sheet `questions_external.xlsx`) and the AI text of those safeguards (`prepare_ai_bank.py external`); an agent writes one or two questions (`prompts/ai_external_question_generator.md`), a second checks them (`prompts/ai_external_question_evaluator.md`); `record_bank.py ai-assemble --kind external` and `ai-external` store `data/ai/banks/question_bank_external.json`. The CIS safeguards are worked out by `ai_external.py`, never by an agent.
 
-**Running an engagement (`/ai-questionnaire`, run by `/generate-questions` or alone):** `pick_questions.py (--framework ai)` picks the client's questions from both banks by filtering on `ai_intake_<org>.json`: roles (`scope_rules.json` `client_roles`; for the organisation-wide questions `foundation_client_roles`, so AI in use "unsure" gets them as an organisation with no AI), producer details and, for area questions, the client's AI areas. The Area column shows the short names of the client's areas a question covers ("; " between them, "Organisation" for an organisation-wide question) and the Impact column what those areas' failures hit; an "AI areas" sheet explains each name (kind, description, AI threat, impact). The External AI sheet has the same columns, with AI threat in place of Area. Every question is `full_discovery`: it asks what is done for AI, so it never repeats the CSF sheet or ISO 27001. It writes one draft per bank. `write_questionnaire.py --framework ai` writes the AI RMF sheet of `questionnaire_<org>.xlsx`, plus an "AI systems" sheet where the client answers the inventory question (GOVERN 1.6) as a table: one row per system, which of the client's AI areas it involves, and its criticality. The layout comes from `templates/questionnaire_template.xlsx`.
+**Running an engagement (`/ai-questionnaire`, run by `/generate-questions` or alone):** `pick_questions.py (--framework ai)` picks the client's questions from both banks by filtering on `ai_intake_<org>.json`: roles (`scope_rules.json` `client_roles`; for the organisation-wide questions `foundation_client_roles`, so AI in use "unsure" gets them as an organisation with no AI), producer details and, for area questions, the client's AI areas. It writes one draft per bank (the picked questions) and `ai_rows.json`: one row per subcategory, laid out by `data/ai/questionnaire_rows.json` (the core question for the client's role, the bullets tagged with the client's areas, themes, joined rows). The Area column shows the short names of the client's areas a row covers ("Organisation-wide" for an organisation-wide row); an "AI areas" sheet explains each name (Usage or Component, description, AI threat, impact, covered elsewhere). Every sheet has the same columns (Subcategory, Category / Area / AI threat, Question, Cover in your answer, Status, How you do it, Who does it, four impact columns, Evidence); the Read me explains them. Every question is `full_discovery`: it asks what is done for AI, so it never repeats the CSF sheet or ISO 27001. `write_questionnaire.py --framework ai` writes the AI RMF sheet of `questionnaire_<org>.xlsx`, plus an "AI systems" sheet where the client answers the inventory question (GOVERN 1.6) as a table: one row per system, which of the client's AI areas it involves, and its criticality. The layout comes from `templates/questionnaire_template.xlsx`.
 
 ## What is where
 
@@ -139,11 +142,11 @@ flowchart TD
     OK1 -- right --> SC["compute_scope.py<br/><small>also reads: csf_intake_<org>.json</small>"]:::script
     CQ --> SC
     SC --> SCJ([csf_scope.json]):::file --> BQ["pick_questions.py --framework csf<br/><small>also reads: csf_intake_<org>.json, the CSF bank</small>"]:::script
-    BQ --> CD([csf_questions_draft.json]):::file
+    BQ --> CD([csf_rows.json]):::file
 
-    AQ --> BAQ["pick_questions.py --framework ai<br/><small>also reads: the AI RMF banks</small>"]:::script
+    AQ --> BAQ["pick_questions.py --framework ai<br/><small>also reads: the AI RMF banks, questionnaire_rows.json</small>"]:::script
     USE --> BAQ
-    BAQ --> AD([ai_questions_draft_*.json]):::file
+    BAQ --> AD([ai_rows.json]):::file
 
     CD --> WQ[write_questionnaire.py]:::script --> X([questionnaire_<org>.xlsx]):::file
     AD --> WQ
@@ -235,7 +238,7 @@ data/
 ├── csf/
 │   ├── source/csf2.xlsx     NIST CPRT export (refreshed about yearly)
 │   ├── csf2_core.json       CSF 2.0 subcategories and examples
-│   ├── scope_rules.json     state → question type, max questions per type, sector bumps, function order; the
+│   ├── scope_rules.json     state → question type and SoA line, sector bumps, function order; the
 │   │                        ISO 27001:2022 controls an SoA may list (soa)
 │   ├── bank_rules.json      how CSET questions are flagged and picked when a CSF bank is built: sector of each
 │   │                        question set, reject flags, the text shown for a practice with no question
@@ -276,10 +279,10 @@ One folder per engagement. It holds client data, so keep it out of any shared re
 | `csf_intake_<org>.json` | Org, date, sector, certifications (from `intake.py`; read by scope, question building and the freshness check) |
 | `ai_intake_<org>.json` | The AI usage profile (AI in use, role, producer details, the client's AI areas), from the same intake |
 | `csf_scope.json` | Question type per subcategory, with the reason and any note for the client |
-| `ai_scope.json`, `ai_questions_draft_<bank>.json` | The AI RMF track for the run (scope, the picked questions per bank); the AI RMF sheet goes into `questionnaire_<org>.xlsx` |
-| `csf_question_bank_used.json`, `csf_questions_draft.json` | Copy of the CSF bank used, the picked CSF questions |
+| `ai_scope.json`, `ai_questions_draft_<bank>.json`, `ai_rows.json` | The AI RMF track for the run (scope, the picked questions per bank, the sheet's rows); the AI RMF sheet goes into `questionnaire_<org>.xlsx` |
+| `csf_question_bank_used.json`, `csf_questions_draft.json`, `csf_rows.json` | Copy of the CSF bank used, the picked CSF questions, the CSF sheet's rows |
 | `ai_question_bank_used_<bank>.json` | Copies of the two AI RMF banks used |
-| `external_questions_draft.json`, `external_question_bank_used.json` | The picked External AI questions, and a copy of the External AI bank used |
+| `external_questions_draft.json`, `external_rows.json`, `external_question_bank_used.json` | The picked External AI questions, the sheet's rows, and a copy of the External AI bank used |
 | `questionnaire_<org>.xlsx` | The deliverable workbook with the CSF, AI RMF and External AI sheets |
 | `audit.jsonl` | Timeline of the whole run: every script and agent step, with status (`ok`, `pending`, `rejected`, `error`, `incomplete`), file hashes and the intake answers (sector, certs) |
 

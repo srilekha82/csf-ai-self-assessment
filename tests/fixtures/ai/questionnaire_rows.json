@@ -1,0 +1,5 @@
+{
+ "description": "An empty row layout for the unit tests (their banks are small and made up): every picked subcategory gets the fallback row. tests/test_ai_rmf_scripts.py tests the layout rules on a layout of its own.",
+ "ai_rmf": {},
+ "external": {}
+}

@@ -57,7 +57,7 @@
     "description": "Questions per foundation subcategory: at least min; each group (none, consumer, producer) is asked at most max of them, producers up to producer_only_extra more, asked of producers only (roles ['producer']), where producers' practice really differs (building, training, tuning or releasing their own model: a question consumers get never mentions these, decided by the user 2026-12-02). A consumer or an org with no AI is never asked more than max. A foundation question may carry needs_areas: the AI area ids any of which makes it relevant (e.g. rules for third-party AI services); it is asked only of organisations with at least one of them, [] or absent for every organisation with its roles (decided by the user 2026-12-02); never on a question asked of none. Decided 2026-10-29, extended 2026-12-02. Counted per group since 2026-12-03 (the user's decision): a question may be written for one group only, e.g. the same practice worded for an organisation with no AI and for one that uses AI."
   },
   "ai_system_inventory": {
-    "description": "The AI system inventory (GOVERN 1.6), the one per-system question, answered in its own sheet of questionnaire.xlsx so it reads as a table: one row per AI system, a Yes column per AI area (by its client label, data/ai/area_client_labels.json) and a drop-down per criticality band (docs/ai-rmf-model.md). write_questionnaire.py adds the sheet when the AI questions include the subcategory; the question text points to it and does not repeat the areas or bands. Decided 2026-10-29. The first row is a worked example (example: the system name, the AI areas it involves, and a value per criticality column), shown in grey; Stage 2 skips a row whose system name starts with \"Example\" (decided by the user 2026-12-02).",
+    "description": "The AI system inventory (GOVERN 1.6), the one per-system question, answered in its own sheet of questionnaire.xlsx so it reads as a table: one row per AI system, a Yes column per AI area (by its client label, data/ai/area_client_labels.json) and a drop-down per criticality band (docs/ai-rmf-model.md). write_questionnaire.py adds the sheet when the AI questions include the subcategory; the question text points to it and does not repeat the areas or bands. Decided 2026-10-29. The first row is a worked example (example: the system name, the AI areas it involves, and a value per criticality column), shown in grey; Stage 2 skips a row whose system name starts with \"Example\" (decided by the user 2026-12-02). Legal or regulatory trouble is asked per system here, not as a fifth impact (decided by the user 2026-12-04); `help` is the note on a column's header.",
     "subcategory": "GOVERN 1.6",
     "sheet": "AI systems",
     "instructions": "One row per AI system your organisation uses or builds. Mark Yes under each thing it involves, then answer the columns on the right for it: the worst realistic outcome if it gets things wrong, what it can act with, and the most sensitive data it uses.",
@@ -71,7 +71,12 @@
       "Reputational damage if it gets things wrong": [
         "None",
         "Local",
-        "Public or regulatory"
+        "Public"
+      ],
+      "Legal or regulatory trouble if it gets things wrong": [
+        "None",
+        "A complaint or a contract dispute",
+        "A regulator could act or fine us"
       ],
       "Possible harm to people (injury or loss of life, unfair treatment, harmful advice)": [
         "No",
@@ -111,10 +116,14 @@
       "values": {
         "Financial loss if it gets things wrong": "Under USD 100k",
         "Reputational damage if it gets things wrong": "Local",
+        "Legal or regulatory trouble if it gets things wrong": "A regulator could act or fine us",
         "Possible harm to people (injury or loss of life, unfair treatment, harmful advice)": "Yes",
         "What it can act with": "Read only",
         "Most sensitive data it uses": "Regulated (personal / payment / health data)"
       }
+    },
+    "help": {
+      "Legal or regulatory trouble if it gets things wrong": "Think of the worst realistic case. A regulator could act or fine us: choose it if the AI decides about people (hiring, credit, insurance, health), handles personal or payment data, or falls under data protection law, the EU AI Act or your sector's rules."
     }
   },
   "external_bank": {

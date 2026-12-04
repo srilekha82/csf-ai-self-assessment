@@ -21,6 +21,7 @@ FILES = {
     "AI_SCOPE_RULES": "scope_rules.json", "AI_EVIDENCE_PROMPTS": "evidence_prompts.json",
     "AI_SEVERITY_RULES": "severity_rules.json", "AI_PILOT": "pilot_accepted.json",
     "QUESTIONNAIRE_TEMPLATE": "questionnaire_template.xlsx",
+    "AI_QUESTIONNAIRE_ROWS": "questionnaire_rows.json",
 }
 for module in (config, ai_bank_common, ai_external, ai_mapping, ai_priority, ai_questions, check_freshness, intake,
                pick_questions, prepare_ai_bank, record_bank, sheet_io, write_questionnaire):

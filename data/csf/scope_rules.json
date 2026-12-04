@@ -1,8 +1,8 @@
 {
-  "description": "Policy for how much to ask per CSF subcategory. compute_scope.py works out each subcategory's STATE (a fact: GOVERN, no certification, no related control, what the SoA says about the related controls) and looks it up in `states`; `sector_bumps` then raise a few subcategories one step for the client's sector. When in doubt (a control the SoA excludes, or whose entry cannot be read) the subcategory is asked in full, with a `note` shown to the client. Change policy by editing this file, not the code.",
+  "description": "Policy for how much to ask per CSF subcategory. compute_scope.py works out each subcategory's STATE (a fact: GOVERN, no certification, no related control, what the SoA says about the related controls) and looks it up in `states`; `sector_bumps` mark the subcategories whose priority is raised for the client's sector. When in doubt (a control the SoA excludes, or whose entry cannot be read) the subcategory is asked in full, with a `note` shown to the client. Change policy by editing this file, not the code. Each subcategory is one row of the CSF sheet (decided by the user 2026-12-04): the question type no longer sets how many questions are asked; a state's `note` is the first line of the row's 'Cover in your answer'.",
   "function_order": ["GV", "ID", "PR", "DE", "RS", "RC"],
   "sector_bumps": {
-    "description": "Subcategories asked one step more demandingly for a sector (confirmatory -> gap -> full_discovery): the areas that matter most in that sector. Maintainer judgement.",
+    "description": "The areas that matter most in a sector: their finding is raised one priority level in Stage 2 (compute_scope.py marks them sector_bump). With one row per subcategory a bump no longer adds questions (decided by the user 2026-12-04). Maintainer judgement.",
     "finance": ["DE.CM-01", "PR.DS-01", "PR.DS-02", "RS.MI-01"],
     "healthcare": ["ID.RA-01", "PR.DS-01", "PR.DS-02", "RC.RP-01"],
     "manufacturing_ot": ["DE.CM-01", "PR.PS-01", "RC.RP-01", "RS.MI-01"],
@@ -10,11 +10,7 @@
     "consulting": [],
     "other": []
   },
-  "max_questions": {"full_discovery": 4, "gap": 3, "confirmatory": 2},
   "frames": {
-    "gap": "{cert} covers control(s) {controls}, which partially addresses this area. Beyond that coverage: {text}",
-    "confirmatory": "{cert} should cover control(s) {controls}. Please confirm and provide named evidence: {text}",
-    "no_controls": "existing controls",
     "fallback_question": "How does your organisation address: {outcome}? Who owns this?",
     "fallback_evidence": "Documents or records that show this outcome is achieved, and who owns them."
   },
@@ -41,8 +37,9 @@
       "reason": "{cert}: mapped controls not in SoA (mandatory clauses only) — assuming coverage"
     },
     "implemented": {
-      "type": "gap", "confidence": "high",
-      "reason": "{control} implemented per SoA"
+      "type": "confirmatory", "confidence": "high",
+      "reason": "{control} implemented per SoA",
+      "note": "Your SoA says ISO 27001 control(s) {controls_no} are implemented. Confirm it and name the evidence: your ISO evidence may be enough."
     },
     "applicable_not_implemented": {
       "type": "full_discovery", "confidence": "high",

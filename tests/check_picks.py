@@ -5,12 +5,15 @@ A data check (it needs the committed banks): run it at the end-to-end step, afte
     .venv/bin/python -m unittest discover -s tests -p "check_*.py"
 
 CSF:    every subcategory in scope has questions and none outside it; the right question type; GOVERN always asked in
-        full; "confirm with evidence" questions flagged LOW; no blank, repeated or extra questions; every question from
-        the bank, with CSET's own CSF 2.0 question kept; nothing worded for a certification the organisation lacks.
+        full; "confirm with evidence" questions flagged LOW; no blank or repeated questions; every bank question of the
+        subcategory, CSET's own CSF 2.0 question first, word for word.
 AI RMF: every question is in the bank; each is for a role, producer details and AI areas the organisation has; nothing
         the bank gives this organisation is missing.
 External AI: every client gets every question of every reviewed (pass) subcategory of the bank, word for word, with
         its threat and NIST's implementation examples; nothing else.
+Rows:   one row per subcategory (CSF: the CSF 2.0 question, the scope's note first among the bullets; AI RMF: every
+        picked subcategory in a row, joined ones in their target's, no bullet twice in a client's sheet, the core
+        question for the client's role; External AI: one row per reviewed subcategory with its short threat name).
 Always:  every client, AI in use or not, gets every shadow AI (invisible_usage) question and the External AI questions.
 """
 import json
@@ -23,7 +26,8 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
-from config import AI_BANK_AREAS, AI_QUESTION_BANKS, AI_SCOPE_RULES, CERT_LABELS, CSF_CORE, SCOPE_RULES, load_csf_intake, run_file  # noqa: E402
+from config import (AI_BANK_AREAS, AI_QUESTION_BANKS, AI_QUESTIONNAIRE_ROWS, AI_SCOPE_RULES, CSF_CORE,  # noqa: E402
+                    run_file)
 from pick_questions import ai_client_roles, ai_questions_for  # noqa: E402
 
 CSF_DRAFT = "csf_questions_draft.json"
@@ -51,14 +55,11 @@ def check_csf(run_dir: Path) -> list[str]:
     if draft is None or scope is None or bank is None:
         return ["CSF: csf_questions_draft.json, csf_scope.json and csf_question_bank_used.json must all exist "
                 "(run /csf-questionnaire)"]
-    certs = load_csf_intake(run_dir)["certs"]
-    max_questions = json.loads(SCOPE_RULES.read_text())["max_questions"]
     expected = {e["subcategory_id"]: e["question_type"] for e in scope if e["question_type"] != "skip"}
     got = {e["subcategory_id"]: e for e in draft}
 
     problems = [f"CSF {sid}: in scope ({qtype}) but missing" for sid, qtype in expected.items() if sid not in got]
     problems += [f"CSF {sid}: not in scope (or skip) but has questions" for sid in got if sid not in expected]
-    not_held = [label for cert, label in CERT_LABELS.items() if cert not in certs]
     for sid, e in got.items():
         if sid not in expected:
             continue
@@ -68,13 +69,14 @@ def check_csf(run_dir: Path) -> list[str]:
             problems.append(f"CSF {sid}: question type {qtype}, scope says {expected[sid]}")
         if sid.startswith("GV.") and qtype != "full_discovery":
             problems.append(f"CSF {sid}: GOVERN must be full_discovery, not {qtype}")
-        if qtype == "confirmatory" and not str(e.get("confidence_flag", "")).startswith("LOW"):
-            problems.append(f"CSF {sid}: confirmatory without the LOW confidence flag")
+        low = next(s for s in scope if s["subcategory_id"] == sid)["confidence"] == "low"
+        if qtype == "confirmatory" and low and not str(e.get("confidence_flag", "")).startswith("LOW"):
+            problems.append(f"CSF {sid}: confirmatory with low confidence but without the LOW flag")
         if not isinstance(questions, list):
             continue
-        if qtype in max_questions and len(questions) > max_questions[qtype]:
-            problems.append(f"CSF {sid}: {len(questions)} questions, at most {max_questions[qtype]} for {qtype}")
         candidates = bank["questions"].get(sid, {}).get("candidates", [])
+        if candidates and [q.get("cset_question_id") for q in questions] != [c["cset_question_id"] for c in candidates]:
+            problems.append(f"CSF {sid}: not every bank question of the subcategory, in the bank's order")
         ids = {c.get("cset_question_id") for c in candidates}
         for q in questions:
             qid = q.get("cset_question_id")
@@ -82,12 +84,67 @@ def check_csf(run_dir: Path) -> list[str]:
                 problems.append(f"CSF {sid}: generic fallback question although the bank has questions for it")
             elif qid is not None and qid not in ids:
                 problems.append(f"CSF {sid}: question {qid} is not in the bank for this subcategory")
-            text = str(q.get("question_text", ""))
-            problems += [f"CSF {sid}: worded for {label}, which the organisation does not hold"
-                         for label in not_held if f"Your {label}" in text]
         own = [c["cset_question_id"] for c in candidates if c.get("cset_set") == "NCSF_V2"]
-        if own and own[0] not in {q.get("cset_question_id") for q in questions}:
-            problems.append(f"CSF {sid}: CSET's own CSF 2.0 question ({own[0]}) is missing")
+        if own and own[0] != questions[0].get("cset_question_id"):
+            problems.append(f"CSF {sid}: CSET's own CSF 2.0 question ({own[0]}) is not first")
+        texts = {c["cset_question_id"]: c["question_text"] for c in candidates}
+        problems += [f"CSF {sid}: question {q.get('cset_question_id')} reworded" for q in questions
+                     if q.get("cset_question_id") in texts and q["question_text"] != texts[q["cset_question_id"]]]
+    return problems
+
+
+def check_rows(run_dir: Path) -> list[str]:
+    """The three sheets' rows against the drafts they come from."""
+    problems = []
+    scope = {e["subcategory_id"]: e for e in load(run_dir / "csf_scope.json")}
+    draft = {e["subcategory_id"]: e for e in load(run_dir / CSF_DRAFT)}
+    rows = load(run_dir / "csf_rows.json") or []
+    if [r["row_id"] for r in rows] != [e for e in draft]:
+        problems.append("CSF rows: not one row per subcategory of the draft, in its order")
+    for r in rows:
+        sid, qs = r["row_id"], draft.get(r["row_id"], {}).get("questions", [])
+        note = scope.get(sid, {}).get("note")
+        want = ([note] if note else []) + [q["question_text"] for q in qs[1:]]
+        if not qs or r["question"] != qs[0]["question_text"] or r["bullets"] != want:
+            problems.append(f"CSF row {sid}: the question must be the first bank question and the bullets the note "
+                            "and the others")
+        if not r["label"] or not r["impact"]:
+            problems.append(f"CSF row {sid}: no category or default impact")
+
+    profile = load(run_file(run_dir, "ai_intake"))
+    layout = json.loads(AI_QUESTIONNAIRE_ROWS.read_text())
+    key = profile["role"] if profile["ai_in_use"] == "some" else "consumer"
+    rows = load(run_dir / "ai_rows.json") or []
+    in_rows = [s for r in rows for s in r["subcategories"]]
+    def shown(e):   # a picked question that is a bullet's source (not merged into another row's bullet)
+        texts = [q["question_text"] for q in json.loads((run_dir / f"ai_question_bank_used_{e['bank']}.json")
+                                                         .read_text())["subcategories"][e["subcategory_id"]]["questions"]]
+        dropped = layout["ai_rmf"].get(e["subcategory_id"], {}).get("not_bullets", {})
+        return any(q["question_text"] not in texts or str(texts.index(q["question_text"]) + 1) not in dropped
+                   for q in e["questions"])
+    picked = [e["subcategory_id"] for b in AI_QUESTION_BANKS for e in load(run_dir / f"ai_questions_draft_{b}.json")
+              if shown(e)]
+    problems += [f"AI RMF {sid}: picked but in no row" for sid in picked if sid not in in_rows]
+    problems += [f"AI RMF {sid}: in two rows" for sid in set(in_rows) if in_rows.count(sid) > 1]
+    for r in rows:
+        spec = layout["ai_rmf"].get(r["subcategories"][0], {})
+        q = spec.get("question")
+        if r["question"] != (q[key] if isinstance(q, dict) else q):
+            problems.append(f"AI RMF row {r['row_id']}: not the core question for the client's role ({key})")
+        if r["subcategories"][1:] != [s for s, v in layout["ai_rmf"].items()
+                                      if v.get("joined_into") == r["subcategories"][0] and s in r["subcategories"]]:
+            problems.append(f"AI RMF row {r['row_id']}: joins a subcategory the layout does not join to it")
+        if len(set(r["bullets"])) != len(r["bullets"]) or not r["bullets"]:
+            problems.append(f"AI RMF row {r['row_id']}: no bullet, or a bullet twice")
+    bullets = [b for r in rows for b in r["bullets"]]
+    problems += [f"AI RMF: bullet in two rows: {b[:50]!r}" for b in set(bullets) if bullets.count(b) > 1]
+
+    ext = load(run_dir / "external_rows.json") or []
+    want = [e["subcategory_id"] for e in load(run_dir / "external_questions_draft.json")]
+    if [r["row_id"] for r in ext] != want:
+        problems.append("External AI rows: not one row per subcategory of the draft, in its order")
+    problems += [f"External AI row {r['row_id']}: not its short threat name" for r in ext
+                 if r["label"] != layout["external"][r["row_id"]]["short_name"]]
     return problems
 
 
@@ -221,6 +278,16 @@ class Picks(unittest.TestCase):
                 self.assertEqual(check_csf(run), [])
                 self.assertEqual(check_ai(run), [])
                 self.assertEqual(check_external(run), [])
+                self.assertEqual(check_rows(run), [])
+
+    def test_the_rows_per_client(self):
+        # the sheet sizes the user reviewed (round 3, 2026-12-04): AI RMF rows per typical client; CSF 106 and
+        # External AI 12 for everyone. A change here is a change to the client's questionnaire: review it.
+        want = {"no_cert_no_ai": 12, "iso_unsure_ai": 28, "pci_ai_user": 62, "iso_pci_builder": 68, "iso_soa_both": 67}
+        got = {n: len(load(r / "ai_rows.json")) for n, r in self.runs.items()}
+        self.assertEqual(got, want)
+        self.assertEqual({n: (len(load(r / "csf_rows.json")), len(load(r / "external_rows.json")))
+                          for n, r in self.runs.items()}, {n: (106, 12) for n in self.runs})
 
     def test_every_client_gets_shadow_ai_and_external_ai(self):
         # every organisation, AI in use or not, gets every shadow AI question and the External AI questions
@@ -268,6 +335,13 @@ class Picks(unittest.TestCase):
         ext.append({"subcategory_id": "GV.OC-01", "questions": []})
         (run / "external_questions_draft.json").write_text(json.dumps(ext))
         self.assertIn("not a reviewed subcategory", "\n".join(check_external(run)))
+        rows = json.loads((run / "ai_rows.json").read_text())
+        rows[1]["bullets"].append(rows[1]["bullets"][0])
+        rows.pop(0)
+        (run / "ai_rows.json").write_text(json.dumps(rows))
+        text = "\n".join(check_rows(run))
+        self.assertIn("picked but in no row", text)
+        self.assertIn("a bullet twice", text)
 
 
 if __name__ == "__main__":
