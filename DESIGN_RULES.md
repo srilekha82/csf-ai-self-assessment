@@ -142,7 +142,7 @@ How it works, with a small example (AI area → AI RMF statement → question): 
   prompt only marks it stale. The pilot (`record_bank.py ai-accept-pilot`) is the one human gate.
 - **Profile XLS schemas are fixed by the Stage 2 writer;** reporting reads them as they are.
 - **Every question sheet asks for a scorable answer:** the same columns on every sheet (see The questionnaire). Its
-  first rows are the instructions as short bullets, one a row (the header is row 8), and the headers the client fills carry notes (`data/common/questionnaire_text.json`).
+  first row is the instructions as short bullets, one a line, and the headers the client fills carry notes (`data/common/questionnaire_text.json`).
 
 ## External AI track
 Unknown AI outside the organisation coming in after its information, directly (scrapers, other people's agents and MCP
