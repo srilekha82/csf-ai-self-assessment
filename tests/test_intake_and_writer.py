@@ -300,7 +300,7 @@ class Workbook(unittest.TestCase):
         self.write("csf", csf, out)      # then CSF: used to wipe the AI sheet
         self.write("csf", csf, out)      # and a CSF re-run must keep it
         wb = openpyxl.load_workbook(out)
-        self.assertEqual(self.visible(wb), ["Read me", "CSF Questionnaire", "AI RMF Questionnaire", "AI areas",
+        self.assertEqual(self.visible(wb), ["Read me", "CSF Questionnaire", "AI RMF Questionnaire",
                                             "External AI Questionnaire"])
         self.assertEqual(wb["AI RMF Questionnaire"].max_row, 3)          # instruction line, headers, one row
         self.assertEqual(wb["CSF Questionnaire"].max_row, 3)
@@ -331,8 +331,11 @@ class Workbook(unittest.TestCase):
                          {"AI threat": "Sign-ins", "Cover in your answer": "• b1\n• b2\nShow: ev",
                           "Default impact": "Operations", "CIS Reference": "CIS 8.11", "Status": None,
                           "Who does it (team)": None})
+        self.assertEqual(ws["B3"].comment.text, "t PR")                   # the threat is explained on its cell
+        notes = {c.value for c in ws[2] if c.comment}
+        self.assertTrue(set(head[:12]) <= notes)                          # every column explained in its header note
         readme = [r[0].value for r in wb["Read me"].iter_rows()]
-        self.assertIn("Sign-ins", readme)                                 # the threat is explained in the file
+        self.assertIn("External AI Questionnaire", readme)                # the Read me explains the sheets
         lists = {str(dv.sqref).split(":")[0].rstrip("0123456789"): dv.formula1 for dv in ws.data_validations.dataValidation}
         self.assertEqual(lists["E"], '"' + ",".join(WQ.TEXT["status_values"]) + '"')
         self.assertEqual(lists["G"], '"' + ",".join(WQ.TEXT["teams"]) + '"')
@@ -346,12 +349,12 @@ class Workbook(unittest.TestCase):
         self.write("ai", ai, out)
         inv = json.loads(AI_QUESTION_RULES.read_text())["ai_system_inventory"]
         self.assertEqual(self.visible(openpyxl.load_workbook(out)), ["Read me", "CSF Questionnaire",
-                                                                     "AI RMF Questionnaire", "AI areas",
+                                                                     "AI RMF Questionnaire",
                                                                      "External AI Questionnaire"])
         ai.write_text(json.dumps(self.rows("GOVERN", inv["subcategory"], "Do you keep a list of ...")))
         self.write("ai", ai, out)                                         # a re-run that asks it shows the sheet again
         wb = openpyxl.load_workbook(out)
-        self.assertEqual(self.visible(wb), ["Read me", "CSF Questionnaire", "AI RMF Questionnaire", "AI areas",
+        self.assertEqual(self.visible(wb), ["Read me", "CSF Questionnaire", "AI RMF Questionnaire",
                                             "External AI Questionnaire", inv["sheet"]])
         ws = wb[inv["sheet"]]
         header, example = [c.value for c in ws[2]], [c.value for c in ws[3]]
