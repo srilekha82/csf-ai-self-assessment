@@ -2,7 +2,7 @@
 
 The detail behind the short `README.md`: every command, script, data file and the glossary.
 
-Stage 1 of an AI and cybersecurity assessment pipeline. Given an organisation's profile (sector, certifications, optional ISO 27001 SoA) it produces one questionnaire (`questionnaire_<org>.xlsx`) to send to control owners, with three sheets: a tailored NIST CSF 2.0 sheet, a NIST AI RMF 1.0 sheet scoped by how the org uses AI, and an External AI sheet every org gets (what AI outside it changes for a CSF outcome). The client sees one questionnaire; the tracks are internal. In Stage 2 the answers become profile XLS files (CSF profile, AI RMF profile). Rules for changing the repo are in `DESIGN_RULES.md`; `CLAUDE.md` is the short operating guide. Pipeline design: `docs/architecture.md`.
+Stage 1 of an AI and cybersecurity assessment pipeline. Given an organisation's profile (sector, certifications, AI use) it produces one questionnaire (`questionnaire_<org>.xlsx`) to send to control owners, with three sheets: a tailored NIST CSF 2.0 sheet, a NIST AI RMF 1.0 sheet scoped by how the org uses AI, and an External AI sheet every org gets (what AI outside it changes for a CSF outcome). The client sees one questionnaire; the tracks are internal. In Stage 2 the answers become profile XLS files (CSF profile, AI RMF profile). Rules for changing the repo are in `DESIGN_RULES.md`; `CLAUDE.md` is the short operating guide. Pipeline design: `docs/architecture.md`.
 
 ```
 Question banks  →  Stage 1: Questionnaire  →  Stage 2: Answers        →  Stage 3: reports
@@ -36,7 +36,7 @@ Rules and wording live in data files, not code. Each file's own `description` sa
 | To change | File (key) | Then |
 |---|---|---|
 | Which CSET question sets go to which sector; which questions are left out | `data/csf/bank_rules.json` (`sector_by_model`, `reject_flags`, `statement_only_text`) | `/build-csf-bank` (scripts only), then the data checks |
-| Question type per state, the SoA line shown to the client (a state's note), the fallback question and evidence line, sector bumps (a priority raise), how the SoA is read | `data/csf/scope_rules.json` | Nothing: the next client run uses it |
+| Question type per state (hidden, for the assessor), the fallback question and evidence line, sector bumps (a priority raise), the ISO 27001 controls an SoA may list (for Stage 2) | `data/csf/scope_rules.json` | Nothing: the next client run uses it |
 | How the AI RMF and External AI sheets show the bank questions: one row per subcategory, core question per role, bullets, themes, joined rows, short threat names | `data/ai/questionnaire_rows.json` | Run the data checks: they fail until every bank question is a bullet's source or in `not_bullets` |
 | The default impact of each CSF category (used when the client leaves the impact columns blank) | `data/csf/category_impacts.json` | Nothing |
 | The questionnaire's client text: columns and their header notes, the Read me, drop-down lists, instructions | `data/common/questionnaire_text.json` | Update `templates/questionnaire_template.xlsx` to match (data check) |
@@ -76,8 +76,8 @@ Rules and wording live in data files, not code. Each file's own `description` sa
 
 | Command | What it does |
 |---|---|
-| `/generate-questions` | The whole flow: intake (numbered choices) → bank age check (stops if a bank is missing or too old) → `/csf-questionnaire` → `/ai-questionnaire` → one `questionnaire_<org>.xlsx`. Stops at the SoA question and to confirm the SoA columns. Send the XLSX to control owners. |
-| `/csf-questionnaire` | The CSF sheet for a run folder: SoA question (and confirming its columns), scope, questions from the bank, check, sheet. Writes `csf_scope.json`, `csf_questions_draft.json`, `csf_rows.json` and the CSF sheet of `questionnaire_<org>.xlsx`. |
+| `/generate-questions` | The whole flow: intake (numbered choices) → bank age check (stops if a bank is missing or too old) → `/csf-questionnaire` → `/ai-questionnaire` → one `questionnaire_<org>.xlsx`. Send the XLSX to control owners. |
+| `/csf-questionnaire` | The CSF sheet for a run folder: scope, questions from the bank, check, sheet. Writes `csf_scope.json`, `csf_questions_draft.json`, `csf_rows.json` and the CSF sheet of `questionnaire_<org>.xlsx`. |
 | `/ai-questionnaire` | The AI RMF sheet for a run folder: picks the client's questions by role, producer details and AI areas from `ai_intake_<org>.json`, checks them, writes the sheet. Writes `ai_scope.json`, `ai_questions_draft_<foundation|areas>.json`, `ai_rows.json` and the AI RMF sheet of `questionnaire_<org>.xlsx`. |
 | `/build-csf-bank` | Builds the six CSF question banks, all sectors together, from the CSET repo (occasional; reused by every engagement). |
 | `/ai-mapping` | Maps each AI area to the AI RMF subcategories that check it, with the CIS safeguards that prove them (`data/ai/mapping.json`); you review and accept it. Rarely redone. |
@@ -99,7 +99,7 @@ Sectors: `healthcare`, `finance`, `manufacturing_ot`, `saas_cloud`, `consulting`
 
 1. `intake.py` asks once, as numbered choices: org, sector, certs, the AI usage profile (AI in use none / some / unsure, then "How do you use AI?" and "What does your AI include?", which give the client's AI areas), and for an organisation that builds its own model the two producer details. It writes `csf_intake_<org>.json` (org, date, sector, certifications: the CSF sheet is picked from these) and `ai_intake_<org>.json` (the AI answers: the AI RMF sheet is picked from these); every later step reads them.
 2. `check_bank_age.py --run <run>` checks the build date of the CSF bank of the sector and the two AI RMF banks against the limits in `data/metadata.json` (`question_banks`: CSF 365 days, AI 90). If a bank is missing or too old the run stops and names the command to rebuild it (`/build-csf-bank`, `/build-ai-bank`); a client run never rebuilds a bank. It needs no source files.
-3. `/csf-questionnaire`: with ISO 27001 held, an agent reads the SoA in any format (PDF, Excel, Word, CSV) with `prompts/soa_reader.md`, `record_soa.py` checks every entry against the ISO 27001:2022 controls and writes `soa_parsed.json`, and the user confirms the summary it prints (counts, unclear entries, the Annex A controls the SoA does not list). `compute_scope.py` gives each subcategory a type: `full_discovery`, `gap` (cert covers it, ask what goes beyond) or `confirmatory` (cert should cover it, ask for evidence); policy is in `data/csf/scope_rules.json`. When in doubt (a control the SoA excludes or whose entry cannot be read) it asks in full, with a note that the client may answer "Not applicable" with the reason. Every subcategory is one row whatever its type: the type and confidence are kept for the assessor, and a control the SoA says is implemented adds a line asking the client to confirm it with evidence. `pick_questions.py (--framework csf)` takes the bank's questions word for word, producing `csf_questions_draft.json` and `csf_rows.json` (CSET's CSF 2.0 question, the sector's other CSET questions as bullets).
+3. `/csf-questionnaire`: `compute_scope.py` gives each subcategory a type from the certifications held: `full_discovery` (ask everything) or `confirmatory` (a certification held relates to it: its evidence may be enough, confidence LOW); policy is in `data/csf/scope_rules.json`. Every subcategory is one row whatever its type: the type and confidence are hidden columns for the assessor and change nothing the client sees. The ISO 27001 SoA is not read here (decided 2026-12-05): it is evidence, read in Stage 2 (`record_soa.py` is kept for it). `pick_questions.py (--framework csf)` takes the bank's questions word for word, producing `csf_questions_draft.json` and `csf_rows.json` (CSET's CSF 2.0 question, the sector's other CSET questions as bullets).
 4. `/ai-questionnaire`: see below.
 5. Each command ends with `write_questionnaire.py`, which writes that framework's sheet of `questionnaire_<org>.xlsx` (each replaces only its own sheet). Questions are reviewed once, when the banks are built, never per run; the picking is fixed rules, checked by `tests/check_picks.py` (nothing missing, right question types and flags, every question from the bank, nothing for a role, AI area or certification the org does not have).
 
@@ -136,11 +136,7 @@ flowchart TD
     AGE -- ok --> CQ["/csf-questionnaire"]:::cmd
     AGE -- ok --> AQ["/ai-questionnaire"]:::cmd
 
-    CQ -- "ISO 27001 held" --> SOAR["agent: soa_reader.md<br/><small>reads: the SoA, any format</small>"]:::agent --> SOA["record_soa.py<br/><small>checks every entry</small>"]:::script --> SOAJ([soa_parsed.json]):::file
-    SOAJ --> OK1["you: confirm the summary"]:::you
-    OK1 -- "an entry is wrong: the agent corrects it" --> SOAR
-    OK1 -- right --> SC["compute_scope.py<br/><small>also reads: csf_intake_<org>.json</small>"]:::script
-    CQ --> SC
+    CQ --> SC["compute_scope.py<br/><small>also reads: csf_intake_<org>.json</small>"]:::script
     SC --> SCJ([csf_scope.json]):::file --> BQ["pick_questions.py --framework csf<br/><small>also reads: csf_intake_<org>.json, the CSF bank</small>"]:::script
     BQ --> CD([csf_rows.json]):::file
 
@@ -238,8 +234,8 @@ data/
 ├── csf/
 │   ├── source/csf2.xlsx     NIST CPRT export (refreshed about yearly)
 │   ├── csf2_core.json       CSF 2.0 subcategories and examples
-│   ├── scope_rules.json     state → question type and SoA line, sector bumps, function order; the
-│   │                        ISO 27001:2022 controls an SoA may list (soa)
+│   ├── scope_rules.json     state → question type, sector bumps, function order; the ISO 27001:2022
+│   │                        controls an SoA may list (soa, for Stage 2)
 │   ├── bank_rules.json      how CSET questions are flagged and picked when a CSF bank is built: sector of each
 │   │                        question set, reject flags, the text shown for a practice with no question
 │   ├── crosswalks/          ISO 27001, PCI DSS and CIS Controls v8.1 mappings (from NIST's file)
@@ -274,11 +270,9 @@ One folder per engagement. It holds client data, so keep it out of any shared re
 
 | File | What |
 |---|---|
-| `inputs/soa_original.xlsx` | Client SoA (if provided) |
-| `soa_parsed.json` | The parsed SoA |
 | `csf_intake_<org>.json` | Org, date, sector, certifications (from `intake.py`; read by scope, question building and the freshness check) |
 | `ai_intake_<org>.json` | The AI usage profile (AI in use, role, producer details, the client's AI areas), from the same intake |
-| `csf_scope.json` | Question type per subcategory, with the reason and any note for the client |
+| `csf_scope.json` | Question type per subcategory, with the reason and confidence (for the assessor) |
 | `ai_scope.json`, `ai_questions_draft_<bank>.json`, `ai_rows.json` | The AI RMF track for the run (scope, the picked questions per bank, the sheet's rows); the AI RMF sheet goes into `questionnaire_<org>.xlsx` |
 | `csf_question_bank_used.json`, `csf_questions_draft.json`, `csf_rows.json` | Copy of the CSF bank used, the picked CSF questions, the CSF sheet's rows |
 | `ai_question_bank_used_<bank>.json` | Copies of the two AI RMF banks used |
@@ -288,7 +282,7 @@ One folder per engagement. It holds client data, so keep it out of any shared re
 
 ### Tests
 
-`tests/fixtures/` has `sample_soa.xlsx`. `templates/` has `questionnaire_template.xlsx`, the questionnaire layout each run copies and fills (change its look in Excel), and the two empty profile XLS files that Stage 2 fills (a copy per run, in the run folder, never committed): `csf_org_profile_template.xlsx` (NIST's CSF 2.0 Organizational Profile template, emptied; source in `data/metadata.json`: sheet "Current and Target Profile", 19 columns, the CSF ids and outcomes, NIST's column descriptions) and `ai_rmf_profile_template.xlsx` (sheet "AI RMF Profile", 11 columns, the AI RMF ids and outcomes). Both carry only headers, ids and outcome text; keep their cell colours (the framework colours). `.venv/bin/python -m unittest discover -s tests` runs the unit tests (`test_*.py`): the intake, the SoA reader, scope, both question pickers, the questionnaire writer, the bank build scripts and the review sheets, on their own inputs (stores redirected to a temp dir, so the tests never change `data/`). `-p "check_*.py"` runs the data checks on the committed data: typical clients picked from the committed banks (`check_picks.py`), the banks' build dates, and that the data files and the questionnaire template agree (`check_data.py`).
+`tests/fixtures/` has `sample_soa.xlsx` (for the SoA reader, Stage 2). `templates/` has `questionnaire_template.xlsx`, the questionnaire layout each run copies and fills (change its look in Excel), and the two empty profile XLS files that Stage 2 fills (a copy per run, in the run folder, never committed): `csf_org_profile_template.xlsx` (NIST's CSF 2.0 Organizational Profile template, emptied; source in `data/metadata.json`: sheet "Current and Target Profile", 19 columns, the CSF ids and outcomes, NIST's column descriptions) and `ai_rmf_profile_template.xlsx` (sheet "AI RMF Profile", 11 columns, the AI RMF ids and outcomes). Both carry only headers, ids and outcome text; keep their cell colours (the framework colours). `.venv/bin/python -m unittest discover -s tests` runs the unit tests (`test_*.py`): the intake, the SoA reader, scope, both question pickers, the questionnaire writer, the bank build scripts and the review sheets, on their own inputs (stores redirected to a temp dir, so the tests never change `data/`). `-p "check_*.py"` runs the data checks on the committed data: typical clients picked from the committed banks (`check_picks.py`), the banks' build dates, and that the data files and the questionnaire template agree (`check_data.py`).
 
 ## Status
 
@@ -311,9 +305,9 @@ One folder per engagement. It holds client data, so keep it out of any shared re
 | **AI area** | A way AI is used (internal process, code generation, customer-facing, vendor AI, model building, invisible usage) or a part of the AI ecosystem (input, output, test, tuning and evaluation data, model, source data, MCP / tools, agent, hosting). 14 in all, decided by a person in `data/ai/authoring/ai_areas.xlsx` (two tabs: Usage and Components). |
 | **Mapping row** | One AI area x one AI RMF subcategory (MAP, MEASURE or MANAGE): why that subcategory matters for the area, its impact, and the CIS safeguards that can serve as evidence. Area questions are written per row. All rows together are the **mapping** (`data/ai/mapping.json`). |
 | **Foundation** | GOVERN and 12 other subcategories about how the organisation runs AI risk management: asked once for the organisation, never per area. |
-| **Question type** | Set per subcategory at engagement time. `full_discovery`: nothing is covered, ask everything. `gap`: a certification covers the standard part, ask what goes beyond it. `confirmatory`: a certification should cover it, ask for evidence. A subcategory is never skipped. Every AI RMF question is `full_discovery`: it asks about AI, so certifications change nothing there. |
+| **Question type** | Set per subcategory at engagement time. `full_discovery`: nothing is covered, ask everything. `confirmatory`: a certification held relates to it, so its evidence may be enough (hidden, for the assessor; the client sees the same row). (`gap` is a defined type no state uses today.) A subcategory is never skipped. Every AI RMF question is `full_discovery`: it asks about AI, so certifications change nothing there. |
 | **Sector** | The client's industry; it picks the CSF bank: healthcare, finance, manufacturing_ot, saas_cloud, consulting, other. |
-| **SoA** | The client's ISO 27001 Statement of Applicability. It sets CSF question types for ISO-mapped subcategories. |
+| **SoA** | The client's ISO 27001 Statement of Applicability. Not read in Stage 1: it is evidence for the answers, read in Stage 2 (`record_soa.py`). |
 | **AI in use** | `none`, `some` or `unsure`. `unsure` is asked as a consumer and as an org with no AI; the questions discover what AI is used. `none` gets the AI policy and shadow-AI questions only. |
 | **Producer / consumer** | Consumer: uses AI built by others (a vendor model, an API, AI inside products). Producer: builds or tunes its own model, from scratch or on an existing model, for itself or to give to others. Each question is tagged with the roles it is for; an organisation can be both. |
 | **Producer details** | Two follow-up answers for an organisation that builds its own model: is it built on an existing model (then it gets questions about that base model), and is it given to others (then it gets questions about releasing it). Stored as `producer_flags` in the data. |

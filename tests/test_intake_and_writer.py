@@ -145,35 +145,32 @@ class Intake(unittest.TestCase):
             OPT.load_csf_intake(self.tmp / "missing")
 
 
-class ScopeWhenInDoubt(unittest.TestCase):
-    """An SoA exclusion or an unreadable SoA entry: the subcategory is asked in full, with a note for the client."""
+class ScopeFromCertifications(unittest.TestCase):
+    """The scope comes from the certifications held; the ISO 27001 SoA is not read in Stage 1 (it is Stage 2 evidence)."""
 
-    def test_excluded_and_unreadable_controls_are_asked_in_full_with_a_note(self):
+    def test_iso_related_subcategories_are_confirmatory_low_and_an_soa_changes_nothing(self):
         run = Path(tempfile.mkdtemp()) / "Acme_Corp_2026-10-14"
         run.mkdir()
         run_file(run, "csf_intake").write_text(json.dumps({"org": "Acme Corp", "date": "2026-10-14", "sector": "finance",
                                                          "certs": ["iso27001"]}))
-        (run / "soa_parsed.json").write_text(json.dumps([
-            {"control_id": "Annex A Controls: 5.20", "control_id_raw": "5.20", "applicable": False,
-             "applicable_raw": "No", "exclusion_reason": "No suppliers handle data", "implemented": None},
-            {"control_id": "Annex A Controls: 5.9", "control_id_raw": "5.9", "applicable": None,
-             "applicable_raw": "tbd", "exclusion_reason": None, "implemented": None},
-            {"control_id": "Annex A Controls: 5.1", "control_id_raw": "5.1", "applicable": True,
-             "applicable_raw": "Yes", "exclusion_reason": None, "implemented": True}]))
-        p = __import__("subprocess").run([sys.executable, str(ROOT / "scripts" / "compute_scope.py"), str(run)],
-                                         capture_output=True, text=True)
+        compute = lambda: __import__("subprocess").run(  # noqa: E731
+            [sys.executable, str(ROOT / "scripts" / "compute_scope.py"), str(run)], capture_output=True, text=True)
+        p = compute()
         self.assertEqual(p.returncode, 0, p.stderr)
-        scope = {e["subcategory_id"]: e for e in json.loads((run / "csf_scope.json").read_text())}
-        excluded = [e for e in scope.values() if e["state"] == "excluded"]
-        self.assertTrue(excluded and all(e["question_type"] == "full_discovery" for e in excluded))
-        self.assertIn('5.20: "No suppliers handle data"', excluded[0]["note"])
-        self.assertEqual((scope["ID.AM-01"]["state"], scope["ID.AM-01"]["question_type"]), ("unreadable", "full_discovery"))
-        self.assertIn('could not be read ("tbd")', scope["ID.AM-01"]["note"])
-        self.assertEqual(scope["GV.OC-01"]["note"], "")                     # GOVERN: no note
-        implemented = [e for e in scope.values() if e["state"] == "implemented"]
-        self.assertTrue(implemented and all(e["question_type"] == "confirmatory" and e["confidence"] == "high"
-                                            for e in implemented))
-        self.assertTrue(implemented[0]["note"].startswith("Your SoA says ISO 27001 control(s) 5.1"))   # the SoA line
+        before = (run / "csf_scope.json").read_text()
+        scope = {e["subcategory_id"]: e for e in json.loads(before)}
+        self.assertEqual({e["state"] for e in scope.values()}, {"govern", "mapped"})       # ISO relates to every ID..RC
+        self.assertEqual((scope["GV.OC-01"]["question_type"], scope["GV.OC-01"]["confidence"]), ("full_discovery", "high"))
+        mapped = [e for e in scope.values() if e["state"] == "mapped"]
+        self.assertTrue(mapped and all(e["question_type"] == "confirmatory" and e["confidence"] == "low"
+                                       for e in mapped))
+        self.assertFalse(any("note" in e for e in scope.values()))           # nothing for the client
+        # an SoA left in the run folder is not read
+        (run / "soa_parsed.json").write_text(json.dumps([
+            {"control_id": "Annex A Controls: 5.9", "control_id_raw": "5.9", "applicable": False,
+             "applicable_raw": "No", "exclusion_reason": "x", "implemented": None}]))
+        self.assertEqual(compute().returncode, 0)
+        self.assertEqual((run / "csf_scope.json").read_text(), before)
         # a sector bump marks the subcategory for a higher priority; it no longer changes what is asked
         self.assertTrue(scope["DE.CM-01"]["sector_bump"] and not scope["DE.CM-03"]["sector_bump"])
         self.assertFalse(any("bump" in e["reason"] for e in scope.values()))

@@ -3,11 +3,11 @@ Checks and stores what an agent read from the organisation's ISO 27001 Statement
 (PDF, Excel, Word, CSV), as the run's soa_parsed.json. It decides nothing about the SoA: the agent reads it
 (prompts/soa_reader.md), this script checks every entry, and the person confirms the summary it prints.
 
-Why:       with ISO 27001 held, the SoA says which controls apply and are implemented, which changes how the CSF
-           questions are asked. SoAs come in many formats and layouts, so an agent reads them; a wrong or guessed entry
-           would change the client's scope, so the whole file is rejected if any entry is wrong, and a value the
-           agent could not read for certain is stored as unknown (null), which asks that control's questions in full.
-Called by: /csf-questionnaire (step 2), when ISO 27001 is held
+Why:       with ISO 27001 held, the SoA says which controls apply and are implemented: evidence for the CSF answers.
+           It is not read in Stage 1 (decided by the user 2026-12-05); kept for the Stage 2 answer flow. SoAs come in many formats and layouts, so an agent reads them; a wrong or guessed entry
+           would mislead the answers, so the whole file is rejected if any entry is wrong, and a value the agent
+           could not read for certain is stored as unknown (null).
+Called by: nothing yet: the Stage 2 answer flow (not built), when ISO 27001 is held
 Input:     the SoA file the user gives; the agent's draft (prompts/soa_reader.md); the ISO 27001 controls an SoA may
            list (data/csf/scope_rules.json soa: Annex A by theme, and the mandatory clauses NIST's ISO 27001 references
            use, data/csf/crosswalks/olir_iso27001.json)
@@ -22,11 +22,11 @@ The draft is a JSON list, one entry per control the SoA lists:
   applicable_raw   the SoA's own words for applicability (needed when applicable is null)
   exclusion_reason the SoA's reason when a control is not applicable, else null
   implemented      true / false, or null when the SoA has no such information or it is unclear
-soa_parsed.json keeps these and adds control_id (e.g. "Annex A Controls: 5.10"), the form compute_scope.py reads.
+soa_parsed.json keeps these and adds control_id (e.g. "Annex A Controls: 5.10"), the form the crosswalks use.
 
 Exit 1, storing nothing, if any entry is wrong: an id that is not an ISO 27001:2022 control, a control twice, a value
 that is not true / false / null, an unknown applicability without the SoA's words. On success it prints the counts and
-the Annex A controls the SoA does not list, for the person to confirm before the scope is computed.
+the Annex A controls the SoA does not list, for the person to confirm before it is used.
 """
 
 import argparse

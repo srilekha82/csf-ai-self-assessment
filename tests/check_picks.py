@@ -11,7 +11,7 @@ AI RMF: every question is in the bank; each is for a role, producer details and 
         the bank gives this organisation is missing.
 External AI: every client gets every question of every reviewed (pass) subcategory of the bank, word for word, with
         its threat and NIST's implementation examples; nothing else.
-Rows:   one row per subcategory (CSF: the CSF 2.0 question, the scope's note first among the bullets; AI RMF: every
+Rows:   one row per subcategory (CSF: the CSF 2.0 question, the sector's other CSET questions as bullets; AI RMF: every
         picked subcategory in a row, joined ones in their target's, no bullet twice in a client's sheet, the core
         question for the client's role; External AI: one row per reviewed subcategory with its short threat name).
 Always:  every client, AI in use or not, gets every shadow AI (invisible_usage) question and the External AI questions.
@@ -102,7 +102,6 @@ def check_csf(run_dir: Path) -> list[str]:
 def check_rows(run_dir: Path) -> list[str]:
     """The three sheets' rows against the drafts they come from."""
     problems = []
-    scope = {e["subcategory_id"]: e for e in load(run_dir / "csf_scope.json")}
     draft = {e["subcategory_id"]: e for e in load(run_dir / CSF_DRAFT)}
     rows = load(run_dir / "csf_rows.json") or []
     if [r["row_id"] for r in rows] != [e for e in draft]:
@@ -110,13 +109,10 @@ def check_rows(run_dir: Path) -> list[str]:
     shown = set()   # a sector question shown under an earlier row is not repeated (rows are in CSF order)
     for r in rows:
         sid, qs = r["row_id"], draft.get(r["row_id"], {}).get("questions", [])
-        note = scope.get(sid, {}).get("note")
         details = [q["question_text"] for q in qs[1:] if q["question_text"] not in shown]
         shown.update(details)
-        want = ([note] if note else []) + details
-        if not qs or r["question"] != qs[0]["question_text"] or r["bullets"] != want:
-            problems.append(f"CSF row {sid}: the question must be the first bank question and the bullets the note "
-                            "and the others")
+        if not qs or r["question"] != qs[0]["question_text"] or r["bullets"] != details:
+            problems.append(f"CSF row {sid}: the question must be the first bank question and the bullets the others")
         if not r["label"] or not r["impact"]:
             problems.append(f"CSF row {sid}: no category or default impact")
 
@@ -248,7 +244,7 @@ def script(name, *args):
     return r
 
 
-# Typical clients: intake answers as menu numbers (see data/common/intake_options.json), and an optional SoA.
+# Typical clients: intake answers as menu numbers (see data/common/intake_options.json).
 CLIENTS = {
     "no_cert_no_ai":   ["--sector", "5", "--certs", "1", "--data-sensitivity", "1", "--ai-in-use", "1"],
     "iso_unsure_ai":   ["--sector", "2", "--certs", "2", "--data-sensitivity", "4", "--ai-in-use", "3"],
@@ -256,23 +252,14 @@ CLIENTS = {
                         "--ai-components", "1"],
     "iso_pci_builder": ["--sector", "4", "--certs", "2 3", "--data-sensitivity", "3", "--ai-in-use", "2", "--role", "2",
                         "--built-on-existing-model", "1", "--given-to-others", "1", "--ai-components", "3 4"],
-    "iso_soa_both":    ["--sector", "3", "--certs", "2", "--data-sensitivity", "4", "--ai-in-use", "2", "--role", "3",
+    "iso_ai_both":     ["--sector", "3", "--certs", "2", "--data-sensitivity", "4", "--ai-in-use", "2", "--role", "3",
                         "--built-on-existing-model", "2", "--given-to-others", "2", "--ai-usage", "3",
                         "--ai-components", "2"],
 }
-SOA = [{"control_id": "Annex A Controls: 5.1", "control_id_raw": "5.1", "applicable": True, "applicable_raw": "Yes",
-        "exclusion_reason": None, "implemented": True},
-       {"control_id": "Annex A Controls: 5.20", "control_id_raw": "5.20", "applicable": False, "applicable_raw": "No",
-        "exclusion_reason": None, "implemented": None}]
-
-
 def make_run(runs: Path, name: str) -> Path:
     script("intake.py", "write", "--org", name, *CLIENTS[name], "--ai-energy", "3", "--date", "2026-11-17", "--runs-dir", runs)
     run = runs / f"{name}_2026-11-17"
-    scope = ["compute_scope.py", run]
-    if name == "iso_soa_both":
-        (run / "soa_parsed.json").write_text(json.dumps(SOA))
-    script(*scope)
+    script("compute_scope.py", run)
     script("pick_questions.py", run, "--framework", "csf")
     script("pick_questions.py", run, "--framework", "ai")
     script("pick_questions.py", run, "--framework", "external")
@@ -300,7 +287,7 @@ class Picks(unittest.TestCase):
     def test_the_rows_per_client(self):
         # the sheet sizes the user reviewed (round 3, 2026-12-04): AI RMF rows per typical client; CSF 106 and
         # External AI 12 for everyone. A change here is a change to the client's questionnaire: review it.
-        want = {"no_cert_no_ai": 12, "iso_unsure_ai": 28, "pci_ai_user": 62, "iso_pci_builder": 68, "iso_soa_both": 67}
+        want = {"no_cert_no_ai": 12, "iso_unsure_ai": 28, "pci_ai_user": 62, "iso_pci_builder": 68, "iso_ai_both": 67}
         got = {n: len(load(r / "ai_rows.json")) for n, r in self.runs.items()}
         self.assertEqual(got, want)
         self.assertEqual({n: (len(load(r / "csf_rows.json")), len(load(r / "external_rows.json")))
@@ -327,7 +314,9 @@ class Picks(unittest.TestCase):
         self.assertEqual(len(set(sizes.values())), len(sizes), sizes)
         types = {json.dumps(sorted((e["subcategory_id"], e["question_type"])
                                    for e in json.loads((r / "csf_scope.json").read_text()))) for r in self.runs.values()}
-        self.assertGreaterEqual(len(types), 4)
+        # CSF scope by certification only (no SoA in Stage 1): none, PCI DSS, ISO 27001; ISO + PCI gives PCI's types
+        # (the most demanding type wins)
+        self.assertGreaterEqual(len(types), 3)
 
     def test_the_checks_catch_a_wrong_pick(self):
         # the checks themselves must fail on a broken draft

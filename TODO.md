@@ -38,6 +38,9 @@ the AI banks are next.
    priority raise for Stage 2; CSF category impacts; legal or regulatory trouble as an AI systems column; a
    self-contained file (Read me, AI areas with Usage / Component and "covered elsewhere", a hidden Run sheet).
    **Next: the final end-to-end run** on the five clients, to check the real workbooks.
+   **SoA dropped from Stage 1 (2026-12-05, the user's decision):** no SoA question or reading in `/csf-questionnaire`;
+   certifications alone set the hidden question type and confidence. `record_soa.py` and `prompts/soa_reader.md` are
+   kept, unused, for Stage 2.
 5. **Docs refactor** (after step 4): each fact in one place. A script's own header (what it does, Called by / Input / Output, how to
    run it) and the guide's diagrams (how the scripts fit together); the guide's step lists and tables point to them
    instead of repeating them. Bring up to date:
@@ -55,8 +58,10 @@ the AI banks are next.
 ## Stage 2: answers → profile XLS — next
 - Freeze the Stage 1 → Stage 2 contract first: questionnaire columns, stable ids for the AI and External AI
   questions, answer format, scale, comparing runs.
-- Inputs: the ISO SoA, the org's documents (policies, AI governance document, operating records) and a knowledgeable
-  person's answers.
+- Inputs: the ISO SoA (read with `prompts/soa_reader.md` and `record_soa.py`, kept from Stage 1), the org's documents
+  (policies, AI governance document, operating records) and a knowledgeable person's answers. To decide in the
+  contract: how the SoA's status (Implemented / Partial / Planned) and exclusions set a starting answer and cap the
+  level (a claim of intent or design until operating evidence backs it).
 - Test data: a generator of fictitious companies (`tests/generator/`), with outputs and their `truth.json` under
   `tests/fixtures/companies/<name>/`. The pipeline never imports it. Build one company end to end first.
 - Answer flow: ingest documents with metadata, retrieve per question, extract cited claims, draft the answer or record
@@ -73,7 +78,7 @@ One report per profile XLS (CSF, AI RMF) and a page linking both, built from scr
 
 ## Parked
 - Unit tests for each `compute_scope.py` state (today it is tested end to end, through `tests/check_picks.py`'s five
-  typical clients, and for its SoA judgement checks).
+  typical clients, and for its certification states).
 - With the prompt review: store review reasons in the AI banks as a list per question instead of one joined text
   (removes about 40 lines of splitting and joining in `ai_questions.py`).
 - A small evaluation set (20–30 questions with known verdicts) to measure prompt changes; seed it from the pilot.

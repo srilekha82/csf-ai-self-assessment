@@ -1,6 +1,6 @@
 """Run: .venv/bin/python -m unittest discover -s tests -v
 
-The CSF scripts' fixes from the design note's code review: recording an SoA an agent read, CSET replay order and freshness, SoA judgement
+The CSF scripts' fixes from the design note's code review: recording an SoA an agent read, CSET replay order and freshness, judgement
 validation, fields the reviewer may not change, the intake date. Everything is written to a temp dir."""
 
 import json
@@ -90,15 +90,6 @@ class CsetReplay(unittest.TestCase):
             self.assertEqual(EX.freshness(out, Path("."), "1" * 40), "extract")
         finally:
             EX.sql_changed = old
-
-
-class SoaControlState(unittest.TestCase):
-    def test_what_the_soa_says_gives_the_state(self):
-        row = lambda applicable, implemented=None: {"applicable": applicable, "implemented": implemented}
-        self.assertEqual([CS.soa_control_state(r) for r in (row(True, True), row(True, False), row(True), row(False),
-                                                             row(None))],
-                         ["implemented", "applicable_not_implemented", "implementation_unknown", "excluded",
-                          "unreadable"])
 
 
 class IntakeDate(unittest.TestCase):
