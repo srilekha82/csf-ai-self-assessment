@@ -15,13 +15,11 @@ not needed to run the flows (`CLAUDE.md` covers that). `docs/guide.md` explains 
    (model, prompt hash, input hash, output snapshot). The contract lives once, in `audit.record_agent_output`; a recording
    script supplies only its validator and its store. Both bank builds: `record_bank.py` (one mode per kind of agent
    output; the checks live next to the data they guard: `build_csf_bank.py` for CSF, `ai_mapping.py`,
-   `ai_questions.py`, `ai_external.py` for AI). A client run has no agent output: its scope and picks are fixed rules,
-   and where a rule cannot be sure (an SoA exclusion) it asks in full rather than ask an agent. The one exception is
-   reading the client's ISO 27001 SoA, which comes in any format (PDF, Excel, Word): an agent reads it
-   (`prompts/soa_reader.md`), `record_soa.py` checks the whole draft against the ISO 27001:2022 controls and stores it
-   only if every entry is valid, and the person confirms the summary before the scope is computed. The agent copies
-   what the SoA says and never guesses (unclear means null, which asks that control in full); it decides nothing
-   about scope.
+   `ai_questions.py`, `ai_external.py` for AI). A client run (Stage 1) has no agent output: its scope and picks are
+   fixed rules. Reading the client's ISO 27001 SoA, which comes in any format (PDF, Excel, Word), is Stage 2 work: an
+   agent reads it (`prompts/soa_reader.md`), `record_soa.py` checks the whole draft against the ISO 27001:2022 controls
+   and stores it only if every entry is valid, and the person confirms the summary. The agent copies what the SoA says
+   and never guesses (unclear means null).
 5. **Everything is audited.** Every script calls `scripts/audit.py` (`begin`, then `finish` / `fail` / `pending`), which
    appends to the folder's `audit.jsonl`. Do not invent another logging scheme. Use `audit.write_once_record` for
    write-once records.
@@ -121,10 +119,10 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
   The row's question is CSET's own CSF 2.0 question; the sector's other CSET questions (ACET for finance, SSG IT for
   SaaS / cloud) are its bullets, word for word. "Show:" is NIST's implementation examples for the subcategory; no agent
   writes it. The AI RMF track builds on CSF, not beside it.
-- **The SoA adds a line, not questions.** A control the SoA says is implemented adds "Your SoA says ISO 27001
-  control(s) … are implemented. Confirm it and name the evidence: your ISO evidence may be enough." as the row's first
-  bullet (confirmatory, high confidence); an excluded or unreadable control adds the "Not applicable" note; no SoA, no
-  certification and GOVERN add nothing. Status is never pre-filled. `sector_bumps` raise a row's priority one level in
+- **No SoA in Stage 1** (decided by the user 2026-12-05). The SoA is evidence: Stage 2 reads it to help answer the
+  questions. Stage 1 sets each row's hidden question type and confidence from the certifications held only
+  (`confirmatory`, LOW where a certification relates to the subcategory); the client's rows are the same with or
+  without a certification. Status is never pre-filled. `sector_bumps` raise a row's priority one level in
   Stage 2; they no longer add questions. CSET links sector questions to CSF 2.0 only for finance (ACET) and SaaS / cloud (SSG IT); CSET's
   health (HHS 405d) and OT (SP 800-82, ISA/IEC 62443) sets are not linked to CSF 2.0 in its public source, so other
   sectors get CSET's CSF 2.0 question only and the sector sets priority (decided by the user 2026-12-04). A CSET sector

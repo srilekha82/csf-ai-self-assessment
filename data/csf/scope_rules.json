@@ -1,5 +1,5 @@
 {
-  "description": "Policy for how much to ask per CSF subcategory. compute_scope.py works out each subcategory's STATE (a fact: GOVERN, no certification, no related control, what the SoA says about the related controls) and looks it up in `states`; `sector_bumps` mark the subcategories whose priority is raised for the client's sector. When in doubt (a control the SoA excludes, or whose entry cannot be read) the subcategory is asked in full, with a `note` shown to the client. Change policy by editing this file, not the code. Each subcategory is one row of the CSF sheet (decided by the user 2026-12-04): the question type no longer sets how many questions are asked; a state's `note` is the first line of the row's 'Cover in your answer'.",
+  "description": "Policy for how much to ask per CSF subcategory. compute_scope.py works out each subcategory's STATE (a fact: GOVERN, no certification, no related control, related controls of a certification held) and looks it up in `states`; `sector_bumps` mark the subcategories whose priority is raised for the client's sector. Change policy by editing this file, not the code. Each subcategory is one row of the CSF sheet (decided by the user 2026-12-04): the question type and confidence are hidden columns for the assessor and change nothing the client sees. The SoA is not read in Stage 1 (decided by the user 2026-12-05): it is evidence, read in Stage 2.",
   "function_order": ["GV", "ID", "PR", "DE", "RS", "RC"],
   "sector_bumps": {
     "description": "The areas that matter most in a sector: their finding is raised one priority level in Stage 2 (compute_scope.py marks them sector_bump). With one row per subcategory a bump no longer adds questions (decided by the user 2026-12-04). Maintainer judgement.",
@@ -28,40 +28,13 @@
       "type": "full_discovery", "confidence": "high",
       "reason": "{cert}: no OLIR mapping"
     },
-    "no_soa": {
+    "mapped": {
       "type": "confirmatory", "confidence": "low",
-      "reason": "{cert}: no SoA provided, OLIR mapped — assuming coverage"
-    },
-    "not_in_soa": {
-      "type": "confirmatory", "confidence": "low",
-      "reason": "{cert}: mapped controls not in SoA (mandatory clauses only) — assuming coverage"
-    },
-    "implemented": {
-      "type": "confirmatory", "confidence": "high",
-      "reason": "{control} implemented per SoA",
-      "note": "Your SoA says ISO 27001 control(s) {controls_no} are implemented. Confirm it and name the evidence: your ISO evidence may be enough."
-    },
-    "applicable_not_implemented": {
-      "type": "full_discovery", "confidence": "high",
-      "reason": "{control} applicable but not implemented per SoA"
-    },
-    "implementation_unknown": {
-      "type": "confirmatory", "confidence": "low",
-      "reason": "{control} applicable but implementation status not stated in SoA — confirm with evidence"
-    },
-    "excluded": {
-      "type": "full_discovery", "confidence": "high",
-      "reason": "{control} excluded in the SoA ({soa_reason}): asked in full, the client may answer not applicable",
-      "note": "Excluded in your SoA ({control_no}: {soa_reason}). If this still does not apply, answer \"Not applicable\" with the reason."
-    },
-    "unreadable": {
-      "type": "full_discovery", "confidence": "high",
-      "reason": "{control}: the SoA's applicability ({applicable_raw}) could not be read: asked in full",
-      "note": "Your SoA's entry for {control_no} could not be read ({applicable_raw}). If this does not apply, answer \"Not applicable\" with the reason."
+      "reason": "{cert}: related controls (OLIR) — assumed covered; the SoA is checked in Stage 2"
     }
   },
   "soa": {
-    "description": "The ISO 27001:2022 controls an SoA may list, for record_soa.py, which checks what an agent read from an SoA in any format (prompts/soa_reader.md): the number of Annex A controls per theme (5 organisational, 6 people, 7 physical, 8 technological). Mandatory clauses are taken from NIST's ISO 27001 references (olir_iso27001.json).",
+    "description": "Not used in Stage 1. The ISO 27001:2022 controls an SoA may list, for record_soa.py (kept for Stage 2), which checks what an agent read from an SoA in any format (prompts/soa_reader.md): the number of Annex A controls per theme (5 organisational, 6 people, 7 physical, 8 technological). Mandatory clauses are taken from NIST's ISO 27001 references (olir_iso27001.json).",
     "annex_a_controls_per_theme": {"5": 37, "6": 8, "7": 14, "8": 34}
   }
 }

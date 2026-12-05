@@ -2,32 +2,26 @@
 Decides how much to ask for each CSF subcategory, for this organisation: in full, what goes beyond its certification,
 or evidence only. Fixed rules, no agent.
 
-Why:       a certification already covers part of the CSF. Asking everything from scratch wastes the client's time,
-           and asking only for evidence where nothing covers it misses gaps. This applies the policy in
-           data/csf/scope_rules.json to each client's certifications and SoA.
-Called by: /csf-questionnaire (step 3)
-Input:     <run_dir>/csf_intake_<org>.json (sector, certifications), <run_dir>/soa_parsed.json (if any), the crosswalks,
-           data/csf/scope_rules.json (the policy)
-Output:    <run_dir>/csf_scope.json: per subcategory the question type, why, the confidence, a note for the client
-           (if any; the first line of the row's "Cover in your answer"), the related controls and sector_bump
+Why:       a certification already covers part of the CSF. The question type and confidence are hidden columns for
+           the assessor (every subcategory is one row, whatever its type); they tell Stage 2 where the certification's
+           evidence may be enough. This applies the policy in data/csf/scope_rules.json to each client's certifications.
+           The ISO 27001 SoA is not read here (decided by the user 2026-12-05): it is evidence, read in Stage 2.
+Called by: /csf-questionnaire (step 2)
+Input:     <run_dir>/csf_intake_<org>.json (sector, certifications), the crosswalks, data/csf/scope_rules.json (the policy)
+Output:    <run_dir>/csf_scope.json: per subcategory the question type, why, the confidence, the related controls and
+           sector_bump
 
 Usage: .venv/bin/python ./scripts/compute_scope.py <run_dir>
 
-Question types: full_discovery (ask from scratch), gap (ask what goes beyond what the certification covers),
-confirmatory (ask for evidence that it covers it).
+Question types: full_discovery (ask from scratch), confirmatory (a certification held should cover it: its evidence
+may be enough).
 
 For each subcategory it works out a STATE (a fact) and looks up its type in scope_rules.json `states`:
   GOVERN                                     govern
   no certification / no related control      no_cert / no_mapping
-  related controls, no SoA (PCI DSS always)  no_soa, or not_in_soa (only mandatory clauses, which an SoA never lists)
-  ISO 27001 with an SoA, per related control implemented / applicable_not_implemented / implementation_unknown /
-                                             excluded / unreadable
-With several certifications or controls, the most demanding type wins. Each subcategory is one row of the CSF sheet,
-whatever its type: the type and confidence are kept for the assessor, and a state's note tells the client what its SoA
-says (e.g. "Your SoA says ISO 27001 control(s) 5.9 are implemented ..."). `sector_bumps` mark the subcategories
-that matter most in the client's sector (sector_bump: true): Stage 2 raises their priority one level. When in doubt
-(an excluded control, or an SoA entry that cannot be read) the subcategory is asked in full, with a note telling the
-client they may answer "Not applicable" with the reason.
+  related controls of a certification held   mapped
+With several certifications, the most demanding type wins. `sector_bumps` mark the subcategories that matter most in
+the client's sector (sector_bump: true): Stage 2 raises their priority one level.
 """
 
 import argparse
@@ -53,28 +47,9 @@ def load_rules() -> dict:
     return rules
 
 
-def soa_control_state(row: dict) -> str:
-    """What the SoA says about one control."""
-    if row["applicable"] is None:
-        return "unreadable"
-    if row["applicable"] is False:
-        return "excluded"
-    return {True: "implemented", False: "applicable_not_implemented"}.get(row.get("implemented"),
-                                                                           "implementation_unknown")
-
-
-def cert_state(cert: str, sid: str, crosswalk: dict, soa: dict | None, rank) -> tuple[str, str, list]:
-    """(state, the control that decided it, related controls) for one certification and one subcategory."""
-    controls = crosswalk["csf_to_controls"].get(sid, [])
-    if not controls:
-        return "no_mapping", "", []
-    if cert == "iso27001" and soa is not None:
-        in_soa = [c for c in controls if c in soa]
-        if not in_soa:
-            return "not_in_soa", "", controls
-        state, ctl = max(((soa_control_state(soa[c]), c) for c in in_soa), key=lambda r: rank(r[0]))
-        return state, ctl, controls
-    return "no_soa", "", controls
+def cert_state(sid: str, crosswalk: dict) -> str:
+    """The state of one subcategory for one certification held."""
+    return "mapped" if crosswalk["csf_to_controls"].get(sid) else "no_mapping"
 
 
 def main():
@@ -92,15 +67,6 @@ def main():
     bumps = set(rules["sector_bumps"].get(sector, []))
     crosswalks = {c: json.loads((CROSSWALK_DIRS[CERT_FILES[c]] / CERT_FILES[c]).read_text()) for c in certs}
 
-    soa, soa_path = None, run_dir / "soa_parsed.json"
-    if "iso27001" in certs and soa_path.is_file():
-        soa = {r["control_id"]: r for r in json.loads(soa_path.read_text())}
-        inputs.append(soa_path)
-        print(f"[compute_scope] Using SoA: {len(soa)} controls", file=sys.stderr)
-    elif "iso27001" in certs:
-        print("[compute_scope] No SoA: ISO-related subcategories are asked for evidence (low confidence)",
-              file=sys.stderr)
-
     scope = []
     for sub in json.loads(CSF_CORE.read_text())["subcategories"]:
         sid = sub["subcategory_id"]
@@ -108,23 +74,16 @@ def main():
             continue
         controls = sorted({c for cw in crosswalks.values() for c in cw["csf_to_controls"].get(sid, [])})
         if sid[:2] in rules["function_states"]:
-            state, cert, ctl = rules["function_states"][sid[:2]], "", ""
+            state, cert = rules["function_states"][sid[:2]], ""
         elif not certs:
-            state, cert, ctl, controls = "no_cert", "", "", []
+            state, cert, controls = "no_cert", "", []
         else:
-            (state, ctl, _), cert = max(((cert_state(c, sid, crosswalks[c], soa, rank), c) for c in certs),
-                                        key=lambda r: rank(r[0][0]))
+            state, cert = max(((cert_state(sid, crosswalks[c]), c) for c in certs), key=lambda r: rank(r[0]))
 
         policy = rules["states"][state]
-        row = soa.get(ctl, {}) if soa else {}
-        listed = [c for c in controls if c in soa] if soa else controls
-        facts = {"cert": cert, "control": ctl, "control_no": ctl.replace("Annex A Controls: ", ""),
-                 "controls_no": ", ".join(c.replace("Annex A Controls: ", "") for c in listed),
-                 "soa_reason": f'"{row["exclusion_reason"]}"' if row.get("exclusion_reason") else "no reason given",
-                 "applicable_raw": f'"{row.get("applicable_raw", "")}"'}
         scope.append({"subcategory_id": sid, "question_type": policy["type"], "state": state,
-                      "reason": policy["reason"].format(**facts), "confidence": policy["confidence"],
-                      "note": policy.get("note", "").format(**facts), "mapped_controls": controls,
+                      "reason": policy["reason"].format(cert=cert), "confidence": policy["confidence"],
+                      "mapped_controls": controls,
                       "sector_bump": sid in bumps})
 
     scope.sort(key=lambda e: (CSF_FUNCTION_ORDER.get(e["subcategory_id"][:2], 99), e["subcategory_id"]))
@@ -133,7 +92,7 @@ def main():
     counts = Counter(e["question_type"] for e in scope)
     summary = " | ".join(f"{t}: {counts.get(t, 0)}" for t in SEVERITY_ORDER)
     print(f"[compute_scope] {len(scope)} subcategories → {out}\n[compute_scope] {summary}", file=sys.stderr)
-    ev.finish(inputs=inputs, outputs=[out], detail=summary, soa_used=soa is not None)
+    ev.finish(inputs=inputs, outputs=[out], detail=summary)
 
 
 if __name__ == "__main__":

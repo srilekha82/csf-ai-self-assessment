@@ -30,8 +30,7 @@ and why. The rows (*_rows.json) are what write_questionnaire.py writes, one per 
    "confidence", "source", "cis_reference"}
 
 CSF rules: every subcategory in scope is one row. The question is CSET's own CSF 2.0 question, word for word; the
-other CSET questions of the sector's bank (ACET for finance, SSG IT for SaaS / cloud) are its bullets, word for word,
-after the scope's note for the client if any ("Your SoA says ISO 27001 control(s) ... are implemented ..."). A
+other CSET questions of the sector's bank (ACET for finance, SSG IT for SaaS / cloud) are its bullets, word for word. A
 subcategory with no bank question gets one generic question. Show is NIST's implementation examples. The question
 type and the confidence (the LOW flag) are kept for the assessor.
 
@@ -146,7 +145,7 @@ def pick_csf(run_dir: Path, ev) -> tuple[list, list, str]:
                                  else "NIST CSF 2.0"),
             "cset_question_id": c.get("cset_question_id"),
         } for c in selected]
-        # the confidence level only, for the assessor; the SoA's note is the row's first bullet, not repeated here
+        # the confidence level only, for the assessor
         flag = ("LOW — assessor verification required" if scope.get("confidence") == "low"
                 else "High" if scope.get("confidence") == "high" else "")
         # a sector question CSET maps to several subcategories is shown once, under the first (CSF order)
@@ -155,7 +154,7 @@ def pick_csf(run_dir: Path, ev) -> tuple[list, list, str]:
         evidence = csf_evidence_prompt(core.get(sid, {}), rules["frames"])
         entries.append(draft_entry(sid, sid.split(".")[0], outcomes.get(sid, ""), qtype, questions, evidence, flag))
         rows.append(row(sid, [sid], sid.split(".")[0], csf_category(core.get(sid)), questions[0]["question_text"],
-                        ([scope["note"]] if scope.get("note") else []) + details,
+                        details,
                         "; ".join(e.split(": ", 1)[-1] for e in evidence.split("\n")),
                         impacts.get(sid.split("-")[0], []), qtype, flag,
                         "; ".join(q["source_reference"] for q in questions)))
