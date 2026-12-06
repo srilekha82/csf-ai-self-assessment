@@ -37,7 +37,6 @@ the AI banks are next.
    names. The SoA adds a line ("implemented: confirm with evidence") instead of questions; sector bumps become a
    priority raise for Stage 2; CSF category impacts; legal or regulatory trouble as an AI systems column; a
    self-contained file (Read me, AI areas with Usage / Component and "covered elsewhere", a hidden Run sheet).
-   **Next: the final end-to-end run** on the five clients, to check the real workbooks.
    **SoA dropped from Stage 1 (2026-12-05, the user's decision):** no SoA question or reading in `/csf-questionnaire`;
    certifications alone set the hidden question type and confidence. `record_soa.py` and `prompts/soa_reader.md` are
    kept, unused, for Stage 2.
@@ -54,6 +53,12 @@ the AI banks are next.
    - Everything that changed on 2026-12-01 to 12-03: run file names with the organisation, the SoA read in any format
      (`record_soa.py`), External AI as outside AI with threat and impact (suppliers in vendor AI), short area names and
      the AI areas sheet, the instruction line and plain labels, separate user and builder questions and needs_areas.
+   - The SoA dropped from Stage 1 (2026-12-05): certifications alone set the hidden question type; the SoA reader is
+     kept for Stage 2.
+6. **Final end-to-end run** (after the docs refactor, step 5; agreed 2026-12-06). Regenerate the five clients'
+   questionnaires on current main (the workbooks of 2026-12-04 predate the SoA drop) and check them against the other
+   session: could a client, or a Stage 2 agent with only the file, fill every row? Fix what it finds; then Stage 1 is
+   done.
 
 ## Stage 2: answers → profile XLS — next
 - Freeze the Stage 1 → Stage 2 contract first: questionnaire columns, stable ids for the AI and External AI
