@@ -97,7 +97,9 @@ example in grey. Columns (`question_rules.json` `ai_system_inventory`):
 - a Yes column per AI area, by its client label: only the client's own areas, or all of them for AI in use unsure;
 - a drop-down per criticality band: financial loss, reputational damage, legal or regulatory trouble, possible harm to
   people, disruption to operations, effect on customers, partners or the supply chain, what it can act with, and the
-  most sensitive data it uses.
+  most sensitive data it uses. Financial loss is None / Under 100k / 100k to 500k / Over 500k, in the client's own
+  currency; the unclear bands (financial loss, reputational damage, what it can act with, legal trouble) carry a
+  header note.
 
 Legal or regulatory trouble is asked here, per system, not as an impact column. The bands set the system's
 criticality, which sets priority in Stage 2 ([AI RMF model](AI-RMF-model.md#priority-stage-2)).
