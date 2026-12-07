@@ -1,0 +1,39 @@
+# Publishes the wiki/ folder to the repository's GitHub wiki on every push to main that changes it.
+# wiki/ in this repo is the source (reviewed in PRs with the code); the wiki is a copy: edits made in the wiki itself
+# are overwritten. Links between pages are written Page.md (so they work when browsing the repo) and become Page.
+name: Publish wiki
+
+on:
+  push:
+    branches: [main]
+    paths: ["wiki/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy wiki/ into the wiki repository
+        env:
+          # A WIKI_TOKEN secret (fine-grained, contents read and write) is needed only if GITHUB_TOKEN may not push.
+          TOKEN: ${{ secrets.WIKI_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" wiki-repo
+          rsync -a --delete --exclude .git wiki/ wiki-repo/
+          # [text](Page.md) or [text](Page.md#section) -> [text](Page): only bare page names, not paths or URLs
+          find wiki-repo -name '*.md' -not -path '*/.git/*' \
+            -exec sed -i -E 's/\]\(([A-Za-z0-9_-]+)\.md(#[^)]*)?\)/](\1\2)/g' {} +
+          cd wiki-repo
+          git add -A
+          if git diff --cached --quiet; then echo "wiki already up to date"; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Publish wiki from ${GITHUB_SHA::7}"
+          git push -q origin HEAD
