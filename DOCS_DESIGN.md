@@ -37,8 +37,9 @@ Dropped from the README: the folder table (→ wiki "Where things live").
   the wiki, a fine-grained token as a repo secret.
 - Links between pages: `[Glossary](Glossary)` (wiki style). Links to code: full `https://github.com/.../blob/main/...`
   URLs, so they work on the wiki.
-- Keeping it in step: no extra check file. A rule plus a Claude Code hook (see section 4): when a session edits a
-  file the wiki describes, the hook reminds it to update the wiki page that covers it, in the same PR.
+- Keeping it in step: no extra check file and no CI check. A rule plus a Claude Code hook (see section 4): when a
+  session edits a file the wiki describes, Claude asks the user whether the page that covers it needs updating; the
+  user decides. A change made by hand outside Claude Code is not caught (accepted).
 
 ### Ownership: who owns which fact
 | Fact | Owner | The wiki does |
@@ -122,8 +123,9 @@ A client run is many small commands; each should load only what it needs.
   `sheet_specs`; `data/metadata.json`. Not the rest of `data/`: banks, mapping, parsed sources, crosswalks,
   `ai_areas.json` and `bank_build/` are built content, written by scripts during a bank build (agents' drafts in
   `bank_build/work/` included), so a rebuild stays quiet. It adds one line to the session: "You changed X:
-  update the wiki page that covers it (DESIGN_RULES, Keeping the wiki in step)". Silent otherwise, so a client run
-  (which edits only `runs/`) pays nothing.
+  before you finish, ask the user whether wiki page Y needs updating (DESIGN_RULES, Keeping the wiki in step)".
+  Claude asks once per task, naming the files and pages; the user says yes (Claude updates the page in the same PR)
+  or no. Silent otherwise, so a client run (which edits only `runs/`) pays nothing.
 - **Commands** keep steps, not explanations: background sentences ("It checks only the build date…", "Every AI
   question is full discovery…") go to the wiki or are already in the script header. Audit all six commands.
 - Nothing in `wiki/` or `docs/` is referenced by a command, so a client run never reads it.
