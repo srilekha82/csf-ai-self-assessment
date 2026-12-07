@@ -317,20 +317,21 @@ class Workbook(unittest.TestCase):
         head = [c.value for c in ws[2]]                                   # row 1: the instruction line
         csf = [c.value for c in wb["CSF Questionnaire"][2]]
         self.assertEqual(head, [("AI threat" if h == "Category" else h) for h in csf])   # the CSF sheet's columns
-        self.assertEqual(head[:12], ["Subcategory", "AI threat", "Question", "Cover in your answer", "Status",
-                                     "How you do it (process)", "Who does it (team)", "People impact (Yes/No)",
+        self.assertEqual(head[:13], ["Subcategory", "AI threat", "Question", "Cover in your answer", "Status",
+                                     "How you do it (process)", "Suggested team", "Who does it (team)",
+                                     "People impact (Yes/No)",
                                      "Data impact (Yes/No)", "Operations impact (Yes/No)",
                                      "Systems and assets impact (Yes/No)", "Evidence (document / record)"])
-        self.assertTrue(all(ws.column_dimensions[c.column_letter].hidden for c in ws[2][12:]))   # the assessor's
+        self.assertTrue(all(ws.column_dimensions[c.column_letter].hidden for c in ws[2][13:]))   # the assessor's
         got = [{h: c.value for h, c in zip(head, r)} for r in ws.iter_rows(min_row=3)]
         self.assertEqual([r["Subcategory"] for r in got], ["PR.AA-05", "DE.AE-02"])   # CSF order
         self.assertEqual({k: got[0][k] for k in ("AI threat", "Cover in your answer", "Default impact", "CIS Reference",
-                                                 "Status", "Who does it (team)")},
+                                                 "Status", "Who does it (team)", "Suggested team")},
                          {"AI threat": "Sign-ins", "Cover in your answer": "• b1\n• b2\nShow: ev",
                           "Default impact": "Operations", "CIS Reference": "CIS 8.11", "Status": None,
-                          "Who does it (team)": None})
+                          "Who does it (team)": None, "Suggested team": "IT, Security"})   # by CSF category (PR.AA)
         notes = {c.value for c in ws[2] if c.comment}
-        self.assertTrue(set(head[:12]) <= notes)                          # every column explained in its header note
+        self.assertTrue(set(head[:13]) <= notes)                          # every column explained in its header note
         readme = [r[0].value for r in wb["Read me"].iter_rows()]
         self.assertIn("External AI Questionnaire", readme)                # the Read me explains the sheets
         self.assertIn("Sign-ins", readme)                                 # and what each threat means
@@ -385,3 +386,20 @@ class Workbook(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SuggestedTeam(unittest.TestCase):
+    """The Suggested team column: by CSF category, by AI RMF category (first subcategory of a joined row), and for a
+    client that does not build AI, Data science shown as IT."""
+
+    def test_by_category_and_role(self):
+        import write_questionnaire as WQ
+        self.assertEqual(WQ.suggested_team("csf", {"row_id": "RS.CO-02", "subcategories": ["RS.CO-02"]}, False),
+                         "Communications, Legal and compliance")
+        self.assertEqual(WQ.suggested_team("external", {"row_id": "PR.DS-01"}, False), "Security, IT")
+        joined = {"row_id": "MAP 5.1 + 3.2", "subcategories": ["MAP 5.1", "MAP 3.2"]}
+        self.assertEqual(WQ.suggested_team("ai", joined, True), "Risk, Product")
+        m2 = {"row_id": "MEASURE 2.7", "subcategories": ["MEASURE 2.7"]}
+        self.assertEqual(WQ.suggested_team("ai", m2, True), "Data science, Security")
+        self.assertEqual(WQ.suggested_team("ai", m2, False), "IT, Security")
+        self.assertEqual(WQ.suggested_team("csf", {"row_id": "XX.YY-01"}, False), "")
