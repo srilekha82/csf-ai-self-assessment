@@ -318,8 +318,9 @@ class Workbook(unittest.TestCase):
         csf = [c.value for c in wb["CSF Questionnaire"][2]]
         self.assertEqual(head, [("AI threat" if h == "Category" else h) for h in csf])   # the CSF sheet's columns
         self.assertEqual(head[:12], ["Subcategory", "AI threat", "Question", "Cover in your answer", "Status",
-                                     "How you do it (process)", "Who does it (team)", "People", "Data", "Operations",
-                                     "Systems and assets", "Evidence (document / record)"])
+                                     "How you do it (process)", "Who does it (team)", "People impact (Yes/No)",
+                                     "Data impact (Yes/No)", "Operations impact (Yes/No)",
+                                     "Systems and assets impact (Yes/No)", "Evidence (document / record)"])
         self.assertTrue(all(ws.column_dimensions[c.column_letter].hidden for c in ws[2][12:]))   # the assessor's
         got = [{h: c.value for h, c in zip(head, r)} for r in ws.iter_rows(min_row=3)]
         self.assertEqual([r["Subcategory"] for r in got], ["PR.AA-05", "DE.AE-02"])   # CSF order
