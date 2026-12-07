@@ -19,7 +19,7 @@ The one place each term is defined. Other pages link here.
 | **External AI** | Unknown AI outside the organisation coming in after its information, directly or through its people. Asked of every client; no AI area, a threat and impact per CSF subcategory. See [External AI](External-AI.md). |
 | **Foundation** | GOVERN and 12 other AI RMF subcategories asked once for the organisation, never per area (31 in all). |
 | **Generator / evaluator** | In bank building, one agent writes and a second, separate agent checks. One revision turn at most. |
-| **Impact** | What a failure harms: `data`, `process` (a business process goes wrong or must change: business continuity), `assets`, `people`. On the sheet: Data, Operations, Systems and assets, People. |
+| **Impact** | What a failure harms: `data`, `process` (a business process goes wrong or must change: business continuity), `assets`, `people`. On the sheet, one Yes / No column each: Data impact, Operations impact, Systems and assets impact, People impact. |
 | **Joined rows** | Four fixed pairs of AI RMF subcategories shown as one row with one answer (GOVERN 1.3 + 4.2, GOVERN 5.1 + 5.2, MAP 1.5 + 1.3, MAP 5.1 + 3.2). |
 | **Mapping row** | One AI area × one MAP, MEASURE or MANAGE subcategory: why it matters for the area, and the CIS safeguards that can serve as evidence. All rows: the mapping (`data/ai/mapping.json`). |
 | **Needs human review** | An item the evaluator still failed after the revision turn; kept and decided by a person in the review sheet. |

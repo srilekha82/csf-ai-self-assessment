@@ -92,8 +92,8 @@ class QuestionnaireTemplate(unittest.TestCase):
             self.assertEqual(lists[heads.index("Status") + 1], text["status_values"], framework)
             self.assertNotIn(heads.index("Who does it (team)") + 1, lists, framework)    # free text
             self.assertTrue(all(dv.showErrorMessage for dv in ws.data_validations.dataValidation), framework)
-            for column in text["impact_columns"].values():
-                self.assertEqual(lists[heads.index(column) + 1], ["Yes", "No"], framework)
+            for name in text["impact_columns"].values():          # the column: '<name> impact (Yes/No)'
+                self.assertEqual(lists[heads.index(f"{name} impact (Yes/No)") + 1], ["Yes", "No"], framework)
             hidden = [h for h in heads if ws.column_dimensions[ws.cell(WQ.HEADER_ROW, heads.index(h) + 1).column_letter].hidden]
             self.assertEqual(hidden, text["hidden_columns"], framework)
         self.assertEqual(wb[WQ.RUN_SHEET].sheet_state, "veryHidden")

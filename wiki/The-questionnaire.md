@@ -53,8 +53,8 @@ Every question sheet has the same columns. The first row is short instructions; 
 | Subcategory · Category (CSF) / Area (AI RMF) / AI threat (External AI) · Question · Cover in your answer | the run |
 | Status (Yes / Partly / No / Not applicable) | the client; never pre-filled |
 | How you do it (process) | the client |
-| Who does it (team) | the client, free text, lead team first; the header note lists the usual teams; never pre-filled |
-| People · Data · Operations · Systems and assets | the client: Yes or No per impact (below) |
+| Who does it (team) | the client, free text, lead team first; the sheet's instructions and the header note name the usual teams; never pre-filled |
+| People impact · Data impact · Operations impact · Systems and assets impact, each headed "(Yes/No)" | the client: Yes or No per impact (below) |
 | Evidence (document / record) | the client |
 
 Hidden, for the assessor: default impact, question type, confidence, source, CIS reference.
@@ -79,7 +79,8 @@ Hidden, for the assessor: default impact, question type, confidence, source, CIS
   building AI.
 
 ## Impact and its fallback
-The client marks Yes or No under People, Data, Operations (a process must change or goes wrong) and Systems and assets.
+The client marks Yes or No under People impact, Data impact, Operations impact (a process must change or goes wrong)
+and Systems and assets impact.
 Blank means "not sure", and the run fills it from a fallback; the client's answer always wins.
 
 | Sheet | Fallback |

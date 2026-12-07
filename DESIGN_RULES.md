@@ -72,8 +72,8 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
    exception is a fixed list of joined rows (`joined_into`): GOVERN 1.3 + 4.2, GOVERN 5.1 + 5.2, MAP 1.5 + 1.3,
    MAP 5.1 + 3.2. The Subcategory column shows both ids, and its header note says one answer covers both.
 2. **The same columns on every sheet:** Subcategory | Category (CSF) / Area (AI RMF) / AI threat (External AI) |
-   Question | Cover in your answer | Status | How you do it (process) | Who does it (team) | People | Data |
-   Operations | Systems and assets | Evidence (document / record). Status is Yes / Partly / No / Not applicable. Hidden,
+   Question | Cover in your answer | Status | How you do it (process) | Who does it (team) | People impact | Data
+   impact | Operations impact | Systems and assets impact (each headed "(Yes/No)") | Evidence (document / record). Status is Yes / Partly / No / Not applicable. Hidden,
    for the assessor: default impact, question type, confidence, source, CIS reference.
 3. **Repeated details are columns, not questions.** Who, how, how often and evidence are answered in their columns.
    No question asks only "who owns this" or "where is it documented".
@@ -102,8 +102,8 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
 9. **Legal or regulatory trouble is not an impact.** It is a column on the AI systems sheet, one answer per AI
    system: None / A complaint or a contract dispute / A regulator could act or fine us. It sets a Low / Medium /
    High level in `severity_rules.json`. A drop-down choice never contains a comma (Excel splits the list on it).
-10. **"Who does it (team)" is never pre-filled.** Free text, lead team first; its header note lists the teams
-    usually involved (decided by the user 2026-12-07: who does it belongs here, not in How you do it).
+10. **"Who does it (team)" is never pre-filled.** Free text, lead team first; the sheet's instructions and its
+    header note name the teams usually involved (decided by the user 2026-12-07: who does it belongs here, not in How you do it).
 11. **The file is self-contained.** A client, or a Stage 2 agent with only the file, can fill every row. The Read me
     is short (decided by the user 2026-12-04; 2026-12-07 added Answered by and Date, Before you start and the terms
     used): who the file was built for (AI in use, role), how to split the work, time per row, what a blank Status
