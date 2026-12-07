@@ -1,7 +1,7 @@
 # Design rules for csf-ai-self-assessment
 
 Read this when you change the design: add or change a script, prompt, command or data file, or add a track or stage. It is
-not needed to run the flows (`CLAUDE.md` covers that). `docs/guide.md` explains the flow and the file layout.
+not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explains the design, the flows and the file layout.
 
 ## Design rules (apply to every script, prompt and command)
 1. **Scripts never decide.** They parse, join, look up, validate, format, hash and write. A script that cannot settle an
@@ -57,6 +57,13 @@ not needed to run the flows (`CLAUDE.md` covers that). `docs/guide.md` explains 
 10. **Prompts and docs stand alone.** A prompt carries its own rules; it does not point to a design document. Shared
     definitions (AI areas in `data/ai/ai_areas.json`; roles, producer details and impacts in `data/ai/question_rules.json`)
     reach agents through the files scripts prepare.
+11. **Keeping the wiki in step.** `wiki/` is the source of the GitHub wiki (published on merge by
+    `.github/workflows/wiki.yml`; edits made in the wiki itself are overwritten). Each fact lives in one place: a
+    script's header, a command file, a data file's `description`, or one wiki page; the others link to it. Each wiki
+    page names the files it describes on its `Covers:` line, under the title. A change to a script, command, prompt,
+    template or policy data file updates the page that covers it, in the same PR, or adds it to a page's `Covers:` line
+    if it is new. A hook (`.claude/settings.json`) reminds Claude after such an edit, and Claude asks the user whether
+    the page needs updating; the user decides. `/docs-check` reports drift on request, including hand edits.
 
 ## The questionnaire (all three sheets)
 Decided by the user 2026-12-04 (review rounds 1-3). The layout is `data/ai/questionnaire_rows.json` (AI RMF and

@@ -40,21 +40,24 @@ the AI banks are next.
    **SoA dropped from Stage 1 (2026-12-05, the user's decision):** no SoA question or reading in `/csf-questionnaire`;
    certifications alone set the hidden question type and confidence. `record_soa.py` and `prompts/soa_reader.md` are
    kept, unused, for Stage 2.
-5. **Docs refactor** (after step 4): each fact in one place. A script's own header (what it does, Called by / Input / Output, how to
-   run it) and the guide's diagrams (how the scripts fit together); the guide's step lists and tables point to them
-   instead of repeating them. Bring up to date:
-   - `docs/ai-rmf-model.md`: the AI areas columns (Scope and AI threat; impact is what is harmed, without access) and
-     the mapping section (impact on the area only, an "Also covers" note instead of folds, a sheet with only the rows,
-     the review flags).
-   - The intake's two newer questions (most sensitive data held, AI energy use) and the AI systems sheet's columns,
-     in the guide and its glossary.
-   - AI outside and business continuity: why External AI also covers a few CSF subcategories without a CIS link
-     (`question_rules.json` `external_bank.without_cis`).
-   - Everything that changed on 2026-12-01 to 12-03: run file names with the organisation, the SoA read in any format
-     (`record_soa.py`), External AI as outside AI with threat and impact (suppliers in vendor AI), short area names and
-     the AI areas sheet, the instruction line and plain labels, separate user and builder questions and needs_areas.
-   - The SoA dropped from Stage 1 (2026-12-05): certifications alone set the hidden question type; the SoA reader is
-     kept for Stage 2.
+5. **Docs refactor** (after step 4; design agreed 2026-12-07). Three parts, three audiences: README (anyone: what it
+   does, how to use it, links), the wiki (technical people: `wiki/` in the repo, published to the GitHub wiki on merge;
+   sidebar groups Start, Use, Understand, Maintain, Change, Reference) and GitHub Pages (later, below). Each fact in one
+   place: a script's header, a command file, a data file's `description`, or one wiki page.
+   - Done: wiki outline (PR #89), publishing (PR #90), the rule (DESIGN_RULES 11), the reminder hook, `/docs-check`,
+     `/how-to`, CLAUDE.md pointing to the wiki.
+   - Next: fill every wiki page and the README from the current code, then delete `docs/` and repoint what refers to
+     it (scripts, data descriptions, tests, DESIGN_RULES). Bring up to date while filling:
+     - AI areas columns (Scope and AI threat; impact is what is harmed, without access); the mapping (impact on the
+       area only, an "Also covers" note instead of folds, a sheet with only the rows, the review flags).
+     - The intake's two newer questions (most sensitive data held, AI energy use); the AI systems sheet's columns
+       (eight criticality columns, incl. legal or regulatory trouble).
+     - External AI: why a few CSF subcategories without a CIS link (`question_rules.json` `external_bank.without_cis`).
+     - 2026-12-01 to 12-03: run file names with the organisation, External AI as outside AI with threat and impact
+       (suppliers in vendor AI), short area names and the AI areas table in the Read me, the instruction line and plain
+       labels, separate user and builder questions and needs_areas.
+     - The SoA dropped from Stage 1 (2026-12-05); the reader kept for Stage 2.
+   - Then: trim the commands to their steps (background goes to the wiki or is already in the script header).
 6. **Final end-to-end run** (after the docs refactor, step 5; agreed 2026-12-06). Regenerate the five clients'
    questionnaires on current main (the workbooks of 2026-12-04 predate the SoA drop) and check them against the other
    session: could a client, or a Stage 2 agent with only the file, fill every row? Fix what it finds; then Stage 1 is
@@ -80,6 +83,15 @@ the AI banks are next.
 
 ## Stage 3: reports — rebuild after Stage 2
 One report per profile XLS (CSF, AI RMF) and a page linking both, built from scratch.
+
+## GitHub Pages: later, its own session
+For a lay reader (executives, anyone), served from main; lightweight, easy to maintain and navigate (how it is built
+decided then). Ideas: why security always mattered and why more now (speed and scale; the question was never whether
+data can be stolen but how to prevent and manage it, balanced against doing business; roles change); what AI changes
+(faster attacks and analysis, man vs bot, always-on security); CSF as the foundation and how AI shifts priorities;
+what the tool is and is not (a self-check, not an official assessment); the stages (maturity questions, fill them,
+find the gaps, test control statements against your platforms, check for drift); a worked example (kept in the wiki's
+AI RMF model page until then).
 
 ## Parked
 - Unit tests for each `compute_scope.py` state (today it is tested end to end, through `tests/check_picks.py`'s five
