@@ -47,9 +47,16 @@ answers. Stage 2 reads it with `read_soa.py`, best effort, to prefill the CSF ro
 - **Our SoA template** (`templates/soa_template.xlsx`): one row per Annex A control (A.5.1 to A.8.34), with
   Applicable, Reason, Implementation status (Implemented / Partial / Planned / Not implemented), How it is implemented,
   Owner and Evidence. The reliable path.
-- **Another Excel layout:** read by its column names (`data/common/prefill_rules.json` `header_synonyms`, e.g.
-  "Control ID", "Applicability", "Justification"); it needs a control column and an applicability or status column.
-- **Anything else** (an unclear layout, a PDF or Word file): not read; the run carries on with no SoA prefill.
+- **Another SoA in Excel, CSV or Word:** every Excel sheet, the CSV file or every Word table is read by its column
+  names (`data/common/prefill_rules.json` `header_synonyms`, e.g. "Control ID", "Applicability", "Justification").
+  A table needs a control column and an applicability, status or tick column; a tick column is one such as
+  "Excluded" or "Planned" where an X sets the value (`tick_columns`).
+- **Anything else** (a PDF, an unclear layout): not read; the run carries on with no SoA prefill. A PDF's table can be
+  copied into our template.
+
+A new SoA wording (a column name, a status word) is a line in `prefill_rules.json`, not a code change; a new file
+format is one small function in `read_soa.py` (`TABLE_READERS`). Each supported shape has a test in
+`tests/test_read_soa.py`.
 
 Each control id is checked against the ISO 27001:2022 controls; a number Excel stored as a number (5.1 for 5.10) is
 skipped when two controls fit. A value it cannot read is kept as unknown with the SoA's own words, never guessed. It

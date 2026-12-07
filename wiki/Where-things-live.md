@@ -29,7 +29,7 @@ lines); this page says where to look.
 | `common/intake_options.json` | Intake menus, sectors, certifications, question types |
 | `common/questionnaire_text.json` | All client text in the workbook |
 | `common/sheet_specs.json` | Columns and allowed values of every review sheet |
-| `common/prefill_rules.json` | Stage 2 prefill: the SoA template's columns and how other SoA layouts are read |
+| `common/prefill_rules.json` | Stage 2 prefill: the SoA template's columns and how other SoAs (Excel, CSV, Word) are read |
 
 **CSF** (`data/csf/`)
 

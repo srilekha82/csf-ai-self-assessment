@@ -1,5 +1,7 @@
-"""read_soa.py: our SoA template, another layout, ids Excel stored as numbers, values it does not understand, and files
-it cannot read (no SoA prefill, never a guess). Each test writes its own SoA into a temp folder."""
+"""read_soa.py on the SoA shapes it reads: our template filled in, other Excel layouts (several sheets, tick columns),
+CSV, Word tables; ids Excel stored as numbers, values it does not understand, and files it cannot read (no SoA
+prefill, never a guess). Each test writes its own SoA into a temp folder; tests/fixtures/sample_soa.xlsx is a common
+layout kept as a file."""
 
 import json
 import subprocess
@@ -101,7 +103,7 @@ class ReadSoa(unittest.TestCase):
         (tmp / "soa.pdf").write_text("x")
         code, parsed, note, _ = run(tmp / "soa.pdf")
         self.assertEqual((code, parsed), (0, None))
-        self.assertIn("not an Excel file", note)
+        self.assertIn(".pdf is not read", note)
 
     def test_the_sample_soa_in_another_layout_is_read(self):
         # tests/fixtures/sample_soa.xlsx: a common SoA layout ("Control ID", "Applicable", "Exclusion Reason",
@@ -126,6 +128,56 @@ class ReadSoa(unittest.TestCase):
             self.assertEqual(RS.control_id(raw, annex, clauses), want, raw)
         self.assertEqual(RS.read_id("5.10 Acceptable use of information", annex, clauses), ("Annex A Controls: 5.10", ""))
         self.assertEqual(RS.read_id(6.1, annex, clauses), ("Annex A Controls: 6.1", ""))       # 6.10 does not exist
+
+    def test_tick_columns_and_several_sheets(self):
+        # an X under Excluded / Planned / Partially implemented sets the value; controls split over two sheets
+        tmp = Path(tempfile.mkdtemp())
+        wb = openpyxl.Workbook()
+        a = wb.active
+        a.title = "Organisational"
+        for row in (["Control", "Included", "Excluded", "Implemented", "Planned"],
+                    ["A.5.1", "X", None, "X", None], ["A.5.7", None, "X", None, None], ["A.5.23", "X", None, None, "X"]):
+            a.append(row)
+        b = wb.create_sheet("Technological")
+        for row in (["Control", "Applicable", "Partially implemented"], ["8.12", "Yes", "x"]):
+            b.append(row)
+        wb.save(tmp / "soa.xlsx")
+        code, parsed, note, out = run(tmp / "soa.xlsx")
+        self.assertEqual(code, 0, out)
+        got = {e["control_id"].split(": ")[1]: (e["applicable"], e["status"]) for e in parsed["controls"]}
+        self.assertEqual(got, {"5.1": (True, "Implemented"), "5.7": (False, None), "5.23": (True, "Planned"),
+                               "8.12": (True, "Partial")})
+        self.assertIn("sheet 'Technological'", note)
+
+    def test_a_csv_soa(self):
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / "soa.csv").write_text("Control ID;Applicable;Justification;Status;Owner\n"
+                                     "A.5.15;Yes;Access risk;Partially implemented;IT\n8.1;No;No endpoints;;\n")
+        code, parsed, _, out = run(tmp / "soa.csv")
+        self.assertEqual(code, 0, out)
+        got = {e["control_id"].split(": ")[1]: e for e in parsed["controls"]}
+        self.assertEqual((got["5.15"]["status"], got["5.15"]["owner"]), ("Partial", "IT"))
+        self.assertEqual((got["8.1"]["applicable"], got["8.1"]["reason"]), (False, "No endpoints"))
+
+    def test_a_word_soa_with_a_table(self):
+        import docx
+        tmp = Path(tempfile.mkdtemp())
+        d = docx.Document()
+        d.add_paragraph("Statement of Applicability, version 4")
+        d.add_table(rows=1, cols=2).rows[0].cells[0].text = "Approved by"         # a table that is not the SoA
+        t = d.add_table(rows=3, cols=4)
+        for r, values in enumerate([["Annex A control", "Applicable", "Implementation status", "Evidence"],
+                                    ["5.1 Policies for information security", "Yes", "Implemented", "ISMS policy"],
+                                    ["7.5 Protecting against physical threats", "No", "", ""]]):
+            for c, v in enumerate(values):
+                t.rows[r].cells[c].text = v
+        d.save(tmp / "soa.docx")
+        code, parsed, note, out = run(tmp / "soa.docx")
+        self.assertEqual(code, 0, out)
+        got = {e["control_id"].split(": ")[1]: e for e in parsed["controls"]}
+        self.assertEqual((got["5.1"]["status"], got["5.1"]["evidence"]), ("Implemented", "ISMS policy"))
+        self.assertEqual(got["7.5"]["applicable"], False)
+        self.assertIn("Word table 2", note)
 
     def test_a_missing_file_stops(self):
         tmp = Path(tempfile.mkdtemp())

@@ -1,5 +1,5 @@
 {
-  "description": "Stage 2 prefill rules (decided by the user 2026-12-07). soa, read by read_soa.py: the SoA template's sheet and columns (templates/soa_template.xlsx; a data check fails if they differ), the header names other SoA layouts are read with (header_synonyms, matched case-insensitively), the words read as yes / no applicability and as each implementation status, and the order a row's controls are listed in (status_order: gaps first). A layout without a control column and an applicability or status column is not read: the run carries on with no SoA prefill.",
+  "description": "Stage 2 prefill rules (decided by the user 2026-12-07). soa, read by read_soa.py: the SoA template's sheet and columns (templates/soa_template.xlsx; a data check fails if they differ), the header names other SoA layouts are read with (header_synonyms, matched case-insensitively), the words read as yes / no applicability and as each implementation status, tick columns (a column such as 'Excluded' or 'Planned' where a mark, tick_words, sets that value), and the order a row's controls are listed in (status_order: gaps first). Excel (every sheet), CSV and Word tables are read; a table without a control column and an applicability, status or tick column is not read: the run carries on with no SoA prefill.",
   "soa": {
     "sheet": "Statement of Applicability",
     "header_row": 2,
@@ -109,7 +109,10 @@
       "included",
       "true",
       "selected",
-      "in scope"
+      "in scope",
+      "x",
+      "✓",
+      "✔"
     ],
     "no_words": [
       "no",
@@ -129,7 +132,10 @@
         "done",
         "complete",
         "completed",
-        "yes"
+        "yes",
+        "x",
+        "✓",
+        "✔"
       ],
       "Partial": [
         "partial",
@@ -156,6 +162,45 @@
       "Planned",
       "Partial",
       "Implemented"
+    ],
+    "tick_columns": {
+      "excluded": [
+        "applicable",
+        "No"
+      ],
+      "not applicable": [
+        "applicable",
+        "No"
+      ],
+      "not selected": [
+        "applicable",
+        "No"
+      ],
+      "partial": [
+        "status",
+        "Partial"
+      ],
+      "partially implemented": [
+        "status",
+        "Partial"
+      ],
+      "planned": [
+        "status",
+        "Planned"
+      ],
+      "not implemented": [
+        "status",
+        "Not implemented"
+      ]
+    },
+    "tick_words": [
+      "x",
+      "✓",
+      "✔",
+      "yes",
+      "y",
+      "true",
+      "1"
     ]
   }
 }
