@@ -13,7 +13,7 @@ The one place each term is defined. Other pages link here.
 | **Area column** | On the AI RMF sheet: "Organisation-wide", or the short names of the client's areas the row covers. |
 | **Bank** | A frozen set of questions, built once and reused. CSF: one per sector, from CSET. AI RMF: foundation and areas. External AI: one. A client run only picks from banks. |
 | **Candidate CIS safeguards** | The CIS safeguards an AI area may cite as evidence (`mapping_rules.json` `area_cis`). |
-| **Cover in your answer** | The column listing what a full answer covers, ending with "Show: …" (the evidence). A guide, not a checklist. |
+| **Cover in your answer** | The column listing what a full answer covers, ending with "Show: …" (the evidence; on the CSF sheet "Examples: …", NIST's implementation examples). A guide, not a checklist. |
 | **CSET, OLIR, Playbook, CIS guides** | CSET: CISA's assessment tool, the source of the CSF questions. OLIR: NIST's mappings between frameworks. Playbook: the AI RMF's suggested actions. CIS guides: the CIS Controls v8.1 AI companion guides (LLM, MCP, agents). |
 | **Decided by a person** | A line changed in a review sheet (`decided_by: human`); later agent runs never overwrite it. |
 | **External AI** | Unknown AI outside the organisation coming in after its information, directly or through its people. Asked of every client; no AI area, a threat and impact per CSF subcategory. See [External AI](External-AI.md). |
@@ -29,7 +29,7 @@ The one place each term is defined. Other pages link here.
 | **Profile spreadsheet (Stage 2)** | Built from the answered questionnaire, one for CSF and one for AI RMF (`templates/`), with maturity and priority. Not built yet. |
 | **Producer / consumer** | Consumer: uses AI built by others. Producer: builds or tunes its own model. On the sheet: user and builder. An organisation can be both. |
 | **Producer details** | For a builder: is the model built on an existing model, and is it given to others. Stored as `producer_flags`. |
-| **Question type** | Hidden, for the assessor, per CSF subcategory: `full_discovery` (nothing covered) or `confirmatory` (a certification held relates to it; its evidence may be enough). `gap` is defined but no state uses it. Every AI question is `full_discovery`. |
+| **Question type** | Hidden, for the assessor, per CSF subcategory: `full_discovery` (nothing covered) or `confirmatory` (a certification held relates to it; its evidence may be enough; the client sees a ✓ line on the row). `gap` is defined but no state uses it. Every AI question is `full_discovery`. |
 | **Recording** | Checking an agent's whole output file, storing it only if all valid, and keeping a write-once record. |
 | **Required check** | A subcategory the rules say certain AI areas must map, e.g. an audit trail for every area (`mapping_rules.json` `required_checks`). |
 | **Review sheet** | A spreadsheet in `data/ai/authoring/` for checking or editing the AI areas, mapping, questions or threats. See [Review sheets](Review-sheets.md). |

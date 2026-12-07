@@ -15,9 +15,10 @@ Output:    <run_dir>/questionnaire_<org>.xlsx (its CSF sheet, its AI RMF and AI 
 Usage: .venv/bin/python ./scripts/write_questionnaire.py <rows_json> <output_xlsx> [--framework csf|ai|external]
 
 Every question sheet has the columns of questionnaire_text.json visible_columns: Subcategory | Category (CSF), Area
-(AI RMF) or AI threat (External AI) | Question | Cover in your answer (the bullets, then "Show: ...") | Status | How you
-do it (process) | Who does it (team) | People | Data | Operations | Systems and assets | Evidence (document /
-record). The client fills the last eight; Who does it is never pre-filled. Hidden, for the assessor: the default
+(AI RMF) or AI threat (External AI) | Question | Cover in your answer (the bullets, then "Show: ..."; on the CSF
+sheet "Examples: ...", NIST's implementation examples, after a confirmatory mark on a row a held certification relates
+to) | Status | How you do it (process) | Who does it (team) | People | Data | Operations | Systems and assets |
+Evidence (document / record). The client fills the last eight; Who does it is free text, never pre-filled. Hidden, for the assessor: the default
 impact (used when the client leaves the four impact columns blank), the question type, the confidence, the source and
 the CIS reference.
 
@@ -25,9 +26,10 @@ The layout (sheets, headers, colours, widths, drop-downs) lives in the template,
 run copies the template into the run folder; each mode then clears and refills only its own sheet, writing each value
 under its header by name, so the sheets can be written in any order and a column can be moved in the template.
 
-Read me: short, rewritten on every run from the run folder: who the file was built for, how to fill it, one line per
-sheet shown, the client's AI areas as a table (the columns the AI areas sheet had: kind, what it covers, AI threat,
-impact, where a related topic is asked instead) and what each External AI threat means. Each column is explained in
+Read me: short, rewritten on every run from the run folder: who the file was built for, how to fill it, answered by
+and date (for the client), before you start (practical lines; the confirmatory mark when a certification is held), one
+line per sheet shown, the client's AI areas as a table (the columns the AI areas sheet had: kind, what it covers, AI threat,
+impact, where a related topic is asked instead), what each External AI threat means and the terms used. Each column is explained in
 its header note. Run (hidden): the run
 folder and the banks and row layout used (sha256), so answers can be matched back to the exact questions.
 
@@ -67,23 +69,26 @@ def headers(framework: str) -> list[str]:
     return [h.replace("{label}", label) for h in TEXT["visible_columns"]] + TEXT["hidden_columns"]
 
 
-def cover(row: dict) -> str:
-    """'Cover in your answer': one bullet per line, then the evidence to show."""
-    return "\n".join([f"• {b}" for b in row.get("bullets", [])] + [f"Show: {row.get('show', '')}"])
+def cover(framework: str, row: dict) -> str:
+    """'Cover in your answer': on a CSF row a held certification relates to, the confirmatory mark first; one bullet
+    per line, then the evidence line ("Show:"; on the CSF sheet "Examples:", NIST's implementation examples)."""
+    mark = [TEXT["confirmatory_mark"]] if framework == "csf" and row.get("question_type") == "confirmatory" else []
+    return "\n".join(mark + [f"• {b}" for b in row.get("bullets", [])]
+                     + [f"{TEXT['show_label'][framework]}: {row.get('show', '')}"])
 
 
 def row_values(framework: str, row: dict) -> dict:
     """{header: value} for one row. The client's columns stay blank."""
     impact = TEXT["impact_columns"]
     return {"Subcategory": row.get("row_id", ""), TEXT["label_header"][framework]: row.get("label", ""),
-            "Question": row.get("question", ""), "Cover in your answer": cover(row),
+            "Question": row.get("question", ""), "Cover in your answer": cover(framework, row),
             "Default impact": ", ".join(impact[i] for i in impact if i in row.get("impact", [])),
             "Question type": TEXT["question_type_labels"].get(row.get("question_type", ""), row.get("question_type", "")),
             "Confidence": row.get("confidence", ""), "Source": row.get("source", ""),
             "CIS Reference": row.get("cis_reference", "")}
 
 
-def fill_questions(ws, framework: str, rows: list[dict]) -> int:
+def fill_questions(ws, framework: str, rows: list[dict], no_ai: bool = False) -> int:
     """Clear the sheet below its header and write one row per subcategory; returns the number of rows."""
     columns = {c.value: c.column for c in ws[HEADER_ROW] if c.value}
     missing = sorted(set(headers(framework)) - set(columns))
@@ -92,7 +97,7 @@ def fill_questions(ws, framework: str, rows: list[dict]) -> int:
                  f"fix {QUESTIONNAIRE_TEMPLATE.name}. Nothing written.")
     if ws.max_row > HEADER_ROW:
         ws.delete_rows(HEADER_ROW + 1, ws.max_row - HEADER_ROW)
-    guide(ws, columns)
+    guide(ws, columns, no_ai)
     order = FRAMEWORKS[framework]["order"]
     rows = sorted(rows, key=lambda r: (order.get(r.get("function", ""), 99), r.get("_order", 0)))
     for n, row in enumerate(rows, HEADER_ROW + 1):
@@ -102,13 +107,15 @@ def fill_questions(ws, framework: str, rows: list[dict]) -> int:
     return len(rows)
 
 
-def guide(ws, columns: dict) -> None:
-    """The sheet's instructions above the headers (one bullet a line), and a note on the headers the client fills
-    (questionnaire_text.json)."""
+def guide(ws, columns: dict, no_ai: bool = False) -> None:
+    """The sheet's instructions above the headers (one bullet a line; for an organisation with no AI, the AI RMF
+    sheet's first line from instructions_no_ai), and a note on the headers the client fills (questionnaire_text.json)."""
     last = get_column_letter(len(TEXT["visible_columns"]))
     if f"A1:{last}1" not in {str(r) for r in ws.merged_cells.ranges}:
         ws.merge_cells(f"A1:{last}1")
-    bullets = TEXT["instructions"][ws.title]
+    bullets = list(TEXT["instructions"][ws.title])
+    if no_ai and ws.title in TEXT["instructions_no_ai"]:
+        bullets[0] = TEXT["instructions_no_ai"][ws.title]
     ws["A1"].value = "\n".join(f"• {line}" for line in bullets)
     ws.row_dimensions[1].height = 15 * len(bullets) + 6
     ws["A1"].alignment = WRAP
@@ -147,11 +154,16 @@ def fill_readme(wb, run_dir: Path, framework: str, rows: list[dict]) -> None:
         ws.unmerge_cells(str(merged))
     if ws.max_row > 0:
         ws.delete_rows(1, ws.max_row)
-    bold = {t["title"], t["sheets_heading"], t["areas_heading"], t["threats_heading"]}
+    bold = {t["title"], t["sheets_heading"], t["areas_heading"], t["threats_heading"], t["practical_heading"],
+            t["glossary_heading"], *t["answered_by"]}
     lines: list[tuple] = [(t["title"],)]
     if built_for(run_dir):
         lines.append((built_for(run_dir),))
-    lines += [(t["how"],), (), (t["sheets_heading"],)]
+    lines += [(t["how"],), *[(label, "") for label in t["answered_by"]], (), (t["practical_heading"],),
+              *[(line,) for line in t["practical"]]]
+    if (load(run_file(run_dir, "csf_intake")) or {}).get("certs"):
+        lines.append((t["certified"],))
+    lines += [(), (t["sheets_heading"],)]
     usage = load(run_file(run_dir, "ai_intake"))
     no_ai = (usage or {}).get("ai_in_use") == "none"
     lines += [(sheet, t["sheets_no_ai"].get(sheet, text) if no_ai else text) for sheet, text in t["sheets"].items()
@@ -173,6 +185,7 @@ def fill_readme(wb, run_dir: Path, framework: str, rows: list[dict]) -> None:
     ext = rows if framework == "external" else load(run_dir / "external_rows.json") or []
     if ext:
         lines += [(), (t["threats_heading"],), *[(r["label"], r.get("threat", "")) for r in ext]]
+    lines += [(), (t["glossary_heading"],), *[tuple(term) for term in t["glossary"]]]
     for n, values in enumerate(lines, 1):
         if len(values) in (1, 2):        # a line of text spans the sheet; a sheet's description spans B:C
             ws.merge_cells(start_row=n, start_column=len(values), end_row=n, end_column=len(t["areas_columns"]))
@@ -235,7 +248,8 @@ def main():
         shutil.copyfile(QUESTIONNAIRE_TEMPLATE, outpath)
     wb = openpyxl.load_workbook(outpath)
     sheet = FRAMEWORKS[args.framework]["sheet"]
-    n = fill_questions(wb[sheet], args.framework, rows)
+    no_ai = (load(run_file(outpath.parent, "ai_intake")) or {}).get("ai_in_use") == "none"
+    n = fill_questions(wb[sheet], args.framework, rows, no_ai)
     line = f"{sheet}: {n} rows"
     if args.framework == "ai":
         line += "; " + show_inventory(wb, rows, run_file(outpath.parent, "ai_intake"))

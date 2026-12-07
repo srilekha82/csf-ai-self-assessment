@@ -38,7 +38,12 @@ become AI areas: [AI RMF model](AI-RMF-model.md#from-intake-to-ai-areas).
 | Run (hidden) | The run folder and the sha256 of the banks and layout used, so answers match the exact questions |
 
 The layout (headers, colours, widths, drop-downs) is the template, edited in Excel; the client text (header notes,
-Read me, instructions, drop-down lists) is `questionnaire_text.json`. A data check fails if they disagree.
+Read me, instructions, the Status list) is `questionnaire_text.json`. A data check fails if they disagree. Every
+drop-down refuses a typed value (pick from the list or leave blank).
+
+The Read me: who the file was built for, how to fill it, Answered by and Date, Before you start (how to split the
+work, time per row, what a blank Status means, return the file unchanged; the ✓ rows when a certification is held),
+the sheets, the client's AI areas, the External AI threats and the terms used (MCP, RAG, DLP, OAuth, …).
 
 ## The columns
 Every question sheet has the same columns. The first row is short instructions; every column header carries a note.
@@ -48,7 +53,7 @@ Every question sheet has the same columns. The first row is short instructions; 
 | Subcategory · Category (CSF) / Area (AI RMF) / AI threat (External AI) · Question · Cover in your answer | the run |
 | Status (Yes / Partly / No / Not applicable) | the client; never pre-filled |
 | How you do it (process) | the client |
-| Who does it (team) | the client, from a list (Legal, Risk, Management, CISO, IT, …); never pre-filled |
+| Who does it (team) | the client, free text, lead team first; the header note lists the usual teams; never pre-filled |
 | People · Data · Operations · Systems and assets | the client: Yes or No per impact (below) |
 | Evidence (document / record) | the client |
 
@@ -57,13 +62,17 @@ Hidden, for the assessor: default impact, question type, confidence, source, CIS
 ## How rows are built
 - **One row per subcategory, one answer.** Four fixed pairs are joined into one row (GOVERN 1.3 + 4.2, GOVERN 5.1 +
   5.2, MAP 1.5 + 1.3, MAP 5.1 + 3.2); the Subcategory column shows both ids.
-- **Question:** CSF, CSET's own CSF 2.0 question; AI RMF, one core question per role (uses, builds, both);
-  External AI, the row's question with a short threat name in the AI threat column.
+- **Question:** CSF, CSET's own CSF 2.0 question; AI RMF, one core question per role (uses, builds, both; GOVERN
+  1.2 also has one for an organisation with no AI or unsure: its rule on AI use); External AI, the row's question
+  with a short threat name in the AI threat column.
 - **Cover in your answer** is a guide, not a checklist: what a full answer covers, ending with "Show: …" (the
-  evidence). CSF: the sector's other CSET questions, word for word, and NIST's implementation examples as Show.
-  AI RMF and External AI: bullets laid out in `questionnaire_rows.json`.
-- **Themes:** an AI RMF row that spans several AI areas groups its bullets into themes, each listing examples only for
-  the client's own areas, tagged with the area's short name.
+  evidence). CSF: a ✓ line on a `confirmatory` row, the sector's other CSET questions, word for word, and NIST's
+  implementation examples as "Examples: …". AI RMF and External AI: bullets laid out in `questionnaire_rows.json`.
+  A row that reaches the client only through Shadow AI shows its `show_shadow_ai` line (evidence a company with no
+  AI can have).
+- **Themes:** an AI RMF row that spans several AI areas groups its bullets into themes ("Title — bullet [area];
+  bullet [area]"), each listing examples only for the client's own areas; a theme of one bullet shows the bullet
+  only. A row that covers one of the client's areas carries no tags (the Area column names it).
 - **Area column:** "Organisation-wide", or the short names of the client's areas the row covers (LLM input,
   LLM output, Shadow AI, …; `area_client_labels.json`).
 - Who, how, how often and evidence are columns, never separate questions. A user of AI never sees words about

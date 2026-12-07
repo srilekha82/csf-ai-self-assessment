@@ -535,7 +535,8 @@ class Scope(unittest.TestCase):
         self.assertIsNone(got["GOVERN 1.1"]["Who does it (team)"])        # never pre-filled
         m28 = got["MEASURE 2.8"]
         self.assertEqual(m28["Area"], ", ".join(sorted(self.names[a] for a in ("agent", "mcp_tools", "invisible_usage"))))
-        self.assertTrue(m28["Cover in your answer"].startswith("• [") and "\nShow: " in m28["Cover in your answer"])
+        self.assertTrue(m28["Cover in your answer"].startswith("• ") and "]\n" in m28["Cover in your answer"]
+                        and "\nShow: " in m28["Cover in your answer"])   # several areas: each bullet tagged after
         readme = [[c.value for c in r] for r in wb["Read me"].iter_rows()]
         start = readme.index(["Area", "Kind", "What it covers", "AI threat", "Impact", "Covered elsewhere"])
         legend = readme[start + 1:]                                       # the AI areas table on the Read me
@@ -582,12 +583,13 @@ class Scope(unittest.TestCase):
         self.assertEqual(g["bullets"], ["policy kept", "model law", "third-party AI risk", "base model"])
         m = rows["MEASURE 2.8"]
         n = self.names
-        self.assertEqual(m["bullets"], [f"What the AI does: actions [{', '.join(sorted([n['agent'], n['mcp_tools']]))}]; "
+        # a theme of several bullets: its title, then each bullet tagged; a theme of one: the bullet only
+        self.assertEqual(m["bullets"], [f"What the AI does — actions [{', '.join(sorted([n['agent'], n['mcp_tools']]))}]; "
                                         f"the logs kept [{', '.join(sorted([n['agent'], n['model']]))}]",
-                                        f"Your model: weights [{n['model']}]", f"shadow AI [{n['invisible_usage']}]"])
+                                        f"Weights [{n['model']}]", f"Shadow AI [{n['invisible_usage']}]"])
         self.assertEqual(self.go(self.profile(ai_areas=["invisible_usage"])), 0)
         rows = self.rows()
-        self.assertEqual(rows["MEASURE 2.8"]["bullets"], [f"shadow AI [{n['invisible_usage']}]"])   # themes with no area left out
+        self.assertEqual(rows["MEASURE 2.8"]["bullets"], ["Shadow AI"])   # themes with no area left out; one area: no tag
         self.assertEqual(rows["GOVERN 1.1 + 6.1"]["question"], "Use?")
         self.assertEqual(rows["GOVERN 1.1 + 6.1"]["bullets"], ["policy kept", "third-party AI risk"])   # no builder bullets
 

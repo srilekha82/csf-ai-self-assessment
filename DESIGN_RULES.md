@@ -78,16 +78,21 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
 3. **Repeated details are columns, not questions.** Who, how, how often and evidence are answered in their columns.
    No question asks only "who owns this" or "where is it documented".
 4. **"Cover in your answer" is a guide, not a checklist.** The bullets list what a full answer covers, and they end
-   with "Show: …" (the evidence). The client does not answer each bullet. No bullet appears twice in one client's file.
+   with "Show: …" (the evidence; on the CSF sheet "Examples: …", since NIST's implementation examples show the
+   practice, not the evidence). The client does not answer each bullet. No bullet appears twice in one client's file.
 5. **Themes.** A row that covers several AI areas groups its bullets into themes (for example "What goes in" or
-   "Unapproved AI"). Each theme lists examples only for the client's own areas, tagged with the area's short name. A
-   theme with no matching area is left out.
+   "Unapproved AI"). Each theme lists examples only for the client's own areas, tagged with the area's short name
+   after the text. A theme with no matching area is left out; a theme of one bullet shows the bullet only, so its
+   text must stand alone. A row that covers one of the client's areas carries no tags (decided by the user
+   2026-12-07).
 6. **What each AI RMF function asks.** GOVERN: a policy, process, forum or role exists. MAP: it is identified and
    documented. MEASURE: it is tested or measured. MANAGE: it is acted on. A bullet belongs to the function whose
    verb it uses.
 7. **Roles.** Organisation-wide rows have one core question per role (uses AI / builds AI / both). A client who only
    uses AI never sees words about building AI. An area row that reaches a client only through Shadow AI (for example an organisation with no
-   AI) asks its `question_shadow_ai`; `tests/check_picks.py` fails if building words reach a client who does not build
+   AI) asks its `question_shadow_ai` and shows its `show_shadow_ai` (evidence a company with no AI can have). An
+   organisation with no AI, or unsure, is asked GOVERN 1.2 as its rule on AI use (the core question for `none`,
+   decided by the user 2026-12-07); `tests/check_picks.py` fails if building words reach a client who does not build
    AI. Role tags are never shown to the client. General bullets go to users
    and builders. A bullet is user-only only when it is about AI the client uses or buys.
 8. **Impact.** The client marks Yes or No in each impact column. Blank means "not sure", and the run fills it from
@@ -97,11 +102,14 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
 9. **Legal or regulatory trouble is not an impact.** It is a column on the AI systems sheet, one answer per AI
    system: None / A complaint or a contract dispute / A regulator could act or fine us. It sets a Low / Medium /
    High level in `severity_rules.json`. A drop-down choice never contains a comma (Excel splits the list on it).
-10. **"Who does it (team)" is never pre-filled.** The client picks a team from the list.
+10. **"Who does it (team)" is never pre-filled.** Free text, lead team first; its header note lists the teams
+    usually involved (decided by the user 2026-12-07: who does it belongs here, not in How you do it).
 11. **The file is self-contained.** A client, or a Stage 2 agent with only the file, can fill every row. The Read me
-    is short (decided by the user 2026-12-04): who the file was built for (AI in use, role), one line per sheet, the
-    client's AI areas as a small table (area, Usage or Component, what it covers, AI threat, impact, covered
-    elsewhere; no separate AI areas sheet) and what each External AI threat means. Every column, the joined rows and
+    is short (decided by the user 2026-12-04; 2026-12-07 added Answered by and Date, Before you start and the terms
+    used): who the file was built for (AI in use, role), how to split the work, time per row, what a blank Status
+    means, one line per sheet, the client's AI areas as a small table (area, Usage or Component, what it covers, AI
+    threat, impact, covered elsewhere; no separate AI areas sheet), what each External AI threat means and the terms
+    used. Every drop-down refuses a typed value. Every column, the joined rows and
     a blank impact are explained in the column header notes; the AI systems sheet's headers carry their help. The
     hidden Run sheet keeps the run folder and the sha256 of the banks and the layout used. `tests/check_data.py`
     fails if a column has no header note.
@@ -125,11 +133,12 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
   (built from NIST's outcome text); the run's summary counts these.
   The row's question is CSET's own CSF 2.0 question; the sector's other CSET questions (ACET for finance, SSG IT for
   SaaS / cloud) are its bullets, word for word. "Show:" is NIST's implementation examples for the subcategory; no agent
-  writes it. The AI RMF track builds on CSF, not beside it.
+  writes it; the sheet labels it "Examples:". The AI RMF track builds on CSF, not beside it.
 - **No SoA in Stage 1** (decided by the user 2026-12-05). The SoA is evidence: Stage 2 reads it to help answer the
   questions. Stage 1 sets each row's hidden question type and confidence from the certifications held only
-  (`confirmatory`, LOW where a certification relates to the subcategory); the client's rows are the same with or
-  without a certification. Status is never pre-filled. `sector_bumps` raise a row's priority one level in
+  (`confirmatory`, LOW where a certification relates to the subcategory); the questions are the same with or
+  without a certification, and a `confirmatory` row starts with a ✓ line saying a short answer naming the evidence
+  is enough (decided by the user 2026-12-07). Status is never pre-filled. `sector_bumps` raise a row's priority one level in
   Stage 2; they no longer add questions. CSET links sector questions to CSF 2.0 only for finance (ACET) and SaaS / cloud (SSG IT); CSET's
   health (HHS 405d) and OT (SP 800-82, ISA/IEC 62443) sets are not linked to CSF 2.0 in its public source, so other
   sectors get CSET's CSF 2.0 question only and the sector sets priority (decided by the user 2026-12-04). A CSET sector

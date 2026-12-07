@@ -29,7 +29,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
 from config import (AI_BANK_AREAS, AI_QUESTION_BANKS, AI_QUESTIONNAIRE_ROWS, AI_SCOPE_RULES, CSF_CORE,  # noqa: E402
                     run_file)
-from pick_questions import ai_client_roles, ai_questions_for  # noqa: E402
+from pick_questions import ai_client_roles, ai_questions_for, ai_row_key  # noqa: E402
 
 CSF_DRAFT = "csf_questions_draft.json"
 SHADOW_LABEL = json.loads((REPO / "data/ai/area_client_labels.json").read_text())["short_labels"]["invisible_usage"]
@@ -118,7 +118,6 @@ def check_rows(run_dir: Path) -> list[str]:
 
     profile = load(run_file(run_dir, "ai_intake"))
     layout = json.loads(AI_QUESTIONNAIRE_ROWS.read_text())
-    key = profile["role"] if profile["ai_in_use"] == "some" else "consumer"
     rows = load(run_dir / "ai_rows.json") or []
     in_rows = [s for r in rows for s in r["subcategories"]]
     def shown(e):   # a picked question that is a bullet's source (not merged into another row's bullet)
@@ -133,7 +132,7 @@ def check_rows(run_dir: Path) -> list[str]:
     problems += [f"AI RMF {sid}: in two rows" for sid in set(in_rows) if in_rows.count(sid) > 1]
     for r in rows:
         spec = layout["ai_rmf"].get(r["subcategories"][0], {})
-        q = spec.get("question")
+        q, key = spec.get("question"), ai_row_key(profile, spec)
         want = q[key] if isinstance(q, dict) else q
         if r["label"] == SHADOW_LABEL and spec.get("question_shadow_ai"):
             want = spec["question_shadow_ai"]      # the row reaches the client only through Shadow AI
@@ -285,9 +284,9 @@ class Picks(unittest.TestCase):
                 self.assertEqual(check_rows(run), [])
 
     def test_the_rows_per_client(self):
-        # the sheet sizes the user reviewed (round 3, 2026-12-04): AI RMF rows per typical client; CSF 106 and
+        # the sheet sizes the user reviewed (round 3, 2026-12-04; + GOVERN 1.2 for no AI and unsure, 2026-12-07): AI RMF rows per typical client; CSF 106 and
         # External AI 12 for everyone. A change here is a change to the client's questionnaire: review it.
-        want = {"no_cert_no_ai": 12, "iso_unsure_ai": 28, "pci_ai_user": 62, "iso_pci_builder": 68, "iso_ai_both": 67}
+        want = {"no_cert_no_ai": 13, "iso_unsure_ai": 29, "pci_ai_user": 62, "iso_pci_builder": 68, "iso_ai_both": 67}
         got = {n: len(load(r / "ai_rows.json")) for n, r in self.runs.items()}
         self.assertEqual(got, want)
         self.assertEqual({n: (len(load(r / "csf_rows.json")), len(load(r / "external_rows.json")))
