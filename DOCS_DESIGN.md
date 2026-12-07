@@ -6,7 +6,7 @@ Three parts, three audiences. Every fact has one owner; everything else links to
 |---|---|---|---|
 | README | anyone landing on the repo | `README.md` | the repo front page |
 | Wiki | technical people who run, change or extend it | `wiki/*.md` in this repo | GitHub wiki, synced on merge to main |
-| Pages | executives, any lay reader | `docs/` (later) | GitHub Pages (later; outline only now) |
+| Pages | executives, any lay reader | on main (later) | GitHub Pages: not in this refactor |
 
 Claude sessions load none of it by default (see "Lightweight Claude sessions").
 
@@ -19,7 +19,7 @@ Claude sessions load none of it by default (see "Lightweight Claude sessions").
 2. **Stages** (the one-line Stage 1 → 2 → 3 strip, with status).
 3. **Use it**: Codespaces or venv, `/generate-questions`, where the file lands, send it to control owners.
 4. **Keep private**: `runs/` and CIS text are never committed.
-5. **More**: Wiki (how it works, how to change it) · Pages (background and a sample; when live) · Issues (bugs,
+5. **More**: Wiki (how it works, how to change it) · Issues (bugs,
    questions, ideas).
 6. **Sources and licences** (NIST, CISA CSET, CIS ids only).
 
@@ -86,24 +86,11 @@ Removed outright: guide "Status" (→ TODO.md), duplicate step lists, duplicate 
 
 ---
 
-## 3. Pages (outline only; built later)
-
-Source in `docs/`, for a lay reader, no file names or commands.
-
-1. **Why security, why now.** Security always mattered; what changed is speed and scale. The question was never
-   whether data can be stolen but how to prevent it and manage it when it is, balanced against doing business.
-   Roles change with time.
-2. **What AI changes.** Faster attacks, faster analysis, bots acting against people (man vs bot). CSF is the
-   foundation; AI changes the priorities on top of it, inside (your own AI) and outside (External AI).
-3. **What this tool is, and is not.** Not an official assessment: a self-check that shows where you are and what to
-   be aware of.
-4. **How it works, in stages.** Build the maturity questions → fill them → find the gaps → test control statements
-   against your platforms and solutions → check for drift. Always-on security.
-5. **A sample.** The worked example (customer chatbot → AI area → AI RMF statement → question → evidence), from today's
-   index.md.
-
-Until then `docs/` holds only this outline (`docs/README.md`) and the sample; the other docs files are deleted once their
-content is in the wiki.
+## 3. Pages: not in this refactor
+Pages will be served from main, later, in a session of its own (how it is built, e.g. Jekyll or plain pages, is decided
+then; lightweight, easy to maintain, easy to navigate). Its ideas are kept in `TODO.md` (Stage 3 neighbourhood), not
+here. Until then the worked example (customer chatbot -> AI area -> AI RMF statement -> question -> evidence) lives in
+the wiki (AI RMF model page), so nothing is lost when `docs/` is emptied.
 
 ---
 
@@ -138,6 +125,11 @@ A client run is many small commands; each should load only what it needs.
      the page is now wrong or missing something.
   3. Report a short table (page, what drifted, suggested fix). It changes nothing; the user picks what to fix.
   Loaded only when run, so client runs and bank builds never pay for it.
+- **`/how-to`** (name to confirm; `/help` is Claude Code's own), a command, loaded only when used.
+  No question: lists what you can do, one line per command, read from the first line of each command file (never a
+  hand-kept list; a new command shows up by itself). With a question ("/how-to change a bank's age limit"): reads the
+  wiki Home page's "I want to..." table, picks the one page that answers, reads only that page, answers briefly with
+  the page link. CLAUDE.md points plain how-to questions the same way (Home table -> one page), not to a 330-line guide.
 - **Commands** keep steps, not explanations: background sentences ("It checks only the build date…", "Every AI
   question is full discovery…") go to the wiki or are already in the script header. Audit all six commands.
 - Nothing in `wiki/` or `docs/` is referenced by a command, so a client run never reads it.
@@ -147,12 +139,11 @@ A client run is many small commands; each should load only what it needs.
 
 ## 5. Order of work (each a PR)
 1. Wiki skeleton (pages with their "Covers:" line) + sync action + DESIGN_RULES rule + hook + `/docs-check` +
-   CLAUDE.md pointer.
+   `/how-to` + CLAUDE.md pointer.
 2. Move and update content, page by page; delete the old docs files; README rewritten.
 3. Trim the commands (and DESIGN_RULES descriptive text).
-4. `docs/` Pages outline and sample.
 
 ## Open questions
-1. Wiki page names as above, or shorter?
+1. Wiki structure and page names: to be worked out next (section 2's page tree is a starting point only).
 2. The hook's list of paths: right as above, or narrower?
-3. Pages later from `docs/` on main (simplest) or a separate branch?
+3. `/how-to` name.
