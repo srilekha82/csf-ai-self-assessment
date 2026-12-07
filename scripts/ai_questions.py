@@ -12,7 +12,7 @@ Called by: record_bank.py (ai-questions, ai-evidence, ai-assemble, ai-accept-pil
 Input:     data/ai/mapping.json, data/ai/question_rules.json, data/ai/scope_rules.json, the parsed AI RMF and CIS data
 Output:    data/ai/banks/question_bank_ai_rmf_<foundation|areas>.json
 
-Terms (mapping row, foundation, producer details, needs human review): see docs/guide.md, Glossary.
+Terms (mapping row, foundation, producer details, needs human review): see wiki/Glossary.md.
 """
 
 import json

@@ -4,24 +4,90 @@ Covers: `templates/questionnaire_template.xlsx`, `data/common/questionnaire_text
 `data/common/intake_options.json`, `data/ai/area_client_labels.json`, `data/csf/category_impacts.json`,
 `data/ai/question_rules.json` (`ai_system_inventory`)
 
-What the client receives and how it is shaped by the intake. Why it is built this way: the Understand pages.
+What the client receives, and how the intake shapes it. The layout decisions themselves are rules in
+`DESIGN_RULES.md` ("The questionnaire"); this page describes the result.
 
 ## The intake
-_To fill: every question (sector, certifications, most sensitive data held, AI in use, role, producer details, how
-AI is used, what the AI includes, AI energy use) and what each one changes._
+Asked once, as numbered menus (`data/common/intake_options.json`); `intake.py` turns the numbers into values.
+
+| Question | Asked when | What it changes |
+|---|---|---|
+| Organisation name | always | The run folder and file names |
+| Sector | always | Which CSF bank (finance and SaaS / cloud also get CSET sector questions); priority in Stage 2 |
+| Certifications held (None, ISO 27001, PCI DSS) | always | The hidden CSF question type and confidence; the client's rows are the same |
+| Most sensitive data held (public, internal, confidential, regulated) | always | Recorded; sets the priority of CSF and External AI findings in Stage 2 |
+| AI in use (none, some, unsure) | always | Whether and how the AI RMF sheet is asked (below) |
+| Do you build AI, use AI, or both? | AI in use: some | Which version of a question is asked; builders also get the producer areas |
+| Built on an existing model? Given to others? | role build or both | The base-model and release questions |
+| How do you use AI? (internal process, code generation, customer-facing, vendor AI) | AI in use: some | AI areas |
+| What does your AI include? (RAG / knowledge graph, MCP / tools, agents, a model you host) | AI in use: some | AI areas |
+| Do you account for AI's energy use? | always | Recorded only |
+
+AI in use **none** gets only the organisation-wide AI policy and shadow-AI questions; **unsure** gets the
+organisation-wide questions as an organisation with no AI, and the area questions as a user of AI. How the answers
+become AI areas: [AI RMF model](AI-RMF-model.md#from-intake-to-ai-areas).
 
 ## The sheets
-_To fill: Read me, CSF, AI RMF, External AI, AI systems, the hidden Run sheet; when a sheet is hidden._
+| Sheet | What |
+|---|---|
+| Read me | Who the file was built for (AI in use, role), how to fill it, one line per sheet, the client's AI areas as a small table (Usage or Component, what it covers, AI threat, impact, covered elsewhere), and what each External AI threat means |
+| CSF Questionnaire | One row per CSF 2.0 subcategory (106) |
+| AI RMF Questionnaire | One row per AI RMF subcategory the client's role and AI areas call for |
+| External AI Questionnaire | One row per External AI subcategory (12 today) |
+| AI systems | The AI system inventory (GOVERN 1.6), below. Hidden for AI in use none |
+| Run (hidden) | The run folder and the sha256 of the banks and layout used, so answers match the exact questions |
+
+The layout (headers, colours, widths, drop-downs) is the template, edited in Excel; the client text (header notes,
+Read me, instructions, drop-down lists) is `questionnaire_text.json`. A data check fails if they disagree.
 
 ## The columns
-_To fill: the same columns on every question sheet; hidden assessor columns._
+Every question sheet has the same columns. The first row is short instructions; every column header carries a note.
+
+| Column | Filled by |
+|---|---|
+| Subcategory · Category (CSF) / Area (AI RMF) / AI threat (External AI) · Question · Cover in your answer | the run |
+| Status (Yes / Partly / No / Not applicable) | the client; never pre-filled |
+| How you do it (process) | the client |
+| Who does it (team) | the client, from a list (Legal, Risk, Management, CISO, IT, …); never pre-filled |
+| People · Data · Operations · Systems and assets | the client: Yes or No per impact (below) |
+| Evidence (document / record) | the client |
+
+Hidden, for the assessor: default impact, question type, confidence, source, CIS reference.
 
 ## How rows are built
-_To fill: one row per subcategory, joined rows, "Cover in your answer", themes, core question per role._
+- **One row per subcategory, one answer.** Four fixed pairs are joined into one row (GOVERN 1.3 + 4.2, GOVERN 5.1 +
+  5.2, MAP 1.5 + 1.3, MAP 5.1 + 3.2); the Subcategory column shows both ids.
+- **Question:** CSF, CSET's own CSF 2.0 question; AI RMF, one core question per role (uses, builds, both);
+  External AI, the row's question with a short threat name in the AI threat column.
+- **Cover in your answer** is a guide, not a checklist: what a full answer covers, ending with "Show: …" (the
+  evidence). CSF: the sector's other CSET questions, word for word, and NIST's implementation examples as Show.
+  AI RMF and External AI: bullets laid out in `questionnaire_rows.json`.
+- **Themes:** an AI RMF row that spans several AI areas groups its bullets into themes, each listing examples only for
+  the client's own areas, tagged with the area's short name.
+- **Area column:** "Organisation-wide", or the short names of the client's areas the row covers (LLM input,
+  LLM output, Shadow AI, …; `area_client_labels.json`).
+- Who, how, how often and evidence are columns, never separate questions. A user of AI never sees words about
+  building AI.
 
 ## Impact and its fallback
-_To fill: the four impact columns; what a blank means._
+The client marks Yes or No under People, Data, Operations (a process must change or goes wrong) and Systems and assets.
+Blank means "not sure", and the run fills it from a fallback; the client's answer always wins.
+
+| Sheet | Fallback |
+|---|---|
+| AI RMF, area rows | The impacts of the row's AI areas (`ai_areas.json`) |
+| AI RMF, organisation-wide rows | The whole organisation |
+| CSF | The category's default (`data/csf/category_impacts.json`) |
+| External AI | The impact in the bank |
 
 ## The AI systems sheet
-_To fill: one row per system, its AI areas, the criticality columns (financial, reputational, legal or regulatory,
-harm to people, operations, customers and supply chain, what it can act with, most sensitive data)._
+The one per-system question (GOVERN 1.6): one row per AI system the client uses or builds. The first row is a worked
+example in grey. Columns (`question_rules.json` `ai_system_inventory`):
+- the system's name and what it is used for;
+- a Yes column per AI area, by its client label: only the client's own areas, or all of them for AI in use unsure;
+- a drop-down per criticality band: financial loss, reputational damage, legal or regulatory trouble, possible harm to
+  people, disruption to operations, effect on customers, partners or the supply chain, what it can act with, and the
+  most sensitive data it uses.
+
+Legal or regulatory trouble is asked here, per system, not as an impact column. The bands set the system's
+criticality, which sets priority in Stage 2 ([AI RMF model](AI-RMF-model.md#priority-stage-2)).

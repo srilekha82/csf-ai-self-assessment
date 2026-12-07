@@ -34,7 +34,7 @@ Usage: .venv/bin/python ./scripts/prepare_ai_bank.py mapping --area ID
                          --missing: only subcategories with no questions yet.
 
 Terms (AI area, mapping row, foundation, impact, required check, needs human review): see
-docs/guide.md, Glossary. The full model: docs/ai-rmf-model.md.
+wiki/Glossary.md. The full model: wiki/AI-RMF-model.md.
 """
 
 import argparse

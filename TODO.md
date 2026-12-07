@@ -46,17 +46,12 @@ the AI banks are next.
    place: a script's header, a command file, a data file's `description`, or one wiki page.
    - Done: wiki outline (PR #89), publishing (PR #90), the rule (DESIGN_RULES 11), the reminder hook, `/docs-check`,
      `/how-to`, CLAUDE.md pointing to the wiki.
-   - Next: fill every wiki page and the README from the current code, then delete `docs/` and repoint what refers to
-     it (scripts, data descriptions, tests, DESIGN_RULES). Bring up to date while filling:
-     - AI areas columns (Scope and AI threat; impact is what is harmed, without access); the mapping (impact on the
-       area only, an "Also covers" note instead of folds, a sheet with only the rows, the review flags).
-     - The intake's two newer questions (most sensitive data held, AI energy use); the AI systems sheet's columns
-       (eight criticality columns, incl. legal or regulatory trouble).
-     - External AI: why a few CSF subcategories without a CIS link (`question_rules.json` `external_bank.without_cis`).
-     - 2026-12-01 to 12-03: run file names with the organisation, External AI as outside AI with threat and impact
-       (suppliers in vendor AI), short area names and the AI areas table in the Read me, the instruction line and plain
-       labels, separate user and builder questions and needs_areas.
-     - The SoA dropped from Stage 1 (2026-12-05); the reader kept for Stage 2.
+   - Done: every wiki page and the README filled from the current code (incl. AI areas with Scope and AI threat, the
+     mapping's "Also covers" and review flags, the intake's newer questions, the AI systems sheet's columns, External
+     AI's `without_cis`, the 12-01 to 12-05 changes and the SoA drop); `docs/` removed and references repointed.
+   - At the next mapping recheck (`record_bank.py ai-revalidate`): `data/ai/mapping_rules.json` (and its test fixture)
+     still says "Model: docs/ai-rmf-model.md"; change it to `wiki/AI-RMF-model.md`. Left as is because the mapping
+     fingerprints that file whole, so editing it marks the mapping to recheck.
    - Then: trim the commands to their steps (background goes to the wiki or is already in the script header).
 6. **Final end-to-end run** (after the docs refactor, step 5; agreed 2026-12-06). Regenerate the five clients'
    questionnaires on current main (the workbooks of 2026-12-04 predate the SoA drop) and check them against the other
