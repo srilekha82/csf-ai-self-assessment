@@ -43,7 +43,8 @@ drop-down refuses a typed value (pick from the list or leave blank).
 
 The Read me: who the file was built for, how to fill it, Answered by and Date, Before you start (how to split the
 work, time per row, what a blank Status means, return the file unchanged; the ✓ rows when a certification is held),
-the sheets, the client's AI areas, the External AI threats and the terms used (MCP, RAG, DLP, OAuth, …).
+the sheets, The columns (every column with the text of its header note, so the client need not hover), the client's
+AI areas, the External AI threats and the terms used (MCP, RAG, DLP, OAuth, …).
 
 ## The columns
 Every question sheet has the same columns. The first row is short instructions; every column header carries a note.

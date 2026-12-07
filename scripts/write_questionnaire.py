@@ -28,7 +28,7 @@ under its header by name, so the sheets can be written in any order and a column
 
 Read me: short, rewritten on every run from the run folder: who the file was built for, how to fill it, answered by
 and date (for the client), before you start (practical lines; the confirmatory mark when a certification is held), one
-line per sheet shown, the client's AI areas as a table (the columns the AI areas sheet had: kind, what it covers, AI threat,
+line per sheet shown, every column with its header note, the client's AI areas as a table (the columns the AI areas sheet had: kind, what it covers, AI threat,
 impact, where a related topic is asked instead), what each External AI threat means and the terms used. Each column is explained in
 its header note. Run (hidden): the run
 folder and the banks and row layout used (sha256), so answers can be matched back to the exact questions.
@@ -154,7 +154,7 @@ def fill_readme(wb, run_dir: Path, framework: str, rows: list[dict]) -> None:
         ws.unmerge_cells(str(merged))
     if ws.max_row > 0:
         ws.delete_rows(1, ws.max_row)
-    bold = {t["title"], t["sheets_heading"], t["areas_heading"], t["threats_heading"], t["practical_heading"],
+    bold = {t["title"], t["sheets_heading"], t["columns_heading"], t["areas_heading"], t["threats_heading"], t["practical_heading"],
             t["glossary_heading"], *t["answered_by"]}
     lines: list[tuple] = [(t["title"],)]
     if built_for(run_dir):
@@ -168,6 +168,10 @@ def fill_readme(wb, run_dir: Path, framework: str, rows: list[dict]) -> None:
     no_ai = (usage or {}).get("ai_in_use") == "none"
     lines += [(sheet, t["sheets_no_ai"].get(sheet, text) if no_ai else text) for sheet, text in t["sheets"].items()
               if sheet in wb.sheetnames and wb[sheet].sheet_state == "visible"]
+    labels_shown = [TEXT["label_header"][f] for f, spec in FRAMEWORKS.items()
+                    if spec["sheet"] in wb.sheetnames and wb[spec["sheet"]].sheet_state == "visible"]
+    columns = [h for c in TEXT["visible_columns"] for h in ([*labels_shown] if c == "{label}" else [c])]
+    lines += [(), (t["columns_heading"],), *[(h, TEXT["column_notes"][h]) for h in columns if h in TEXT["column_notes"]]]
     areas = json.loads(AI_AREAS.read_text())["ai_areas"]
     mine = set() if usage is None else ({a["id"] for a in areas} if usage.get("ai_in_use") == "unsure"
                                         else set(usage.get("ai_areas") or []))
