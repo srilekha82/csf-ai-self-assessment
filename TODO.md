@@ -52,7 +52,7 @@ the AI banks are next.
    - At the next mapping recheck (`record_bank.py ai-revalidate`): `data/ai/mapping_rules.json` (and its test fixture)
      still says "Model: docs/ai-rmf-model.md"; change it to `wiki/AI-RMF-model.md`. Left as is because the mapping
      fingerprints that file whole, so editing it marks the mapping to recheck.
-   - Then: trim the commands to their steps (background goes to the wiki or is already in the script header).
+   - Done: the commands trimmed to their steps (440 → 333 lines); background is in the wiki and the script headers.
 6. **Final end-to-end run** (after the docs refactor, step 5; agreed 2026-12-06). Regenerate the five clients'
    questionnaires on current main (the workbooks of 2026-12-04 predate the SoA drop) and check them against the other
    session: could a client, or a Stage 2 agent with only the file, fill every row? Fix what it finds; then Stage 1 is
