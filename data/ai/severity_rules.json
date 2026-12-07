@@ -2,7 +2,7 @@
   "description": "Priority (High / Medium / Low) of each AI RMF subcategory in the AI RMF profile XLS (its Priority column), from the AI system inventory (GOVERN 1.6, question_rules.json ai_system_inventory). Applied by scripts/ai_priority.py for the Stage 2 writer; it never changes which questions are asked. Decided 2026-11-02 (wiki/AI-RMF-model.md).",
   "levels": ["Low", "Medium", "High"],
   "band_levels": {
-    "Financial loss if it gets things wrong": ["Low", "Medium", "High"],
+    "Financial loss if it gets things wrong": ["Low", "Low", "Medium", "High"],
     "Reputational damage if it gets things wrong": ["Low", "Medium", "High"],
     "Legal or regulatory trouble if it gets things wrong": ["Low", "Medium", "High"],
     "Possible harm to people (injury or loss of life, unfair treatment, harmful advice)": ["Low", "High"],
