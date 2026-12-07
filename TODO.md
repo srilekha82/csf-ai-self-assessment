@@ -84,6 +84,9 @@ RMF and External AI banks. Steps 1-6 below are done; kept as a record.
   External AI answer for the same subcategory combine (12 shared ids); the rule from Status, process and evidence
   to a level, and what blank and Not applicable mean; scoring a joined row (two ids, one answer) and a row that
   covers several AI areas (one Status); Stage 2 reads the run folder (rows, scope, intake), not only the workbook.
+  Done (2026-12-07): Status is the level, picked in the workbook: 1 Not done or ad hoc / 2 Written down / 3 Done with
+  records / 4 Measured and improved, or Not applicable (drop-down, header note, Read me, tests); a row only partly at a
+  level takes the lower one.
 - Inputs: the ISO SoA (read with `prompts/soa_reader.md` and `record_soa.py`, kept from Stage 1), the org's documents
   (policies, AI governance document, operating records) and a knowledgeable person's answers. To decide in the
   contract: how the SoA's status (Implemented / Partial / Planned) and exclusions set a starting answer and cap the
