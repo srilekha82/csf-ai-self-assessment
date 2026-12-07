@@ -115,8 +115,13 @@ A client run is many small commands; each should load only what it needs.
   script, command, prompt, data file or flow updates the wiki page that owns it in the same PR*, with a short table:
   which files each wiki page covers. It sits in DESIGN_RULES, read only when changing the design, not in every run.
 - **Hook** (`.claude/settings.json`, `PostToolUse` on Edit / Write, inline, no new file): only when the edited path is
-  `DESIGN_RULES.md`, `scripts/`, `prompts/`, `.claude/commands/`, `data/**/*rules*.json`, `questionnaire_rows.json`,
-  `questionnaire_text.json`, `intake_options.json` or `templates/`, it adds one line to the session: "You changed X:
+  `DESIGN_RULES.md`, `scripts/`, `prompts/`, `.claude/commands/`, `templates/`, or one of the data files a person
+  edits to change behaviour (policy and wording): `data/ai/` `mapping_rules`, `question_rules`, `scope_rules`,
+  `severity_rules`, `questionnaire_rows`, `area_client_labels`, `evidence_prompts`, `parse_config`; `data/csf/`
+  `scope_rules`, `bank_rules`, `category_impacts`; `data/common/` `intake_options`, `questionnaire_text`,
+  `sheet_specs`; `data/metadata.json`. Not the rest of `data/`: banks, mapping, parsed sources, crosswalks,
+  `ai_areas.json` and `bank_build/` are built content, written by scripts during a bank build (agents' drafts in
+  `bank_build/work/` included), so a rebuild stays quiet. It adds one line to the session: "You changed X:
   update the wiki page that covers it (DESIGN_RULES, Keeping the wiki in step)". Silent otherwise, so a client run
   (which edits only `runs/`) pays nothing.
 - **Commands** keep steps, not explanations: background sentences ("It checks only the build date…", "Every AI
