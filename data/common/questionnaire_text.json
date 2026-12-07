@@ -147,6 +147,7 @@
       "Give each sheet, or each part of a sheet (e.g. GOVERN, PROTECT), to the team that knows it; the note on 'Who does it (team)' lists the usual teams.",
       "Allow about 10 to 20 minutes a row.",
       "A blank Status means the row was not answered. For Not applicable, say why in 'How you do it (process)'.",
+      "If only some systems, areas or teams reach a Status level, pick the lower level and say which fall short in 'How you do it (process)'.",
       "Return this file as it is: do not add, delete or move rows, columns or sheets."
     ],
     "certified": "Rows on the CSF sheet whose 'Cover in your answer' starts with ✓ relate to a certification you hold: a short answer naming the evidence is enough.",
