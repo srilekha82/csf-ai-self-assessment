@@ -10,7 +10,8 @@ CSF is a mature practice, so its questions are never written here: they come fro
 [CSET](https://github.com/cisagov/cset), word for word.
 - **The row's question** is CSET's own CSF 2.0 question for the subcategory (its `NCSF_V2` set, one per subcategory).
 - **Cover in your answer** holds the sector's other CSET questions linked to the subcategory, word for word.
-- **Show:** is NIST's implementation examples for the subcategory (`csf2_core.json`); no agent writes it.
+- **Examples:** (the line that is "Show:" on the AI sheets) is NIST's implementation examples for the subcategory
+  (`csf2_core.json`); no agent writes it. It shows the practice, not the evidence, so it is labelled Examples.
 - If a bank has no question for a subcategory, the run asks a fixed fallback built from NIST's outcome text
   (`scope_rules.json`), and its summary counts these. A gap is closed by reading more of CSET, never by writing
   questions.
@@ -25,8 +26,9 @@ One bank per sector: finance, healthcare, manufacturing / OT, SaaS / cloud, cons
 
 ## Certifications
 ISO 27001 and PCI DSS set two hidden columns for the assessor, per subcategory, using NIST's crosswalks
-(`data/csf/crosswalks/`). The client's rows are the same with or without a certification, and Status is never
-pre-filled.
+(`data/csf/crosswalks/`). The question and bullets are the same with or without a certification, and Status is never
+pre-filled. A `confirmatory` row starts its Cover in your answer with a ✓ line: a short answer naming the evidence
+(e.g. the control in the SoA) is enough; the Read me says so when a certification is held (decided 2026-12-07).
 
 | State | Question type | Confidence |
 |---|---|---|

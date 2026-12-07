@@ -335,7 +335,6 @@ class Workbook(unittest.TestCase):
         self.assertIn("Sign-ins", readme)                                 # and what each threat means
         lists = {str(dv.sqref).split(":")[0].rstrip("0123456789"): dv.formula1 for dv in ws.data_validations.dataValidation}
         self.assertEqual(lists["E"], '"' + ",".join(WQ.TEXT["status_values"]) + '"')
-        self.assertEqual(lists["G"], '"' + ",".join(WQ.TEXT["teams"]) + '"')
 
     def test_the_ai_system_inventory_sheet_shows_only_when_asked(self):
         import openpyxl

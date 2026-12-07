@@ -44,10 +44,12 @@ AI rules: a question is picked when all three hold:
 The rows (questionnaire_rows.json): a bullet is shown when one of its bank questions passes these rules, with the
 bullet's own roles in place of the question's for an organisation-wide bullet (a general bullet goes to users and
 builders); a new bullet (no bank question) by its roles or areas. An area row tags each bullet with the client's areas
-its questions cover; a row with themes groups them ("What goes in: ... [LLM input]; ... [Source data (RAG)]") and
-leaves out a theme with none. An area row whose only client area is Shadow AI asks its question_shadow_ai, if it has
-one. Organisation-wide rows ask the core question for the client's role (uses, builds, both)
-and carry no tags. A joined subcategory (joined_into) is answered in its target's row. Every AI question is
+its questions cover, after the text; a row with themes groups them ("What goes in — ... [LLM input]; ... [Source data
+(RAG)]") and leaves out a theme with none; a theme of one bullet shows the bullet only. A row that covers one client
+area carries no tags (the Area column names it). An area row whose only client area is Shadow AI asks its
+question_shadow_ai and shows its show_shadow_ai, if it has them. Organisation-wide rows ask the core question and
+show the Show line for the client's role (uses, builds, both; "none" for an organisation with no AI or unsure, where
+the row has one) and carry no tags. A joined subcategory (joined_into) is answered in its target's row. Every AI question is
 full_discovery: it asks about AI, so certifications change nothing. ai_intake_<org>.json is checked first (exit 1,
 nothing written, if it breaks a rule, e.g. after a hand edit):
   {"ai_in_use": "none" | "some" | "unsure", "role": "consumer" | "producer" | "both" | null,
@@ -273,6 +275,15 @@ def ai_bullet(bank: str, rec: dict, bullet: dict, roles: list, flags: list, area
     return shown, covered
 
 
+def ai_row_key(profile: dict, spec: dict) -> str:
+    """Which core question (and Show line) of an organisation-wide row the client gets: its role when it uses AI;
+    "none" for an organisation with no AI, or unsure, when the row has one; else as a user ("consumer")."""
+    if profile["ai_in_use"] == "some":
+        return profile["role"]
+    q = spec.get("question")
+    return "none" if spec.get("bank") == "foundation" and isinstance(q, dict) and "none" in q else "consumer"
+
+
 def ai_rows(profile: dict, rules: dict, banks: dict, layout: dict, names: dict, area_impacts: dict,
             impact_order: list, order: list) -> list[dict]:
     """The AI RMF sheet's rows for this client (questionnaire_rows.json), one per subcategory or joined pair. A bank
@@ -280,7 +291,6 @@ def ai_rows(profile: dict, rules: dict, banks: dict, layout: dict, names: dict, 
     its first picked question as the question, the others as bullets, so nothing picked is lost."""
     flags = [f for f, v in (profile.get("producer") or {}).items() if v]
     roles = {b: ai_client_roles(profile, rules, b) for b in banks}
-    key = profile["role"] if profile["ai_in_use"] == "some" else "consumer"
     tags = lambda covered: ", ".join(sorted(names[a] for a in covered))  # noqa: E731
     layout = {s: v for s, v in layout.items() if s in banks.get(v["bank"], {})}
     out = []
@@ -294,34 +304,35 @@ def ai_rows(profile: dict, rules: dict, banks: dict, layout: dict, names: dict, 
             for i, bullet in enumerate(layout[s]["bullets"], 1):
                 seen[(s, i)] = ai_bullet(b, rec, bullet, roles[b], flags, profile["ai_areas"])
         text = lambda s, i: layout[s]["bullets"][i - 1]["text"]  # noqa: E731
-        lines, covered = [], set()
+        covered = {a for shown, areas in seen.values() if shown for a in areas}
+        tag = lambda areas: f" [{tags(areas)}]" if areas and len(covered) > 1 else ""  # noqa: E731
+        lines = []
         if "themes" in spec:
             for theme in spec["themes"]:
                 items = [(s, i) for s, i in theme["bullets"] if seen[(s, i)][0]]
                 if not items:
                     continue
-                covered |= {a for it in items for a in seen[it][1]}
-                if len(theme["bullets"]) == 1 and text(*items[0]) == theme["title"]:
-                    lines.append(f"{theme['title']} [{tags(seen[items[0]][1])}]")
+                if len(theme["bullets"]) == 1:      # a theme of one bullet: the bullet says it
+                    t = text(*items[0])
+                    lines.append(t[:1].upper() + t[1:] + tag(seen[items[0]][1]))
                 else:
-                    lines.append(f"{theme['title']}: " + "; ".join(f"{text(*it)} [{tags(seen[it][1])}]" for it in items))
+                    lines.append(f"{theme['title']} — " + "; ".join(text(*it) + tag(seen[it][1]) for it in items))
         else:
-            for (s, i), (shown, areas) in seen.items():
-                if shown:
-                    covered |= areas
-                    lines.append((f"[{tags(areas)}] " if areas else "") + text(s, i))
+            lines = [text(s, i) + tag(areas) for (s, i), (shown, areas) in seen.items() if shown]
         if not lines:
             continue
         area_row = spec["bank"] == "areas"
+        key = ai_row_key(profile, spec)
         question = spec["question"][key] if isinstance(spec["question"], dict) else spec["question"]
-        if area_row and covered == {"invisible_usage"} and spec.get("question_shadow_ai"):
-            question = spec["question_shadow_ai"]   # the row reaches the client only through Shadow AI
+        show = spec["show"][key] if isinstance(spec["show"], dict) else spec["show"]
+        if area_row and covered == {"invisible_usage"}:     # the row reaches the client only through Shadow AI
+            question, show = spec.get("question_shadow_ai", question), spec.get("show_shadow_ai", show)
         recs = [banks[layout[s]["bank"]][s] for s in subs]
         picked = [q for r, s in zip(recs, subs) for q, _ in ai_questions_for(layout[s]["bank"], r, roles[layout[s]["bank"]],
                                                                                flags, profile["ai_areas"])]
         imp = {i for a in covered for i in area_impacts[a]} if area_row else set(impact_order)
         out.append(row(target + "".join(" + " + s.split(" ", 1)[1] for s in subs[1:]), subs, target.split()[0],
-                       tags(covered) if area_row else rules["foundation_label"], question, lines, spec["show"],
+                       tags(covered) if area_row else rules["foundation_label"], question, lines, show,
                        [i for i in impact_order if i in imp], rules["default_type"],
                        rules["review_flag"] if any(r["status"] == "needs_human_review" for r in recs) else "",
                        "AI RMF Playbook: " + "; ".join(dict.fromkeys(ref for q in picked for ref in q["playbook_refs"])),
@@ -335,7 +346,8 @@ def ai_rows(profile: dict, rules: dict, banks: dict, layout: dict, names: dict, 
             union = set().union(*covered)
             out.append(row(sid, [sid], sid.split()[0], tags(union) if b == "areas" else rules["foundation_label"],
                            picked[0][0]["question_text"],
-                           [(f"[{tags(c)}] " if c else "") + q["question_text"] for (q, _), c in zip(picked[1:], covered[1:])],
+                           [q["question_text"] + (f" [{tags(c)}]" if c and len(union) > 1 else "")
+                            for (q, _), c in zip(picked[1:], covered[1:])],
                            picked[0][0].get("evidence_prompt", ""),
                            [i for i in impact_order if i in ({i for a in union for i in area_impacts[a]} if b == "areas"
                                                                 else set(impact_order))],

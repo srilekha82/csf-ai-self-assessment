@@ -90,7 +90,8 @@ class QuestionnaireTemplate(unittest.TestCase):
             lists = {range_boundaries(str(dv.sqref))[0]: dv.formula1.strip('"').split(",")
                      for dv in ws.data_validations.dataValidation}
             self.assertEqual(lists[heads.index("Status") + 1], text["status_values"], framework)
-            self.assertEqual(lists[heads.index("Who does it (team)") + 1], text["teams"], framework)
+            self.assertNotIn(heads.index("Who does it (team)") + 1, lists, framework)    # free text
+            self.assertTrue(all(dv.showErrorMessage for dv in ws.data_validations.dataValidation), framework)
             for column in text["impact_columns"].values():
                 self.assertEqual(lists[heads.index(column) + 1], ["Yes", "No"], framework)
             hidden = [h for h in heads if ws.column_dimensions[ws.cell(WQ.HEADER_ROW, heads.index(h) + 1).column_letter].hidden]
@@ -109,7 +110,8 @@ class QuestionnaireTemplate(unittest.TestCase):
         self.assertEqual([lists[2 + len(areas) + i] for i in range(len(inv["criticality"]))],
                          list(inv["criticality"].values()))
         self.assertEqual({b[3] for b, _ in bounds}, {2 + inv["rows"]})
-        choices = [v for vs in inv["criticality"].values() for v in vs] + text["status_values"] + text["teams"]
+        self.assertTrue(all(dv.showErrorMessage for _, dv in bounds))     # a drop-down refuses a typed value
+        choices = [v for vs in inv["criticality"].values() for v in vs] + text["status_values"]
         self.assertEqual([v for v in choices if "," in v], [])          # Excel splits a drop-down list on commas
         notes = {c.value: c.comment.text for c in ws[2] if c.comment}
         self.assertEqual(notes, inv.get("help", {}))                     # each column's help is in the file
@@ -162,10 +164,15 @@ class QuestionnaireRows(unittest.TestCase):
                     problems.append(f"{sid}: joined into {spec['joined_into']}, which is not a row")
                 continue
             q = spec.get("question")
-            if not (isinstance(q, str) and q) and not (isinstance(q, dict) and set(q) == {"consumer", "producer", "both"}):
-                problems.append(f"{sid}: the core question must be text or one per role (consumer, producer, both)")
-            if not spec.get("show"):
-                problems.append(f"{sid}: no Show line")
+            per_role = {"consumer", "producer", "both"}
+            if not (isinstance(q, str) and q) and not (isinstance(q, dict) and set(q) in (per_role, per_role | {"none"})):
+                problems.append(f"{sid}: the core question must be text or one per role (consumer, producer, both, "
+                                f"optionally none)")
+            show = spec.get("show")
+            if not show or (isinstance(show, dict) and not (isinstance(q, dict) and set(show) == set(q))):
+                problems.append(f"{sid}: no Show line, or not one per role of its core question")
+            if "none" in (q if isinstance(q, dict) else {}) and not any("none" in b.get("roles", []) for b in spec["bullets"]):
+                problems.append(f"{sid}: a core question for none needs bullets for none")
             if "themes" in spec:
                 subs = [sid] + [s for s, v in layout.items() if v.get("joined_into") == sid]
                 want = [[s, i] for s in subs for i in range(1, len(layout[s]["bullets"]) + 1)]

@@ -57,10 +57,23 @@ the AI banks are next.
    questionnaires on current main (the workbooks of 2026-12-04 predate the SoA drop) and check them against the other
    session: could a client, or a Stage 2 agent with only the file, fill every row? Fix what it finds; then Stage 1 is
    done.
+   - Done 2026-12-07: the user's five intakes replayed on main, 0 cell differences; two fresh reviewers (consulting
+     and manufacturing workbooks, the file only, as client and as Stage 2 agent).
+   - Fixes from the review (branch `claude/questionnaire-review-fixes`, the user's decisions 2026-12-07): CSF
+     "Show:" relabelled "Examples:"; GOVERN 1.2 asked of no-AI and unsure clients as their rule on AI use (it was
+     lost in the layout; AI RMF rows per typical client now 13 / 29 / 62 / 68 / 67); a Show line for Shadow-AI-only
+     rows (`show_shadow_ai`); bullet wording (no repeated titles, no "Shadow AI found in use:", tags after the text
+     and none on a one-area row); drop-downs refuse typed values; Who does it is free text with the usual teams in
+     its note; a ✓ line on confirmatory CSF rows; the Read me's Before you start, Answered by / Date and terms.
+   - Kept as is: CSF questions word for word from CSET (also their grammar and US examples); the AI systems sheet's
+     long headers; the hidden assessor columns; overlaps between sheets.
 
 ## Stage 2: answers → profile XLS — next
 - Freeze the Stage 1 → Stage 2 contract first: questionnaire columns, stable ids for the AI and External AI
-  questions, answer format, scale, comparing runs.
+  questions, answer format, scale, comparing runs. From the 2026-12-07 review, decide: how a CSF answer and the
+  External AI answer for the same subcategory combine (12 shared ids); the rule from Status, process and evidence
+  to a level, and what blank and Not applicable mean; scoring a joined row (two ids, one answer) and a row that
+  covers several AI areas (one Status); Stage 2 reads the run folder (rows, scope, intake), not only the workbook.
 - Inputs: the ISO SoA (read with `prompts/soa_reader.md` and `record_soa.py`, kept from Stage 1), the org's documents
   (policies, AI governance document, operating records) and a knowledgeable person's answers. To decide in the
   contract: how the SoA's status (Implemented / Partial / Planned) and exclusions set a starting answer and cap the
