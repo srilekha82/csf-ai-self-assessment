@@ -1,8 +1,8 @@
 # TODO
 
-## Stage 1: questionnaire — finish before the end-to-end run
-`/generate-questions` writes one `questionnaire.xlsx` (CSF, AI RMF and External AI sheets). The CSF banks are built;
-the AI banks are next.
+## Stage 1: questionnaire — done 2026-12-07
+`/generate-questions` writes one `questionnaire.xlsx` (CSF, AI RMF and External AI sheets) from the committed CSF, AI
+RMF and External AI banks. Steps 1-6 below are done; kept as a record.
 
 1. **`/build-ai-bank`: done 2026-12-01** (branch `claude/ai-bank-pilot`). Pilot reviewed and accepted; mapping
    re-drafted for internal process, customer-facing (business continuity) and vendor AI (suppliers' AI) and accepted;
@@ -53,7 +53,7 @@ the AI banks are next.
      still says "Model: docs/ai-rmf-model.md"; change it to `wiki/AI-RMF-model.md`. Left as is because the mapping
      fingerprints that file whole, so editing it marks the mapping to recheck.
    - Done: the commands trimmed to their steps (440 → 333 lines); background is in the wiki and the script headers.
-6. **Final end-to-end run** (after the docs refactor, step 5; agreed 2026-12-06). Regenerate the five clients'
+6. **Final end-to-end run: done 2026-12-07** (after the docs refactor, step 5; agreed 2026-12-06). Regenerate the five clients'
    questionnaires on current main (the workbooks of 2026-12-04 predate the SoA drop) and check them against the other
    session: could a client, or a Stage 2 agent with only the file, fill every row? Fix what it finds; then Stage 1 is
    done.
@@ -67,8 +67,12 @@ the AI banks are next.
      its note; a ✓ line on confirmatory CSF rows; the Read me's Before you start, Answered by / Date and terms.
    - Kept as is: CSF questions word for word from CSET (also their grammar and US examples); the AI systems sheet's
      long headers; the hidden assessor columns; overlaps between sheets.
+   - Follow-ups the same day: impact columns headed "<name> impact (Yes/No)" and the usual teams in each sheet's
+     instructions (PR #96); Financial loss on the AI systems sheet gets None and no currency, notes on the unclear
+     bands (PR #97); the Read me's The columns table, every column defined in one place (PR #98). The user's last
+     three workbooks matched main cell for cell; the user signed Stage 1 off.
 
-## Stage 2: answers → profile XLS — next
+## Stage 2: answers → profile XLS — now
 - Freeze the Stage 1 → Stage 2 contract first: questionnaire columns, stable ids for the AI and External AI
   questions, answer format, scale, comparing runs. From the 2026-12-07 review, decide: how a CSF answer and the
   External AI answer for the same subcategory combine (12 shared ids); the rule from Status, process and evidence

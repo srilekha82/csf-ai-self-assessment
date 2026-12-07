@@ -18,8 +18,8 @@ each run only picks from them by fixed rules.
 | Stage | What | Status |
 |---|---|---|
 | Bank building | CSF banks from CISA's CSET; AI RMF and External AI banks written by agents, checked by a second agent, reviewed by a person | Built; rebuilt when a source changes or a bank passes its age limit |
-| 1. Questionnaire | Intake → one workbook for the control owners | Built |
-| 2. Answers → profiles | The answered workbook → a CSF and an AI RMF profile spreadsheet with maturity and priority | Next |
+| 1. Questionnaire | Intake → one workbook for the control owners | Done (2026-12-07) |
+| 2. Answers → profiles | The answered workbook → a CSF and an AI RMF profile spreadsheet with maturity and priority | In progress |
 | 3. Reports | One report per profile | Later |
 
 The plan and what is left: [`TODO.md`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/TODO.md).
