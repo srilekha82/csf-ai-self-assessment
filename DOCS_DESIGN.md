@@ -37,9 +37,8 @@ Dropped from the README: the folder table (→ wiki "Where things live").
   the wiki, a fine-grained token as a repo secret.
 - Links between pages: `[Glossary](Glossary)` (wiki style). Links to code: full `https://github.com/.../blob/main/...`
   URLs, so they work on the wiki.
-- A light data check (`tests/check_docs.py`, in the CI data-checks job): every wiki link points to an existing page or
-  repo file; every script in `scripts/`, command in `.claude/commands/` and data file in `data/` is named on some wiki
-  page. This is what makes "update the wiki when something changes" enforceable rather than a promise.
+- Keeping it in step: no extra check file. A rule plus a Claude Code hook (see section 4): when a session edits a
+  file the wiki describes, the hook reminds it to update the wiki page that covers it, in the same PR.
 
 ### Ownership: who owns which fact
 | Fact | Owner | The wiki does |
@@ -113,8 +112,13 @@ A client run is many small commands; each should load only what it needs.
 - **CLAUDE.md** stays short: how to run, the commands, Never. "How does X work" → read the one relevant `wiki/` page,
   never the whole wiki. Nothing else added.
 - **DESIGN_RULES.md** stays rules only; descriptive "how it works" text moves to the wiki. New rule: *a change to a
-  script, command, prompt, data file or flow updates the wiki page that owns it in the same PR* (`check_docs.py`
-  catches the mechanical part). It sits in DESIGN_RULES, read only when changing the design, not in every run.
+  script, command, prompt, data file or flow updates the wiki page that owns it in the same PR*, with a short table:
+  which files each wiki page covers. It sits in DESIGN_RULES, read only when changing the design, not in every run.
+- **Hook** (`.claude/settings.json`, `PostToolUse` on Edit / Write, inline, no new file): only when the edited path is
+  `DESIGN_RULES.md`, `scripts/`, `prompts/`, `.claude/commands/`, `data/**/*rules*.json`, `questionnaire_rows.json`,
+  `questionnaire_text.json`, `intake_options.json` or `templates/`, it adds one line to the session: "You changed X:
+  update the wiki page that covers it (DESIGN_RULES, Keeping the wiki in step)". Silent otherwise, so a client run
+  (which edits only `runs/`) pays nothing.
 - **Commands** keep steps, not explanations: background sentences ("It checks only the build date…", "Every AI
   question is full discovery…") go to the wiki or are already in the script header. Audit all six commands.
 - Nothing in `wiki/` or `docs/` is referenced by a command, so a client run never reads it.
@@ -123,12 +127,12 @@ A client run is many small commands; each should load only what it needs.
 ---
 
 ## 5. Order of work (each a PR)
-1. Wiki skeleton + sync action + `check_docs.py` + DESIGN_RULES rule + CLAUDE.md pointer.
+1. Wiki skeleton + sync action + DESIGN_RULES rule + hook + CLAUDE.md pointer.
 2. Move and update content, page by page; delete the old docs files; README rewritten.
 3. Trim the commands (and DESIGN_RULES descriptive text).
 4. `docs/` Pages outline and sample.
 
 ## Open questions
 1. Wiki page names as above, or shorter?
-2. `check_docs.py`: also require every data file to be named in the wiki, or scripts and commands only?
+2. The hook's list of paths: right as above, or narrower?
 3. Pages later from `docs/` on main (simplest) or a separate branch?
