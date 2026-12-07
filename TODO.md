@@ -49,9 +49,9 @@ RMF and External AI banks. Steps 1-6 below are done; kept as a record.
    - Done: every wiki page and the README filled from the current code (incl. AI areas with Scope and AI threat, the
      mapping's "Also covers" and review flags, the intake's newer questions, the AI systems sheet's columns, External
      AI's `without_cis`, the 12-01 to 12-05 changes and the SoA drop); `docs/` removed and references repointed.
-   - At the next mapping recheck (`record_bank.py ai-revalidate`): `data/ai/mapping_rules.json` (and its test fixture)
-     still says "Model: docs/ai-rmf-model.md"; change it to `wiki/AI-RMF-model.md`. Left as is because the mapping
-     fingerprints that file whole, so editing it marks the mapping to recheck.
+   - Done 2026-12-07: `data/ai/mapping_rules.json` (and its test fixture) points to `wiki/AI-RMF-model.md`, then
+     `record_bank.py ai-revalidate` (14 areas stamped current, 0 problems; only the stored rules fingerprint changed,
+     the rows and the acceptance are untouched).
    - Done: the commands trimmed to their steps (440 → 333 lines); background is in the wiki and the script headers.
 6. **Final end-to-end run: done 2026-12-07** (after the docs refactor, step 5; agreed 2026-12-06). Regenerate the five clients'
    questionnaires on current main (the workbooks of 2026-12-04 predate the SoA drop) and check them against the other
@@ -71,6 +71,12 @@ RMF and External AI banks. Steps 1-6 below are done; kept as a record.
      instructions (PR #96); Financial loss on the AI systems sheet gets None and no currency, notes on the unclear
      bands (PR #97); the Read me's The columns table, every column defined in one place (PR #98). The user's last
      three workbooks matched main cell for cell; the user signed Stage 1 off.
+
+## Docs: which steps need no Claude
+- Say in the wiki (and the command files where they list steps) which steps run with Python alone, with no Claude
+  session or agent: e.g. `record_bank.py ai-revalidate` after a rules edit (it only re-checks the saved mapping and
+  refreshes its fingerprints), `check_freshness.py`, the data checks. Today the docs read as if every step needs
+  Claude (found 2026-12-07).
 
 ## Stage 2: answers → profile XLS — now
 - Freeze the Stage 1 → Stage 2 contract first: questionnaire columns, stable ids for the AI and External AI
