@@ -3,8 +3,8 @@ Writes the picked rows into the questionnaire workbook: one row per subcategory,
 
 Why:       the client answers in Excel. Filling a fixed template (its layout edited in Excel, not in code) gives every
            client the same workbook, with what does not apply to them hidden. The workbook explains every term it
-           shows, so a client, or a Stage 2 agent with only the file, can fill every row.
-Called by: /csf-questionnaire and /ai-questionnaire (last steps)
+           shows, so a client with only the file can fill every row.
+Called by: /csf-questionnaire and /ai-questionnaire (last steps), or from the shell
 Input:     <run_dir>/csf_rows.json, ai_rows.json or external_rows.json (pick_questions.py); the run folder's
            csf_intake_<org>.json and ai_intake_<org>.json (who the file was built for, which AI areas to show) and its
            *_bank_used*.json snapshots (the hidden Run sheet); templates/questionnaire_template.xlsx (the layout);

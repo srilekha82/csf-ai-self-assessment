@@ -41,6 +41,7 @@ With several certifications the most demanding type wins (`scope_rules.json` `st
 
 ## The SoA
 The ISO 27001 Statement of Applicability is **not read in Stage 1** (decided 2026-12-05): it is evidence for the
-answers. The reader is kept for Stage 2: an agent reads the SoA in any format (`prompts/soa_reader.md`),
-`record_soa.py` checks every entry against the ISO 27001:2022 controls and stores it only if all are valid, and a
-person confirms the summary.
+answers. Stage 2 reads it with a script, best effort: our SoA template is the reliable path, other Excel layouts are
+read with lookup tables, and if the layout is unclear the run carries on without prefill. `record_soa.py` checks every
+entry against the ISO 27001:2022 controls. No agent reads a client's SoA; `prompts/soa_reader.md` is not part of a
+client run (keep it for maintainers or remove it: open).
