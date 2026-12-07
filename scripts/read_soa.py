@@ -9,7 +9,8 @@ Why:       with ISO 27001 held, the SoA says which controls apply, how far they 
 Called by: the prefill step (Stage 2), or from the shell
 Input:     the SoA file (.xlsx); data/common/prefill_rules.json soa (the template's columns, the header names other
            layouts are read with, the words read as yes / no and as each status); the ISO 27001:2022 controls
-           (data/csf/scope_rules.json soa, data/csf/crosswalks/olir_iso27001.json)
+           (data/csf/scope_rules.json soa: Annex A by theme; the mandatory clauses NIST's ISO 27001 references use,
+           data/csf/crosswalks/olir_iso27001.json)
 Output:    <run_dir>/inputs/soa_original.xlsx (a copy), <run_dir>/soa_parsed.json (one entry per control read) and
            <run_dir>/soa_read_note.md (what was read and what was skipped, for a person to check)
 
@@ -35,14 +36,40 @@ from pathlib import Path
 import openpyxl
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import PREFILL_RULES  # noqa: E402
-from record_soa import annex_a_ids, clause_ids, control_id  # noqa: E402
+from config import CSF_CROSSWALKS, PREFILL_RULES, SCOPE_RULES  # noqa: E402
 import audit  # noqa: E402
 
 RULES = json.loads(PREFILL_RULES.read_text())["soa"]
 FIELDS = list(RULES["columns"])          # control, applicable, reason, status, how, owner, evidence
 HEADER_ROWS = 10                         # where a header row is looked for
+ANNEX_A = re.compile(r"^(?:A\.?\s*)?([5-8])\.(\d{1,2})$", re.IGNORECASE)
+CLAUSE = re.compile(r"^(?:clause\s*)?(\d{1,2}(?:\.\d{1,2}){0,2})$", re.IGNORECASE)
 ID_IN_TEXT = re.compile(r"^\s*(?:annex\s*a\s*[:\-]?\s*)?((?:A\.?\s*)?\d{1,2}(?:\.\d{1,2}){0,2})\b", re.IGNORECASE)
+
+
+def annex_a_ids() -> list[str]:
+    """Every ISO 27001:2022 Annex A control, from the number of controls per theme (scope_rules.json soa)."""
+    themes = json.loads(SCOPE_RULES.read_text())["soa"]["annex_a_controls_per_theme"]
+    return [f"Annex A Controls: {t}.{n}" for t, count in themes.items() for n in range(1, count + 1)]
+
+
+def clause_ids() -> set[str]:
+    """The mandatory clauses NIST's ISO 27001 references use (an SoA rarely lists them, but may)."""
+    doc = json.loads((CSF_CROSSWALKS / "olir_iso27001.json").read_text())
+    return {c for cs in doc["csf_to_controls"].values() for c in cs if c.startswith("Mandatory Clause: ")}
+
+
+def control_id(raw: str, annex: set[str], clauses: set[str]) -> str | None:
+    """The id the crosswalk uses ("Annex A Controls: 5.10", "Mandatory Clause: 6.1.3"), or None if `raw` is not an
+    ISO 27001:2022 control."""
+    raw = str(raw).strip()
+    m = ANNEX_A.match(raw)
+    if m and f"Annex A Controls: {int(m.group(1))}.{int(m.group(2))}" in annex:
+        return f"Annex A Controls: {int(m.group(1))}.{int(m.group(2))}"
+    m = CLAUSE.match(raw)
+    if m and f"Mandatory Clause: {m.group(1)}" in clauses:
+        return f"Mandatory Clause: {m.group(1)}"
+    return None
 
 
 def norm(text) -> str:

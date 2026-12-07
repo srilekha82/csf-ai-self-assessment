@@ -103,6 +103,30 @@ class ReadSoa(unittest.TestCase):
         self.assertEqual((code, parsed), (0, None))
         self.assertIn("not an Excel file", note)
 
+    def test_the_sample_soa_in_another_layout_is_read(self):
+        # tests/fixtures/sample_soa.xlsx: a common SoA layout ("Control ID", "Applicable", "Exclusion Reason",
+        # "Implementation Status"), not our template
+        tmp = Path(tempfile.mkdtemp())
+        soa = tmp / "sample_soa.xlsx"
+        soa.write_bytes((ROOT / "tests" / "fixtures" / "sample_soa.xlsx").read_bytes())
+        code, parsed, note, out = run(soa)
+        self.assertEqual(code, 0, out)
+        self.assertTrue(parsed["layout"].startswith("sheet 'Statement of Applicability', header row 1"))
+        got = {e["control_id"].split(": ")[1]: e for e in parsed["controls"]}
+        self.assertEqual((got["5.1"]["applicable"], got["5.1"]["status"]), (True, "Implemented"))
+        self.assertEqual((got["5.2"]["applicable"], got["5.2"]["reason"]), (False, "Not Relevant"))
+        self.assertIn("Controls read: 12", note)
+
+    def test_control_ids(self):
+        annex, clauses = set(RS.annex_a_ids()), RS.clause_ids()
+        self.assertEqual(len(annex), 93)
+        for raw, want in {"A.5.10": "Annex A Controls: 5.10", "a 8.1": "Annex A Controls: 8.1",
+                          "5.37": "Annex A Controls: 5.37", "6.1.3": "Mandatory Clause: 6.1.3",
+                          "A.18.1": None, "5.38": None, "9.9": None}.items():
+            self.assertEqual(RS.control_id(raw, annex, clauses), want, raw)
+        self.assertEqual(RS.read_id("5.10 Acceptable use of information", annex, clauses), ("Annex A Controls: 5.10", ""))
+        self.assertEqual(RS.read_id(6.1, annex, clauses), ("Annex A Controls: 6.1", ""))       # 6.10 does not exist
+
     def test_a_missing_file_stops(self):
         tmp = Path(tempfile.mkdtemp())
         code, *_ = run(tmp / "nothing.xlsx")

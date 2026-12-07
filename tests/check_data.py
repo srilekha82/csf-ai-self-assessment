@@ -212,7 +212,7 @@ class SoaTemplate(unittest.TestCase):
     def test_the_soa_template_matches_the_rules(self):
         import openpyxl
         from openpyxl.utils.cell import range_boundaries
-        from record_soa import annex_a_ids
+        from read_soa import annex_a_ids
         rules = json.loads(OPT.PREFILL_RULES.read_text())["soa"]
         ws = openpyxl.load_workbook(OPT.SOA_TEMPLATE)[rules["sheet"]]
         heads = [c.value for c in ws[rules["header_row"]]]

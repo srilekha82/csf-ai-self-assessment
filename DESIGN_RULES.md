@@ -29,9 +29,8 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    (`templates/soa_template.xlsx`) is the reliable path, other Excel layouts are read by their column names
    (`data/common/prefill_rules.json`), and if the layout is unclear the run carries on without SoA prefill. Every
    control id is checked against the ISO 27001:2022 controls; a value it cannot read is stored as unknown with the
-   SoA's own words, never guessed, and a note lists what was read and skipped for a person to check.
-   `record_soa.py`'s agent path and `prompts/soa_reader.md` are not part of a client run; whether to keep them for
-   maintainers is open.
+   SoA's own words, never guessed, and a note lists what was read and skipped for a person to check. SoA layouts are
+   tried out in the unit tests (our template filled in, other layouts, `tests/fixtures/sample_soa.xlsx`).
 5. **Everything is audited.** Every script calls `scripts/audit.py` (`begin`, then `finish` / `fail` / `pending`), which
    appends to the folder's `audit.jsonl`. Do not invent another logging scheme. Use `audit.write_once_record` for
    write-once records.

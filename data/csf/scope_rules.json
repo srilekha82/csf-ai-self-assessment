@@ -34,7 +34,7 @@
     }
   },
   "soa": {
-    "description": "Not used in Stage 1. The ISO 27001:2022 controls an SoA may list, for record_soa.py (kept for Stage 2), which checks what an agent read from an SoA in any format (prompts/soa_reader.md): the number of Annex A controls per theme (5 organisational, 6 people, 7 physical, 8 technological). Mandatory clauses are taken from NIST's ISO 27001 references (olir_iso27001.json).",
+    "description": "The ISO 27001:2022 Annex A controls an SoA may list, by theme (5 organisational, 6 people, 7 physical, 8 technological), for read_soa.py (Stage 2), which checks every control id an SoA gives. Mandatory clauses are taken from NIST's ISO 27001 references (olir_iso27001.json). Not used in Stage 1.",
     "annex_a_controls_per_theme": {"5": 37, "6": 8, "7": 14, "8": 34}
   }
 }

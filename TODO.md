@@ -38,8 +38,8 @@ RMF and External AI banks. Steps 1-6 below are done; kept as a record.
    priority raise for Stage 2; CSF category impacts; legal or regulatory trouble as an AI systems column; a
    self-contained file (Read me, AI areas with Usage / Component and "covered elsewhere", a hidden Run sheet).
    **SoA dropped from Stage 1 (2026-12-05, the user's decision):** no SoA question or reading in `/csf-questionnaire`;
-   certifications alone set the hidden question type and confidence. `record_soa.py` and `prompts/soa_reader.md` are
-   kept, unused, for Stage 2.
+   certifications alone set the hidden question type and confidence. `record_soa.py` and `prompts/soa_reader.md` were
+   kept, unused, for Stage 2, then removed on 2026-12-07: `read_soa.py` reads the SoA with no agent.
 5. **Docs refactor** (after step 4; design agreed 2026-12-07). Three parts, three audiences: README (anyone: what it
    does, how to use it, links), the wiki (technical people: `wiki/` in the repo, published to the GitHub wiki on merge;
    sidebar groups Start, Use, Understand, Maintain, Change, Reference) and GitHub Pages (later, below). Each fact in one

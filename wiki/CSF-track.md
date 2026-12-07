@@ -1,7 +1,7 @@
 # CSF track
 
 Covers: `data/csf/scope_rules.json`, `data/csf/bank_rules.json`, `data/csf/csf2_core.json`, `data/csf/crosswalks/`,
-`scripts/read_soa.py`, `scripts/record_soa.py`, `prompts/soa_reader.md`, `templates/soa_template.xlsx`,
+`scripts/read_soa.py`, `templates/soa_template.xlsx`,
 `data/common/prefill_rules.json`
 
 How the CSF 2.0 sheet is made, and why. Building the banks: [Building the CSF banks](Building-the-CSF-banks.md).
@@ -54,7 +54,7 @@ answers. Stage 2 reads it with `read_soa.py`, best effort, to prefill the CSF ro
 Each control id is checked against the ISO 27001:2022 controls; a number Excel stored as a number (5.1 for 5.10) is
 skipped when two controls fit. A value it cannot read is kept as unknown with the SoA's own words, never guessed. It
 writes `soa_parsed.json` and `soa_read_note.md` (what was read and skipped, for a person to check) into the run
-folder. No agent reads a client's SoA; `record_soa.py`'s agent path and `prompts/soa_reader.md` are not part of a
-client run (keep them for maintainers or remove them: open).
+folder. No agent reads a client's SoA (the agent reader, `record_soa.py` and `prompts/soa_reader.md`, was removed
+on 2026-12-07). Other SoA layouts are tried out in `tests/test_read_soa.py`.
 
 With Python: `.venv/bin/python ./scripts/read_soa.py runs/<Org>_<date> <soa.xlsx>`.
