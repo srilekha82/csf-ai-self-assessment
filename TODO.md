@@ -93,6 +93,8 @@ RMF and External AI banks. Steps 1-6 below are done; kept as a record.
   `tests/fixtures/companies/<name>/`. The pipeline never imports it. Build one company end to end first.
 - Answer flow: people fill the workbook in Excel (split by team), a script merges the copies and lists what is
   missing; no agent reads documents or drafts answers (dropped 2026-12-07).
+- Every client step gets both a Claude command and the Python steps (decided 2026-12-07): prefill (SoA and the four
+  AI inputs), then people fill and save the workbook, then merge and completeness check, scoring, profiles.
 - Scoring on the templates' 1–4 scale; the evidence kind (intent, design, operation, measurement) caps the level.
 - Priority (`severity_rules.json`, `ai_priority.py`, AI RMF only today): give CSF and External AI findings a priority
   from the intake's most sensitive data held (`organisation_data_sensitivity`), and use the AI areas' impacts (data,
