@@ -136,8 +136,7 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
   question linked to several subcategories is a bullet under the first only.
 
 ## AI RMF track
-How it works, with a small example (AI area → AI RMF statement → question): `docs/index.md`; the full model:
-`docs/ai-rmf-model.md`. The rules:
+How it works, with a worked example (AI area → AI RMF statement → question): `wiki/AI-RMF-model.md`. The rules:
 - **Scope comes from how AI is used, never sector or certifications.** Sector only sets the minimum priority of findings.
 - **Selection only filters** (role, producer details, AI areas). `pick_questions.py (--framework ai)` never ranks or rewrites.
 - **Every AI question is `full_discovery`; there is no gap rule.** AI questions never repeat what the

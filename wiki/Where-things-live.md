@@ -2,17 +2,74 @@
 
 Covers: the repository layout, `.gitignore`
 
-A map of the repository. Each file explains itself (a script's header, a data file's `description`); this page says
-where to look.
+A map of the repository. Each file explains itself (a script's header, a data file's `description`, a command's first
+lines); this page says where to look.
 
 ## Folders
-_To fill: one line per top-level folder._
+| Folder | What |
+|---|---|
+| `scripts/` | The Python scripts: deterministic work only (parse, pick, check, write). Each opens with what it does, Called by, Input, Output, Usage |
+| `.claude/commands/` | The commands you run in Claude Code; each lists its steps. `/how-to` lists them all |
+| `prompts/` | How each agent judges or writes (bank building only; a client run uses none) |
+| `data/` | The prepared content and rules, in `common/`, `csf/` and `ai/` (below). Not written by a client run |
+| `templates/` | The questionnaire layout and the two empty profile spreadsheets for Stage 2 |
+| `tests/` | Unit tests (`test_*.py`) and data checks (`check_*.py`); fixtures in `tests/fixtures/` |
+| `wiki/` | This wiki's source, published on merge |
+| `runs/` | One folder per client run. Created by the intake; client data, never committed |
+| `.github/workflows/` | CI (tests and data checks) and wiki publishing |
+| `.devcontainer/` | The Codespaces setup |
 
 ## Data files
-_To fill: one line per file in `data/` → the file._
+**Shared** (`data/`, `data/common/`)
+
+| File | What |
+|---|---|
+| `metadata.json` | Sources, last refresh, and the banks' age limits |
+| `tier_definitions.json` | NIST Tiers 1-4 (not used yet; for Stage 2 scoring) |
+| `common/intake_options.json` | Intake menus, sectors, certifications, question types |
+| `common/questionnaire_text.json` | All client text in the workbook |
+| `common/sheet_specs.json` | Columns and allowed values of every review sheet |
+
+**CSF** (`data/csf/`)
+
+| File | What |
+|---|---|
+| `source/csf2.xlsx` | NIST's CSF 2.0 download |
+| `csf2_core.json` | The 106 subcategories and NIST's implementation examples (parsed) |
+| `crosswalks/` | NIST's mappings to ISO 27001, PCI DSS and CIS Controls v8.1 (parsed) |
+| `scope_rules.json` | Question type per state, sector bumps, the fallback question, the ISO 27001 controls an SoA may list |
+| `bank_rules.json` | How CSET questions are picked into the sector banks |
+| `category_impacts.json` | Default impact per CSF category |
+| `banks/` | `question_bank_<sector>.json`, six |
+| `bank_build/` | `cset_candidates.json` (built) |
+
+**AI** (`data/ai/`)
+
+| File | What |
+|---|---|
+| `source/` | The AI RMF Playbook (committed); the CIS guides (local only) |
+| `parse_config.json` | What the source parser expects |
+| `ai_rmf_core.json` | The 4 functions and 72 subcategories with the Playbook's suggested actions (parsed) |
+| `cis_ai_safeguard_ids.json` | CIS AI safeguards, ids only (committed); `cis_ai_safeguards.json` with text stays local |
+| `authoring/ai_areas.xlsx` → `ai_areas.json` | The AI areas, decided in the spreadsheet |
+| `area_client_labels.json` | What the client sees for each area |
+| `mapping_rules.json` | Rules for the mapping |
+| `mapping.json` | The mapping (review copy `authoring/mapping.xlsx`) |
+| `question_rules.json` | Rules for the AI banks and the AI systems sheet |
+| `scope_rules.json` | Which areas and roles a client gets |
+| `questionnaire_rows.json` | How the AI RMF and External AI sheets lay out the bank questions |
+| `evidence_prompts.json` | The generic evidence line |
+| `severity_rules.json` | Priority rules (Stage 2) |
+| `banks/` | The foundation, areas and External AI banks (review copies in `authoring/`) |
+| `bank_build/` | Acceptances (`mapping_accepted.json`, `pilot_accepted.json`) and `judgement_log/`; `work/` is temporary |
 
 ## A run folder
-_To fill: `runs/<Org>_<date>/` and what each file is._
+`runs/<Org>_<date>/`: the intake files, the scope and draft files, the rows, copies of the banks used, the workbook
+and `audit.jsonl`. File by file: [Making a questionnaire](Making-a-questionnaire.md#what-lands-in-the-run-folder).
 
 ## Templates and tests
-_To fill: one line each._
+- `templates/questionnaire_template.xlsx`: the workbook layout each run copies and fills; edit its look in Excel.
+- `templates/csf_org_profile_template.xlsx`, `ai_rmf_profile_template.xlsx`: NIST's profile templates, emptied, for
+  Stage 2.
+- `tests/fixtures/`: inputs for the unit tests, including a frozen copy of the AI rules (`fixtures/ai/`) and a sample
+  SoA.

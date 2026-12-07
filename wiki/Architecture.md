@@ -3,17 +3,73 @@
 Covers: `DESIGN_RULES.md` (principles), `scripts/config.py`
 
 The big picture: how bank building and client runs fit, and the principles every part follows. The rules themselves
-are in `DESIGN_RULES.md`; this page explains them.
+are in [`DESIGN_RULES.md`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/DESIGN_RULES.md); this page
+explains them.
 
 ## The big picture
-_To fill: Mermaid diagram (bank building, reused by every client run; Stage 1 → 2 → 3)._
+```mermaid
+flowchart LR
+    subgraph build["Bank building (maintainer, occasional)"]
+        S([NIST, CISA CSET, AI RMF Playbook, CIS guides]):::file --> B["/build-csf-bank, /ai-mapping, /build-ai-bank"]:::cmd
+        B --> BK([question banks, committed]):::file
+        P["you: review and accept"]:::you --> BK
+    end
+    subgraph run["Stage 1: questionnaire (every client)"]
+        I["/generate-questions"]:::cmd --> Q([questionnaire_&lt;org&gt;.xlsx]):::file
+    end
+    BK --> I
+    Q --> S2["Stage 2: answers → profiles (next)"]:::later --> S3["Stage 3: reports (later)"]:::later
+
+    classDef cmd fill:#e5e7eb,stroke:#6b7280,color:#111
+    classDef you fill:#dcfce7,stroke:#16a34a,color:#111
+    classDef file fill:#f9fafb,stroke:#9ca3af,color:#111
+    classDef later fill:#ffffff,stroke:#9ca3af,stroke-dasharray:4 3,color:#555
+```
+
+- **Bank building** turns structured sources into question banks once, with checks and a person's review, and commits
+  them. It runs when a source changes or a bank passes its age limit (CSF 365 days, AI 90; `data/metadata.json`).
+- **A client run** only picks from the banks by fixed rules and writes the workbook. It never builds a bank and needs
+  no source files.
+
+| | CSF sheet | AI RMF sheet | External AI sheet |
+|---|---|---|---|
+| Questions from | CISA's CSET, word for word | Written by an agent from the AI RMF Playbook, checked by a second, reviewed by a person | Written by an agent from a threat a person decided, checked by a second |
+| Tailored by | Sector (bank); certifications set only hidden columns | AI in use, role, producer details, AI areas | Nothing: every client gets every reviewed question |
+| More | [CSF track](CSF-track.md) | [AI RMF model](AI-RMF-model.md) | [External AI](External-AI.md) |
 
 ## How to read the diagrams
-_To fill: the colour key (command, script, agent, you, stop, file), used on every flow page._
+Every flow diagram in this wiki uses the same colours:
+
+| Colour | Is |
+|---|---|
+| grey box | a command you run in Claude Code |
+| blue box | a script |
+| orange box | an AI agent |
+| green box | you (a person's decision) |
+| red box | where a run stops |
+| rounded box | a file read or written |
 
 ## Principles
-_To fill: one line each, linking `DESIGN_RULES.md`: scripts never decide; agents see only pending items; one
-recording door; every writer checked by a second agent; everything audited; policy in data; handoff by files._
+Each is a rule in `DESIGN_RULES.md`; this is the one-line why.
+1. **Scripts never decide.** They parse, look up, validate and write. What a script cannot settle goes to an agent as
+   a pending file (exit 2), so judgement is always visible.
+2. **Agents see only the pending items,** as compact JSON a script prepared, never a PDF or a whole bank: focused,
+   cheap and repeatable.
+3. **Agents return patches,** only what they changed; a script merges them.
+4. **One door for agent output:** a recording script checks the whole file and stores it only if all of it is valid,
+   with a write-once record of who decided what.
+5. **Every writer is checked by a second agent** in a fresh context; two turns at most; what still fails goes to a
+   person, whose decisions are never overwritten.
+6. **Everything is audited** through one helper, `scripts/audit.py` ([Audit and traceability](Audit-and-traceability.md)).
+7. **Policy lives in data files,** not code: changing a rule is a JSON edit; paths and shared lists come from
+   `scripts/config.py`, once. Spreadsheet layouts live in `templates/`.
+8. **Few scripts, one job each;** shared logic is imported, not copied.
+9. **Handoff by files:** each step reads and writes a validated file and passes paths; temporary files go in a
+   gitignored `work/` folder.
+10. **Prompts stand alone;** shared definitions reach agents through the files scripts prepare.
+11. **Each fact in one place,** and the wiki kept in step with the code ([Making changes](Making-changes.md#keeping-the-wiki-in-step)).
 
 ## Stage 2 and Stage 3
-_To fill: placeholder, link `TODO.md`._
+Not built. Stage 2 turns the answered workbook into two profile spreadsheets (`templates/csf_org_profile_template.xlsx`,
+`templates/ai_rmf_profile_template.xlsx`) with maturity and priority; Stage 3 builds a report from each. The plan is in
+[`TODO.md`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/TODO.md).
