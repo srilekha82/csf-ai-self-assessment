@@ -113,8 +113,10 @@ A client run is many small commands; each should load only what it needs.
 - **CLAUDE.md** stays short: how to run, the commands, Never. "How does X work" → read the one relevant `wiki/` page,
   never the whole wiki. Nothing else added.
 - **DESIGN_RULES.md** stays rules only; descriptive "how it works" text moves to the wiki. New rule: *a change to a
-  script, command, prompt, data file or flow updates the wiki page that owns it in the same PR*, with a short table:
-  which files each wiki page covers. It sits in DESIGN_RULES, read only when changing the design, not in every run.
+  script, command, prompt, data file or flow updates the wiki page that owns it in the same PR*. Which files a
+  page covers is written once, in the page itself: a "Covers:" line under its title (paths). The hook and the hygiene
+  check read that line; there is no second table. The rule sits in DESIGN_RULES, read only when changing the design,
+  not in every run.
 - **Hook** (`.claude/settings.json`, `PostToolUse` on Edit / Write, inline, no new file): only when the edited path is
   `DESIGN_RULES.md`, `scripts/`, `prompts/`, `.claude/commands/`, `templates/`, or one of the data files a person
   edits to change behaviour (policy and wording): `data/ai/` `mapping_rules`, `question_rules`, `scope_rules`,
@@ -126,6 +128,16 @@ A client run is many small commands; each should load only what it needs.
   before you finish, ask the user whether wiki page Y needs updating (DESIGN_RULES, Keeping the wiki in step)".
   Claude asks once per task, naming the files and pages; the user says yes (Claude updates the page in the same PR)
   or no. Silent otherwise, so a client run (which edits only `runs/`) pays nothing.
+- **Hygiene check** (`/docs-check`, a command, run on request: before a release, at the end-to-end run, or whenever
+  someone wants to know): Claude shows where the design and the wiki have drifted, so people can act on it. It
+  catches hand edits too.
+  1. Per wiki page, from its "Covers:" line: the last commit to the page vs the last commit to any file it covers
+     (`git log`). Pages whose files changed later are candidates; a covered path that no longer exists, or a script,
+     command or policy file no page covers, is listed too.
+  2. For each candidate only: read the page and the diff of its files since the page last changed, and judge whether
+     the page is now wrong or missing something.
+  3. Report a short table (page, what drifted, suggested fix). It changes nothing; the user picks what to fix.
+  Loaded only when run, so client runs and bank builds never pay for it.
 - **Commands** keep steps, not explanations: background sentences ("It checks only the build date…", "Every AI
   question is full discovery…") go to the wiki or are already in the script header. Audit all six commands.
 - Nothing in `wiki/` or `docs/` is referenced by a command, so a client run never reads it.
@@ -134,7 +146,8 @@ A client run is many small commands; each should load only what it needs.
 ---
 
 ## 5. Order of work (each a PR)
-1. Wiki skeleton + sync action + DESIGN_RULES rule + hook + CLAUDE.md pointer.
+1. Wiki skeleton (pages with their "Covers:" line) + sync action + DESIGN_RULES rule + hook + `/docs-check` +
+   CLAUDE.md pointer.
 2. Move and update content, page by page; delete the old docs files; README rewritten.
 3. Trim the commands (and DESIGN_RULES descriptive text).
 4. `docs/` Pages outline and sample.
