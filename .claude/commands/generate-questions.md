@@ -2,6 +2,8 @@
 
 Makes one client's questionnaire (`questionnaire_<org>.xlsx`: CSF, AI RMF and External AI sheets).
 No argument. Steps: intake → bank age check → `/csf-questionnaire` → `/ai-questionnaire`. Never builds a bank.
+Every step is a script: the same run works without Claude (`wiki/Making-a-questionnaire.md`, "Without Claude").
+Do not read the client's intake files or the workbook: report the scripts' summary lines.
 
 Tools: Bash, Read, Skill. Working directory: repo root. Say little: the script summary lines, and anything you need
 from the user.

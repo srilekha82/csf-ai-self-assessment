@@ -12,21 +12,19 @@ Stage 1: questionnaire  →  Stage 2: answers → maturity profiles  →  Stage 
 
 ## Use it
 
-Open the repo in a GitHub Codespace (it sets everything up), or with Python 3 and
-[Claude Code](https://claude.com/claude-code):
+You need Python 3 only. Running it for your organisation uses no AI and sends nothing anywhere: your intake,
+questionnaire and answers stay on your machine. [Claude Code](https://claude.com/claude-code) is used to maintain it
+(question banks, rules, code), and is optional for running it.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
-Then, in Claude Code from the repo root:
-
-```
-/generate-questions
-```
-
-It asks the intake as numbered choices and writes `runs/<Org>_<date>/questionnaire_<org>.xlsx`. Send that to the
-people who own the controls. `/how-to` lists everything else you can do.
+Then either run the Python steps in the wiki ([Making a questionnaire, Without
+Claude](https://github.com/srilekha82/csf-ai-self-assessment/wiki/Making-a-questionnaire#without-claude)), or, in
+Claude Code from the repo root, `/generate-questions`. Both ask the intake as numbered choices and write
+`runs/<Org>_<date>/questionnaire_<org>.xlsx`. Send that to the people who own the controls. A GitHub Codespace on this
+repo sets everything up.
 
 ## Keep private
 

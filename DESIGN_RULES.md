@@ -3,6 +3,16 @@
 Read this when you change the design: add or change a script, prompt, command or data file, or add a track or stage. It is
 not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explains the design, the flows and the file layout.
 
+## Two kinds of use (decided by the user 2026-12-07)
+- **Maintenance uses Claude:** building and checking the banks, the mapping, rules, data files, code and docs.
+- **A client run uses Python alone:** intake, questionnaire, and in Stage 2 and 3 the SoA prefill, merge, check,
+  scoring, profiles, roadmap and reports. It needs no Claude Code, calls no AI and no network service, and the
+  client's files (intake, SoA, filled workbook, profiles) never leave their machine. Every client step is a script
+  run from the shell; a Claude command for a client step is an optional convenience that runs the same scripts, and
+  the docs always give the Python steps as well. Client-run scripts print counts and paths, not the client's answers.
+  A new client step that seems to need judgement is turned into rules and lookup tables built at maintenance time, or
+  left to a person; never an agent in the client run.
+
 ## Design rules (apply to every script, prompt and command)
 1. **Scripts never decide.** They parse, join, look up, validate, format, hash and write. A script that cannot settle an
    item writes a `pending_*.json` and exits 2; it never guesses. Judgement goes to an agent.
@@ -15,11 +25,11 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    (model, prompt hash, input hash, output snapshot). The contract lives once, in `audit.record_agent_output`; a recording
    script supplies only its validator and its store. Both bank builds: `record_bank.py` (one mode per kind of agent
    output; the checks live next to the data they guard: `build_csf_bank.py` for CSF, `ai_mapping.py`,
-   `ai_questions.py`, `ai_external.py` for AI). A client run (Stage 1) has no agent output: its scope and picks are
-   fixed rules. Reading the client's ISO 27001 SoA, which comes in any format (PDF, Excel, Word), is Stage 2 work: an
-   agent reads it (`prompts/soa_reader.md`), `record_soa.py` checks the whole draft against the ISO 27001:2022 controls
-   and stores it only if every entry is valid, and the person confirms the summary. The agent copies what the SoA says
-   and never guesses (unclear means null).
+   `ai_questions.py`, `ai_external.py` for AI). A client run has no agent output (Two kinds of use, above): its scope, picks and scores
+   are fixed rules. The client's ISO 27001 SoA is read in Stage 2 by a script, best effort: our SoA template is the
+   reliable path, other Excel layouts are read with lookup tables, and if the layout is unclear the run carries on
+   without prefill. `record_soa.py` checks every entry against the ISO 27001:2022 controls. `prompts/soa_reader.md`
+   (an agent reading an SoA in any format) is not part of a client run; whether to keep it for maintainers is open.
 5. **Everything is audited.** Every script calls `scripts/audit.py` (`begin`, then `finish` / `fail` / `pending`), which
    appends to the folder's `audit.jsonl`. Do not invent another logging scheme. Use `audit.write_once_record` for
    write-once records.
@@ -104,7 +114,7 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
    High level in `severity_rules.json`. A drop-down choice never contains a comma (Excel splits the list on it).
 10. **"Who does it (team)" is never pre-filled.** Free text, lead team first; the sheet's instructions and its
     header note name the teams usually involved (decided by the user 2026-12-07: who does it belongs here, not in How you do it).
-11. **The file is self-contained.** A client, or a Stage 2 agent with only the file, can fill every row. The Read me
+11. **The file is self-contained.** A client with only the file can fill every row. The Read me
     is short (decided by the user 2026-12-04; 2026-12-07 added Answered by and Date, Before you start and the terms
     used): who the file was built for (AI in use, role), how to split the work, time per row, what a blank Status
     means, one line per sheet, the client's AI areas as a small table (area, Usage or Component, what it covers, AI

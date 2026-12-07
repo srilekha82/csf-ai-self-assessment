@@ -11,7 +11,8 @@ A self-assessment for cybersecurity and AI. A short intake about an organisation
 organisation uses AI) and **External AI** (what AI outside the organisation changes; every organisation gets it). It is
 a self-check, not an official assessment.
 
-Questions are never written during a client run. They are prepared once, checked, and stored in **question banks**;
+Two kinds of use: Claude maintains it (banks, rules, code); a client runs it with Python alone, with no AI, and
+its files never leave its machine. Questions are never written during a client run. They are prepared once, checked, and stored in **question banks**;
 each run only picks from them by fixed rules.
 
 ## Stages and status
