@@ -1,7 +1,7 @@
 # csf-ai-self-assessment
 
-Stage 1 of the assessment pipeline: one questionnaire (CSF 2.0, AI RMF 1.0 and External AI sheets) for a client. `docs/guide.md`
-has the flow and file layout. **Before changing a script, prompt, command or data file, or adding a stage, read
+Stage 1 of the assessment pipeline: one questionnaire (CSF 2.0, AI RMF 1.0 and External AI sheets) for a client. The wiki
+(`wiki/`, published to the GitHub wiki) has the design, flows and file layout. **Before changing a script, prompt, command or data file, or adding a stage, read
 `DESIGN_RULES.md`.** You do not need it to run the flows below.
 
 ## Running
@@ -18,8 +18,9 @@ has the flow and file layout. **Before changing a script, prompt, command or dat
   and External AI sheets).
 - **Build or refresh the AI banks (AI RMF and External AI):** `/build-ai-bank` (pilot first; it needs the AI mapping accepted:
   `/ai-mapping` drafts it and you review and accept it, rarely redone). CSF banks: `/build-csf-bank`.
-- **Questions about how something works or what a term means:** answer from `docs/guide.md` (it has an "I want to…" table
-  and a glossary).
+- **Questions about how something works or what a term means:** `/how-to` (the "I want to…" table of `wiki/Home.md`, then
+  only the one page that answers; never the whole wiki). `/how-to` alone lists what you can do.
+- **Has the wiki drifted from the code?** `/docs-check` (reports only).
 - **Maturity XLS (Stage 2):** the XLS writer and answer session are not built yet.
 
 ## Never

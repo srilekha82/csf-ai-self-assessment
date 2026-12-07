@@ -1,6 +1,7 @@
 # Making changes
 
-Covers: `DESIGN_RULES.md`, `tests/`, `.github/workflows/unit-tests.yml`, `data/metadata.json`
+Covers: `DESIGN_RULES.md`, `tests/`, `.github/workflows/unit-tests.yml`, `.github/workflows/wiki.yml`,
+`.claude/settings.json`, `.claude/commands/docs-check.md`, `data/metadata.json`
 
 For anyone changing a rule, a wording, a script or the design. Read `DESIGN_RULES.md` first.
 
