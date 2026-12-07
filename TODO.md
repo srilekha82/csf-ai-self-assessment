@@ -76,8 +76,8 @@ RMF and External AI banks. Steps 1-6 below are done; kept as a record.
 - Say in the wiki (and the command files where they list steps) which steps run with Python alone, with no Claude
   session or agent: e.g. `record_bank.py ai-revalidate` after a rules edit (it only re-checks the saved mapping and
   refreshes its fingerprints), `check_freshness.py`, the data checks. Today the docs read as if every step needs
-  Claude (found 2026-12-07). Client run done 2026-12-07 (README, Getting started, Making a questionnaire "Without
-  Claude"); the maintenance steps above are left.
+  Claude (found 2026-12-07). Client run done 2026-12-07 (README, Getting started, Making a questionnaire "With
+  Python"); the maintenance steps above are left.
 
 ## Stage 2: answers → profile XLS — now
 - Freeze the Stage 1 → Stage 2 contract first: questionnaire columns, stable ids for the AI and External AI
@@ -85,7 +85,7 @@ RMF and External AI banks. Steps 1-6 below are done; kept as a record.
   External AI answer for the same subcategory combine (12 shared ids); the rule from Status, process and evidence
   to a level, and what blank and Not applicable mean; scoring a joined row (two ids, one answer) and a row that
   covers several AI areas (one Status); Stage 2 reads the run folder (rows, scope, intake), not only the workbook.
-- Every client step is Python, no agent (decided 2026-12-07; `DESIGN_RULES.md`, Two kinds of use). Inputs: the filled
+- Every client step is a script, no agent (decided 2026-12-07; `DESIGN_RULES.md`, Two kinds of use). Inputs: the filled
   workbook and, if held, the ISO SoA, read by a script (our SoA template, other layouts by lookup tables, else no
   prefill; `record_soa.py` checks it). To decide in the contract: how the SoA's status (Implemented / Partial /
   Planned) and exclusions set the CSF suggestion; a row whose only evidence is the SoA is capped at level 2.

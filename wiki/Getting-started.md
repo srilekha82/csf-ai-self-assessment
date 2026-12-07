@@ -5,10 +5,10 @@ Covers: `requirements.txt`, `.devcontainer/devcontainer.json`, `data/ai/source/R
 For anyone running the tool for the first time: what you need and your first questionnaire.
 
 ## What you need
-- **To run it for a client: Python 3 only.** A client run uses no AI and sends nothing anywhere: the intake, the
-  questionnaire and the answers stay on your machine.
-- **To maintain it** (rebuild the banks, change rules, code or docs), or if you prefer typing a command to running
-  scripts: **[Claude Code](https://claude.com/claude-code)** as well, run from the repo root.
+- **Python 3.** A client run is done either of two ways, the same scripts both: Python steps, or commands in
+  **[Claude Code](https://claude.com/claude-code)**, run from the repo root. The scripts call no AI and no network
+  service.
+- **To maintain it** (rebuild the banks, change rules, code or docs): Claude Code.
 - Or **a GitHub Codespace** on this repo: `.devcontainer/devcontainer.json` installs Python, the requirements and Node
   (for the Claude Code CLI) when the codespace is created.
 
@@ -20,7 +20,7 @@ Every script runs as `.venv/bin/python ./scripts/<script>.py` from the repo root
 Code reads in every session.
 
 ## Your first questionnaire
-With Python alone: the steps in [Making a questionnaire](Making-a-questionnaire.md#without-claude).
+As Python steps: [Making a questionnaire](Making-a-questionnaire.md#with-python).
 In Claude Code: `/generate-questions`. It asks the intake as numbered menus and writes
 `runs/<Org>_<date>/questionnaire_<org>.xlsx`. Send that file to the people who own the controls. What happens on the
 way: [Making a questionnaire](Making-a-questionnaire.md); what is in the file: [The questionnaire](The-questionnaire.md).

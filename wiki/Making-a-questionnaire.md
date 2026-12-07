@@ -6,7 +6,7 @@ Covers: `.claude/commands/generate-questions.md`, `.claude/commands/csf-question
 
 How one client run goes, from intake to `questionnaire_<org>.xlsx`. What the file contains:
 [The questionnaire](The-questionnaire.md). No agent judges anything in a client run: the questions were checked when
-the banks were built, and the picking is fixed rules. It can be run with Python alone ([Without Claude](#without-claude)).
+the banks were built, and the picking is fixed rules. It runs as Python steps ([With Python](#with-python)) or through the Claude commands; both run the same scripts.
 
 ## The flow
 Colour key: [Architecture](Architecture.md#how-to-read-the-diagrams).
@@ -57,9 +57,8 @@ The command files hold the exact calls:
 [`/csf-questionnaire`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/.claude/commands/csf-questionnaire.md),
 [`/ai-questionnaire`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/.claude/commands/ai-questionnaire.md).
 
-## Without Claude
-A client run needs only Python: no Claude Code, no AI, no network, and nothing leaves your machine. The Claude commands
-above only run these same scripts. From the repo root:
+## With Python
+The same run as the Claude commands above, as Python steps. From the repo root:
 
 ```bash
 P=.venv/bin/python
@@ -83,8 +82,7 @@ $P ./scripts/write_questionnaire.py runs/<Org>_<date>/ai_rows.json runs/<Org>_<d
 $P ./scripts/pick_questions.py runs/<Org>_<date> --framework external
 $P ./scripts/write_questionnaire.py runs/<Org>_<date>/external_rows.json runs/<Org>_<date>/questionnaire_<org>.xlsx --framework external
 ```
-If `check_bank_age.py` stops, a bank needs rebuilding: that is maintenance, done with Claude by whoever maintains the
-banks, not by the client. A single `run.py` entry point that asks the intake and runs these steps is planned for
+If `check_bank_age.py` stops, a bank needs rebuilding: that is maintenance, done with Claude. A single `run.py` entry point that asks the intake and runs these steps is planned for
 Stage 2.
 
 ## Redoing one sheet

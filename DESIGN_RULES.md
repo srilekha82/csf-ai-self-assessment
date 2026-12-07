@@ -5,11 +5,10 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
 
 ## Two kinds of use (decided by the user 2026-12-07)
 - **Maintenance uses Claude:** building and checking the banks, the mapping, rules, data files, code and docs.
-- **A client run uses Python alone:** intake, questionnaire, and in Stage 2 and 3 the SoA prefill, merge, check,
-  scoring, profiles, roadmap and reports. It needs no Claude Code, calls no AI and no network service, and the
-  client's files (intake, SoA, filled workbook, profiles) never leave their machine. Every client step is a script
-  run from the shell; a Claude command for a client step is an optional convenience that runs the same scripts, and
-  the docs always give the Python steps as well. Client-run scripts print counts and paths, not the client's answers.
+- **A client run is scripts only:** intake, questionnaire, and in Stage 2 and 3 the SoA prefill, merge, check,
+  scoring, profiles, roadmap and reports. The scripts call no AI and no network service. There are two ways to run
+  them, equal: Python steps from the shell, or the Claude commands, which run the same scripts. The docs give both and
+  recommend neither. Client-run scripts print counts and paths, not the client's answers.
   A new client step that seems to need judgement is turned into rules and lookup tables built at maintenance time, or
   left to a person; never an agent in the client run.
 

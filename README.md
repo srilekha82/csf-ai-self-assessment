@@ -12,16 +12,15 @@ Stage 1: questionnaire  →  Stage 2: answers → maturity profiles  →  Stage 
 
 ## Use it
 
-You need Python 3 only. Running it for your organisation uses no AI and sends nothing anywhere: your intake,
-questionnaire and answers stay on your machine. [Claude Code](https://claude.com/claude-code) is used to maintain it
-(question banks, rules, code), and is optional for running it.
+You need Python 3. There are two ways to run it, the same scripts both: Python steps, or commands in
+[Claude Code](https://claude.com/claude-code). The scripts call no AI and no network service.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
-Then either run the Python steps in the wiki ([Making a questionnaire, Without
-Claude](https://github.com/srilekha82/csf-ai-self-assessment/wiki/Making-a-questionnaire#without-claude)), or, in
+Then run the Python steps in the wiki ([Making a questionnaire, With
+Python](https://github.com/srilekha82/csf-ai-self-assessment/wiki/Making-a-questionnaire#with-python)), or, in
 Claude Code from the repo root, `/generate-questions`. Both ask the intake as numbered choices and write
 `runs/<Org>_<date>/questionnaire_<org>.xlsx`. Send that to the people who own the controls. A GitHub Codespace on this
 repo sets everything up.
