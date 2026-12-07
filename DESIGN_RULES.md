@@ -109,7 +109,8 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
     used): who the file was built for (AI in use, role), how to split the work, time per row, what a blank Status
     means, one line per sheet, the client's AI areas as a small table (area, Usage or Component, what it covers, AI
     threat, impact, covered elsewhere; no separate AI areas sheet), what each External AI threat means and the terms
-    used. Every drop-down refuses a typed value. Every column, the joined rows and
+    used, and The columns: every column with its header note, so the definitions are in one visible place (decided by
+    the user 2026-12-07). Every drop-down refuses a typed value. Every column, the joined rows and
     a blank impact are explained in the column header notes; the AI systems sheet's headers carry their help. The
     hidden Run sheet keeps the run folder and the sha256 of the banks and the layout used. `tests/check_data.py`
     fails if a column has no header note.
