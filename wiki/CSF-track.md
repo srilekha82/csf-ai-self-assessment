@@ -3,16 +3,42 @@
 Covers: `data/csf/scope_rules.json`, `data/csf/bank_rules.json`, `data/csf/csf2_core.json`, `data/csf/crosswalks/`,
 `scripts/record_soa.py`, `prompts/soa_reader.md`
 
-How the CSF 2.0 sheet is made and why.
+How the CSF 2.0 sheet is made, and why. Building the banks: [Building the CSF banks](Building-the-CSF-banks.md).
 
 ## Questions come from CSET only
-_To fill: CSET's own CSF 2.0 question per subcategory; sector questions as bullets; NIST's examples as "Show:"._
+CSF is a mature practice, so its questions are never written here: they come from CISA's free assessment tool
+[CSET](https://github.com/cisagov/cset), word for word.
+- **The row's question** is CSET's own CSF 2.0 question for the subcategory (its `NCSF_V2` set, one per subcategory).
+- **Cover in your answer** holds the sector's other CSET questions linked to the subcategory, word for word.
+- **Show:** is NIST's implementation examples for the subcategory (`csf2_core.json`); no agent writes it.
+- If a bank has no question for a subcategory, the run asks a fixed fallback built from NIST's outcome text
+  (`scope_rules.json`), and its summary counts these. A gap is closed by reading more of CSET, never by writing
+  questions.
 
 ## Sectors
-_To fill: one bank per sector; which sectors get sector questions; the sector sets priority (Stage 2)._
+One bank per sector: finance, healthcare, manufacturing / OT, SaaS / cloud, consulting, other.
+- CSET links sector questions to CSF 2.0 only for **finance** (ACET) and **SaaS / cloud** (SSG IT)
+  (`bank_rules.json` `sector_by_model`). CSET's health and OT sets are not linked to CSF 2.0 in its public source, so
+  the other sectors get CSET's CSF 2.0 question only.
+- A sector also marks the subcategories that matter most to it (`scope_rules.json` `sector_bumps`): their finding is
+  raised one priority level in Stage 2. A bump adds no questions.
 
 ## Certifications
-_To fill: they set a hidden question type and confidence; the client's rows are the same._
+ISO 27001 and PCI DSS set two hidden columns for the assessor, per subcategory, using NIST's crosswalks
+(`data/csf/crosswalks/`). The client's rows are the same with or without a certification, and Status is never
+pre-filled.
+
+| State | Question type | Confidence |
+|---|---|---|
+| GOVERN function | `full_discovery` | high |
+| No certification, or none that maps to the subcategory | `full_discovery` | high |
+| A certification held has related controls | `confirmatory`: its evidence may be enough | low |
+
+With several certifications the most demanding type wins (`scope_rules.json` `states`; applied by
+`compute_scope.py`).
 
 ## The SoA
-_To fill: not read in Stage 1; the reader is kept for Stage 2._
+The ISO 27001 Statement of Applicability is **not read in Stage 1** (decided 2026-12-05): it is evidence for the
+answers. The reader is kept for Stage 2: an agent reads the SoA in any format (`prompts/soa_reader.md`),
+`record_soa.py` checks every entry against the ISO 27001:2022 controls and stores it only if all are valid, and a
+person confirms the summary.

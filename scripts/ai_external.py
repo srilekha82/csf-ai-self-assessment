@@ -24,7 +24,7 @@ questions yet is waiting for /build-ai-bank. Each question gets its own evidence
 show, written by the evidence pass of /build-ai-bank and checked by a second agent); the client sees it as Evidence
 Required. Until it has one, NIST's implementation examples for the subcategory are shown instead.
 
-Terms (needs human review, decided by a person): see docs/guide.md, Glossary.
+Terms (needs human review, decided by a person): see wiki/Glossary.md.
 """
 
 import json

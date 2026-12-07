@@ -12,7 +12,7 @@ Called by: record_bank.py (ai-mapping, ai-revalidate, ai-accept-mapping), sheet_
 Input:     data/ai/mapping.json, data/ai/ai_areas.json, data/ai/mapping_rules.json, the parsed AI RMF and CIS data
 Output:    data/ai/mapping.json
 
-Terms (AI area, mapping row, required check, needs human review): see docs/guide.md, Glossary.
+Terms (AI area, mapping row, required check, needs human review): see wiki/Glossary.md.
 """
 
 import json

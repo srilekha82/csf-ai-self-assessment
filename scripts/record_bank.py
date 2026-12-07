@@ -42,7 +42,7 @@ ai_external.py)
                                             evidence lines the evaluator passed -> that bank   check: validate_evidence
 
 Related: prepare_ai_bank.py writes the AI agents' input; check_freshness.py reads the two approvals.
-Terms (AI area, mapping row, foundation): docs/guide.md, Glossary.
+Terms (AI area, mapping row, foundation): wiki/Glossary.md.
 """
 
 import argparse

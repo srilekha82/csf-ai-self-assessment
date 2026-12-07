@@ -1,30 +1,47 @@
 # csf-ai-self-assessment
 
-<!-- OUTLINE (docs refactor): sections final, text to fill. Today's README text is kept below each heading where it
-still fits. -->
-
-## What it does
-_To fill (3-4 lines):_ a self-assessment for cybersecurity and AI. From a short intake about your organisation it builds
-one questionnaire (`questionnaire_<org>.xlsx`): NIST CSF 2.0, NIST AI RMF 1.0, and External AI (what AI outside your
-organisation changes). Not an official assessment: a self-check of where you stand.
+A self-assessment for cybersecurity and AI. From a short intake about your organisation, it builds one questionnaire
+(`questionnaire_<org>.xlsx`) with three sheets: **NIST CSF 2.0**, **NIST AI RMF 1.0** (tailored to how you use AI),
+and **External AI** (what AI outside your organisation changes for your security and your business). It is a
+self-check of where you stand and what to be aware of, not an official assessment.
 
 ```
-Stage 1: questionnaire  →  Stage 2: answers → maturity scores  →  Stage 3: reports
-(done)                     (next)                                  (later)
+Stage 1: questionnaire  →  Stage 2: answers → maturity profiles  →  Stage 3: reports
+(done)                     (next)                                    (later)
 ```
 
 ## Use it
-_To fill:_ open a GitHub Codespace (sets everything up), or `python3 -m venv .venv && .venv/bin/pip install -r
-requirements.txt`; then in Claude Code, `/generate-questions`. The file lands in `runs/<Org>_<date>/`; send it to the
+
+Open the repo in a GitHub Codespace (it sets everything up), or with Python 3 and
+[Claude Code](https://claude.com/claude-code):
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+```
+
+Then, in Claude Code from the repo root:
+
+```
+/generate-questions
+```
+
+It asks the intake as numbered choices and writes `runs/<Org>_<date>/questionnaire_<org>.xlsx`. Send that to the
 people who own the controls. `/how-to` lists everything else you can do.
 
 ## Keep private
-_To fill:_ `runs/` holds your organisation's answers and is never committed. CIS text is never committed (licence).
+
+`runs/` holds your organisation's answers and is never committed. CIS text is never committed either (its licence does
+not allow it); the repo keeps only CIS safeguard ids.
 
 ## More
+
 - **[Wiki](https://github.com/srilekha82/csf-ai-self-assessment/wiki):** how it works, how to run and maintain it,
-  how to change it.
-- **[Issues](https://github.com/srilekha82/csf-ai-self-assessment/issues):** bugs, questions, ideas.
+  and how to change it.
+- **[Issues](https://github.com/srilekha82/csf-ai-self-assessment/issues):** bugs, questions and ideas.
 
 ## Sources
-_To fill:_ NIST (CSF 2.0, AI RMF 1.0 Playbook), CISA (CSET questions), CIS (safeguard ids only; CC BY-NC-ND 4.0).
+
+Free, public material from:
+- **NIST:** the Cybersecurity Framework (CSF) 2.0 and the AI Risk Management Framework (AI RMF) 1.0 Playbook.
+- **CISA:** the cybersecurity questions, from its free assessment tool [CSET](https://github.com/cisagov/cset).
+- **CIS (Center for Internet Security):** the ids of its safeguards only; CIS's text is not included (CC BY-NC-ND 4.0).
