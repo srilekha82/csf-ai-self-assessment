@@ -1,0 +1,132 @@
+{
+  "description": "Stage 2 prefill rules, read by prefill.py (decided by the user 2026-12-07). Prefill runs only with an ISO 27001 SoA or the four AI inputs; without them nothing is prefilled. It writes only blank cells, never Status, and shades every cell it writes (fill_color) so people can see it came in advance. soa: the SoA template's sheet and columns (templates/soa_template.xlsx; a test fails if they differ), the header names other SoA layouts are read with (header_synonyms, matched case-insensitively), the words read as yes / no applicability and as each implementation status, and the order lines are listed in a row (status_order: gaps first). A layout without a control column and an applicability or status column is not read (no SoA prefill). csf_prefill: which CSF columns the SoA fills; clause_only_note goes in How you do it on a row whose ISO 27001 references are only clauses 4-10. ai_inputs: four questions asked like the intake (numbered choices), worded by role (prompt_build for Build or Both); each answer adds a short nudge in How you do it on the AI RMF and External AI rows its input covers (rows: subcategory ids; a joined row is covered when any of its ids is). readme_note: added to the workbook's Read me 'how' line when anything was prefilled.",
+  "fill_color": "DDEBF7",
+  "readme_note": "Shaded cells were filled in advance from your SoA or your answers on AI: check and correct them, and pick the Status yourself.",
+  "soa": {
+    "sheet": "Statement of Applicability",
+    "header_row": 2,
+    "instructions": "One row per ISO 27001:2022 Annex A control. Fill Applicable and Implementation status; add how it is implemented, the owner and the evidence where you can. Leave a row blank if you do not know.",
+    "columns": {
+      "control": "Control",
+      "applicable": "Applicable",
+      "reason": "Reason (inclusion or exclusion)",
+      "status": "Implementation status",
+      "how": "How it is implemented",
+      "owner": "Owner",
+      "evidence": "Evidence"
+    },
+    "column_notes": {
+      "Control": "The ISO 27001:2022 Annex A control, e.g. A.5.15. Written with 'A.' so Excel keeps it as text.",
+      "Applicable": "Yes if the control applies to you, No if it is excluded.",
+      "Reason (inclusion or exclusion)": "Why the control is included, or why it is excluded.",
+      "Implementation status": "Implemented, Partial, Planned or Not implemented.",
+      "How it is implemented": "What is done in practice, in a sentence or two.",
+      "Owner": "The team or role that owns the control.",
+      "Evidence": "The document or record that shows it, e.g. the access control policy, the quarterly access review."
+    },
+    "applicable_values": ["Yes", "No"],
+    "status_values": ["Implemented", "Partial", "Planned", "Not implemented"],
+    "header_synonyms": {
+      "control": ["control", "control id", "control no", "control no.", "control number", "control ref", "ref", "reference", "annex a control", "annex a", "id", "clause"],
+      "applicable": ["applicable", "applicability", "applicable?", "included", "selected", "in scope", "applicable (yes/no)"],
+      "reason": ["reason (inclusion or exclusion)", "reason", "justification", "justification for inclusion", "justification for exclusion", "exclusion reason", "reason for exclusion", "reason for inclusion/exclusion", "rationale"],
+      "status": ["implementation status", "status", "implemented", "implemented?", "implementation", "state"],
+      "how": ["how it is implemented", "implementation details", "implementation description", "description of implementation", "description", "details", "how implemented", "comments"],
+      "owner": ["owner", "control owner", "responsible", "responsibility", "accountable"],
+      "evidence": ["evidence", "evidence / reference", "evidence reference", "reference documents", "documents", "supporting documents", "supporting evidence"]
+    },
+    "yes_words": ["yes", "y", "applicable", "included", "true", "selected", "in scope"],
+    "no_words": ["no", "n", "not applicable", "excluded", "false", "n/a", "na", "out of scope"],
+    "status_words": {
+      "Implemented": ["implemented", "fully implemented", "in place", "done", "complete", "completed", "yes"],
+      "Partial": ["partial", "partially implemented", "partially", "in progress", "ongoing"],
+      "Planned": ["planned", "to do", "scheduled", "not started"],
+      "Not implemented": ["not implemented", "no", "missing", "none"]
+    },
+    "status_order": ["Not implemented", "Planned", "Partial", "Implemented"]
+  },
+  "csf_prefill": {
+    "columns": {"how": "How you do it (process)", "owner": "Who does it (team)", "evidence": "Evidence (document / record)"},
+    "line": "{control}: {status}{how}",
+    "excluded_line": "{control}: not applicable in your SoA{reason}",
+    "clause_only_note": "Covered by your ISO 27001 certification (clauses 4-10), not by the SoA: say how you do it and name the evidence."
+  },
+  "ai_column": "How you do it (process)",
+  "ai_inputs": [
+    {
+      "key": "ai_policy",
+      "prompt": "AI policy: do you have written rules for using AI (approved tools, what is allowed, who decides)?",
+      "multi": false,
+      "options": [
+        {"value": "none", "label": "None"},
+        {"value": "draft", "label": "Draft or informal"},
+        {"value": "approved", "label": "Approved and shared with staff"}
+      ],
+      "nudge": {
+        "none": "No written AI rules yet: say what is done today without them.",
+        "draft": "Your AI rules are a draft or informal: say what they cover for this row and when they will be approved.",
+        "approved": "Your AI policy is approved and shared: say how it covers this row and name it as evidence."
+      },
+      "rows": ["GOVERN 1.2", "GOVERN 1.7", "GOVERN 2.1", "GOVERN 2.2", "GOVERN 2.3", "GOVERN 3.2", "GOVERN 4.1",
+               "MAP 3.3", "MAP 3.4", "MAP 3.5", "MAP 5.2", "MANAGE 2.1"]
+    },
+    {
+      "key": "ai_risk",
+      "prompt": "AI risk: do you assess the risk of an AI system before it is used?",
+      "prompt_build": "AI risk: do you assess the risk of an AI system before it is used, built or released?",
+      "multi": false,
+      "options": [
+        {"value": "no", "label": "No"},
+        {"value": "some", "label": "For some AI"},
+        {"value": "all", "label": "For every AI, vendor AI included"}
+      ],
+      "nudge": {
+        "no": "AI risk is not assessed before use yet: say what is checked today, if anything.",
+        "some": "AI risk is assessed for some AI: say which, and name the assessment as evidence.",
+        "all": "Every AI, vendor AI included, has a risk assessment before use: say how it covers this row and name it as evidence."
+      },
+      "rows": ["GOVERN 1.3", "GOVERN 4.2", "GOVERN 1.4", "GOVERN 6.1", "MAP 1.1", "MAP 1.3", "MAP 1.5", "MAP 1.6",
+               "MAP 3.1", "MAP 4.1", "MAP 5.1", "MEASURE 1.1", "MEASURE 3.1", "MEASURE 3.2", "MANAGE 1.1",
+               "MANAGE 1.2", "MANAGE 1.3", "MANAGE 1.4", "GV.RM-02", "ID.RA-03", "ID.RA-04"]
+    },
+    {
+      "key": "ai_data_exposure",
+      "prompt": "Data exposure: what is the most sensitive data that goes into AI?",
+      "multi": false,
+      "options": [
+        {"value": "public", "label": "Public"},
+        {"value": "internal", "label": "Internal"},
+        {"value": "confidential", "label": "Confidential"},
+        {"value": "regulated", "label": "Regulated (personal, payment or health)"},
+        {"value": "unknown", "label": "Not known"}
+      ],
+      "nudge": {
+        "public": "Only public data goes into AI: say how that is kept so.",
+        "internal": "Internal data goes into AI: say what limits and checks it.",
+        "confidential": "Confidential data goes into AI: say what limits and checks it, and name the rule.",
+        "regulated": "Regulated data (personal, payment or health) goes into AI: say what limits and checks it, and name the assessment.",
+        "unknown": "It is not known what data goes into AI: say what you know and how you would find out."
+      },
+      "rows": ["MAP 2.2", "MAP 2.3", "MEASURE 2.10", "MANAGE 2.2", "GV.OC-03", "PR.DS-01"]
+    },
+    {
+      "key": "ai_security",
+      "prompt": "AI security: what protects the AI you use?",
+      "prompt_build": "AI security: what protects the AI you use and build?",
+      "multi": false,
+      "options": [
+        {"value": "nothing", "label": "Nothing specific"},
+        {"value": "basic", "label": "Approved tools with access control and logging"},
+        {"value": "tested", "label": "Also monitored and tested against AI attacks", "label_build": "Also monitored and red-teamed against AI attacks"}
+      ],
+      "nudge": {
+        "nothing": "Nothing specific protects your AI yet: say what general controls apply.",
+        "basic": "Your AI runs on approved tools with access control and logging: say how that covers this row and name the logs or settings as evidence.",
+        "tested": "Your AI is monitored and tested against AI attacks: say how that covers this row and name the test or monitoring records."
+      },
+      "rows": ["GOVERN 1.5", "GOVERN 6.2", "MAP 4.2", "MEASURE 1.2", "MEASURE 2.4", "MEASURE 2.7", "MEASURE 2.8",
+               "MANAGE 2.2", "MANAGE 2.3", "MANAGE 2.4", "MANAGE 3.1", "MANAGE 4.1", "MANAGE 4.3",
+               "GV.RR-02", "ID.AM-02", "PR.AA-02", "RS.AN-03", "RS.MA-01"]
+    }
+  ]
+}

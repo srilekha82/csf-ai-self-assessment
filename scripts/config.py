@@ -22,6 +22,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA = REPO_ROOT / "data"
 QUESTIONNAIRE_TEMPLATE = REPO_ROOT / "templates" / "questionnaire_template.xlsx"   # the questionnaire layout
+SOA_TEMPLATE = REPO_ROOT / "templates" / "soa_template.xlsx"   # the SoA layout a client can fill (prefill.py reads it)
 METADATA = DATA / "metadata.json"
 RUNS = REPO_ROOT / "runs"                  # one folder per engagement: <Org>_<date>/ (client data)
 DATA_AUDIT = DATA / "audit.jsonl"          # reference data refresh and freshness checks (see audit.py)
@@ -30,6 +31,7 @@ DATA_AUDIT = DATA / "audit.jsonl"          # reference data refresh and freshnes
 COMMON = DATA / "common"
 INTAKE_OPTIONS = COMMON / "intake_options.json"   # intake menus, sectors, certs, question types (shared lists below)
 QUESTIONNAIRE_TEXT = COMMON / "questionnaire_text.json"   # client-facing text of the questionnaire (instructions, notes)
+PREFILL_RULES = COMMON / "prefill_rules.json"   # Stage 2 prefill: SoA columns and lookups, the four AI inputs (prefill.py)
 
 # CSF track
 CSF = DATA / "csf"
