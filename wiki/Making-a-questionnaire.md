@@ -6,7 +6,7 @@ Covers: `.claude/commands/generate-questions.md`, `.claude/commands/csf-question
 
 How one client run goes, from intake to `questionnaire_<org>.xlsx`. What the file contains:
 [The questionnaire](The-questionnaire.md). No agent judges anything in a client run: the questions were checked when
-the banks were built, and the picking is fixed rules.
+the banks were built, and the picking is fixed rules. It runs as Python steps ([With Python](#with-python)) or through the Claude commands; both run the same scripts.
 
 ## The flow
 Colour key: [Architecture](Architecture.md#how-to-read-the-diagrams).
@@ -56,6 +56,34 @@ The command files hold the exact calls:
 [`/generate-questions`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/.claude/commands/generate-questions.md),
 [`/csf-questionnaire`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/.claude/commands/csf-questionnaire.md),
 [`/ai-questionnaire`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/.claude/commands/ai-questionnaire.md).
+
+## With Python
+The same run as the Claude commands above, as Python steps. From the repo root:
+
+```bash
+P=.venv/bin/python
+$P ./scripts/intake.py menu
+```
+It prints every numbered menu; a line marked "ask only if…" is left out unless that holds. Then, with your numbers:
+
+```bash
+$P ./scripts/intake.py write --org "<name>" --sector N --certs "N N" --data-sensitivity N --ai-in-use N \
+    [--role N [--built-on-existing-model N --given-to-others N] --ai-usage "N N" --ai-components "N N"] --ai-energy N
+```
+It prints the run folder, `runs/<Org>_<date>` (`<org>` below is the folder name without the date). Then:
+
+```bash
+$P ./scripts/check_bank_age.py --run runs/<Org>_<date>
+$P ./scripts/compute_scope.py runs/<Org>_<date>
+$P ./scripts/pick_questions.py runs/<Org>_<date> --framework csf
+$P ./scripts/write_questionnaire.py runs/<Org>_<date>/csf_rows.json runs/<Org>_<date>/questionnaire_<org>.xlsx
+$P ./scripts/pick_questions.py runs/<Org>_<date> --framework ai
+$P ./scripts/write_questionnaire.py runs/<Org>_<date>/ai_rows.json runs/<Org>_<date>/questionnaire_<org>.xlsx --framework ai
+$P ./scripts/pick_questions.py runs/<Org>_<date> --framework external
+$P ./scripts/write_questionnaire.py runs/<Org>_<date>/external_rows.json runs/<Org>_<date>/questionnaire_<org>.xlsx --framework external
+```
+If `check_bank_age.py` stops, a bank needs rebuilding: that is maintenance, done with Claude. A single `run.py` entry point that asks the intake and runs these steps is planned for
+Stage 2.
 
 ## Redoing one sheet
 On an existing run folder, `/csf-questionnaire <run_dir>` redoes the CSF sheet and `/ai-questionnaire <run_dir>` the AI

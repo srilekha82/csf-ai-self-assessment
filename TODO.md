@@ -76,7 +76,8 @@ RMF and External AI banks. Steps 1-6 below are done; kept as a record.
 - Say in the wiki (and the command files where they list steps) which steps run with Python alone, with no Claude
   session or agent: e.g. `record_bank.py ai-revalidate` after a rules edit (it only re-checks the saved mapping and
   refreshes its fingerprints), `check_freshness.py`, the data checks. Today the docs read as if every step needs
-  Claude (found 2026-12-07).
+  Claude (found 2026-12-07). Client run done 2026-12-07 (README, Getting started, Making a questionnaire "With
+  Python"); the maintenance steps above are left.
 
 ## Stage 2: answers → profile XLS — now
 - Freeze the Stage 1 → Stage 2 contract first: questionnaire columns, stable ids for the AI and External AI
@@ -87,14 +88,16 @@ RMF and External AI banks. Steps 1-6 below are done; kept as a record.
   Done (2026-12-07): Status is the level, picked in the workbook: 1 Not done or ad hoc / 2 Written down / 3 Done with
   records / 4 Measured and improved, or Not applicable (drop-down, header note, Read me, tests); a row only partly at a
   level takes the lower one.
-- Inputs: the ISO SoA (read with `prompts/soa_reader.md` and `record_soa.py`, kept from Stage 1), the org's documents
-  (policies, AI governance document, operating records) and a knowledgeable person's answers. To decide in the
-  contract: how the SoA's status (Implemented / Partial / Planned) and exclusions set a starting answer and cap the
-  level (a claim of intent or design until operating evidence backs it).
+- Every client step is a script, no agent (decided 2026-12-07; `DESIGN_RULES.md`, Two kinds of use). Inputs: the filled
+  workbook and, if held, the ISO SoA, read by a script (our SoA template, other layouts by lookup tables, else no
+  prefill; `record_soa.py` checks it). To decide in the contract: how the SoA's status (Implemented / Partial /
+  Planned) and exclusions set the CSF suggestion; a row whose only evidence is the SoA is capped at level 2.
 - Test data: a generator of fictitious companies (`tests/generator/`), with outputs and their `truth.json` under
   `tests/fixtures/companies/<name>/`. The pipeline never imports it. Build one company end to end first.
-- Answer flow: ingest documents with metadata, retrieve per question, extract cited claims, draft the answer or record
-  "no evidence found", evaluator check, confidence computed by a script, confirmation by control owners.
+- Answer flow: people fill the workbook in Excel (split by team), a script merges the copies and lists what is
+  missing; no agent reads documents or drafts answers (dropped 2026-12-07).
+- Every client step gets both a Claude command and the Python steps (decided 2026-12-07): prefill (SoA and the four
+  AI inputs), then people fill and save the workbook, then merge and completeness check, scoring, profiles.
 - Scoring on the templates' 1–4 scale; the evidence kind (intent, design, operation, measurement) caps the level.
 - Priority (`severity_rules.json`, `ai_priority.py`, AI RMF only today): give CSF and External AI findings a priority
   from the intake's most sensitive data held (`organisation_data_sensitivity`), and use the AI areas' impacts (data,
