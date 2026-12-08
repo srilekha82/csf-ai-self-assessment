@@ -4,7 +4,7 @@ security), asked after the intake and saved in the run folder for the Stage 2 pr
 
 Why:       the prefill gives AI RMF and External AI rows a short nudge towards the answer. Asked as numbered choices a
            script turns into values, like the intake, so no step reads the answers differently.
-Called by: the Stage 2 prefill (not built yet), or from the shell
+Called by: /ai-inputs, or from the shell
 Input:     <run_dir>/ai_intake_<Org>.json (AI in use and role, written by intake.py); the questions
            (data/common/prefill_rules.json ai_inputs); your answers, typed as menu numbers
 Output:    <run_dir>/ai_inputs_<Org>.json: {"asked_as": "use" | "build", "answers": {policy, risk, data_exposure,
@@ -15,7 +15,7 @@ Usage: .venv/bin/python ./scripts/ai_inputs.py menu <run_dir> [KEY]
               [--replace]
 
   menu    prints the questions, or one of them, worded for the run's role: an organisation that builds AI (role build
-          or both) gets the build wording. Ask one question at a time.
+          or both) gets the build wording; then the write line to run. Ask one question at a time.
   write   turns the typed numbers into values and writes ai_inputs_<Org>.json.
 
 Not asked when AI in use is "none": both modes print so and write nothing. Exit 1, writing nothing, if the run has no
@@ -94,12 +94,16 @@ def main():
     run_dir = Path(args.run_dir)
     wording = asked_as(run_dir)
     if wording is None:
-        print("[ai_inputs] AI in use is none: no AI inputs asked, nothing written.")
+        print("[ai_inputs] AI in use is none: there are no AI inputs to answer." if args.mode == "menu" else
+              "[ai_inputs] AI in use is none: no AI inputs asked, nothing written.")
         return
     if args.mode == "menu":
         for q in QUESTIONS:
             if args.key in (None, q["key"]):
                 print_menu(worded(q, wording))
+        if args.key is None:
+            flags = " ".join(f"--{k.replace('_', '-')} N" for k in KEYS)
+            print(f"\nThen, with your numbers: .venv/bin/python ./scripts/ai_inputs.py write {run_dir} {flags}")
     else:
         write(run_dir, args, wording)
 

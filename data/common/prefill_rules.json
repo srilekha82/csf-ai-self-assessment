@@ -204,20 +204,20 @@
     ]
   },
   "ai_inputs": [
-    {"key": "policy", "prompt": "AI policy: do you have written rules for using AI (approved tools, what is allowed, who decides)?",
+    {"key": "policy", "prompt": "Do you have written rules for using AI (approved tools, what is allowed, who decides)?",
      "multi": false,
      "options": [
        {"value": "none", "label": "None"},
        {"value": "draft", "label": "Draft or informal"},
        {"value": "approved", "label": "Approved and shared with staff"}]},
-    {"key": "risk", "prompt": "AI risk: do you assess the risk of an AI system before it is used?",
-     "prompt_build": "AI risk: do you assess the risk of an AI system before it is used, built or released?",
+    {"key": "risk", "prompt": "Do you assess the risk of an AI system before it is used?",
+     "prompt_build": "Do you assess the risk of an AI system before it is used, built or released?",
      "multi": false,
      "options": [
        {"value": "no", "label": "No"},
        {"value": "some", "label": "For some AI"},
        {"value": "all", "label": "For every AI, vendor AI included"}]},
-    {"key": "data_exposure", "prompt": "Data exposure: what is the most sensitive data that goes into AI?",
+    {"key": "data_exposure", "prompt": "What is the most sensitive data that goes into AI?",
      "multi": false,
      "options": [
        {"value": "public", "label": "Public"},
@@ -225,8 +225,8 @@
        {"value": "confidential", "label": "Confidential"},
        {"value": "regulated", "label": "Regulated (personal, payment or health)"},
        {"value": "unknown", "label": "Not known"}]},
-    {"key": "security", "prompt": "AI security: what protects the AI you use?",
-     "prompt_build": "AI security: what protects the AI you use and build?",
+    {"key": "security", "prompt": "What protects the AI you use?",
+     "prompt_build": "What protects the AI you use and build?",
      "multi": false,
      "options": [
        {"value": "nothing", "label": "Nothing specific"},

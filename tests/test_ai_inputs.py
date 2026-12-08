@@ -42,12 +42,13 @@ class AiInputs(unittest.TestCase):
 
     def test_the_wording_follows_the_role(self):
         use = script("ai_inputs.py", "menu", str(self.run_dir("use"))).stdout
-        self.assertIn("what protects the AI you use?", use)
+        self.assertIn("What protects the AI you use?", use)
         self.assertIn("tested against AI attacks", use)
+        self.assertIn("ai_inputs.py write", use)
         self.tmp.cleanup()
         self.tmp = tempfile.TemporaryDirectory()
         build = script("ai_inputs.py", "menu", str(self.run_dir("build"))).stdout
-        self.assertIn("what protects the AI you use and build?", build)
+        self.assertIn("What protects the AI you use and build?", build)
         self.assertIn("before it is used, built or released?", build)
         self.assertIn("red-teamed against AI attacks", build)
 
@@ -60,8 +61,8 @@ class AiInputs(unittest.TestCase):
         run = self.run_dir("none")
         p = script("ai_inputs.py", "menu", str(run))
         self.assertEqual(p.returncode, 0)
-        self.assertIn("nothing written", p.stdout)
-        script("ai_inputs.py", "write", str(run), *ANSWERS)
+        self.assertIn("no AI inputs to answer", p.stdout)
+        self.assertIn("nothing written", script("ai_inputs.py", "write", str(run), *ANSWERS).stdout)
         self.assertFalse((run / "ai_inputs_Test_Co.json").exists())
 
     def test_a_wrong_number_or_an_existing_file_writes_nothing(self):
