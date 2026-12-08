@@ -1,5 +1,5 @@
 {
-  "description": "Policy for the AI RMF questionnaire at engagement time. pick_questions.py (--framework ai) picks a client's questions from the two banks (data/ai/banks/question_bank_ai_rmf_<foundation|areas>.json) by filtering on the usage profile (runs/<Org>_<date>/ai_intake.json): the roles the client is asked as (client_roles), its producer flags and, for area questions, its AI areas. Change policy by editing this file, not the code.",
+  "description": "Which AI RMF questions a client gets, read by pick_questions.py (--framework ai): the roles it is asked as (client_roles, foundation_client_roles), the AI areas it gets (ai_area_rules), and the wording of the notes, reason and labels on its rows.",
   "function_order": [
     "GOVERN",
     "MAP",
@@ -64,7 +64,7 @@
   "foundation_label": "Organisation-wide",
   "review_flag": "LOW — bank entry flagged for human review; assessor verification required",
   "foundation_client_roles": {
-    "description": "Overrides client_roles for the foundation bank (organisation-wide questions: GOVERN and the MAP, MEASURE and MANAGE ones asked once). Unsure is asked as an organisation with no AI: it cannot be asked about AI governance it may not have, only whether it knows what AI is used (decided by the user 2026-12-02). Its area questions still follow client_roles.",
+    "description": "Overrides client_roles for the foundation bank (organisation-wide questions: GOVERN and the MAP, MEASURE and MANAGE ones asked once). Unsure is asked as an organisation with no AI: only whether it knows what AI is used, not about AI governance it may not have. Its area questions still follow client_roles.",
     "unsure": [
       "none"
     ]
