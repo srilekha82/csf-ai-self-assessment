@@ -63,5 +63,3 @@ skipped when two controls fit. A value it cannot read is kept as unknown with th
 writes `soa_parsed.json` and `soa_read_note.md` (what was read and skipped, for a person to check) into the run
 folder. No agent reads a client's SoA (the agent reader, `record_soa.py` and `prompts/soa_reader.md`, was removed
 on 2026-12-07). Other SoA layouts are tried out in `tests/test_read_soa.py`.
-
-With Python: `.venv/bin/python ./scripts/read_soa.py runs/<Org>_<date> <soa.xlsx>`.
