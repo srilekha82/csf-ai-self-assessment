@@ -28,6 +28,7 @@ lines); this page says where to look.
 | `tier_definitions.json` | NIST Tiers 1-4 (not used yet; for Stage 2 scoring) |
 | `common/intake_options.json` | Intake menus, sectors, certifications, question types |
 | `common/questionnaire_text.json` | All client text in the workbook |
+| `common/suggested_teams.json` | The Suggested team column: teams per CSF and AI RMF category |
 | `common/sheet_specs.json` | Columns and allowed values of every review sheet |
 | `common/prefill_rules.json` | Stage 2 prefill: the SoA template's columns and how other SoAs (Excel, CSV, Word) are read |
 

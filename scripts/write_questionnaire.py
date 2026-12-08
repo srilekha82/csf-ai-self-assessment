@@ -8,7 +8,7 @@ Called by: /csf-questionnaire and /ai-questionnaire (last steps), or from the sh
 Input:     <run_dir>/csf_rows.json, ai_rows.json or external_rows.json (pick_questions.py); the run folder's
            csf_intake_<org>.json and ai_intake_<org>.json (who the file was built for, which AI areas to show) and its
            *_bank_used*.json snapshots (the hidden Run sheet); templates/questionnaire_template.xlsx (the layout);
-           data/common/questionnaire_text.json (the client text)
+           data/common/questionnaire_text.json (the client text); data/common/suggested_teams.json (Suggested team)
 Output:    <run_dir>/questionnaire_<org>.xlsx (its CSF sheet, its AI RMF and AI systems sheets, or its External AI sheet;
            the Read me and the hidden Run sheet every time)
 
@@ -17,8 +17,10 @@ Usage: .venv/bin/python ./scripts/write_questionnaire.py <rows_json> <output_xls
 Every question sheet has the columns of questionnaire_text.json visible_columns: Subcategory | Category (CSF), Area
 (AI RMF) or AI threat (External AI) | Question | Cover in your answer (the bullets, then "Show: ..."; on the CSF
 sheet "Examples: ...", NIST's implementation examples, after a confirmatory mark on a row a held certification relates
-to) | Status | How you do it (process) | Who does it (team) | People | Data | Operations | Systems and assets |
-Evidence (document / record). The client fills the last eight; Who does it is free text, never pre-filled. Hidden, for the assessor: the default
+to) | Status | How you do it (process) | Suggested team | Who does it (team) | the four impact columns | Evidence
+(document / record). The run fills Suggested team (data/common/suggested_teams.json: who usually answers the row, by
+CSF or AI RMF category, so a coordinator can filter and split the work); the client fills Status, How you do it, Who
+does it (free text, never pre-filled), the impacts and Evidence. Hidden, for the assessor: the default
 impact (used when the client leaves the four impact columns blank), the question type, the confidence, the source and
 the CIS reference.
 
@@ -51,7 +53,8 @@ from openpyxl.utils import get_column_letter
 
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (AI_AREA_LABELS, AI_AREAS, AI_FUNCTION_ORDER, AI_QUESTION_RULES, AI_QUESTIONNAIRE_ROWS,  # noqa: E402
-                    CERT_LABELS, CSF_FUNCTION_ORDER, QUESTIONNAIRE_TEMPLATE, QUESTIONNAIRE_TEXT, SECTOR_LABELS, run_file)
+                    CERT_LABELS, CSF_FUNCTION_ORDER, QUESTIONNAIRE_TEMPLATE, QUESTIONNAIRE_TEXT, SECTOR_LABELS,
+                    SUGGESTED_TEAMS, run_file)
 import audit  # noqa: E402
 
 FRAMEWORKS = {"csf": {"sheet": "CSF Questionnaire", "order": CSF_FUNCTION_ORDER},
@@ -77,18 +80,31 @@ def cover(framework: str, row: dict) -> str:
                      + [f"{TEXT['show_label'][framework]}: {row.get('show', '')}"])
 
 
-def row_values(framework: str, row: dict) -> dict:
+def suggested_team(framework: str, row: dict, builds: bool) -> str:
+    """The Suggested team for a row (suggested_teams.json): by CSF category on the CSF and External AI sheets, by AI
+    RMF category (of its first subcategory) on the AI RMF sheet; for a client that does not build AI, a team it is
+    unlikely to have is replaced (not_building). Blank if the category has no entry."""
+    teams = json.loads(SUGGESTED_TEAMS.read_text())
+    sid = (row.get("subcategories") or [row.get("row_id", "")])[0]
+    found = teams["ai_rmf"].get(sid.rsplit(".", 1)[0], []) if framework == "ai" else teams["csf"].get(sid.split("-")[0], [])
+    if not builds:
+        found = [teams["not_building"].get(t, t) for t in found]
+    return ", ".join(dict.fromkeys(found))
+
+
+def row_values(framework: str, row: dict, builds: bool = False) -> dict:
     """{header: value} for one row. The client's columns stay blank."""
     impact = TEXT["impact_columns"]
     return {"Subcategory": row.get("row_id", ""), TEXT["label_header"][framework]: row.get("label", ""),
             "Question": row.get("question", ""), "Cover in your answer": cover(framework, row),
+            "Suggested team": suggested_team(framework, row, builds),
             "Default impact": ", ".join(impact[i] for i in impact if i in row.get("impact", [])),
             "Question type": TEXT["question_type_labels"].get(row.get("question_type", ""), row.get("question_type", "")),
             "Confidence": row.get("confidence", ""), "Source": row.get("source", ""),
             "CIS Reference": row.get("cis_reference", "")}
 
 
-def fill_questions(ws, framework: str, rows: list[dict], no_ai: bool = False) -> int:
+def fill_questions(ws, framework: str, rows: list[dict], no_ai: bool = False, builds: bool = False) -> int:
     """Clear the sheet below its header and write one row per subcategory; returns the number of rows."""
     columns = {c.value: c.column for c in ws[HEADER_ROW] if c.value}
     missing = sorted(set(headers(framework)) - set(columns))
@@ -101,7 +117,7 @@ def fill_questions(ws, framework: str, rows: list[dict], no_ai: bool = False) ->
     order = FRAMEWORKS[framework]["order"]
     rows = sorted(rows, key=lambda r: (order.get(r.get("function", ""), 99), r.get("_order", 0)))
     for n, row in enumerate(rows, HEADER_ROW + 1):
-        for header, value in row_values(framework, row).items():
+        for header, value in row_values(framework, row, builds).items():
             ws.cell(row=n, column=columns[header], value=value).alignment = WRAP
     ws.auto_filter.ref = f"A{HEADER_ROW}:{get_column_letter(len(TEXT['visible_columns']))}{HEADER_ROW + len(rows)}"
     return len(rows)
@@ -252,8 +268,10 @@ def main():
         shutil.copyfile(QUESTIONNAIRE_TEMPLATE, outpath)
     wb = openpyxl.load_workbook(outpath)
     sheet = FRAMEWORKS[args.framework]["sheet"]
-    no_ai = (load(run_file(outpath.parent, "ai_intake")) or {}).get("ai_in_use") == "none"
-    n = fill_questions(wb[sheet], args.framework, rows, no_ai)
+    usage = load(run_file(outpath.parent, "ai_intake")) or {}
+    no_ai = usage.get("ai_in_use") == "none"
+    builds = usage.get("ai_in_use") == "some" and usage.get("role") in ("producer", "both")
+    n = fill_questions(wb[sheet], args.framework, rows, no_ai, builds)
     line = f"{sheet}: {n} rows"
     if args.framework == "ai":
         line += "; " + show_inventory(wb, rows, run_file(outpath.parent, "ai_intake"))

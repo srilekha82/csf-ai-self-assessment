@@ -1,10 +1,11 @@
 {
-  "description": "Client-facing text of the questionnaire, written by write_questionnaire.py into the template (templates/questionnaire_template.xlsx) on every run: instructions (the bullets above the column headers of each question sheet, one line each), label_header (the second column's header per sheet), column_notes (the note on every column header, hover in Excel: what each column means), status_values (the Status drop-down: the template's list must match; Who does it (team) is free text, decided by the user 2026-12-07), instructions_no_ai (the AI RMF sheet's first instruction for an organisation with no AI), show_label (the word before the evidence line: Examples on the CSF sheet, whose line is NIST's implementation examples), confirmatory_mark (the first line of 'Cover in your answer' on a CSF row a held certification relates to), impact_columns (the impact names, by the impact id of question_rules.json impacts; the sheet's column is '<name> impact (Yes/No)', decided by the user 2026-12-07), question_type_labels (the hidden Question type column), readme (the Read me sheet: who it was built for, one line per sheet, the client's AI areas with the same columns the AI areas sheet had, what each External AI threat means, before you start, answered by, the columns (from column_notes, so the Read me and the header notes say the same), the terms used). Decided by the user 2026-12-02 and 2026-12-04 (review rounds 1-3): the same columns on every sheet; the file explains every term it shows, so a client or a Stage 2 agent can fill it with nothing else. Short Read me (decided by the user 2026-12-04; practical lines, answered by and terms added 2026-12-07): it explains the sheets, the client's AI areas (a table, not a sheet) and the External AI threats; each column is explained in its header note.",
+  "description": "Client-facing text of the questionnaire, written by write_questionnaire.py into the template (templates/questionnaire_template.xlsx) on every run: instructions (the bullets above the column headers of each question sheet, one line each), label_header (the second column's header per sheet), column_notes (the note on every column header, hover in Excel: what each column means), status_values (the Status drop-down, the maturity level 1-4 or Not applicable, decided by the user 2026-12-07 for Stage 2: the template's list must match; Who does it (team) is free text, decided by the user 2026-12-07), instructions_no_ai (the AI RMF sheet's first instruction for an organisation with no AI), show_label (the word before the evidence line: Examples on the CSF sheet, whose line is NIST's implementation examples), confirmatory_mark (the first line of 'Cover in your answer' on a CSF row a held certification relates to), impact_columns (the impact names, by the impact id of question_rules.json impacts; the sheet's column is '<name> impact (Yes/No)', decided by the user 2026-12-07), question_type_labels (the hidden Question type column), readme (the Read me sheet: who it was built for, one line per sheet, the client's AI areas with the same columns the AI areas sheet had, what each External AI threat means, before you start, answered by, the columns (from column_notes, so the Read me and the header notes say the same), the terms used). Decided by the user 2026-12-02 and 2026-12-04 (review rounds 1-3): the same columns on every sheet; the file explains every term it shows, so a client or a Stage 2 agent can fill it with nothing else. Short Read me (decided by the user 2026-12-04; practical lines, answered by and terms added 2026-12-07): it explains the sheets, the client's AI areas (a table, not a sheet) and the External AI threats; each column is explained in its header note.",
   "instructions": {
     "CSF Questionnaire": [
       "One row per CSF outcome.",
-      "Status: pick Yes, Partly, No or Not applicable.",
+      "Status: pick the level, 1 to 4, that is true across the whole row, or Not applicable.",
       "How you do it (process): what is done and how often. Use 'Cover in your answer' as a guide.",
+      "Suggested team: who usually answers the row; filter on it to give each team its rows.",
       "Who does it (team): the teams that do it, the lead team first, e.g. IT, Security, Risk, Legal and compliance, HR, Procurement, Facilities (physical security), Communications, Management.",
       "People, Data, Operations, Systems and assets impact: Yes or No (blank if not sure).",
       "Evidence: name the document or record that shows it.",
@@ -13,8 +14,9 @@
     "AI RMF Questionnaire": [
       "One row per AI RMF outcome, for the AI your organisation uses or builds.",
       "Area: which of your AI areas the row covers. The Read me lists them.",
-      "Status: pick Yes, Partly, No or Not applicable.",
+      "Status: pick the level, 1 to 4, that is true across the whole row, or Not applicable.",
       "How you do it (process): what is done and how often. Use 'Cover in your answer' as a guide.",
+      "Suggested team: who usually answers the row; filter on it to give each team its rows.",
       "Who does it (team): the teams that do it, the lead team first, e.g. IT, Security, Risk, Legal and compliance, HR, Procurement, Data science, Product, Management.",
       "People, Data, Operations, Systems and assets impact: Yes or No (blank if not sure).",
       "Evidence: name the document or record that shows it."
@@ -23,8 +25,9 @@
       "About AI outside your organisation: other people's AI agents, scrapers, AI-made phishing and deepfakes.",
       "Asked of every organisation, whether it uses AI or not.",
       "AI threat: the Read me sheet explains each one.",
-      "Status: pick Yes, Partly, No or Not applicable.",
+      "Status: pick the level, 1 to 4, that is true across the whole row, or Not applicable.",
       "How you do it (process): what you do and how often.",
+      "Suggested team: who usually answers the row; filter on it to give each team its rows.",
       "Who does it (team): the teams that do it, the lead team first, e.g. Security, IT, Legal and compliance, HR, Communications.",
       "People, Data, Operations, Systems and assets impact: Yes or No (blank if not sure).",
       "Evidence: name the document or record that shows it."
@@ -51,6 +54,7 @@
     "Cover in your answer",
     "Status",
     "How you do it (process)",
+    "Suggested team",
     "Who does it (team)",
     "People impact (Yes/No)",
     "Data impact (Yes/No)",
@@ -76,9 +80,10 @@
     "Evidence (document / record)"
   ],
   "status_values": [
-    "Yes",
-    "Partly",
-    "No",
+    "1 Not done or ad hoc",
+    "2 Written down",
+    "3 Done with records",
+    "4 Measured and improved",
     "Not applicable"
   ],
   "impact_columns": {
@@ -94,8 +99,9 @@
     "AI threat": "The threat from AI outside your organisation. The Read me sheet explains each one.",
     "Question": "One question about the practice. Answer it for your organisation as it is today.",
     "Cover in your answer": "The points a full answer covers. A guide, not a checklist: you do not need to answer each point separately; skip points that do not apply. 'Show:' says what evidence we will ask for. On the CSF sheet, 'Examples:' lists NIST's examples of the practice, and a row starting with ✓ relates to a certification you hold.",
-    "Status": "Yes: done and in use. Partly: done for some systems, areas or teams, or not consistently. No: not done. Not applicable: does not apply to you (say why in How you do it).",
-    "How you do it (process)": "What is done in practice, covering the points in 'Cover in your answer', and how often where that matters. For Partly or No, say what is missing.",
+    "Status": "The level reached today. 1 Not done or ad hoc: not done, or done only now and then, nothing written down. 2 Written down: a policy, procedure or plan exists, but no records show it is followed. 3 Done with records: done as written, and records show it (e.g. logs, tickets, sign-offs, review minutes). 4 Measured and improved: level 3, and it is also measured or tested and improved from what is found. If some systems, areas or teams are at a lower level, pick the lower level and say which in How you do it. Not applicable: does not apply to you (say why in How you do it).",
+    "How you do it (process)": "What is done in practice, covering the points in 'Cover in your answer', and how often where that matters. Below level 4, say what is missing, and which systems, areas or teams are at a lower level.",
+    "Suggested team": "Who usually answers this row, the lead team first. A guide to split the work: filter on it to give each team its rows. Write who actually does it in Who does it (team).",
     "Who does it (team)": "The teams that do it, in your own words, the lead team first. Teams usually involved: IT, Security, Risk, Legal and compliance, HR, Procurement, Facilities (physical security), Communications, Management; for AI also Data science and Product; and any outside provider (e.g. a managed security service).",
     "People impact (Yes/No)": "Yes if a failure here could harm people: injury, unfair treatment, harmful advice, loss for customers or staff. Leave all four impact columns blank if not sure: we fill them from the row's topic.",
     "Data impact (Yes/No)": "Yes if a failure here could leak, lose or corrupt data, or misuse personal data (including breaking personal-data rules).",
@@ -143,9 +149,10 @@
     "threats_heading": "External AI: what each AI threat means",
     "practical_heading": "Before you start",
     "practical": [
-      "Give each sheet, or each part of a sheet (e.g. GOVERN, PROTECT), to the team that knows it; the note on 'Who does it (team)' lists the usual teams.",
+      "Split the work by team: filter each sheet on 'Suggested team' and give each team its rows. It is a guide; write who actually does it in 'Who does it (team)'.",
       "Allow about 10 to 20 minutes a row.",
       "A blank Status means the row was not answered. For Not applicable, say why in 'How you do it (process)'.",
+      "If only some systems, areas or teams reach a Status level, pick the lower level and say which fall short in 'How you do it (process)'.",
       "Return this file as it is: do not add, delete or move rows, columns or sheets."
     ],
     "certified": "Rows on the CSF sheet whose 'Cover in your answer' starts with ✓ relate to a certification you hold: a short answer naming the evidence is enough.",

@@ -133,6 +133,23 @@ class QuestionnaireTemplate(unittest.TestCase):
         self.assertIn("Component", text["readme"]["areas_intro"])
 
 
+class SuggestedTeams(unittest.TestCase):
+    """data/common/suggested_teams.json gives every CSF category of the banks and every AI RMF category its teams,
+    from its own list of teams."""
+
+    def test_every_category_has_known_teams(self):
+        st = json.loads(OPT.SUGGESTED_TEAMS.read_text())
+        known = set(st["teams"])
+        csf = {sid.split("-")[0] for sec in OPT.SECTORS for sid in json.loads(OPT.bank_path(sec).read_text())["questions"]}
+        self.assertEqual(set(st["csf"]), csf)
+        ai = {s["subcategory_id"].rsplit(".", 1)[0] for f in json.loads(OPT.AI_CORE.read_text())["functions"] for s in f["subcategories"]}
+        self.assertEqual(set(st["ai_rmf"]), ai)
+        used = {t for v in [*st["csf"].values(), *st["ai_rmf"].values()] for t in v}
+        self.assertTrue(used <= known, used - known)
+        self.assertTrue(set(st["not_building"]) | set(st["not_building"].values()) <= known)
+        self.assertTrue(all(1 <= len(v) <= 2 for v in [*st["csf"].values(), *st["ai_rmf"].values()]))
+
+
 class QuestionnaireRows(unittest.TestCase):
     """data/ai/questionnaire_rows.json (one row per subcategory, decided by the user) covers the committed banks:
     every bank question is a bullet's source or listed in not_bullets, once. A rebuilt bank fails here until the

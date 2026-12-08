@@ -85,6 +85,9 @@ RMF and External AI banks. Steps 1-6 below are done; kept as a record.
   External AI answer for the same subcategory combine (12 shared ids); the rule from Status, process and evidence
   to a level, and what blank and Not applicable mean; scoring a joined row (two ids, one answer) and a row that
   covers several AI areas (one Status); Stage 2 reads the run folder (rows, scope, intake), not only the workbook.
+  Done (2026-12-07): Status is the level, picked in the workbook: 1 Not done or ad hoc / 2 Written down / 3 Done with
+  records / 4 Measured and improved, or Not applicable (drop-down, header note, Read me, tests); a row only partly at a
+  level takes the lower one.
 - Every client step is a script, no agent (decided 2026-12-07; `DESIGN_RULES.md`, Two kinds of use). Inputs: the filled
   workbook and, if held, the ISO SoA, read by a script (our SoA template, other layouts by lookup tables, else no
   prefill). A row whose only evidence is the SoA is capped at level 2. SoA template and `read_soa.py`: done
