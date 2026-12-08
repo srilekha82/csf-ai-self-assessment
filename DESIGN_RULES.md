@@ -144,6 +144,21 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
     picked is lost. `tests/check_picks.py` pins the rows per typical client: a change there is a change to the
     client's questionnaire and is reviewed.
 
+## Prefill (Stage 2)
+Decided by the user 2026-12-08.
+1. **Best effort.** Before people fill the workbook, a script puts what the client has already given on the rows it
+   is about: from a document it shares, and from its answers as nudges. Today the document is its ISO 27001 SoA, read
+   into the run folder. A document not in the run folder is not used, and the run goes on. Not found means not shared,
+   never "has none": no prefilled line says the client lacks a document.
+2. **A document wins.** Where a document fills a cell, no nudge is added to it. A nudge fills only a cell no document
+   filled.
+3. **Rules in data, not code.** What is read from a document, which answer nudges which row, and every line's wording
+   are in `data/common/prefill_rules.json`. A maintainer changes them there (wiki, Making changes, "Changing the
+   prefill"). `tests/check_data.py` fails if a rule names a row that is not a real CSF 2.0 or AI RMF outcome, leaves an
+   answer value without a text, or writes any column but How you do it, Who does it and Evidence.
+4. **Blank cells only, shaded light blue, Status never.** Running it again changes nothing. `prefill_note.md` lists
+   every cell and its source for a person to check. People keep, change or replace every prefilled cell.
+
 ## CSF track
 - **CSF questions come from CSET only; they are never generated.** CSF is a mature practice: the
   bank holds CSET's own CSF 2.0 set (`NCSF_V2`, one question per subcategory, first) and the maturity-model questions
