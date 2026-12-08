@@ -25,7 +25,7 @@ user, report the scripts' summary lines; do not read the client's intake, SoA or
   only the one page that answers; never the whole wiki). `/how-to` alone lists what you can do.
 - **Has the wiki drifted from the code?** `/docs-check` (reports only).
 - **The same client run as Python steps:** `wiki/Making-a-questionnaire.md`, "With Python".
-- **AI inputs for the Stage 2 prefill:** `/ai-inputs <run_dir>`.
+- **Before people fill it (Stage 2):** `/ai-inputs <run_dir>`, then `/prefill <run_dir>` (SoA on CSF rows).
 - **Maturity XLS (Stage 2):** not built yet.
 
 ## Never
