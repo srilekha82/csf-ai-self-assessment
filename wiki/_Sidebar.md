@@ -5,6 +5,7 @@
 **Use**
 - [Making a questionnaire](Making-a-questionnaire.md)
 - [The questionnaire](The-questionnaire.md)
+- [Prefilling the questionnaire](Prefilling.md)
 
 **Understand**
 - [Architecture](Architecture.md)
