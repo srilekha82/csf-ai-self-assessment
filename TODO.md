@@ -91,7 +91,8 @@ RMF and External AI banks. Steps 1-6 below are done; kept as a record.
 - Every client step is a script, no agent (decided 2026-12-07; `DESIGN_RULES.md`, Two kinds of use). Inputs: the filled
   workbook and, if held, the ISO SoA, read by a script (our SoA template, other layouts by lookup tables, else no
   prefill). A row whose only evidence is the SoA is capped at level 2. SoA template and `read_soa.py`: done
-  2026-12-07; next the four AI inputs, then the prefill of the workbook (How, Who, Evidence; Status never).
+  2026-12-07; the four AI inputs and `ai_inputs.py`: done 2026-12-08; next the prefill of the workbook (How, Who,
+  Evidence; the AI nudges; Status never).
 - Test data: a generator of fictitious companies (`tests/generator/`), with outputs and their `truth.json` under
   `tests/fixtures/companies/<name>/`. The pipeline never imports it. Build one company end to end first.
 - Answer flow: people fill the workbook in Excel (split by team), a script merges the copies and lists what is

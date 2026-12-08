@@ -2,7 +2,7 @@
 
 Covers: `data/ai/authoring/ai_areas.xlsx`, `data/ai/ai_areas.json`, `data/ai/mapping_rules.json`, `data/ai/mapping.json`,
 `data/ai/question_rules.json`, `data/ai/scope_rules.json`, `data/ai/severity_rules.json`, `data/ai/evidence_prompts.json`,
-`scripts/ai_priority.py`
+`scripts/ai_priority.py`, `scripts/ai_inputs.py`, `data/common/prefill_rules.json` (`ai_inputs`)
 
 The model the AI RMF sheet is built on: **how AI is used and what it is made of (AI areas) → what a failure there
 harms (impact) → questions per AI RMF function → maturity per AI RMF subcategory**. Start every AI design discussion
@@ -55,6 +55,13 @@ A client's areas are the ones ticked in the intake's two menus plus automatic on
 Roles asked (`client_roles`): none → none; unsure → none and consumer (organisation-wide questions: none only,
 `foundation_client_roles`); use → consumer; build → producer; both → consumer and producer. The two producer details
 (built on an existing model, given to others) turn on the base-model and release questions.
+
+## The AI inputs (Stage 2)
+Four numbered questions asked after the intake, like it: AI policy, AI risk, data exposure (the most sensitive data
+that goes into AI) and AI security (`prefill_rules.json` `ai_inputs`). An organisation that builds AI (role build or
+both) gets the build wording; unsure gets the use wording; with no AI in use nothing is asked. `ai_inputs.py` saves
+the answers as `ai_inputs_<org>.json` in the run folder. The Stage 2 prefill turns them into a short nudge in How you
+do it on the AI RMF and External AI rows they cover; they never set a Status.
 
 ## GOVERN and the foundation
 | Function | What it is here |
