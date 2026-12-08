@@ -25,8 +25,8 @@ it and their evidence in Evidence. A row mapped only to clauses 4 to 10 gets the
 
 Every sheet, from the answers (nudges): each entry names an answer (source and key), the rows it covers on each sheet
 (csf, ai, external: a row counts when one of its subcategories is listed), a text per answer value for How you do it,
-optionally a Who does it value per answer (who) and a condition on the AI intake (when). A row's lines are joined:
-the SoA's first, then the nudges in the order of the list.
+optionally a Who does it value per answer (who) and a condition on the AI intake (when). A document wins: a nudge
+fills only a cell the SoA left empty; a row's nudges are joined in the order of the list.
 
 Only blank cells are written: a cell with text, and every column but How you do it, Who does it and Evidence (Status
 included), are never changed. To prefill again (a new SoA, other answers), rewrite the sheets first
@@ -196,8 +196,8 @@ def main():
             lines, controls, source = soa_lines(subs[rid], crosswalk, soa) if sheet == "csf" and soa else ({}, [], [])
             nudged, keys = nudge_lines(sheet, subs[rid], answers, ai_intake)
             seen |= set(controls)
-            for key, more in nudged.items():
-                lines[key] = lines.get(key, []) + more
+            nudged = {key: more for key, more in nudged.items() if not lines.get(key)}
+            lines.update(nudged)
             wrote = []
             for key, texts in lines.items():
                 if not texts:
@@ -209,7 +209,7 @@ def main():
                 cell.value, cell.fill = cell_text(key, texts), shade
                 wrote.append(key)
             if wrote:
-                answered = [f"your answers: {', '.join(keys)}"] if keys else []
+                answered = [f"your answers: {', '.join(keys)}"] if keys and nudged else []
                 filled.setdefault(sheet, []).append((rid, wrote, source + answered))
     if filled:
         readme_line(wb)

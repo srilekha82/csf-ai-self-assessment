@@ -130,7 +130,7 @@ class Prefill(unittest.TestCase):
 
 GATE = {"some": ["--ai-in-use", "2", "--role", "1", "--ai-usage", "1", "--ai-components", ""],
         "none": ["--ai-in-use", "1"]}
-SHEET_ROWS = {"csf": ["RC.RP-02", "PR.AA-05"], "ai": ["GOVERN 2.1", "MEASURE 2.10", "GOVERN 1.1"],
+SHEET_ROWS = {"csf": ["RC.RP-02", "RC.RP-01", "PR.AA-05"], "ai": ["GOVERN 2.1", "MEASURE 2.10", "GOVERN 1.1"],
               "external": ["RS.AN-03", "PR.AT-01"]}
 TITLES = {"csf": "CSF Questionnaire", "ai": "AI RMF Questionnaire", "external": "External AI Questionnaire"}
 
@@ -195,15 +195,15 @@ class Nudges(unittest.TestCase):
         note = (self.run_dir / "prefill_note.md").read_text()
         self.assertIn("- RC.RP-02: How (from your answers: business_criticality)", note)
 
-    def test_soa_lines_come_before_a_nudge_in_the_same_cell(self):
+    def test_a_cell_the_soa_fills_gets_no_nudge(self):
         self.make("none", criticality="2")
         (self.run_dir / "soa_parsed.json").write_text(json.dumps({"source": "soa.xlsx", "layout": "test", "controls": [
             control("5.30", status="Planned", how="BCP being written", owner="Risk")]}))
         script("prefill.py", self.run_dir)
         row = self.cells("csf")["RC.RP-02"]
-        self.assertEqual(row[HOW].splitlines()[0], "A.5.30 (Planned): BCP being written")
-        self.assertIn("recovering within hours", row[HOW].splitlines()[1])
+        self.assertEqual(row[HOW], "A.5.30 (Planned): BCP being written")
         self.assertEqual(row[WHO], "Risk")
+        self.assertIn("recovering within hours", self.cells("csf")["RC.RP-01"][HOW])  # SoA has no 5.26 or 5.29
 
 
 if __name__ == "__main__":
