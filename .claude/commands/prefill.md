@@ -9,8 +9,8 @@ user.
 ## 1 — Run folder
 No folder given: `ls runs/` and ask which.
 
-## 2 — AI inputs
-`/ai-inputs <run_dir>` (Skill tool). It stops by itself when there is nothing to answer.
+## 2 — Prefill questions
+`/prefill-questions <run_dir>` (Skill tool).
 
 ## 3 — SoA
 Run `.venv/bin/python ./scripts/read_soa.py --help` and ask whether the organisation has an ISO 27001 SoA it will

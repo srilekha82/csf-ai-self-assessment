@@ -1,7 +1,7 @@
 """
 Prefills the client's questionnaire before people fill it: from its ISO 27001 SoA on the CSF rows, and short nudges
-towards the answer from its own answers (the AI inputs, the intake's data sensitivity and business criticality) on the
-rows each answer is about. Shaded light blue; Status never.
+towards the answer from its own answers (the six prefill questions, the intake's business criticality) on the rows
+each answer is about. Shaded light blue; Status never.
 
 Why:       a client has already written or said much of the answer. Putting it on the row saves retyping, shows where
            the SoA has gaps, and points each team at what to say. Every line comes from the client's SoA or answers,
@@ -10,7 +10,7 @@ Why:       a client has already written or said much of the answer. Putting it o
 Called by: /prefill, or from the shell
 Input:     <run_dir>/questionnaire_<Org>.xlsx and the rows behind its sheets (csf_rows.json, ai_rows.json,
            external_rows.json; write_questionnaire.py, pick_questions.py); if present, soa_parsed.json (read_soa.py)
-           and ai_inputs_<Org>.json (ai_inputs.py); csf_intake_<Org>.json and ai_intake_<Org>.json (intake.py); the
+           and prefill_answers_<Org>.json (prefill_questions.py); csf_intake_<Org>.json and ai_intake_<Org>.json (intake.py); the
            ISO 27001 crosswalk (data/csf/crosswalks/olir_iso27001.json); the rules, wording and colour
            (data/common/prefill_rules.json columns, csf, nudges, shading)
 Output:    the questionnaire, its blank cells filled and shaded, and a line on its Read me; <run_dir>/prefill_note.md
@@ -169,7 +169,7 @@ def main():
                     "cells, shaded light blue; Status never. Where the SoA fills a cell, no nudge is added.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""Before it, in the run folder (an input that is not there is not used):
-  1. scripts/ai_inputs.py menu, then write: the AI inputs (AI in use only).
+  1. scripts/prefill_questions.py menu, then write: the six prefill questions (every organisation).
   2. scripts/read_soa.py, if the organisation has an ISO 27001 SoA (its --help says which files it reads).
 What was filled, on which row and from what, is listed in <run_dir>/prefill_note.md.
 The rules (which answer nudges which row, with what text) are in data/common/prefill_rules.json.""")
@@ -178,10 +178,10 @@ The rules (which answer nudges which row, with what text) are in data/common/pre
     book = run_file(run_dir, "questionnaire")
     if not book.is_file():
         sys.exit(f"[prefill] ERROR: {book} not found. Make the questionnaire first.")
-    parsed, inputs_path = run_dir / "soa_parsed.json", run_file(run_dir, "ai_inputs")
+    parsed, inputs_path = run_dir / "soa_parsed.json", run_file(run_dir, "prefill_answers")
     soa_doc = load(parsed)
     soa = {c["control_id"]: c for c in soa_doc["controls"]} if soa_doc else {}
-    answers = {"ai_inputs": (load(inputs_path) or {}).get("answers", {}),
+    answers = {"questions": (load(inputs_path) or {}).get("answers", {}),
                "csf_intake": load(run_file(run_dir, "csf_intake")) or {}}
     ai_intake = load(run_file(run_dir, "ai_intake")) or {}
     crosswalk = json.loads((CSF_CROSSWALKS / "olir_iso27001.json").read_text())["csf_to_controls"]
@@ -224,7 +224,7 @@ The rules (which answer nudges which row, with what text) are in data/common/pre
         readme_line(wb)
         wb.save(book)
     sources = ([f"the SoA `{soa_doc.get('source', parsed.name)}` (see soa_read_note.md)"] if soa_doc else []) + \
-              ["your answers (intake, AI inputs)"]
+              ["your answers (intake, prefill questions)"]
     unmapped = [short(c) for c in sorted((c for c in soa if c.startswith(ANNEX)), key=number) if short(c) not in seen]
     note_path = run_dir / "prefill_note.md"
     note_path.write_text(note(sources, filled, left, unmapped))
