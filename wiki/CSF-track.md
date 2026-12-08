@@ -1,7 +1,8 @@
 # CSF track
 
 Covers: `data/csf/scope_rules.json`, `data/csf/bank_rules.json`, `data/csf/csf2_core.json`, `data/csf/crosswalks/`,
-`scripts/record_soa.py`, `prompts/soa_reader.md`
+`scripts/read_soa.py`, `templates/soa_template.xlsx`,
+`data/common/prefill_rules.json`
 
 How the CSF 2.0 sheet is made, and why. Building the banks: [Building the CSF banks](Building-the-CSF-banks.md).
 
@@ -41,7 +42,24 @@ With several certifications the most demanding type wins (`scope_rules.json` `st
 
 ## The SoA
 The ISO 27001 Statement of Applicability is **not read in Stage 1** (decided 2026-12-05): it is evidence for the
-answers. Stage 2 reads it with a script, best effort: our SoA template is the reliable path, other Excel layouts are
-read with lookup tables, and if the layout is unclear the run carries on without prefill. `record_soa.py` checks every
-entry against the ISO 27001:2022 controls. No agent reads a client's SoA; `prompts/soa_reader.md` is not part of a
-client run (keep it for maintainers or remove it: open).
+answers. Stage 2 reads it with `read_soa.py`, best effort, to prefill the CSF rows:
+
+- **Our SoA template** (`templates/soa_template.xlsx`): one row per Annex A control (A.5.1 to A.8.34), with
+  Applicable, Reason, Implementation status (Implemented / Partial / Planned / Not implemented), How it is implemented,
+  Owner and Evidence. The reliable path.
+- **Another SoA in Excel, CSV or Word:** every Excel sheet, the CSV file or every Word table is read by its column
+  names (`data/common/prefill_rules.json` `header_synonyms`, e.g. "Control ID", "Applicability", "Justification").
+  A table needs a control column and an applicability, status or tick column; a tick column is one such as
+  "Excluded" or "Planned" where an X sets the value (`tick_columns`).
+- **Anything else** (a PDF, an unclear layout): not read; the run carries on with no SoA prefill. A PDF's table can be
+  copied into our template.
+
+A new SoA wording (a column name, a status word) is a line in `prefill_rules.json`, not a code change; a new file
+format is one small function in `read_soa.py` (`TABLE_READERS`). Each supported shape has a test in
+`tests/test_read_soa.py`.
+
+Each control id is checked against the ISO 27001:2022 controls; a number Excel stored as a number (5.1 for 5.10) is
+skipped when two controls fit. A value it cannot read is kept as unknown with the SoA's own words, never guessed. It
+writes `soa_parsed.json` and `soa_read_note.md` (what was read and skipped, for a person to check) into the run
+folder. No agent reads a client's SoA (the agent reader, `record_soa.py` and `prompts/soa_reader.md`, was removed
+on 2026-12-07). Other SoA layouts are tried out in `tests/test_read_soa.py`.
