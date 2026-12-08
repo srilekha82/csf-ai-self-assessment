@@ -59,8 +59,8 @@ Roles asked (`client_roles`): none → none; unsure → none and consumer (organ
 ## The AI inputs (Stage 2)
 Four numbered questions asked after the intake, like it: AI policy, AI risk, data exposure (the most sensitive data
 that goes into AI) and AI security (`prefill_rules.json` `ai_inputs`). An organisation that builds AI (role build or
-both) gets the build wording; unsure gets the use wording; with no AI in use nothing is asked. The Stage 2 prefill
-turns them into a short nudge in How you do it on the AI RMF and External AI rows they cover; they never set a Status.
+both) gets the build wording. They are asked only when AI is in use: with none or unsure, nothing is asked and the
+prefill uses the intake's most sensitive data held instead. The Stage 2 prefill turns them into a short nudge in How you do it on the AI RMF and External AI rows they cover; they never set a Status.
 How to run them: [Prefilling the questionnaire](Prefilling.md).
 
 ## GOVERN and the foundation

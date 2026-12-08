@@ -1,5 +1,5 @@
 """ai_inputs.py: the wording follows the role, the answers are saved as values, nothing is asked when AI in use is
-none, and wrong numbers or an existing file write nothing. Each test makes its own run folder with intake.py."""
+none or unsure, and wrong numbers or an existing file write nothing. Each test makes its own run folder with intake.py."""
 
 import json
 import subprocess
@@ -52,18 +52,17 @@ class AiInputs(unittest.TestCase):
         self.assertIn("before it is used, built or released?", build)
         self.assertIn("red-teamed against AI attacks", build)
 
-    def test_unsure_is_asked_with_the_use_wording(self):
-        run = self.run_dir("unsure")
-        self.assertEqual(script("ai_inputs.py", "write", str(run), *ANSWERS).returncode, 0)
-        self.assertEqual(json.loads((run / "ai_inputs_Test_Co.json").read_text())["asked_as"], "use")
-
-    def test_nothing_is_asked_without_ai(self):
-        run = self.run_dir("none")
-        p = script("ai_inputs.py", "menu", str(run))
-        self.assertEqual(p.returncode, 0)
-        self.assertIn("no AI inputs to answer", p.stdout)
-        self.assertIn("nothing written", script("ai_inputs.py", "write", str(run), *ANSWERS).stdout)
-        self.assertFalse((run / "ai_inputs_Test_Co.json").exists())
+    def test_nothing_is_asked_with_no_ai_or_unsure(self):
+        for kind in ("none", "unsure"):
+            with self.subTest(kind):
+                run = self.run_dir(kind)
+                p = script("ai_inputs.py", "menu", str(run))
+                self.assertEqual(p.returncode, 0)
+                self.assertIn("no AI inputs to answer", p.stdout)
+                self.assertIn("nothing written", script("ai_inputs.py", "write", str(run), *ANSWERS).stdout)
+                self.assertFalse((run / "ai_inputs_Test_Co.json").exists())
+                self.tmp.cleanup()
+                self.tmp = tempfile.TemporaryDirectory()
 
     def test_a_wrong_number_or_an_existing_file_writes_nothing(self):
         run = self.run_dir("use")

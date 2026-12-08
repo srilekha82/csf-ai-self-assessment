@@ -18,7 +18,8 @@ Usage: .venv/bin/python ./scripts/ai_inputs.py menu <run_dir> [KEY]
           or both) gets the build wording; then the write line to run. Ask one question at a time.
   write   turns the typed numbers into values and writes ai_inputs_<Org>.json.
 
-Not asked when AI in use is "none": both modes print so and write nothing. Exit 1, writing nothing, if the run has no
+Asked only when AI is in use ("some"); with "none" or "unsure" both modes print so and write nothing (the prefill
+then uses the intake's most sensitive data held). Exit 1, writing nothing, if the run has no
 intake, a number is not on the menu, or the run folder already has AI inputs (--replace overwrites them).
 """
 
@@ -45,12 +46,12 @@ def worded(q: dict, asked_as: str) -> dict:
 
 
 def asked_as(run_dir: Path) -> str | None:
-    """"build" or "use" from the run's AI intake; None when AI in use is "none" (nothing is asked)."""
+    """"build" or "use" from the run's AI intake; None when AI is not known to be in use (nothing is asked)."""
     path = run_file(run_dir, "ai_intake")
     if not path.is_file():
         fail([f"{path} not found. Run scripts/intake.py first (it records AI in use and the role)."])
     ai = json.loads(path.read_text())
-    if ai.get("ai_in_use") == "none":
+    if ai.get("ai_in_use") != "some":
         return None
     return "build" if ai.get("role") in ("producer", "both") else "use"
 
@@ -94,8 +95,8 @@ def main():
     run_dir = Path(args.run_dir)
     wording = asked_as(run_dir)
     if wording is None:
-        print("[ai_inputs] AI in use is none: there are no AI inputs to answer." if args.mode == "menu" else
-              "[ai_inputs] AI in use is none: no AI inputs asked, nothing written.")
+        print("[ai_inputs] AI in use is not 'some': there are no AI inputs to answer." if args.mode == "menu" else
+              "[ai_inputs] AI in use is not 'some': no AI inputs asked, nothing written.")
         return
     if args.mode == "menu":
         for q in QUESTIONS:

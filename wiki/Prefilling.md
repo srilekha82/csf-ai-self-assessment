@@ -19,4 +19,4 @@ It prints the four numbered questions, worded for the organisation, and the line
 ```bash
 .venv/bin/python ./scripts/ai_inputs.py write runs/<Org>_<date> --policy N --risk N --data-exposure N --security N
 ```
-It saves `ai_inputs_<org>.json` in the run folder. With no AI in use there is nothing to answer.
+It saves `ai_inputs_<org>.json` in the run folder. With AI in use none or unsure there is nothing to answer.
