@@ -30,6 +30,7 @@ DATA_AUDIT = DATA / "audit.jsonl"          # reference data refresh and freshnes
 COMMON = DATA / "common"
 INTAKE_OPTIONS = COMMON / "intake_options.json"   # intake menus, sectors, certs, question types (shared lists below)
 QUESTIONNAIRE_TEXT = COMMON / "questionnaire_text.json"   # client-facing text of the questionnaire (instructions, notes)
+SUGGESTED_TEAMS = COMMON / "suggested_teams.json"   # the Suggested team column: teams per CSF and AI RMF category
 
 # CSF track
 CSF = DATA / "csf"
