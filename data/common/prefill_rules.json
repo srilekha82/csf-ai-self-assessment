@@ -204,7 +204,7 @@
     ]
   },
   "shading": {"color": "DDEBF7",
-              "readme_note": "Light blue cells were filled in advance from your Statement of Applicability (SoA) or your answers: check and correct them. Status is always yours to pick."},
+              "readme_note": "Light blue cells were filled in advance from your Statement of Applicability (SoA) or your answers: check and correct them. A light blue sentence that asks you to say something is a prompt: replace it with your answer. Status is always yours to pick."},
   "columns": {"how": "How you do it (process)", "who": "Who does it (team)", "evidence": "Evidence (document / record)"},
   "csf": {
     "line": "{control} ({status}): {how}",

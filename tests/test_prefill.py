@@ -110,6 +110,7 @@ class Prefill(unittest.TestCase):
         p = script("prefill.py", self.run_dir)
         self.assertIn("nothing prefilled; 5 cells already had text", p.stdout)
         self.assertEqual(self.readme().count("Light blue cells"), 1)
+        self.assertIn("is a prompt: replace it with your answer", self.readme())
 
     def test_no_soa_prefills_nothing(self):
         before = self.book.read_bytes()

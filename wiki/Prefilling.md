@@ -8,9 +8,9 @@ about, so each team starts from it. Run on the run folder `runs/<Org>_<date>`, f
 
 ## What is prefilled
 Only blank How you do it, Who does it and Evidence cells; Status and every other column never (a data check fails if
-`prefill_rules.json` names any other column). Each cell written is shaded light blue and the Read me says so;
-`prefill_note.md` in the run folder lists every row, column and source, for a person to check before the workbook goes
-out.
+`prefill_rules.json` names any other column). Each cell written is shaded light blue, and the Read me tells the client
+to check them and to replace a nudge with their answer; `prefill_note.md` in the run folder lists every row, column
+and source, for a person to check before the workbook goes out.
 
 | From | Rows | Goes in |
 |---|---|---|
