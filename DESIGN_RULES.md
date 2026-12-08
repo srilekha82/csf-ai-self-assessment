@@ -115,7 +115,8 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
 9. **Legal or regulatory trouble is not an impact.** It is a column on the AI systems sheet, one answer per AI
    system: None / A complaint or a contract dispute / A regulator could act or fine us. It sets a Low / Medium /
    High level in `severity_rules.json`. A drop-down choice never contains a comma (Excel splits the list on it).
-10. **"Who does it (team)" is never pre-filled.** Beside it, **Suggested team** is filled by the run as a guide to
+10. **"Who does it (team)" is the client's.** It is prefilled only from the client's own documents: on CSF rows,
+    the owners its ISO 27001 SoA names (`prefill.py`, light blue; decided by the user 2026-12-07). Beside it, **Suggested team** is filled by the run as a guide to
     split the work: who usually answers the row, by CSF or AI RMF category, decided by a person in
     `data/common/suggested_teams.json` (Data science shown as IT for a client that does not build AI; decided by
     the user 2026-12-07). **Who does it** itself: free text, lead team first; the sheet's instructions and its
