@@ -57,11 +57,12 @@ Roles asked (`client_roles`): none → none; unsure → none and consumer (organ
 (built on an existing model, given to others) turn on the base-model and release questions.
 
 ## The AI inputs (Stage 2)
-Numbered questions asked after the intake, like it: AI policy, who is accountable for AI, AI risk, data exposure (the most sensitive data
-that goes into AI) and AI security (`prefill_rules.json` `ai_inputs`). An organisation that builds AI (role build or
-both) gets the build wording. They are asked only when AI is in use: with none or unsure, nothing is asked and the
-prefill uses the intake's most sensitive data held instead. The Stage 2 prefill turns them into a short nudge in How you do it on the AI RMF and External AI rows they cover; they never set a Status.
-How to run them: [Prefilling the questionnaire](Prefilling.md).
+Numbered questions asked after the intake, like it: AI policy, who is accountable for AI, AI risk, data exposure (the
+most sensitive data that goes into AI) and AI security (`prefill_rules.json` `ai_inputs`). An organisation that builds
+AI (role build or both) gets the build wording. They are asked only when AI is in use: with none or unsure, nothing is
+asked and the prefill uses the intake's most sensitive data held instead. The Stage 2 prefill turns them into a short
+nudge in How you do it on the AI RMF and External AI rows they cover, and accountability into Who does it on GOVERN
+2.1 and 2.3; they never set a Status. Which rows, and how to run them: [Prefilling the questionnaire](Prefilling.md).
 
 ## GOVERN and the foundation
 | Function | What it is here |

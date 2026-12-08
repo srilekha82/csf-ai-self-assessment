@@ -243,3 +243,39 @@ class SoaTemplate(unittest.TestCase):
                                  heads.index(rules["columns"]["status"]) + 1: rules["status_values"]})
         self.assertEqual(set(rules["status_words"]), set(rules["status_values"]))
         self.assertEqual(set(rules["header_synonyms"]), set(rules["columns"]))
+
+
+class PrefillRules(unittest.TestCase):
+    """prefill_rules.json: the prefill writes only How you do it, Who does it and Evidence (never Status or any other
+    column a person picks), every nudge row is a real CSF or AI RMF outcome, and every answer it reads has a text."""
+
+    def setUp(self):
+        self.rules = json.loads(OPT.PREFILL_RULES.read_text())
+
+    def test_only_how_who_and_evidence_are_ever_written(self):
+        self.assertEqual(self.rules["columns"], {"how": "How you do it (process)", "who": "Who does it (team)",
+                                                 "evidence": "Evidence (document / record)"})
+        self.assertNotIn("Status", self.rules["columns"].values())
+        client = json.loads(OPT.QUESTIONNAIRE_TEXT.read_text())["client_columns"]
+        self.assertTrue(set(self.rules["columns"].values()) <= set(client))
+
+    def test_every_nudge_row_is_an_outcome_and_every_answer_has_a_text(self):
+        csf = {s["subcategory_id"] for s in json.loads(OPT.CSF_CORE.read_text())["subcategories"]
+               if not s["subcategory_text"].startswith("[Withdrawn")}
+        ai = {s["subcategory_id"] for f in json.loads(OPT.AI_CORE.read_text())["functions"]
+              for s in f["subcategories"]}
+        options = {"ai_inputs": {q["key"]: q["options"] for q in self.rules["ai_inputs"]},
+                   "csf_intake": {q["key"]: q["options"] for q in OPT.INTAKE_QUESTIONS}}
+        gate = {o["value"] for o in next(q for q in OPT.INTAKE_QUESTIONS if q["key"] == "ai_in_use")["options"]}
+        for n in self.rules["nudges"]:
+            with self.subTest(n["key"]):
+                values = [o["value"] for o in options[n["source"]][n["key"]]]
+                self.assertEqual(set(n["text"]), set(values))
+                self.assertTrue(set(n.get("who", {})) <= set(values))
+                self.assertTrue(set(n["rows"]) <= {"csf", "ai", "external"})
+                for sheet, rows in n["rows"].items():
+                    self.assertEqual(sorted(set(rows) - (ai if sheet == "ai" else csf)), [])
+                    self.assertEqual(len(rows), len(set(rows)))
+                for key, allowed in n.get("when", {}).items():
+                    self.assertEqual(key, "ai_in_use")
+                    self.assertTrue(set(allowed) <= gate)

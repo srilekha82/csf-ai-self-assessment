@@ -30,7 +30,7 @@ lines); this page says where to look.
 | `common/questionnaire_text.json` | All client text in the workbook |
 | `common/suggested_teams.json` | The Suggested team column: teams per CSF and AI RMF category |
 | `common/sheet_specs.json` | Columns and allowed values of every review sheet |
-| `common/prefill_rules.json` | Stage 2 prefill: the SoA template's columns and how other SoAs (Excel, CSV, Word) are read; what lands on a CSF row and its shading; the AI inputs |
+| `common/prefill_rules.json` | Stage 2 prefill: the SoA template's columns and how other SoAs (Excel, CSV, Word) are read; what lands on a CSF row, the nudges from the client's answers and the shading; the AI inputs |
 
 **CSF** (`data/csf/`)
 
