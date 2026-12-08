@@ -1,5 +1,6 @@
 """ai_inputs.py: the wording follows the role, the answers are saved as values, nothing is asked when AI in use is
-none or unsure, and wrong numbers or an existing file write nothing. Each test makes its own run folder with intake.py."""
+none or unsure, and wrong numbers or an existing file write nothing. Each test makes its own run folder with
+intake.py."""
 
 import json
 import subprocess
@@ -14,7 +15,7 @@ INTAKE = {"use": ["--ai-in-use", "2", "--role", "1", "--ai-usage", "1", "--ai-co
                     "--ai-usage", "1", "--ai-components", ""],
           "unsure": ["--ai-in-use", "3"],
           "none": ["--ai-in-use", "1"]}
-ANSWERS = ["--policy", "3", "--risk", "2", "--data-exposure", "4", "--security", "3"]
+ANSWERS = ["--policy", "3", "--accountability", "3", "--risk", "2", "--data-exposure", "4", "--security", "3"]
 
 
 def script(name: str, *args) -> subprocess.CompletedProcess:
@@ -37,7 +38,8 @@ class AiInputs(unittest.TestCase):
         p = script("ai_inputs.py", "write", str(run), *ANSWERS)
         self.assertEqual(p.returncode, 0, p.stderr)
         saved = json.loads((run / "ai_inputs_Test_Co.json").read_text())
-        self.assertEqual(saved, {"asked_as": "use", "answers": {"policy": "approved", "risk": "some",
+        self.assertEqual(saved, {"asked_as": "use", "answers": {"policy": "approved", "accountability": "named_owner",
+                                                                "risk": "some",
                                                                 "data_exposure": "regulated", "security": "tested"}})
 
     def test_the_wording_follows_the_role(self):

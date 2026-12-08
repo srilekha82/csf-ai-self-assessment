@@ -1,18 +1,18 @@
 """
-The AI inputs: four numbered questions about how the organisation governs its AI (policy, risk, data exposure,
-security), asked after the intake and saved in the run folder for the Stage 2 prefill.
+The AI inputs: numbered questions about how the organisation governs its AI (policy, accountability, risk, data
+exposure, security), asked after the intake and saved in the run folder for the Stage 2 prefill.
 
 Why:       the prefill gives AI RMF and External AI rows a short nudge towards the answer. Asked as numbered choices a
            script turns into values, like the intake, so no step reads the answers differently.
 Called by: /ai-inputs, or from the shell
 Input:     <run_dir>/ai_intake_<Org>.json (AI in use and role, written by intake.py); the questions
            (data/common/prefill_rules.json ai_inputs); your answers, typed as menu numbers
-Output:    <run_dir>/ai_inputs_<Org>.json: {"asked_as": "use" | "build", "answers": {policy, risk, data_exposure,
-           security}}
+Output:    <run_dir>/ai_inputs_<Org>.json: {"asked_as": "use" | "build", "answers": {policy, accountability,
+           risk, data_exposure, security}}
 
 Usage: .venv/bin/python ./scripts/ai_inputs.py menu <run_dir> [KEY]
-       .venv/bin/python ./scripts/ai_inputs.py write <run_dir> --policy N --risk N --data-exposure N --security N
-              [--replace]
+       .venv/bin/python ./scripts/ai_inputs.py write <run_dir> --policy N --accountability N --risk N
+              --data-exposure N --security N [--replace]
 
   menu    prints the questions, or one of them, worded for the run's role: an organisation that builds AI (role build
           or both) gets the build wording; then the write line to run. Ask one question at a time.

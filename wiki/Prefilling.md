@@ -14,9 +14,9 @@ With Python:
 ```bash
 .venv/bin/python ./scripts/ai_inputs.py menu runs/<Org>_<date>
 ```
-It prints the four numbered questions, worded for the organisation, and the line to run with your numbers:
+It prints the numbered questions, worded for the organisation, and the line to run with your numbers:
 
 ```bash
-.venv/bin/python ./scripts/ai_inputs.py write runs/<Org>_<date> --policy N --risk N --data-exposure N --security N
+.venv/bin/python ./scripts/ai_inputs.py write runs/<Org>_<date> --policy N --accountability N --risk N --data-exposure N --security N
 ```
 It saves `ai_inputs_<org>.json` in the run folder. With AI in use none or unsure there is nothing to answer.
