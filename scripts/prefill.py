@@ -163,8 +163,17 @@ def note(sources: list[str], filled: dict, left: list, unmapped: list) -> str:
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Prefill the questionnaire from the SoA and the client's answers.")
-    ap.add_argument("run_dir")
+    ap = argparse.ArgumentParser(
+        description="Prefill the questionnaire before people fill it, best effort: from the client's SoA if one was "
+                    "read, and short nudges from its answers. Only blank How you do it, Who does it and Evidence "
+                    "cells, shaded light blue; Status never. Where the SoA fills a cell, no nudge is added.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""Before it, in the run folder (an input that is not there is not used):
+  1. scripts/ai_inputs.py menu, then write: the AI inputs (AI in use only).
+  2. scripts/read_soa.py, if the organisation has an ISO 27001 SoA (its --help says which files it reads).
+What was filled, on which row and from what, is listed in <run_dir>/prefill_note.md.
+The rules (which answer nudges which row, with what text) are in data/common/prefill_rules.json.""")
+    ap.add_argument("run_dir", help="the run folder, runs/<Org>_<date>, with its questionnaire")
     run_dir = Path(ap.parse_args().run_dir)
     book = run_file(run_dir, "questionnaire")
     if not book.is_file():

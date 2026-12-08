@@ -33,7 +33,7 @@ points to.
 | Set up and make my first questionnaire | [Getting started](Getting-started.md) |
 | Make a questionnaire for a client, or redo one sheet | [Making a questionnaire](Making-a-questionnaire.md) |
 | Know what is in the workbook: sheets, columns, intake questions | [The questionnaire](The-questionnaire.md) |
-| Ask a client's AI inputs before the workbook is prefilled | [Prefilling the questionnaire](Prefilling.md) |
+| Prefill a client's workbook from its SoA and answers, or know which SoA files are read | [Prefilling the questionnaire](Prefilling.md) |
 | Understand how the parts fit and the principles behind them | [Architecture](Architecture.md) |
 | Know where the CSF questions come from and what certifications change | [CSF track](CSF-track.md) |
 | Understand AI areas, the mapping and the AI RMF banks | [AI RMF model](AI-RMF-model.md) |
@@ -42,6 +42,7 @@ points to.
 | Map the AI areas, rebuild the AI RMF or External AI banks | [Building the AI banks](Building-the-AI-banks.md) |
 | Review or edit the mapping, questions or threats in Excel | [Review sheets](Review-sheets.md) |
 | Change a rule, a limit, a menu, a wording or a prompt | [Making changes](Making-changes.md) |
+| Change what the prefill puts on which row | [Making changes](Making-changes.md#changing-the-prefill) |
 | Find a file, or know what a run folder holds | [Where things live](Where-things-live.md) |
 | See what happened in a run or build, and who decided | [Audit and traceability](Audit-and-traceability.md) |
 | Check whether the wiki still matches the code | [Making changes](Making-changes.md#keeping-the-wiki-in-step) |

@@ -13,7 +13,9 @@ No folder given: `ls runs/` and ask which.
 `/ai-inputs <run_dir>` (Skill tool). It stops by itself when there is nothing to answer.
 
 ## 3 — SoA
-Ask whether the organisation has an ISO 27001 SoA, and if so for the file's path. With a file:
+Run `.venv/bin/python ./scripts/read_soa.py --help` and ask whether the organisation has an ISO 27001 SoA it will
+share; in the same message, tell the user its "What it reads" and "Not read" lines. If so, ask for the file's path.
+With a file:
 `.venv/bin/python ./scripts/read_soa.py <run_dir> <soa file>`
 
 ## 4 — Prefill

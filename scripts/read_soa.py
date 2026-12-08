@@ -41,7 +41,7 @@ from pathlib import Path
 import openpyxl
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import CSF_CROSSWALKS, PREFILL_RULES, SCOPE_RULES  # noqa: E402
+from config import CSF_CROSSWALKS, PREFILL_RULES, REPO_ROOT, SCOPE_RULES, SOA_TEMPLATE  # noqa: E402
 import audit  # noqa: E402
 
 RULES = json.loads(PREFILL_RULES.read_text())["soa"]
@@ -253,9 +253,18 @@ def note(path: Path, entries: list[dict], skipped: list[str], layout: str) -> st
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Read an ISO 27001 SoA (Excel, CSV or Word) into the run folder, best effort.")
-    ap.add_argument("run_dir")
-    ap.add_argument("soa_file")
+    ap = argparse.ArgumentParser(
+        description="Read an ISO 27001 Statement of Applicability (SoA) into the run folder, best effort, for the prefill.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=f"""What it reads:
+  - our SoA template, {SOA_TEMPLATE.relative_to(REPO_ROOT)}: the reliable way;
+  - any other SoA saved as {', '.join(TABLE_READERS)}, with a table that has a control column (e.g. A.5.15) and an
+    applicability, status or tick column, found by their names.
+Not read: any other format (PDF, .xls, .doc, an image). Copy the SoA into our template, or save it in a format above.
+What was read and what was skipped is listed in <run_dir>/soa_read_note.md. With nothing read, the prefill goes on
+without the SoA.""")
+    ap.add_argument("run_dir", help="the run folder, runs/<Org>_<date>")
+    ap.add_argument("soa_file", help="the SoA file")
     args = ap.parse_args()
     run_dir, soa = Path(args.run_dir), Path(args.soa_file)
     if not run_dir.is_dir():
