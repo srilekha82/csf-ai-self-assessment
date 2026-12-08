@@ -20,7 +20,7 @@ sheet "Examples: ...", NIST's implementation examples, after a confirmatory mark
 to) | Status | How you do it (process) | Suggested team | Who does it (team) | the four impact columns | Evidence
 (document / record). The run fills Suggested team (data/common/suggested_teams.json: who usually answers the row, by
 CSF or AI RMF category, so a coordinator can filter and split the work); the client fills Status, How you do it, Who
-does it (free text; prefill.py may fill it from the SoA), the impacts and Evidence. Hidden, for the assessor: the default
+does it (free text; prefill.py may put a starting value from the SoA or the AI inputs), the impacts and Evidence. Hidden, for the assessor: the default
 impact (used when the client leaves the four impact columns blank), the question type, the confidence, the source and
 the CIS reference.
 
