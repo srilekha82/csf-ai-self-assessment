@@ -17,7 +17,7 @@ Asked once, as numbered menus (`data/common/intake_options.json`); `intake.py` t
 | Sector | always | Which CSF bank (finance and SaaS / cloud also get CSET sector questions); priority in Stage 2 |
 | Certifications held (None, ISO 27001, PCI DSS) | always | The hidden CSF question type and confidence; the client's rows are the same |
 | Most sensitive data held (public, internal, confidential, regulated) | always | Recorded; sets the priority of CSF and External AI findings in Stage 2 |
-| How long the main business can be down before the harm is serious (minutes, hours, about a day, two to three days, a week or more) | always | Recorded for the Stage 2 prefill and priority; changes no question |
+| Business criticality: the shortest recovery time committed to in an SLA or contract, or set in the business impact analysis, the worst case across services (minutes, hours, about a day, two to three days, a week or more, none set) | always | Recorded for the Stage 2 prefill and priority; changes no question |
 | AI in use (none, some, unsure) | always | Whether and how the AI RMF sheet is asked (below) |
 | Do you build AI, use AI, or both? | AI in use: some | Which version of a question is asked; builders also get the producer areas |
 | Built on an existing model? Given to others? | role build or both | The base-model and release questions |

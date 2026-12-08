@@ -19,7 +19,7 @@ Usage: .venv/bin/python ./scripts/intake.py menu [KEY]
   menu    prints the menus (from data/common/intake_options.json), or one of them. Ask one question at a time.
   write   turns the typed numbers into values and writes runs/<Org>_<date>/:
             csf_intake_<Org>.json  organisation, date, sector, certifications (the CSF sheet is picked from these), the
-                             most sensitive data held and how long the main business can be down (both for the
+                             most sensitive data held and the shortest recovery time committed to (both for the
                              Stage 2 prefill and the priority of findings; they change no question)
             ai_intake_<Org>.json   how the organisation uses AI: AI in use, role, producer details, AI areas (the AI RMF
                              sheet is picked from these), and whether it accounts for AI's energy use (recorded only)

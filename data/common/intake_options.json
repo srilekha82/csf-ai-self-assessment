@@ -19,19 +19,20 @@
   "questions": [
     {"key": "sector", "prompt": "Sector", "multi": false, "options": "sectors"},
     {"key": "certs", "prompt": "Certifications held (pick all that apply, e.g. \"2 3\")", "multi": true, "options": "certs"},
-    {"key": "data_sensitivity", "prompt": "The most sensitive data your organisation holds", "multi": false,
+    {"key": "data_sensitivity", "prompt": "The most sensitive data your organisation holds (the top of your data classification, or regulated data you hold)", "multi": false,
      "options": [
        {"value": "public", "label": "Public - only data you would publish anyway"},
        {"value": "internal", "label": "Internal - business data, not for outside eyes"},
        {"value": "confidential", "label": "Confidential - commercially sensitive (contracts, plans, pricing, IP)"},
        {"value": "regulated", "label": "Regulated - personal, payment or health data, or other data a law or regulator protects"}]},
-    {"key": "business_criticality", "prompt": "How long can your main business be down (an outage, or a breach that stops it) before the harm is serious?", "multi": false,
+    {"key": "business_criticality", "prompt": "The shortest recovery time you have committed to, in a customer SLA or contract, or set in your business impact analysis (the worst case across your services)", "multi": false,
      "options": [
        {"value": "minutes", "label": "Minutes - lives or safety depend on it"},
        {"value": "hours", "label": "Hours"},
        {"value": "one_day", "label": "About a day"},
        {"value": "days", "label": "Two to three days"},
-       {"value": "week_or_more", "label": "A week or more"}]},
+       {"value": "week_or_more", "label": "A week or more"},
+       {"value": "none_set", "label": "None set - no SLA commitment or business impact analysis"}]},
     {"key": "ai_in_use", "prompt": "AI in use (the gate)", "multi": false,
      "options": [
        {"value": "none", "label": "None - no AI in use or planned"},
