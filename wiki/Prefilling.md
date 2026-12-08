@@ -19,9 +19,8 @@ out.
 | Business criticality (intake) | CSF recovery and resilience rows | A nudge in How you do it |
 | Data sensitivity (intake), AI in use none or unsure | Four shadow-AI rows of the AI RMF sheet | A nudge in How you do it |
 
-A nudge points towards the answer ("Your AI rules are a draft or informal: say what they cover for this row and when
-they will be approved"); it never says the row is done. The rows and texts are the `nudges` list in
-`prefill_rules.json`: a row or a wording is changed there, not in code. On a row with both, the SoA's lines come
+What a nudge is: [Glossary](Glossary.md). The rows and texts are the `nudges` list in `prefill_rules.json`: a row or
+a wording is changed there, not in code. Every prefilled cell is a starting point: people keep, change or replace it. On a row with both, the SoA's lines come
 first.
 
 The prefill writes only blank cells, so running it again changes nothing. To prefill again (a new SoA, other
