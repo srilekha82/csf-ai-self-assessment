@@ -5,6 +5,7 @@
       "One row per CSF outcome.",
       "Status: pick the level, 1 to 4, that is true across the whole row, or Not applicable.",
       "How you do it (process): what is done and how often. Use 'Cover in your answer' as a guide.",
+      "Suggested team: who usually answers the row; filter on it to give each team its rows.",
       "Who does it (team): the teams that do it, the lead team first, e.g. IT, Security, Risk, Legal and compliance, HR, Procurement, Facilities (physical security), Communications, Management.",
       "People, Data, Operations, Systems and assets impact: Yes or No (blank if not sure).",
       "Evidence: name the document or record that shows it.",
@@ -15,6 +16,7 @@
       "Area: which of your AI areas the row covers. The Read me lists them.",
       "Status: pick the level, 1 to 4, that is true across the whole row, or Not applicable.",
       "How you do it (process): what is done and how often. Use 'Cover in your answer' as a guide.",
+      "Suggested team: who usually answers the row; filter on it to give each team its rows.",
       "Who does it (team): the teams that do it, the lead team first, e.g. IT, Security, Risk, Legal and compliance, HR, Procurement, Data science, Product, Management.",
       "People, Data, Operations, Systems and assets impact: Yes or No (blank if not sure).",
       "Evidence: name the document or record that shows it."
@@ -25,6 +27,7 @@
       "AI threat: the Read me sheet explains each one.",
       "Status: pick the level, 1 to 4, that is true across the whole row, or Not applicable.",
       "How you do it (process): what you do and how often.",
+      "Suggested team: who usually answers the row; filter on it to give each team its rows.",
       "Who does it (team): the teams that do it, the lead team first, e.g. Security, IT, Legal and compliance, HR, Communications.",
       "People, Data, Operations, Systems and assets impact: Yes or No (blank if not sure).",
       "Evidence: name the document or record that shows it."
@@ -51,6 +54,7 @@
     "Cover in your answer",
     "Status",
     "How you do it (process)",
+    "Suggested team",
     "Who does it (team)",
     "People impact (Yes/No)",
     "Data impact (Yes/No)",
@@ -97,6 +101,7 @@
     "Cover in your answer": "The points a full answer covers. A guide, not a checklist: you do not need to answer each point separately; skip points that do not apply. 'Show:' says what evidence we will ask for. On the CSF sheet, 'Examples:' lists NIST's examples of the practice, and a row starting with ✓ relates to a certification you hold.",
     "Status": "The level reached today. 1 Not done or ad hoc: not done, or done only now and then, nothing written down. 2 Written down: a policy, procedure or plan exists, but no records show it is followed. 3 Done with records: done as written, and records show it (e.g. logs, tickets, sign-offs, review minutes). 4 Measured and improved: level 3, and it is also measured or tested and improved from what is found. If some systems, areas or teams are at a lower level, pick the lower level and say which in How you do it. Not applicable: does not apply to you (say why in How you do it).",
     "How you do it (process)": "What is done in practice, covering the points in 'Cover in your answer', and how often where that matters. Below level 4, say what is missing, and which systems, areas or teams are at a lower level.",
+    "Suggested team": "Who usually answers this row, the lead team first. A guide to split the work: filter on it to give each team its rows. Write who actually does it in Who does it (team).",
     "Who does it (team)": "The teams that do it, in your own words, the lead team first. Teams usually involved: IT, Security, Risk, Legal and compliance, HR, Procurement, Facilities (physical security), Communications, Management; for AI also Data science and Product; and any outside provider (e.g. a managed security service).",
     "People impact (Yes/No)": "Yes if a failure here could harm people: injury, unfair treatment, harmful advice, loss for customers or staff. Leave all four impact columns blank if not sure: we fill them from the row's topic.",
     "Data impact (Yes/No)": "Yes if a failure here could leak, lose or corrupt data, or misuse personal data (including breaking personal-data rules).",
@@ -144,7 +149,7 @@
     "threats_heading": "External AI: what each AI threat means",
     "practical_heading": "Before you start",
     "practical": [
-      "Give each sheet, or each part of a sheet (e.g. GOVERN, PROTECT), to the team that knows it; the note on 'Who does it (team)' lists the usual teams.",
+      "Split the work by team: filter each sheet on 'Suggested team' and give each team its rows. It is a guide; write who actually does it in 'Who does it (team)'.",
       "Allow about 10 to 20 minutes a row.",
       "A blank Status means the row was not answered. For Not applicable, say why in 'How you do it (process)'.",
       "If only some systems, areas or teams reach a Status level, pick the lower level and say which fall short in 'How you do it (process)'.",

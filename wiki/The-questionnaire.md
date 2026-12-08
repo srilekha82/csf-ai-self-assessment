@@ -2,6 +2,7 @@
 
 Covers: `templates/questionnaire_template.xlsx`, `data/common/questionnaire_text.json`, `data/ai/questionnaire_rows.json`,
 `data/common/intake_options.json`, `data/ai/area_client_labels.json`, `data/csf/category_impacts.json`,
+`data/common/suggested_teams.json`,
 `data/ai/question_rules.json` (`ai_system_inventory`)
 
 What the client receives, and how the intake shapes it. The layout decisions themselves are rules in
@@ -54,6 +55,7 @@ Every question sheet has the same columns. The first row is short instructions; 
 | Subcategory · Category (CSF) / Area (AI RMF) / AI threat (External AI) · Question · Cover in your answer | the run |
 | Status (the level: 1 Not done or ad hoc / 2 Written down / 3 Done with records / 4 Measured and improved / Not applicable) | the client; never pre-filled |
 | How you do it (process) | the client |
+| Suggested team | the run: who usually answers the row, lead team first, by CSF or AI RMF category (`suggested_teams.json`); for a client that does not build AI, Data science shows as IT. A guide: filter on it to split the work |
 | Who does it (team) | the client, free text, lead team first; the sheet's instructions and the header note name the usual teams; never pre-filled |
 | People impact · Data impact · Operations impact · Systems and assets impact, each headed "(Yes/No)" | the client: Yes or No per impact (below) |
 | Evidence (document / record) | the client |
