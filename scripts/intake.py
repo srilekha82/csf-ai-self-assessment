@@ -6,18 +6,21 @@ Why:       every later step needs the same facts about the organisation. Asked o
            before anything is built.
 Called by: /generate-questions (step 1)
 Input:     your answers, typed as menu numbers
-Output:    runs/<Org>_<date>/csf_intake_<Org>.json (organisation, date, sector, certifications, most sensitive data held) and
+Output:    runs/<Org>_<date>/csf_intake_<Org>.json (organisation, date, sector, certifications, most sensitive data held,
+           business criticality) and
            ai_intake_<Org>.json (how it uses AI, and whether it accounts for AI's energy use)
 
 Usage: .venv/bin/python ./scripts/intake.py menu [KEY]
        .venv/bin/python ./scripts/intake.py write --org NAME --sector N --certs "N N" --data-sensitivity N
+              --business-criticality N
               --ai-in-use N [--role N [--built-on-existing-model N --given-to-others N] --ai-usage "N N"
               --ai-components "N N"] --ai-energy N [--date YYYY-MM-DD] [--runs-dir DIR] [--replace]
 
   menu    prints the menus (from data/common/intake_options.json), or one of them. Ask one question at a time.
   write   turns the typed numbers into values and writes runs/<Org>_<date>/:
             csf_intake_<Org>.json  organisation, date, sector, certifications (the CSF sheet is picked from these), the
-                             most sensitive data held (for the priority of CSF and External AI findings in Stage 2)
+                             most sensitive data held and the shortest recovery time committed to (both for the
+                             Stage 2 prefill and the priority of findings; they change no question)
             ai_intake_<Org>.json   how the organisation uses AI: AI in use, role, producer details, AI areas (the AI RMF
                              sheet is picked from these), and whether it accounts for AI's energy use (recorded only)
 
@@ -128,7 +131,8 @@ def write(args) -> None:
     areas = ai_areas(gate, role, values.get("ai_usage", []), values.get("ai_components", []),
                      json.loads(AI_SCOPE_RULES.read_text()), order)
     csf = {"org": args.org.strip(), "date": args.date, "sector": values["sector"], "certs": certs,
-           "data_sensitivity": values.get("data_sensitivity")}
+           "data_sensitivity": values.get("data_sensitivity"),
+           "business_criticality": values.get("business_criticality")}
     ai = {"ai_in_use": gate, "role": role,
           "producer": ({k: values[k] for k in ("built_on_existing_model", "given_to_others")}
                        if role in ("producer", "both") else None),

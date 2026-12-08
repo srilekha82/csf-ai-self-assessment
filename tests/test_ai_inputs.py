@@ -29,6 +29,7 @@ class AiInputs(unittest.TestCase):
 
     def run_dir(self, kind: str) -> Path:
         p = script("intake.py", "write", "--org", "Test Co", "--sector", "1", "--certs", "1", "--data-sensitivity", "2",
+                   "--business-criticality", "3",
                    *INTAKE[kind], "--ai-energy", "3", "--date", "2026-12-08", "--runs-dir", self.tmp.name)
         self.assertEqual(p.returncode, 0, p.stderr)
         return Path(self.tmp.name) / "Test_Co_2026-12-08"

@@ -101,8 +101,9 @@ RMF and External AI banks. Steps 1-6 below are done; kept as a record.
   AI inputs), then people fill and save the workbook, then merge and completeness check, scoring, profiles.
 - Scoring on the templates' 1–4 scale; the evidence kind (intent, design, operation, measurement) caps the level.
 - Priority (`severity_rules.json`, `ai_priority.py`, AI RMF only today): give CSF and External AI findings a priority
-  from the intake's most sensitive data held (`organisation_data_sensitivity`), and use the AI areas' impacts (data,
-  process, assets, people) in priority, not only people through the sector floor. The intake's AI energy answer is
+  from the intake's most sensitive data held (`organisation_data_sensitivity`) and business criticality (the shortest
+  recovery time committed to in an SLA, contract or BIA, asked from 2026-12-08), and use the AI areas' impacts (data, process, assets, people) in
+  priority, not only people through the sector floor. The intake's AI energy answer is
   recorded only.
 - Write the two profile XLS files (`templates/`).
 
