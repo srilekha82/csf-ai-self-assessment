@@ -38,8 +38,8 @@ RMF and External AI banks. Steps 1-6 below are done; kept as a record.
    priority raise for Stage 2; CSF category impacts; legal or regulatory trouble as an AI systems column; a
    self-contained file (Read me, AI areas with Usage / Component and "covered elsewhere", a hidden Run sheet).
    **SoA dropped from Stage 1 (2026-12-05, the user's decision):** no SoA question or reading in `/csf-questionnaire`;
-   certifications alone set the hidden question type and confidence. `record_soa.py` and `prompts/soa_reader.md` are
-   kept, unused, for Stage 2.
+   certifications alone set the hidden question type and confidence. `record_soa.py` and `prompts/soa_reader.md` were
+   kept, unused, for Stage 2, then removed on 2026-12-07: `read_soa.py` reads the SoA with no agent.
 5. **Docs refactor** (after step 4; design agreed 2026-12-07). Three parts, three audiences: README (anyone: what it
    does, how to use it, links), the wiki (technical people: `wiki/` in the repo, published to the GitHub wiki on merge;
    sidebar groups Start, Use, Understand, Maintain, Change, Reference) and GitHub Pages (later, below). Each fact in one
@@ -90,8 +90,8 @@ RMF and External AI banks. Steps 1-6 below are done; kept as a record.
   level takes the lower one.
 - Every client step is a script, no agent (decided 2026-12-07; `DESIGN_RULES.md`, Two kinds of use). Inputs: the filled
   workbook and, if held, the ISO SoA, read by a script (our SoA template, other layouts by lookup tables, else no
-  prefill; `record_soa.py` checks it). To decide in the contract: how the SoA's status (Implemented / Partial /
-  Planned) and exclusions set the CSF suggestion; a row whose only evidence is the SoA is capped at level 2.
+  prefill). A row whose only evidence is the SoA is capped at level 2. SoA template and `read_soa.py`: done
+  2026-12-07; next the four AI inputs, then the prefill of the workbook (How, Who, Evidence; Status never).
 - Test data: a generator of fictitious companies (`tests/generator/`), with outputs and their `truth.json` under
   `tests/fixtures/companies/<name>/`. The pipeline never imports it. Build one company end to end first.
 - Answer flow: people fill the workbook in Excel (split by team), a script merges the copies and lists what is

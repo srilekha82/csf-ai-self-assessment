@@ -16,47 +16,6 @@ import compute_scope as CS  # noqa: E402
 import extract_cset_candidates as EX  # noqa: E402
 
 
-def entry(cid, applicable=True, raw="Yes", reason=None, implemented=True):
-    return {"control_id_raw": cid, "applicable": applicable, "applicable_raw": raw, "exclusion_reason": reason,
-            "implemented": implemented}
-
-
-def record_soa(draft) -> tuple[int, list | None, str]:
-    """Runs record_soa.py on an agent draft (with a stand-in SoA file); returns (exit code, soa_parsed.json, output)."""
-    tmp = Path(tempfile.mkdtemp())
-    run, soa, f = tmp / "Acme_2026-12-02", tmp / "soa.pdf", tmp / "draft.json"
-    run.mkdir()
-    soa.write_bytes(b"%PDF-1.4 stand-in")
-    f.write_text(json.dumps(draft))
-    p = subprocess.run([sys.executable, str(ROOT / "scripts" / "record_soa.py"), str(run), str(soa), str(f),
-                        "--model", "test-model"], capture_output=True, text=True)
-    out = run / "soa_parsed.json"
-    return p.returncode, json.loads(out.read_text()) if out.exists() else None, p.stdout + p.stderr
-
-
-class RecordSoa(unittest.TestCase):
-    def test_a_draft_is_stored_with_the_ids_compute_scope_reads(self):
-        code, parsed, out = record_soa([entry("A.5.10"), entry("8.1", False, "No", "No endpoints", None),
-                                        entry("6.1.3", None, "TBC", None, None)])
-        self.assertEqual(code, 0, out)
-        self.assertEqual([r["control_id"] for r in parsed],
-                         ["Annex A Controls: 5.10", "Annex A Controls: 8.1", "Mandatory Clause: 6.1.3"])
-        self.assertEqual(parsed[1]["exclusion_reason"], "No endpoints")
-        self.assertIn("unclear 1 (asked in full)", out)
-        self.assertIn("Annex A controls the SoA does not list: 5.1, 5.2", out)     # for the person to confirm
-
-    def test_the_whole_draft_is_rejected_if_any_entry_is_wrong(self):
-        bad = {"not an ISO 27001:2022 control": [entry("A.18.1")],
-               "a control twice": [entry("5.1"), entry("A.5.1")],
-               "unknown without the SoA's words": [entry("5.1", None, "")],
-               "a value that is not true/false/null": [entry("5.1", "yes")],
-               "an extra field": [{**entry("5.1"), "title": "Policies"}],
-               "a reason on an applicable control": [entry("5.1", True, "Yes", "Not used")]}
-        for name, draft in bad.items():
-            code, parsed, _ = record_soa([entry("5.2"), *draft])
-            self.assertEqual((code, parsed), (1, None), name)
-
-
 class CsetReplay(unittest.TestCase):
     def ref(self, verb, qid, sid):
         if verb == "INSERT":

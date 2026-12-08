@@ -12,7 +12,7 @@ lines); this page says where to look.
 | `.claude/commands/` | The commands you run in Claude Code; each lists its steps. `/how-to` lists them all |
 | `prompts/` | How each agent judges or writes (bank building only; a client run uses none) |
 | `data/` | The prepared content and rules, in `common/`, `csf/` and `ai/` (below). Not written by a client run |
-| `templates/` | The questionnaire layout and the two empty profile spreadsheets for Stage 2 |
+| `templates/` | The questionnaire layout, the SoA template and the two empty profile spreadsheets for Stage 2 |
 | `tests/` | Unit tests (`test_*.py`) and data checks (`check_*.py`); fixtures in `tests/fixtures/` |
 | `wiki/` | This wiki's source, published on merge |
 | `runs/` | One folder per client run. Created by the intake; client data, never committed |
@@ -30,6 +30,7 @@ lines); this page says where to look.
 | `common/questionnaire_text.json` | All client text in the workbook |
 | `common/suggested_teams.json` | The Suggested team column: teams per CSF and AI RMF category |
 | `common/sheet_specs.json` | Columns and allowed values of every review sheet |
+| `common/prefill_rules.json` | Stage 2 prefill: the SoA template's columns and how other SoAs (Excel, CSV, Word) are read |
 
 **CSF** (`data/csf/`)
 
@@ -70,6 +71,7 @@ and `audit.jsonl`. File by file: [Making a questionnaire](Making-a-questionnaire
 
 ## Templates and tests
 - `templates/questionnaire_template.xlsx`: the workbook layout each run copies and fills; edit its look in Excel.
+- `templates/soa_template.xlsx`: the SoA layout a client can fill, one row per Annex A control ([CSF track](CSF-track.md#the-soa)).
 - `templates/csf_org_profile_template.xlsx`, `ai_rmf_profile_template.xlsx`: NIST's profile templates, emptied, for
   Stage 2.
 - `tests/fixtures/`: inputs for the unit tests, including a frozen copy of the AI rules (`fixtures/ai/`) and a sample

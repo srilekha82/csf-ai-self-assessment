@@ -220,3 +220,26 @@ class QuestionnaireRows(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SoaTemplate(unittest.TestCase):
+    """templates/soa_template.xlsx matches prefill_rules.json soa: its sheet, columns with their notes, every ISO
+    27001:2022 Annex A control written as text, and its drop-down lists."""
+
+    def test_the_soa_template_matches_the_rules(self):
+        import openpyxl
+        from openpyxl.utils.cell import range_boundaries
+        from read_soa import annex_a_ids
+        rules = json.loads(OPT.PREFILL_RULES.read_text())["soa"]
+        ws = openpyxl.load_workbook(OPT.SOA_TEMPLATE)[rules["sheet"]]
+        heads = [c.value for c in ws[rules["header_row"]]]
+        self.assertEqual(heads, list(rules["columns"].values()))
+        self.assertEqual({c.value: c.comment.text for c in ws[rules["header_row"]] if c.comment}, rules["column_notes"])
+        ids = [ws.cell(r, 1).value for r in range(rules["header_row"] + 1, ws.max_row + 1)]
+        self.assertEqual(ids, ["A." + c.split(": ")[1] for c in annex_a_ids()])
+        lists = {range_boundaries(str(dv.sqref))[0]: dv.formula1.strip('"').split(",")
+                 for dv in ws.data_validations.dataValidation}
+        self.assertEqual(lists, {heads.index(rules["columns"]["applicable"]) + 1: rules["applicable_values"],
+                                 heads.index(rules["columns"]["status"]) + 1: rules["status_values"]})
+        self.assertEqual(set(rules["status_words"]), set(rules["status_values"]))
+        self.assertEqual(set(rules["header_synonyms"]), set(rules["columns"]))
