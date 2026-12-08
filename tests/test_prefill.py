@@ -110,7 +110,7 @@ class Prefill(unittest.TestCase):
         p = script("prefill.py", self.run_dir)
         self.assertIn("nothing prefilled; 5 cells already had text", p.stdout)
         self.assertEqual(self.readme().count("Light blue cells"), 1)
-        self.assertIn("is a prompt: replace it with your answer", self.readme())
+        self.assertIn("Grey italic text in How you do it is a prompt, not an answer", self.readme())
 
     def test_no_soa_prefills_nothing(self):
         before = self.book.read_bytes()
@@ -165,25 +165,44 @@ class Nudges(unittest.TestCase):
         p = script("prefill_questions.py", "write", self.run_dir, *[x for f, n in zip(flags, numbers) for x in (f, n)])
         self.assertEqual(p.returncode, 0, p.stderr)
 
-    def test_the_answers_nudge_rows_on_every_sheet_and_accountability_fills_who(self):
+    def styled(self, sheet: str) -> dict:
+        ws = openpyxl.load_workbook(self.book)[TITLES[sheet]]
+        cols = {c.value: c.column for c in ws[2] if c.value}
+        return {ws.cell(n, 1).value: {h: ws.cell(n, cols[h]) for h in (HOW, WHO)} for n in range(3, ws.max_row + 1)}
+
+    def test_the_answers_prompt_rows_on_every_sheet_and_accountability_fills_who(self):
         self.make("some")
         self.answer("4", "4", "2", "3", "2", "5")
         self.assertEqual(script("prefill.py", self.run_dir).returncode, 0)
         csf, ai, ext = self.cells("csf"), self.cells("ai"), self.cells("external")
-        self.assertIn("You said a separate AI owner or committee is accountable", ai["GOVERN 2.1"][HOW])
+        self.assertEqual(ai["GOVERN 2.1"][HOW], "In brief: who your AI owner or committee is, and where their role "
+                                                 "is written.")
         self.assertEqual(ai["GOVERN 2.1"][WHO], "AI owner or AI committee")
-        self.assertIn("You said a named security owner is accountable", csf["GV.RR-01"][HOW])
+        self.assertIn("who your security owner is", csf["GV.RR-01"][HOW])
         self.assertEqual(csf["GV.RR-01"][WHO], "Security owner")
-        self.assertIn("You said regulated data (personal, payment or health) goes into AI", ai["MEASURE 2.10"][HOW])
-        self.assertIn("You said regulated data", csf["ID.AM-07"][HOW])
-        self.assertIn("You said your incident plan is written", ext["RS.AN-03"][HOW])
-        both = csf["RC.RP-01"][HOW].splitlines()                          # incidents, then business criticality
+        self.assertIn("which tools receive regulated data", ai["MEASURE 2.10"][HOW])
+        self.assertIn("receiving regulated data", csf["ID.AM-07"][HOW])
+        self.assertIn("how your incident plan covers this, and how often the plan is reviewed", ext["RS.AN-03"][HOW])
+        both = csf["RC.RP-01"][HOW].splitlines()                          # incidents (backups), then criticality
         self.assertEqual(len(both), 2)
-        self.assertIn("incident plan is written", both[0])
-        self.assertIn("recovering within hours", both[1])
+        self.assertIn("whether one has been restored in a test", both[0])
+        self.assertIn("recovery within hours", both[1])
         self.assertIsNone(ai["GOVERN 1.1"][HOW])                          # no answer covers it
         self.assertIsNone(ext["PR.AT-01"][HOW])
         self.assertTrue(all(r["Status"] is None for r in [*csf.values(), *ai.values(), *ext.values()]))
+
+    def test_a_prompt_is_grey_italic_and_a_who_value_is_light_blue(self):
+        self.make("some")
+        self.answer("4", "4", "2", "3", "2", "5")
+        script("prefill.py", self.run_dir)
+        how, who = self.styled("ai")["GOVERN 2.1"][HOW], self.styled("ai")["GOVERN 2.1"][WHO]
+        self.assertTrue(how.font.italic)
+        self.assertEqual(how.font.color.rgb, "00808080")
+        self.assertNotEqual(how.fill.fgColor.rgb, "00DDEBF7")
+        self.assertEqual(who.fill.fgColor.rgb, "00DDEBF7")
+        self.assertFalse(who.font.italic)
+        note = (self.run_dir / "prefill_note.md").read_text()
+        self.assertIn("- GOVERN 2.1: How (prompt), Who (from your answers:", note)
 
     def test_no_one_accountable_leaves_who_blank(self):
         self.make("some")
@@ -191,29 +210,30 @@ class Nudges(unittest.TestCase):
         script("prefill.py", self.run_dir)
         for sheet, rid in (("ai", "GOVERN 2.1"), ("csf", "GV.RR-01")):
             row = self.cells(sheet)[rid]
-            self.assertIn("You said no one is named", row[HOW])
+            self.assertIn("In brief: who decides about", row[HOW])
             self.assertIsNone(row[WHO])
 
-    def test_without_ai_the_questions_still_nudge(self):
+    def test_without_ai_the_questions_still_prompt(self):
         self.make("none", criticality="6")
         self.answer("3", "2", "1", "2", "1", "1")
         p = script("prefill.py", self.run_dir)
         self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertIn("You said you do not know what data goes into AI", self.cells("csf")["ID.AM-07"][HOW])
-        self.assertIn("You said you have no incident plan yet", self.cells("csf")["RC.RP-01"][HOW])
-        self.assertIn("No recovery time is set", self.cells("csf")["RC.RP-02"][HOW])
-        self.assertIn("You said IT is accountable for security", self.cells("csf")["GV.RR-01"][HOW])
+        csf = self.cells("csf")
+        self.assertIn("about data going into AI tools", csf["ID.AM-07"][HOW])
+        self.assertIn("how you would restore your systems and data today", csf["RC.RP-01"][HOW])
+        self.assertIn("as no recovery time is set", csf["RC.RP-02"][HOW])
+        self.assertIn("the person or team in IT who is accountable", csf["GV.RR-01"][HOW])
         note = (self.run_dir / "prefill_note.md").read_text()
-        self.assertIn("- RC.RP-02: How (from your answers: business_criticality)", note)
+        self.assertIn("- RC.RP-02: How (prompt) (from your answers: business_criticality)", note)
 
-    def test_with_no_answers_saved_only_the_intake_nudges(self):
+    def test_with_no_answers_saved_only_the_intake_prompts(self):
         self.make("none", criticality="6")
         self.assertEqual(script("prefill.py", self.run_dir).returncode, 0)
-        self.assertIn("No recovery time is set", self.cells("csf")["RC.RP-01"][HOW])
+        self.assertIn("as no recovery time is set", self.cells("csf")["RC.RP-01"][HOW])
         self.assertIsNone(self.cells("csf")["ID.AM-07"][HOW])
         self.assertIsNone(self.cells("ai")["MEASURE 2.10"][HOW])
 
-    def test_a_cell_the_soa_fills_gets_no_nudge(self):
+    def test_a_cell_the_soa_fills_gets_no_prompt(self):
         self.make("none", criticality="2")
         (self.run_dir / "soa_parsed.json").write_text(json.dumps({"source": "soa.xlsx", "layout": "test", "controls": [
             control("5.30", status="Planned", how="BCP being written", owner="Risk")]}))
@@ -221,7 +241,8 @@ class Nudges(unittest.TestCase):
         row = self.cells("csf")["RC.RP-02"]
         self.assertEqual(row[HOW], "A.5.30 (Planned): BCP being written")
         self.assertEqual(row[WHO], "Risk")
-        self.assertIn("recovering within hours", self.cells("csf")["RC.RP-01"][HOW])  # SoA has no 5.26 or 5.29
+        self.assertFalse(self.styled("csf")["RC.RP-02"][HOW].font.italic)
+        self.assertIn("recovery within hours", self.cells("csf")["RC.RP-01"][HOW])  # SoA has no 5.26 or 5.29
 
 
 if __name__ == "__main__":

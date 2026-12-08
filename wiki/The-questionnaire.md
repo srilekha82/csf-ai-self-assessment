@@ -55,9 +55,9 @@ Every question sheet has the same columns. The first row is short instructions; 
 |---|---|
 | Subcategory · Category (CSF) / Area (AI RMF) / AI threat (External AI) · Question · Cover in your answer | the run |
 | Status (the level: 1 Not done or ad hoc / 2 Written down / 3 Done with records / 4 Measured and improved / Not applicable) | the client; never pre-filled |
-| How you do it (process) | the client; may start with light blue text from the ISO 27001 SoA (CSF rows) or a nudge from the client's answers ([Prefilling](Prefilling.md)), which the client keeps, changes or replaces |
+| How you do it (process) | the client; may start with light blue text from the ISO 27001 SoA (CSF rows), which the client keeps, changes or replaces, or a grey italic prompt from the client's answers, which the client replaces ([Prefilling](Prefilling.md)) |
 | Suggested team | the run: who usually answers the row, lead team first, by CSF or AI RMF category (`suggested_teams.json`); for a client that does not build AI, Data science shows as IT. A guide: filter on it to split the work |
-| Who does it (team) | the client, free text, lead team first; the sheet's instructions and the header note name the usual teams; may start with a light blue value from the SoA's owners (CSF rows) or from who is accountable for AI (GOVERN 2.1 and 2.3), which the client keeps, changes or replaces |
+| Who does it (team) | the client, free text, lead team first; the sheet's instructions and the header note name the usual teams; may start with a light blue value from the SoA's owners (CSF rows) or from who it said is accountable (GV.RR-01 and 02, GOVERN 2.1 and 2.3), which the client keeps, changes or replaces |
 | People impact · Data impact · Operations impact · Systems and assets impact, each headed "(Yes/No)" | the client: Yes or No per impact (below) |
 | Evidence (document / record) | the client; may start with light blue text from the SoA (CSF rows), which the client keeps, changes or replaces |
 

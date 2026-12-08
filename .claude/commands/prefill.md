@@ -24,4 +24,4 @@ With a file:
 
 ## Done
 Tell the user the summary lines and where the questionnaire and `prefill_note.md` are: they check the light blue
-cells, then people fill the workbook.
+cells, then people fill the workbook, replacing each grey italic prompt.
