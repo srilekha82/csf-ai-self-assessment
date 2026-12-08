@@ -8,15 +8,16 @@ about, so each team starts from it. Run on the run folder `runs/<Org>_<date>`, f
 
 ## What is prefilled
 Only blank How you do it, Who does it and Evidence cells; Status and every other column never (a data check fails if
-`prefill_rules.json` names any other column). Each cell written is shaded light blue, and the Read me tells the client
-to check them and to replace a nudge with their answer; `prefill_note.md` in the run folder lists every row, column
-and source, for a person to check before the workbook goes out.
+`prefill_rules.json` names any other column). Two looks, and the Read me says both: what is taken from the SoA or an
+answer (the SoA's lines, owners and evidence; Who does it from accountability) is shaded light blue, to check; a nudge
+is a prompt in grey italic, no fill, to replace with the answer. `prefill_note.md` in the run folder lists every row,
+column and source ("How (prompt)" for a prompt), for a person to check before the workbook goes out.
 
 | From | Rows | Goes in |
 |---|---|---|
 | The ISO 27001 SoA, if one was read | CSF rows, through NIST's crosswalk ([CSF track](CSF-track.md), "The SoA") | How you do it, Who does it, Evidence |
-| The prefill questions (below), every organisation | The CSF, AI RMF and External AI rows each answer is about | A nudge in How you do it; accountability also fills Who does it on GV.RR-01 and 02 (IT or Security owner) and GOVERN 2.1 and 2.3 (IT, Security owner, or AI owner or AI committee) |
-| Business criticality (intake) | CSF recovery and resilience rows | A nudge in How you do it |
+| The prefill questions (below), every organisation | The CSF, AI RMF and External AI rows each answer is about | A prompt in How you do it; accountability also fills Who does it on GV.RR-01 and 02 (IT or Security owner) and GOVERN 2.1 and 2.3 (IT, Security owner, or AI owner or AI committee) |
+| Business criticality (intake) | CSF recovery and resilience rows | A prompt in How you do it |
 
 What a nudge is: [Glossary](Glossary.md). The rows and texts are the `nudges` list in `prefill_rules.json`: a row or
 a wording is changed there, not in code ([Making changes](Making-changes.md), "Changing the prefill"). Every prefilled cell is a starting point: people keep, change or replace it. A document wins: where the SoA
@@ -29,7 +30,9 @@ answers), rewrite the sheets first (`/csf-questionnaire`, `/ai-questionnaire`).
 Six numbered questions, asked of every organisation after the intake (`prefill_rules.json` `questions`). Each asks
 about security and adds the AI part: AI is CSF plus a wider attack surface, more speed and more analysis of data, so one
 small set serves an organisation with AI in use, none or unsure. They are about practice the workbook then asks for in
-detail, so each nudge first says what the client answered, then asks only for what that answer adds.
+detail, so a nudge is not a statement about the client: it is an instruction for what to write, chosen by the answer
+("In brief: how your incident plan covers this, and how often the plan is reviewed."). Every text starts with "In
+brief:" (a data check).
 
 | Question | About |
 |---|---|

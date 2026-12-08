@@ -1,12 +1,13 @@
 """
 Prefills the client's questionnaire before people fill it: from its ISO 27001 SoA on the CSF rows, and short nudges
 towards the answer from its own answers (the six prefill questions, the intake's business criticality) on the rows
-each answer is about. Shaded light blue; Status never.
+each answer is about. What it takes from the SoA, and Who does it, is shaded light blue (check it); a nudge is a prompt
+in grey italic (replace it). Status never.
 
 Why:       a client has already written or said much of the answer. Putting it on the row saves retyping, shows where
            the SoA has gaps, and points each team at what to say. Every line comes from the client's SoA or answers,
            placed by fixed rules (data/common/prefill_rules.json), so the script decides nothing; people check every
-           shaded cell and pick Status.
+           prefilled cell, replace every prompt and pick Status.
 Called by: /prefill, or from the shell
 Input:     <run_dir>/questionnaire_<Org>.xlsx and the rows behind its sheets (csf_rows.json, ai_rows.json,
            external_rows.json; write_questionnaire.py, pick_questions.py); if present, soa_parsed.json (read_soa.py)
@@ -26,7 +27,9 @@ it and their evidence in Evidence. A row mapped only to clauses 4 to 10 gets the
 Every sheet, from the answers (nudges): each entry names an answer (source and key), the rows it covers on each sheet
 (csf, ai, external: a row counts when one of its subcategories is listed), a text per answer value for How you do it,
 optionally a Who does it value per answer (who) and a condition on the AI intake (when). A document wins: a nudge
-fills only a cell the SoA left empty; a row's nudges are joined in the order of the list.
+fills only a cell the SoA left empty; a row's nudges are joined in the order of the list. A nudge in How you do it is
+written as a prompt (shading.prompt_font, no fill): an instruction such as "In brief: ...", which people replace
+with their answer; a Who does it value from an answer is shaded light blue like the SoA's.
 
 Only blank cells are written: a cell with text, and every column but How you do it, Who does it and Evidence (Status
 included), are never changed. To prefill again (a new SoA, other answers), rewrite the sheets first
@@ -42,7 +45,7 @@ import sys
 from pathlib import Path
 
 import openpyxl
-from openpyxl.styles import PatternFill
+from openpyxl.styles import Font, PatternFill
 
 sys.path.insert(0, str(Path(__file__).parent))
 from config import CSF_CROSSWALKS, PREFILL_RULES, QUESTIONNAIRE_TEXT, run_file  # noqa: E402
@@ -147,11 +150,12 @@ def load(path: Path):
 
 def note(sources: list[str], filled: dict, left: list, unmapped: list) -> str:
     out = ["# Prefill note\n", "Each cell listed below was blank and now holds text from " + "; ".join(sources)
-           + ", shaded light blue: check it. Status was not touched. How, Who and Evidence are the columns How you "
-           "do it, Who does it and Evidence.\n"]
+           + ". Light blue: taken from the SoA or an answer, check it. How (prompt): a grey italic prompt, to be "
+           "replaced with the answer. Status was not touched. How, Who and Evidence are the columns How you do it, "
+           "Who does it and Evidence.\n"]
     for sheet, rows in filled.items():
         out += [f"## {SHEETS[sheet][0]}: {len(rows)} rows prefilled\n"]
-        out += [f"- {rid}: {', '.join(c.capitalize() for c in cols)} (from {'; '.join(src)})"
+        out += [f"- {rid}: {', '.join(c[0].upper() + c[1:] for c in cols)} (from {'; '.join(src)})"
                 for rid, cols, src in rows]
         out += [""]
     if left:
@@ -165,8 +169,9 @@ def note(sources: list[str], filled: dict, left: list, unmapped: list) -> str:
 def main():
     ap = argparse.ArgumentParser(
         description="Prefill the questionnaire before people fill it, best effort: from the client's SoA if one was "
-                    "read, and short nudges from its answers. Only blank How you do it, Who does it and Evidence "
-                    "cells, shaded light blue; Status never. Where the SoA fills a cell, no nudge is added.",
+                    "read, and short prompts from its answers. Only blank How you do it, Who does it and Evidence "
+                    "cells: what is taken from the SoA or an answer is shaded light blue, a prompt is grey italic; "
+                    "Status never. Where the SoA fills a cell, no prompt is added.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""Before it, in the run folder (an input that is not there is not used):
   1. scripts/prefill_questions.py menu, then write: the six prefill questions (every organisation).
@@ -189,6 +194,7 @@ The rules (which answer nudges which row, with what text) are in data/common/pre
 
     wb = openpyxl.load_workbook(book)
     shade = PatternFill("solid", start_color=SHADING["color"], end_color=SHADING["color"])
+    prompt = Font(**SHADING["prompt_font"])
     filled, left, seen, used_inputs = {}, [], set(), []
     for sheet, (title, rows_file) in SHEETS.items():
         rows = load(run_dir / rows_file)
@@ -215,8 +221,13 @@ The rules (which answer nudges which row, with what text) are in data/common/pre
                 if cell.value not in (None, ""):
                     left.append((title, rid, key))
                     continue
-                cell.value, cell.fill = cell_text(key, texts), shade
-                wrote.append(key)
+                cell.value = cell_text(key, texts)
+                if key == "how" and key in nudged:
+                    cell.font = prompt
+                    wrote.append("how (prompt)")
+                else:
+                    cell.fill = shade
+                    wrote.append(key)
             if wrote:
                 answered = [f"your answers: {', '.join(keys)}"] if keys and nudged else []
                 filled.setdefault(sheet, []).append((rid, wrote, source + answered))

@@ -156,8 +156,10 @@ Decided by the user 2026-12-08.
    are in `data/common/prefill_rules.json`. A maintainer changes them there (wiki, Making changes, "Changing the
    prefill"). `tests/check_data.py` fails if a rule names a row that is not a real CSF 2.0 or AI RMF outcome, leaves an
    answer value without a text, or writes any column but How you do it, Who does it and Evidence.
-4. **Blank cells only, shaded light blue, Status never.** Running it again changes nothing. `prefill_note.md` lists
-   every cell and its source for a person to check. People keep, change or replace every prefilled cell.
+4. **Blank cells only, Status never.** What is taken from a document or an answer (the SoA's lines, owners and
+   evidence; Who does it from accountability) is shaded light blue, to check. A nudge is a prompt in grey italic with
+   no fill, an instruction ("In brief: ..."), to replace with the answer; a prompt left in place is not an answer.
+   Running it again changes nothing. `prefill_note.md` lists every cell and its source for a person to check.
 
 ## CSF track
 - **CSF questions come from CSET only; they are never generated.** CSF is a mature practice: the

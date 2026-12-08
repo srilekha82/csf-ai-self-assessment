@@ -259,17 +259,17 @@ class PrefillRules(unittest.TestCase):
         client = json.loads(OPT.QUESTIONNAIRE_TEXT.read_text())["client_columns"]
         self.assertTrue(set(self.rules["columns"].values()) <= set(client))
 
-    def test_every_question_feeds_a_nudge_and_each_text_starts_with_the_answer(self):
-        """A question is asked only if an answer to it lands on a row; its nudges first say what the client answered
-        ("You said ..."), then ask for what that adds, never the row's question again (decided by the user
-        2026-12-08)."""
+    def test_every_question_feeds_a_nudge_and_each_text_is_a_prompt(self):
+        """A question is asked only if an answer to it lands on a row; every nudge text is an instruction that starts
+        with one of shading.prompt_starts ("In brief: ..."), written in grey italic for people to replace, never
+        a claim about the client (decided by the user 2026-12-08)."""
         used = {n["key"] for n in self.rules["nudges"] if n["source"] == "questions"}
         self.assertEqual(sorted({q["key"] for q in self.rules["questions"]} - used), [])
+        starts = tuple(self.rules["shading"]["prompt_starts"])
         for n in self.rules["nudges"]:
-            if n["source"] == "questions":
-                for value, text in n["text"].items():
-                    with self.subTest(f"{n['key']} {value}"):
-                        self.assertTrue(text.startswith("You said "), text)
+            for value, text in n["text"].items():
+                with self.subTest(f"{n['key']} {value}"):
+                    self.assertTrue(text.startswith(starts), text)
 
     def test_every_nudge_row_is_an_outcome_and_every_answer_has_a_text(self):
         csf = {s["subcategory_id"] for s in json.loads(OPT.CSF_CORE.read_text())["subcategories"]
