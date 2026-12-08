@@ -20,7 +20,7 @@ and source, for a person to check before the workbook goes out.
 | Data sensitivity (intake), AI in use none or unsure | Four shadow-AI rows of the AI RMF sheet | A nudge in How you do it |
 
 What a nudge is: [Glossary](Glossary.md). The rows and texts are the `nudges` list in `prefill_rules.json`: a row or
-a wording is changed there, not in code. Every prefilled cell is a starting point: people keep, change or replace it. A document wins: where the SoA
+a wording is changed there, not in code ([Making changes](Making-changes.md), "Changing the prefill"). Every prefilled cell is a starting point: people keep, change or replace it. A document wins: where the SoA
 fills a cell, no nudge is added to it; a nudge fills only a cell no document filled.
 
 The prefill writes only blank cells, so running it again changes nothing. To prefill again (a new SoA, other
@@ -41,7 +41,8 @@ It prints the numbered AI questions, worded for the organisation, and the line t
 .venv/bin/python ./scripts/ai_inputs.py write runs/<Org>_<date> --policy N --accountability N --risk N \
     --data-exposure N --security N
 ```
-With AI in use none or unsure there is nothing to answer. Then, with an SoA:
+With AI in use none or unsure there is nothing to answer. Then, with an SoA (which files it reads:
+`read_soa.py --help`):
 
 ```bash
 .venv/bin/python ./scripts/read_soa.py runs/<Org>_<date> <soa file>

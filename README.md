@@ -22,8 +22,9 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 Then run the Python steps in the wiki ([Making a questionnaire, With
 Python](https://github.com/srilekha82/csf-ai-self-assessment/wiki/Making-a-questionnaire#with-python)), or, in
 Claude Code from the repo root, `/generate-questions`. Both ask the intake as numbered choices and write
-`runs/<Org>_<date>/questionnaire_<org>.xlsx`. Send that to the people who own the controls. A GitHub Codespace on this
-repo sets everything up.
+`runs/<Org>_<date>/questionnaire_<org>.xlsx`. Before you send it, prefill it from your SoA and answers:
+`/prefill runs/<Org>_<date>`, or the Python steps in `.venv/bin/python ./scripts/prefill.py --help`. Then send it to
+the people who own the controls. A GitHub Codespace on this repo sets everything up.
 
 ## Keep private
 
