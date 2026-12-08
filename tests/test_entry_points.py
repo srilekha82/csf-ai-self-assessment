@@ -34,11 +34,12 @@ class CommandLines(unittest.TestCase):
     def test_a_client_run_from_intake_to_workbook(self):
         runs = Path(tempfile.mkdtemp())
         r = run(SCRIPTS / "intake.py", "write", "--org", "Smoke", "--sector", "1", "--certs", "1",
-                "--data-sensitivity", "2", "--ai-in-use", "1", "--ai-energy", "3",
+                "--data-sensitivity", "2", "--business-criticality", "4", "--ai-in-use", "1", "--ai-energy", "3",
                 "--date", "2026-11-24", "--runs-dir", runs)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         run_dir = runs / "Smoke_2026-11-24"
-        self.assertEqual(json.loads(run_file(run_dir, "csf_intake").read_text())["data_sensitivity"], "internal")
+        csf = json.loads(run_file(run_dir, "csf_intake").read_text())
+        self.assertEqual((csf["data_sensitivity"], csf["business_criticality"]), ("internal", "days"))
         self.assertEqual(json.loads(run_file(run_dir, "ai_intake").read_text())["ai_energy"], "no")
         r = run(SCRIPTS / "compute_scope.py", run_dir)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)

@@ -67,7 +67,7 @@ $P ./scripts/intake.py menu
 It prints every numbered menu; a line marked "ask only if…" is left out unless that holds. Then, with your numbers:
 
 ```bash
-$P ./scripts/intake.py write --org "<name>" --sector N --certs "N N" --data-sensitivity N --ai-in-use N \
+$P ./scripts/intake.py write --org "<name>" --sector N --certs "N N" --data-sensitivity N --business-criticality N --ai-in-use N \
     [--role N [--built-on-existing-model N --given-to-others N] --ai-usage "N N" --ai-components "N N"] --ai-energy N
 ```
 It prints the run folder, `runs/<Org>_<date>` (`<org>` below is the folder name without the date). Then:

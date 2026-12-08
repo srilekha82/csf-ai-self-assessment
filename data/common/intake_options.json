@@ -25,6 +25,13 @@
        {"value": "internal", "label": "Internal - business data, not for outside eyes"},
        {"value": "confidential", "label": "Confidential - commercially sensitive (contracts, plans, pricing, IP)"},
        {"value": "regulated", "label": "Regulated - personal, payment or health data, or other data a law or regulator protects"}]},
+    {"key": "business_criticality", "prompt": "How long can your main business be down (an outage, or a breach that stops it) before the harm is serious?", "multi": false,
+     "options": [
+       {"value": "minutes", "label": "Minutes - lives or safety depend on it"},
+       {"value": "hours", "label": "Hours"},
+       {"value": "one_day", "label": "About a day"},
+       {"value": "days", "label": "Two to three days"},
+       {"value": "week_or_more", "label": "A week or more"}]},
     {"key": "ai_in_use", "prompt": "AI in use (the gate)", "multi": false,
      "options": [
        {"value": "none", "label": "None - no AI in use or planned"},

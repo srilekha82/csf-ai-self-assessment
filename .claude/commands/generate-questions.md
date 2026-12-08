@@ -15,7 +15,7 @@ means, answer from `data/ai/ai_areas.json` (each area's name, scope and AI threa
 (roles, and `producer_flags` for the producer details). Then:
 
 ```bash
-.venv/bin/python ./scripts/intake.py write --org "<name>" --sector N --certs "N N" --data-sensitivity N --ai-in-use N \
+.venv/bin/python ./scripts/intake.py write --org "<name>" --sector N --certs "N N" --data-sensitivity N --business-criticality N --ai-in-use N \
     [--role N [--built-on-existing-model N --given-to-others N] --ai-usage "N N" --ai-components "N N"] --ai-energy N
 ```
 
