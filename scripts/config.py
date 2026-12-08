@@ -32,7 +32,7 @@ COMMON = DATA / "common"
 INTAKE_OPTIONS = COMMON / "intake_options.json"   # intake menus, sectors, certs, question types (shared lists below)
 QUESTIONNAIRE_TEXT = COMMON / "questionnaire_text.json"   # client-facing text of the questionnaire (instructions, notes)
 SUGGESTED_TEAMS = COMMON / "suggested_teams.json"   # the Suggested team column: teams per CSF and AI RMF category
-PREFILL_RULES = COMMON / "prefill_rules.json"   # Stage 2 prefill rules: the SoA columns and lookups (read_soa.py)
+PREFILL_RULES = COMMON / "prefill_rules.json"   # Stage 2 prefill rules: the SoA columns and lookups (read_soa.py), the AI inputs (ai_inputs.py)
 
 # CSF track
 CSF = DATA / "csf"
@@ -133,7 +133,7 @@ def org_slug(org: str) -> str:
 
 
 RUN_FILES = {"csf_intake": "csf_intake_{org}.json", "ai_intake": "ai_intake_{org}.json",
-             "questionnaire": "questionnaire_{org}.xlsx"}
+             "ai_inputs": "ai_inputs_{org}.json", "questionnaire": "questionnaire_{org}.xlsx"}
 
 
 def run_file(run_dir, kind: str) -> Path:
