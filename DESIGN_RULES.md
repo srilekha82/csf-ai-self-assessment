@@ -56,6 +56,8 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
 8. **Few scripts, small files, one job each.** Reuse by importing a shared helper when the logic is the same; do not
    copy it, and do not merge scripts that do different jobs. Add a script only for a genuinely new deterministic job, and
    do not split one job across scripts unless a step can pause for an agent. Add a command only for a repeated step.
+   **Commands are thin:** a command file holds only its steps (the script calls, what to ask the user, when to stop or
+   hand over). Why, design notes and pointers to other docs live in a script's header or the wiki (rule 11).
 9. **Handoff by files.** Each stage reads and writes a validated file and passes paths, not content. Print one summary
    line on success; keep detail in a file read only on failure. The intake is saved by `scripts/intake.py` as
    `csf_intake.json` and `ai_intake.json` in the run folder; later steps read those files and never ask or pass the answers

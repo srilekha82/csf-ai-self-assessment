@@ -4,10 +4,8 @@ Stage 1 of the assessment pipeline: one questionnaire (CSF 2.0, AI RMF 1.0 and E
 (`wiki/`, published to the GitHub wiki) has the design, flows and file layout. **Before changing a script, prompt, command or data file, or adding a stage, read
 `DESIGN_RULES.md`.** You do not need it to run the flows below.
 
-Claude maintains it (banks, rules, code, docs). A client run is done either way, the same scripts both: Python steps
-or the Claude commands (`DESIGN_RULES.md`, Two kinds of use). Never add an agent step to a client run. When you run
-a client step for a user, run the scripts and report their summary lines; do not read the client's intake, SoA or
-answers unless the user asks.
+A client run is scripts only, never an agent (`DESIGN_RULES.md`, Two kinds of use). When you run a client step for a
+user, report the scripts' summary lines; do not read the client's intake, SoA or answers unless the user asks.
 
 ## Running
 - Always use the venv: `.venv/bin/python ./scripts/<script>.py` (create: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`). Run from the repo root.
@@ -27,7 +25,7 @@ answers unless the user asks.
   only the one page that answers; never the whole wiki). `/how-to` alone lists what you can do.
 - **Has the wiki drifted from the code?** `/docs-check` (reports only).
 - **The same client run as Python steps:** `wiki/Making-a-questionnaire.md`, "With Python".
-- **Maturity XLS (Stage 2):** not built yet; all its client steps will be Python (`run.py`).
+- **Maturity XLS (Stage 2):** not built yet.
 
 ## Never
 - Commit `runs/` or copy it into `data/`: it holds client data.
