@@ -53,7 +53,7 @@ Every question sheet has the same columns. The first row is short instructions; 
 | Column | Filled by |
 |---|---|
 | Subcategory · Category (CSF) / Area (AI RMF) / AI threat (External AI) · Question · Cover in your answer | the run |
-| Status (Yes / Partly / No / Not applicable) | the client; never pre-filled |
+| Status (the level: 1 Not done or ad hoc / 2 Written down / 3 Done with records / 4 Measured and improved / Not applicable) | the client; never pre-filled |
 | How you do it (process) | the client |
 | Suggested team | the run: who usually answers the row, lead team first, by CSF or AI RMF category (`suggested_teams.json`); for a client that does not build AI, Data science shows as IT. A guide: filter on it to split the work |
 | Who does it (team) | the client, free text, lead team first; the sheet's instructions and the header note name the usual teams; never pre-filled |

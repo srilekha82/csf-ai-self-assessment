@@ -73,7 +73,7 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
    MAP 5.1 + 3.2. The Subcategory column shows both ids, and its header note says one answer covers both.
 2. **The same columns on every sheet:** Subcategory | Category (CSF) / Area (AI RMF) / AI threat (External AI) |
    Question | Cover in your answer | Status | How you do it (process) | Suggested team | Who does it (team) | People impact | Data
-   impact | Operations impact | Systems and assets impact (each headed "(Yes/No)") | Evidence (document / record). Status is Yes / Partly / No / Not applicable. Hidden,
+   impact | Operations impact | Systems and assets impact (each headed "(Yes/No)") | Evidence (document / record). Status is the maturity level: 1 Not done or ad hoc / 2 Written down / 3 Done with records / 4 Measured and improved, or Not applicable (decided by the user 2026-12-07 for Stage 2; a row only partly at a level takes the lower level). Hidden,
    for the assessor: default impact, question type, confidence, source, CIS reference.
 3. **Repeated details are columns, not questions.** Who, how, how often and evidence are answered in their columns.
    No question asks only "who owns this" or "where is it documented".
