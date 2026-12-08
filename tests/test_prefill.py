@@ -1,5 +1,5 @@
 """prefill.py on a small workbook of its own (intake.py, hand-written rows, write_questionnaire.py), a hand-written SoA
-reading (soa_parsed.json) and AI inputs: what goes in How, Who and Evidence, the order (gaps first), not applicable
+reading (soa_parsed.json) and the client's answers: what goes in How, Who and Evidence, the order (gaps first), not applicable
 and clause-only rows, the nudges from the client's answers on each sheet and when they apply, shading, Status
 untouched, text never overwritten, and no SoA or no workbook."""
 
@@ -130,7 +130,7 @@ class Prefill(unittest.TestCase):
 
 GATE = {"some": ["--ai-in-use", "2", "--role", "1", "--ai-usage", "1", "--ai-components", ""],
         "none": ["--ai-in-use", "1"]}
-SHEET_ROWS = {"csf": ["RC.RP-02", "RC.RP-01", "PR.AA-05"], "ai": ["GOVERN 2.1", "MEASURE 2.10", "GOVERN 1.1"],
+SHEET_ROWS = {"csf": ["RC.RP-02", "RC.RP-01", "PR.AA-05", "GV.RR-01", "ID.AM-07"], "ai": ["GOVERN 2.1", "MEASURE 2.10", "GOVERN 1.1"],
               "external": ["RS.AN-03", "PR.AT-01"]}
 TITLES = {"csf": "CSF Questionnaire", "ai": "AI RMF Questionnaire", "external": "External AI Questionnaire"}
 
@@ -160,40 +160,58 @@ class Nudges(unittest.TestCase):
         return {ws.cell(n, 1).value: {h: ws.cell(n, cols[h]).value for h in ("Status", HOW, WHO, EVIDENCE)}
                 for n in range(3, ws.max_row + 1)}
 
-    def test_ai_inputs_nudge_their_rows_and_accountability_fills_who(self):
-        self.make("some")
-        p = script("ai_inputs.py", "write", self.run_dir, "--policy", "2", "--accountability", "3", "--risk", "2",
-                   "--data-exposure", "4", "--security", "3")
+    def answer(self, *numbers: str) -> None:
+        flags = ["--policy", "--accountability", "--risk", "--protection", "--incidents", "--data-into-ai"]
+        p = script("prefill_questions.py", "write", self.run_dir, *[x for f, n in zip(flags, numbers) for x in (f, n)])
         self.assertEqual(p.returncode, 0, p.stderr)
+
+    def test_the_answers_nudge_rows_on_every_sheet_and_accountability_fills_who(self):
+        self.make("some")
+        self.answer("4", "4", "2", "3", "2", "5")
         self.assertEqual(script("prefill.py", self.run_dir).returncode, 0)
-        ai, ext = self.cells("ai"), self.cells("external")
-        self.assertIn("A named AI owner or AI committee is accountable", ai["GOVERN 2.1"][HOW])
+        csf, ai, ext = self.cells("csf"), self.cells("ai"), self.cells("external")
+        self.assertIn("You said a separate AI owner or committee is accountable", ai["GOVERN 2.1"][HOW])
         self.assertEqual(ai["GOVERN 2.1"][WHO], "AI owner or AI committee")
-        self.assertIn("Regulated data (personal, payment or health) goes into AI", ai["MEASURE 2.10"][HOW])
-        self.assertNotIn("nobody approved", ai["MEASURE 2.10"][HOW])     # data sensitivity: not with AI in use
+        self.assertIn("You said a named security owner is accountable", csf["GV.RR-01"][HOW])
+        self.assertEqual(csf["GV.RR-01"][WHO], "Security owner")
+        self.assertIn("You said regulated data (personal, payment or health) goes into AI", ai["MEASURE 2.10"][HOW])
+        self.assertIn("You said regulated data", csf["ID.AM-07"][HOW])
+        self.assertIn("You said your incident plan is written", ext["RS.AN-03"][HOW])
+        both = csf["RC.RP-01"][HOW].splitlines()                          # incidents, then business criticality
+        self.assertEqual(len(both), 2)
+        self.assertIn("incident plan is written", both[0])
+        self.assertIn("recovering within hours", both[1])
         self.assertIsNone(ai["GOVERN 1.1"][HOW])                          # no answer covers it
-        self.assertIn("monitored and tested against AI attacks", ext["RS.AN-03"][HOW])
         self.assertIsNone(ext["PR.AT-01"][HOW])
-        self.assertTrue(all(r["Status"] is None for r in [*ai.values(), *ext.values()]))
+        self.assertTrue(all(r["Status"] is None for r in [*csf.values(), *ai.values(), *ext.values()]))
 
     def test_no_one_accountable_leaves_who_blank(self):
         self.make("some")
-        script("ai_inputs.py", "write", self.run_dir, "--policy", "1", "--accountability", "1", "--risk", "1",
-               "--data-exposure", "1", "--security", "1")
+        self.answer("1", "1", "1", "1", "1", "1")
         script("prefill.py", self.run_dir)
-        row = self.cells("ai")["GOVERN 2.1"]
-        self.assertIn("No one is named", row[HOW])
-        self.assertIsNone(row[WHO])
+        for sheet, rid in (("ai", "GOVERN 2.1"), ("csf", "GV.RR-01")):
+            row = self.cells(sheet)[rid]
+            self.assertIn("You said no one is named", row[HOW])
+            self.assertIsNone(row[WHO])
 
-    def test_without_ai_data_sensitivity_and_criticality_nudge_with_no_soa_or_ai_inputs(self):
-        self.make("none", criticality="6", sensitivity="4")
+    def test_without_ai_the_questions_still_nudge(self):
+        self.make("none", criticality="6")
+        self.answer("3", "2", "1", "2", "1", "1")
         p = script("prefill.py", self.run_dir)
         self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertIn("You hold regulated data", self.cells("ai")["MEASURE 2.10"][HOW])
+        self.assertIn("You said you do not know what data goes into AI", self.cells("csf")["ID.AM-07"][HOW])
+        self.assertIn("You said you have no incident plan yet", self.cells("csf")["RC.RP-01"][HOW])
         self.assertIn("No recovery time is set", self.cells("csf")["RC.RP-02"][HOW])
-        self.assertIsNone(self.cells("csf")["PR.AA-05"][HOW])
+        self.assertIn("You said IT is accountable for security", self.cells("csf")["GV.RR-01"][HOW])
         note = (self.run_dir / "prefill_note.md").read_text()
         self.assertIn("- RC.RP-02: How (from your answers: business_criticality)", note)
+
+    def test_with_no_answers_saved_only_the_intake_nudges(self):
+        self.make("none", criticality="6")
+        self.assertEqual(script("prefill.py", self.run_dir).returncode, 0)
+        self.assertIn("No recovery time is set", self.cells("csf")["RC.RP-01"][HOW])
+        self.assertIsNone(self.cells("csf")["ID.AM-07"][HOW])
+        self.assertIsNone(self.cells("ai")["MEASURE 2.10"][HOW])
 
     def test_a_cell_the_soa_fills_gets_no_nudge(self):
         self.make("none", criticality="2")

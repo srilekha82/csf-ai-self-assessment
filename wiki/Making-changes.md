@@ -40,7 +40,7 @@ The prefill is best effort ([Prefilling the questionnaire](Prefilling.md)): it f
 shares (today the ISO 27001 SoA), else from a nudge on its answers. Both are rules in `data/common/prefill_rules.json`,
 so a maintainer can fit them to their own clients without touching code.
 
-- **A nudge** is one entry in `nudges`: `source` and `key` name the answer (`csf_intake` or `ai_inputs`, and the
+- **A nudge** is one entry in `nudges`: `source` and `key` name the answer (`csf_intake` or `questions`, and the
   question's key), `rows` lists the rows per sheet (`csf`, `ai`, `external`; a subcategory id, a row counts when one
   of its subcategories is listed), `text` gives one How you do it line per answer value, `who` (where wanted) a Who
   does it value per answer value, and `when` (where wanted) limits it to an AI in use value of the AI intake.

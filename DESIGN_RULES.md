@@ -117,8 +117,8 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
    High level in `severity_rules.json`. A drop-down choice never contains a comma (Excel splits the list on it).
 10. **"Who does it (team)" is filled by people.** The prefill may put a starting value in a blank cell, light blue,
     taken from the client's own SoA or answers, never from our data: on CSF rows, the owners its ISO 27001 SoA names
-    (decided by the user 2026-12-07); on GOVERN 2.1 and 2.3, who it said is accountable for AI (decided 2026-12-08).
-    People keep, change or replace it like any cell. Beside it, **Suggested team** is filled by the run as a guide to
+    (decided by the user 2026-12-07); on GV.RR-01 and 02 and GOVERN 2.1 and 2.3, who it said is accountable for
+    security and for AI (decided 2026-12-08). People keep, change or replace it like any cell. Beside it, **Suggested team** is filled by the run as a guide to
     split the work: who usually answers the row, by CSF or AI RMF category, decided by a person in
     `data/common/suggested_teams.json` (Data science shown as IT for a client that does not build AI; decided by
     the user 2026-12-07). **Who does it** itself: free text, lead team first; the sheet's instructions and its
