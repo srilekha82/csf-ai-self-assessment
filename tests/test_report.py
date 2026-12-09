@@ -1,0 +1,255 @@
+"""Stage 3: the roadmap and the reports, against the sample run's expected profiles (tests/fixtures/sample_run/). The
+rules are the frozen copy in tests/fixtures/sample_run/rules/, so tuning the real files never breaks these tests.
+Everything is written to temp folders."""
+
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+import report  # noqa: E402
+import roadmap  # noqa: E402
+
+FIXTURE = ROOT / "tests" / "fixtures" / "sample_run"
+EXPECTED, FROZEN = FIXTURE / "expected", FIXTURE / "rules"
+SAMPLE = {"GV.PO-01", "PR.AA-05", "PR.DS-11", "RC.RP-01", "ID.RA-03", "GV.SC-10",
+          "GOVERN 1.3", "GOVERN 4.2", "MANAGE 3.1", "MANAGE 3.2"}
+
+
+def frozen_rules() -> dict:
+    return roadmap.load_rules(FROZEN / "roadmap_rules.json", FROZEN / "report_style.json",
+                              FROZEN / "scoring_rules.json")
+
+
+def sample_run() -> Path:
+    run_dir = Path(tempfile.mkdtemp()) / "Sample_2026-12-09"
+    run_dir.mkdir()
+    for f in EXPECTED.glob("*.xlsx"):
+        shutil.copy(f, run_dir / f.name)
+    return run_dir
+
+
+def outcome(oid, priority, current, target, framework="csf", row=0):
+    return {"framework": framework, "id": oid, "function": "GV", "category": oid.split("-")[0],
+            "description": "", "priority": priority, "current": current, "target": target,
+            "gap": max(target - current, 0), "owner": "", "practices": "", "references": "", "notes": "",
+            "considerations": "", "review": None, "detail": [], "row": row}
+
+
+class SampleRoadmap(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rules = frozen_rules()
+        cls.profiles = {f: roadmap.read_profile(EXPECTED / roadmap.profile_path("", f, "Sample", cls.rules).name, f,
+                                                cls.rules) for f in roadmap.FRAMEWORKS}
+        cls.outcomes = [o for f in roadmap.FRAMEWORKS for o in cls.profiles[f]["outcomes"]]
+        cls.steps = roadmap.build_roadmap(cls.outcomes, cls.rules)
+        cls.labels = {p["id"]: p["label"] for p in cls.rules["roadmap"]["phases"]["order"]}
+
+    def test_the_frozen_rules_link_no_sample_rows(self):
+        for d in self.rules["roadmap"]["dependencies"]:
+            self.assertFalse(d["prerequisite"] in SAMPLE and d["dependant"] in SAMPLE, d)
+
+    def test_the_roadmap_the_sample_must_give(self):
+        got = {}
+        for s in self.steps:
+            got.setdefault((s["framework"], s["id"], s["outcome"]["priority"]), []).append(
+                (s["from"], s["to"], self.labels[s["phase"]]))
+        self.assertEqual(got, {
+            ("csf", "GV.PO-01", "Critical"): [(2, 3, "0-3 months"), (3, 4, "3-6 months")],
+            ("csf", "PR.AA-05", "Critical"): [(2, 3, "0-3 months"), (3, 4, "3-6 months")],
+            ("csf", "PR.DS-11", "High"): [(1, 2, "0-3 months"), (2, 3, "3-6 months")],
+            ("csf", "RC.RP-01", "Low"): [(1, 2, "6-12 months")],
+            ("ai_rmf", "GOVERN 1.3", "Critical"): [(2, 3, "0-3 months"), (3, 4, "3-6 months")],
+            ("ai_rmf", "GOVERN 4.2", "Critical"): [(2, 3, "0-3 months"), (3, 4, "3-6 months")],
+            ("ai_rmf", "MANAGE 3.1", "Medium"): [(2, 3, "3-6 months")],
+        })
+
+    def test_no_steps_for_a_level_above_target_or_not_applicable(self):
+        ids = {s["id"] for s in self.steps}
+        self.assertFalse(ids & {"ID.RA-03", "GV.SC-10", "MANAGE 3.2"})
+
+    def test_order_within_a_phase(self):
+        first = [s["id"] for s in self.steps if s["phase"] == "0-3"]
+        self.assertEqual(first, ["GV.PO-01", "PR.AA-05", "GOVERN 1.3", "GOVERN 4.2", "PR.DS-11"])
+
+    def test_summary(self):
+        counts = roadmap.phase_counts(self.steps, self.rules)
+        self.assertEqual(counts["csf"], {"0-3": 3, "3-6": 3, "6-12": 1, "later": 0})
+        self.assertEqual(counts["ai_rmf"], {"0-3": 2, "3-6": 3, "6-12": 0, "later": 0})
+
+    def test_joined_rows_each_get_steps_and_show_answered_together(self):
+        for oid in ("GOVERN 1.3", "GOVERN 4.2"):
+            steps = [s for s in self.steps if s["id"] == oid]
+            self.assertEqual(len(steps), 2)
+            self.assertIn("Answered together", steps[0]["outcome"]["notes"])
+
+    def test_what_proves_it_is_the_steps_level(self):
+        levels = self.rules["scoring"]["target_levels"]
+        for s in self.steps:
+            self.assertTrue(s["content"]["proves"].startswith(levels[str(s["to"])]["evidence"]), s["id"])
+            self.assertEqual(s["content"]["requires"], levels[str(s["to"])]["requires"])
+            self.assertNotIn(levels["4"]["requires"], s["content"]["todo"])
+        m31 = next(s for s in self.steps if s["id"] == "MANAGE 3.1")
+        self.assertEqual((m31["content"]["owner"], m31["content"]["references"]), ("Procurement", "CIS: LLM-15.6"))
+        self.assertIn("Re-assessment records", m31["content"]["proves"])
+        gv = next(s for s in self.steps if s["id"] == "GV.PO-01")
+        self.assertEqual(gv["content"]["owner"], "Security, Legal and compliance")
+
+    def test_key_points(self):
+        p = report.key_points(self.outcomes, self.steps, self.rules)
+        ids = {k: [o["id"] for o in v] for k, v in p.items()}
+        self.assertEqual(ids["critical_gaps"], ["GV.PO-01", "PR.AA-05", "GOVERN 1.3", "GOVERN 4.2"])
+        self.assertEqual(ids["top_gaps"], ["GV.PO-01", "PR.AA-05", "GOVERN 1.3", "GOVERN 4.2", "PR.DS-11"])
+        self.assertEqual(ids["at_level_1"], ["PR.DS-11"])
+        self.assertEqual([(o["id"], o["ext_level"], o["target"]) for o in p["external_ai"]], [("ID.RA-03", 1, 3)])
+        self.assertEqual(ids["for_review"], ["ID.RA-03"])
+        self.assertEqual(ids["lowered"], ["GV.PO-01", "PR.AA-05", "PR.DS-11"])
+
+    def test_heatmap_x_of_y_and_grey_cells(self):
+        csf = report.heatmap_cells(self.profiles["csf"])
+        xy = {k: (c["x"], c["y"]) for k, c in csf.items()}
+        self.assertEqual([xy[("PR.AA", lvl)] for lvl in range(1, 5)], [(1, 1), (1, 1), (0, 1), (0, 1)])
+        self.assertEqual([xy[("PR.DS", lvl)] for lvl in range(1, 5)], [(1, 1), (0, 1), (0, 1), (0, 0)])
+        self.assertEqual([xy[("ID.RA", lvl)] for lvl in range(1, 5)], [(1, 1), (1, 1), (1, 1), (0, 0)])
+        self.assertEqual([xy[("RC.RP", lvl)] for lvl in range(1, 5)], [(1, 1), (0, 1), (0, 0), (0, 0)])
+        self.assertEqual([xy[("GV.SC", lvl)] for lvl in range(1, 5)], [(0, 0)] * 4)   # GV.SC-10: Included No
+        self.assertEqual(sum(c["y"] > 0 for c in csf.values()), 16)
+        ai = report.heatmap_cells(self.profiles["ai_rmf"])
+        self.assertEqual([(ai[("MANAGE 3", lvl)]["x"], ai[("MANAGE 3", lvl)]["y"]) for lvl in range(1, 5)],
+                         [(1, 1), (1, 1), (0, 1), (0, 0)])
+        self.assertEqual(sum(c["y"] > 0 for c in ai.values()), 11)
+        grey = self.rules["style"]["level_colours"]["none"]
+        self.assertEqual(report.share_colour(0, 0, self.rules), grey)
+        self.assertEqual(report.share_colour(1, 1, self.rules), self.rules["style"]["level_colours"]["4"])
+        self.assertEqual(report.share_colour(0, 1, self.rules), self.rules["style"]["level_colours"]["1"])
+        svg = report.heatmap_svg(self.profiles["csf"], csf, self.rules)
+        self.assertEqual(svg.count('class="cell" '), 16)
+        self.assertEqual(svg.count('class="cell empty"'), 4 * len(self.profiles["csf"]["categories"]) - 16)
+
+    def test_spider_averages(self):
+        values, empty = report.spider_values(self.profiles["csf"], "function")
+        self.assertEqual(values, [("GV", 2.0, 4.0), ("ID", 4.0, 3.0), ("PR", 1.5, 3.5), ("RC", 1.0, 2.0)])
+        self.assertEqual(empty, ["DE", "RS"])
+        values, _ = report.spider_values(self.profiles["ai_rmf"], "category")
+        self.assertEqual(values, [("GOVERN 1", 2.0, 4.0), ("GOVERN 4", 2.0, 4.0), ("MANAGE 3", 2.0, 3.0)])
+
+    def test_not_applicable_is_left_out(self):
+        ids = {o["id"] for o in self.outcomes}
+        self.assertFalse(ids & {"GV.SC-10", "MANAGE 3.2"})
+        self.assertEqual(ids, SAMPLE - {"GV.SC-10", "MANAGE 3.2"})
+
+
+class Phases(unittest.TestCase):
+    def setUp(self):
+        self.rules = frozen_rules()
+        self.rules["roadmap"]["dependencies"] = []
+
+    def phases(self, steps):
+        return [(s["id"], s["to"], s["phase"]) for s in steps]
+
+    def test_each_later_step_one_phase_on_and_the_last_phase_holds_the_rest(self):
+        steps = roadmap.build_roadmap([outcome("GV.OC-01", "Medium", 1, 4), outcome("GV.OC-02", "Low", 1, 4, row=1)],
+                                      self.rules)
+        self.assertEqual(sorted(self.phases(steps)), [
+            ("GV.OC-01", 2, "3-6"), ("GV.OC-01", 3, "6-12"), ("GV.OC-01", 4, "later"),
+            ("GV.OC-02", 2, "6-12"), ("GV.OC-02", 3, "later"), ("GV.OC-02", 4, "later")])
+
+    def test_a_prerequisite_moves_up_to_its_dependants_phase_and_comes_first(self):
+        self.rules["roadmap"]["dependencies"] = [
+            {"prerequisite": "GV.OC-02", "dependant": "GV.OC-01", "basis": "own judgement", "why": "test"}]
+        steps = roadmap.build_roadmap([outcome("GV.OC-01", "Critical", 2, 3), outcome("GV.OC-02", "Low", 1, 4, row=1)],
+                                      self.rules)
+        self.assertEqual(self.phases(steps), [
+            ("GV.OC-02", 2, "0-3"), ("GV.OC-02", 3, "0-3"), ("GV.OC-01", 3, "0-3"), ("GV.OC-02", 4, "later")])
+
+    def test_a_prerequisite_already_earlier_does_not_move(self):
+        self.rules["roadmap"]["dependencies"] = [
+            {"prerequisite": "GV.OC-02", "dependant": "GV.OC-01", "basis": "own judgement", "why": "test"}]
+        steps = roadmap.build_roadmap([outcome("GV.OC-01", "Low", 1, 2), outcome("GV.OC-02", "High", 1, 2, row=1)],
+                                      self.rules)
+        self.assertEqual(self.phases(steps), [("GV.OC-02", 2, "0-3"), ("GV.OC-01", 2, "6-12")])
+
+    def test_a_cycle_is_refused(self):
+        deps = [{"prerequisite": "A", "dependant": "B"}, {"prerequisite": "B", "dependant": "A"}]
+        self.assertTrue(roadmap.dependency_cycle(deps))
+        self.assertEqual(roadmap.dependency_cycle(deps[:1]), [])
+
+
+class Pages(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.run_dir = sample_run()
+        cls.result = report.make_report(cls.run_dir, frozen_rules())
+        cls.out = cls.run_dir / "report"
+        cls.pages = {p.name: p.read_text() for p in cls.out.glob("*.html")}
+
+    def test_the_files(self):
+        self.assertEqual(sorted(p.name for p in self.out.iterdir()), [
+            "ai_rmf_profile_Sample_self_rated.xlsx", "ai_rmf_report_Sample_self_rated.html",
+            "csf_profile_Sample_self_rated.xlsx", "csf_report_Sample_self_rated.html", "hub_Sample_self_rated.html"])
+
+    def test_self_contained(self):
+        for name, page in self.pages.items():
+            self.assertNotRegex(page, r'(src|href)="(https?:)?//', name)
+            self.assertNotIn("<link", page, name)
+            self.assertNotIn("{{", page, name)
+
+    def test_hub(self):
+        hub = self.pages["hub_Sample_self_rated.html"]
+        self.assertIn("Self-rated by Sample on 9 December 2026; not an audit", hub)
+        self.assertLess(hub.index("not an audit"), hub.index("<svg"))
+        for target in ("csf_report_Sample_self_rated.html", "ai_rmf_report_Sample_self_rated.html",
+                       "csf_profile_Sample_self_rated.xlsx", "ai_rmf_profile_Sample_self_rated.xlsx"):
+            self.assertIn(f'href="{target}"', hub)
+        for page, anchor in re.findall(r'href="([^"#]+\.html)#([^"]+)"', hub):   # every link lands on an anchor
+            self.assertIn(f'id="{anchor}"', self.pages[page], anchor)
+        self.assertIn('href="csf_report_Sample_self_rated.html#phase-0-3">3</a>', hub)
+        self.assertIn('href="ai_rmf_report_Sample_self_rated.html#phase-3-6">3</a>', hub)
+        self.assertIn('href="csf_report_Sample_self_rated.html#step-GV.PO-01-3"', hub)
+
+    def test_framework_pages(self):
+        csf = self.pages["csf_report_Sample_self_rated.html"]
+        self.assertEqual(csf.count('class="step"'), 7)
+        self.assertEqual(self.pages["ai_rmf_report_Sample_self_rated.html"].count('class="step"'), 5)
+        data = json.loads(re.search(r'id="report-data">(.*?)</script>', csf, re.S).group(1).replace("<\\/", "</"))
+        self.assertEqual(data["cells"]["PR.AA|3"]["label"], "0 of 1")
+        self.assertNotIn("GV.SC-10", data["outcomes"])
+        self.assertNotIn("GV.SC|1", data["cells"])
+
+    def test_refused_without_the_final_profiles(self):
+        run_dir = sample_run()
+        (run_dir / "csf_profile_Sample_self_rated.xlsx").rename(run_dir / "csf_profile_Sample_self_rated_draft.xlsx")
+        r = subprocess.run([sys.executable, ROOT / "scripts" / "report.py", run_dir], capture_output=True, text=True,
+                           cwd=ROOT)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("accept the profiles first", r.stderr)
+        self.assertFalse((run_dir / "report").exists())
+
+
+class RealRules(unittest.TestCase):
+    """The real roadmap_rules.json names only real outcomes, has no cycle, and marks every link's basis."""
+
+    def test_dependencies(self):
+        rules = roadmap.load_rules()
+        csf = {s["subcategory_id"] for s in json.loads((ROOT / "data/csf/csf2_core.json").read_text())["subcategories"]}
+        ai = {s["subcategory_id"] for f in json.loads((ROOT / "data/ai/ai_rmf_core.json").read_text())["functions"]
+              for s in f["subcategories"]}
+        for d in rules["roadmap"]["dependencies"]:
+            self.assertIn(d["prerequisite"], csf | ai, d)
+            self.assertIn(d["dependant"], csf | ai, d)
+            self.assertIn(d["basis"], ("NIST-stated", "own judgement"), d)
+            self.assertTrue(d["why"], d)
+        phases = [p["id"] for p in rules["roadmap"]["phases"]["order"]]
+        self.assertTrue(set(rules["roadmap"]["phases"]["first_phase"].values()) <= set(phases))
+        self.assertEqual(set(rules["roadmap"]["phases"]["first_phase"]), set(rules["roadmap"]["priority_order"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
