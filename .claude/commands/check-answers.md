@@ -19,4 +19,5 @@ One workbook: `.venv/bin/python ./scripts/check_answers.py <run_dir> [--xlsx <pa
 
 ## Done
 Tell the user the summary lines and where the files are: `merge_note.md` (cells to settle in the merged workbook,
-after a merge) and `follow_up.md` (send each team its section, then run this again).
+after a merge) and `follow_up.md` (send each team its section, then run this again). "Ready to score" means
+`filled_questionnaire_<Org>.xlsx` was saved for scoring.

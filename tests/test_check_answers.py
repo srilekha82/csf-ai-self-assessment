@@ -69,6 +69,24 @@ class CheckAnswers(unittest.TestCase):
         self.assertIn("(Status)", lines["RC.RP-01"])
         self.assertIn("## Security", note)                          # PR.AA: IT first; GV.PO: Security first
         self.assertNotIn("Board reviews", note)                     # never the answers
+        self.assertIn("Not ready to score: 2 rows without a valid Status", p.stdout)
+        self.assertFalse((self.run_dir / "filled_questionnaire_Mini.xlsx").exists())
+
+    def test_ready_to_score(self):
+        filled = self.run_dir / "filled_questionnaire_Mini.xlsx"
+        filled.write_text("an old copy")                            # removed when a Status is blank again
+        script("check_answers.py", self.run_dir)
+        self.assertFalse(filled.exists())
+        wb = openpyxl.load_workbook(self.book)
+        ws = wb["CSF Questionnaire"]
+        cols = {c.value: c.column for c in ws[2] if c.value}
+        for n in range(3, ws.max_row + 1):
+            if ws.cell(n, cols["Subcategory"]).value in ("GV.PO-01", "RC.RP-01"):
+                ws.cell(n, cols["Status"], value="1 Not done or ad hoc")
+        wb.save(self.book)
+        p = script("check_answers.py", self.run_dir)
+        self.assertIn("Ready to score: filled_questionnaire_Mini.xlsx", p.stdout)   # other problems do not stop it
+        self.assertEqual(filled.read_bytes(), self.book.read_bytes())
 
     def test_answer_below_prompt_counts(self):
         wb = openpyxl.load_workbook(self.book)
