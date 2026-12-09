@@ -35,11 +35,10 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import REPO_ROOT  # noqa: E402
+from config import REPORT_TEMPLATES as TEMPLATES, run_file  # noqa: E402
 import audit  # noqa: E402
 import roadmap  # noqa: E402
 
-TEMPLATES = REPO_ROOT / "templates" / "report"
 FRAMEWORKS = roadmap.FRAMEWORKS
 esc = html.escape
 
@@ -351,7 +350,7 @@ def make_report(run_dir, rules: dict) -> dict:
     run_dir = Path(run_dir)
     rm = rules["roadmap"]
     org, iso = run_identity(run_dir)
-    paths = {f: roadmap.profile_path(run_dir, f, org, rules) for f in FRAMEWORKS}
+    paths = {f: roadmap.profile_path(run_dir, f) for f in FRAMEWORKS}
     missing = [p.name for p in paths.values() if not p.is_file()]
     if missing:
         raise FileNotFoundError(rm["texts"]["missing_profiles"].format(files=", ".join(missing)))
@@ -364,8 +363,8 @@ def make_report(run_dir, rules: dict) -> dict:
     if not iso:
         iso = date.fromtimestamp(paths["csf"].stat().st_mtime).isoformat()
     org_name = org.replace("_", " ")
-    names = {k: rm["outputs"][k].format(org=org) for k in ("hub", *FRAMEWORKS)}
-    out_dir = run_dir / rm["outputs"]["folder"]
+    names = {k: run_file(run_dir, key).name for k, key in (("hub", "hub"), *((f, f"{f}_report") for f in FRAMEWORKS))}
+    out_dir = run_file(run_dir, "report_dir")
     out_dir.mkdir(exist_ok=True)
     common = {"org": esc(org_name), "style": style_block(rules),
               "self_rated": esc(rm["texts"]["self_rated"].format(org=org_name, date=nice_date(iso)))}

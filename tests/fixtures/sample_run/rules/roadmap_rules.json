@@ -1,5 +1,5 @@
 {
-  "description": "Rules and texts for the roadmap and the reports (roadmap.py, report.py). priority_order: the priorities, most urgent first. phases: the phase list in order (id, label) and the first phase of each priority; a subcategory's later steps go one phase on each, the last phase holds the rest. top_gaps: how many gaps the hub's key points list. dependencies: prerequisite links between outcomes (the prerequisite's steps come no later than its dependant's), each with its basis (NIST-stated: NIST's text names the other function or outcome; own judgement: drafted by us) and why. heatmap: the share of a cell (x of y) at or above which each level colour is used. profiles: the final profiles' file names, sheet and the column headers read. detail_columns: the profile columns shown when a row is clicked. outputs: the report folder and file names. texts: the fixed wording on the pages.",
+  "description": "Rules and texts for the roadmap and the reports (roadmap.py, report.py). priority_order: the priorities, most urgent first. phases: the phase list in order (id, label) and the first phase of each priority; a subcategory's later steps go one phase on each, the last phase holds the rest. top_gaps: how many gaps the hub's key points list. dependencies: prerequisite links between outcomes (the prerequisite's steps come no later than its dependant's), each with its basis (NIST-stated: NIST's text names the other function or outcome; own judgement: drafted by us) and why. heatmap: the share of a cell (x of y) at or above which each level colour is used. profiles: the column headers read from each final profile. detail_columns: the profile columns shown when a row is clicked. texts: the fixed wording on the pages.",
   "priority_order": ["Critical", "High", "Medium", "Low"],
   "phases": {
     "order": [
@@ -65,8 +65,6 @@
   },
   "profiles": {
     "csf": {
-      "file": "csf_profile_{org}_self_rated.xlsx",
-      "sheet": "Current and Target Profile",
       "columns": {
         "id": "CSF Outcome (Function, Category, or Subcategory)",
         "description": "CSF Outcome Description",
@@ -82,8 +80,6 @@
       }
     },
     "ai_rmf": {
-      "file": "ai_rmf_profile_{org}_self_rated.xlsx",
-      "sheet": "AI RMF Profile",
       "columns": {
         "id": "AI RMF (Function, Category,SubCategory)",
         "description": "Outcome Description",
@@ -101,12 +97,6 @@
     "csf": ["Current Internal Practices", "Current Roles and Responsibilities", "Target Roles and Responsibilities",
             "Current Selected Informative References", "Target Selected Informative References", "Notes", "Considerations"],
     "ai_rmf": ["Current State", "Target State", "Current Evidence / Controls in Place", "Notes"]
-  },
-  "outputs": {
-    "folder": "report",
-    "hub": "hub_{org}_self_rated.html",
-    "csf": "csf_report_{org}_self_rated.html",
-    "ai_rmf": "ai_rmf_report_{org}_self_rated.html"
   },
   "texts": {
     "framework": {"csf": "CSF 2.0", "ai_rmf": "AI RMF 1.0"},

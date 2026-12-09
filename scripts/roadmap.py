@@ -31,11 +31,8 @@ from pathlib import Path
 import openpyxl
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import COMMON  # noqa: E402
+from config import PROFILE_SHEETS, REPORT_STYLE, ROADMAP_RULES, SCORING_RULES, run_file  # noqa: E402
 
-ROADMAP_RULES = COMMON / "roadmap_rules.json"
-REPORT_STYLE = COMMON / "report_style.json"
-SCORING_RULES = COMMON / "scoring_rules.json"
 FRAMEWORKS = ("csf", "ai_rmf")
 
 CSF_SUB, CSF_CAT, CSF_FN = re.compile(r"^[A-Z]{2}\.[A-Z]{2}-\d{2}$"), re.compile(r"^[A-Z]{2}\.[A-Z]{2}$"), re.compile(r"^[A-Z]{2}$")
@@ -135,8 +132,9 @@ def classify(framework: str, raw_id: str):
     return None, raw_id, None, None
 
 
-def profile_path(run_dir, framework: str, org: str, rules: dict) -> Path:
-    return Path(run_dir) / rules["roadmap"]["profiles"][framework]["file"].format(org=org)
+def profile_path(run_dir, framework: str) -> Path:
+    """The final (accepted) profile of the run (config.py RUN_FILES)."""
+    return run_file(run_dir, f"{framework}_profile")
 
 
 def read_profile(path, framework: str, rules: dict) -> dict:
@@ -147,7 +145,7 @@ def read_profile(path, framework: str, rules: dict) -> dict:
     colours = rules["style"]["function_colours"][framework]
     scoring_texts = rules["scoring"]["texts"]
     who_re = template_regex(scoring_texts["current_state"].split("{how}")[-1].strip(), who=".+")
-    ws = openpyxl.load_workbook(path)[spec["sheet"]]
+    ws = openpyxl.load_workbook(path)[PROFILE_SHEETS[framework]]
     header = {header_key(c.value): c.column - 1 for c in ws[1] if c.value is not None}
     missing = [h for h in list(spec["columns"].values()) + rules["roadmap"]["detail_columns"][framework]
                if header_key(h) not in header]

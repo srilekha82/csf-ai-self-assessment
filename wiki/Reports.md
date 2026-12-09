@@ -20,6 +20,9 @@ In `<run_dir>/report/` (a rerun replaces them):
 Each page is one self-contained HTML file: the charts are SVG drawn by the script, the tabs and clicks plain
 JavaScript, no outside library or web font, so it opens offline and prints cleanly (both tabs print).
 
+The file names, the report folder and the layouts' folder are in `scripts/config.py` (`RUN_FILES`, `REPORT_TEMPLATES`),
+like every other path.
+
 ## What counts
 A subcategory counts when the profile has it Included (Yes) with a current and a target level. Included No (Not
 applicable) is left out of every chart, count and step. Function and category rows are headings only.

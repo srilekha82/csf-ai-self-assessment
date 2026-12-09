@@ -46,7 +46,7 @@ class SampleRoadmap(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rules = frozen_rules()
-        cls.profiles = {f: roadmap.read_profile(EXPECTED / roadmap.profile_path("", f, "Sample", cls.rules).name, f,
+        cls.profiles = {f: roadmap.read_profile(EXPECTED / roadmap.profile_path("Sample_2026-12-09", f).name, f,
                                                 cls.rules) for f in roadmap.FRAMEWORKS}
         cls.outcomes = [o for f in roadmap.FRAMEWORKS for o in cls.profiles[f]["outcomes"]]
         cls.steps = roadmap.build_roadmap(cls.outcomes, cls.rules)
