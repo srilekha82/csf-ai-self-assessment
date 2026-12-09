@@ -101,7 +101,7 @@ RMF and External AI banks. Steps 1-6 below are done; kept as a record.
   missing; no agent reads documents or drafts answers (dropped 2026-12-07).
 - Every client step gets both a Claude command and the Python steps (decided 2026-12-07): prefill (SoA and the six
   prefill questions), then people fill and save the workbook, then merge and completeness check, scoring, profiles.
-- Scoring design (agreed with the user 2026-12-09; summary per category and function still open). Reads only
+- Scoring design (agreed with the user 2026-12-09). Reads only
   `filled_questionnaire_<Org>.xlsx` (the check writes it when every Status is valid).
   - Current level = Status, lowered by rules: 2+ needs How you do it (not only the prompt), else 1; 3+ needs Evidence,
     not only the SoA's text, and Who does it, else 2. Level 4 cannot be checked by a rule: it stands, marked for review.
@@ -116,7 +116,18 @@ RMF and External AI banks. Steps 1-6 below are done; kept as a record.
     data; OT: people, operations, systems; finance: people, data, operations; SaaS: data, operations, systems).
   - The profile marks lowered levels and level 4 claims in colour, with a line in Notes; a reviewer edits the profile,
     and has the last word (scoring does not overwrite a profile unless --replace). "self_rated" in the file name.
+  - Profile columns: levels as numbers (1-4); Priority in Current and Target Priority; How you do it, Who does it and
+    Evidence in the Current columns; Target Policies and the kind of evidence from a per-level table (scoring data
+    file); Target Practices = the row's bullets, Target Roles = Suggested team, Target References = the row's
+    Examples / evidence line, CIS ids (AI rows), ISO 27001 controls for every client and PCI DSS for clients holding
+    it (crosswalks); Notes = why that priority and target, lowered levels, level 4 for review; Considerations (CSF) =
+    the External AI answer. Function and category rows stay headings: the roll-up is decided with the Stage 3 report.
+  - Draft, then final: scoring writes the two profiles as `_draft`; the reviewer edits them; `score.py --accept`
+    saves them under their final names, the only files Stage 3 reads. Document the whole Stage 2 flow properly once
+    Stage 3 is done.
   - Rules and texts in a scoring data file, not in code.
+- After Stage 3: `run.py`, a command-line orchestrator over every client step (shows where a run is, runs the next
+  step, stops at the person steps: filling, review). Built last, over the finished scripts (agreed 2026-12-09).
 - Write the two profile XLS files (`templates/`).
 
 ## Stage 3: reports — rebuild after Stage 2
