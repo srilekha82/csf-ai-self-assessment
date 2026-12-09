@@ -6,7 +6,7 @@
       "GV": "#F9F49D", "ID": "#4BB2E0", "PR": "#9292EA", "DE": "#FAB746", "RS": "#F97367", "RC": "#7DF49F"
     },
     "ai_rmf": {
-      "source": "AI RMF profile template (templates/ai_rmf_profile_template.xlsx), function row fills; not yet confirmed against NIST AI 100-1",
+      "source": "AI RMF profile template (templates/ai_rmf_profile_template.xlsx), function row fills; checked by the user against NIST AI 100-1",
       "GOVERN": "#4A90B8", "MAP": "#5BB5A2", "MEASURE": "#D4A017", "MANAGE": "#2B4F8C"
     }
   },
