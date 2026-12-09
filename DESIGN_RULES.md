@@ -175,8 +175,8 @@ Decided by the user 2026-12-08.
   questions. Stage 1 sets each row's hidden question type and confidence from the certifications held only
   (`confirmatory`, LOW where a certification relates to the subcategory); the questions are the same with or
   without a certification, and a `confirmatory` row starts with a ✓ line saying a short answer naming the evidence
-  is enough (decided by the user 2026-12-07). Status is never pre-filled. `sector_bumps` raise a row's priority one level in
-  Stage 2; they no longer add questions. CSET links sector questions to CSF 2.0 only for finance (ACET) and SaaS / cloud (SSG IT); CSET's
+  is enough (decided by the user 2026-12-07). Status is never pre-filled. `sector_bumps` mark a sector's key subcategories; they
+  add no questions and are not used for priority for now (decided by the user 2026-12-09). CSET links sector questions to CSF 2.0 only for finance (ACET) and SaaS / cloud (SSG IT); CSET's
   health (HHS 405d) and OT (SP 800-82, ISA/IEC 62443) sets are not linked to CSF 2.0 in its public source, so other
   sectors get CSET's CSF 2.0 question only and the sector sets priority (decided by the user 2026-12-04). A CSET sector
   question linked to several subcategories is a bullet under the first only.

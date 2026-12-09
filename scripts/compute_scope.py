@@ -21,7 +21,7 @@ For each subcategory it works out a STATE (a fact) and looks up its type in scop
   no certification / no related control      no_cert / no_mapping
   related controls of a certification held   mapped
 With several certifications, the most demanding type wins. `sector_bumps` mark the subcategories that matter most in
-the client's sector (sector_bump: true): Stage 2 raises their priority one level.
+the client's sector (sector_bump: true): not used for priority for now (data/csf/scope_rules.json).
 """
 
 import argparse

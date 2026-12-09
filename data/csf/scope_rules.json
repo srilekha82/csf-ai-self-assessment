@@ -1,8 +1,8 @@
 {
-  "description": "How much to ask per CSF subcategory, read by compute_scope.py. function_order: the order of the CSF functions. function_states and states: each subcategory's state (GOVERN, no certification, no related control, related controls of a certification held) and the hidden question type and confidence it gets. frames: the fallback question and evidence line for a subcategory the bank has no question for. sector_bumps: the subcategories whose priority is raised for a sector. soa: the ISO 27001 controls an SoA may list.",
+  "description": "How much to ask per CSF subcategory, read by compute_scope.py. function_order: the order of the CSF functions. function_states and states: each subcategory's state (GOVERN, no certification, no related control, related controls of a certification held) and the hidden question type and confidence it gets. frames: the fallback question and evidence line for a subcategory the bank has no question for. sector_bumps: the subcategories that matter most per sector (not used for now). soa: the ISO 27001 controls an SoA may list.",
   "function_order": ["GV", "ID", "PR", "DE", "RS", "RC"],
   "sector_bumps": {
-    "description": "The areas that matter most in a sector: their finding is raised one priority level in Stage 2 (compute_scope.py marks them sector_bump). Maintainer judgement.",
+    "description": "The areas that matter most in a sector (compute_scope.py marks them sector_bump). Not used for now: scoring takes priority from impacts, data sensitivity, business criticality and sector, with no raise; kept to add later if results need it (decided by the user 2026-12-09). Maintainer judgement.",
     "finance": ["DE.CM-01", "PR.DS-01", "PR.DS-02", "RS.MI-01"],
     "healthcare": ["ID.RA-01", "PR.DS-01", "PR.DS-02", "RC.RP-01"],
     "manufacturing_ot": ["DE.CM-01", "PR.PS-01", "RC.RP-01", "RS.MI-01"],
