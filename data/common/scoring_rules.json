@@ -1,0 +1,17 @@
+{
+  "description": "Rules for scoring (score.py). target_levels: per target level 2-4, what it requires (Target Policies, Processes) and the kind of evidence that proves it (also the roadmap's 'What proves it'); a target is never 1.",
+  "target_levels": {
+    "2": {
+      "requires": "A policy, procedure or plan is written, approved and shared with the people who follow it",
+      "evidence": "The approved document, with its owner and date"
+    },
+    "3": {
+      "requires": "Done as written, every time, by a named owner",
+      "evidence": "Records that show it is done: logs, tickets, sign-offs, review minutes"
+    },
+    "4": {
+      "requires": "As level 3, and measured or tested on a schedule, with changes made from what is found",
+      "evidence": "Measures or test results over time, and records of the changes made from them"
+    }
+  }
+}
