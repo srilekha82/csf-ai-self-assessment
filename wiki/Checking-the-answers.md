@@ -32,7 +32,10 @@ below the prompt counts. Which levels need a process or evidence, and each probl
 `follow_up`.
 
 `follow_up.md` in the run folder has a section per team (the first team in Suggested team), each row's id and its
-problems, never the answers. The script stops, writing nothing, if the workbook's hidden Run sheet names another run.
+problems, never the answers. When every Status is filled and valid, the checked workbook (the merged one, after a
+merge) is saved as `filled_questionnaire_<Org>.xlsx`, the only workbook scoring reads; while any Status is blank or
+invalid, that file is not written, and an earlier one is removed. Other problems (no evidence, no reason) do not stop
+it. The script stops, writing nothing, if the workbook's hidden Run sheet names another run.
 
 ## Run it
 With Claude: `/check-answers runs/<Org>_<date>` (it asks for the copies, if any).

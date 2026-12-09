@@ -133,7 +133,8 @@ def org_slug(org: str) -> str:
 
 
 RUN_FILES = {"csf_intake": "csf_intake_{org}.json", "ai_intake": "ai_intake_{org}.json",
-             "prefill_answers": "prefill_answers_{org}.json", "questionnaire": "questionnaire_{org}.xlsx"}
+             "prefill_answers": "prefill_answers_{org}.json", "questionnaire": "questionnaire_{org}.xlsx",
+             "filled_questionnaire": "filled_questionnaire_{org}.xlsx"}
 
 
 def run_file(run_dir, kind: str) -> Path:

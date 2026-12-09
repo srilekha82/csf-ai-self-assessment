@@ -9,7 +9,8 @@ Input:     the filled workbook (default <run_dir>/questionnaire_<Org>.xlsx), or 
            that are shown; the rules and texts (data/common/questionnaire_text.json follow_up, status_values,
            impact_columns; the prompt marker, data/common/prefill_rules.json shading.prompt_starts)
 Output:    <run_dir>/follow_up.md: per team (the first in Suggested team), each row's id and its problems. Never the
-           answers. The workbook is not changed.
+           answers. The workbook is not changed. When every Status is filled and valid, a copy of it as
+           <run_dir>/filled_questionnaire_<Org>.xlsx, the only workbook scoring reads; otherwise that copy is removed.
 
 Usage: .venv/bin/python ./scripts/check_answers.py <run_dir> [<copy.xlsx> ...]      (copies: merged, then checked)
        .venv/bin/python ./scripts/check_answers.py <run_dir> --xlsx PATH             (one workbook elsewhere)
@@ -23,6 +24,7 @@ Exit 1, writing nothing, if the workbook is missing or its hidden Run sheet name
 
 import argparse
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -70,9 +72,9 @@ def problems(row: dict) -> list[str]:
     return found
 
 
-def check(wb) -> tuple[int, dict]:
-    """(rows checked, {team: [(sheet, row id, problems)]})."""
-    total, follow = 0, {}
+def check(wb) -> tuple[int, int, dict]:
+    """(rows checked, rows whose Status is blank or invalid, {team: [(sheet, row id, problems)]})."""
+    total, unscorable, follow = 0, 0, {}
     for title in SHEETS:
         if title not in wb.sheetnames or wb[title].sheet_state != "visible":
             continue
@@ -83,10 +85,11 @@ def check(wb) -> tuple[int, dict]:
             if not text(row.get("Subcategory")):
                 continue
             total += 1
+            unscorable += text(row.get(STATUS)) not in TEXT["status_values"]
             if found := problems(row):
                 team = text(row.get(TEAM)).split(",")[0].strip() or "No suggested team"
                 follow.setdefault(team, []).append((title.removesuffix(" Questionnaire"), row["Subcategory"], found))
-    return total, follow
+    return total, unscorable, follow
 
 
 def note(book: Path, total: int, follow: dict) -> str:
@@ -119,7 +122,7 @@ def main():
         sys.exit(f"[check_answers] ERROR: {book.name} is not this run's questionnaire (its Run sheet names "
                  f"{run.get('run_folder')!r}, not {run_dir.name!r}). Nothing written.")
     ev = audit.begin(audit.run_log(run_dir), "check_answers", {"run_dir": str(run_dir), "xlsx": str(book)})
-    total, follow = check(wb)
+    total, unscorable, follow = check(wb)
     counts = {}
     for rows in follow.values():
         for _, _, found in rows:
@@ -131,7 +134,15 @@ def main():
     todo = sum(map(len, follow.values()))
     detail = f"{total} rows: {total - todo} complete, {todo} to follow up" + \
         (f" ({', '.join(f'{n} {k.lower()}' for k, n in counts.items())})" if counts else "")
-    ev.finish(inputs=[book], outputs=[out], detail=detail)
+    filled = run_file(run_dir, "filled_questionnaire")
+    if unscorable:
+        filled.unlink(missing_ok=True)
+        detail += f". Not ready to score: {unscorable} rows without a valid Status"
+    else:
+        if book.resolve() != filled.resolve():
+            shutil.copy(book, filled)
+        detail += f". Ready to score: {filled.name}"
+    ev.finish(inputs=[book], outputs=[out] + ([filled] if not unscorable else []), detail=detail)
     print(f"[check_answers] {detail}. List per team: {out}")
 
 
