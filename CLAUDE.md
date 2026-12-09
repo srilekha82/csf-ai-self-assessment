@@ -26,6 +26,7 @@ user, report the scripts' summary lines; do not read the client's intake, SoA or
 - **Has the wiki drifted from the code?** `/docs-check` (reports only).
 - **The same client run as Python steps:** `wiki/Making-a-questionnaire.md`, "With Python".
 - **Before people fill it (Stage 2):** `/prefill <run_dir>` (the prefill questions, SoA, then the prefill).
+- **After people fill it (Stage 2):** `/check-answers <run_dir>` (what is missing, per team, in `follow_up.md`).
 - **Maturity XLS (Stage 2):** not built yet.
 
 ## Never
