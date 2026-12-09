@@ -1,0 +1,44 @@
+{
+ "ai_in_use": "some",
+ "role": "consumer",
+ "roles_asked_as": [
+  "consumer"
+ ],
+ "foundation_roles_asked_as": [
+  "consumer"
+ ],
+ "producer_flags": [],
+ "ai_areas": [
+  "vendor_ai",
+  "invisible_usage",
+  "input",
+  "output"
+ ],
+ "usage_note": "Role consumer; AI areas: Vendor AI, Shadow AI, LLM input, LLM output",
+ "banks": {
+  "foundation": [
+   {
+    "subcategory_id": "GOVERN 1.3",
+    "questions": 2,
+    "reason": "Picked by role (consumer)"
+   },
+   {
+    "subcategory_id": "GOVERN 4.2",
+    "questions": 3,
+    "reason": "Picked by role (consumer)"
+   }
+  ],
+  "areas": [
+   {
+    "subcategory_id": "MANAGE 3.1",
+    "questions": 1,
+    "reason": "Picked by role (consumer); areas Vendor AI"
+   },
+   {
+    "subcategory_id": "MANAGE 3.2",
+    "questions": 0,
+    "reason": "No question of this subcategory applies to the client's role, flags or AI areas"
+   }
+  ]
+ }
+}

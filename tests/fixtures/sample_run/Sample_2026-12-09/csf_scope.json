@@ -1,0 +1,99 @@
+[
+ {
+  "subcategory_id": "GV.PO-01",
+  "question_type": "full_discovery",
+  "state": "govern",
+  "reason": "GV function \u2014 always full_discovery",
+  "confidence": "high",
+  "mapped_controls": [
+   "Annex A Controls: 5.1",
+   "Annex A Controls: 5.37",
+   "Annex A Controls: 6.1",
+   "Annex A Controls: 6.2",
+   "Annex A Controls: 6.4",
+   "Annex A Controls: 6.5",
+   "Annex A Controls: 6.7",
+   "Annex A Controls: 6.8",
+   "Mandatory Clause: 5.2"
+  ],
+  "sector_bump": false
+ },
+ {
+  "subcategory_id": "GV.SC-10",
+  "question_type": "full_discovery",
+  "state": "govern",
+  "reason": "GV function \u2014 always full_discovery",
+  "confidence": "high",
+  "mapped_controls": [
+   "Annex A Controls: 5.19",
+   "Annex A Controls: 5.20",
+   "Annex A Controls: 5.21",
+   "Annex A Controls: 5.22",
+   "Mandatory Clause: 6.1.1",
+   "Mandatory Clause: 6.1.2",
+   "Mandatory Clause: 6.1.3"
+  ],
+  "sector_bump": false
+ },
+ {
+  "subcategory_id": "ID.RA-03",
+  "question_type": "confirmatory",
+  "state": "mapped",
+  "reason": "iso27001: related controls (OLIR) \u2014 assumed covered; the SoA is checked in Stage 2",
+  "confidence": "low",
+  "mapped_controls": [
+   "Annex A Controls: 5.22",
+   "Annex A Controls: 5.7",
+   "Annex A Controls: 8.16",
+   "Mandatory Clause: 6.1.1",
+   "Mandatory Clause: 6.1.2",
+   "Mandatory Clause: 6.1.3"
+  ],
+  "sector_bump": false
+ },
+ {
+  "subcategory_id": "PR.AA-05",
+  "question_type": "confirmatory",
+  "state": "mapped",
+  "reason": "iso27001: related controls (OLIR) \u2014 assumed covered; the SoA is checked in Stage 2",
+  "confidence": "low",
+  "mapped_controls": [
+   "Annex A Controls: 5.1",
+   "Annex A Controls: 5.14",
+   "Annex A Controls: 5.15",
+   "Annex A Controls: 5.16",
+   "Annex A Controls: 5.17",
+   "Annex A Controls: 5.18",
+   "Annex A Controls: 5.3",
+   "Annex A Controls: 8.18",
+   "Annex A Controls: 8.2",
+   "Annex A Controls: 8.3",
+   "Annex A Controls: 8.4",
+   "Annex A Controls: 8.5"
+  ],
+  "sector_bump": false
+ },
+ {
+  "subcategory_id": "PR.DS-11",
+  "question_type": "confirmatory",
+  "state": "mapped",
+  "reason": "iso27001: related controls (OLIR) \u2014 assumed covered; the SoA is checked in Stage 2",
+  "confidence": "low",
+  "mapped_controls": [
+   "Annex A Controls: 8.13"
+  ],
+  "sector_bump": false
+ },
+ {
+  "subcategory_id": "RC.RP-01",
+  "question_type": "confirmatory",
+  "state": "mapped",
+  "reason": "iso27001: related controls (OLIR) \u2014 assumed covered; the SoA is checked in Stage 2",
+  "confidence": "low",
+  "mapped_controls": [
+   "Annex A Controls: 5.26",
+   "Annex A Controls: 5.29"
+  ],
+  "sector_bump": true
+ }
+]

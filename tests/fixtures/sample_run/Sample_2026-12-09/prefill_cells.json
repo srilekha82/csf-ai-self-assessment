@@ -1,0 +1,20 @@
+{
+ "CSF Questionnaire": {
+  "GV.PO-01": {
+   "How you do it (process)": "A.5.1 (Implemented)"
+  },
+  "ID.RA-03": {
+   "How you do it (process)": "A.8.16 (Implemented)"
+  },
+  "PR.AA-05": {
+   "How you do it (process)": "A.5.1 (Implemented)\nA.5.16 (Implemented)\nA.5.3 (not applicable): Covered Elsewhere",
+   "Evidence (document / record)": "Identity management procedure v2"
+  },
+  "PR.DS-11": {
+   "How you do it (process)": "In brief: how this supports your recovery commitment of a week or more."
+  },
+  "RC.RP-01": {
+   "How you do it (process)": "A.5.26 (not applicable): Risk Accepted"
+  }
+ }
+}

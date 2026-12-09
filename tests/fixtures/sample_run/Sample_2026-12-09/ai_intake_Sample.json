@@ -1,0 +1,12 @@
+{
+  "ai_in_use": "some",
+  "role": "consumer",
+  "producer": null,
+  "ai_areas": [
+    "vendor_ai",
+    "invisible_usage",
+    "input",
+    "output"
+  ],
+  "ai_energy": "no"
+}

@@ -1,0 +1,52 @@
+[
+ {
+  "row_id": "GOVERN 1.3 + 4.2",
+  "subcategories": [
+   "GOVERN 1.3",
+   "GOVERN 4.2"
+  ],
+  "function": "GOVERN",
+  "label": "Organisation-wide",
+  "question": "Do you have a method for rating the risk and potential harm of the AI you use, that decides how much oversight each system gets?",
+  "bullets": [
+   "how the rating is produced: the criteria (impact, likelihood, business criticality), the method and who gives input",
+   "how the rating sets the level of assessment, testing and oversight before an AI system goes into use",
+   "how ratings are kept comparable across AI systems",
+   "when a rating or harm assessment is revisited: before use, and after a change in how it is used or in the AI itself (e.g. a new version)",
+   "where the results are recorded (e.g. model cards) and who they are shared with (leadership, affected users, customers)"
+  ],
+  "show": "AI risk rating method; ratings and impact assessments per AI system with review dates",
+  "impact": [
+   "data",
+   "process",
+   "assets",
+   "people"
+  ],
+  "question_type": "full_discovery",
+  "confidence": "",
+  "source": "AI RMF Playbook: GOVERN 1.3 \u2014 suggested action 1; GOVERN 1.3 \u2014 suggested action 4; GOVERN 1.3 \u2014 suggested action 3; GOVERN 1.3 \u2014 suggested action 5; GOVERN 4.2 \u2014 suggested action 1; GOVERN 4.2 \u2014 suggested action 3; GOVERN 4.2 \u2014 suggested action 2; GOVERN 4.2 \u2014 suggested action 4",
+  "cis_reference": ""
+ },
+ {
+  "row_id": "MANAGE 3.1",
+  "subcategories": [
+   "MANAGE 3.1"
+  ],
+  "function": "MANAGE",
+  "label": "Vendor AI",
+  "question": "Are the third-party AI, data and services you depend on monitored over time, not only when first taken in?",
+  "bullets": [
+   "AI services and providers re-assessed on a cycle and on change \u2014 each supplier's AI re-assessed on a set cycle and when the supplier changes it"
+  ],
+  "show": "Re-assessment records; monitoring of providers and sources",
+  "impact": [
+   "data",
+   "process",
+   "assets"
+  ],
+  "question_type": "full_discovery",
+  "confidence": "",
+  "source": "AI RMF Playbook: MANAGE 3.1 \u2014 suggested action 3; MANAGE 3.1 \u2014 suggested action 9; MANAGE 3.1 \u2014 suggested action 10",
+  "cis_reference": "LLM-15.6"
+ }
+]

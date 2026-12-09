@@ -1,0 +1,18 @@
+{
+  "description": "Colours and fonts for the profiles (Stage 2) and the reports (Stage 3). function_colours: per CSF and AI RMF function, with its source. level_colours: levels 1-4, one navy and slate scale used by the heatmap, spider charts and roadmap. priority_colours: Critical, High, Medium, Low. review_fills: profile cells a reviewer should look at. fonts: system fonts only, so files open offline.",
+  "function_colours": {
+    "csf": {
+      "source": "NIST CSF 2.0 Organizational Profile template (templates/csf_org_profile_template.xlsx), function row fills",
+      "GV": "#F9F49D", "ID": "#4BB2E0", "PR": "#9292EA", "DE": "#FAB746", "RS": "#F97367", "RC": "#7DF49F"
+    },
+    "ai_rmf": {
+      "source": "AI RMF profile template (templates/ai_rmf_profile_template.xlsx), function row fills; not yet confirmed against NIST AI 100-1",
+      "GOVERN": "#4A90B8", "MAP": "#5BB5A2", "MEASURE": "#D4A017", "MANAGE": "#2B4F8C"
+    }
+  },
+  "level_colours": {"1": "#DCE3EC", "2": "#9FB1C8", "3": "#4F6D92", "4": "#1B2A4A", "none": "#EEF0F3"},
+  "priority_colours": {"Critical": "#8B1E1E", "High": "#C2410C", "Medium": "#B7791F", "Low": "#64748B"},
+  "review_fills": {"lowered": "#FBD38D", "level_4_review": "#FEF3C7"},
+  "text_colours": {"heading": "#1B2A4A", "body": "#1F2937", "muted": "#64748B"},
+  "fonts": {"html": "\"Segoe UI\", Helvetica, Arial, sans-serif", "excel": "Calibri"}
+}

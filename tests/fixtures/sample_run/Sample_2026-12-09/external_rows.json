@@ -1,0 +1,25 @@
+[
+ {
+  "row_id": "ID.RA-03",
+  "subcategories": [
+   "ID.RA-03"
+  ],
+  "function": "ID",
+  "label": "New AI threats not assessed",
+  "question": "Are threats from AI outside your organisation identified and recorded?",
+  "bullets": [
+   "AI-enabled attackers, other organisations' agents and scrapers, AI platforms between you and customers; how often updated"
+  ],
+  "show": "Threat register entries",
+  "impact": [
+   "process",
+   "data",
+   "people"
+  ],
+  "question_type": "full_discovery",
+  "confidence": "",
+  "source": "External AI bank",
+  "cis_reference": "",
+  "threat": "AI outside creates new kinds of threat (AI-enabled attackers, other organisations' agents and scrapers, AI platforms between the organisation and its customers) that threat registers written before AI do not list, so they go unassessed."
+ }
+]
