@@ -70,7 +70,7 @@ scope keep the template's values.
 |---|---|
 | Included, Rationale | from `ai_scope.json`: asked, Yes, "Asked because you use AI" (with the AI areas the stored reason names); not asked, No, the stored reason |
 | Priority | the priority |
-| Applicability Layer | from the role: User, Developer, or Shared for both (`applicability`) |
+| Applicability Layer | from the role: User, Developer, or Shared for both; blank when no role was asked (no AI in use, or not sure) (`applicability`) |
 | Current and Target Maturity | the level and the target |
 | Current State | How you do it, and "Who does it: ..." |
 | Target State | what the target requires, the bullets, "Evidence: ..." (the row's Show line), the CIS ids |

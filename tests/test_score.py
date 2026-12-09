@@ -182,6 +182,12 @@ class SampleRun(unittest.TestCase):
         self.assertEqual(self.profile(CSF_DRAFT, CSF_SHEET, "ID.RA-03", 19),
                          "External AI (New AI threats not assessed): not applicable.")
 
+    def test_no_role_asked_leaves_the_applicability_layer_blank(self):
+        path = self.run_dir / "ai_intake_Sample.json"
+        path.write_text(json.dumps({**json.loads(path.read_text()), "ai_in_use": "unsure", "role": None}))
+        self.assertEqual(run_score(self.run_dir)[0], 0)
+        self.assertIsNone(self.profile(AI_DRAFT, AI_SHEET, "MANAGE 3.1", 6))
+
 
 class SectorFloor(unittest.TestCase):
     """The AI sector floor can overrule the client's own No on people impact; the Notes then say so."""

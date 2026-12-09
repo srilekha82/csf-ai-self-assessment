@@ -1,5 +1,5 @@
 {
-  "description": "Rules and texts for scoring (score.py). target_levels: per target level 2-4, what it requires (Target Policies, Processes) and the kind of evidence that proves it (also the roadmap's 'What proves it'); a target is never 1. lowering: per check, the lowest Status it applies to (a level that fails a check drops to one below it); review_level: the self-rated level marked for review. priority: the levels (lowest first); per impact, the intake answer it reads and the level of each answer (default: any other answer); the level with no impact; the sector's key impact (High there becomes the top level); the AI in use answers for which an AI row also takes the AI system priority (data/ai/severity_rules.json); the words for each intake answer in the Notes. targets: the target level per priority. applicability: the AI RMF Applicability Layer per role (none: no role asked). columns: each profile's header per value, as the templates have them. texts: the profile's fixed wording (Rationale, references, Notes, Considerations, the AI RMF state cells).",
+  "description": "Rules and texts for scoring (score.py). target_levels: per target level 2-4, what it requires (Target Policies, Processes) and the kind of evidence that proves it (also the roadmap's 'What proves it'); a target is never 1. lowering: per check, the lowest Status it applies to (a level that fails a check drops to one below it); review_level: the self-rated level marked for review. priority: the levels (lowest first); per impact, the intake answer it reads and the level of each answer (default: any other answer); the level with no impact; the sector's key impact (High there becomes the top level); the AI in use answers for which an AI row also takes the AI system priority (data/ai/severity_rules.json); the words for each intake answer in the Notes. targets: the target level per priority. applicability: the AI RMF Applicability Layer per role (none: no role asked, as when the client does not use AI; blank). columns: each profile's header per value, as the templates have them. texts: the profile's fixed wording (Rationale, references, Notes, Considerations, the AI RMF state cells).",
   "target_levels": {
     "2": {
       "requires": "A policy, procedure or plan is written, approved and shared with the people who follow it",
@@ -35,7 +35,7 @@
     }
   },
   "targets": {"Critical": 4, "High": 3, "Medium": 3, "Low": 2},
-  "applicability": {"consumer": "User", "producer": "Developer", "both": "Shared", "none": "User"},
+  "applicability": {"consumer": "User", "producer": "Developer", "both": "Shared", "none": ""},
   "columns": {
     "csf": {
       "id": "CSF Outcome (Function, Category, or Subcategory)",
