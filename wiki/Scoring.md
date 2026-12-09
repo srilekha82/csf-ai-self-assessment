@@ -62,7 +62,7 @@ scope keep the template's values.
 | Target CSF Tier, Target Policies | the target and what it requires |
 | Target Practices | the row's bullets, else NIST's examples |
 | Target Roles | Suggested team |
-| Target References | ISO 27001 Annex A controls of the crosswalk; PCI DSS if held; the row's CIS ids |
+| Target References | ISO 27001 Annex A controls of the crosswalk; PCI DSS if held; CIS Controls v8.1 from NIST's CSF -> CIS crosswalk (`olir_cis_v81.json`) |
 | Notes | priority and why, the level lowered or for review, the joined row |
 | Considerations | the External AI answer for the same outcome: "External AI (threat): level n." |
 

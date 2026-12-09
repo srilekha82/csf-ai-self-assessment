@@ -10,7 +10,7 @@ Called by: /score, or from the shell
 Input:     <run_dir>/filled_questionnaire_<Org>.xlsx (check_answers.py; its CSF, AI RMF, External AI and AI systems
            sheets), the rows behind its sheets (csf_rows.json, ai_rows.json, external_rows.json), csf_scope.json and
            ai_scope.json, both intakes, and if present soa_parsed.json (read_soa.py) and prefill_cells.json
-           (prefill.py); the ISO 27001 crosswalk, and PCI DSS if the client holds it (data/csf/crosswalks/); the
+           (prefill.py); the ISO 27001 and CIS v8.1 crosswalks, and PCI DSS if the client holds it (data/csf/crosswalks/); the
            profile templates (templates/); data/common/scoring_rules.json, data/common/report_style.json
            (review_fills), data/ai/severity_rules.json (ai_priority.py), data/ai/area_client_labels.json
 Output:    <run_dir>/csf_profile_<Org>_self_rated_draft.xlsx, ai_rmf_profile_<Org>_self_rated_draft.xlsx and
@@ -243,6 +243,7 @@ def score(run_dir: Path, book: Path) -> tuple[dict, list[Path], list[Path]]:
            if c["control_id"].startswith(ANNEX)} if soa_doc else set()
     prefill = load(run_dir / "prefill_cells.json") or {}
     iso = json.loads((CROSSWALKS / "olir_iso27001.json").read_text())["csf_to_controls"]
+    cis = json.loads((CROSSWALKS / "olir_cis_v81.json").read_text())["csf_to_controls"]
     pci = json.loads((CROSSWALKS / "olir_pcidss.json").read_text())["csf_to_controls"] \
         if "pci_dss" in intake.get("certs", []) else None
     inputs = [book, *(run_dir / f for f in ROWS.values()), run_dir / "csf_scope.json", run_dir / "ai_scope.json",
@@ -327,8 +328,9 @@ def score(run_dir: Path, book: Path) -> tuple[dict, list[Path], list[Path]]:
             pci_ids = sorted({c for s in row["subcategories"] for c in pci.get(s, [])}, key=numbered)
             if pci_ids:
                 target_refs.append(texts["references_pci"].format(controls=", ".join(pci_ids)))
-        if text(row.get("cis_reference")):
-            target_refs.append(texts["references_cis"].format(ids=row["cis_reference"]))
+        cis_ids = sorted({c for s in row["subcategories"] for c in cis.get(s, [])}, key=numbered)
+        if cis_ids:
+            target_refs.append(texts["references_cis_csf"].format(ids=", ".join(cis_ids)))
         for sid in row["subcategories"]:
             placed = csf.put(sid, {
                 "included": "Yes", "rationale": texts["rationale_csf"], "priority": priority,
