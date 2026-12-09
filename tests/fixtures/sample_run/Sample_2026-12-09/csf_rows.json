@@ -1,0 +1,117 @@
+[
+ {
+  "row_id": "GV.PO-01",
+  "subcategories": [
+   "GV.PO-01"
+  ],
+  "function": "GV",
+  "label": "Govern \u203a Policy",
+  "question": "Is policy for managing cybersecurity risks established based on organizational context, cybersecurity strategy, and priorities and communicated and enforced?",
+  "bullets": [],
+  "show": "Create, disseminate, and maintain an understandable, usable risk management policy with statements of management intent, expectations, and direction; Periodically review policy and supporting processes and procedures to ensure that they align with risk management strategy objectives and priorities, as well as the high-level direction of the cybersecurity policy; Require approval from senior management on policy; Communicate cybersecurity risk management policy and supporting processes and procedures across the organization; Require personnel to acknowledge receipt of policy when first hired, annually, and whenever policy is updated",
+  "impact": [
+   "people",
+   "process"
+  ],
+  "question_type": "full_discovery",
+  "confidence": "High",
+  "source": "CSET NCSF_V2: 17893",
+  "cis_reference": ""
+ },
+ {
+  "row_id": "GV.SC-10",
+  "subcategories": [
+   "GV.SC-10"
+  ],
+  "function": "GV",
+  "label": "Govern \u203a Cybersecurity Supply Chain Risk Management",
+  "question": "Do cybersecurity supply chain risk management plans include provisions for activities that occur after the conclusion of a partnership or service agreement?",
+  "bullets": [],
+  "show": "Establish processes for terminating critical relationships under both normal and adverse circumstances; Define and implement plans for component end-of-life maintenance support and obsolescence; Verify that supplier access to organization resources is deactivated promptly when it is no longer needed; Verify that assets containing the organization's data are returned or properly disposed of in a timely, controlled, and safe manner; Develop and execute a plan for terminating or transitioning supplier relationships that takes supply chain security risk and resiliency into account; Mitigate risks to data and systems created by supplier termination; Manage data leakage risks associated with supplier termination",
+  "impact": [
+   "data",
+   "process",
+   "assets"
+  ],
+  "question_type": "full_discovery",
+  "confidence": "High",
+  "source": "CSET NCSF_V2: 17907",
+  "cis_reference": ""
+ },
+ {
+  "row_id": "ID.RA-03",
+  "subcategories": [
+   "ID.RA-03"
+  ],
+  "function": "ID",
+  "label": "Identify \u203a Risk Assessment",
+  "question": "The organization identifies and records internal and external threats.",
+  "bullets": [],
+  "show": "Use cyber threat intelligence to maintain awareness of the types of threat actors likely to target the organization and the TTPs they are likely to use; Perform threat hunting to look for signs of threat actors within the environment; Implement processes for identifying internal threat actors",
+  "impact": [
+   "process",
+   "assets"
+  ],
+  "question_type": "confirmatory",
+  "confidence": "LOW \u2014 assessor verification required",
+  "source": "CSET NCSF_V2: 17917",
+  "cis_reference": ""
+ },
+ {
+  "row_id": "PR.AA-05",
+  "subcategories": [
+   "PR.AA-05"
+  ],
+  "function": "PR",
+  "label": "Protect \u203a Identity Management, Authentication, and Access Control",
+  "question": "Are access permissions, entitlements, and authorizations defined in a policy, managed, enforced, and reviewed, and do they incorporate the principles of least privilege and separation of duties?",
+  "bullets": [],
+  "show": "Review logical and physical access privileges periodically and whenever someone changes roles or leaves the organization, and promptly rescind privileges that are no longer needed; Take attributes of the requester and the requested resource into account for authorization decisions (e.g., geolocation, day/time, requester endpoint's cyber health); Restrict access and privileges to the minimum necessary (e.g., zero trust architecture); Periodically review the privileges associated with critical business functions to confirm proper separation of duties",
+  "impact": [
+   "people",
+   "data",
+   "assets"
+  ],
+  "question_type": "confirmatory",
+  "confidence": "LOW \u2014 assessor verification required",
+  "source": "CSET NCSF_V2: 17933",
+  "cis_reference": ""
+ },
+ {
+  "row_id": "PR.DS-11",
+  "subcategories": [
+   "PR.DS-11"
+  ],
+  "function": "PR",
+  "label": "Protect \u203a Data Security",
+  "question": "Are backups of data created, protected, maintained, and tested?",
+  "bullets": [],
+  "show": "Continuously back up critical data in near-real-time, and back up other data frequently at agreed-upon schedules; Test backups and restores for all types of data sources at least annually; Securely store some backups offline and offsite so that an incident or disaster will not damage them; Enforce geographic separation and geolocation restrictions for data backup storage",
+  "impact": [
+   "data"
+  ],
+  "question_type": "confirmatory",
+  "confidence": "LOW \u2014 assessor verification required",
+  "source": "CSET NCSF_V2: 17940",
+  "cis_reference": ""
+ },
+ {
+  "row_id": "RC.RP-01",
+  "subcategories": [
+   "RC.RP-01"
+  ],
+  "function": "RC",
+  "label": "Recover \u203a Incident Recovery Plan Execution",
+  "question": "Is the recovery portion of the incident response plan executed once initiated from the incident response process?",
+  "bullets": [],
+  "show": "Begin recovery procedures during or after incident response processes; Make all individuals with recovery responsibilities aware of the plans for recovery and the authorizations required to implement each aspect of the plans",
+  "impact": [
+   "process",
+   "assets"
+  ],
+  "question_type": "confirmatory",
+  "confidence": "LOW \u2014 assessor verification required",
+  "source": "CSET NCSF_V2: 17975",
+  "cis_reference": ""
+ }
+]

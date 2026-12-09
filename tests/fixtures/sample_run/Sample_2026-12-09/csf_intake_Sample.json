@@ -1,0 +1,10 @@
+{
+  "org": "Sample",
+  "date": "2026-12-09",
+  "sector": "healthcare",
+  "certs": [
+    "iso27001"
+  ],
+  "data_sensitivity": "regulated",
+  "business_criticality": "week_or_more"
+}
