@@ -15,7 +15,8 @@ Included (Yes) and has a current and a target level; Included No is left out of 
 marks a lowered level or a level 4 claim (report_style.json review_fills).
 
 Steps: one per level crossed, from the current level to the target, for every counted subcategory below its target
-(joined rows each get their own). The first step goes in its priority's first phase, each later step one phase on,
+(joined rows each get their own). A CSF outcome whose External AI answer (Considerations) is below the outcome's
+target gets its own steps too, from that level, as "<id> (External AI)" with the outcome's priority. The first step goes in its priority's first phase, each later step one phase on,
 and the last phase holds the rest. A prerequisite (roadmap_rules.json dependencies) moves up: for a dependant's step
 to level L, every prerequisite step to level L or below is moved to that step's phase if it was later. Order: phase,
 then priority, then gap (largest first), then framework and profile order; within a phase a prerequisite's steps come
@@ -213,10 +214,33 @@ def step_content(outcome: dict, to: int, rules: dict) -> dict:
             "owner": outcome["owner"], "references": refs}
 
 
+def external_outcomes(outcomes: list, rules: dict) -> list:
+    """One entry per External AI answer below its CSF outcome's target (score.py writes it in Considerations as
+    scoring_rules.json texts considerations): the outcome with id "<id> (External AI)" (roadmap_rules.json texts
+    external_step_id), its current level the External AI level, and outcome_id, threat and ext_level."""
+    texts = rules["roadmap"]["texts"]
+    ext_re = template_regex(rules["scoring"]["texts"]["considerations"], threat=".+?", level=r"\d")
+    out = []
+    for o in outcomes:
+        for line in o.get("considerations", "").splitlines():
+            m = ext_re.fullmatch(line.strip())
+            if not m or int(m.group("level")) >= o["target"]:
+                continue
+            ext, threat = int(m.group("level")), m.group("threat")
+            out.append({**o, "id": texts["external_step_id"].format(id=o["id"]), "outcome_id": o["id"],
+                        "threat": threat, "ext_level": ext, "current": ext, "gap": o["target"] - ext,
+                        "description": texts["external_step_description"].format(threat=threat,
+                                                                                 description=o["description"]),
+                        "practices": texts["external_step_todo"].format(threat=threat)})
+    return out
+
+
 def build_roadmap(outcomes: list, rules: dict) -> list:
-    """The ordered steps of every counted outcome below its target (both frameworks together, so a prerequisite in
-    one framework can move a step in the other). Each step: framework, id, from, to, phase (id), outcome."""
+    """The ordered steps of every counted outcome below its target, and of every External AI answer below its
+    outcome's target (both frameworks together, so a prerequisite in one framework can move a step in the other).
+    Each step: framework, id, from, to, phase (id), outcome."""
     rm = rules["roadmap"]
+    outcomes = list(outcomes) + external_outcomes(outcomes, rules)
     phases = [p["id"] for p in rm["phases"]["order"]]
     prio = {p: i for i, p in enumerate(rm["priority_order"])}
     fw_rank = {f: i for i, f in enumerate(FRAMEWORKS)}

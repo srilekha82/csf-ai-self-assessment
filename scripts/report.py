@@ -110,13 +110,7 @@ def key_points(outcomes: list, steps: list, rules: dict) -> dict:
     fw = {f: i for i, f in enumerate(FRAMEWORKS)}
     gaps = sorted((o for o in outcomes if o["gap"] > 0),
                   key=lambda o: (prio.get(o["priority"], len(prio)), -o["gap"], fw[o["framework"]], o["row"]))
-    ext_re = roadmap.template_regex(rules["scoring"]["texts"]["considerations"], threat=".+?", level=r"\d")
-    external = []
-    for o in outcomes:
-        for line in o["considerations"].splitlines():
-            m = ext_re.fullmatch(line.strip())
-            if m and int(m.group("level")) < o["target"]:
-                external.append({**o, "threat": m.group("threat"), "ext_level": int(m.group("level"))})
+    external = [{**e, "id": e["outcome_id"], "step_id": e["id"]} for e in roadmap.external_outcomes(outcomes, rules)]
     top_two = set(rm["priority_order"][:2])
     return {
         "critical_gaps": [o for o in gaps if o["priority"] == rm["priority_order"][0]],
@@ -373,7 +367,7 @@ def make_report(run_dir, rules: dict) -> dict:
         first_step.setdefault(s["id"], s)
 
     def link(o):
-        s = first_step.get(o["id"])
+        s = first_step.get(o.get("step_id", o["id"]))
         return f'{esc(names[o["framework"]])}#{step_anchor(s)}' if s else None
 
     written = []
@@ -397,7 +391,7 @@ def make_report(run_dir, rules: dict) -> dict:
                top_gaps=point_list(points["top_gaps"], texts["key_point_priority"], rules, link),
                at_level_1=point_list(points["at_level_1"], texts["key_point_priority"], rules, link),
                external_ai=point_list([{**o, "level": o["ext_level"]} for o in points["external_ai"]],
-                                      texts["external_ai"], rules),
+                                      texts["external_ai"], rules, link),
                for_review=point_list(points["for_review"], texts["key_point"], rules),
                lowered=point_list(points["lowered"], texts["key_point"], rules, link),
                roadmap_summary=summary_table(counts, names, rules),

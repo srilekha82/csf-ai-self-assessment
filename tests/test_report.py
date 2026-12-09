@@ -65,6 +65,7 @@ class SampleRoadmap(unittest.TestCase):
             ("csf", "GV.PO-01", "Critical"): [(2, 3, "0-3 months"), (3, 4, "3-6 months")],
             ("csf", "PR.AA-05", "Critical"): [(2, 3, "0-3 months"), (3, 4, "3-6 months")],
             ("csf", "PR.DS-11", "High"): [(1, 2, "0-3 months"), (2, 3, "3-6 months")],
+            ("csf", "ID.RA-03 (External AI)", "High"): [(1, 2, "0-3 months"), (2, 3, "3-6 months")],
             ("csf", "RC.RP-01", "Low"): [(1, 2, "6-12 months")],
             ("ai_rmf", "GOVERN 1.3", "Critical"): [(2, 3, "0-3 months"), (3, 4, "3-6 months")],
             ("ai_rmf", "GOVERN 4.2", "Critical"): [(2, 3, "0-3 months"), (3, 4, "3-6 months")],
@@ -77,12 +78,24 @@ class SampleRoadmap(unittest.TestCase):
 
     def test_order_within_a_phase(self):
         first = [s["id"] for s in self.steps if s["phase"] == "0-3"]
-        self.assertEqual(first, ["GV.PO-01", "PR.AA-05", "GOVERN 1.3", "GOVERN 4.2", "PR.DS-11"])
+        self.assertEqual(first, ["GV.PO-01", "PR.AA-05", "GOVERN 1.3", "GOVERN 4.2", "ID.RA-03 (External AI)",
+                                 "PR.DS-11"])
 
     def test_summary(self):
         counts = roadmap.phase_counts(self.steps, self.rules)
-        self.assertEqual(counts["csf"], {"0-3": 3, "3-6": 3, "6-12": 1, "later": 0})
+        self.assertEqual(counts["csf"], {"0-3": 4, "3-6": 4, "6-12": 1, "later": 0})
         self.assertEqual(counts["ai_rmf"], {"0-3": 2, "3-6": 3, "6-12": 0, "later": 0})
+
+    def test_an_external_ai_answer_below_target_gets_its_own_steps(self):
+        # ID.RA-03 is at 4 for CSF (no steps) but at 1 for External AI, below its target 3
+        ext = [s for s in self.steps if s["id"] == "ID.RA-03 (External AI)"]
+        self.assertEqual([(s["from"], s["to"]) for s in ext], [(1, 2), (2, 3)])
+        self.assertEqual(ext[0]["outcome"]["description"].split(". ")[0],
+                         "External AI: New AI threats not assessed")
+        self.assertIn("Cover this outcome against AI used by others: New AI threats not assessed",
+                      ext[0]["content"]["todo"])
+        levels = self.rules["scoring"]["target_levels"]
+        self.assertTrue(ext[0]["content"]["proves"].startswith(levels["2"]["evidence"]))
 
     def test_joined_rows_each_get_steps_and_show_answered_together(self):
         for oid in ("GOVERN 1.3", "GOVERN 4.2"):
@@ -210,13 +223,13 @@ class Pages(unittest.TestCase):
             self.assertIn(f'href="{target}"', hub)
         for page, anchor in re.findall(r'href="([^"#]+\.html)#([^"]+)"', hub):   # every link lands on an anchor
             self.assertIn(f'id="{anchor}"', self.pages[page], anchor)
-        self.assertIn('href="csf_report_Sample_self_rated.html#phase-0-3">3</a>', hub)
+        self.assertIn('href="csf_report_Sample_self_rated.html#phase-0-3">4</a>', hub)
         self.assertIn('href="ai_rmf_report_Sample_self_rated.html#phase-3-6">3</a>', hub)
         self.assertIn('href="csf_report_Sample_self_rated.html#step-GV.PO-01-3"', hub)
 
     def test_framework_pages(self):
         csf = self.pages["csf_report_Sample_self_rated.html"]
-        self.assertEqual(csf.count('class="step"'), 7)
+        self.assertEqual(csf.count('class="step"'), 9)
         self.assertEqual(self.pages["ai_rmf_report_Sample_self_rated.html"].count('class="step"'), 5)
         data = json.loads(re.search(r'id="report-data">(.*?)</script>', csf, re.S).group(1).replace("<\\/", "</"))
         self.assertEqual(data["cells"]["PR.AA|3"]["label"], "0 of 1")

@@ -51,6 +51,13 @@ One step per level crossed, for every counted subcategory below its target; join
 Notes say "Answered together"). The first step goes in its priority's phase (`phases.first_phase`: Critical and High
 0-3 months, Medium 3-6, Low 6-12), each later step one phase on, and past 12 months "Later (12+ months)".
 
+**External AI:** a CSF outcome whose External AI answer (its Considerations) is below the outcome's target gets its own
+steps, from that level to the target, as "<id> (External AI)", with the outcome's priority, phases, owner and
+references, counted with CSF. What to do names the threat ("Cover this outcome against AI used by others: ..."). So an
+outcome at its target for CSF can still have External AI steps: in the sample, ID.RA-03 is at 4 for CSF but 1 for
+External AI, so it gets 1 to 2 (0-3 months) and 2 to 3 (3-6 months). The hub's External AI key point links to the first
+step. The wording is in `roadmap_rules.json` `texts` (`external_step_*`).
+
 **Prerequisites** (`dependencies`, each marked NIST-stated or own judgement): for a dependant's step to level L, every
 prerequisite step to level L or below moves up to that step's phase if it was later; within a phase the prerequisite
 comes first. Otherwise steps are ordered by priority, then gap (largest first), then CSF before AI RMF and profile

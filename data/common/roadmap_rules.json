@@ -1,5 +1,5 @@
 {
-  "description": "Rules and texts for the roadmap and the reports (roadmap.py, report.py). priority_order: the priorities, most urgent first. phases: the phase list in order (id, label) and the first phase of each priority; a subcategory's later steps go one phase on each, the last phase holds the rest. top_gaps: how many gaps the hub's key points list. dependencies: prerequisite links between outcomes (the prerequisite's steps come no later than its dependant's), each with its basis (NIST-stated: NIST's text names the other function or outcome; own judgement: drafted by us) and why. heatmap: the share of a cell (x of y) at or above which each level colour is used. profiles: the column headers read from each final profile. detail_columns: the profile columns shown when a row is clicked. texts: the fixed wording on the pages.",
+  "description": "Rules and texts for the roadmap and the reports (roadmap.py, report.py). priority_order: the priorities, most urgent first. phases: the phase list in order (id, label) and the first phase of each priority; a subcategory's later steps go one phase on each, the last phase holds the rest. top_gaps: how many gaps the hub's key points list. dependencies: prerequisite links between outcomes (the prerequisite's steps come no later than its dependant's), each with its basis (NIST-stated: NIST's text names the other function or outcome; own judgement: drafted by us) and why. heatmap: the share of a cell (x of y) at or above which each level colour is used. profiles: the column headers read from each final profile. detail_columns: the profile columns shown when a row is clicked. texts: the fixed wording on the pages (external_step_*: the roadmap step of an External AI answer below its outcome's target).",
   "priority_order": ["Critical", "High", "Medium", "Low"],
   "phases": {
     "order": [
@@ -101,6 +101,9 @@
     "ai_rmf": ["Current State", "Target State", "Current Evidence / Controls in Place", "Notes"]
   },
   "texts": {
+    "external_step_id": "{id} (External AI)",
+    "external_step_description": "External AI: {threat}. {description}",
+    "external_step_todo": "Cover this outcome against AI used by others: {threat}",
     "framework": {"csf": "CSF 2.0", "ai_rmf": "AI RMF 1.0"},
     "self_rated": "Self-rated by {org} on {date}; not an audit",
     "missing_profiles": "accept the profiles first: score.py <run_dir> --accept (missing: {files})",
