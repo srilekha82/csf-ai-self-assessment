@@ -101,12 +101,22 @@ RMF and External AI banks. Steps 1-6 below are done; kept as a record.
   missing; no agent reads documents or drafts answers (dropped 2026-12-07).
 - Every client step gets both a Claude command and the Python steps (decided 2026-12-07): prefill (SoA and the six
   prefill questions), then people fill and save the workbook, then merge and completeness check, scoring, profiles.
-- Scoring on the templates' 1–4 scale; the evidence kind (intent, design, operation, measurement) caps the level.
-- Priority (`severity_rules.json`, `ai_priority.py`, AI RMF only today): give CSF and External AI findings a priority
-  from the intake's most sensitive data held (`organisation_data_sensitivity`) and business criticality (the shortest
-  recovery time committed to in an SLA, contract or BIA, asked from 2026-12-08), and use the AI areas' impacts (data, process, assets, people) in
-  priority, not only people through the sector floor. The intake's AI energy answer is
-  recorded only.
+- Scoring design (agreed with the user 2026-12-09; summary per category and function still open). Reads only
+  `filled_questionnaire_<Org>.xlsx` (the check writes it when every Status is valid).
+  - Current level = Status, lowered by rules: 2+ needs How you do it (not only the prompt), else 1; 3+ needs Evidence,
+    not only the SoA's text, and Who does it, else 2. Level 4 cannot be checked by a rule: it stands, marked for review.
+    The evidence-kind cap is dropped (it needs judgement).
+  - Included / Rationale: from the run folder's scope files (why asked or not); Not applicable → Included No, the
+    reason from How you do it.
+  - Priority: each row's impacts (the client's Yes, else the default) → data from data sensitivity, operations and
+    systems from business criticality, people High in healthcare, OT and finance, else Medium; the highest wins (none:
+    Medium). AI rows of a client with AI: the higher of this and the AI systems sheet (`ai_priority.py`).
+    `sector_bumps` not used for now.
+  - Target: Low 2, Medium 3, High 3, or 4 when the row has an impact its sector counts most (healthcare: people,
+    data; OT: people, operations, systems; finance: people, data, operations; SaaS: data, operations, systems).
+  - The profile marks lowered levels and level 4 claims in colour, with a line in Notes; a reviewer edits the profile,
+    and has the last word (scoring does not overwrite a profile unless --replace). "self_rated" in the file name.
+  - Rules and texts in a scoring data file, not in code.
 - Write the two profile XLS files (`templates/`).
 
 ## Stage 3: reports — rebuild after Stage 2
