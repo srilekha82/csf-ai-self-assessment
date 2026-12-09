@@ -111,16 +111,16 @@ RMF and External AI banks. Steps 1-6 below are done; kept as a record.
   - Priority: each row's impacts (the client's Yes, else the default) → data from data sensitivity, operations and
     systems from business criticality, people High in healthcare, OT and finance, else Medium; the highest wins (none:
     Medium). AI rows of a client with AI: the higher of this and the AI systems sheet (`ai_priority.py`).
+    Four levels: High on the sector's key impact is Critical (healthcare and OT: people; finance and SaaS: data;
+    others: none); an AI system with harm to people Yes or "a regulator could act or fine us" is Critical.
     `sector_bumps` not used for now.
-  - Target: Low 2, Medium 3, High 3, or 4 when the row has an impact its sector counts most (healthcare: people,
-    data; OT: people, operations, systems; finance: people, data, operations; SaaS: data, operations, systems).
+  - Target: Critical 4, High 3, Medium 3, Low 2.
   - The profile marks lowered levels and level 4 claims in colour, with a line in Notes; a reviewer edits the profile,
     and has the last word (scoring does not overwrite a profile unless --replace). "self_rated" in the file name.
   - Profile columns: levels as numbers (1-4); Priority in Current and Target Priority; How you do it, Who does it and
     Evidence in the Current columns; Target Policies and the kind of evidence from a per-level table (scoring data
-    file); Target Practices = the row's bullets, Target Roles = Suggested team, Target References = the row's
-    Examples / evidence line, CIS ids (AI rows), ISO 27001 controls for every client and PCI DSS for clients holding
-    it (crosswalks); Notes = why that priority and target, lowered levels, level 4 for review; Considerations (CSF) =
+    file); Target Practices = the row's bullets (CSF: NIST's examples), Target Roles = Suggested team, Target
+    References = ISO 27001 controls for every client, PCI DSS for clients holding it, CIS ids (AI rows); Notes = why that priority and target, lowered levels, level 4 for review; Considerations (CSF) =
     the External AI answer. Function and category rows stay headings: the roll-up is decided with the Stage 3 report.
   - Draft, then final: scoring writes the two profiles as `_draft`; the reviewer edits them; `score.py --accept`
     saves them under their final names, the only files Stage 3 reads. Document the whole Stage 2 flow properly once
