@@ -1,4 +1,4 @@
-"""merge_answers.py on a small workbook of its own (intake.py, hand-written rows, write_questionnaire.py) and two
+"""check_answers.py given copies (merge_answers.py) on a small workbook of its own (intake.py, hand-written rows, write_questionnaire.py) and two
 copies filled in the test: a cell one copy changed, the same change in both, a conflict, the original unchanged, and a
 copy from another run."""
 
@@ -64,9 +64,10 @@ class MergeAnswers(unittest.TestCase):
                        ("PR.AA-05", "How you do it (process)"): "Quarterly review",
                        ("GV.OC-01", "Status"): "2 Written down", ("DE.AE-02", "Status"): "Not applicable"})
         fill(self.risk, {("GV.OC-01", "Status"): "3 Done with records", ("DE.AE-02", "Status"): "Not applicable"})
-        p = script("merge_answers.py", self.run_dir, self.it, self.risk)
+        p = script("check_answers.py", self.run_dir, self.it, self.risk)
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn("2 copies: 3 cells taken, 1 conflicts", p.stdout)
+        self.assertIn("[check_answers] 3 rows: 0 complete, 3 to follow up (1 not answered", p.stdout)   # merged, then checked
         self.assertEqual(self.book.read_bytes(), sent)                       # the original is not changed
         rows = read(self.run_dir / "questionnaire_Mini_merged.xlsx")
         self.assertEqual(rows["PR.AA-05"]["Status"], "3 Done with records")  # one copy changed it
@@ -76,8 +77,6 @@ class MergeAnswers(unittest.TestCase):
         note = (self.run_dir / "merge_note.md").read_text()
         self.assertIn("CSF GV.OC-01, Status: it.xlsx, risk.xlsx", note)
         self.assertNotIn("Written down", note)                               # never the answers
-        p = script("check_answers.py", self.run_dir, "--xlsx", self.run_dir / "questionnaire_Mini_merged.xlsx")
-        self.assertEqual(p.returncode, 0, p.stderr)
 
     def test_copy_from_another_run(self):
         wb = openpyxl.load_workbook(self.risk)
@@ -85,8 +84,9 @@ class MergeAnswers(unittest.TestCase):
             if row[0].value == "run_folder":
                 row[1].value = "Other_2026-12-09"
         wb.save(self.risk)
-        p = script("merge_answers.py", self.run_dir, self.it, self.risk)
+        p = script("check_answers.py", self.run_dir, self.it, self.risk)
         self.assertEqual(p.returncode, 1)
+        self.assertFalse((self.run_dir / "follow_up.md").exists())
         self.assertFalse((self.run_dir / "questionnaire_Mini_merged.xlsx").exists())
 
 

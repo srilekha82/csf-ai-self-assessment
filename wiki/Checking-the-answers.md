@@ -1,19 +1,20 @@
 # Checking the answers
 
-Covers: `.claude/commands/check-answers.md`, `scripts/check_answers.py`, `scripts/merge_answers.py`, `data/common/questionnaire_text.json`
-(`follow_up`)
+Covers: `.claude/commands/check-answers.md`, `scripts/check_answers.py`, `scripts/merge_answers.py`,
+`data/common/questionnaire_text.json` (`follow_up`)
 
 Stage 2, after people fill the workbook: a script lists the rows that cannot be scored yet, per team, for one more
-round. It reads the workbook and never changes it. People fill one shared workbook (Excel online), or copies sent to
+round. It never changes the workbook. People fill one shared workbook (Excel online), or copies sent to
 teams, merged first.
 
 ## Merging copies
-`merge_answers.py` compares each returned copy with the questionnaire as sent (the run folder's, never changed), cell
-by cell in the columns people fill (`questionnaire_text.json` `client_columns`), rows matched by sheet and
-Subcategory. A cell one copy changed is taken; a cell copies changed to different values keeps the original's and is
-listed in `merge_note.md` (row, column, files; never the answers) to settle in `questionnaire_<Org>_merged.xlsx`. A
-Status left blank by a conflict shows in the check as not answered. The AI systems sheet is not merged. A copy from
-another run (its hidden Run sheet) stops the merge, writing nothing.
+Given the copies, `check_answers.py` merges them first (`merge_answers.py`) and checks the merged workbook. Each copy is
+compared with the questionnaire as sent (the run folder's, never changed), cell by cell in the columns people fill
+(`questionnaire_text.json` `client_columns`), rows matched by sheet and Subcategory. A cell one copy changed is taken; a
+cell copies changed to different values keeps the original's and is listed in `merge_note.md` (row, column, files;
+never the answers) to settle in `questionnaire_<Org>_merged.xlsx`. A Status left blank by a conflict shows in the check
+as not answered. The AI systems sheet is not merged. A copy from another run (its hidden Run sheet) stops it, writing
+nothing.
 
 ## What it checks
 The CSF, AI RMF and External AI sheets (the AI systems sheet is not checked), each row:
@@ -34,14 +35,14 @@ below the prompt counts. Which levels need a process or evidence, and each probl
 problems, never the answers. The script stops, writing nothing, if the workbook's hidden Run sheet names another run.
 
 ## Run it
-With Claude: `/check-answers runs/<Org>_<date>`.
+With Claude: `/check-answers runs/<Org>_<date>` (it asks for the copies, if any).
 
-With Python, copies first, if any:
+With Python, copies teams filled (merged, then checked):
 
 ```bash
-.venv/bin/python ./scripts/merge_answers.py runs/<Org>_<date> <copy.xlsx> [<copy.xlsx> ...]
+.venv/bin/python ./scripts/check_answers.py runs/<Org>_<date> <copy.xlsx> [<copy.xlsx> ...]
 ```
-Then the check (`--xlsx runs/<Org>_<date>/questionnaire_<Org>_merged.xlsx` after a merge, or if the filled workbook is not the run folder's questionnaire):
+One workbook (`--xlsx` if it is not the run folder's questionnaire):
 
 ```bash
 .venv/bin/python ./scripts/check_answers.py runs/<Org>_<date> [--xlsx <path>]

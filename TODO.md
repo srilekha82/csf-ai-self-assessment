@@ -93,7 +93,7 @@ RMF and External AI banks. Steps 1-6 below are done; kept as a record.
   prefill). A row whose only evidence is the SoA is capped at level 2. SoA template and `read_soa.py`: done
   2026-12-07; the prefill questions (six, every organisation; 2026-12-08), the SoA prefill of CSF rows and the nudges from the client's answers (`prefill.py`,
   `/prefill`): done 2026-12-08. Completeness check (`check_answers.py`, `/check-answers`): done 2026-12-09. Merge of copies sent to teams
-  (`merge_answers.py`, in `/check-answers`): done 2026-12-09.
+  (`merge_answers.py`, run by `check_answers.py` when given the copies): done 2026-12-09.
 - Test data: a generator of fictitious companies (`tests/generator/`), with outputs and their `truth.json` under
   `tests/fixtures/companies/<name>/`. The pipeline never imports it. Build one company end to end first.
 - Answer flow: people fill one shared workbook in Excel (or copies per team, merged), a script lists what is
