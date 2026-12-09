@@ -34,6 +34,13 @@ Four levels: Critical, High, Medium, Low (`scoring_rules.json` `priority`).
 - **The sector's key impact:** High there becomes Critical (healthcare and OT: people; finance and SaaS: data).
 - **AI RMF rows of a client using AI:** the higher of this and the AI systems priority (`ai_priority.py`, from the AI
   systems sheet, a row whose name starts with "Example" skipped; [AI RMF model](AI-RMF-model.md), Priority).
+  The higher level always wins; nothing lowers a level another rule gave.
+- **The AI sector floor** (`data/ai/severity_rules.json` `sector_floor`): in healthcare, manufacturing / OT and
+  finance, an AI RMF subcategory that one of the client's AI areas reaches with a people impact (in the AI mapping),
+  and MEASURE 2.6, is at least High. It reads the mapping, not the row's impact marks, so it applies even when the
+  client marked People impact No: they may not know the AI can affect people. When it does, the Notes say so: "People
+  impact was marked No, but the AI areas behind this outcome can affect people, so in this sector it is kept at
+  High." (`texts` `floor_overruled`).
 - **Target:** Critical 4, High 3, Medium 3, Low 2 (`targets`). Target Policies (CSF) and the first line of Target
   State (AI RMF) are what that level requires (`target_levels`).
 
@@ -76,6 +83,8 @@ In the run folder: `csf_profile_<Org>_self_rated_draft.xlsx`, `ai_rmf_profile_<O
 replaces only these. `--accept` copies the drafts to `csf_profile_<Org>_self_rated.xlsx` and
 `ai_rmf_profile_<Org>_self_rated.xlsx`. The script stops, writing nothing, without the filled workbook ("run
 /check-answers first"), with one from another run, or with a row without a valid Status.
+The file names, the profile templates and their sheets are in `scripts/config.py` (`RUN_FILES`, `PROFILE_TEMPLATES`,
+`PROFILE_SHEETS`), like every other path.
 
 ## Tests
 `tests/test_score.py` runs the script on the sample run (`tests/fixtures/sample_run/`), accepts it and compares both

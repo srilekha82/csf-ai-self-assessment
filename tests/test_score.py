@@ -182,6 +182,32 @@ class SampleRun(unittest.TestCase):
                          "External AI (New AI threats not assessed): not applicable.")
 
 
+class SectorFloor(unittest.TestCase):
+    """The AI sector floor can overrule the client's own No on people impact; the Notes then say so."""
+
+    def setUp(self):
+        frozen()
+        self.rules = json.loads(score.SCORING_RULES.read_text())
+        self.row = {"row_id": "MEASURE 2.6", "subcategories": ["MEASURE 2.6"], "impact": ["people", "data"]}
+        self.intake = {"sector": "healthcare", "data_sensitivity": "internal", "business_criticality": "week_or_more"}
+        self.floor = {"MEASURE 2.6": ("High", [("floor", None)])}
+
+    def priority(self, people: str):
+        answer = {"People impact (Yes/No)": people, "Data impact (Yes/No)": "Yes"}
+        return score.row_priority(self.row, answer, self.intake, self.rules, self.floor)
+
+    def test_a_no_on_people_raised_by_the_floor_is_named_in_the_notes(self):
+        level, why, overruled = self.priority("No")
+        self.assertEqual((level, overruled), ("High", "People"))     # data internal alone is Low
+        scored = {"reasons": [], "review": False}
+        self.assertEqual(score.notes("MEASURE 2.6", self.row, scored, level, why, 3, self.rules["texts"], overruled)
+                         .splitlines()[1], "People impact was marked No, but the AI areas behind this outcome can "
+                         "affect people, so in this sector it is kept at High.")
+
+    def test_no_line_when_people_was_not_marked_no(self):
+        self.assertEqual(self.priority("")[::2], ("High", ""))
+
+
 class PrefillCells(unittest.TestCase):
     """prefill.py saves what it wrote, by sheet, row and column, and adds to it on a rerun."""
 

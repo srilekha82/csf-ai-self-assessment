@@ -46,18 +46,16 @@ import openpyxl
 from openpyxl.styles import PatternFill
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (AI_AREA_LABELS, AI_QUESTION_RULES, COMMON, CSF_CROSSWALKS, REPO_ROOT, SECTOR_LABELS,  # noqa: E402
-                    run_file)
+from config import (AI_AREA_LABELS, AI_QUESTION_RULES, CSF_CROSSWALKS, PROFILE_SHEETS, PROFILE_TEMPLATES,  # noqa: E402
+                    REPORT_STYLE, SCORING_RULES, SECTOR_LABELS, run_file)
 from check_answers import NA, PROMPTS, TEXT, text  # noqa: E402
 import ai_priority  # noqa: E402
 import audit  # noqa: E402
 
-SCORING_RULES = COMMON / "scoring_rules.json"
-REPORT_STYLE = COMMON / "report_style.json"
 AREA_LABELS = AI_AREA_LABELS
 QUESTION_RULES = AI_QUESTION_RULES
 CROSSWALKS = CSF_CROSSWALKS
-TEMPLATES_ROOT = REPO_ROOT
+PROFILES = {"csf": "csf_profile", "ai": "ai_rmf_profile"}   # score.py's profile keys -> config.py's (RUN_FILES)
 SHEETS = {"csf": "CSF Questionnaire", "ai": "AI RMF Questionnaire", "external": "External AI Questionnaire"}
 ROWS = {"csf": "csf_rows.json", "ai": "ai_rows.json", "external": "external_rows.json"}   # pick_questions.py
 HEADER_ROW, RUN_SHEET = 2, "Run"                     # as write_questionnaire.py writes them
@@ -163,27 +161,35 @@ def ai_why(why: list, sector: str, texts: dict) -> list[str]:
     return list(dict.fromkeys(out))
 
 
-def row_priority(row: dict, answer: dict, intake: dict, rules: dict, ai_levels: dict | None) -> tuple[str, list]:
-    """The impact priority; for an AI RMF row with AI systems in play, the higher of it and ai_priority.py."""
+def row_priority(row: dict, answer: dict, intake: dict, rules: dict, ai_levels: dict | None) -> tuple[str, list, str]:
+    """(priority, why, overruled): the impact priority; for an AI RMF row with AI systems in play, the higher of it and
+    ai_priority.py. overruled: the impact's name if the sector floor set the priority although the client marked
+    that impact No (severity_rules.json sector_floor), else ""."""
     levels = rules["priority"]["levels"]
     level, why = impact_priority(answer, row.get("impact"), intake, rules)
     if ai_levels is None:
-        return level, why
+        return level, why, ""
     found = [ai_levels[s] for s in row["subcategories"] if s in ai_levels]
     if not found:
-        return level, why
+        return level, why, ""
     ai_level = max((lvl for lvl, _ in found), key=levels.index)
-    ai_reasons = ai_why([w for lvl, w_list in found if lvl == ai_level for w in w_list], intake.get("sector"),
-                        rules["texts"])
-    if levels.index(ai_level) > levels.index(level):
-        return ai_level, ai_reasons
+    raw = [w for lvl, w_list in found if lvl == ai_level for w in w_list]
+    ai_reasons = ai_why(raw, intake.get("sector"), rules["texts"])
+    if levels.index(ai_level) < levels.index(level):
+        return level, why, ""
     if ai_level == level:
-        return level, list(dict.fromkeys(why + ai_reasons))
-    return level, why
+        return level, list(dict.fromkeys(why + ai_reasons)), ""
+    floor_impact = TEXT["impact_columns"][ai_priority.load_rules()["sector_floor"]["impact"]]
+    overruled = floor_impact if ("floor", None) in raw and \
+        text(answer.get(f"{floor_impact} impact (Yes/No)")).lower() == "no" else ""
+    return ai_level, ai_reasons, overruled
 
 
-def notes(sid: str, row: dict, scored: dict, priority: str, why: list, target: int, texts: dict) -> str:
+def notes(sid: str, row: dict, scored: dict, priority: str, why: list, target: int, texts: dict,
+          overruled: str = "") -> str:
     out = [texts["priority"].format(priority=priority, why="; ".join(why), target=target)]
+    if overruled:
+        out.append(texts["floor_overruled"].format(impact=overruled, priority=priority))
     if scored["reasons"]:
         out.append(texts["lowered"].format(before=scored["claimed"], after=scored["level"],
                                            reasons=", ".join(texts["lowered_reasons"][r] for r in scored["reasons"])))
@@ -204,9 +210,9 @@ def iso_controls(subcategories: list, crosswalk: dict) -> list[str]:
 class Profile:
     """A profile template, filled by header name on the rows whose first column is a subcategory id."""
 
-    def __init__(self, spec: dict, columns: dict):
-        self.wb = openpyxl.load_workbook(TEMPLATES_ROOT / spec["template"])
-        self.ws = self.wb[spec["sheet"]]
+    def __init__(self, spec: str, columns: dict):
+        self.wb = openpyxl.load_workbook(PROFILE_TEMPLATES[spec])
+        self.ws = self.wb[PROFILE_SHEETS[spec]]
         headers = {c.value: c.column for c in self.ws[1] if c.value}
         self.cols = {key: headers[name] for key, name in columns.items()}
         self.rows = {text(self.ws.cell(n, self.cols["id"]).value): n for n in range(2, self.ws.max_row + 1)}
@@ -225,7 +231,7 @@ class Profile:
 def score(run_dir: Path, book: Path) -> tuple[dict, list[Path], list[Path]]:
     """Writes the drafts and score_note.md; returns (counts, inputs, outputs)."""
     rules, style = json.loads(SCORING_RULES.read_text()), json.loads(REPORT_STYLE.read_text())
-    texts, files = rules["texts"], rules["files"]
+    texts = rules["texts"]
     fills = {k: v.lstrip("#") for k, v in style["review_fills"].items()}
     intake = load(run_file(run_dir, "csf_intake")) or {}
     ai_intake = load(run_file(run_dir, "ai_intake")) or {}
@@ -290,7 +296,7 @@ def score(run_dir: Path, book: Path) -> tuple[dict, list[Path], list[Path]]:
         for s in row["subcategories"]:
             considerations.setdefault(s, []).append(line)
 
-    csf = Profile(files["csf"], rules["columns"]["csf"])
+    csf = Profile("csf", rules["columns"]["csf"])
     row_of = {s: rid for rid, row in rows["csf"].items() for s in row["subcategories"]}
     done = set()
     for entry in csf_scope:
@@ -309,7 +315,7 @@ def score(run_dir: Path, book: Path) -> tuple[dict, list[Path], list[Path]]:
             for sid in row["subcategories"]:
                 csf.put(sid, {"included": "No", "rationale": how})
             continue
-        priority, why = row_priority(row, answer, intake, rules, None)
+        priority, why, _ = row_priority(row, answer, intake, rules, None)
         target = rules["targets"][priority]
         tally("csf", rid, scored, priority)
         controls = iso_controls(row["subcategories"], iso)
@@ -342,7 +348,7 @@ def score(run_dir: Path, book: Path) -> tuple[dict, list[Path], list[Path]]:
     for sid, lines in considerations.items():
         csf.put(sid, {"considerations": "\n".join(lines)})
 
-    ai = Profile(files["ai"], rules["columns"]["ai"])
+    ai = Profile("ai_rmf", rules["columns"]["ai"])
     has_ai = ai_intake.get("ai_in_use") in rules["priority"]["ai_systems_when"]
     reasons = {e["subcategory_id"]: e for bank in ai_scope.get("banks", {}).values() for e in bank}
     layer = rules["applicability"].get(ai_intake.get("role") or "none", rules["applicability"]["none"])
@@ -360,7 +366,7 @@ def score(run_dir: Path, book: Path) -> tuple[dict, list[Path], list[Path]]:
             for sid in row["subcategories"]:
                 ai.put(sid, {"included": "No", "rationale": how})
             continue
-        priority, why = row_priority(row, answer, intake, rules, ai_levels)
+        priority, why, overruled = row_priority(row, answer, intake, rules, ai_levels)
         target = rules["targets"][priority]
         tally("ai", rid, scored, priority)
         areas = []
@@ -382,7 +388,8 @@ def score(run_dir: Path, book: Path) -> tuple[dict, list[Path], list[Path]]:
             placed = ai.put(sid, {
                 "included": "Yes", "rationale": rationale, "priority": priority, "layer": layer,
                 "status": scored["level"], "state": state, "target": target, "target_state": "\n".join(target_state),
-                "evidence": text(answer.get(EVIDENCE)), "notes": notes(sid, row, scored, priority, why, target, texts),
+                "evidence": text(answer.get(EVIDENCE)),
+                "notes": notes(sid, row, scored, priority, why, target, texts, overruled),
             }, fill_of(scored))
             if not placed:
                 note["ai"]["missing"].append(sid)
@@ -390,13 +397,12 @@ def score(run_dir: Path, book: Path) -> tuple[dict, list[Path], list[Path]]:
         if sid not in asked and not entry.get("questions"):
             note["ai"]["not_asked"] += ai.put(sid, {"included": "No", "rationale": entry["reason"]})
 
-    org = run_file(run_dir, "filled_questionnaire").stem.removeprefix("filled_questionnaire_")
     outputs = []
     for kind, profile in (("csf", csf), ("ai", ai)):
-        path = run_dir / files[kind]["name"].format(org=org, draft=files["draft"])
+        path = run_file(run_dir, PROFILES[kind] + "_draft")
         profile.wb.save(path)
         outputs.append(path)
-    note_path = run_dir / "score_note.md"
+    note_path = run_file(run_dir, "score_note")
     note_path.write_text(score_note(note, outputs, rules["priority"]["levels"]))
     outputs.append(note_path)
     return note, [p for p in inputs if p.is_file()], outputs
@@ -423,10 +429,7 @@ def score_note(note: dict, drafts: list[Path], levels: list[str]) -> str:
 
 
 def accept(run_dir: Path) -> None:
-    files = json.loads(SCORING_RULES.read_text())["files"]
-    org = run_file(run_dir, "filled_questionnaire").stem.removeprefix("filled_questionnaire_")
-    pairs = [(run_dir / files[k]["name"].format(org=org, draft=files["draft"]),
-              run_dir / files[k]["name"].format(org=org, draft="")) for k in ("csf", "ai")]
+    pairs = [(run_file(run_dir, k + "_draft"), run_file(run_dir, k)) for k in PROFILES.values()]
     missing = [d.name for d, _ in pairs if not d.is_file()]
     if missing:
         sys.exit(f"[score] ERROR: {', '.join(missing)} not found. Run score.py {run_dir} first.")
