@@ -1,16 +1,18 @@
 """
-Checks a filled questionnaire for what is missing or invalid, and lists it per team for one more round.
+Merges the copies teams filled, if given (merge_answers.py), then checks the questionnaire for what is missing or invalid, and lists it per team for one more round.
 
 Why:       Status is the level Stage 2 scores; a row with no Status, a level with nothing behind it, or a value typed
            past the drop-down cannot be scored. Listing them per team lets the coordinator send each its rows.
 Called by: /check-answers, or from the shell
-Input:     the filled workbook (default <run_dir>/questionnaire_<Org>.xlsx); its CSF, AI RMF and External AI sheets
+Input:     the filled workbook (default <run_dir>/questionnaire_<Org>.xlsx), or the copies teams filled, merged
+           first into <run_dir>/questionnaire_<Org>_merged.xlsx (merge_answers.py, with merge_note.md); its CSF, AI RMF and External AI sheets
            that are shown; the rules and texts (data/common/questionnaire_text.json follow_up, status_values,
            impact_columns; the prompt marker, data/common/prefill_rules.json shading.prompt_starts)
 Output:    <run_dir>/follow_up.md: per team (the first in Suggested team), each row's id and its problems. Never the
            answers. The workbook is not changed.
 
-Usage: .venv/bin/python ./scripts/check_answers.py <run_dir> [--xlsx PATH]
+Usage: .venv/bin/python ./scripts/check_answers.py <run_dir> [<copy.xlsx> ...]      (copies: merged, then checked)
+       .venv/bin/python ./scripts/check_answers.py <run_dir> --xlsx PATH             (one workbook elsewhere)
 
 Problems: Status blank; Status or an impact cell not a drop-down value; Status in follow_up.needs_how with no How you
 do it; Status in follow_up.needs_evidence with no Evidence; Not applicable with no reason in How you do it. A How cell
@@ -28,6 +30,7 @@ import openpyxl
 
 sys.path.insert(0, str(Path(__file__).parent))
 from config import PREFILL_RULES, QUESTIONNAIRE_TEXT, run_file  # noqa: E402
+from merge_answers import merge  # noqa: E402
 import audit  # noqa: E402
 
 TEXT = json.loads(QUESTIONNAIRE_TEXT.read_text())
@@ -97,13 +100,17 @@ def note(book: Path, total: int, follow: dict) -> str:
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Check a filled questionnaire and list, per team, the rows to follow up "
-                                             "(<run_dir>/follow_up.md). The workbook is not changed.")
+    ap = argparse.ArgumentParser(description="Merge the copies teams filled, if given, then check the questionnaire and "
+                                             "list, per team, the rows to follow up (<run_dir>/follow_up.md). The "
+                                             "workbook is not changed.")
     ap.add_argument("run_dir", help="the run folder, runs/<Org>_<date>")
-    ap.add_argument("--xlsx", type=Path, help="the filled workbook, if not the run folder's questionnaire")
+    ap.add_argument("copies", nargs="*", type=Path, help="the copies teams filled, to merge first")
+    ap.add_argument("--xlsx", type=Path, help="the filled workbook, if not the run folder's questionnaire (no copies)")
     args = ap.parse_args()
+    if args.copies and args.xlsx:
+        ap.error("give the copies or --xlsx, not both")
     run_dir = Path(args.run_dir)
-    book = args.xlsx or run_file(run_dir, "questionnaire")
+    book = merge(run_dir, args.copies) if args.copies else args.xlsx or run_file(run_dir, "questionnaire")
     if not book.is_file():
         sys.exit(f"[check_answers] ERROR: {book} not found.")
     wb = openpyxl.load_workbook(book, read_only=True)
