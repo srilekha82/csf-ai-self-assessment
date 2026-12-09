@@ -1,5 +1,5 @@
 {
-  "description": "Rules and texts for scoring (score.py). target_levels: per target level 2-4, what it requires (Target Policies, Processes) and the kind of evidence that proves it (also the roadmap's 'What proves it'); a target is never 1. texts: the profile's fixed wording (Rationale, references, Notes, Considerations, the AI RMF state cells). Stage 2 adds its other rules here.",
+  "description": "Rules and texts for scoring (score.py). target_levels: per target level 2-4, what it requires (Target Policies, Processes) and the kind of evidence that proves it (also the roadmap's 'What proves it'); a target is never 1. lowering: per check, the lowest Status it applies to (a level that fails a check drops to one below it); review_level: the self-rated level marked for review. priority: the levels (lowest first); per impact, the intake answer it reads and the level of each answer (default: any other answer); the level with no impact; the sector's key impact (High there becomes the top level); the AI in use answers for which an AI row also takes the AI system priority (data/ai/severity_rules.json); the words for each intake answer in the Notes. targets: the target level per priority. applicability: the AI RMF Applicability Layer per role (none: no role asked). columns: each profile's header per value, as the templates have them. files: the profiles' templates and names in the run folder. texts: the profile's fixed wording (Rationale, references, Notes, Considerations, the AI RMF state cells).",
   "target_levels": {
     "2": {
       "requires": "A policy, procedure or plan is written, approved and shared with the people who follow it",
@@ -14,10 +14,73 @@
       "evidence": "Measures or test results over time, and records of the changes made from them"
     }
   },
+  "lowering": {"no_how": 2, "no_evidence": 3, "soa_only": 3, "no_owner": 3},
+  "review_level": 4,
+  "priority": {
+    "levels": ["Low", "Medium", "High", "Critical"],
+    "impacts": {
+      "people": {"from": "sector", "levels": {"healthcare": "High", "manufacturing_ot": "High", "finance": "High"}, "default": "Medium"},
+      "data": {"from": "data_sensitivity", "levels": {"regulated": "High", "confidential": "Medium"}, "default": "Low"},
+      "process": {"from": "business_criticality", "levels": {"minutes": "High", "hours": "High", "one_day": "Medium", "days": "Medium", "week_or_more": "Low", "none_set": "Medium"}, "default": "Medium"},
+      "assets": {"from": "business_criticality", "levels": {"minutes": "High", "hours": "High", "one_day": "Medium", "days": "Medium", "week_or_more": "Low", "none_set": "Medium"}, "default": "Medium"}
+    },
+    "no_impact": "Medium",
+    "key_impact": {"healthcare": "people", "manufacturing_ot": "people", "finance": "data", "saas_cloud": "data"},
+    "key_from": "High",
+    "key_to": "Critical",
+    "ai_systems_when": ["some"],
+    "words": {
+      "data_sensitivity": {"public": "public", "internal": "internal", "confidential": "confidential", "regulated": "regulated"},
+      "business_criticality": {"minutes": "minutes", "hours": "hours", "one_day": "about a day", "days": "two to three days", "week_or_more": "a week or more", "none_set": "not set"}
+    }
+  },
+  "targets": {"Critical": 4, "High": 3, "Medium": 3, "Low": 2},
+  "applicability": {"consumer": "User", "producer": "Developer", "both": "Shared", "none": "User"},
+  "columns": {
+    "csf": {
+      "id": "CSF Outcome (Function, Category, or Subcategory)",
+      "included": "Included in Profile?",
+      "rationale": "Rationale",
+      "priority": "Current Priority",
+      "status": "Current Status",
+      "policies": "Current Policies, Processes, and Procedures",
+      "practices": "Current Internal Practices",
+      "roles": "Current Roles and Responsibilities",
+      "references": "Current Selected Informative References",
+      "evidence": "Current Artifacts and Evidence",
+      "target_priority": "Target Priority",
+      "target": "Target CSF Tier",
+      "target_policies": "Target Policies, Processes, and Procedures",
+      "target_practices": "Target Internal Practices",
+      "target_roles": "Target Roles and Responsibilities",
+      "target_references": "Target Selected Informative References",
+      "notes": "Notes",
+      "considerations": "Considerations"
+    },
+    "ai": {
+      "id": "AI RMF (Function, Category,SubCategory)",
+      "included": "Included in \nProfile",
+      "rationale": "Rationale",
+      "priority": " Priority",
+      "layer": "Applicability Layer (Developer / User / Shared)",
+      "status": "Current Maturity (1-4)",
+      "state": "Current State",
+      "target": "Target Maturity (1-4)",
+      "target_state": "Target State",
+      "evidence": "Current Evidence / Controls in Place",
+      "notes": "Notes"
+    }
+  },
+  "files": {
+    "csf": {"template": "templates/csf_org_profile_template.xlsx", "sheet": "Current and Target Profile", "name": "csf_profile_{org}_self_rated{draft}.xlsx"},
+    "ai": {"template": "templates/ai_rmf_profile_template.xlsx", "sheet": "AI RMF Profile", "name": "ai_rmf_profile_{org}_self_rated{draft}.xlsx"},
+    "draft": "_draft"
+  },
   "texts": {
     "rationale_csf": "Assessed for every organisation",
     "rationale_ai": "Asked because you use AI",
     "rationale_ai_areas": "Asked because you use AI; your AI areas: {areas}",
+    "rationale_ai_no_ai": "Asked because AI may be in use without approval",
     "references_none": "Not available",
     "references_iso": "ISO 27001: {controls}",
     "references_pci": "PCI DSS: {controls}",
@@ -29,6 +92,8 @@
       "process": "operations impact, recovery {criticality}",
       "assets": "systems and assets impact, recovery {criticality}",
       "ai_system": "AI system: {system}",
+      "ai_unknown": "no AI system listed for it, or a criticality left blank",
+      "ai_floor": "harm to people possible through AI, {sector}",
       "none": "no impact"
     },
     "key_impact": "{why}, the sector's key impact",
@@ -42,7 +107,9 @@
     "review": "Level 4 is self-rated: for review.",
     "joined": "Answered together with {other}.",
     "considerations": "External AI ({threat}): level {level}.",
+    "considerations_na": "External AI ({threat}): not applicable.",
     "current_state": "{how}\nWho does it: {who}",
+    "target_state_bullet": "- {bullet}",
     "target_state_evidence": "Evidence: {show}"
   }
 }

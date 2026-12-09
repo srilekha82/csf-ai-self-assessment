@@ -1,0 +1,92 @@
+# Scoring
+
+Covers: `.claude/commands/score.md`, `scripts/score.py`, `data/common/scoring_rules.json`,
+`data/common/report_style.json` (`review_fills`), `templates/csf_org_profile_template.xlsx`,
+`templates/ai_rmf_profile_template.xlsx`
+
+Stage 2, after `/check-answers` saved `filled_questionnaire_<Org>.xlsx`: a script turns the answers into the two
+self-rated profiles, NIST's CSF 2.0 Organizational Profile and the AI RMF profile, as drafts. A person reviews them;
+on their OK the script copies them to their final names, the only files the reports (Stage 3) read. Fixed rules, no
+agent: every rule and text is in `scoring_rules.json`, and changing one changes the results.
+
+## The level
+Each row's level is its Status as a number (1 to 4), lowered where the answer does not support it
+(`scoring_rules.json` `lowering`):
+
+| Status | Needs | Else |
+|---|---|---|
+| 2 and up | How you do it (the prefill's grey prompts do not count) | 1 |
+| 3 and up | Evidence that is not only the text the prefill took from the SoA (`prefill_cells.json`), and Who does it | 2 |
+
+A level 4 that passes stands, marked for review. In the profile, the Current Status cell of a lowered level is filled
+`lowered` and of a level 4 claim `level_4_review` (`report_style.json` `review_fills`); the row's Notes say why.
+Not applicable: Included No, How you do it as the Rationale, the rest blank. A joined row (GOVERN 1.3 + 4.2) gives both
+outcomes the same values, and each one's Notes name the other.
+
+## Priority and target
+Four levels: Critical, High, Medium, Low (`scoring_rules.json` `priority`).
+- **Impacts:** the client's Yes marks if it marked any of the four impact columns Yes or No; all four blank, the row's
+  default impact.
+- **Each impact's level, from the intake:** data from the most sensitive data held (regulated High, confidential
+  Medium, else Low); operations and systems from the shortest recovery time (minutes or hours High, a day to 3 days
+  Medium, a week or more Low, none set Medium); people High in healthcare, manufacturing / OT and finance, else
+  Medium. The highest wins; a row with no impact is Medium.
+- **The sector's key impact:** High there becomes Critical (healthcare and OT: people; finance and SaaS: data).
+- **AI RMF rows of a client using AI:** the higher of this and the AI systems priority (`ai_priority.py`, from the AI
+  systems sheet, a row whose name starts with "Example" skipped; [AI RMF model](AI-RMF-model.md), Priority).
+- **Target:** Critical 4, High 3, Medium 3, Low 2 (`targets`). Target Policies (CSF) and the first line of Target
+  State (AI RMF) are what that level requires (`target_levels`).
+
+The Notes start with the priority and why: "Priority High (data impact, regulated data); target 3."
+
+## What goes where
+Function and category rows stay headings, as the templates have them; there is no roll-up. Rows outside the client's
+scope keep the template's values.
+
+| CSF profile | From |
+|---|---|
+| Included, Rationale | Yes, "Assessed for every organisation" (`csf_scope.json`) |
+| Current and Target Priority | the priority |
+| Current Status | the level |
+| Current Policies, Current Internal Practices | How you do it (without the prompts) |
+| Current Roles | Who does it |
+| Current References | the ISO 27001 controls the crosswalk maps to the row that the SoA lists, else "Not available" |
+| Current Evidence | Evidence |
+| Target CSF Tier, Target Policies | the target and what it requires |
+| Target Practices | the row's bullets, else NIST's examples |
+| Target Roles | Suggested team |
+| Target References | ISO 27001 Annex A controls of the crosswalk; PCI DSS if held; the row's CIS ids |
+| Notes | priority and why, the level lowered or for review, the joined row |
+| Considerations | the External AI answer for the same outcome: "External AI (threat): level n." |
+
+| AI RMF profile | From |
+|---|---|
+| Included, Rationale | from `ai_scope.json`: asked, Yes, "Asked because you use AI" (with the AI areas the stored reason names); not asked, No, the stored reason |
+| Priority | the priority |
+| Applicability Layer | from the role: User, Developer, or Shared for both (`applicability`) |
+| Current and Target Maturity | the level and the target |
+| Current State | How you do it, and "Who does it: ..." |
+| Target State | what the target requires, the bullets, "Evidence: ..." (the row's Show line), the CIS ids |
+| Current Evidence | Evidence |
+| Notes | as on the CSF profile |
+
+## Files
+In the run folder: `csf_profile_<Org>_self_rated_draft.xlsx`, `ai_rmf_profile_<Org>_self_rated_draft.xlsx` and
+`score_note.md` (counts, the rows lowered and the level 4 claims for review; row ids, never the answers). A rerun
+replaces only these. `--accept` copies the drafts to `csf_profile_<Org>_self_rated.xlsx` and
+`ai_rmf_profile_<Org>_self_rated.xlsx`. The script stops, writing nothing, without the filled workbook ("run
+/check-answers first"), with one from another run, or with a row without a valid Status.
+
+## Tests
+`tests/test_score.py` runs the script on the sample run (`tests/fixtures/sample_run/`), accepts it and compares both
+profiles with `expected/` cell for cell, values and fills, against the frozen rules in `rules/`.
+
+## Run it
+With Claude: `/score runs/<Org>_<date>` (it scores, asks you to review the drafts, then accepts them).
+
+With Python:
+
+```bash
+.venv/bin/python ./scripts/score.py runs/<Org>_<date>
+.venv/bin/python ./scripts/score.py runs/<Org>_<date> --accept
+```
