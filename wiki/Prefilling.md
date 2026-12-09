@@ -3,6 +3,8 @@
 Covers: `.claude/commands/prefill.md`, `.claude/commands/prefill-questions.md`, `scripts/prefill.py`,
 `scripts/prefill_questions.py`, `data/common/prefill_rules.json` (`columns`, `shading`, `nudges`, `questions`)
 
+After people fill the workbook: [Checking the answers](Checking-the-answers.md).
+
 Stage 2, before people fill the workbook: a script puts what the client has already written or said on the rows it is
 about, so each team starts from it. Run on the run folder `runs/<Org>_<date>`, from the repo root.
 
