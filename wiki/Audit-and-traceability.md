@@ -19,7 +19,7 @@ that crashed or never finished). Lines are only ever added.
 ## Agent decisions
 Everything an agent hands in goes through a recording script (`record_bank.py` for the banks), which keeps a
 **write-once record** in `data/ai/bank_build/judgement_log/`: the model, the prompt's hash, the input's hash and the
-exact output stored. These are committed (no CIS text: inputs are referenced by path and hash), so any bank line can be
+exact output stored. These are committed (inputs are referenced by path and hash), so any bank line can be
 traced to its decision. A line a person changed in a review sheet carries `decided_by: human`.
 
 ## Out of date or not

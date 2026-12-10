@@ -71,7 +71,7 @@ inventory ([The questionnaire](The-questionnaire.md#the-ai-systems-sheet)).
 
 ## The mapping
 `data/ai/mapping.json`: per AI area, the MAP, MEASURE and MANAGE subcategories that really check it (each at most
-once; no row count, padding fails), with the CIS safeguards that can serve as evidence and why. 14 areas, 239 rows;
+once; no row count, padding fails), and why it checks the area. 14 areas, 239 rows;
 together with the foundation it reaches all 72 subcategories.
 - **Impact is the area's,** not set per row. The drafter does not see it, so changing an area's impact does not
   make the mapping stale; it is used for evidence and priority.
@@ -81,12 +81,11 @@ together with the foundation it reaches all 72 subcategories.
 
   | Check | For | Must have a row on |
   |---|---|---|
-  | Audit trail | every area | MEASURE 2.8 or MANAGE 4.1, citing a CIS control 8 safeguard |
+  | Audit trail | every area | MEASURE 2.8 or MANAGE 4.1 |
   | Incident response | every area | MANAGE 2.3 or MANAGE 4.3 |
   | Reliability: accuracy and consistency | Output | MEASURE 2.5 |
   | Reliability: monitored in use | Output | MEASURE 2.4 or MANAGE 4.1 |
   | Reliability: test sets and harness documented | Output | MEASURE 2.1 |
-- **Candidate CIS safeguards** per area come from `mapping_rules.json` `area_cis` (plus `always_cis_controls`).
 - **The review sheet** (`authoring/mapping.xlsx`) has one line per row, plus a line for each subcategory the evaluator
   says is missing; Status `needs_human_review` flags failed rows and missing lines, with the evaluator's note. A
   Coverage sheet shows every subcategory against every area. See [Review sheets](Review-sheets.md).
@@ -119,7 +118,7 @@ answers from": the **customer-facing** area.
 | Mapping row | Customer-facing × MEASURE 2.4: production behaviour is monitored for abuse patterns, unusual answers and high-impact answers, with alerts. |
 | Question | "For your highest-criticality AI systems, how is the AI's behaviour with the public monitored in production, for example for abuse patterns or unusual answers? Who gets the alerts?" |
 | Evidence | The monitoring rules and alert routing, the named recipients, an extract from the latest review or alert. |
-| Sources | AI RMF Playbook, MEASURE 2.4 suggested actions; CIS LLM companion guide, Control 8 (audit log management). |
+| Sources | AI RMF Playbook, MEASURE 2.4 suggested actions. |
 
 ## Priority (scoring)
 Priority (Critical / High / Medium / Low) never changes which questions are asked. `ai_priority.py` with

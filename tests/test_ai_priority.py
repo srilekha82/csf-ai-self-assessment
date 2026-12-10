@@ -114,29 +114,30 @@ class Priority(unittest.TestCase):
 
 
 class FreshClone(unittest.TestCase):
-    """Scoring needs only committed files: the mapping context reads the AI RMF core and the mapping, never a CIS file."""
+    """Scoring needs only committed files: every file the mapping context reads is tracked by git."""
 
-    def test_the_mapping_context_reads_no_cis_file(self):
+    def test_the_mapping_context_reads_only_committed_files(self):
+        import subprocess
         from unittest import mock
+        repo = Path(__file__).resolve().parent.parent
+        tracked = {repo / f for f in subprocess.run(["git", "ls-files"], cwd=repo, capture_output=True, text=True,
+                                                    check=True).stdout.splitlines()}
         real_read, real_is_file = Path.read_text, Path.is_file
-
-        def guard(path):
-            if "cis" in path.name.lower():
-                raise AssertionError(f"read {path}")
+        seen = []
 
         def read_text(path, *a, **k):
-            guard(path)
+            seen.append(Path(path).resolve())
             return real_read(path, *a, **k)
 
         def is_file(path):
-            guard(path)
+            seen.append(Path(path).resolve())
             return real_is_file(path)
 
         with mock.patch.object(Path, "read_text", read_text), mock.patch.object(Path, "is_file", is_file):
             ctx = AP.mapping_context()
         self.assertTrue(ctx["rows"] and ctx["foundation"])
-        import config
-        self.assertFalse([n for n in dir(config) if "CIS" in n or "SAFEGUARD" in n])
+        self.assertTrue(seen)
+        self.assertEqual([p for p in seen if p.is_relative_to(repo) and p not in tracked], [])
 
 
 if __name__ == "__main__":

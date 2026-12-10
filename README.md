@@ -32,8 +32,7 @@ roadmap. A GitHub Codespace on this repo sets everything up.
 
 ## Keep private
 
-`runs/` holds your organisation's answers and is never committed. CIS text is never committed either (its licence does
-not allow it); the repo keeps only CIS safeguard ids.
+`runs/` holds your organisation's answers and is never committed.
 
 ## More
 
@@ -45,5 +44,6 @@ not allow it); the repo keeps only CIS safeguard ids.
 
 Free, public material from:
 - **NIST:** the Cybersecurity Framework (CSF) 2.0 and the AI Risk Management Framework (AI RMF) 1.0 Playbook.
-- **CISA:** the cybersecurity questions, from its free assessment tool [CSET](https://github.com/cisagov/cset).
-- **CIS (Center for Internet Security):** the ids of its safeguards only; CIS's text is not included (CC BY-NC-ND 4.0).
+- **CISA:** the cybersecurity questions, from its free assessment tool [CSET](https://github.com/cisagov/cset)
+  (Cyber Security Evaluation Tool), developed by CISA with Idaho National Laboratory and released under the MIT and
+  Apache 2.0 licences. The question sets used (ACET, CPG2, SSG IT and CSF 2.0) are US government content.

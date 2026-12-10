@@ -90,7 +90,7 @@ the script.
 Each step carries the outcome, the level from and to, the priority, the owner (the client's Who does it, else the
 Suggested team), what to do (the step level's requirement, `scoring_rules.json` `target_levels`, then the row's
 bullets), what proves it (the step level's evidence; on the last step also the row's own evidence line), the references
-(CSF: the target references; AI RMF: the CIS line) and the Notes. Owner, what to do, proof and references come from
+(CSF: the target references; AI RMF: none) and the Notes. Owner, what to do, proof and references come from
 `profile_data.json`, which `score.py --accept` writes with the profiles, so the report never reads back the profiles'
 wording; levels, priority, Included and Notes come from the profiles themselves, so a reviewer's change there counts.
 The report refuses a run without `profile_data.json`, or whose profiles changed after they were accepted. Then its path, from the tree:

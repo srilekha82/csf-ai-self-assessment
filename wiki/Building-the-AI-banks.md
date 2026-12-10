@@ -15,8 +15,8 @@ Colour key: [Architecture](Architecture.md#how-to-read-the-diagrams).
 ```mermaid
 flowchart TD
     B["/build-ai-bank"]:::cmd --> CF["check_freshness.py --ai-bank<br/><small>what needs redoing</small>"]:::script
-    SRC([data/ai/source/: Playbook, CIS guides]):::file --> PS[parse_ai_rmf_sources.py]:::script
-    CF --> PS --> CORE([ai_rmf_core.json, CIS safeguard files]):::file
+    SRC([data/ai/source/: Playbook]):::file --> PS[parse_ai_rmf_sources.py]:::script
+    CF --> PS --> CORE([ai_rmf_core.json]):::file
 
     AMC["/ai-mapping"]:::cmd --> PM["prepare_ai_bank.py mapping"]:::script
     CORE --> PM --> AM["agents: mapping drafter + evaluator"]:::agent --> RM["record_bank.py ai-mapping"]:::script --> MAP([mapping.json]):::file
@@ -72,7 +72,7 @@ it. One pass only: a failed line is not stored, and the question keeps the gener
 
 ## External AI
 You decide each threat and its impact in `questions_external.xlsx`; agents write questions only for threats set to
-pass, then their evidence lines. The CIS safeguards are worked out by `ai_external.py`, never by an agent.
+pass, then their evidence lines.
 
 ## What needs redoing
 - `check_freshness.py --ai-bank` prints one line per stage (parsed sources, each bank, pilot, AI areas, mapping):
@@ -80,5 +80,3 @@ pass, then their evidence lines. The CIS safeguards are worked out by `ai_extern
 - All current: `record_bank.py ai-confirm-current` re-stamps the banks' build date, so a client run's age check (90
   days) passes.
 - **Regression check** (no agent, writes nothing): `record_bank.py ai-check`.
-- The CIS guide PDFs and the text parsed from them stay on the machine that builds; put the PDFs in
-  `data/ai/source/` before a rebuild.

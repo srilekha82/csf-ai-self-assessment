@@ -12,16 +12,15 @@ The one place each term is defined. Other pages link here.
 | **Also covers** | A note on a mapping row naming other subcategories its practice also covers. A comment, not a row. |
 | **Area column** | On the AI RMF sheet: "Organisation-wide", or the short names of the client's areas the row covers. |
 | **Bank** | A frozen set of questions, built once and reused. CSF: one per sector, from CSET. AI RMF: foundation and areas. External AI: one. A client run only picks from banks. |
-| **Candidate CIS safeguards** | The CIS safeguards an AI area may cite as evidence (`mapping_rules.json` `area_cis`). |
 | **Cover in your answer** | The column listing what a full answer covers, ending with "Show: …" (the evidence; on the CSF sheet "Examples: …", NIST's implementation examples). A guide, not a checklist. |
-| **CSET, OLIR, Playbook, CIS guides** | CSET: CISA's assessment tool, the source of the CSF questions. OLIR: NIST's mappings between frameworks. Playbook: the AI RMF's suggested actions. CIS guides: the CIS Controls v8.1 AI companion guides (LLM, MCP, agents). |
+| **CSET, OLIR, Playbook** | CSET: CISA's assessment tool, the source of the CSF questions. OLIR: NIST's mappings between frameworks. Playbook: the AI RMF's suggested actions. |
 | **Decided by a person** | A line changed in a review sheet (`decided_by: human`); later agent runs never overwrite it. |
 | **External AI** | Unknown AI outside the organisation coming in after its information, directly or through its people. Asked of every client; no AI area, a threat and impact per CSF subcategory. See [External AI](External-AI.md). |
 | **Foundation** | GOVERN and 12 other AI RMF subcategories asked once for the organisation, never per area (31 in all). |
 | **Generator / evaluator** | In bank building, one agent writes and a second, separate agent checks. One revision turn at most. |
 | **Impact** | What a failure harms: `data`, `process` (a business process goes wrong or must change: business continuity), `assets`, `people`. On the sheet, one Yes / No column each: Data impact, Operations impact, Systems and assets impact, People impact. |
 | **Joined rows** | Four fixed pairs of AI RMF subcategories shown as one row with one answer (GOVERN 1.3 + 4.2, GOVERN 5.1 + 5.2, MAP 1.5 + 1.3, MAP 5.1 + 3.2). |
-| **Mapping row** | One AI area × one MAP, MEASURE or MANAGE subcategory: why it matters for the area, and the CIS safeguards that can serve as evidence. All rows: the mapping (`data/ai/mapping.json`). |
+| **Mapping row** | One AI area × one MAP, MEASURE or MANAGE subcategory: why it matters for the area. All rows: the mapping (`data/ai/mapping.json`). |
 | **Needs human review** | An item the evaluator still failed after the revision turn; kept and decided by a person in the review sheet. |
 | **Nudge** | A short sentence the prefill writes in How you do it from one of the client's own answers (a prefill question, business criticality), on the rows that answer is about. It is an instruction for what to write, chosen by the answer, in grey italic, e.g. "In brief: how your incident plan covers this, and how often the plan is reviewed." A prompt, not an answer: it never says the practice is done and never sets Status; the person replaces it with their own answer. Rows and texts: `prefill_rules.json` `nudges`. |
 | **needs_areas** | On a foundation question: the AI areas, any of which makes it relevant; asked only of organisations with one. |

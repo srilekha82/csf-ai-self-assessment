@@ -61,7 +61,7 @@ Every question sheet has the same columns. The first row is short instructions; 
 | People impact · Data impact · Operations impact · Systems and assets impact, each headed "(Yes/No)" | the client: Yes or No per impact (below) |
 | Evidence (document / record) | the client; may start with light blue text from the SoA (CSF rows), which the client keeps, changes or replaces |
 
-Hidden, for the assessor: default impact, question type, confidence, source, CIS reference.
+Hidden, for the assessor: default impact, question type, confidence, source.
 
 ## How rows are built
 - **One row per subcategory, one answer.** Four fixed pairs are joined into one row (GOVERN 1.3 + 4.2, GOVERN 5.1 +

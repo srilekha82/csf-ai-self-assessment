@@ -31,11 +31,8 @@ and names the build command to run.
 ## Only for rebuilding the banks
 - **CSF banks:** a copy of CISA's public CSET repository (`~/workstuff/cset` by default); `/build-csf-bank` clones it
   the first time. See [Building the CSF banks](Building-the-CSF-banks.md).
-- **AI banks:** the NIST AI RMF Playbook (committed) and the three CIS Controls v8.1 AI companion guides, which you
-  download yourself into `data/ai/source/` (`data/ai/source/README.md` says which). See
+- **AI banks:** the NIST AI RMF Playbook (committed, in `data/ai/source/`). See
   [Building the AI banks](Building-the-AI-banks.md).
 
 ## Keep private
 - `runs/` holds the client's answers and is never committed (`.gitignore`).
-- CIS text is never committed: the CIS guide PDFs and the text parsed from them stay on your machine (CC BY-NC-ND
-  4.0). The repo keeps only the safeguard ids.

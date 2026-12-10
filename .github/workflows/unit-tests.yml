@@ -1,5 +1,5 @@
-# Runs the unit tests (tests/test_*.py) and the data checks (tests/check_*.py: the committed banks and data files,
-# which need no CIS text) on every pull request and every push to main.
+# Runs the unit tests (tests/test_*.py) and the data checks (tests/check_*.py: the committed banks and data files)
+# on every pull request and every push to main.
 name: Unit tests
 
 on:
