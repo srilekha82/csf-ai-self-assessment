@@ -86,9 +86,22 @@ class SampleRun(unittest.TestCase):
             diff = [(k, got.get(k), want.get(k)) for k in sorted(set(got) | set(want))
                     if got.get(k, (None, None)) != want.get(k, (None, None))]
             self.assertEqual(diff, [], name)
+        got = json.loads((self.run_dir / "profile_data.json").read_text())
+        want = json.loads((SAMPLE / "expected" / "profile_data.json").read_text())
+        self.assertEqual(set(got.pop("profiles")), set(want.pop("profiles")))   # their hashes change with every save
+        self.assertEqual(got, want)
         note = (self.run_dir / "score_note.md").read_text()
         self.assertIn("PR.DS-11: 2 to 1 (no process described)", note)
         self.assertIn("  - ID.RA-03", note)
+
+    def test_accept_refused_once_the_answers_changed(self):
+        self.assertEqual(run_score(self.run_dir)[0], 0)
+        book = self.run_dir / "filled_questionnaire_Sample.xlsx"
+        book.write_bytes(book.read_bytes() + b"changed")
+        code, out = run_score(self.run_dir, "--accept")
+        self.assertEqual(code, 1)
+        self.assertIn("changed after the drafts were made", out)
+        self.assertFalse((self.run_dir / CSF_FINAL).exists())
 
     def test_refused_without_the_filled_workbook(self):
         (self.run_dir / "filled_questionnaire_Sample.xlsx").unlink()

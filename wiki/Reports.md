@@ -33,8 +33,8 @@ Top to bottom:
 - **Spider charts:** CSF by function, AI RMF by category; the average current and target level of each spoke, to one
   decimal, also as a table. A spoke with no included outcome is left off and named under the chart.
 - **Key points:** Critical gaps; the top gaps (`top_gaps`, by priority, then gap, then CSF before AI RMF), each linked
-  to its first roadmap step; Critical and High outcomes at level 1; External AI threats below the row's target (read
-  from the CSF Considerations, "External AI (<threat>): level n."); level 4 claims for review and levels lowered (the
+  to its first roadmap step; Critical and High outcomes at level 1; External AI threats below the row's target (from
+  `profile_data.json`, whatever the CSF row's own answer); level 4 claims for review and levels lowered (the
   Current Status fill, `report_style.json` `review_fills`).
 - **Roadmap summary:** steps per phase per framework, each number linked to that report's roadmap at the phase.
 - **Links** to both reports and both Excel profiles.
@@ -44,15 +44,15 @@ A circular heatmap: a slice per category, grouped by function in the NIST colour
 A cell is "x of y": y is the category's included outcomes whose target reaches that level, x those at it today. The
 colour is x / y on the level scale (`roadmap_rules.json` `heatmap.share_colours`); grey when y is 0. Clicking a cell
 lists its outcomes (current, target, gap, priority; a tick marks those there today); clicking one shows its detail,
-the profile columns in `detail_columns`.
+the profile columns in `detail_columns` (keys of `scoring_rules.json` `profile_columns`).
 
 ## The roadmap tab
 One step per level crossed, for every counted subcategory below its target; joined rows each get their own steps (their
 Notes say "Answered together"). The first step goes in its priority's phase (`phases.first_phase`: Critical and High
 0-3 months, Medium 3-6, Low 6-12), each later step one phase on, and past 12 months "Later (12+ months)".
 
-**External AI:** a CSF outcome whose External AI answer (its Considerations) is below the outcome's target gets its own
-steps, from that level to the target, as "<id> (External AI)", with the outcome's priority, phases, owner and
+**External AI:** a CSF outcome whose External AI answer is below the outcome's target gets its own steps, even when
+the outcome itself is Not applicable (a threat with no control in place is still a gap), from that level to the target, as "<id> (External AI)", with the outcome's priority, phases, owner and
 references, counted with CSF. What to do names the threat ("Cover this outcome against AI used by others: ..."). So an
 outcome at its target for CSF can still have External AI steps: in the sample, ID.RA-03 is at 4 for CSF but 1 for
 External AI, so it gets 1 to 2 (0-3 months) and 2 to 3 (3-6 months). The hub's External AI key point links to the first
@@ -69,10 +69,13 @@ steps are pulled up and built first; where it is in place, the step builds on no
 ordered by priority, then gap (largest first), then CSF before AI RMF and profile order. A cycle in the links stops
 the script.
 
-Each step shows the outcome, the level from and to, the priority, the owner (CSF: Target Roles; AI RMF: who does it,
-from Current State), what to do (the step level's requirement, `scoring_rules.json` `target_levels`, then Target
-Practices or Target State), what proves it (the step level's evidence; on the last step also the row's own evidence
-line), the references (CSF: Target references; AI RMF: the CIS line) and the Notes. Then its path, from the tree:
+Each step shows the outcome, the level from and to, the priority, the owner (the client's Who does it, else the
+Suggested team), what to do (the step level's requirement, `scoring_rules.json` `target_levels`, then the row's
+bullets), what proves it (the step level's evidence; on the last step also the row's own evidence line), the references
+(CSF: the target references; AI RMF: the CIS line) and the Notes. Owner, what to do, proof and references come from
+`profile_data.json`, which `score.py --accept` writes with the profiles, so the report never reads back the profiles'
+wording; levels, priority, Included and Notes come from the profiles themselves, so a reviewer's change there counts.
+The report refuses a run without `profile_data.json`, or whose profiles changed after they were accepted. Then its path, from the tree:
 "Builds on" (the prerequisite steps it uses, with their level and phase), and on the outcome's first step "Needed by"
 (the outcomes that build on it), "Revisit when" (a GOVERN outcome not yet at its target: "GV.PO-01 reaches level 3:
 check this step against it and fix any difference") and "Improves" (feedback). Each lists up to
@@ -80,7 +83,8 @@ check this step against it and fix any difference") and "Improves" (feedback). E
 
 ## Changing the rules
 Phases, the first phase per priority, the number of top gaps, the dependency rules, the heatmap colour bands, the
-profile columns read and every wording on the pages are in `data/common/roadmap_rules.json`; colours and fonts in
+detail columns and every wording on the pages are in `data/common/roadmap_rules.json`; the profile columns in
+`data/common/scoring_rules.json` `profile_columns` (one copy, for scoring and the reports); colours and fonts in
 `data/common/report_style.json`; the page layouts in `templates/report/`. The tests read a frozen copy of the rules
 (`tests/fixtures/sample_run/rules/`, with a small dependency tree), so tuning the real files does not break them.
 The tree itself is changed only through review ([Roadmap dependencies](Roadmap-dependencies.md)).

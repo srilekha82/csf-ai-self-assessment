@@ -35,7 +35,7 @@ def link(pre, dep, strength="move", kind="dependency", framework="csf"):
 def sample_run() -> Path:
     run_dir = Path(tempfile.mkdtemp()) / "Sample_2026-12-09"
     run_dir.mkdir()
-    for f in EXPECTED.glob("*.xlsx"):
+    for f in [*EXPECTED.glob("*.xlsx"), EXPECTED / "profile_data.json"]:
         shutil.copy(f, run_dir / f.name)
     return run_dir
 
@@ -43,18 +43,29 @@ def sample_run() -> Path:
 def outcome(oid, priority, current, target, framework="csf", row=0):
     return {"framework": framework, "id": oid, "function": "GV", "category": oid.split("-")[0],
             "description": "", "priority": priority, "current": current, "target": target,
-            "gap": max(target - current, 0), "owner": "", "practices": "", "references": "", "notes": "",
-            "considerations": "", "review": None, "detail": [], "row": row}
+            "gap": max(target - current, 0), "owner": "", "todo": [], "proof": "", "references": "", "notes": "",
+            "review": None, "detail": [], "row": row}
+
+
+def external(o, lvl, rules, threat="New AI threats not assessed"):
+    """The External AI outcome of an answer at level `lvl` on outcome o's row (profile_data.json external)."""
+    csf = {"rows": {o["id"]: {"function": o["function"], "category": o["category"], "description": "", "notes": "", "row": o["row"]}},
+           "outcomes": [o]}
+    data = {"csf": {}, "external": [{"subcategory": o["id"], "threat": threat, "level": lvl, "priority": o["priority"],
+                                     "target": o["target"]}]}
+    return roadmap.external_outcomes(csf, data, rules)
 
 
 class SampleRoadmap(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rules = frozen_rules()
+        cls.data = json.loads((EXPECTED / "profile_data.json").read_text())
         cls.profiles = {f: roadmap.read_profile(EXPECTED / roadmap.profile_path("Sample_2026-12-09", f).name, f,
-                                                cls.rules) for f in roadmap.FRAMEWORKS}
+                                                cls.rules, cls.data) for f in roadmap.FRAMEWORKS}
         cls.outcomes = [o for f in roadmap.FRAMEWORKS for o in cls.profiles[f]["outcomes"]]
-        cls.steps = roadmap.build_roadmap(cls.outcomes, cls.rules)
+        cls.external = roadmap.external_outcomes(cls.profiles["csf"], cls.data, cls.rules)
+        cls.steps = roadmap.build_roadmap(cls.outcomes + cls.external, cls.rules)
         cls.labels = {p["id"]: p["label"] for p in cls.rules["roadmap"]["phases"]["order"]}
 
     def test_the_frozen_tree_gives_each_path_line(self):
@@ -108,6 +119,11 @@ class SampleRoadmap(unittest.TestCase):
         levels = self.rules["scoring"]["target_levels"]
         self.assertTrue(ext[0]["content"]["proves"].startswith(levels["2"]["evidence"]))
 
+    def test_an_external_ai_answer_counts_even_when_its_csf_outcome_is_not_applicable(self):
+        csf = {**self.profiles["csf"], "outcomes": [o for o in self.profiles["csf"]["outcomes"] if o["id"] != "ID.RA-03"]}
+        ext = roadmap.external_outcomes(csf, self.data, self.rules)
+        self.assertEqual([(o["id"], o["current"], o["target"]) for o in ext], [("ID.RA-03 (External AI)", 1, 3)])
+
     def test_joined_rows_each_get_steps_and_show_answered_together(self):
         for oid in ("GOVERN 1.3", "GOVERN 4.2"):
             steps = [s for s in self.steps if s["id"] == oid]
@@ -127,7 +143,7 @@ class SampleRoadmap(unittest.TestCase):
         self.assertEqual(gv["content"]["owner"], "Security, Legal and compliance")
 
     def test_key_points(self):
-        p = report.key_points(self.outcomes, self.steps, self.rules)
+        p = report.key_points(self.outcomes, self.external, self.rules)
         ids = {k: [o["id"] for o in v] for k, v in p.items()}
         self.assertEqual(ids["critical_gaps"], ["GV.PO-01", "PR.AA-05", "GOVERN 1.3", "GOVERN 4.2"])
         self.assertEqual(ids["top_gaps"], ["GV.PO-01", "PR.AA-05", "GOVERN 1.3", "GOVERN 4.2", "PR.DS-11"])
@@ -241,10 +257,10 @@ class Phases(unittest.TestCase):
         self.assertEqual(steps[1]["path"], {"improves": "GV.PO-01"})
 
     def test_an_external_ai_step_builds_on_its_own_csf_outcome_and_on_nothing_else(self):
-        ext = outcome("ID.RA-03", "Critical", 1, 3)          # the control that counters the threat: level 1
-        ext["considerations"] = "External AI (New AI threats not assessed): level 2."
+        ctl = outcome("ID.RA-03", "Critical", 1, 3)          # the control that counters the threat: level 1
         self.rules["dependencies"] = [link("ID.RA", "PR")]
-        steps = roadmap.build_roadmap([ext, outcome("PR.AA-05", "Critical", 2, 3, row=1)], self.rules)
+        steps = roadmap.build_roadmap([ctl, *external(ctl, 2, self.rules), outcome("PR.AA-05", "Critical", 2, 3, row=1)],
+                                      self.rules)
         self.assertEqual(self.phases(steps), [
             ("ID.RA-03", 2, "0-3"), ("ID.RA-03", 3, "0-3"), ("ID.RA-03 (External AI)", 3, "0-3"),
             ("PR.AA-05", 3, "0-3")])                               # the control's steps moved up, built first
@@ -253,10 +269,10 @@ class Phases(unittest.TestCase):
         self.assertEqual(by[("PR.AA-05", 3)]["builds_on"], "ID.RA-03 (level 2 to 3, 0-3 months)")   # never the External AI step
 
     def test_an_external_ai_step_whose_control_is_in_place_builds_on_nothing(self):
-        ext = outcome("ID.RA-03", "High", 4, 3)
-        ext["considerations"] = "External AI (New AI threats not assessed): level 1."
+        ctl = outcome("ID.RA-03", "High", 4, 3)
         self.rules["dependencies"] = [link("ID.RA", "PR")]
-        steps = roadmap.build_roadmap([ext, outcome("PR.AA-05", "High", 2, 3, row=1)], self.rules)
+        steps = roadmap.build_roadmap([ctl, *external(ctl, 1, self.rules), outcome("PR.AA-05", "High", 2, 3, row=1)],
+                                      self.rules)
         self.assertTrue(all("builds_on" not in s.get("path", {}) for s in steps))
 
     def test_a_long_list_ends_with_and_n_more(self):
@@ -315,6 +331,19 @@ class Pages(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("accept the profiles first", r.stderr)
         self.assertFalse((run_dir / "report").exists())
+
+
+    def test_refused_without_the_profile_data_or_after_a_profile_changed(self):
+        rules = frozen_rules()
+        run_dir = sample_run()
+        (run_dir / "profile_data.json").unlink()
+        with self.assertRaisesRegex(FileNotFoundError, "profile_data.json not found"):
+            report.make_report(run_dir, rules)
+        run_dir = sample_run()
+        profile = run_dir / "csf_profile_Sample_self_rated.xlsx"
+        profile.write_bytes(profile.read_bytes() + b"edited")
+        with self.assertRaisesRegex(ValueError, "changed after the profiles were accepted"):
+            report.make_report(run_dir, rules)
 
 
 class RealRules(unittest.TestCase):

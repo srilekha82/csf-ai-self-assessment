@@ -83,10 +83,13 @@ to the core JSON, and a data check keeps them in step.
 | Notes | as on the CSF profile |
 
 ## Files
-In the run folder: `csf_profile_<Org>_self_rated_draft.xlsx`, `ai_rmf_profile_<Org>_self_rated_draft.xlsx` and
-`score_note.md` (counts, the rows lowered and the level 4 claims for review; row ids, never the answers). A rerun
-replaces only these. `--accept` copies the drafts to `csf_profile_<Org>_self_rated.xlsx` and
-`ai_rmf_profile_<Org>_self_rated.xlsx`. The script stops, writing nothing, without the filled workbook ("run
+In the run folder: `csf_profile_<Org>_self_rated_draft.xlsx`, `ai_rmf_profile_<Org>_self_rated_draft.xlsx`,
+`profile_data_draft.json` (for each outcome what the reports show: the owner, the client's Who does it or else the
+Suggested team; what to do; the proof; the references; and the External AI answers, kept even when the CSF row is Not
+applicable) and `score_note.md` (counts, the rows lowered and the level 4 claims for review; row ids, never the answers). A rerun
+replaces only these. `--accept` copies the drafts to `csf_profile_<Org>_self_rated.xlsx`,
+`ai_rmf_profile_<Org>_self_rated.xlsx` and `profile_data.json`; it refuses if the filled workbook changed after the
+drafts were made (score again and review the new drafts). The script stops, writing nothing, without the filled workbook ("run
 /check-answers first"), with one from another run, or with a row without a valid Status.
 The file names, the profile templates and their sheets are in `scripts/config.py` (`RUN_FILES`, `PROFILE_TEMPLATES`,
 `PROFILE_SHEETS`), like every other path.

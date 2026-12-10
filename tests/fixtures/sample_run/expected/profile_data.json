@@ -1,0 +1,103 @@
+{
+  "filled_questionnaire": {
+    "name": "filled_questionnaire_Sample.xlsx",
+    "sha": "87b914b19f455393"
+  },
+  "csf": {
+    "GV.PO-01": {
+      "owner": "Security, Legal and compliance",
+      "todo": [
+        "Create, disseminate, and maintain an understandable, usable risk management policy with statements of management intent, expectations, and direction; Periodically review policy and supporting processes and procedures to ensure that they align with risk management strategy objectives and priorities, as well as the high-level direction of the cybersecurity policy; Require approval from senior management on policy; Communicate cybersecurity risk management policy and supporting processes and procedures across the organization; Require personnel to acknowledge receipt of policy when first hired, annually, and whenever policy is updated"
+      ],
+      "proof": "",
+      "references": "ISO 27001: A.5.1, A.5.37, A.6.1, A.6.2, A.6.4, A.6.5, A.6.7, A.6.8"
+    },
+    "GV.SC-10": {
+      "owner": "Procurement, Security",
+      "todo": [
+        "Establish processes for terminating critical relationships under both normal and adverse circumstances; Define and implement plans for component end-of-life maintenance support and obsolescence; Verify that supplier access to organization resources is deactivated promptly when it is no longer needed; Verify that assets containing the organization's data are returned or properly disposed of in a timely, controlled, and safe manner; Develop and execute a plan for terminating or transitioning supplier relationships that takes supply chain security risk and resiliency into account; Mitigate risks to data and systems created by supplier termination; Manage data leakage risks associated with supplier termination"
+      ],
+      "proof": "",
+      "references": "ISO 27001: A.5.19, A.5.20, A.5.21, A.5.22\nCIS Controls v8.1: 15.7"
+    },
+    "ID.RA-03": {
+      "owner": "Security",
+      "todo": [
+        "Use cyber threat intelligence to maintain awareness of the types of threat actors likely to target the organization and the TTPs they are likely to use; Perform threat hunting to look for signs of threat actors within the environment; Implement processes for identifying internal threat actors"
+      ],
+      "proof": "",
+      "references": "ISO 27001: A.5.7, A.5.22, A.8.16"
+    },
+    "PR.AA-05": {
+      "owner": "IT",
+      "todo": [
+        "Review logical and physical access privileges periodically and whenever someone changes roles or leaves the organization, and promptly rescind privileges that are no longer needed; Take attributes of the requester and the requested resource into account for authorization decisions (e.g., geolocation, day/time, requester endpoint's cyber health); Restrict access and privileges to the minimum necessary (e.g., zero trust architecture); Periodically review the privileges associated with critical business functions to confirm proper separation of duties"
+      ],
+      "proof": "",
+      "references": "ISO 27001: A.5.1, A.5.3, A.5.14, A.5.15, A.5.16, A.5.17, A.5.18, A.8.2, A.8.3, A.8.4, A.8.5, A.8.18\nCIS Controls v8.1: 3.3, 5.1, 6.8"
+    },
+    "PR.DS-11": {
+      "owner": "IT",
+      "todo": [
+        "Continuously back up critical data in near-real-time, and back up other data frequently at agreed-upon schedules; Test backups and restores for all types of data sources at least annually; Securely store some backups offline and offsite so that an incident or disaster will not damage them; Enforce geographic separation and geolocation restrictions for data backup storage"
+      ],
+      "proof": "",
+      "references": "ISO 27001: A.8.13\nCIS Controls v8.1: 11.2, 11.3, 11.5"
+    },
+    "RC.RP-01": {
+      "owner": "IT, Security",
+      "todo": [
+        "Begin recovery procedures during or after incident response processes; Make all individuals with recovery responsibilities aware of the plans for recovery and the authorizations required to implement each aspect of the plans"
+      ],
+      "proof": "",
+      "references": "ISO 27001: A.5.26, A.5.29"
+    }
+  },
+  "ai_rmf": {
+    "GOVERN 1.3": {
+      "owner": "Risk",
+      "todo": [
+        "- how the rating is produced: the criteria (impact, likelihood, business criticality), the method and who gives input",
+        "- how the rating sets the level of assessment, testing and oversight before an AI system goes into use",
+        "- how ratings are kept comparable across AI systems",
+        "- when a rating or harm assessment is revisited: before use, and after a change in how it is used or in the AI itself (e.g. a new version)",
+        "- where the results are recorded (e.g. model cards) and who they are shared with (leadership, affected users, customers)"
+      ],
+      "proof": "AI risk rating method; ratings and impact assessments per AI system with review dates",
+      "references": ""
+    },
+    "GOVERN 4.2": {
+      "owner": "Risk",
+      "todo": [
+        "- how the rating is produced: the criteria (impact, likelihood, business criticality), the method and who gives input",
+        "- how the rating sets the level of assessment, testing and oversight before an AI system goes into use",
+        "- how ratings are kept comparable across AI systems",
+        "- when a rating or harm assessment is revisited: before use, and after a change in how it is used or in the AI itself (e.g. a new version)",
+        "- where the results are recorded (e.g. model cards) and who they are shared with (leadership, affected users, customers)"
+      ],
+      "proof": "AI risk rating method; ratings and impact assessments per AI system with review dates",
+      "references": ""
+    },
+    "MANAGE 3.1": {
+      "owner": "Procurement",
+      "todo": [
+        "- AI services and providers re-assessed on a cycle and on change — each supplier's AI re-assessed on a set cycle and when the supplier changes it"
+      ],
+      "proof": "Re-assessment records; monitoring of providers and sources",
+      "references": "CIS: LLM-15.6"
+    }
+  },
+  "external": [
+    {
+      "subcategory": "ID.RA-03",
+      "threat": "New AI threats not assessed",
+      "level": 1,
+      "priority": "High",
+      "target": 3
+    }
+  ],
+  "profiles": {
+    "csf_profile_Sample_self_rated.xlsx": "c75f459222dee66e",
+    "ai_rmf_profile_Sample_self_rated.xlsx": "15f26197d848506a"
+  }
+}
