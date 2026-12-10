@@ -3,7 +3,9 @@
 The unit tests check the code, so they must not change when the real data does (a re-drafted area, a new AI area, a
 rules edit). Importing this module points every script module at the copies; the data checks (check_*.py) still test
 the real files. Reference data (the parsed Playbook and the CIS safeguard ids) stays real: it changes only with a new
-source edition. Refresh the copies only on purpose, when a test needs data the copies lack.
+source edition. Refresh the copies only on purpose, when a test needs data the copies lack. The AI priority rules
+(severity_rules.json) are frozen with the scoring rules instead (tests/fixtures/sample_run/rules/, read by
+test_ai_priority.py and test_score.py).
 """
 import sys
 from pathlib import Path
@@ -19,7 +21,7 @@ FILES = {
     "AI_MAPPING": "mapping.json", "AI_MAPPING_XLSX": "mapping.xlsx", "AI_MAPPING_ACCEPTED": "mapping_accepted.json",
     "AI_MAPPING_RULES": "mapping_rules.json", "AI_QUESTION_RULES": "question_rules.json",
     "AI_SCOPE_RULES": "scope_rules.json", "AI_EVIDENCE_PROMPTS": "evidence_prompts.json",
-    "AI_SEVERITY_RULES": "severity_rules.json", "AI_PILOT": "pilot_accepted.json",
+    "AI_PILOT": "pilot_accepted.json",
     "QUESTIONNAIRE_TEMPLATE": "questionnaire_template.xlsx",
     "AI_QUESTIONNAIRE_ROWS": "questionnaire_rows.json",
 }

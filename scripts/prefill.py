@@ -15,7 +15,8 @@ Input:     <run_dir>/questionnaire_<Org>.xlsx and the rows behind its sheets (cs
            ISO 27001 crosswalk (data/csf/crosswalks/olir_iso27001.json); the rules, wording and colour
            (data/common/prefill_rules.json columns, csf, nudges, shading)
 Output:    the questionnaire, its blank cells filled and shaded, and a line on its Read me; <run_dir>/prefill_note.md
-           (what was filled on each row and from what, for a person to check)
+           (what was filled on each row and from what, for a person to check); <run_dir>/prefill_cells.json (what it
+           wrote, {sheet: {row id: {column header: text}}}, added to on a rerun; score.py reads it)
 
 Usage: .venv/bin/python ./scripts/prefill.py <run_dir>
 
@@ -196,6 +197,7 @@ The rules (which answer nudges which row, with what text) are in data/common/pre
     shade = PatternFill("solid", start_color=SHADING["color"], end_color=SHADING["color"])
     prompt = Font(**SHADING["prompt_font"])
     filled, left, seen, used_inputs = {}, [], set(), []
+    cells_path, cells_written = run_dir / "prefill_cells.json", load(run_dir / "prefill_cells.json") or {}
     for sheet, (title, rows_file) in SHEETS.items():
         rows = load(run_dir / rows_file)
         if not rows or title not in wb.sheetnames or wb[title].sheet_state != "visible":
@@ -222,6 +224,7 @@ The rules (which answer nudges which row, with what text) are in data/common/pre
                     left.append((title, rid, key))
                     continue
                 cell.value = cell_text(key, texts)
+                cells_written.setdefault(title, {}).setdefault(rid, {})[COLUMNS[key]] = cell.value
                 if key == "how" and key in nudged:
                     cell.font = prompt
                     wrote.append("how (prompt)")
@@ -234,6 +237,7 @@ The rules (which answer nudges which row, with what text) are in data/common/pre
     if filled:
         readme_line(wb)
         wb.save(book)
+        cells_path.write_text(json.dumps(cells_written, indent=1, ensure_ascii=False))
     sources = ([f"the SoA `{soa_doc.get('source', parsed.name)}` (see soa_read_note.md)"] if soa_doc else []) + \
               ["your answers (intake, prefill questions)"]
     unmapped = [short(c) for c in sorted((c for c in soa if c.startswith(ANNEX)), key=number) if short(c) not in seen]
@@ -244,8 +248,8 @@ The rules (which answer nudges which row, with what text) are in data/common/pre
     detail = (f"rows prefilled: {per_sheet}; {cells} cells" if filled else "nothing prefilled") + \
         (f"; {len(left)} cells already had text" if left else "" if filled or soa else
          " (no SoA read, and no answer covers a row)")
-    ev.finish(inputs=[p for p in (parsed, inputs_path) if p.is_file()] + used_inputs, outputs=[book, note_path],
-              detail=detail)
+    ev.finish(inputs=[p for p in (parsed, inputs_path) if p.is_file()] + used_inputs,
+              outputs=[book, note_path] + ([cells_path] if filled else []), detail=detail)
     print(f"[prefill] {detail} -> {book.name}. Check: {note_path}")
 
 

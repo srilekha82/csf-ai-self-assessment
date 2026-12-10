@@ -77,7 +77,7 @@ AI_PROMPTS = {
     "mapping": ["prompts/ai_rmf_mapping_drafter.md", "prompts/ai_rmf_mapping_evaluator.md"],
 }
 AI_QUESTION_RULES = AI / "question_rules.json"   # question banks: roles, producer flags, impacts (step 4)
-AI_SEVERITY_RULES = AI / "severity_rules.json"   # priority (High / Medium / Low) per AI RMF subcategory, Stage 2
+AI_SEVERITY_RULES = AI / "severity_rules.json"   # priority (Critical to Low) per AI RMF subcategory (score.py)
 AI_BANK_FOUNDATION = AI_BANKS / "question_bank_ai_rmf_foundation.json"   # foundation questions (record_bank.py ai-questions)
 AI_BANK_AREAS = AI_BANKS / "question_bank_ai_rmf_areas.json"             # area questions (record_bank.py ai-questions)
 AI_QUESTIONS_FOUNDATION_XLSX = AI_AUTHORING / "questions_foundation.xlsx"   # the foundation bank for review (sheet_io.py)
