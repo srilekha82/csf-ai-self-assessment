@@ -1,5 +1,7 @@
 # Roadmap dependencies
 
+Covers: `scripts/dependencies.py`, `scripts/record_dependencies.py`, `prompts/dependency_*.md`, `data/common/dependencies.json`, `.claude/commands/dependencies.md`
+
 The roadmap orders steps by priority, then gap. Priority says what matters most, not what has to exist first. The
 dependency tree (`data/common/dependencies.json`) adds that path: each step shows what it builds on, what needs it, and
 when to come back to it. A link never delays a step and never adds work. The tree is drafted by agents from NIST's

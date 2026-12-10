@@ -62,9 +62,10 @@ Every flow diagram in this wiki uses the same colours:
 Each is a rule in `DESIGN_RULES.md`; this is the one-line why.
 0. **A client run is scripts only.** Claude builds the banks, rules and code; a client run calls no AI and no
    network service, whether its scripts are run as Python steps or through the Claude commands.
-1. **Scripts never decide.** They parse, look up, validate and write. What a script cannot settle goes to an agent as
-   a pending file (exit 2), so judgement is always visible.
-2. **Agents see only the pending items,** as compact JSON a script prepared, never a PDF or a whole bank: focused,
+1. **Scripts never decide.** They parse, look up, validate and write. Judgement goes to an agent in three steps: a
+   prepare script writes its input, the agent hands in a file, a record script checks and stores it, so judgement is
+   always visible.
+2. **Agents see only the items to judge,** as compact JSON a script prepared, never a PDF or a whole bank: focused,
    cheap and repeatable.
 3. **Agents return patches,** only what they changed; a script merges them.
 4. **One door for agent output:** a recording script checks the whole file and stores it only if all of it is valid,

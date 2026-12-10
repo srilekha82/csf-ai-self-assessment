@@ -6,7 +6,7 @@ How to find out afterwards what happened, who decided (a script, an agent or a p
 
 ## The run log
 Every script and agent step adds one line to an `audit.jsonl` through one helper, `scripts/audit.py`: who, what, the
-inputs and outputs with hashes, and how it ended (`ok`, `pending`, `rejected`, `error`, or `incomplete` for a step
+inputs and outputs with hashes, and how it ended (`ok`, `rejected`, `error`, or `incomplete` for a step
 that crashed or never finished). Lines are only ever added.
 
 | Log | Where | Committed |

@@ -26,7 +26,7 @@ lines); this page says where to look.
 |---|---|
 | `metadata.json` | Sources, last refresh, and the banks' age limits |
 | `common/intake_options.json` | Intake menus, sectors, certifications, question types |
-| `common/questionnaire_text.json` | All client text in the workbook |
+| `common/questionnaire_text.json` | All client text in the workbook, and its layout (sheet names, header row, the columns scripts read) |
 | `common/suggested_teams.json` | The Suggested team column: teams per CSF and AI RMF category |
 | `common/sheet_specs.json` | Columns and allowed values of every review sheet |
 | `common/scoring_rules.json` | Scoring: what each level needs, lowering, priority, targets, the profile columns and wording ([Scoring](Scoring.md)) |

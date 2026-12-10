@@ -3,7 +3,7 @@
 Read this when you change the design: add or change a script, prompt, command or data file, or add a track or stage. It is
 not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explains the design, the flows and the file layout.
 
-## Two kinds of use (decided by the user 2026-12-07)
+## Two kinds of use
 - **Maintenance uses Claude:** building and checking the banks, the mapping, rules, data files, code and docs.
 - **A client run is scripts only:** intake, questionnaire, and in Stage 2 and 3 the SoA prefill, merge, check,
   scoring, profiles, roadmap and reports. The scripts call no AI and no network service. There are two ways to run
@@ -13,25 +13,26 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
   left to a person; never an agent in the client run.
 
 ## Design rules (apply to every script, prompt and command)
-1. **Scripts never decide.** They parse, join, look up, validate, format, hash and write. A script that cannot settle an
-   item writes a `pending_*.json` and exits 2; it never guesses. Judgement goes to an agent.
-2. **Agents see only the pending items,** as compact JSON a script prepared. Never hand an agent a PDF, a full bank or a
+1. **Scripts never decide.** They parse, join, look up, validate, format, hash and write; they never guess. Judgement
+   goes to an agent in three steps: a prepare script writes the agent's input (a gitignored `work/` file), the agent
+   works and hands in a file, and a record script validates and stores it (rule 4).
+2. **Agents see only the items to judge,** as compact JSON a script prepared. Never hand an agent a PDF, a full bank or a
    crosswalk. Parse sources into JSON first.
 3. **Agents return patches, not full lists.** Output tokens are the expensive ones. The agent returns only the entries it
    changed (or only new entries); a script validates and merges them.
 4. **A recording script is the only door for agent output.** The agent hands in a file; the script validates the WHOLE
    file, rejects it if anything is wrong (exit 1, nothing stored), otherwise stores it and writes a write-once record
    (model, prompt hash, input hash, output snapshot). The contract lives once, in `audit.record_agent_output`; a recording
-   script supplies only its validator and its store. Both bank builds: `record_bank.py` (one mode per kind of agent
+   script supplies only its validator and its store. The bank builds: `record_bank.py` (one mode per kind of agent
    output; the checks live next to the data they guard: `build_csf_bank.py` for CSF, `ai_mapping.py`,
-   `ai_questions.py`, `ai_external.py` for AI). A client run has no agent output (Two kinds of use, above): its scope, picks and scores
+   `ai_questions.py`, `ai_external.py` for AI); the roadmap's dependency tree: `record_dependencies.py`. A client run has no agent output (Two kinds of use, above): its scope, picks and scores
    are fixed rules. The client's ISO 27001 SoA is read in Stage 2 by `read_soa.py`, best effort: our SoA template
    (`templates/soa_template.xlsx`) is the reliable path, other SoAs in Excel, CSV or Word are read by their column
    names (`data/common/prefill_rules.json`), and with nothing read the run carries on without SoA prefill. Every
    control id is checked against the ISO 27001:2022 controls; a value it cannot read is stored as unknown with the
    SoA's own words, never guessed, and a note lists what was read and skipped for a person to check. SoA layouts are
    tried out in the unit tests (our template filled in, other Excel layouts, CSV, Word, `tests/fixtures/sample_soa.xlsx`).
-5. **Everything is audited.** Every script calls `scripts/audit.py` (`begin`, then `finish` / `fail` / `pending`), which
+5. **Everything is audited.** Every script calls `scripts/audit.py` (`begin`, then `finish` or `fail`, refusals included), which
    appends to the folder's `audit.jsonl`. Do not invent another logging scheme. Use `audit.write_once_record` for
    write-once records.
 6. **Policy and content live in data files, not code.** Max questions per type, scope rules, categories, definitions,
@@ -49,7 +50,8 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    questions, notes, mapping rows. The same loop everywhere: a verdict on every item, fail when unsure; one revision
    turn on the failures; round 2 judges only what changed (an unchanged item keeps its pass, and the recording script
    enforces it); two turns at most; what still fails goes to a person (a review sheet), whose decisions are never
-   overwritten. An evaluator is never the same conversation that generated the draft.
+   overwritten. An evaluator is never the same conversation that generated the draft. Exception: the dependency tree
+   has one evaluator pass and no revision turn, because the maintainer reviews every flagged link in the sheet.
    **Questions are reviewed once, when a bank is built, never per client run.** A client run only picks from the banks
    by fixed rules, so the picks are verified by a data check (`tests/check_picks.py`, typical clients against the
    committed banks, run after a rebuild), not on every run. Never edit a run's drafts by hand: re-run the step that wrote them.
@@ -77,16 +79,22 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
     template or policy data file updates the page that covers it, in the same PR, or adds it to a page's `Covers:` line
     if it is new. A hook (`.claude/settings.json`) reminds Claude after such an edit, and Claude asks the user whether
     the page needs updating; the user decides. `/docs-check` reports drift on request, including hand edits.
+12. **One copy of NIST's text.** The outcome text lives in `data/csf/csf2_core.json` and `data/ai/ai_rmf_core.json`;
+    everything reads it from there. The one allowed copy is the Outcome Description column of the two profile
+    templates (`templates/`), kept equal to the core JSON by `tests/check_data.py`.
+13. **Reviews against these rules.** GitHub Copilot reviews each PR against a short checklist of these rules
+    (`.github/copilot-instructions.md`, and `.github/instructions/` per folder). When a rule here changes, change the
+    checklist in the same PR.
 
 ## The questionnaire (all three sheets)
-Decided by the user 2026-12-04 (review rounds 1-3). The layout is `data/ai/questionnaire_rows.json` (AI RMF and
+The layout is `data/ai/questionnaire_rows.json` (AI RMF and
 External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/questionnaire_text.json` (the client text).
 1. **One row per subcategory.** Each AI RMF, CSF and External AI subcategory is one row with one answer. The
    exception is a fixed list of joined rows (`joined_into`): GOVERN 1.3 + 4.2, GOVERN 5.1 + 5.2, MAP 1.5 + 1.3,
    MAP 5.1 + 3.2. The Subcategory column shows both ids, and its header note says one answer covers both.
 2. **The same columns on every sheet:** Subcategory | Category (CSF) / Area (AI RMF) / AI threat (External AI) |
    Question | Cover in your answer | Status | How you do it (process) | Suggested team | Who does it (team) | People impact | Data
-   impact | Operations impact | Systems and assets impact (each headed "(Yes/No)") | Evidence (document / record). Status is the maturity level: 1 Not done or ad hoc / 2 Written down / 3 Done with records / 4 Measured and improved, or Not applicable (decided by the user 2026-12-07 for Stage 2; a row only partly at a level takes the lower level). Hidden,
+   impact | Operations impact | Systems and assets impact (each headed "(Yes/No)") | Evidence (document / record). Status is the maturity level: 1 Not done or ad hoc / 2 Written down / 3 Done with records / 4 Measured and improved, or Not applicable. Hidden,
    for the assessor: default impact, question type, confidence, source, CIS reference.
 3. **Repeated details are columns, not questions.** Who, how, how often and evidence are answered in their columns.
    No question asks only "who owns this" or "where is it documented".
@@ -116,16 +124,14 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
    system: None / A complaint or a contract dispute / A regulator could act or fine us. It sets a Low / Medium /
    High level in `severity_rules.json`. A drop-down choice never contains a comma (Excel splits the list on it).
 10. **"Who does it (team)" is filled by people.** The prefill may put a starting value in a blank cell, light blue,
-    taken from the client's own SoA or answers, never from our data: on CSF rows, the owners its ISO 27001 SoA names
-    (decided by the user 2026-12-07); on GV.RR-01 and 02 and GOVERN 2.1 and 2.3, who it said is accountable for
-    security and for AI (decided 2026-12-08). People keep, change or replace it like any cell. Beside it, **Suggested team** is filled by the run as a guide to
+    taken from the client's own SoA or answers, never from our data: on CSF rows, the owners its ISO 27001 SoA names; on GV.RR-01 and 02 and GOVERN 2.1 and 2.3, who it said is accountable for
+    security and for AI. People keep, change or replace it like any cell. Beside it, **Suggested team** is filled by the run as a guide to
     split the work: who usually answers the row, by CSF or AI RMF category, decided by a person in
     `data/common/suggested_teams.json` (Data science shown as IT for a client that does not build AI; decided by
     the user 2026-12-07). **Who does it** itself: free text, lead team first; the sheet's instructions and its
-    header note name the teams usually involved (decided by the user 2026-12-07: who does it belongs here, not in How you do it).
+    header note name the teams usually involved.
 11. **The file is self-contained.** A client with only the file can fill every row. The Read me
-    is short (decided by the user 2026-12-04; 2026-12-07 added Answered by and Date, Before you start and the terms
-    used): who the file was built for (AI in use, role), how to split the work, time per row, what a blank Status
+    is short: who the file was built for (AI in use, role), how to split the work, time per row, what a blank Status
     means, one line per sheet, the client's AI areas as a small table (area, Usage or Component, what it covers, AI
     threat, impact, covered elsewhere; no separate AI areas sheet), what each External AI threat means and the terms
     used, and The columns: every column with its header note, so the definitions are in one visible place (decided by
@@ -145,7 +151,6 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
     client's questionnaire and is reviewed.
 
 ## Prefill (Stage 2)
-Decided by the user 2026-12-08.
 1. **Best effort.** Before people fill the workbook, a script puts what the client has already given on the rows it
    is about: from a document it shares, and from its answers as nudges. Today the document is its ISO 27001 SoA, read
    into the run folder. A document not in the run folder is not used, and the run goes on. Not found means not shared,
@@ -171,14 +176,14 @@ Decided by the user 2026-12-08.
   The row's question is CSET's own CSF 2.0 question; the sector's other CSET questions (ACET for finance, SSG IT for
   SaaS / cloud) are its bullets, word for word. "Show:" is NIST's implementation examples for the subcategory; no agent
   writes it; the sheet labels it "Examples:". The AI RMF track builds on CSF, not beside it.
-- **No SoA in Stage 1** (decided by the user 2026-12-05). The SoA is evidence: Stage 2 reads it to help answer the
+- **No SoA in Stage 1.** The SoA is evidence: Stage 2 reads it to help answer the
   questions. Stage 1 sets each row's hidden question type and confidence from the certifications held only
   (`confirmatory`, LOW where a certification relates to the subcategory); the questions are the same with or
   without a certification, and a `confirmatory` row starts with a ✓ line saying a short answer naming the evidence
-  is enough (decided by the user 2026-12-07). Status is never pre-filled. `sector_bumps` mark a sector's key subcategories; they
-  add no questions and are not used for priority for now (decided by the user 2026-12-09). CSET links sector questions to CSF 2.0 only for finance (ACET) and SaaS / cloud (SSG IT); CSET's
+  is enough. Status is never pre-filled. `sector_bumps` mark a sector's key subcategories; they
+  add no questions and are not used for priority for now. CSET links sector questions to CSF 2.0 only for finance (ACET) and SaaS / cloud (SSG IT); CSET's
   health (HHS 405d) and OT (SP 800-82, ISA/IEC 62443) sets are not linked to CSF 2.0 in its public source, so other
-  sectors get CSET's CSF 2.0 question only and the sector sets priority (decided by the user 2026-12-04). A CSET sector
+  sectors get CSET's CSF 2.0 question only and the sector sets priority. A CSET sector
   question linked to several subcategories is a bullet under the first only.
 
 ## AI RMF track
