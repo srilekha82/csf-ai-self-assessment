@@ -1,7 +1,7 @@
 {
   "description": "The drafted dependency tree under review (scripts/record_dependencies.py record writes it; sheet_io.py import dependencies reads your edits back; record_dependencies.py accept saves it as data/common/dependencies.json). Each link as in dependencies.json, plus status and review_reason.",
   "source": "data/common/authoring/dependencies.xlsx",
-  "source_sha": "2f178caee94d02b8",
+  "source_sha": "ac047706b64a63b2",
   "generated_by": "scripts/sheet_io.py import dependencies",
   "links": [
     {
@@ -126,7 +126,7 @@
       "basis": "own_judgement",
       "source": "",
       "quote": "",
-      "why": "uses the output of GV.OC: GV.PO-01 says the policy is established based on organizational context",
+      "why": "uses the output of GV.RM: GV.RR-03 allocates resources commensurate with the cybersecurity risk strategy",
       "status": "pass",
       "review_reason": "Evaluator: Basis fails: the quote 'strategy, roles, responsibilities, and policies' drops 'cybersecurity risk' (the PDF breaks GV.RR-03 across a bullet), so a bare 'strategy' does not by itself name GV.RM. It could equally be the GV.SC supply-chain strategy. The link is sound per GV.RR-03 ('commensurate with the cybersecurity risk strategy'). Recast it as own_judgement with that why."
     },
@@ -586,8 +586,8 @@
       "level": "category",
       "strength": "order",
       "basis": "nist_stated",
-      "source": "",
-      "quote": "",
+      "source": "csf_2_0",
+      "quote": "Investigations are conducted to ensure effective response and support forensics and recovery activities",
       "why": "The RS.AN category text names recovery activities as what incident analysis supports. RC.RP uses the analysis (root cause RS.AN-03, magnitude RS.AN-08) to scope recovery (RC.RP-02).",
       "status": "pass",
       "review_reason": "Missing: The RS.AN category text names recovery activities as what incident analysis supports. RC.RP uses the analysis (root cause RS.AN-03, magnitude RS.AN-08) to scope recovery (RC.RP-02)."
