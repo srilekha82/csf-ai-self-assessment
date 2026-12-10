@@ -4,7 +4,7 @@
     "MAP 1.1": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "b3a88d133fff21f4",
+      "rows_sha": "f47a4e6e9d182989",
       "rows": {
         "internal_process|MAP 1.1": {
           "area": "internal_process"
@@ -44,7 +44,6 @@
             "MAP 1.1 — suggested action 11",
             "MAP 1.1 — suggested action 16"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The record, if any, of what each highest-criticality AI system does in the internal workflows it feeds (scores, classifies or recommends, and whose decisions it affects), the systems it covers, its named keeper and its last update date."
         },
         {
@@ -64,7 +63,6 @@
             "MAP 1.1 — suggested action 9",
             "MAP 1.1 — suggested action 10"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The purpose description, if any, for each customer-facing AI system that answers customers (customers served, their expectations, consumer laws that apply), its named owner, the systems it covers and its last review date."
         },
         {
@@ -81,7 +79,6 @@
             "MAP 1.1 — suggested action 4",
             "MAP 1.1 — suggested action 8"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The register of vendor AI features switched on (business purpose, data and processes acted on, owner per feature), covering all vendors in use, with its last update date."
         },
         {
@@ -98,7 +95,6 @@
             "MAP 1.1 — suggested action 8",
             "MAP 1.1 — suggested action 9"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The intended-use document for one model built or tuned (uses, users, release settings) with its approval record, and the list of models it applies to."
         },
         {
@@ -115,7 +111,6 @@
             "MAP 1.1 — suggested action 4",
             "MAP 1.1 — suggested action 9"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The definition of expected answers for one AI system, such as a reference set of typical questions with expected answers, who set it, and when it was last updated."
         },
         {
@@ -133,9 +128,6 @@
             "MAP 1.1 — suggested action 16",
             "MAP 1.1 — suggested action 17"
           ],
-          "cis_refs": [
-            "AGENT-1.1"
-          ],
           "evidence_prompt": "The inventory entry, if any, for each AI agent showing its intended task, the processes it acts in, how much it may do on its own and its recorded business owner, with the agents it covers and its last update date."
         },
         {
@@ -152,7 +144,6 @@
             "MAP 1.1 — suggested action 1",
             "MAP 1.1 — suggested action 13"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The deployment record, if any, for each hosted model behind a highest-criticality AI system (country it runs in, data residency laws, products that call it), its named keeper and its last update date."
         }
       ]
@@ -160,7 +151,7 @@
     "MAP 1.2": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "8b04177956e4b31d",
+      "rows_sha": "fa23d470593d0ee5",
       "rows": {
         "model_building|MAP 1.2": {
           "area": "model_building"
@@ -179,7 +170,6 @@
           "playbook_refs": [
             "MAP 1.2 — suggested action 1"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The roster or meeting record for the latest model build or tuning review, showing participants' roles, domains and user-experience backgrounds, and any bias or misuse concern they raised."
         }
       ]
@@ -187,7 +177,7 @@
     "MAP 1.4": {
       "status": "pass",
       "turns": 1,
-      "rows_sha": "aaa22fdae4f0287b",
+      "rows_sha": "8e8dc7d83526a1a0",
       "rows": {
         "hosting|MAP 1.4": {
           "area": "hosting"
@@ -208,7 +198,6 @@
             "MAP 1.4 — suggested action 1",
             "MAP 1.4 — suggested action 3"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest business case review for self-hosting versus a provider API (GPU and running costs against alternatives, decision), the hosted models it covers, and the dates of the last two reviews."
         }
       ]
@@ -216,7 +205,7 @@
     "MAP 1.6": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "1ab987dcc6223bd5",
+      "rows_sha": "cfc5c0e85e7072da",
       "rows": {
         "internal_process|MAP 1.6": {
           "area": "internal_process"
@@ -257,7 +246,6 @@
             "MAP 1.6 — suggested action 5",
             "MAP 1.6 — suggested action 7"
           ],
-          "cis_refs": [],
           "roles": [
             "consumer",
             "producer"
@@ -275,7 +263,6 @@
             "MAP 1.6 — suggested action 4",
             "MAP 1.6 — suggested action 7"
           ],
-          "cis_refs": [],
           "roles": [
             "consumer",
             "producer"
@@ -291,9 +278,6 @@
           "playbook_refs": [
             "MAP 1.6 — suggested action 1",
             "MAP 1.6 — suggested action 6"
-          ],
-          "cis_refs": [
-            "LLM-15.4"
           ],
           "roles": [
             "consumer",
@@ -311,9 +295,6 @@
             "MAP 1.6 — suggested action 1",
             "MAP 1.6 — suggested action 6"
           ],
-          "cis_refs": [
-            "LLM-16.1"
-          ],
           "roles": [
             "producer"
           ],
@@ -329,7 +310,6 @@
             "MAP 1.6 — suggested action 1",
             "MAP 1.6 — suggested action 2"
           ],
-          "cis_refs": [],
           "roles": [
             "consumer",
             "producer"
@@ -347,7 +327,6 @@
             "MAP 1.6 — suggested action 2",
             "MAP 1.6 — suggested action 5"
           ],
-          "cis_refs": [],
           "roles": [
             "consumer",
             "producer"
@@ -364,7 +343,6 @@
             "MAP 1.6 — suggested action 1",
             "MAP 1.6 — suggested action 6"
           ],
-          "cis_refs": [],
           "roles": [
             "producer"
           ],
@@ -380,7 +358,6 @@
             "MAP 1.6 — suggested action 1",
             "MAP 1.6 — suggested action 6"
           ],
-          "cis_refs": [],
           "roles": [
             "producer"
           ],
@@ -396,7 +373,6 @@
             "MAP 1.6 — suggested action 1",
             "MAP 1.6 — suggested action 6"
           ],
-          "cis_refs": [],
           "roles": [
             "consumer",
             "producer"
@@ -414,7 +390,6 @@
             "MAP 1.6 — suggested action 2",
             "MAP 1.6 — suggested action 5"
           ],
-          "cis_refs": [],
           "roles": [
             "consumer",
             "producer"
@@ -431,7 +406,6 @@
             "MAP 1.6 — suggested action 1",
             "MAP 1.6 — suggested action 6"
           ],
-          "cis_refs": [],
           "roles": [
             "consumer",
             "producer"
@@ -448,7 +422,7 @@
     "MAP 2.1": {
       "status": "pass",
       "turns": 1,
-      "rows_sha": "5024da82fd572f8a",
+      "rows_sha": "c9e1352daa1e2f7a",
       "rows": {
         "model_building|MAP 2.1": {
           "area": "model_building"
@@ -467,7 +441,6 @@
           "playbook_refs": [
             "MAP 2.1 — suggested action 1"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The model card or equivalent record, if any, for each model built or tuned (task, base model, tuning approach, known limits, how to interpret its output), the models it covers, its keeper and its last update date."
         }
       ]
@@ -475,7 +448,7 @@
     "MAP 2.2": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "27922763ecbba2fc",
+      "rows_sha": "c6a3f06beeb59872",
       "rows": {
         "internal_process|MAP 2.2": {
           "area": "internal_process"
@@ -525,7 +498,6 @@
             "MAP 2.2 — suggested action 2",
             "MAP 2.2 — suggested action 4"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The user guidance on the AI's limits (unreliable topics, when to check or override output) for one AI system, where it is published to the people relying on it, and its last update date."
         },
         {
@@ -542,7 +514,6 @@
             "MAP 2.2 — suggested action 1",
             "MAP 2.2 — suggested action 2"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The developer guidance on AI coding assistant limits (invented packages or APIs, outdated or unsafe patterns), where it is kept, and the date it was last updated."
         },
         {
@@ -559,7 +530,6 @@
             "MAP 2.2 — suggested action 1",
             "MAP 2.2 — suggested action 4"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The limits shown to customers by one customer-facing AI (what it must not answer or decide), such as its disclosure text or screenshots, with the decision record setting them."
         },
         {
@@ -577,7 +547,6 @@
             "MAP 2.2 — suggested action 1",
             "MAP 2.2 — suggested action 2"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The published limits for one model version given to others (knowledge gaps, out-of-scope uses, where a person should check output), such as its model card or release notes, and where recipients find it."
         },
         {
@@ -593,10 +562,6 @@
           "playbook_refs": [
             "MAP 2.2 — suggested action 5",
             "MAP 2.2 — suggested action 6"
-          ],
-          "cis_refs": [
-            "LLM-3.2",
-            "LLM-3.8"
           ],
           "evidence_prompt": "The data flow record or diagram showing where prompts, pasted text and uploaded files go (models, outside providers) for each AI system covered, and its last update date."
         },
@@ -614,7 +579,6 @@
             "MAP 2.2 — suggested action 1",
             "MAP 2.2 — suggested action 5"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The user-facing note on what the retrieved data does not cover and where answers should not be relied on, for one AI system, and its last update date."
         },
         {
@@ -631,10 +595,6 @@
             "MAP 2.2 — suggested action 5",
             "MAP 2.2 — suggested action 6"
           ],
-          "cis_refs": [
-            "MCP-12.3",
-            "MCP-12.4"
-          ],
           "evidence_prompt": "The connection record or architecture diagram, if any, listing the internal systems, outside providers and internet destinations each AI tool or MCP server connects to, the tools it covers, its keeper and its last update date."
         },
         {
@@ -649,9 +609,6 @@
           "producer_flags": [],
           "playbook_refs": [
             "MAP 2.2 — suggested action 1"
-          ],
-          "cis_refs": [
-            "AGENT-1.1"
           ]
         },
         {
@@ -667,7 +624,6 @@
           "playbook_refs": [
             "MAP 2.2 — suggested action 5"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The record or diagram, if any, of which agents and AI systems each AI agent calls or is called by, the agents it covers, its named keeper and its last update date."
         },
         {
@@ -683,9 +639,6 @@
           "playbook_refs": [
             "MAP 2.2 — suggested action 5"
           ],
-          "cis_refs": [
-            "LLM-12.4"
-          ],
           "evidence_prompt": "The architecture diagram or dependency list of systems relying on each self-hosted model's answers (products, agents, other models), and its last update date."
         }
       ]
@@ -693,7 +646,7 @@
     "MAP 2.3": {
       "status": "pass",
       "turns": 1,
-      "rows_sha": "2ec7479da491803e",
+      "rows_sha": "59c645f45d474005",
       "rows": {
         "output|MAP 2.3": {
           "area": "output"
@@ -721,7 +674,6 @@
             "MAP 2.3 — suggested action 2",
             "MAP 2.3 — suggested action 4"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The test design for one AI system's answers (how test cases were chosen to match real questions and users), with the reviewer and review date."
         },
         {
@@ -737,9 +689,6 @@
             "MAP 2.3 — suggested action 4",
             "MAP 2.3 — suggested action 8",
             "MAP 2.3 — suggested action 14"
-          ],
-          "cis_refs": [
-            "LLM-3.2"
           ],
           "evidence_prompt": "The data selection record for one model built or tuned (sources of training, tuning and evaluation data, checks of availability, representativeness and suitability) and the data inventory entries."
         },
@@ -757,9 +706,6 @@
             "MAP 2.3 — suggested action 8",
             "MAP 2.3 — suggested action 13"
           ],
-          "cis_refs": [
-            "LLM-3.2"
-          ],
           "evidence_prompt": "The intake check record for content added to one AI system's retrieval data (source, suitability, currency), the latest completed check, and the procedure it follows."
         }
       ]
@@ -767,7 +713,7 @@
     "MAP 3.1": {
       "status": "pass",
       "turns": 1,
-      "rows_sha": "93367d2578f92a9c",
+      "rows_sha": "042c0ddbf717de8d",
       "rows": {
         "code_generation|MAP 3.1": {
           "area": "code_generation"
@@ -803,7 +749,6 @@
             "MAP 3.1 — suggested action 1",
             "MAP 3.1 — suggested action 5"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest review comparing expected and actual benefit of AI code generation (such as productivity or code quality measures), the teams it covers, and the dates of the last two reviews."
         },
         {
@@ -820,7 +765,6 @@
             "MAP 3.1 — suggested action 1",
             "MAP 3.1 — suggested action 6"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest customer feedback results on the benefit of one customer-facing AI (survey or interviews), and the record weighing that benefit against identified harms."
         },
         {
@@ -836,7 +780,6 @@
           "playbook_refs": [
             "MAP 3.1 — suggested action 1"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The benefit assessment for one recently enabled supplier AI feature or supplier agent access, with the record weighing it against the risks and who signed it off."
         },
         {
@@ -854,7 +797,6 @@
             "MAP 3.1 — suggested action 1",
             "MAP 3.1 — suggested action 6"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest survey, interview notes or analysis of why staff use unapproved AI tools and the needs they meet, with the follow-up checking approved alternatives."
         },
         {
@@ -870,7 +812,6 @@
           "playbook_refs": [
             "MAP 3.1 — suggested action 1"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The decision record for connecting one data store to an AI system, weighing its benefit against the data exposed, with who decided and when."
         },
         {
@@ -887,7 +828,6 @@
             "MAP 3.1 — suggested action 1",
             "MAP 3.1 — suggested action 5"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest user review of one AI agent's benefit against its autonomy (time saved, error rate compared with a person), the agents it covers, and its date."
         }
       ]
@@ -895,7 +835,7 @@
     "MAP 3.2": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "1bb4956b2880c6a5",
+      "rows_sha": "e512fe90026c560b",
       "rows": {
         "customer_facing|MAP 3.2": {
           "area": "customer_facing"
@@ -928,7 +868,6 @@
             "MAP 3.2 — suggested action 1",
             "MAP 3.2 — suggested action 6"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The risk assessment for one customer-facing AI rating the cost of wrong or leaked answers and channel failure, compared against the stated risk tolerance, with its date."
         },
         {
@@ -947,7 +886,6 @@
             "MAP 3.2 — suggested action 3",
             "MAP 3.2 — suggested action 6"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The risk assessment for one AI system rating the cost and people harmed by wrong, made-up, inconsistent or biased answers, compared against risk tolerance, and its date."
         },
         {
@@ -963,9 +901,6 @@
           "playbook_refs": [
             "MAP 3.2 — suggested action 1",
             "MAP 3.2 — suggested action 6"
-          ],
-          "cis_refs": [
-            "LLM-3.7"
           ],
           "evidence_prompt": "The risk rating for one AI system's retrieval data (leakage to the wrong person, exfiltration through the AI, poisoning), compared against risk tolerance, and its date."
         },
@@ -984,9 +919,6 @@
             "MAP 3.2 — suggested action 5",
             "MAP 3.2 — suggested action 6"
           ],
-          "cis_refs": [
-            "MCP-16.14"
-          ],
           "evidence_prompt": "The latest threat model or risk assessment for one AI tool or MCP server rating misuse of its permissions or attacker steering, the tools it covers, and the date of the previous one."
         },
         {
@@ -1002,7 +934,6 @@
           "playbook_refs": [
             "MAP 3.2 — suggested action 6"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The risk rating for one self-hosted model (compromise, endpoint outage, runaway GPU spend), compared against risk tolerance, and its date."
         }
       ]
@@ -1010,7 +941,7 @@
     "MAP 3.3": {
       "status": "pass",
       "turns": 1,
-      "rows_sha": "8a0dcc08be52e364",
+      "rows_sha": "d692de3236053ccc",
       "rows": {
         "internal_process|MAP 3.3": {
           "area": "internal_process"
@@ -1049,7 +980,6 @@
             "MAP 3.3 — suggested action 1",
             "MAP 3.3 — suggested action 6"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The approved list of internal decisions and process steps AI output may and may not drive, for each AI system covered, with the latest change approval."
         },
         {
@@ -1065,7 +995,6 @@
           "playbook_refs": [
             "MAP 3.3 — suggested action 1"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The policy or standard setting where AI code generation is allowed (repositories, languages, tasks) and not allowed, and the latest approved exception, if any."
         },
         {
@@ -1083,7 +1012,6 @@
             "MAP 3.3 — suggested action 5",
             "MAP 3.3 — suggested action 6"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The approved topic and task scope for one customer-facing AI, the configuration enforcing it, and the abuse cases considered when it was set."
         },
         {
@@ -1100,7 +1028,6 @@
             "MAP 3.3 — suggested action 1",
             "MAP 3.3 — suggested action 7"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The approved scope for each vendor AI feature (systems, data classes, uses it may touch), the settings applying it, and the approval date."
         },
         {
@@ -1117,9 +1044,6 @@
             "MAP 3.3 — suggested action 1",
             "MAP 3.3 — suggested action 2"
           ],
-          "cis_refs": [
-            "LLM-3.7"
-          ],
           "evidence_prompt": "The approved data and classification levels for each retrieval store, set against who can query the AI, with the approval record and its date."
         },
         {
@@ -1135,10 +1059,6 @@
           "playbook_refs": [
             "MAP 3.3 — suggested action 1",
             "MAP 3.3 — suggested action 6"
-          ],
-          "cis_refs": [
-            "MCP-1.2",
-            "MCP-16.10"
           ]
         },
         {
@@ -1155,9 +1075,6 @@
             "MAP 3.3 — suggested action 1",
             "MAP 3.3 — suggested action 6"
           ],
-          "cis_refs": [
-            "AGENT-2.1"
-          ],
           "evidence_prompt": "The approved scope, if any, for each AI agent (systems, tools, data and action types it may touch), the approver and approval date, and the agents it covers."
         }
       ]
@@ -1165,7 +1082,7 @@
     "MAP 3.5": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "c71965c512c1036e",
+      "rows_sha": "18fbfdb642bdd66e",
       "rows": {
         "internal_process|MAP 3.5": {
           "area": "internal_process"
@@ -1201,7 +1118,6 @@
             "MAP 3.5 — suggested action 1",
             "MAP 3.5 — suggested action 2"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The list of AI outputs in internal decisions that need human review or sign-off, the procedure, and a recent review record showing who reviewed."
         },
         {
@@ -1217,7 +1133,6 @@
           "playbook_refs": [
             "MAP 3.5 — suggested action 3"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The training material for staff on challenging AI output in internal decisions, its completion records, and the date of the latest session."
         },
         {
@@ -1234,7 +1149,6 @@
             "MAP 3.5 — suggested action 1",
             "MAP 3.5 — suggested action 2"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The rule or repository setting, if any, that tags AI-assisted commits or pull requests, and one recent tagged pull request showing its review and approval, with the repositories the rule covers."
         },
         {
@@ -1251,7 +1165,6 @@
             "MAP 3.5 — suggested action 1",
             "MAP 3.5 — suggested action 2"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The escalation or handover rule for high-impact customer-facing AI answers, its configuration, and a recent review or handover record."
         },
         {
@@ -1268,7 +1181,6 @@
             "MAP 3.5 — suggested action 1",
             "MAP 3.5 — suggested action 2"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The list of supplier AI actions on your systems or data that need a person's approval (admin, destructive, bulk access), the settings enforcing it, and a recent approval record, if any."
         },
         {
@@ -1286,7 +1198,6 @@
             "MAP 3.5 — suggested action 1",
             "MAP 3.5 — suggested action 2"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The list of AI actions needing approval before they run (writes, deletes, payments, irreversible changes), the tool or agent settings enforcing it, and a recent approval record."
         }
       ]
@@ -1294,7 +1205,7 @@
     "MAP 4.1": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "ce9da67b58f15826",
+      "rows_sha": "23d41892df116128",
       "rows": {
         "code_generation|MAP 4.1": {
           "area": "code_generation"
@@ -1336,7 +1247,6 @@
           "playbook_refs": [
             "MAP 4.1 — suggested action 1"
           ],
-          "cis_refs": [],
           "roles": [
             "consumer",
             "producer"
@@ -1354,11 +1264,6 @@
             "MAP 4.1 — suggested action 2",
             "MAP 4.1 — suggested action 4"
           ],
-          "cis_refs": [
-            "LLM-15.1",
-            "LLM-15.4",
-            "LLM-15.5"
-          ],
           "roles": [
             "consumer",
             "producer"
@@ -1374,10 +1279,6 @@
           "playbook_refs": [
             "MAP 4.1 — suggested action 3"
           ],
-          "cis_refs": [
-            "LLM-2.1",
-            "LLM-16.4"
-          ],
           "roles": [
             "producer"
           ],
@@ -1391,12 +1292,6 @@
           "question_text": "How do you find any AI tools staff use without approval, for example AI features, experiments or local models? Who keeps this list?",
           "playbook_refs": [
             "MAP 4.1 — suggested action 3"
-          ],
-          "cis_refs": [
-            "LLM-1.2",
-            "LLM-1.3",
-            "LLM-1.5",
-            "LLM-3.2"
           ],
           "roles": [
             "none",
@@ -1414,7 +1309,6 @@
           "playbook_refs": [
             "MAP 4.1 — suggested action 1"
           ],
-          "cis_refs": [],
           "roles": [
             "consumer",
             "producer"
@@ -1431,7 +1325,6 @@
             "MAP 4.1 — suggested action 1",
             "MAP 4.1 — suggested action 3"
           ],
-          "cis_refs": [],
           "roles": [
             "producer"
           ],
@@ -1445,9 +1338,6 @@
           "question_text": "For the models behind your most critical AI systems, how do you map the legal and intellectual property risks of the model itself, for example who owns the weights, the licence it is released under or the risk of it infringing others' rights? Who reviews this?",
           "playbook_refs": [
             "MAP 4.1 — suggested action 1"
-          ],
-          "cis_refs": [
-            "LLM-2.1"
           ],
           "roles": [
             "producer"
@@ -1464,10 +1354,6 @@
             "MAP 4.1 — suggested action 1",
             "MAP 4.1 — suggested action 3"
           ],
-          "cis_refs": [
-            "LLM-1.1",
-            "LLM-3.2"
-          ],
           "roles": [
             "consumer",
             "producer"
@@ -1482,14 +1368,6 @@
           "question_text": "For your highest-criticality AI systems, how do you keep a list of the MCP servers and tools the AI can call, for example who runs each, what it can reach and the credentials it uses? Who keeps it current?",
           "playbook_refs": [
             "MAP 4.1 — suggested action 3"
-          ],
-          "cis_refs": [
-            "MCP-1.1",
-            "MCP-2.1",
-            "MCP-5.1",
-            "MCP-5.5",
-            "MCP-15.1",
-            "MCP-16.4"
           ],
           "roles": [
             "consumer",
@@ -1507,10 +1385,6 @@
             "MAP 4.1 — suggested action 1",
             "MAP 4.1 — suggested action 3"
           ],
-          "cis_refs": [
-            "AGENT-2.1",
-            "AGENT-16.4"
-          ],
           "roles": [
             "consumer",
             "producer"
@@ -1525,11 +1399,6 @@
           "question_text": "For your highest-criticality AI systems, how do you keep track of the AI software the model you host runs on, for example its serving runtime, model registry and GPU drivers, with their versions? Who keeps this current?",
           "playbook_refs": [
             "MAP 4.1 — suggested action 3"
-          ],
-          "cis_refs": [
-            "LLM-2.1",
-            "LLM-2.2",
-            "LLM-2.4"
           ],
           "roles": [
             "consumer",
@@ -1547,7 +1416,7 @@
     "MAP 4.2": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "d4340cb8aa1c7c37",
+      "rows_sha": "239851db13eb6576",
       "rows": {
         "code_generation|MAP 4.2": {
           "area": "code_generation"
@@ -1594,9 +1463,6 @@
           "playbook_refs": [
             "MAP 4.2 — suggested action 2"
           ],
-          "cis_refs": [
-            "LLM-16.5"
-          ],
           "evidence_prompt": "The approved package sources, the check that blocks unknown or unapproved packages suggested by AI coding assistants, and a recent extract of its results."
         },
         {
@@ -1613,9 +1479,6 @@
             "MAP 4.2 — suggested action 3",
             "MAP 4.2 — suggested action 4"
           ],
-          "cis_refs": [
-            "LLM-15.4"
-          ],
           "evidence_prompt": "The settings, if any, for each vendor AI feature in use (training opt-out, history retention, disabled features), the latest check that they are still set, who did it, and the vendor features covered."
         },
         {
@@ -1629,10 +1492,6 @@
           "producer_flags": [],
           "playbook_refs": [
             "MAP 4.2 — suggested action 3"
-          ],
-          "cis_refs": [
-            "LLM-2.5",
-            "LLM-16.5"
           ],
           "evidence_prompt": "The pre-use check record for one base model or component (integrity check, review for poisoning, backdoors or unsafe code), and the procedure it follows."
         },
@@ -1651,16 +1510,6 @@
             "MAP 4.2 — suggested action 2",
             "MAP 4.2 — suggested action 4"
           ],
-          "cis_refs": [
-            "LLM-2.5",
-            "MCP-2.5",
-            "AGENT-2.5",
-            "LLM-9.1",
-            "LLM-9.2",
-            "LLM-9.3",
-            "LLM-9.4",
-            "MCP-9.4"
-          ],
           "evidence_prompt": "The software allowlist, blocked AI service list or browser extension restrictions, if any, that stop unvetted AI tools, the devices and users they cover, their maintainer and their last update date."
         },
         {
@@ -1676,10 +1525,6 @@
           "playbook_refs": [
             "MAP 4.2 — suggested action 4"
           ],
-          "cis_refs": [
-            "LLM-3.1",
-            "LLM-3.7"
-          ],
           "evidence_prompt": "The rules mapping data classes to the AI models allowed to receive them, the control enforcing them, and the date they were last reviewed."
         },
         {
@@ -1694,14 +1539,6 @@
           "playbook_refs": [
             "MAP 4.2 — suggested action 3",
             "MAP 4.2 — suggested action 4"
-          ],
-          "cis_refs": [
-            "LLM-3.3",
-            "LLM-3.7",
-            "LLM-3.11",
-            "LLM-3.12",
-            "LLM-6.1",
-            "LLM-6.8"
           ],
           "evidence_prompt": "The access controls, if any, on training, tuning and evaluation data and the test harness (who curates versus who trains, third-party data handling), the datasets they cover and their latest review record."
         },
@@ -1719,15 +1556,6 @@
             "MAP 4.2 — suggested action 3",
             "MAP 4.2 — suggested action 4"
           ],
-          "cis_refs": [
-            "LLM-3.1",
-            "LLM-3.3",
-            "LLM-3.7",
-            "LLM-3.11",
-            "LLM-3.12",
-            "LLM-6.1",
-            "LLM-6.8"
-          ],
           "evidence_prompt": "The access control settings of one retrieval store (permissions carried into retrieval, change protection, separation from untrusted inputs), and the date of the last control review."
         },
         {
@@ -1743,10 +1571,6 @@
           "playbook_refs": [
             "MAP 4.2 — suggested action 2",
             "MAP 4.2 — suggested action 4"
-          ],
-          "cis_refs": [
-            "MCP-6.1",
-            "MCP-2.5"
           ],
           "evidence_prompt": "The approval record for one tool or MCP server, the allowlist of approved tools and versions, and the procedure for granting access."
         },
@@ -1765,11 +1589,6 @@
             "MAP 4.2 — suggested action 3",
             "MAP 4.2 — suggested action 4"
           ],
-          "cis_refs": [
-            "AGENT-2.5",
-            "AGENT-2.6",
-            "AGENT-16.5"
-          ],
           "evidence_prompt": "The approved sources and versions list, the integrity check settings and the action isolation settings, if any, for the components each AI agent is built on, the agents covered and the latest review record."
         },
         {
@@ -1786,10 +1605,6 @@
             "MAP 4.2 — suggested action 2",
             "MAP 4.2 — suggested action 4"
           ],
-          "cis_refs": [
-            "LLM-2.5",
-            "LLM-2.6"
-          ],
           "evidence_prompt": "The allowlist of software and libraries permitted with each self-hosted model (ML frameworks, serving runtimes, GPU libraries), how it is enforced, and the date of the last review."
         }
       ]
@@ -1797,7 +1612,7 @@
     "MAP 5.1": {
       "status": "pass",
       "turns": 1,
-      "rows_sha": "30a9f4dc05b22488",
+      "rows_sha": "db47ef8afcab2210",
       "rows": {
         "internal_process|MAP 5.1": {
           "area": "internal_process"
@@ -1836,7 +1651,6 @@
             "MAP 5.1 — suggested action 1",
             "MAP 5.1 — suggested action 3"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The rating scale for harm from internal decisions made on AI output and the completed rating for one AI system, with its date."
         },
         {
@@ -1853,7 +1667,6 @@
             "MAP 5.1 — suggested action 1",
             "MAP 5.1 — suggested action 3"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The risk rating for one supplier's AI (data leakage or training use, damage from admin access), the suppliers covered, and the dates of the last two ratings."
         },
         {
@@ -1871,7 +1684,6 @@
             "MAP 5.1 — suggested action 1",
             "MAP 5.1 — suggested action 3"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The assessment for the latest unapproved AI use found, if any (data involved, frequency, severity), and the prioritised list of follow-up actions."
         },
         {
@@ -1888,7 +1700,6 @@
             "MAP 5.1 — suggested action 3",
             "MAP 5.1 — suggested action 4"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The risk assessment for inputs to one AI system (sensitive data in prompts, hidden instructions in uploaded files), with the reviewer and review date."
         },
         {
@@ -1906,9 +1717,6 @@
             "MAP 5.1 — suggested action 3",
             "MAP 5.1 — suggested action 4"
           ],
-          "cis_refs": [
-            "LLM-16.14"
-          ],
           "evidence_prompt": "The latest threat model or red team report for one AI system's answers, the systems it covers, and the date of the previous one."
         },
         {
@@ -1924,7 +1732,6 @@
             "MAP 5.1 — suggested action 3",
             "MAP 5.1 — suggested action 4"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The risk assessment for one critical model covering theft, extraction through its API and tampering, with the reviewer and review date."
         },
         {
@@ -1941,9 +1748,6 @@
             "MAP 5.1 — suggested action 3",
             "MAP 5.1 — suggested action 4"
           ],
-          "cis_refs": [
-            "AGENT-16.14"
-          ],
           "evidence_prompt": "The threat model or risk assessment for one AI agent's actions (chained or irreversible actions, manipulated input), compared against risk tolerance, and its date."
         }
       ]
@@ -1951,7 +1755,7 @@
     "MAP 5.2": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "7f4627cd26a3aec3",
+      "rows_sha": "129dae4b7ca5b08f",
       "rows": {
         "invisible_usage|MAP 5.2": {
           "area": "invisible_usage"
@@ -1973,7 +1777,6 @@
             "MAP 5.2 — suggested action 3",
             "MAP 5.2 — suggested action 6"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest staff survey or interview record on AI tools and experiments in use and the needs behind them, the teams it covered, and the date of the previous one."
         }
       ]
@@ -1981,7 +1784,7 @@
     "MEASURE 1.3": {
       "status": "pass",
       "turns": 1,
-      "rows_sha": "6a4e70ee2c25b82f",
+      "rows_sha": "56f1736b4750c4c9",
       "rows": {
         "internal_process|MEASURE 1.3": {
           "area": "internal_process"
@@ -2008,7 +1811,6 @@
             "MEASURE 1.3 — suggested action 2",
             "MEASURE 1.3 — suggested action 4"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest independent review report on human checking and override of AI output (scope, sample of decisions checked, findings), the list of high-criticality AI systems it covered, and the review schedule."
         },
         {
@@ -2025,7 +1827,6 @@
             "MEASURE 1.3 — suggested action 2",
             "MEASURE 1.3 — suggested action 3"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest accuracy and bias test report for one high-criticality AI system showing who ran or reviewed it and their role, and the list of systems whose tests had an independent reviewer in the last 12 months."
         },
         {
@@ -2041,9 +1842,6 @@
             "MEASURE 1.3 — suggested action 2",
             "MEASURE 1.3 — suggested action 4"
           ],
-          "cis_refs": [
-            "LLM-6.8"
-          ],
           "evidence_prompt": "The access list for the evaluation sets and test cases of one critical model showing the holding team, the record of who changed them in the last 12 months, and the models whose sets are held this way."
         }
       ]
@@ -2051,7 +1849,7 @@
     "MEASURE 2.1": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "dc0b4aa125ee2003",
+      "rows_sha": "60085b452f0880a6",
       "rows": {
         "output|MEASURE 2.1": {
           "area": "output"
@@ -2075,9 +1873,6 @@
             "MEASURE 2.1 — suggested action 1",
             "MEASURE 2.1 — suggested action 2"
           ],
-          "cis_refs": [
-            "LLM-3.2"
-          ],
           "evidence_prompt": "One recent test record for a high-criticality AI system showing the test set version, metrics and tool versions used, the location of these records, and the systems whose tests are recorded this way."
         },
         {
@@ -2092,7 +1887,6 @@
           "playbook_refs": [
             "MEASURE 2.1 — suggested action 1"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The test record, if any, for the latest test of a highest-criticality AI system's answers (test questions, scoring method, tools used, supplier model version), where such records are kept and the systems they cover."
         }
       ]
@@ -2100,7 +1894,7 @@
     "MEASURE 2.2": {
       "status": "pass",
       "turns": 1,
-      "rows_sha": "4c78469c216a0e02",
+      "rows_sha": "c754e63dd0cb8ad3",
       "rows": {
         "test_tuning_data|MEASURE 2.2": {
           "area": "test_tuning_data"
@@ -2121,7 +1915,6 @@
             "MEASURE 2.2 — suggested action 6",
             "MEASURE 2.2 — suggested action 14"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The consent record or notice, if any, for people's data used in training, tuning or evaluation datasets, and the list of datasets built from personal data that it covers."
         },
         {
@@ -2138,7 +1931,6 @@
             "MEASURE 2.2 — suggested action 3",
             "MEASURE 2.2 — suggested action 4"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest representativeness check for one critical model's training and evaluation data (groups compared with the population served, gaps found), its reviewer's sign-off, and the models covered."
         }
       ]
@@ -2146,7 +1938,7 @@
     "MEASURE 2.3": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "16e54f4fc761e2a6",
+      "rows_sha": "7ebd0998497deaf7",
       "rows": {
         "internal_process|MEASURE 2.3": {
           "area": "internal_process"
@@ -2180,7 +1972,6 @@
             "MEASURE 2.3 — suggested action 6",
             "MEASURE 2.3 — suggested action 8"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest real-use study for one high-criticality AI system comparing staff decisions on AI output with the manual process (sample, error-catch rate, date), and the systems where this is measured."
         },
         {
@@ -2199,7 +1990,6 @@
             "MEASURE 2.3 — suggested action 6",
             "MEASURE 2.3 — suggested action 7"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest production performance report for one customer-facing AI or agent (task success or correct-answer rate, how messy inputs are counted, period covered), its reviewer, and the systems reported on."
         },
         {
@@ -2218,7 +2008,6 @@
             "MEASURE 2.3 — suggested action 7",
             "MEASURE 2.3 — suggested action 9"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The pre-deployment quality test report for the latest release of one high-criticality AI system, an extract of its test questions showing messy or unexpected cases, and where these results are kept."
         },
         {
@@ -2234,7 +2023,6 @@
             "MEASURE 2.3 — suggested action 6",
             "MEASURE 2.3 — suggested action 9"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The procedure for building evaluation and test sets, and one current set's description showing how it reflects deployment conditions and which edge cases and messy data it includes, with the date last updated."
         }
       ]
@@ -2242,7 +2030,7 @@
     "MEASURE 2.4": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "515c6905a8c0b2ec",
+      "rows_sha": "f35bad9352a2725b",
       "rows": {
         "code_generation|MEASURE 2.4": {
           "area": "code_generation"
@@ -2293,10 +2081,6 @@
             "MEASURE 2.4 — suggested action 1",
             "MEASURE 2.4 — suggested action 3"
           ],
-          "cis_refs": [
-            "LLM-3.13",
-            "LLM-3.14"
-          ],
           "evidence_prompt": "The monitoring rules or report covering AI code generation (non-existent package suggestions, secrets in prompts, reverted AI-written changes), an extract from the last month, and the teams or repositories covered."
         },
         {
@@ -2313,12 +2097,6 @@
             "MEASURE 2.4 — suggested action 3",
             "MEASURE 2.4 — suggested action 4"
           ],
-          "cis_refs": [
-            "LLM-8.11",
-            "LLM-13.1",
-            "LLM-13.3",
-            "LLM-3.13"
-          ],
           "evidence_prompt": "The production monitoring rules and alert routing for one customer-facing AI (injection attempts, harmful or leaked answers), the latest alert and its handling, if any, and the systems covered."
         },
         {
@@ -2334,10 +2112,6 @@
           "playbook_refs": [
             "MEASURE 2.4 — suggested action 1",
             "MEASURE 2.4 — suggested action 3"
-          ],
-          "cis_refs": [
-            "LLM-8.11",
-            "LLM-8.12"
           ],
           "evidence_prompt": "The log sources or reports used to watch supplier AI features and agents acting on your data, the latest review of them, and the list of suppliers covered."
         },
@@ -2356,17 +2130,6 @@
             "MEASURE 2.4 — suggested action 3",
             "MEASURE 2.4 — suggested action 4"
           ],
-          "cis_refs": [
-            "LLM-1.3",
-            "LLM-1.5",
-            "MCP-1.3",
-            "MCP-2.4",
-            "AGENT-1.3",
-            "AGENT-2.4",
-            "LLM-8.6",
-            "LLM-13.6",
-            "MCP-13.2"
-          ],
           "evidence_prompt": "The detection rules or discovery-tool settings for unapproved AI tools, model runners and agent or MCP software, the latest findings report and its follow-up, and the endpoints and networks covered."
         },
         {
@@ -2383,11 +2146,6 @@
             "MEASURE 2.4 — suggested action 2",
             "MEASURE 2.4 — suggested action 3",
             "MEASURE 2.4 — suggested action 4"
-          ],
-          "cis_refs": [
-            "LLM-8.11",
-            "LLM-3.13",
-            "LLM-3.14"
           ],
           "evidence_prompt": "The monitoring or DLP rules applied to prompts and files sent to one high-criticality AI system, the alert routing, the latest alert and its handling, if any, and the systems covered."
         },
@@ -2406,9 +2164,6 @@
             "MEASURE 2.4 — suggested action 4",
             "MEASURE 2.4 — suggested action 5"
           ],
-          "cis_refs": [
-            "LLM-8.11"
-          ],
           "evidence_prompt": "The production quality dashboard or report for one high-criticality AI system next to its pre-deployment test baseline, the alert thresholds set, and the latest alert, if any."
         },
         {
@@ -2423,9 +2178,6 @@
           "playbook_refs": [
             "MEASURE 2.4 — suggested action 3",
             "MEASURE 2.4 — suggested action 4"
-          ],
-          "cis_refs": [
-            "LLM-8.11"
           ],
           "evidence_prompt": "The monitoring rules for extraction patterns on one critical model's API (rate, query pattern, per-key volume), the latest alert and its handling, if any, and the models covered."
         },
@@ -2442,7 +2194,6 @@
             "MEASURE 2.4 — suggested action 1",
             "MEASURE 2.4 — suggested action 3"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest integrity check comparing production weights, system prompt and configuration with the approved version (hashes or diff, date, result), its schedule, and the models covered."
         },
         {
@@ -2458,10 +2209,6 @@
           "playbook_refs": [
             "MEASURE 2.4 — suggested action 3",
             "MEASURE 2.4 — suggested action 4"
-          ],
-          "cis_refs": [
-            "LLM-8.11",
-            "LLM-3.14"
           ],
           "evidence_prompt": "The monitoring rules for changes to the retrieval content store and for unusual retrieval patterns, an extract of the latest review, and the high-criticality AI systems covered."
         },
@@ -2479,11 +2226,6 @@
             "MEASURE 2.4 — suggested action 3",
             "MEASURE 2.4 — suggested action 4"
           ],
-          "cis_refs": [
-            "MCP-1.2",
-            "MCP-8.9",
-            "MCP-8.11"
-          ],
           "evidence_prompt": "The approved list of tools and MCP servers with their approved tool definitions, the monitoring rules for unusual use or changed definitions, the latest alert, if any, and the systems covered."
         },
         {
@@ -2499,10 +2241,6 @@
           "playbook_refs": [
             "MEASURE 2.4 — suggested action 3",
             "MEASURE 2.4 — suggested action 4"
-          ],
-          "cis_refs": [
-            "AGENT-8.11",
-            "AGENT-17.9"
           ],
           "evidence_prompt": "The agent monitoring rules with their thresholds (tool calls, loops, cost), the latest alert and its handling, if any, and the list of agents covered."
         },
@@ -2521,12 +2259,6 @@
             "MEASURE 2.4 — suggested action 3",
             "MEASURE 2.4 — suggested action 4"
           ],
-          "cis_refs": [
-            "LLM-13.2",
-            "LLM-13.3",
-            "LLM-13.6",
-            "LLM-13.11"
-          ],
           "evidence_prompt": "The baselines and alert rules for the model-serving hosts (GPU load and spend, errors, latency, model file changes), the latest alert review, and the hosts and endpoints covered."
         }
       ]
@@ -2534,7 +2266,7 @@
     "MEASURE 2.5": {
       "status": "pass",
       "turns": 1,
-      "rows_sha": "cf467909a681d44e",
+      "rows_sha": "13f812debd89e5de",
       "rows": {
         "output|MEASURE 2.5": {
           "area": "output"
@@ -2562,7 +2294,6 @@
             "MEASURE 2.5 — suggested action 10",
             "MEASURE 2.5 — suggested action 14"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The pre-deployment validation report for one high-criticality AI system showing accuracy and repeat-question consistency results, and the documented limits of what was tested, with its date."
         },
         {
@@ -2579,7 +2310,6 @@
             "MEASURE 2.5 — suggested action 4",
             "MEASURE 2.5 — suggested action 6"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest check for overlap between evaluation questions and training data for one model you build or tune (method, result, date), and the models checked this way."
         },
         {
@@ -2597,9 +2327,6 @@
             "MEASURE 2.5 — suggested action 2",
             "MEASURE 2.5 — suggested action 16"
           ],
-          "cis_refs": [
-            "AGENT-16.13"
-          ],
           "evidence_prompt": "The documented autonomy limits for one agent (actions it must not take alone), the latest realistic test or penetration test of those limits and its results, and the agents covered."
         }
       ]
@@ -2607,7 +2334,7 @@
     "MEASURE 2.6": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "1b5163a27234672e",
+      "rows_sha": "c31291e33b566c47",
       "rows": {
         "internal_process|MEASURE 2.6": {
           "area": "internal_process"
@@ -2652,9 +2379,6 @@
             "MEASURE 2.6 — suggested action 6",
             "MEASURE 2.6 — suggested action 10"
           ],
-          "cis_refs": [
-            "LLM-17.7"
-          ],
           "evidence_prompt": "The latest fallback exercise for one AI-supported internal process (date, scenario, time taken to switch to manual), the manual procedure used, and the processes exercised in the last 12 months."
         },
         {
@@ -2670,9 +2394,6 @@
           "playbook_refs": [
             "MEASURE 2.6 — suggested action 3",
             "MEASURE 2.6 — suggested action 6"
-          ],
-          "cis_refs": [
-            "LLM-17.9"
           ],
           "evidence_prompt": "The latest test of hand-off to a person or another channel for one customer-facing AI (scenarios including outage, results, date), and the configured hand-off triggers."
         },
@@ -2690,7 +2411,6 @@
             "MEASURE 2.6 — suggested action 1",
             "MEASURE 2.6 — suggested action 6"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest risk assessment for one supplier AI with admin or infrastructure access (what it can reach, how its actions are limited, stopped or rolled back), and the list of such suppliers covered."
         },
         {
@@ -2706,9 +2426,6 @@
             "MEASURE 2.6 — suggested action 2",
             "MEASURE 2.6 — suggested action 3",
             "MEASURE 2.6 — suggested action 6"
-          ],
-          "cis_refs": [
-            "LLM-16.3"
           ],
           "evidence_prompt": "The pre-release safety evaluation report, if any, for the latest version of a model built or tuned (safety behaviour after tuning, behaviour beyond its knowledge limits), and the models and versions such reports cover."
         },
@@ -2726,7 +2443,6 @@
             "MEASURE 2.6 — suggested action 3",
             "MEASURE 2.6 — suggested action 6"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest test results for declining or flagging uncertainty on out-of-scope questions for one high-criticality AI system, an extract of the test questions, and the reviewer's sign-off."
         },
         {
@@ -2743,7 +2459,6 @@
             "MEASURE 2.6 — suggested action 5",
             "MEASURE 2.6 — suggested action 6"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest test of retrieval when permission or classification checks fail (test cases, results, date) for one high-criticality AI system, and the systems tested this way."
         },
         {
@@ -2760,7 +2475,6 @@
             "MEASURE 2.6 — suggested action 5",
             "MEASURE 2.6 — suggested action 6"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest failure test for tool or MCP server errors, timeouts and unexpected responses (scenarios, observed behaviour, date) for one high-criticality AI system, and the tools covered."
         },
         {
@@ -2777,10 +2491,6 @@
             "MEASURE 2.6 — suggested action 3",
             "MEASURE 2.6 — suggested action 5",
             "MEASURE 2.6 — suggested action 6"
-          ],
-          "cis_refs": [
-            "AGENT-16.10",
-            "AGENT-16.13"
           ],
           "evidence_prompt": "The circuit-breaker or escalation settings for one agent, the latest test showing it stopped or escalated (scenarios, results, date), and the agents covered."
         },
@@ -2799,7 +2509,6 @@
             "MEASURE 2.6 — suggested action 3",
             "MEASURE 2.6 — suggested action 5"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest load or stress test report for the model-serving infrastructure (load reached, rejection behaviour, cost limits, date), and the rate-limit and quota settings in force."
         }
       ]
@@ -2807,7 +2516,7 @@
     "MEASURE 2.7": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "be2525379e38fd2b",
+      "rows_sha": "d79533776fbb85db",
       "rows": {
         "customer_facing|MEASURE 2.7": {
           "area": "customer_facing"
@@ -2864,13 +2573,6 @@
             "MEASURE 2.7 — suggested action 2",
             "MEASURE 2.7 — suggested action 3"
           ],
-          "cis_refs": [
-            "LLM-16.3",
-            "LLM-16.13",
-            "LLM-18.1",
-            "LLM-18.2",
-            "LLM-18.3"
-          ],
           "evidence_prompt": "The latest prompt injection and jailbreak red-team report for one high-criticality AI system (scope including files and retrieved content, findings, fix status), and the systems tested in the last 12 months."
         },
         {
@@ -2885,9 +2587,6 @@
           "producer_flags": [],
           "playbook_refs": [
             "MEASURE 2.7 — suggested action 9"
-          ],
-          "cis_refs": [
-            "LLM-15.5"
           ],
           "evidence_prompt": "The completed AI security assessment for one supplier (data isolation, injection risk to its agents, date), the trigger for reassessment on change, and the list of AI suppliers assessed."
         },
@@ -2905,10 +2604,6 @@
             "MEASURE 2.7 — suggested action 2",
             "MEASURE 2.7 — suggested action 3"
           ],
-          "cis_refs": [
-            "LLM-16.3",
-            "LLM-16.14"
-          ],
           "evidence_prompt": "The threat model and red-team report for the latest release of one model you build or tune, including checks on the base model, with findings and their status."
         },
         {
@@ -2925,10 +2620,6 @@
           "playbook_refs": [
             "MEASURE 2.7 — suggested action 9"
           ],
-          "cis_refs": [
-            "LLM-2.5",
-            "MCP-2.5"
-          ],
           "evidence_prompt": "The check procedure, if any, for self-downloaded models, local runtimes, MCP servers or agent plugins (unsafe model file formats, access requested), and the record of the latest such check, if any."
         },
         {
@@ -2943,9 +2634,6 @@
           "playbook_refs": [
             "MEASURE 2.7 — suggested action 1",
             "MEASURE 2.7 — suggested action 6"
-          ],
-          "cis_refs": [
-            "LLM-3.1"
           ]
         },
         {
@@ -2962,7 +2650,6 @@
             "MEASURE 2.7 — suggested action 2",
             "MEASURE 2.7 — suggested action 10"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest test of extraction resistance or weight theft for one model you build or tune (scope, method, findings, date), and the models tested."
         },
         {
@@ -2978,9 +2665,6 @@
           "playbook_refs": [
             "MEASURE 2.7 — suggested action 1",
             "MEASURE 2.7 — suggested action 2"
-          ],
-          "cis_refs": [
-            "LLM-3.3"
           ],
           "evidence_prompt": "The latest test or red-team report on retrieving content beyond a user's access rights for one high-criticality AI system (test accounts used, findings, date), and the systems tested."
         },
@@ -2998,9 +2682,6 @@
             "MEASURE 2.7 — suggested action 1",
             "MEASURE 2.7 — suggested action 2"
           ],
-          "cis_refs": [
-            "MCP-16.13"
-          ],
           "evidence_prompt": "The latest security test report for the tools and MCP servers one high-criticality AI system uses (tool poisoning, injection via tool output, permission abuse), its findings and status, and the tools covered."
         },
         {
@@ -3016,13 +2697,6 @@
           "playbook_refs": [
             "MEASURE 2.7 — suggested action 2",
             "MEASURE 2.7 — suggested action 3"
-          ],
-          "cis_refs": [
-            "AGENT-18.1",
-            "AGENT-18.2",
-            "AGENT-18.4",
-            "AGENT-18.5",
-            "AGENT-16.14"
           ],
           "evidence_prompt": "The latest agent red-team or threat model report (manipulated input, memory poisoning, access hijacking) with findings and fix status, and the list of agents tested in the last 12 months."
         },
@@ -3040,12 +2714,6 @@
             "MEASURE 2.7 — suggested action 1",
             "MEASURE 2.7 — suggested action 2"
           ],
-          "cis_refs": [
-            "LLM-7.1",
-            "LLM-7.5",
-            "LLM-7.6",
-            "LLM-11.5"
-          ],
           "evidence_prompt": "The latest vulnerability scan and inference-endpoint test reports for the model-serving infrastructure, the latest model restore test with its integrity check, and the hosts covered."
         }
       ]
@@ -3053,7 +2721,7 @@
     "MEASURE 2.8": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "3038c984e4705f92",
+      "rows_sha": "d2179830b253fa61",
       "rows": {
         "internal_process|MEASURE 2.8": {
           "area": "internal_process"
@@ -3113,12 +2781,6 @@
             "MEASURE 2.8 — suggested action 1",
             "MEASURE 2.8 — suggested action 6"
           ],
-          "cis_refs": [
-            "LLM-8.1",
-            "LLM-8.2",
-            "LLM-8.5",
-            "LLM-8.11"
-          ],
           "evidence_prompt": "An extract of the decision record for one AI-supported internal process (who acted, AI output, override noted), the latest review of these records and its findings, and the processes covered."
         },
         {
@@ -3134,7 +2796,6 @@
           "playbook_refs": [
             "MEASURE 2.8 — suggested action 3"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The notice given to a person when AI contributes to a decision about them, the procedure for answering explanation requests, and the latest request answered, if any."
         },
         {
@@ -3149,12 +2810,6 @@
           "producer_flags": [],
           "playbook_refs": [
             "MEASURE 2.8 — suggested action 1"
-          ],
-          "cis_refs": [
-            "LLM-8.1",
-            "LLM-8.2",
-            "LLM-8.5",
-            "LLM-8.8"
           ],
           "evidence_prompt": "An extract of the activity log for one AI coding assistant (commands and code run, developer, machine or pipeline), the log retention setting, and the list of people who can read it."
         },
@@ -3172,7 +2827,6 @@
             "MEASURE 2.8 — suggested action 1",
             "MEASURE 2.8 — suggested action 9"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The commit or pull request convention or template for marking AI-assisted changes, and two recent merged changes showing the marking and the reviewer who merged them."
         },
         {
@@ -3188,7 +2842,6 @@
           "playbook_refs": [
             "MEASURE 2.8 — suggested action 3"
           ],
-          "cis_refs": [],
           "evidence_prompt": "A screenshot of the AI notice shown to customers in one high-criticality AI service, and the way customers ask why an answer was given, with the latest such request, if any."
         },
         {
@@ -3205,9 +2858,6 @@
             "MEASURE 2.8 — suggested action 1",
             "MEASURE 2.8 — suggested action 7"
           ],
-          "cis_refs": [
-            "LLM-8.10"
-          ],
           "evidence_prompt": "The rule or filter, if any, that flags high-impact AI answers to customers, the audit record of the latest flagged answer, if any, with its reviewer, and the customer-facing systems the rule covers."
         },
         {
@@ -3222,11 +2872,6 @@
           "producer_flags": [],
           "playbook_refs": [
             "MEASURE 2.8 — suggested action 1"
-          ],
-          "cis_refs": [
-            "LLM-8.1",
-            "LLM-8.2",
-            "LLM-8.12"
           ],
           "evidence_prompt": "An extract of the log of actions one supplier AI took on your systems, showing its own identity, the latest review of these logs, and the suppliers whose AI is logged this way."
         },
@@ -3244,9 +2889,6 @@
             "MEASURE 2.8 — suggested action 1",
             "MEASURE 2.8 — suggested action 9"
           ],
-          "cis_refs": [
-            "LLM-15.4"
-          ],
           "evidence_prompt": "The contract clause or questionnaire requiring suppliers to disclose AI use on your data (model provider, version, AI-produced content or actions), and the latest disclosure received."
         },
         {
@@ -3261,11 +2903,6 @@
           "playbook_refs": [
             "MEASURE 2.8 — suggested action 1",
             "MEASURE 2.8 — suggested action 9"
-          ],
-          "cis_refs": [
-            "LLM-8.1",
-            "LLM-8.2",
-            "LLM-8.8"
           ],
           "evidence_prompt": "An extract of the training or tuning run log for one model (who ran it, base model, components, settings, resulting version), and where these records are kept."
         },
@@ -3283,14 +2920,6 @@
           "playbook_refs": [
             "MEASURE 2.8 — suggested action 1"
           ],
-          "cis_refs": [
-            "LLM-8.1",
-            "LLM-8.2",
-            "LLM-8.6",
-            "LLM-8.9",
-            "LLM-8.11",
-            "MCP-8.8"
-          ],
           "evidence_prompt": "The log sources used to spot unapproved AI services and software (DNS, web proxy, endpoint), an extract tying use to a person, and the latest review of these logs."
         },
         {
@@ -3307,11 +2936,6 @@
           "playbook_refs": [
             "MEASURE 2.8 — suggested action 1"
           ],
-          "cis_refs": [
-            "LLM-8.1",
-            "LLM-8.2",
-            "LLM-8.5"
-          ],
           "evidence_prompt": "An extract of the prompt and answer log for one high-criticality AI system showing sender and recipient, the retention setting, and the list of people with read access."
         },
         {
@@ -3325,12 +2949,6 @@
           "producer_flags": [],
           "playbook_refs": [
             "MEASURE 2.8 — suggested action 1"
-          ],
-          "cis_refs": [
-            "LLM-8.1",
-            "LLM-8.2",
-            "LLM-8.5",
-            "LLM-8.10"
           ],
           "evidence_prompt": "An extract of the change log for one training, tuning or evaluation dataset (who, when, what), the latest review of it, and the retention setting."
         },
@@ -3346,11 +2964,6 @@
           "playbook_refs": [
             "MEASURE 2.8 — suggested action 1"
           ],
-          "cis_refs": [
-            "LLM-8.1",
-            "LLM-8.2",
-            "LLM-8.10"
-          ],
           "evidence_prompt": "An extract of the access log for one model's weights and configuration (who, action, date), the latest review of these logs, and the retention setting."
         },
         {
@@ -3365,12 +2978,6 @@
           "producer_flags": [],
           "playbook_refs": [
             "MEASURE 2.8 — suggested action 1"
-          ],
-          "cis_refs": [
-            "LLM-8.1",
-            "LLM-8.2",
-            "LLM-8.5",
-            "LLM-3.14"
           ],
           "evidence_prompt": "An extract of the retrieval log for one high-criticality AI system (who asked, documents returned), the latest review of these logs, and the retention setting."
         },
@@ -3388,17 +2995,6 @@
           "playbook_refs": [
             "MEASURE 2.8 — suggested action 1"
           ],
-          "cis_refs": [
-            "MCP-8.1",
-            "MCP-8.2",
-            "MCP-8.5",
-            "MCP-8.12",
-            "AGENT-8.1",
-            "AGENT-8.2",
-            "AGENT-8.5",
-            "AGENT-8.9",
-            "AGENT-6.1"
-          ],
           "evidence_prompt": "An extract of the action log for one agent or tool (person acted for, identity or credential used, action), the latest review of these logs, and the agents and tools covered."
         },
         {
@@ -3414,12 +3010,6 @@
           "playbook_refs": [
             "MEASURE 2.8 — suggested action 1"
           ],
-          "cis_refs": [
-            "LLM-8.1",
-            "LLM-8.2",
-            "LLM-8.9",
-            "LLM-8.11"
-          ],
           "evidence_prompt": "An extract of the serving endpoint log showing caller or key and tokens used, the latest review for stolen keys or unexpected cost, and the endpoints covered."
         }
       ]
@@ -3427,7 +3017,7 @@
     "MEASURE 2.9": {
       "status": "pass",
       "turns": 1,
-      "rows_sha": "8265772a24bd11b0",
+      "rows_sha": "48ec12349212c681",
       "rows": {
         "output|MEASURE 2.9": {
           "area": "output"
@@ -3448,7 +3038,6 @@
             "MEASURE 2.9 — suggested action 1",
             "MEASURE 2.9 — suggested action 3"
           ],
-          "cis_refs": [],
           "evidence_prompt": "A screenshot of one AI answer as shown to users with its sources, confidence or limits, and an extract of the stored record of that answer's basis with its retention setting."
         }
       ]
@@ -3456,7 +3045,7 @@
     "MEASURE 2.10": {
       "status": "pass",
       "turns": 1,
-      "rows_sha": "c6986d9b055173d5",
+      "rows_sha": "fe8a8fbc54c81c59",
       "rows": {
         "internal_process|MEASURE 2.10": {
           "area": "internal_process"
@@ -3498,10 +3087,6 @@
             "MEASURE 2.10 — suggested action 2",
             "MEASURE 2.10 — suggested action 5"
           ],
-          "cis_refs": [
-            "LLM-3.1",
-            "LLM-3.14"
-          ],
           "evidence_prompt": "The latest privacy impact assessment for one AI system supporting decisions about people (profiling, secondary use, look-up misuse), its sign-off, and the systems assessed."
         },
         {
@@ -3516,9 +3101,6 @@
           "producer_flags": [],
           "playbook_refs": [
             "MEASURE 2.10 — suggested action 6"
-          ],
-          "cis_refs": [
-            "LLM-3.13"
           ],
           "evidence_prompt": "The detection rules for personal or confidential data in customer-facing AI answers, the latest finding and its review, if any, and the systems covered."
         },
@@ -3537,10 +3119,6 @@
             "MEASURE 2.10 — suggested action 2",
             "MEASURE 2.10 — suggested action 6"
           ],
-          "cis_refs": [
-            "LLM-3.2",
-            "LLM-3.13"
-          ],
           "evidence_prompt": "The DLP or web proxy rules for personal or sensitive data sent to unapproved AI services, and the latest report of findings with follow-up, if any."
         },
         {
@@ -3556,10 +3134,6 @@
           "playbook_refs": [
             "MEASURE 2.10 — suggested action 2"
           ],
-          "cis_refs": [
-            "LLM-3.1",
-            "LLM-3.7"
-          ],
           "evidence_prompt": "The latest data flow or privacy assessment of prompts and files sent to one high-criticality AI system (data types, where they go at the provider and in logs, lawful basis), and its sign-off."
         },
         {
@@ -3574,12 +3148,6 @@
           "playbook_refs": [
             "MEASURE 2.10 — suggested action 2",
             "MEASURE 2.10 — suggested action 4"
-          ],
-          "cis_refs": [
-            "LLM-3.1",
-            "LLM-3.5",
-            "LLM-3.7",
-            "LLM-6.1"
           ],
           "evidence_prompt": "The procedure for finding and removing or minimising personal data in training and tuning data, the latest scan or clean-up record, and the access list for the remaining data."
         },
@@ -3597,10 +3165,6 @@
             "MEASURE 2.10 — suggested action 2",
             "MEASURE 2.10 — suggested action 6"
           ],
-          "cis_refs": [
-            "LLM-3.2",
-            "LLM-3.7"
-          ],
           "evidence_prompt": "The latest scan or classification of personal data in one AI system's retrieval content, the disclosure risk assessment based on it, and who recorded it."
         },
         {
@@ -3617,9 +3181,6 @@
             "MEASURE 2.10 — suggested action 2",
             "MEASURE 2.10 — suggested action 4"
           ],
-          "cis_refs": [
-            "MCP-15.3"
-          ],
           "evidence_prompt": "The register of tools one high-criticality AI system can call, with the personal data each can read or send under its credentials, and the date it was last updated."
         },
         {
@@ -3634,9 +3195,6 @@
           "producer_flags": [],
           "playbook_refs": [
             "MEASURE 2.10 — suggested action 6"
-          ],
-          "cis_refs": [
-            "MCP-8.7"
           ],
           "evidence_prompt": "The monitoring rules or URL logs for personal data leaving through AI tool calls, the latest finding and its review, if any, and the systems covered."
         },
@@ -3654,7 +3212,6 @@
             "MEASURE 2.10 — suggested action 2",
             "MEASURE 2.10 — suggested action 6"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest privacy review of agent memory and cross-system data movement (personal data kept, retention, where it goes), its reviewer, and the agents covered."
         }
       ]
@@ -3662,7 +3219,7 @@
     "MEASURE 2.11": {
       "status": "pass",
       "turns": 1,
-      "rows_sha": "4683c07ed4fa62b2",
+      "rows_sha": "b135f79d768f2192",
       "rows": {
         "output|MEASURE 2.11": {
           "area": "output"
@@ -3684,7 +3241,6 @@
             "MEASURE 2.11 — suggested action 19",
             "MEASURE 2.11 — suggested action 25"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest bias test report for one high-criticality AI system with results per group, the groups and metrics used, the reviewer's sign-off, and the systems tested."
         }
       ]
@@ -3692,7 +3248,7 @@
     "MEASURE 2.12": {
       "status": "pass",
       "turns": 1,
-      "rows_sha": "ef72cc868e4e1d67",
+      "rows_sha": "e832846a72f1bf11",
       "rows": {
         "model_building|MEASURE 2.12": {
           "area": "model_building"
@@ -3715,7 +3271,6 @@
             "MEASURE 2.12 — suggested action 2",
             "MEASURE 2.12 — suggested action 6"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The energy or carbon estimate for the latest training or tuning run (method or calculator used, result), and where such estimates are recorded."
         },
         {
@@ -3732,7 +3287,6 @@
             "MEASURE 2.12 — suggested action 2",
             "MEASURE 2.12 — suggested action 3"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The energy and efficiency report for the model-serving GPUs and servers against the set baseline, the latest review of it, and the hosts covered."
         }
       ]
@@ -3740,7 +3294,7 @@
     "MEASURE 2.13": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "8578969ebb32e7d1",
+      "rows_sha": "e81942ce2cf44984",
       "rows": {
         "output|MEASURE 2.13": {
           "area": "output"
@@ -3764,7 +3318,6 @@
             "MEASURE 2.13 — suggested action 1",
             "MEASURE 2.13 — suggested action 4"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest review of the measures and tests used to judge answers for one high-criticality AI system (known-bad answers seeded, catch rate, changes made), and its schedule."
         },
         {
@@ -3780,7 +3333,6 @@
             "MEASURE 2.13 — suggested action 1",
             "MEASURE 2.13 — suggested action 2"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest review of one evaluation set for weakening or staleness (removed cases with reasons, new failure types added), and the review schedule."
         }
       ]
@@ -3788,7 +3340,7 @@
     "MEASURE 3.3": {
       "status": "pass",
       "turns": 1,
-      "rows_sha": "aac29e1ec2784aa3",
+      "rows_sha": "bd1d2dfcc3f297bb",
       "rows": {
         "internal_process|MEASURE 3.3": {
           "area": "internal_process"
@@ -3830,11 +3382,6 @@
             "MEASURE 3.3 — suggested action 1",
             "MEASURE 3.3 — suggested action 4"
           ],
-          "cis_refs": [
-            "LLM-14.6",
-            "LLM-17.3",
-            "AGENT-17.3"
-          ],
           "evidence_prompt": "The channel and procedure for staff to report problems with AI, the latest report and how it fed into the AI's evaluation, if any, and the AI systems covered."
         },
         {
@@ -3851,7 +3398,6 @@
             "MEASURE 3.3 — suggested action 2",
             "MEASURE 3.3 — suggested action 4"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The appeal procedure for people affected by an AI-supported decision, the appeals log, and the latest review of the AI's use that drew on it, if any."
         },
         {
@@ -3869,7 +3415,6 @@
             "MEASURE 3.3 — suggested action 2",
             "MEASURE 3.3 — suggested action 4"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The customer reporting and appeal channel for one customer-facing AI, an extract of the reports log, and the latest evaluation that used them, if any."
         },
         {
@@ -3887,7 +3432,6 @@
             "MEASURE 3.3 — suggested action 1",
             "MEASURE 3.3 — suggested action 4"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The channel for problem reports from those who receive your model, its owner, and the latest report and resulting change in building or tuning, if any."
         },
         {
@@ -3904,9 +3448,6 @@
             "MEASURE 3.3 — suggested action 1",
             "MEASURE 3.3 — suggested action 4"
           ],
-          "cis_refs": [
-            "LLM-17.3"
-          ],
           "evidence_prompt": "The procedure for reports of wrongly shown or wrong-source content, the latest report and resulting review of the content store, if any, and who handles them."
         }
       ]
@@ -3914,7 +3455,7 @@
     "MEASURE 4.2": {
       "status": "pass",
       "turns": 1,
-      "rows_sha": "dfe7149cb9b8c538",
+      "rows_sha": "742a2061b301cf3f",
       "rows": {
         "output|MEASURE 4.2": {
           "area": "output"
@@ -3936,7 +3477,6 @@
             "MEASURE 4.2 — suggested action 3",
             "MEASURE 4.2 — suggested action 6"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest expert and user review of a sample of real answers for one high-criticality AI system (sample size, reviewers' roles, findings, date), and the review schedule."
         }
       ]
@@ -3944,7 +3484,7 @@
     "MEASURE 4.3": {
       "status": "pass",
       "turns": 1,
-      "rows_sha": "2946e763d424dadc",
+      "rows_sha": "37e0561c7e8b9cf6",
       "rows": {
         "output|MEASURE 4.3": {
           "area": "output"
@@ -3966,7 +3506,6 @@
             "MEASURE 4.3 — suggested action 4",
             "MEASURE 4.3 — suggested action 5"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The kept quality baseline for one high-criticality AI system, the comparison run after its latest model, prompt or data change, and the reviewer's sign-off."
         }
       ]
@@ -3974,7 +3513,7 @@
     "MANAGE 1.1": {
       "status": "pass",
       "turns": 1,
-      "rows_sha": "37676d769a8a5685",
+      "rows_sha": "ffcc30a0146d7b74",
       "rows": {
         "internal_process|MANAGE 1.1": {
           "area": "internal_process"
@@ -4019,7 +3558,6 @@
             "MANAGE 1.1 — suggested action 4",
             "MANAGE 1.1 — suggested action 5"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The latest go / continue / restrict decision record for each highest-criticality AI system in internal processes, code generation and customer-facing use, with the benefit and error-cost evidence weighed, the approver and the next review date."
         },
         {
@@ -4036,7 +3574,6 @@
             "MANAGE 1.1 — suggested action 1",
             "MANAGE 1.1 — suggested action 3"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The onboarding assessment and the latest periodic review for each supplier AI feature that touches your data or systems, showing the keep, restrict or switch-off decision, who recorded it and when."
         },
         {
@@ -4054,9 +3591,6 @@
             "MANAGE 1.1 — suggested action 2",
             "MANAGE 1.1 — suggested action 4"
           ],
-          "cis_refs": [
-            "LLM-16.8"
-          ],
           "evidence_prompt": "The go or no-go record, if any, for the latest model version released to others, showing the purpose criteria checked, the result and who signed it off."
         },
         {
@@ -4072,11 +3606,6 @@
           "producer_flags": [],
           "playbook_refs": [
             "MANAGE 1.1 — suggested action 5"
-          ],
-          "cis_refs": [
-            "LLM-2.2",
-            "MCP-2.2",
-            "AGENT-2.2"
           ],
           "evidence_prompt": "The procedure for handling AI tools found in use without approval and the latest decision under it, if any (tool, adopt or stop outcome, decision maker, date), plus the list of AI software now approved and supported."
         },
@@ -4094,7 +3623,6 @@
             "MANAGE 1.1 — suggested action 2",
             "MANAGE 1.1 — suggested action 4"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The acceptance thresholds set for accuracy, consistency and bias of each highest-criticality AI system, the latest test report compared against them and the resulting deploy or keep-in-use decision with its owner."
         },
         {
@@ -4110,7 +3638,6 @@
           "playbook_refs": [
             "MANAGE 1.1 — suggested action 2"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The production-readiness record for each AI agent in use, with the test results it relied on, the actions it may take without human approval and who approved it; include the latest such decision."
         }
       ]
@@ -4118,7 +3645,7 @@
     "MANAGE 2.2": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "1767c48c35b0bb93",
+      "rows_sha": "f12d8cae78249782",
       "rows": {
         "internal_process|MANAGE 2.2": {
           "area": "internal_process"
@@ -4165,7 +3692,6 @@
           "playbook_refs": [
             "MANAGE 2.2 — suggested action 4"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The written rules setting which decisions AI output may drive without human review (decision types, value or size limits) for each highest-criticality internal process, their owner and last review date."
         },
         {
@@ -4181,7 +3707,6 @@
           "playbook_refs": [
             "MANAGE 2.2 — suggested action 6"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The record of process steps now done by AI for each highest-criticality internal process, the fallback procedure or training that keeps staff able to run it manually, and the latest review of both."
         },
         {
@@ -4199,10 +3724,6 @@
             "MANAGE 2.2 — suggested action 4",
             "MANAGE 2.2 — suggested action 3"
           ],
-          "cis_refs": [
-            "LLM-16.10",
-            "LLM-16.11"
-          ],
           "evidence_prompt": "The guardrail, output filter and business-rule configuration enforced outside the prompt for each highest-criticality customer-facing AI system, its change history and named maintainer."
         },
         {
@@ -4217,9 +3738,6 @@
           "producer_flags": [],
           "playbook_refs": [
             "MANAGE 2.2 — suggested action 3"
-          ],
-          "cis_refs": [
-            "LLM-13.10"
           ],
           "evidence_prompt": "The abuse controls configured on each public-facing AI system (request filtering, blocking of repeated jailbreak attempts, per-user rate or cost caps), with a log extract showing them applied in the last month."
         },
@@ -4237,13 +3755,6 @@
           "playbook_refs": [
             "MANAGE 2.2 — suggested action 3"
           ],
-          "cis_refs": [
-            "LLM-6.1",
-            "MCP-6.1",
-            "LLM-6.7",
-            "MCP-6.8",
-            "AGENT-14.3"
-          ],
           "evidence_prompt": "The approval process for granting AI tools access to company data and accounts, the current list of such OAuth consents and tokens, and the latest access review with grants removed, if any."
         },
         {
@@ -4260,11 +3771,6 @@
             "MANAGE 2.2 — suggested action 2",
             "MANAGE 2.2 — suggested action 3"
           ],
-          "cis_refs": [
-            "LLM-3.1",
-            "LLM-3.12",
-            "LLM-3.13"
-          ],
           "evidence_prompt": "The data loss prevention, redaction and prompt-isolation rules applied to prompts and uploaded files before they reach each highest-criticality AI model, their maintainer and a recent log of blocked or cleaned inputs."
         },
         {
@@ -4280,10 +3786,6 @@
           "playbook_refs": [
             "MANAGE 2.2 — suggested action 2"
           ],
-          "cis_refs": [
-            "LLM-14.4",
-            "LLM-14.5"
-          ],
           "evidence_prompt": "The training material on what data staff may enter or upload into AI, completion records for users of the highest-criticality AI systems, and the date of the last refresh."
         },
         {
@@ -4297,13 +3799,6 @@
           "producer_flags": [],
           "playbook_refs": [
             "MANAGE 2.2 — suggested action 3"
-          ],
-          "cis_refs": [
-            "LLM-6.1",
-            "LLM-6.5",
-            "LLM-6.8",
-            "LLM-3.11",
-            "LLM-11.2"
           ],
           "evidence_prompt": "The access list and approval records, if any, for the weights, fine-tuned versions and system prompts of the models behind the most critical AI systems, with their encryption and backup settings and the models covered."
         },
@@ -4320,11 +3815,6 @@
           "playbook_refs": [
             "MANAGE 2.2 — suggested action 2"
           ],
-          "cis_refs": [
-            "LLM-3.1",
-            "LLM-3.4",
-            "LLM-3.5"
-          ],
           "evidence_prompt": "The content-maintenance procedure for each highest-criticality retrieval knowledge base, the latest stale-content review, and the latest deletion or correction request traced to the index and embeddings, if any."
         },
         {
@@ -4340,12 +3830,6 @@
           "playbook_refs": [
             "MANAGE 2.2 — suggested action 3"
           ],
-          "cis_refs": [
-            "MCP-5.2",
-            "MCP-6.1",
-            "MCP-6.3",
-            "MCP-6.8"
-          ],
           "evidence_prompt": "The list of tools and MCP servers each highest-criticality AI system can reach, the scoped service credentials it uses, and the latest review comparing granted permissions against actual use."
         },
         {
@@ -4360,11 +3844,6 @@
           "producer_flags": [],
           "playbook_refs": [
             "MANAGE 2.2 — suggested action 3"
-          ],
-          "cis_refs": [
-            "MCP-5.4",
-            "MCP-6.5",
-            "MCP-12.2"
           ]
         },
         {
@@ -4380,16 +3859,6 @@
           "playbook_refs": [
             "MANAGE 2.2 — suggested action 3",
             "MANAGE 2.2 — suggested action 4"
-          ],
-          "cis_refs": [
-            "AGENT-6.1",
-            "AGENT-6.8",
-            "AGENT-5.2",
-            "AGENT-5.6",
-            "AGENT-6.7",
-            "AGENT-2.5",
-            "AGENT-2.7",
-            "AGENT-16.10"
           ],
           "evidence_prompt": "For each AI agent of the highest-criticality systems: its dedicated identity and role permissions, the tool and script allowlist, the action rules, and the approval record for the latest scope change."
         },
@@ -4407,9 +3876,6 @@
             "MANAGE 2.2 — suggested action 4",
             "MANAGE 2.2 — suggested action 6"
           ],
-          "cis_refs": [
-            "AGENT-6.8"
-          ],
           "evidence_prompt": "The rules for agents run by privileged staff or reaching classified data, the configuration showing required human approval of actions and no inherited admin rights, and an approval log extract."
         },
         {
@@ -4425,10 +3891,6 @@
           "playbook_refs": [
             "MANAGE 2.2 — suggested action 3"
           ],
-          "cis_refs": [
-            "LLM-12.3",
-            "LLM-4.1"
-          ],
           "evidence_prompt": "The serving configuration of each hosted model endpoint (allowed client applications, query and rate limits, fixed token limits), network restrictions in front of it, and the latest review of it with reviewer and date."
         }
       ]
@@ -4436,7 +3898,7 @@
     "MANAGE 2.3": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "61215429df217b19",
+      "rows_sha": "f5fddacbd2012d1d",
       "rows": {
         "internal_process|MANAGE 2.3": {
           "area": "internal_process"
@@ -4480,10 +3942,6 @@
           "playbook_refs": [
             "MANAGE 2.3 — suggested action 2"
           ],
-          "cis_refs": [
-            "LLM-17.4",
-            "LLM-17.8"
-          ],
           "evidence_prompt": "The incident response procedure covering wrong or misused AI output in internal processes, and the latest case, if any, showing the affected decisions identified, reviewed and reversed, with its post-incident review."
         },
         {
@@ -4499,10 +3957,6 @@
           "playbook_refs": [
             "MANAGE 2.3 — suggested action 2",
             "MANAGE 2.3 — suggested action 5"
-          ],
-          "cis_refs": [
-            "LLM-17.4",
-            "LLM-17.7"
           ],
           "evidence_prompt": "The response playbook for new attacks or harmful behaviour in customer-facing AI, including the degraded or fallback service mode, and the record of the latest rehearsal with its date and lessons."
         },
@@ -4520,9 +3974,6 @@
             "MANAGE 2.3 — suggested action 2",
             "MANAGE 2.3 — suggested action 5"
           ],
-          "cis_refs": [
-            "LLM-17.4"
-          ],
           "evidence_prompt": "The procedure for containing supplier AI that acts beyond what was agreed, and the latest such case, if any, showing containment, recovery of affected data and systems, and the supplier communication."
         },
         {
@@ -4537,10 +3988,6 @@
           "playbook_refs": [
             "MANAGE 2.3 — suggested action 2",
             "MANAGE 2.3 — suggested action 5"
-          ],
-          "cis_refs": [
-            "LLM-17.4",
-            "LLM-17.8"
           ],
           "evidence_prompt": "The procedure for rebuilding and restoring a sound model version after a problem is found, the named response lead, and the latest use of it, if any, with its post-incident review."
         },
@@ -4558,11 +4005,6 @@
             "MANAGE 2.3 — suggested action 2",
             "MANAGE 2.3 — suggested action 6"
           ],
-          "cis_refs": [
-            "LLM-17.4",
-            "LLM-17.7",
-            "LLM-18.3"
-          ],
           "evidence_prompt": "The response procedure for new output failures or prompt injection, the latest case or penetration test finding, if any, with the fix, its owner and retest, and the date of the last rehearsal."
         },
         {
@@ -4578,14 +4020,6 @@
             "MANAGE 2.3 — suggested action 2",
             "MANAGE 2.3 — suggested action 5"
           ],
-          "cis_refs": [
-            "LLM-11.1",
-            "LLM-11.2",
-            "LLM-11.4",
-            "LLM-11.5",
-            "LLM-17.4",
-            "LLM-17.8"
-          ],
           "evidence_prompt": "The procedure for tracing models built or tested on compromised training, tuning or evaluation data, the isolated clean backup of those datasets with its latest restore test, and the notification list it uses."
         },
         {
@@ -4599,13 +4033,6 @@
           "producer_flags": [],
           "playbook_refs": [
             "MANAGE 2.3 — suggested action 5"
-          ],
-          "cis_refs": [
-            "LLM-11.1",
-            "LLM-11.2",
-            "LLM-11.3",
-            "LLM-11.4",
-            "LLM-11.5"
           ],
           "evidence_prompt": "The procedure for withdrawing a tampered or leaked model version, the protected backups of weights, prompts and configuration, and the record of the latest restore test with its date and result."
         },
@@ -4621,9 +4048,6 @@
           "producer_flags": [],
           "playbook_refs": [
             "MANAGE 2.3 — suggested action 2"
-          ],
-          "cis_refs": [
-            "LLM-17.4"
           ],
           "evidence_prompt": "The procedure for cleaning and re-indexing a poisoned or leaked knowledge base for each highest-criticality AI system, its named lead, and the latest case, if any, with what was removed and when re-indexed."
         },
@@ -4641,11 +4065,6 @@
             "MANAGE 2.3 — suggested action 2",
             "MANAGE 2.3 — suggested action 5"
           ],
-          "cis_refs": [
-            "LLM-17.1",
-            "LLM-17.4",
-            "LLM-17.7"
-          ],
           "evidence_prompt": "The response playbook for attacks on hosted models (extraction, tampered model files, cost abuse), the designated incident handlers, and the record of the latest rehearsal with its date and findings."
         }
       ]
@@ -4653,7 +4072,7 @@
     "MANAGE 2.4": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "425ef6ea8c0bcb3a",
+      "rows_sha": "4a6daf7edbb01c09",
       "rows": {
         "internal_process|MANAGE 2.4": {
           "area": "internal_process"
@@ -4714,10 +4133,6 @@
             "MANAGE 2.4 — suggested action 2",
             "MANAGE 2.4 — suggested action 4"
           ],
-          "cis_refs": [
-            "LLM-17.9",
-            "AGENT-17.9"
-          ],
           "evidence_prompt": "The documented thresholds that trigger switching off or bypassing each highest-criticality AI system, the manual or backup route, the named decision maker, and the latest time it was used or tested."
         },
         {
@@ -4734,9 +4149,6 @@
             "MANAGE 2.4 — suggested action 2",
             "MANAGE 2.4 — suggested action 4"
           ],
-          "cis_refs": [
-            "LLM-17.9"
-          ],
           "evidence_prompt": "The procedure and thresholds for disabling an AI coding assistant and revoking its repository and credential access, the named decision maker, and the latest use or test of it, if any."
         },
         {
@@ -4752,9 +4164,6 @@
           "playbook_refs": [
             "MANAGE 2.4 — suggested action 1",
             "MANAGE 2.4 — suggested action 4"
-          ],
-          "cis_refs": [
-            "LLM-17.9"
           ],
           "evidence_prompt": "The procedure for switching off a supplier AI feature and revoking its agents' and tools' access while work continues, the people authorised to do so, and the latest use or test, if any."
         },
@@ -4773,9 +4182,6 @@
             "MANAGE 2.4 — suggested action 2",
             "MANAGE 2.4 — suggested action 7"
           ],
-          "cis_refs": [
-            "LLM-17.9"
-          ],
           "evidence_prompt": "The thresholds and procedure for withdrawing or replacing a released model version, the responsible role, and the latest withdrawal or rollback record, if any."
         },
         {
@@ -4791,14 +4197,6 @@
           "producer_flags": [],
           "playbook_refs": [
             "MANAGE 2.4 — suggested action 7"
-          ],
-          "cis_refs": [
-            "LLM-2.3",
-            "MCP-1.2",
-            "MCP-2.3",
-            "AGENT-1.2",
-            "AGENT-2.3",
-            "MCP-13.7"
           ],
           "evidence_prompt": "The blocking or removal controls for unapproved AI software, extensions, agent frameworks and MCP servers (application control or endpoint policy extract), who acts on detections, and the latest removal, if any."
         },
@@ -4816,10 +4214,6 @@
           "playbook_refs": [
             "MANAGE 2.4 — suggested action 4"
           ],
-          "cis_refs": [
-            "LLM-6.2",
-            "MCP-6.2"
-          ],
           "evidence_prompt": "The leaver and role-change procedure step covering AI tool OAuth consents and tokens, and the record of the latest leavers showing those grants revoked."
         },
         {
@@ -4836,10 +4230,6 @@
             "MANAGE 2.4 — suggested action 2",
             "MANAGE 2.4 — suggested action 4"
           ],
-          "cis_refs": [
-            "LLM-9.2",
-            "LLM-17.9"
-          ],
           "evidence_prompt": "The thresholds and procedure, if any, for blocking an AI input path (file uploads, prompts sent to the provider) on data leakage or prompt injection, who decides, the systems covered, and the latest block, if any."
         },
         {
@@ -4855,7 +4245,6 @@
             "MANAGE 2.4 — suggested action 4",
             "MANAGE 2.4 — suggested action 7"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The procedure for pulling a compromised dataset from training and evaluation and rolling back models built with it, the decision maker, the dataset-to-model lineage record, and the latest use, if any."
         },
         {
@@ -4872,9 +4261,6 @@
             "MANAGE 2.4 — suggested action 2",
             "MANAGE 2.4 — suggested action 4"
           ],
-          "cis_refs": [
-            "LLM-17.9"
-          ],
           "evidence_prompt": "The procedure and thresholds for disconnecting a knowledge base, or part of its content, from each highest-criticality AI system, the decision maker, and the latest use or test, if any."
         },
         {
@@ -4889,14 +4275,6 @@
           "producer_flags": [],
           "playbook_refs": [
             "MANAGE 2.4 — suggested action 4"
-          ],
-          "cis_refs": [
-            "MCP-1.2",
-            "MCP-2.3",
-            "MCP-5.3",
-            "MCP-6.2",
-            "MCP-15.7",
-            "MCP-17.4"
           ],
           "evidence_prompt": "The procedure, if any, for disabling a tool or MCP server and revoking its tokens and sessions, the person responsible, the tools it covers and the record of its latest use, if any."
         },
@@ -4914,9 +4292,6 @@
             "MANAGE 2.4 — suggested action 2",
             "MANAGE 2.4 — suggested action 4"
           ],
-          "cis_refs": [
-            "LLM-17.9"
-          ],
           "evidence_prompt": "The thresholds (extraction signs, tampered model files, unsafe answers) for taking each hosted model endpoint offline and revoking its keys, the decision maker, and the latest use or test, if any."
         },
         {
@@ -4932,12 +4307,6 @@
           "playbook_refs": [
             "MANAGE 2.4 — suggested action 1"
           ],
-          "cis_refs": [
-            "LLM-11.1",
-            "LLM-11.2",
-            "LLM-11.3",
-            "LLM-11.4"
-          ],
           "evidence_prompt": "The restore procedure for hosted model endpoints from protected known-good model files and serving configuration, the isolated backup location, and the record of the latest restore test."
         }
       ]
@@ -4945,7 +4314,7 @@
     "MANAGE 3.1": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "a1717cbb9a6ac87f",
+      "rows_sha": "60c23488a509d8af",
       "rows": {
         "vendor_ai|MANAGE 3.1": {
           "area": "vendor_ai"
@@ -4982,9 +4351,6 @@
             "MANAGE 3.1 — suggested action 9",
             "MANAGE 3.1 — suggested action 10"
           ],
-          "cis_refs": [
-            "LLM-15.6"
-          ],
           "evidence_prompt": "The review schedule for supplier AI showing its cycle against non-AI suppliers, the latest re-assessment for each supplier AI feature, and the keep, adjust or switch-off decision recorded."
         },
         {
@@ -5000,7 +4366,6 @@
             "MANAGE 3.1 — suggested action 9",
             "MANAGE 3.1 — suggested action 3"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The register of third-party and public datasets and benchmarks used for training or testing, with licence status, the latest monitoring check, and the action taken on a change, if any."
         },
         {
@@ -5016,7 +4381,6 @@
           "playbook_refs": [
             "MANAGE 3.1 — suggested action 9"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The list of third-party or external sources feeding each highest-criticality knowledge base, their owner, and the latest periodic check of their content with any action taken."
         },
         {
@@ -5033,11 +4397,6 @@
             "MANAGE 3.1 — suggested action 6",
             "MANAGE 3.1 — suggested action 9"
           ],
-          "cis_refs": [
-            "MCP-2.2",
-            "MCP-15.6",
-            "MCP-16.5"
-          ],
           "evidence_prompt": "The inventory of outside MCP servers with version and provider, the latest monitoring review of new versions, tools, permission changes or advisories, and the keep or drop decision and who made it."
         },
         {
@@ -5052,11 +4411,6 @@
           "producer_flags": [],
           "playbook_refs": [
             "MANAGE 3.1 — suggested action 9"
-          ],
-          "cis_refs": [
-            "AGENT-8.12",
-            "AGENT-16.5",
-            "AGENT-2.2"
           ],
           "evidence_prompt": "The list of third-party agent platforms and outside agents in use, the provider log feeds collected from them, and the latest log review with reviewer and date."
         },
@@ -5074,9 +4428,6 @@
             "MANAGE 3.1 — suggested action 6",
             "MANAGE 3.1 — suggested action 9"
           ],
-          "cis_refs": [
-            "LLM-2.2"
-          ],
           "evidence_prompt": "The list of cloud, GPU and model-serving software providers behind hosted models, with support end dates and the latest risk review, and who tracks it."
         }
       ]
@@ -5084,7 +4435,7 @@
     "MANAGE 3.2": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "e9ca2ac503a8cce0",
+      "rows_sha": "b861aa10a5ea0356",
       "rows": {
         "model_building|MANAGE 3.2": {
           "area": "model_building"
@@ -5099,10 +4450,6 @@
           "playbook_refs": [
             "MANAGE 3.2 — suggested action 2",
             "MANAGE 3.2 — suggested action 5"
-          ],
-          "cis_refs": [
-            "LLM-2.2",
-            "LLM-16.2"
           ],
           "roles": [
             "producer"
@@ -5121,10 +4468,6 @@
             "MANAGE 3.2 — suggested action 3",
             "MANAGE 3.2 — suggested action 4"
           ],
-          "cis_refs": [
-            "LLM-2.4",
-            "LLM-16.2"
-          ],
           "roles": [
             "producer"
           ],
@@ -5139,9 +4482,6 @@
           "playbook_refs": [
             "MANAGE 3.2 — suggested action 2",
             "MANAGE 3.2 — suggested action 4"
-          ],
-          "cis_refs": [
-            "LLM-2.1"
           ],
           "roles": [
             "producer"
@@ -5160,7 +4500,7 @@
     "MANAGE 4.1": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "a69c16e719ab1ee7",
+      "rows_sha": "a504a2323389df8a",
       "rows": {
         "customer_facing|MANAGE 4.1": {
           "area": "customer_facing"
@@ -5199,7 +4539,6 @@
             "MANAGE 4.1 — suggested action 1",
             "MANAGE 4.1 — suggested action 6"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The post-launch monitoring plan for each highest-criticality customer-facing AI, the feedback and appeals log with the latest review, and change records for the application in the last quarter."
         },
         {
@@ -5215,7 +4554,6 @@
           "playbook_refs": [
             "MANAGE 4.1 — suggested action 1"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The change management records for the latest supplier AI changes (new models or features), showing assessment and approval before they reached your data or systems, and the supplier change notices."
         },
         {
@@ -5231,9 +4569,6 @@
           "playbook_refs": [
             "MANAGE 4.1 — suggested action 9"
           ],
-          "cis_refs": [
-            "LLM-15.7"
-          ],
           "evidence_prompt": "The supplier offboarding checklist covering AI access, credentials and integrations, and the latest completed offboarding, if any, with the supplier's and model provider's data deletion confirmation."
         },
         {
@@ -5248,11 +4583,6 @@
           "playbook_refs": [
             "MANAGE 4.1 — suggested action 5"
           ],
-          "cis_refs": [
-            "LLM-3.2",
-            "LLM-3.4",
-            "LLM-3.5"
-          ],
           "evidence_prompt": "The data inventory linking personal data to training, tuning, evaluation and feedback datasets, and the latest deletion or correction request traced through them, if any, with who confirmed completion."
         },
         {
@@ -5266,10 +4596,6 @@
           "producer_flags": [],
           "playbook_refs": [
             "MANAGE 4.1 — suggested action 1"
-          ],
-          "cis_refs": [
-            "LLM-4.1",
-            "LLM-2.1"
           ],
           "evidence_prompt": "The version-control history of model versions, system prompts and parameters for the most critical AI systems, the pinned versions, approval of the latest change, and the latest drift check."
         },
@@ -5288,11 +4614,6 @@
             "MANAGE 4.1 — suggested action 1",
             "MANAGE 4.1 — suggested action 9"
           ],
-          "cis_refs": [
-            "MCP-15.7",
-            "AGENT-2.4",
-            "AGENT-16.1"
-          ],
           "evidence_prompt": "Change records for tools, permissions and configuration of AI agents and MCP connections in the highest-criticality systems, the approver, and the latest retirement of an unused tool, if any."
         },
         {
@@ -5308,10 +4629,6 @@
           "playbook_refs": [
             "MANAGE 4.1 — suggested action 1"
           ],
-          "cis_refs": [
-            "LLM-7.2",
-            "LLM-7.3"
-          ],
           "evidence_prompt": "Patch and change records for the hosting stack (serving frameworks, GPU drivers, runtimes) over the last quarter, the approver, and the model behaviour check run after the latest update."
         }
       ]
@@ -5319,7 +4636,7 @@
     "MANAGE 4.2": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "f1e8ed1f94358e3c",
+      "rows_sha": "12b878b0f2a3bcad",
       "rows": {
         "model_building|MANAGE 4.2": {
           "area": "model_building"
@@ -5345,9 +4662,6 @@
             "MANAGE 4.2 — suggested action 2",
             "MANAGE 4.2 — suggested action 5"
           ],
-          "cis_refs": [
-            "LLM-16.8"
-          ],
           "evidence_prompt": "The release record for the latest model version, showing user feedback reviewed, trade-offs assessed against requirements, the comparison with the previous version, and the sign-off."
         },
         {
@@ -5364,7 +4678,6 @@
             "MANAGE 4.2 — suggested action 1",
             "MANAGE 4.2 — suggested action 2"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The log of findings on wrong, inconsistent or biased answers for each highest-criticality AI system, the before-and-after test results for the latest update, and who reviewed them."
         },
         {
@@ -5379,9 +4692,6 @@
           "playbook_refs": [
             "MANAGE 4.2 — suggested action 2"
           ],
-          "cis_refs": [
-            "LLM-3.1"
-          ],
           "evidence_prompt": "The procedure for screening user feedback and logs before reuse in tuning (quality, sensitive data, manipulation), and the approval record for the latest batch reused."
         }
       ]
@@ -5389,7 +4699,7 @@
     "MANAGE 4.3": {
       "status": "pass",
       "turns": 2,
-      "rows_sha": "48d4ce7902516db9",
+      "rows_sha": "f70731644c51a6fd",
       "rows": {
         "internal_process|MANAGE 4.3": {
           "area": "internal_process"
@@ -5445,10 +4755,6 @@
             "MANAGE 4.3 — suggested action 1",
             "MANAGE 4.3 — suggested action 2"
           ],
-          "cis_refs": [
-            "LLM-17.3",
-            "LLM-17.4"
-          ],
           "evidence_prompt": "The incident or error register entries for wrong, harmful or leaked AI answers in the highest-criticality systems, with impact and response, and the latest communication to affected people, if any."
         },
         {
@@ -5463,10 +4769,6 @@
           "producer_flags": [],
           "playbook_refs": [
             "MANAGE 4.3 — suggested action 2"
-          ],
-          "cis_refs": [
-            "LLM-17.4",
-            "LLM-17.8"
           ],
           "evidence_prompt": "The incident procedure covering AI coding assistant cases (malicious packages, leaked secrets), and the latest such incident, if any, with the secret rotation or removal done and its post-incident review."
         },
@@ -5484,11 +4786,6 @@
             "MANAGE 4.3 — suggested action 1",
             "MANAGE 4.3 — suggested action 2"
           ],
-          "cis_refs": [
-            "LLM-17.2",
-            "LLM-17.4",
-            "LLM-17.7"
-          ],
           "evidence_prompt": "The incident notification clauses in supplier AI contracts, the supplier security contacts list, and the latest joint exercise or supplier AI incident, if any, with who informed those affected."
         },
         {
@@ -5505,9 +4802,6 @@
           "playbook_refs": [
             "MANAGE 4.3 — suggested action 1"
           ],
-          "cis_refs": [
-            "LLM-17.2"
-          ],
           "evidence_prompt": "The list of recipients of each released model with contacts, the notification procedure and its owner, and the latest error or incident notice sent, if any."
         },
         {
@@ -5522,9 +4816,6 @@
           "playbook_refs": [
             "MANAGE 4.3 — suggested action 3",
             "MANAGE 4.3 — suggested action 4"
-          ],
-          "cis_refs": [
-            "LLM-4.1"
           ],
           "evidence_prompt": "The version history of the model build and tuning configuration, with the reason recorded for each change, its keeper, and the latest entries."
         },
@@ -5543,13 +4834,6 @@
             "MANAGE 4.3 — suggested action 1",
             "MANAGE 4.3 — suggested action 2"
           ],
-          "cis_refs": [
-            "LLM-14.6",
-            "LLM-17.2",
-            "LLM-17.3",
-            "LLM-17.4",
-            "LLM-17.8"
-          ],
           "evidence_prompt": "The staff reporting channel and procedure for unapproved AI use, the related training record, and the latest reported incident, if any, with its handling and post-incident review."
         },
         {
@@ -5566,7 +4850,6 @@
             "MANAGE 4.3 — suggested action 1",
             "MANAGE 4.3 — suggested action 2"
           ],
-          "cis_refs": [],
           "evidence_prompt": "The procedure for recording and notifying exposure of sensitive data sent to AI in prompts or files, and the latest such case, if any, with the notifications made to people, providers or regulators."
         },
         {
@@ -5581,12 +4864,6 @@
           "playbook_refs": [
             "MANAGE 4.3 — suggested action 1",
             "MANAGE 4.3 — suggested action 2"
-          ],
-          "cis_refs": [
-            "LLM-17.2",
-            "LLM-17.3",
-            "LLM-17.4",
-            "LLM-17.8"
           ],
           "evidence_prompt": "The incident register entries or procedure for model theft, extraction, leaked system prompts or tampered versions, the contacts list for those affected, and the latest post-incident review, if any."
         },
@@ -5604,10 +4881,6 @@
             "MANAGE 4.3 — suggested action 1",
             "MANAGE 4.3 — suggested action 2"
           ],
-          "cis_refs": [
-            "LLM-17.2",
-            "LLM-17.3"
-          ],
           "evidence_prompt": "The incident tracking record for data exposed or altered through each highest-criticality knowledge base, the owner contacts list, and the latest notification to owners or affected people, if any."
         },
         {
@@ -5623,13 +4896,6 @@
           "playbook_refs": [
             "MANAGE 4.3 — suggested action 1",
             "MANAGE 4.3 — suggested action 2"
-          ],
-          "cis_refs": [
-            "MCP-17.1",
-            "MCP-17.2",
-            "MCP-17.3",
-            "MCP-17.4",
-            "MCP-17.8"
           ],
           "evidence_prompt": "The incident playbook for tools and MCP servers (token revocation, tool disabling, operator contacts), the designated handlers, and the latest such incident, if any, with its post-incident review."
         },
@@ -5647,13 +4913,6 @@
             "MANAGE 4.3 — suggested action 1",
             "MANAGE 4.3 — suggested action 5"
           ],
-          "cis_refs": [
-            "AGENT-17.1",
-            "AGENT-17.2",
-            "AGENT-17.4",
-            "AGENT-17.5",
-            "AGENT-17.8"
-          ],
           "evidence_prompt": "The agent incident procedure naming the trained investigators and their roles, the trace of actions, memory and tool outputs from the latest agent incident, if any, and the notices sent to parties and providers."
         }
       ]
@@ -5661,10 +4920,5 @@
   },
   "built_on": "2026-12-01",
   "playbook_sha256_16": "65d6101d80650287",
-  "guide_sha256_16": {
-    "LLM": "fae3d032d78cd956",
-    "MCP": "4faa140a9b5f3071",
-    "AGENT": "824ab8a2e829a11a"
-  },
-  "source_sha": "633030804319cdc9"
+  "source_sha": "f859b7a7a8dbd11f"
 }

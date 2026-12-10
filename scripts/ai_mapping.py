@@ -5,11 +5,11 @@ review spreadsheet, and records your approval of the whole mapping (mapping_acce
 the mapping and it must be approved again).
 
 Why:       the mapping decides which AI RMF subcategories each AI area is asked about. A drafted area is checked
-           against the rules (ids, candidate safeguards, required checks) before it is stored, a person's
+           against the rules (ids, functions, required checks) before it is stored, a person's
            decisions are kept, and each area says when it is out of date, so only that area is redrafted.
 Called by: record_bank.py (ai-mapping, ai-revalidate, ai-accept-mapping), sheet_io.py (the mapping sheet),
            check_freshness.py (mapping status)
-Input:     data/ai/mapping.json, data/ai/ai_areas.json, data/ai/mapping_rules.json, the parsed AI RMF and CIS data
+Input:     data/ai/mapping.json, data/ai/ai_areas.json, data/ai/mapping_rules.json, the parsed AI RMF core
 Output:    data/ai/mapping.json
 
 Terms (AI area, mapping row, required check, needs human review): see wiki/Glossary.md.
@@ -22,13 +22,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (AI_AREAS, AI_CORE, AI_MAPPING, AI_MAPPING_ACCEPTED, AI_MAPPING_RULES, AI_MAPPING_XLSX,  # noqa: E402
-                    AI_SAFEGUARDS, AI_SAFEGUARD_IDS, SHEET_SPECS)
+                    SHEET_SPECS)
 from ai_bank_common import foundation_subcategories, load_json  # noqa: E402
 import audit  # noqa: E402
 
 
 
-DRAFT_FIELDS = ("function", "subcategory", "cis_refs", "why", "also_covers")   # a row as the drafter writes it
+DRAFT_FIELDS = ("function", "subcategory", "why", "also_covers")   # a row as the drafter writes it
 SHEET_WORDS = json.loads(SHEET_SPECS.read_text())["review_words"]   # data/common/sheet_specs.json
 
 
@@ -38,19 +38,12 @@ def draft_of(area_id: str, rows: list, no_question: list) -> dict:
             "rows": [{k: r[k] for k in DRAFT_FIELDS if k in r} for r in rows]}
 
 
-# ── mapping_rules.json: what each AI area may cite and must check ──────────────────────────────────────────────
-
-def always_controls(rules: dict) -> list[int]:
-    return sorted(int(n) for n in rules["always_cis_controls"]["controls"])
-
+# ── mapping_rules.json: what each AI area must check ───────────────────────────────────────────────────────────
 
 def check_mapping_rules(rules: dict, inp: dict) -> list[str]:
-    """Problems in mapping_rules.json against the parsed CIS guides: every control number of an area (its own and the
-    always ones) must exist in each guide the area uses; the always controls' names must match the guides' titles; a
-    required check's cis_control must be an always control (so every area can cite it); every AI RMF function is either
-    mapped per area (functions) or foundation, never both; a required check names subcategories of mapped functions;
-    a foundation subcategory is a real subcategory of a mapped function and no required check names it."""
-    controls = inp["sg_doc"]["controls"]   # keyed "<guide>-<number>"
+    """Problems in mapping_rules.json against the AI RMF core: every AI RMF function is either mapped per area
+    (functions) or foundation, never both; a required check names subcategories of mapped functions; a foundation
+    subcategory is a real subcategory of a mapped function and no required check names it."""
     errors = []
     mapped, foundation = rules["functions"], rules["foundation"]["functions"]
     core_fns = [f["id"] for f in inp["core"]["functions"]]
@@ -66,40 +59,12 @@ def check_mapping_rules(rules: dict, inp: dict) -> list[str]:
             errors.append(f"required check {check['name']!r}: {bad} are not subcategories of a mapped function")
         if set(check["any_of"]) & set(extra):
             errors.append(f"required check {check['name']!r}: names foundation subcategories {sorted(set(check['any_of']) & set(extra))}")
-    for n, name in rules["always_cis_controls"]["controls"].items():
-        for g in {g for k, v in rules["area_cis"].items() if k != "description" for g in v["guides"]}:
-            c = controls.get(f"{g}-{n}")
-            if c is None:
-                errors.append(f"always_cis_controls {n}: no control {n} in the {g} guide")
-            elif c["title"].strip().lower() != name.strip().lower():
-                errors.append(f"always_cis_controls {n}: named {name!r}, but the {g} guide calls it {c['title']!r}")
-    for area, v in rules["area_cis"].items():
-        if area == "description":
-            continue
-        for g in v["guides"]:
-            missing = [n for n in v["controls"] if f"{g}-{n}" not in controls]
-            if missing:
-                errors.append(f"area_cis {area}: controls {missing} are not in the {g} guide")
-    for check in rules["required_checks"]:
-        if "cis_control" in check and check["cis_control"] not in always_controls(rules):
-            errors.append(f"required check {check['name']!r}: cis_control {check['cis_control']} is not an always control")
     return errors
 
 
-def area_rules(rules: dict, area_id: str) -> dict:
-    """The mapping_rules.json entries that apply to one AI area: its candidate CIS controls and guides, its required checks."""
-    cis = rules["area_cis"].get(area_id)
-    if cis is None:
-        sys.exit(f"[ai_bank] ERROR: AI area {area_id!r} has no entry in mapping_rules.json area_cis")
-    return {"controls": sorted(set(cis["controls"]) | set(always_controls(rules))), "guides": cis["guides"],
-            "required_checks": [c for c in rules["required_checks"] if c["areas"] == "all" or area_id in c["areas"]]}
-
-
-def area_candidates(inp: dict, rules: dict, area_id: str) -> list[dict]:
-    """The CIS safeguards a mapping row of this AI area may cite: its controls (plus the always ones) in its guides."""
-    r = area_rules(rules, area_id)
-    return [inp["safeguards"][s["id"]] for s in inp["sg_doc"]["safeguards"]
-            if s["guide"] in r["guides"] and s["control"] in r["controls"]]
+def area_checks(rules: dict, area_id: str) -> list[dict]:
+    """The required checks (mapping_rules.json) that apply to one AI area."""
+    return [c for c in rules["required_checks"] if c["areas"] == "all" or area_id in c["areas"]]
 
 
 def mapping_inputs(inp: dict) -> dict:
@@ -110,19 +75,19 @@ def mapping_inputs(inp: dict) -> dict:
     rules = load_json(AI_MAPPING_RULES, "mapping_rules.json")
     problems = check_mapping_rules(rules, inp)
     if problems:
-        sys.exit("[record_bank] ERROR: mapping_rules.json does not match the CIS guides:\n  - " + "\n  - ".join(problems))
+        sys.exit("[record_bank] ERROR: mapping_rules.json does not match the AI RMF core:\n  - " + "\n  - ".join(problems))
     return {"areas": {a["id"]: a for a in load_json(AI_AREAS, "ai_areas.json")["ai_areas"]}, "rules": rules}
 
 
 def validate_mapping(data, inp, m: dict, review, merged: bool = False) -> list[str]:
     """One AI area's mapping (the drafter's file, after the evaluator's turn):
         {"area": "mcp_tools",
-         "rows": [{"function": "MEASURE", "subcategory": "MEASURE 2.8", "cis_refs": ["MCP-8.2"], "why": "..."}],
+         "rows": [{"function": "MEASURE", "subcategory": "MEASURE 2.8", "why": "..."}],
          "no_question": [{"function": "MAP", "reason": "..."}]}
 
     Rejected unless: the area is in ai_areas.json; each row's function is MAP, MEASURE or MANAGE (GOVERN is the
     foundation, asked once for the organisation, never per area); each subcategory exists and belongs to that
-    function; cis_refs come from the area's candidates (mapping_rules.json area_cis); every row has a why; an optional
+    function; every row has a why; an optional
     `also_covers` note names other AI RMF subcategories the row's practice also covers (a comment: it is not a row,
     and it is not counted or scored), never one that is a row of the area itself (`merged`: an area merged with a
     person's kept rows, where store_mapping flags such a row for review instead); every function has rows or a no_question reason (not both); no function +
@@ -141,13 +106,12 @@ def validate_mapping(data, inp, m: dict, review, merged: bool = False) -> list[s
     rows, skips = data.get("rows", []), data.get("no_question", [])
     if not isinstance(rows, list) or not isinstance(skips, list):
         return ["rows and no_question must be lists"]
-    allowed = {s["id"] for s in area_candidates(inp, rules, area_id)}
     errors, seen = [], set()
     for n, r in enumerate(rows, 1):
         tag = str(r.get("subcategory")) if isinstance(r, dict) else f"row {n}"
-        if not isinstance(r, dict) or not {"function", "subcategory", "cis_refs", "why"} <= set(r) <= \
-                {"function", "subcategory", "cis_refs", "why", "also_covers"}:
-            errors.append(f"{tag}: fields must be function, subcategory, cis_refs, why (and optional also_covers)")
+        if not isinstance(r, dict) or not {"function", "subcategory", "why"} <= set(r) <= \
+                {"function", "subcategory", "why", "also_covers"}:
+            errors.append(f"{tag}: fields must be function, subcategory, why (and optional also_covers)")
             continue
         sub = inp["subs"].get(r["subcategory"])
         if r["function"] in rules["foundation"]["functions"]:
@@ -163,9 +127,6 @@ def validate_mapping(data, inp, m: dict, review, merged: bool = False) -> list[s
         if (r["function"], r["subcategory"]) in seen:
             errors.append(f"{tag}: {r['function']} / {r['subcategory']} appears twice")
         seen.add((r["function"], r["subcategory"]))
-        if not isinstance(r["cis_refs"], list) or [g for g in r["cis_refs"] if g not in allowed]:
-            errors.append(f"{tag}: cis_refs must come from this area's candidates; not allowed: "
-                          f"{[g for g in r['cis_refs'] if g not in allowed] if isinstance(r['cis_refs'], list) else r['cis_refs']}")
         if len(str(r["why"]).strip()) < rules["min_why_chars"]:
             errors.append(f"{tag}: why must say in a sentence why this subcategory checks this area")
     errors += also_covers_problems(rows, inp, allow_own_rows=merged)
@@ -180,14 +141,9 @@ def validate_mapping(data, inp, m: dict, review, merged: bool = False) -> list[s
                                                                                 if isinstance(s, dict)}]
     if missing:
         errors.append(f"functions with neither rows nor a no_question reason: {missing}")
-    for check in area_rules(rules, area_id)["required_checks"]:
-        hits = [r for r in rows if isinstance(r, dict) and r.get("subcategory") in check["any_of"]]
-        if "cis_control" in check:
-            hits = [r for r in hits if any(g in inp["safeguards"] and inp["safeguards"][g]["control"] == check["cis_control"]
-                                           for g in r.get("cis_refs") or [])]
-        if not hits:
-            extra = f" citing a CIS control {check['cis_control']} safeguard" if "cis_control" in check else ""
-            errors.append(f"required check '{check['name']}' missing: needs a row on {' or '.join(check['any_of'])}{extra}")
+    for check in area_checks(rules, area_id):
+        if not any(isinstance(r, dict) and r.get("subcategory") in check["any_of"] for r in rows):
+            errors.append(f"required check '{check['name']}' missing: needs a row on {' or '.join(check['any_of'])}")
     if review is not None:
         if not isinstance(review, list):
             errors.append("the review file must be a list of failures")
@@ -315,14 +271,13 @@ def keep_human_decisions(rows: list, no_question: list, prev: dict | None, inp: 
 
 def mapping_input_hashes(inp: dict, area_id: str) -> dict:
     """What a recorded area was built from: its own row of the AI areas sheet (`area`), the whole sheet and the rules
-    (both reach the drafter: other areas' scope, candidates, foundation), and the sources. The areas are hashed as the
+    (both reach the drafter: other areas' scope, foundation), and the source (the Playbook). The areas are hashed as the
     drafter sees them, without their impact."""
     areas = load_json(AI_AREAS, "ai_areas.json")["ai_areas"]
     row = next((a for a in areas if a["id"] == area_id), None)
     return {"area": audit.json_sha(drafter_view(row)),
             "ai_areas": audit.json_sha([drafter_view(a) for a in areas]), "rules": audit.sha(AI_MAPPING_RULES),
-            "playbook": inp["core"]["source_sha256_16"],
-            "guides": {g: s["sha256_16"] for g, s in inp["sg_doc"]["sources"].items()}}
+            "playbook": inp["core"]["source_sha256_16"]}
 
 
 def drafter_view(area: dict | None) -> dict | None:
@@ -338,9 +293,7 @@ def mapping_freshness(entry: dict, area_id: str, inp: dict) -> str:
     rec, now = entry.get("inputs") or {}, mapping_input_hashes(inp, area_id)
     if rec == now:
         return "current"
-    used = area_rules(load_json(AI_MAPPING_RULES, "mapping_rules.json"), area_id)["guides"]   # the guides it cites
-    if rec.get("playbook") != now["playbook"] or \
-            any((rec.get("guides") or {}).get(g) != now["guides"].get(g) for g in used):
+    if rec.get("playbook") != now["playbook"]:
         return "redraft"
     if rec.get("area", None if rec.get("ai_areas") == now["ai_areas"] else "unknown") not in (None, now["area"]):
         return "redraft"
@@ -399,7 +352,7 @@ def mapping_coverage(doc: dict, inp: dict, rules: dict) -> tuple[set, list]:
     return reached, [s for s in inp["subs"] if s not in reached]
 
 
-ROW_FIELDS = ("cis_refs", "why", "status", "also_covers")   # what a person can change on a row in the sheet
+ROW_FIELDS = ("why", "status", "also_covers")   # what a person can change on a row in the sheet
 
 
 def mapping_sheet_rows(doc: dict, inp: dict, m: dict) -> tuple[list[dict], list[list[str]]]:
@@ -418,7 +371,7 @@ def mapping_sheet_rows(doc: dict, inp: dict, m: dict) -> tuple[list[dict], list[
             r = by_sub.get(sid)
             lines.append({
                 "area": area_id, "subcategory": sid, "outcome": inp["subs"][sid]["outcome"],
-                "why": r["why"] if r else "", "cis_refs": r["cis_refs"] if r else [],
+                "why": r["why"] if r else "",
                 "also_covers": r.get("also_covers", []) if r else [],
                 "status": r["status"] if r else "needs_human_review" if sid in missing else "",
                 "review_reason": " ".join(filter(None, [
@@ -491,7 +444,7 @@ def mapping_from_sheet(lines: list[dict], doc: dict, inp: dict, m: dict) -> tupl
             if missing.pop(sid, None):
                 changed += 1
             removed.discard(sid)
-            new = {"function": ln["function"], "subcategory": sid, "cis_refs": ln["cis_refs"], "why": ln["why"],
+            new = {"function": ln["function"], "subcategory": sid, "why": ln["why"],
                    "status": ln["status"] or "pass", **({"also_covers": ln["also_covers"]} if ln["also_covers"] else {})}
             old = recorded.get(sid)
             if old and all(new.get(k, []) == (str(old[k]).strip() if k == "why" else old.get(k, [])) for k in ROW_FIELDS):
@@ -525,7 +478,7 @@ def mapping_problems(doc: dict | None) -> tuple[list[str], list[str]]:
     """(what stops the mapping from being accepted, subcategories no area reaches)."""
     if doc is None:
         return ["missing (draft the areas: /ai-mapping)"], []
-    if not (AI_CORE.is_file() and (AI_SAFEGUARDS.is_file() or AI_SAFEGUARD_IDS.is_file())):
+    if not AI_CORE.is_file():
         return ["cannot check (run parse_ai_rmf_sources.py first)"], []
     from ai_bank_common import load_inputs
     from sheet_io import sheet_status

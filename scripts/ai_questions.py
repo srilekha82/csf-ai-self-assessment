@@ -5,11 +5,11 @@ banks to and from their review spreadsheets, and records your approval of the pi
 fingerprints of the generator and evaluator prompts: change either and a new pilot is needed).
 
 Why:       the questions reach clients. A script checks what agents get wrong (every mapping row asked for every role
-           its area allows, real Playbook actions, the row's safeguards only, roles and producer flags) before
+           its area allows, real Playbook actions, roles and producer flags) before
            anything is stored, and says when a bank no longer matches the mapping.
 Called by: record_bank.py (ai-questions, ai-evidence, ai-assemble, ai-accept-pilot), sheet_io.py (the question
            sheets), check_freshness.py (bank completeness, pilot status)
-Input:     data/ai/mapping.json, data/ai/question_rules.json, data/ai/scope_rules.json, the parsed AI RMF and CIS data
+Input:     data/ai/mapping.json, data/ai/question_rules.json, data/ai/scope_rules.json, the parsed AI RMF core
 Output:    data/ai/banks/question_bank_ai_rmf_<foundation|areas>.json
 
 Terms (mapping row, foundation, producer details, needs human review): see wiki/Glossary.md.
@@ -50,8 +50,8 @@ def question_context(inp: dict) -> dict:
         roles = area_roles(areas[area_id], qrules, scope_rules)
         for r in entry["rows"]:
             rows.setdefault(r["subcategory"], {})[row_id(area_id, r["subcategory"])] = {
-                "roles": roles, "cis_refs": r["cis_refs"], "also_covers": r.get("also_covers", []),
-                "area": area_id, "impact": areas[area_id]["impact"], "sig": [r["why"], r["cis_refs"]]}
+                "roles": roles, "also_covers": r.get("also_covers", []),
+                "area": area_id, "impact": areas[area_id]["impact"], "sig": [r["why"]]}
     return {"rows": rows, "foundation": foundation_subcategories(load_json(AI_MAPPING_RULES, "mapping_rules.json"), inp),
             "roles": list(qrules["roles"]), "flags": list(qrules["producer_flags"]), "area_ids": list(areas),
             "foundation_count": qrules["foundation_questions"], "row_max": qrules["row_questions"]["max"]}
@@ -84,7 +84,7 @@ def bank_freshness(bank: str, doc: dict, inp: dict) -> tuple[bool, str]:
 
 def check_question(tag: str, sid: str, q, bank: str, inp: dict, ctx: dict) -> list[str]:
     """Problems of one question (fields, refs, roles, flags; area bank: the rows it covers)."""
-    need = {"question_text", "playbook_refs", "cis_refs", "roles", "producer_flags"} | ({"rows"} if bank == "areas" else set())
+    need = {"question_text", "playbook_refs", "roles", "producer_flags"} | ({"rows"} if bank == "areas" else set())
     optional = {"evidence_prompt"} | ({"needs_areas"} if bank == "foundation" else set())
     if not isinstance(q, dict) or not need <= set(q) <= need | optional:
         return [f"{tag}: fields must be exactly {sorted(need)} (and optionally {sorted(optional)})"
@@ -113,10 +113,6 @@ def check_question(tag: str, sid: str, q, bank: str, inp: dict, ctx: dict) -> li
                           f"{sorted(allowed_subs)}")
         elif not 1 <= int(m.group(2)) <= len(inp["subs"][m.group(1)]["suggested_actions"]):
             errors.append(f"{tag}: {m.group(1)} has no suggested action {m.group(2)}")
-    allowed_cis = {c for r in covered for c in r["cis_refs"]}
-    if set(q["cis_refs"]) - allowed_cis:
-        errors.append(f"{tag}: cis_refs {sorted(set(q['cis_refs']) - allowed_cis)} are not safeguards of the rows it "
-                      f"covers" + (" (foundation questions cite none)" if bank == "foundation" else ""))
     roles = q["roles"]
     allowed_roles = (set.intersection(*(set(r["roles"]) for r in covered)) if covered else set()) \
         if bank == "areas" else set(ctx["roles"])
@@ -140,17 +136,16 @@ def validate_questions(data, bank: str, inp: dict, ctx: dict) -> list[str]:
     """The whole file, per subcategory: status, the questions, and coverage (area bank: every row asked once, or up to
     row_questions max times, per role its area allows; foundation: the count, a consumer and a producer question).
 
-    A question: question_text, playbook_refs ["<subcategory> — suggested action N", ...], cis_refs, roles (none /
+    A question: question_text, playbook_refs ["<subcategory> — suggested action N", ...], roles (none /
     consumer / producer), producer_flags (the producer details, data/ai/question_rules.json); in the area bank also
     rows (mapping row ids "<area>|<subcategory>" it covers).
 
     Area bank: the subcategory has rows in data/ai/mapping.json; each row is asked once (twice at most, row_questions
-    max) for each role its area allows; a question's roles are allowed by every row it covers; its cis_refs are
-    safeguards of those rows; its playbook_refs are suggested actions of the subcategory (or of one a row's also_covers
+    max) for each role its area allows; a question's roles are allowed by every row it covers; its playbook_refs are suggested actions of the subcategory (or of one a row's also_covers
     note names).
     Foundation bank: the subcategory is a foundation one; it has question_rules.json foundation_questions min to max
     questions (plus producer_only_extra for producers), at least one consumer and one producer question without
-    producer details, and no cis_refs. Both: real suggested action numbers, distinct question texts, and a question
+    producer details. Both: real suggested action numbers, distinct question texts, and a question
     needing producer details has roles ["producer"] only. Whether a question reveals practice is the evaluator's job.
     A subcategory a person decided in the review sheet is not overwritten unless --replace-human."""
     if not isinstance(data, dict) or not data:
@@ -312,7 +307,7 @@ def question_sheet_rows(bank: str, doc: dict, inp: dict) -> list[dict]:
                 "area_names": "; ".join(names.get(a, a) for a in areas), "roles": q["roles"],
                 "needs_areas": q.get("needs_areas", []),
                 "producer_flags": q["producer_flags"], "question_text": q["question_text"],
-                "playbook_refs": q["playbook_refs"], "cis_refs": q["cis_refs"],
+                "playbook_refs": q["playbook_refs"],
                 "evidence_prompt": q.get("evidence_prompt", ""), "status": status,
                 "review_reason": reason, "decided_by": entry.get("decided_by", "agent")})
     return lines
@@ -345,7 +340,7 @@ def questions_from_sheet(bank: str, lines: list[dict], doc: dict, inp: dict) -> 
         old_evidence = {q["question_text"]: q["evidence_prompt"] for q in old["questions"] if q.get("evidence_prompt")}
         qs = []
         for ln in sub_lines:
-            q = {"question_text": ln["question_text"], "playbook_refs": ln["playbook_refs"], "cis_refs": ln["cis_refs"],
+            q = {"question_text": ln["question_text"], "playbook_refs": ln["playbook_refs"],
                  "roles": ln["roles"], "producer_flags": ln["producer_flags"]}
             if bank == "areas":
                 q["rows"] = [row_id(a, sid) for a in ln["areas"]]
@@ -522,8 +517,7 @@ def store_questions(data: dict, args, inp: dict) -> tuple[Path, str]:
     bank["subcategories"] = {sid: bank["subcategories"][sid] for sid in inp["subs"] if sid in bank["subcategories"]}
     bank.pop("description", None)
     bank.update({"built_on": today,
-                 "playbook_sha256_16": inp["core"]["source_sha256_16"],
-                 "guide_sha256_16": {g: s["sha256_16"] for g, s in inp["sg_doc"]["sources"].items()}})
+                 "playbook_sha256_16": inp["core"]["source_sha256_16"]})
     bank.pop("summary", None)
     path.write_text(json.dumps(bank, indent=2, ensure_ascii=False))
     review = sum(1 for e in bank["subcategories"].values() if e["status"] != "pass")

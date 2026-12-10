@@ -7,7 +7,7 @@ Why:       an agent given everything (PDFs, the whole mapping, whole banks) cost
 Called by: /ai-mapping (step 2; also run by /build-ai-bank step 2), /build-ai-bank (step 4 questions, 5b evidence,
            6 External AI)
 Input:     data/ai/ (AI RMF core, AI areas, mapping, rules, banks); External AI also data/csf/ (CSF outcomes and
-           NIST's CSF -> CIS references)
+           NIST's implementation examples)
 Output:    data/ai/bank_build/work/mapping_input_<area>.json, batch_<bank>_<tag>.json, evidence_input_<bank>.json or
            batch_external.json
 
@@ -19,7 +19,7 @@ Usage: .venv/bin/python ./scripts/prepare_ai_bank.py mapping --area ID
 
   mapping --area ID   -> data/ai/bank_build/work/mapping_input_<area>.json, for the mapping drafter and evaluator: the AI
                          area, the four AI RMF functions, every MAP / MEASURE / MANAGE subcategory with its suggested
-                         actions, and the area's candidate CIS safeguards.
+                         actions, and the area's required checks.
   batch areas         -> data/ai/bank_build/work/batch_areas_<tag>.json, for the question generator and evaluator: per
                          subcategory, its outcome, suggested actions and every AI area's mapping row on it (so areas
                          can share a question). Needs the mapping approved as it is now.
@@ -30,7 +30,7 @@ Usage: .venv/bin/python ./scripts/prepare_ai_bank.py mapping --area ID
                       the evidence writer.
   external            -> data/ai/bank_build/work/batch_external.json, for the External AI question writer and
                          evaluator: per CSF subcategory of the External AI bank, its outcome, NIST's implementation
-                         examples, the threat a person decided, and the AI text of the CIS safeguards NIST links to it.
+                         examples, and the threat and impact a person decided.
                          --missing: only subcategories with no questions yet.
 
 Terms (AI area, mapping row, foundation, impact, required check, needs human review): see
@@ -44,19 +44,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (AI_AREAS, AI_AREA_LABELS, AI_BANKS, AI_BUILD, AI_WORK, AI_CORE, AI_FUNCTION_ORDER, AI_MAPPING,  # noqa: E402
-                     AI_MAPPING_RULES, AI_QUESTION_BANKS as QUESTION_BANKS, AI_QUESTION_RULES, AI_SAFEGUARDS,
+                     AI_MAPPING_RULES, AI_QUESTION_BANKS as QUESTION_BANKS, AI_QUESTION_RULES,
                      AI_SCOPE_RULES, AI_BANK_EXTERNAL, CSF_CORE, ai_bank_path)
-from ai_bank_common import (area_roles, foundation_subcategories, load_inputs, load_json, rel,  # noqa: E402
-                            require_cis_text, row_id)
-from ai_mapping import area_candidates, area_rules, check_mapping_rules, drafter_view, mapping_status  # noqa: E402
+from ai_bank_common import area_roles, foundation_subcategories, load_inputs, load_json, rel, row_id  # noqa: E402
+from ai_mapping import area_checks, check_mapping_rules, drafter_view, mapping_status  # noqa: E402
 
 import audit  # noqa: E402
 
-
-
-def limits() -> dict:
-    """How much source text an agent input carries per item (data/ai/mapping_rules.json drafter_input)."""
-    return load_json(AI_MAPPING_RULES, "mapping_rules.json")["drafter_input"]
 
 
 def trunc(text: str, n: int) -> str:
@@ -65,31 +59,25 @@ def trunc(text: str, n: int) -> str:
 
 def area_items(inp: dict, chosen: list[str] | None) -> list[dict]:
     """One item per subcategory that has mapping rows, with every area's row on it (so similar rows can share a question).
-    Area and safeguard texts are left out of the rows; area_context() gives them once per batch."""
+    Area texts are left out of the rows; area_context() gives them once per batch."""
     rows = {}
     for area_id, entry in load_json(AI_MAPPING, "mapping.json")["areas"].items():
         for r in entry["rows"]:
             rows.setdefault(r["subcategory"], []).append({
-                "row_id": row_id(area_id, r["subcategory"]), "area": area_id, "why": r["why"],
-                "cis_refs": r["cis_refs"]})
+                "row_id": row_id(area_id, r["subcategory"]), "area": area_id, "why": r["why"]})
     return [{**sub_fields(inp["subs"][sid]), "rows": rows[sid]} for sid in inp["subs"]
             if sid in rows and (chosen is None or sid in chosen)]
 
 
 def area_context(inp: dict, qrules: dict, items: list[dict]) -> dict:
-    """The areas and CIS safeguards the batch's rows name, each once."""
+    """The areas the batch's rows name, each once."""
     areas = {a["id"]: a for a in load_json(AI_AREAS, "ai_areas.json")["ai_areas"]}
     scope_rules = load_json(AI_SCOPE_RULES, "scope_rules.json")
     used = {r["area"] for i in items for r in i["rows"]}
-    refs = sorted({c for i in items for r in i["rows"] for c in r["cis_refs"]})
-    cut = limits()["ai_text_chars"]
     return {
         "areas": {a: {"name": areas[a]["name"], "applies_to": areas[a]["applies_to"],
                       "roles_allowed": area_roles(areas[a], qrules, scope_rules), "scope": areas[a]["scope"]}
                   for a in areas if a in used},
-        "cis_safeguards": {c: {"title": inp["safeguards"][c]["title"],
-                               "ai_text": trunc(inp["safeguards"][c]["ai_applicability"], cut)}
-                           for c in refs},
     }
 
 
@@ -100,7 +88,6 @@ def sub_fields(s: dict) -> dict:
 def prepare_batch(inp: dict, bank: str, ids: list[str], function: str | None, everything: bool, tag: str | None,
                   missing_only: bool = False) -> Path:
     """The generator / evaluator input for the area bank (mapping rows by subcategory) or the foundation bank."""
-    require_cis_text(inp, "the question batch")
     ok, status = mapping_status()
     if not ok:
         sys.exit(f"[prepare_ai_bank] ERROR: the mapping is not accepted as it is now: {status}")
@@ -148,15 +135,13 @@ def prepare_batch(inp: dict, bank: str, ids: list[str], function: str | None, ev
 
 
 def prepare_mapping(inp: dict, area_id: str) -> Path:
-    require_cis_text(inp, "the mapping input")
     areas = {a["id"]: a for a in load_json(AI_AREAS, "ai_areas.json")["ai_areas"]}
     if area_id not in areas:
         sys.exit(f"[prepare_ai_bank] ERROR: unknown AI area {area_id!r} (known: {sorted(areas)})")
     rules = load_json(AI_MAPPING_RULES, "mapping_rules.json")
     problems = check_mapping_rules(rules, inp)
     if problems:
-        sys.exit("[prepare_ai_bank] ERROR: mapping_rules.json does not match the CIS guides:\n  - " + "\n  - ".join(problems))
-    r = area_rules(rules, area_id)
+        sys.exit("[prepare_ai_bank] ERROR: mapping_rules.json does not match the AI RMF core:\n  - " + "\n  - ".join(problems))
     subs = {f: [] for f in rules["functions"]}
     for s in inp["subs"].values():
         if s["function"] in subs and s["subcategory_id"] not in rules["foundation"]["subcategories"]:
@@ -172,19 +157,15 @@ def prepare_mapping(inp: dict, area_id: str) -> Path:
         "functions": rules["functions"],
         "function_definitions": {f["id"]: f["description"] for f in inp["core"]["functions"]},
         "foundation": rules["foundation"]["functions"] + rules["foundation"]["subcategories"],
-        "rules": {"min_why_chars": rules["min_why_chars"], "required_checks": r["required_checks"]},
+        "rules": {"min_why_chars": rules["min_why_chars"], "required_checks": area_checks(rules, area_id)},
         "subcategories": subs,
-        "cis_candidates": [{"id": s["id"], "title": s["title"], "lowest_ig": (s["ig"] or ["-"])[0],
-                            "ai_text": trunc(s["ai_applicability"], rules["drafter_input"]["ai_text_chars"])}
-                           for s in area_candidates(inp, rules, area_id)],
     }, indent=2, ensure_ascii=False))
     return out
 
 
 def prepare_evidence(inp: dict, bank: str) -> Path:
     """The evidence writer's input: every question of the bank with no evidence_prompt yet, numbered as in the bank,
-    with its outcome, the areas it is asked for and their impacts (area bank) and the titles of the safeguards it cites."""
-    require_cis_text(inp, "the evidence input")
+    with its outcome and the areas it is asked for and their impacts (area bank)."""
     if bank == "external":
         return prepare_external_evidence(inp)
     doc = json.loads(ai_bank_path(bank, AI_BANKS).read_text())
@@ -194,8 +175,7 @@ def prepare_evidence(inp: dict, bank: str) -> Path:
         qs = [{"number": n, "question_text": q["question_text"],
                **({"areas": [{"area": areas[e["rows"][r]["area"]]["name"], "impact": areas[e["rows"][r]["area"]]["impact"]}
                              for r in q["rows"]]}
-                  if bank == "areas" else {}),
-               "cis": [f"{c}: {inp['safeguards'][c]['title']}" for c in q["cis_refs"] if c in inp["safeguards"]]}
+                  if bank == "areas" else {})}
               for n, q in enumerate(e["questions"], 1) if not q.get("evidence_prompt")]
         if qs:
             items[sid] = {"outcome": inp["subs"][sid]["outcome"], "questions": qs}
@@ -207,13 +187,12 @@ def prepare_evidence(inp: dict, bank: str) -> Path:
 
 def prepare_external_evidence(inp: dict) -> Path:
     """The evidence writer's input for the External AI bank: every question with no evidence_prompt yet, numbered as in
-    the bank, with the CSF outcome, the threat and impact a person decided, and the titles of the CIS safeguards."""
+    the bank, with the CSF outcome and the threat and impact a person decided."""
     import ai_external as X
     active = X.outcomes()
     items = {}
     for sid, e in X.load_bank()["subcategories"].items():
-        qs = [{"number": n, "question_text": q["question_text"],
-               "cis": [f"{c}: {inp['safeguards'][c]['title']}" for c in e.get("cis_refs", []) if c in inp["safeguards"]]}
+        qs = [{"number": n, "question_text": q["question_text"]}
               for n, q in enumerate(e.get("questions") or [], 1) if not q.get("evidence_prompt")]
         if qs:
             items[sid] = {"outcome": active[sid]["subcategory_text"], "threat": e["threat"], "impact": e["impact"],
@@ -227,7 +206,6 @@ def prepare_external_evidence(inp: dict) -> Path:
 def prepare_external(inp: dict, ids: list[str], missing_only: bool, everything: bool) -> Path:
     """The External AI question writer's and evaluator's input (ai_external.py has the bank and its rules)."""
     import ai_external as X
-    require_cis_text(inp, "the External AI batch")
     bank, active, r = X.load_bank()["subcategories"], X.outcomes(), X.rules()
     if ids:
         bad = [i for i in ids if i not in bank]
@@ -240,13 +218,9 @@ def prepare_external(inp: dict, ids: list[str], missing_only: bool, everything: 
         sys.exit("[prepare_ai_bank] ERROR: give --ids, --missing or --all")
     if not chosen:
         sys.exit("[prepare_ai_bank] ERROR: no subcategories selected (all already have questions)")
-    cut = limits()["ai_text_chars"]
     items = [{"subcategory_id": sid, "outcome": active[sid]["subcategory_text"],
               "implementation_examples": active[sid]["implementation_examples"], "threat": bank[sid]["threat"],
-              "impact": bank[sid].get("impact", []),
-              "cis_safeguards": [{"id": c, "title": inp["safeguards"][c]["title"],
-                                  "ai_text": trunc(inp["safeguards"][c]["ai_applicability"], cut)}
-                                 for c in bank[sid]["cis_refs"]]} for sid in chosen]
+              "impact": bank[sid].get("impact", [])} for sid in chosen]
     out = AI_WORK / "batch_external.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"bank": "external", "questions_per_subcategory": r["questions"], "items": items},
@@ -284,19 +258,19 @@ def main():
     if args.what == "external":
         out = prepare_external(inp, args.ids, args.missing, args.all)
         n = len(json.loads(out.read_text())["items"])
-        ev.finish(inputs=[AI_BANK_EXTERNAL, CSF_CORE, AI_SAFEGUARDS], outputs=[out], detail=f"prepared {out.name}: {n}")
+        ev.finish(inputs=[AI_BANK_EXTERNAL, CSF_CORE], outputs=[out], detail=f"prepared {out.name}: {n}")
         print(f"[prepare_ai_bank] wrote {rel(out)}: {n} CSF subcategories")
         return
     if args.what == "mapping":
         if not args.area:
             ev.fail("[prepare_ai_bank] ERROR: mapping needs --area ID")
         out = prepare_mapping(inp, args.area)
-        inputs = [AI_CORE, AI_SAFEGUARDS, AI_AREAS, AI_MAPPING_RULES]
+        inputs = [AI_CORE, AI_AREAS, AI_MAPPING_RULES]
     else:
         if not args.bank:
             ev.fail("[prepare_ai_bank] ERROR: batch needs a bank (areas|foundation)")
         out = prepare_batch(inp, args.bank, args.ids, args.function, args.all, args.tag, args.missing)
-        inputs = [AI_CORE, AI_SAFEGUARDS, AI_MAPPING, AI_AREAS, AI_QUESTION_RULES]
+        inputs = [AI_CORE, AI_MAPPING, AI_AREAS, AI_QUESTION_RULES]
     print(f"[prepare_ai_bank] wrote {rel(out)} ({out.stat().st_size // 1024} KB)")
     ev.finish(inputs=inputs, outputs=[out], detail=f"prepared {out.name}")
 

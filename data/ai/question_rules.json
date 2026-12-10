@@ -131,31 +131,26 @@
     }
   },
   "external_bank": {
-    "description": "The External AI bank (ai_external.py): questions per CSF subcategory; which CIS companion guides give the safeguards shown with them (and their AI text to the question writer); and how the client's CIS reference column names them (one line per CIS safeguard).",
+    "description": "The External AI bank (ai_external.py): questions per CSF subcategory, and the CSF subcategories it covers.",
     "questions": {
       "min": 1,
       "max": 2
     },
-    "guides": [
-      "LLM",
-      "MCP",
-      "AGENT"
-    ],
-    "guide_labels": {
-      "LLM": "AI and LLM",
-      "MCP": "MCP",
-      "AGENT": "AI Agents"
-    },
-    "cis_reference": "CIS Controls v8.1 {cis_id} (companion guides: {guides})",
-    "without_cis": {
-      "description": "CSF subcategories NIST links to no CIS Controls v8.1 safeguard that External AI also covers: how AI outside changes the business itself (how customers reach it through AI, its legal position, identity proofing, and how its risks are recorded, rated and accepted), not only its security controls. They carry no CIS safeguards; the questions are written from the threat and the outcome.",
-      "subcategories": [
+    "subcategories": {
+      "description": "The CSF 2.0 subcategories External AI covers, kept by a person: where AI outside the organisation (other people's agents, MCP clients, scrapers, AI-enabled attackers, AI platforms between it and its customers) changes what the organisation must do, including how the business itself is reached, its legal position and how its risks are recorded and accepted. Any active CSF 2.0 subcategory may be added; a subcategory is listed here before its threat is added in the review sheet. The questions are written from the threat and the outcome.",
+      "ids": [
         "GV.OC-03",
         "GV.OC-04",
         "GV.RM-02",
+        "GV.RR-02",
+        "ID.AM-02",
         "ID.RA-03",
         "ID.RA-04",
-        "PR.AA-02"
+        "PR.AA-02",
+        "PR.AT-01",
+        "PR.DS-01",
+        "RS.MA-01",
+        "RS.AN-03"
       ]
     }
   },

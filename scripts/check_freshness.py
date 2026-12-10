@@ -3,10 +3,10 @@ For the maintainer: says which question banks and other build outputs are out of
 build commands know what to redo. It reports only; it never rebuilds. (A client run checks only the banks' age, with
 check_bank_age.py.)
 
-Why:       the banks are built from sources (NIST, CSET, CIS, the Playbook), prompts and your approvals, which all
+Why:       the banks are built from sources (NIST, CSET, the Playbook), prompts and your approvals, which all
            change. Without it you would work out by hand which outputs are out of date and what to redo.
 Called by: /build-ai-bank and /ai-mapping (--ai-bank), /build-csf-bank (--csf)
-Input:     the source files (AI RMF Playbook and CIS guides, NIST's CSF download, your CSET copy), the fingerprints each
+Input:     the source files (the AI RMF Playbook, NIST's CSF download, your CSET copy), the fingerprints each
            output recorded about them, data/metadata.json, the review spreadsheets
 Output:    a report on screen; exit 1 when something needs work
 
@@ -16,9 +16,9 @@ Usage: .venv/bin/python ./scripts/check_freshness.py --ai-bank
   --ai-bank    for the maintainer (/build-ai-bank): one line per part of the AI build (parsed sources, each AI RMF
                bank, the External AI bank, pilot, AI areas, mapping): current, stale, missing or incomplete. Current
                means built from the source files as they are now (compared by fingerprint), complete, and approved
-               where an approval is needed. Needs the source PDFs.
+               where an approval is needed. Needs the Playbook PDF.
   --csf        for the maintainer (/build-csf-bank): the age of NIST's CSF reference data (csf2_core.json, the ISO
-               27001 and PCI DSS crosswalks and the CIS v8.1 references, from data/metadata.json), and the CSF banks
+               27001 and PCI DSS crosswalks, from data/metadata.json), and the CSF banks
                against CSET (it runs git fetch on your CSET copy, default ~/workstuff/cset, and says so if that fails). The six banks are built
                together, so they share one record of what they were built from, and one line reports them.
 
@@ -31,8 +31,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (AI_AREAS, AI_AREAS_XLSX, AI_BANK_EXTERNAL, AI_BANKS, AI_CORE, AI_EXTERNAL_XLSX,  # noqa: E402
                     AI_PARSE_CONFIG, AI_PILOT, AI_QUESTIONS_AREAS_XLSX, AI_QUESTIONS_FOUNDATION_XLSX,
-                    AI_QUESTION_BANKS, AI_SAFEGUARDS, AI_SAFEGUARD_IDS, AI_SOURCE, CERT_FILES, CSF_CIS_CROSSWALK,
-                    DATA_AUDIT, SECTORS, METADATA, ai_bank_path, bank_path)
+                    AI_QUESTION_BANKS, AI_SOURCE, CERT_FILES, DATA_AUDIT, SECTORS, METADATA, ai_bank_path, bank_path)
 import audit  # noqa: E402
 from sheet_io import sheet_status  # noqa: E402
 from extract_cset_candidates import DEFAULT_CSET_PATH, git, sql_changed  # noqa: E402
@@ -63,29 +62,20 @@ def external_completeness(doc: dict) -> tuple[bool, str]:
 def ai_stages() -> list[tuple[str, bool, str]]:
     """(stage, current?, text) per stage of the AI RMF build; see the module docstring."""
     cfg = json.loads(AI_PARSE_CONFIG.read_text())
-    guides = {g: audit.sha(AI_SOURCE / c["file"]) for g, c in cfg["guides"].items()}
     playbook = audit.sha(AI_SOURCE / cfg["playbook"]["file"])
-    missing = [name for name, v in [("Playbook", playbook), *guides.items()] if v is None]
-    if missing:
-        return [("sources", False, f"missing: {', '.join(missing)} (see data/ai/source/README.md)")]
+    if playbook is None:
+        return [("sources", False, "missing: Playbook (see data/ai/source/README.md)")]
 
     def verdict(stage, doc, same, what="sources changed since it was built"):
         if doc is None:
             return stage, False, "missing"
         return (stage, True, "current") if same else (stage, False, f"stale ({what})")
 
-    core, sg = load(AI_CORE), load(AI_SAFEGUARDS)   # the CIS text file is local only: a fresh clone has only the ids
-    recorded = lambda sources: {g: v["sha256_16"] for g, v in sources.items()}  # noqa: E731
-    stages = [
-        verdict("parse", core and sg, core and sg and core["source_sha256_16"] == playbook
-                and recorded(sg["sources"]) == guides),
-    ]
-    if core and not sg and load(AI_SAFEGUARD_IDS):
-        stages[0] = ("parse", False, f"missing the CIS text ({AI_SAFEGUARDS.name} is local only): run the parse")
+    core = load(AI_CORE)
+    stages = [verdict("parse", core, core and core["source_sha256_16"] == playbook)]
     for bank in AI_QUESTION_BANKS:
         doc = load(ai_bank_path(bank, AI_BANKS))
-        stage, ok, text = verdict(f"bank {bank}", doc, doc and doc["playbook_sha256_16"] == playbook
-                                  and doc["guide_sha256_16"] == guides)
+        stage, ok, text = verdict(f"bank {bank}", doc, doc and doc["playbook_sha256_16"] == playbook)
         if ok and stages[0][1]:
             ok, text = bank_completeness(bank, doc)
             sheet, name = AI_QUESTIONS_XLSX[bank]
@@ -93,9 +83,7 @@ def ai_stages() -> list[tuple[str, bool, str]]:
                 ok, text = False, f"review sheet edited but not imported (sheet_io.py import {name})"
         stages.append((stage, ok, text))
     doc = load(AI_BANK_EXTERNAL)
-    stage, ok, text = verdict("bank external", doc, doc and doc.get("guide_sha256_16") == guides
-                              and doc.get("cis_links_sha256_16") == audit.sha(CSF_CIS_CROSSWALK),
-                              "sources changed since it was built, or never built")
+    stage, ok, text = verdict("bank external", doc, doc and bool(doc.get("built_on")), "never built")
     if ok and stages[0][1]:
         ok, text = external_completeness(doc)
         if ok and AI_EXTERNAL_XLSX.is_file() and audit.sha(AI_EXTERNAL_XLSX) != doc.get("source_sha"):
@@ -165,7 +153,7 @@ def reference_lines() -> list[tuple[str, bool, str]]:
     These files are downloaded by hand (NIST blocks automated downloads), so their age is a reminder to check NIST."""
     metadata = json.loads(METADATA.read_text())
     lines = []
-    for name in ["csf2_core.json", *CERT_FILES.values(), CSF_CIS_CROSSWALK.name]:
+    for name in ["csf2_core.json", *CERT_FILES.values()]:
         info = metadata.get(name, {})
         refreshed, limit = info.get("last_refreshed"), info.get("refresh_threshold_days")
         if info.get("is_placeholder") or refreshed is None:

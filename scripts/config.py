@@ -42,19 +42,15 @@ CSF_SOURCE = CSF / "source" / "csf2.xlsx"   # NIST CPRT export; input to parse_c
 CSF_CORE = CSF / "csf2_core.json"
 CSF_BANK_RULES = CSF / "bank_rules.json"   # how CSET questions are flagged and routed when a CSF bank is built
 SCOPE_RULES = CSF / "scope_rules.json"   # state -> question type policy, max questions per type
-CSF_CROSSWALKS = CSF / "crosswalks"      # olir_iso27001.json, olir_pcidss.json, olir_cis_v81.json
-CSF_CIS_CROSSWALK = CSF_CROSSWALKS / "olir_cis_v81.json"   # NIST's CSF -> CIS v8.1 references (External AI)
+CSF_CROSSWALKS = CSF / "crosswalks"      # olir_iso27001.json, olir_pcidss.json
 CSF_BANKS = CSF / "banks"                # question_bank_<sector>.json (shared, rebuilt when CSET changes)
 BANK_BUILD = CSF / "bank_build"          # kept input: cset_candidates.json; logs
 
 # AI track
 AI = DATA / "ai"
-AI_SOURCE = AI / "source"                # Playbook (committed), CIS companion guides (not redistributed)
+AI_SOURCE = AI / "source"                # the AI RMF Playbook and NIST AI 100-1 (committed)
 AI_PILOT = AI / "bank_build" / "pilot_accepted.json"  # written by record_bank.py ai-accept-pilot
 AI_CORE = AI / "ai_rmf_core.json"        # 72 subcategories + Playbook suggested actions (parse_ai_rmf_sources.py)
-AI_SAFEGUARDS = AI / "cis_ai_safeguards.json"   # CIS companion guide safeguards with their text (parse_ai_rmf_sources.py;
-                                                # local only, not committed: CIS text is CC BY-NC-ND 4.0)
-AI_SAFEGUARD_IDS = AI / "cis_ai_safeguard_ids.json"   # the same safeguards without CIS text (ids, control, IG): committed
 AI_PARSE_CONFIG = AI / "parse_config.json"      # expected counts and source file names for the parser
 AI_SCOPE_RULES = AI / "scope_rules.json"        # engagement-time policy for the AI RMF questionnaire
 AI_EVIDENCE_PROMPTS = AI / "evidence_prompts.json"  # evidence hint per question (foundation, or by impact)
@@ -65,8 +61,8 @@ AI_AUTHORING = AI / "authoring"          # spreadsheets a person writes or revie
 AI_AREAS_XLSX = AI_AUTHORING / "ai_areas.xlsx"   # AI areas (usage and ecosystem components): the decision, by a person
 AI_AREAS = AI / "ai_areas.json"          # generated from ai_areas.xlsx by sheet_io.py import; scripts read this
 AI_AREA_LABELS = AI / "area_client_labels.json"   # area id -> the plain label the client sees
-AI_MAPPING_RULES = AI / "mapping_rules.json"   # candidate CIS controls per AI area, required checks, foundation functions
-AI_MAPPING = AI / "mapping.json"         # AI area x AI RMF function -> subcategory, CIS safeguards, impact (record_bank.py ai-mapping)
+AI_MAPPING_RULES = AI / "mapping_rules.json"   # required checks per AI area, foundation functions
+AI_MAPPING = AI / "mapping.json"         # AI area x AI RMF function -> subcategory, why, impact (record_bank.py ai-mapping)
 AI_MAPPING_XLSX = AI_AUTHORING / "mapping.xlsx"   # the mapping for review: one line per area x subcategory (sheet_io.py)
 AI_MAPPING_ACCEPTED = AI / "bank_build" / "mapping_accepted.json"   # written by record_bank.py ai-accept-mapping
 # The prompts each agent step follows. `questions` (generator and evaluator) is also what the pilot acceptance is tied to;
@@ -117,7 +113,6 @@ AI_RMF_PROFILE_TEMPLATE = PROFILE_TEMPLATES["ai_rmf"]    # its function descript
 CROSSWALK_DIRS = {
     "olir_iso27001.json": CSF_CROSSWALKS,
     "olir_pcidss.json": CSF_CROSSWALKS,
-    "olir_cis_v81.json": CSF_CROSSWALKS,
 }
 
 
@@ -144,7 +139,6 @@ _certs = [c for c in _common["certs"] if "file" in c]     # the certifications: 
 CERT_LABELS = {c["value"]: c["label"] for c in _certs}
 CERT_FILES = {c["value"]: c["file"] for c in _certs}
 CERT_NIST = {c["value"]: (c["framework"], c["nist_reference_prefix"]) for c in _certs}   # for parse_csf_source.py
-CIS_NIST_PREFIX = json.loads(METADATA.read_text())[CSF_CIS_CROSSWALK.name]["nist_reference_prefix"]   # "CIS Controls v8.1:"
 SEVERITY_ORDER = _common["severity_order"]       # question types, least to most demanding
 _menus = {"sectors": _common["sectors"], "certs": _common["certs"]}
 INTAKE_QUESTIONS = [{**q, "options": _menus[q["options"]] if isinstance(q["options"], str) else q["options"]}

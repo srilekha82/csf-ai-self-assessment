@@ -1,25 +1,21 @@
 """
-The External AI question bank: per CSF 2.0 subcategory that NIST links to CIS Controls v8.1 (and the few without a CIS
-link listed in question_rules.json external_bank.without_cis), the threat AI outside the organisation brings there (other people's agents, MCP clients, scrapers, AI-enabled attackers) and one or two questions
+The External AI question bank: per CSF 2.0 subcategory in question_rules.json external_bank.subcategories (a list a
+person keeps), the threat AI outside the organisation brings there (other people's agents, MCP clients, scrapers, AI-enabled attackers) and one or two questions
 on how the organisation's practice has changed for it. Every organisation gets them, whether it uses AI or not. Checks
 the generated questions before they are stored, says whether the bank is complete, and converts the bank to and from
 its review spreadsheet.
 
 Why:       the questions reach every client. A script checks what agents get wrong (known subcategories, one or two
-           distinct questions, a person's decisions kept) before anything is stored, and works out the CIS safeguards
-           of each subcategory from NIST's own references, so no agent writes them.
+           distinct questions, a person's decisions kept) before anything is stored.
 Called by: record_bank.py (ai-external, ai-assemble --kind external, ai-check, ai-confirm-current), prepare_ai_bank.py
            (external), sheet_io.py (the external_questions sheet), check_freshness.py (bank external)
-Input:     data/ai/banks/question_bank_external.json, data/csf/crosswalks/olir_cis_v81.json (NIST's CSF -> CIS v8.1
-           references), data/csf/csf2_core.json, data/ai/cis_ai_safeguard_ids.json, data/ai/question_rules.json
-           (external_bank, including without_cis; text_limits)
+Input:     data/ai/banks/question_bank_external.json, data/csf/csf2_core.json, data/ai/question_rules.json
+           (external_bank, including its subcategories; text_limits)
 Output:    data/ai/banks/question_bank_external.json
 
 A bank entry: `threat` (decided by a person: what AI outside changes for this outcome), `impact` (decided by a person:
 what the threat hits in the organisation, one or more of question_rules.json impacts; process = a business process or
-application must change), `cis_refs` (the AI companion
-guide safeguards with AI guidance for the CIS safeguards NIST lists, e.g. "AGENT-8.11"; written by this script), and,
-once generated, `questions` [{question_text}], `status`, `turns`, `review_reasons`, `decided_by`. An entry with no
+application must change), and, once generated, `questions` [{question_text}], `status`, `turns`, `review_reasons`, `decided_by`. An entry with no
 questions yet is waiting for /build-ai-bank. Each question gets its own evidence_prompt (what to ask the client to
 show, written by the evidence pass of /build-ai-bank and checked by a second agent); the client sees it as Evidence
 Required. Until it has one, NIST's implementation examples for the subcategory are shown instead.
@@ -33,10 +29,8 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (AI_BANK_EXTERNAL, AI_QUESTION_RULES, AI_SAFEGUARD_IDS, CSF_CIS_CROSSWALK, CSF_CORE,  # noqa: E402
-                    SHEET_SPECS)
+from config import AI_BANK_EXTERNAL, AI_QUESTION_RULES, CSF_CORE, SHEET_SPECS  # noqa: E402
 from ai_bank_common import load_json  # noqa: E402
-import audit  # noqa: E402
 
 SHEET_WORDS = json.loads(SHEET_SPECS.read_text())["review_words"]   # data/common/sheet_specs.json
 WHOLE = SHEET_WORDS["whole_subcategory"]
@@ -47,17 +41,10 @@ EXTERNAL_TURN_TWO_RECHECKS = {"6"}
 
 
 def rules() -> dict:
-    """question_rules.json external_bank (questions per subcategory, guides) and the text limits."""
+    """question_rules.json external_bank (questions per subcategory, the subcategories covered) and the text limits."""
     q = load_json(AI_QUESTION_RULES, "question_rules.json")
     return {**q["external_bank"], "min_chars": q["text_limits"]["min_chars"],
             "threat_min_chars": q["text_limits"]["threat_min_chars"], "impacts": list(q["impacts"])}
-
-
-def cis_links() -> dict[str, list[str]]:
-    """{CSF subcategory: CIS v8.1 safeguard ids} from NIST's references (parse_csf_source.py)."""
-    if not CSF_CIS_CROSSWALK.is_file():
-        sys.exit(f"[ai_external] ERROR: {CSF_CIS_CROSSWALK} not found. Run parse_csf_source.py.")
-    return load_json(CSF_CIS_CROSSWALK, CSF_CIS_CROSSWALK.name)["csf_to_controls"]
 
 
 def outcomes() -> dict[str, dict]:
@@ -66,28 +53,12 @@ def outcomes() -> dict[str, dict]:
             if s["subcategory_id"] and not s["subcategory_text"].startswith("[Withdrawn")}
 
 
-def guide_refs(cis_ids: list[str], guides: list[str]) -> list[str]:
-    """The companion guide safeguards ("<guide>-<CIS id>") with AI guidance for these CIS safeguards, guide by guide."""
-    have = {r["id"] for r in load_json(AI_SAFEGUARD_IDS, AI_SAFEGUARD_IDS.name)["safeguards"] if r["has_ai_guidance"]}
-    return [f"{g}-{c}" for g in guides for c in cis_ids if f"{g}-{c}" in have]
-
-
 def load_bank(path: Path | None = None) -> dict:
     path = path or AI_BANK_EXTERNAL
     if not path.is_file():
         sys.exit(f"[ai_external] ERROR: {path} not found. The External AI bank starts from the threats a person "
                  "decided: add them in the review sheet (sheet_io.py import external_questions).")
     return load_json(path, path.name)
-
-
-def cis_reference(cis_refs: list[str], r: dict) -> str:
-    """The client's CIS reference cell: one line per CIS safeguard with the companion guides that cover it
-    ("CIS Controls v8.1 8.11 (companion guides: AI and LLM, AI Agents)"); ids and guide names only, no CIS text."""
-    by_id: dict[str, list[str]] = {}
-    for ref in cis_refs:
-        guide, cis_id = ref.split("-", 1)
-        by_id.setdefault(cis_id, []).append(r["guide_labels"][guide])
-    return "\n".join(r["cis_reference"].format(cis_id=c, guides=", ".join(g)) for c, g in by_id.items())
 
 
 # ── agent output ────────────────────────────────────────────────────────────
@@ -164,17 +135,12 @@ def store_external(data: dict, args, inp: dict) -> tuple[Path, str]:
 
 
 def built_record(inp: dict) -> dict:
-    """What a stored bank records about its sources: the build date, the CIS guides and NIST's CIS references."""
-    return {"built_on": date.today().isoformat(),
-            "guide_sha256_16": {g: s["sha256_16"] for g, s in inp["sg_doc"]["sources"].items()},
-            "cis_links_sha256_16": audit.sha(CSF_CIS_CROSSWALK)}
+    """What a stored bank records about its build: the date."""
+    return {"built_on": date.today().isoformat()}
 
 
 def arrange(bank: dict) -> dict:
-    """The bank with its entries in CSF order, each with the CIS safeguards worked out now (never by an agent)."""
-    links, guides = cis_links(), rules()["guides"]
-    for sid, e in bank["subcategories"].items():
-        e["cis_refs"] = guide_refs(links.get(sid, []), guides)
+    """The bank with its entries in CSF order."""
     bank["subcategories"] = {sid: bank["subcategories"][sid] for sid in outcomes() if sid in bank["subcategories"]}
     return bank
 
@@ -185,13 +151,13 @@ def write_bank(bank: dict) -> None:
 
 # ── completeness and regression ─────────────────────────────────────────────
 
-def entry_problems(sid: str, e: dict, links: dict, active: dict, r: dict) -> list[str]:
+def entry_problems(sid: str, e: dict, active: dict, r: dict) -> list[str]:
     """Problems of one stored entry that do not depend on its questions having been generated yet."""
     if sid not in active:
         return [f"{sid}: not an active CSF 2.0 subcategory"]
-    if sid not in links and sid not in r["without_cis"]["subcategories"]:
-        return [f"{sid}: NIST lists no CIS Controls v8.1 safeguard for it, and it is not in question_rules.json "
-                "external_bank.without_cis (External AI covers only those)"]
+    if sid not in r["subcategories"]["ids"]:
+        return [f"{sid}: not in question_rules.json external_bank.subcategories (External AI covers only those; a "
+                "person adds it there first)"]
     if not isinstance(e.get("threat"), str) or len(e["threat"].strip()) < r["threat_min_chars"]:
         return [f"{sid}: threat must be at least {r['threat_min_chars']} characters"]
     imp = e.get("impact")
@@ -201,15 +167,13 @@ def entry_problems(sid: str, e: dict, links: dict, active: dict, r: dict) -> lis
 
 
 def bank_freshness(doc: dict) -> tuple[bool, str]:
-    """(complete?, text) for the freshness check: every entry has questions and its CIS safeguards as they are now."""
-    links, active, r = cis_links(), outcomes(), rules()
+    """(complete?, text) for the freshness check: every entry is valid and has questions."""
+    active, r = outcomes(), rules()
     subs = doc["subcategories"]
-    bad = [p for sid, e in subs.items() for p in entry_problems(sid, e, links, active, r)]
+    bad = [p for sid, e in subs.items() for p in entry_problems(sid, e, active, r)]
     waiting = [sid for sid, e in subs.items() if not e.get("questions")]
-    moved = [sid for sid, e in subs.items() if e.get("cis_refs") != guide_refs(links.get(sid, []), r["guides"])]
-    if bad or waiting or moved:
-        parts = (bad[:3] + ([f"{len(waiting)} of {len(subs)} subcategories without questions"] if waiting else [])
-                 + ([f"CIS safeguards changed: {', '.join(moved)}"] if moved else []))
+    if bad or waiting:
+        parts = bad[:3] + ([f"{len(waiting)} of {len(subs)} subcategories without questions"] if waiting else [])
         return False, "incomplete (" + "; ".join(parts) + ")"
     review = sum(1 for e in subs.values() if e["status"] == "needs_human_review")
     return True, f"current ({len(subs)} subcategories, {review} need human review)"
@@ -219,10 +183,10 @@ def stored_bank_problems() -> list[str]:
     """The committed bank re-checked against the current rules (regression check). Writes nothing."""
     if not AI_BANK_EXTERNAL.is_file():
         return ["external bank: missing"]
-    links, active, r = cis_links(), outcomes(), rules()
+    active, r = outcomes(), rules()
     problems = []
     for sid, e in load_bank()["subcategories"].items():
-        problems += entry_problems(sid, e, links, active, r)
+        problems += entry_problems(sid, e, active, r)
         if e.get("questions"):
             problems += check_questions(sid, e["questions"], r)
     return [f"external bank: {p}" for p in problems]
@@ -235,7 +199,7 @@ def sheet_rows(doc: dict) -> list[dict]:
     active, lines = outcomes(), []
     for sid, e in doc["subcategories"].items():
         base = {"subcategory": sid, "outcome": active.get(sid, {}).get("subcategory_text", ""), "threat": e["threat"],
-                "impact": e.get("impact", []), "cis_refs": e.get("cis_refs", []), "decided_by": e.get("decided_by", "agent")}
+                "impact": e.get("impact", []), "decided_by": e.get("decided_by", "agent")}
         reasons = e.get("review_reasons", {}) if e.get("status") == "needs_human_review" else {}
         for n, q in enumerate(e.get("questions") or [None], 1):
             own = "\n".join(filter(None, [reasons.get(str(n)), WHOLE + reasons["0"] if "0" in reasons else ""]))
@@ -247,12 +211,12 @@ def sheet_rows(doc: dict) -> list[dict]:
 
 def from_sheet(lines: list[dict], doc: dict) -> tuple[dict, list[str], int]:
     """(new bank, problems, subcategories changed) from the review sheet. A person may edit a threat or a question, add
-    or delete question lines, set Status, add a subcategory (one NIST links to CIS v8.1, with its threat; its questions
-    may be left blank for /build-ai-bank to write) or drop one (delete all its lines); a subcategory without a CIS link must be in external_bank.without_cis. Every line of a subcategory carries
+    or delete question lines, set Status, add a subcategory (one listed in external_bank.subcategories, with its threat;
+    its questions may be left blank for /build-ai-bank to write) or drop one (delete all its lines). Every line of a subcategory carries
     the same threat and impact. A changed subcategory is stored as decided_by human; clearing its questions leaves it for the
     next build. A subcategory with no questions yet carries a status too (its threat reviewed or not)."""
     from ai_questions import reason_from_lines
-    links, active, r = cis_links(), outcomes(), rules()
+    active, r = outcomes(), rules()
     by_sub: dict[str, list[dict]] = {}
     for ln in lines:
         by_sub.setdefault(ln["subcategory"], []).append(ln)
@@ -268,7 +232,7 @@ def from_sheet(lines: list[dict], doc: dict) -> tuple[dict, list[str], int]:
             problems.append(f"{sid}: every line of a subcategory carries the same impact")
             continue
         impact = list(impacts.pop())
-        problems += entry_problems(sid, {"threat": threat, "impact": impact}, links, active, r)
+        problems += entry_problems(sid, {"threat": threat, "impact": impact}, active, r)
         asked = [ln for ln in sub_lines if str(ln["question_text"] or "").strip()]
         old_evidence = {q["question_text"]: q["evidence_prompt"]
                         for q in (doc["subcategories"].get(sid) or {}).get("questions") or [] if q.get("evidence_prompt")}

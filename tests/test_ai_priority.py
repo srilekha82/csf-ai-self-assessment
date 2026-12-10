@@ -113,5 +113,31 @@ class Priority(unittest.TestCase):
         self.assertTrue(set(got.values()) <= {"Low", "Medium", "High", "Critical"})
 
 
+class FreshClone(unittest.TestCase):
+    """Scoring needs only committed files: the mapping context reads the AI RMF core and the mapping, never a CIS file."""
+
+    def test_the_mapping_context_reads_no_cis_file(self):
+        from unittest import mock
+        real_read, real_is_file = Path.read_text, Path.is_file
+
+        def guard(path):
+            if "cis" in path.name.lower():
+                raise AssertionError(f"read {path}")
+
+        def read_text(path, *a, **k):
+            guard(path)
+            return real_read(path, *a, **k)
+
+        def is_file(path):
+            guard(path)
+            return real_is_file(path)
+
+        with mock.patch.object(Path, "read_text", read_text), mock.patch.object(Path, "is_file", is_file):
+            ctx = AP.mapping_context()
+        self.assertTrue(ctx["rows"] and ctx["foundation"])
+        import config
+        self.assertFalse([n for n in dir(config) if "CIS" in n or "SAFEGUARD" in n])
+
+
 if __name__ == "__main__":
     unittest.main()

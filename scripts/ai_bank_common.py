@@ -5,7 +5,7 @@ the foundation subcategories.
 Why:       every AI step reads the same parsed sources and rules; loading them in one place keeps the steps consistent.
 Called by: prepare_ai_bank, record_bank, ai_mapping, ai_questions, ai_external, pick_questions
            (imported, never run)
-Input:     data/ai/ (AI RMF core, CIS safeguards, AI areas, rules)
+Input:     data/ai/ (AI RMF core, AI areas, rules)
 Output:    -
 """
 
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import AI_CORE, AI_SAFEGUARDS, AI_SAFEGUARD_IDS, REPO_ROOT  # noqa: E402
+from config import AI_CORE, REPO_ROOT  # noqa: E402
 
 def load_json(path: Path, what: str):
     try:
@@ -43,24 +43,8 @@ def load_inputs() -> dict:
     """Reference data every validator and every prepare mode needs. Fails early with a pointer to the step that creates it."""
     if not AI_CORE.is_file():
         sys.exit(f"[ai_bank] ERROR: {AI_CORE} not found. Run parse_ai_rmf_sources.py first.")
-    if not (AI_SAFEGUARDS.is_file() or AI_SAFEGUARD_IDS.is_file()):
-        sys.exit(f"[ai_bank] ERROR: neither {AI_SAFEGUARDS} nor {AI_SAFEGUARD_IDS} found. Run parse_ai_rmf_sources.py.")
     core = load_json(AI_CORE, "ai_rmf_core.json")
-    has_text = AI_SAFEGUARDS.is_file()   # the CIS text is local only (CC BY-NC-ND 4.0); the ids file is committed
-    sg = load_json(AI_SAFEGUARDS if has_text else AI_SAFEGUARD_IDS, AI_SAFEGUARDS.name)
-    text = ("title", "base_text", "ai_applicability")
-    return {
-        "core": core, "subs": {s["subcategory_id"]: s for s in core_subcategories(core)},
-        "safeguards": {r["id"]: {**{k: "" for k in text}, **r} for r in sg["safeguards"]}, "sg_doc": sg,
-        "has_text": has_text,
-    }
-
-
-def require_cis_text(inp: dict, what: str) -> None:
-    """Agent inputs quote the CIS safeguard text, which is not in the repository: stop with the way to get it."""
-    if not inp.get("has_text"):
-        sys.exit(f"[ai_bank] ERROR: {what} needs the CIS safeguard text ({AI_SAFEGUARDS.name}, local only). Download "
-                 "the three CIS companion guides (data/ai/source/README.md) and run parse_ai_rmf_sources.py.")
+    return {"core": core, "subs": {s["subcategory_id"]: s for s in core_subcategories(core)}}
 
 
 def foundation_subcategories(rules: dict, inp: dict) -> list[str]:

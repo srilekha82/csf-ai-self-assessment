@@ -1,8 +1,8 @@
 {
   "accepted_on": "2026-10-29",
-  "note": "2026-10-29: user approved editing the vendor_ai MAP 1.4 why to match their question decision (business purpose only, no data part)",
+  "note": "2026-12-10: CIS references removed (rows unchanged), mapping_sha updated. 2026-10-29: user approved editing the vendor_ai MAP 1.4 why to match their question decision (business purpose only, no data part)",
   "areas": 14,
   "rows": 208,
   "unreached": [],
-  "mapping_sha": "3422685e4be19bcf"
+  "mapping_sha": "fc9c2716d4e2b1ae"
 }

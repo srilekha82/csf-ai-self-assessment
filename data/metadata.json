@@ -32,18 +32,6 @@
     "refresh_threshold_days": 365,
     "notes": "Parsed from the PCI DSS references column in the NIST CPRT export. Not the official PCI SSC OLIR."
   },
-  "olir_cis_v81.json": {
-    "last_refreshed": "2026-11-24",
-    "source": "NIST CSF 2.0 Informative References (CPRT export)",
-    "download_url": "https://www.nist.gov/cyberframework/csf-20-informative-references",
-    "download_instructions": "Same file as csf2_core — run parse_csf_source.py after downloading data/csf/source/csf2.xlsx",
-    "version": "CIS Controls v8.1 → CSF 2.0",
-    "nist_reference_prefix": "CIS Controls v8.1:",
-    "record_count": 48,
-    "is_placeholder": false,
-    "refresh_threshold_days": 365,
-    "notes": "Parsed from the CIS Controls v8.1 references in the NIST CPRT export (NIST's own CSF -> CIS link). Read by the External AI bank: which CSF subcategories CIS safeguards reach. Safeguard ids only, no CIS text."
-  },
   "ai/source/AI_RMF_Playbook.pdf": {
     "last_refreshed": "2026-10-14",
     "source": "NIST AI RMF Playbook (AI Resource Center)",
@@ -74,39 +62,6 @@
     "is_placeholder": false,
     "sha256": "3c31f46fee98cac0c4323453e5109291a213b4de7fef8c058af9bf67f717433c",
     "notes": "Quoted by NIST-stated links of the roadmap's dependency tree (section 2, how the functions relate). A US government work, committed."
-  },
-  "ai/source/CIS_Controls_v8.1_AI_and_LLM_Companion_Guide_April_2026.pdf": {
-    "last_refreshed": "2026-10-14",
-    "source": "CIS Controls v8.1 AI and LLM Companion Guide v1.0 (April 2026)",
-    "download_url": "https://www.cisecurity.org/controls",
-    "download_instructions": "Download from CIS and save under data/ai/source/",
-    "version": "v1.0, April 2026",
-    "record_count": null,
-    "is_placeholder": false,
-    "refresh_threshold_days": 90,
-    "notes": "Evidence prompts, context and tagging for the AI RMF banks (not question text). License CC BY-NC-ND 4.0: internal non-commercial use only; do not redistribute."
-  },
-  "ai/source/CIS_Controls_v8.1_Model_Context_Protocol_Companion_Guide_April_2026.pdf": {
-    "last_refreshed": "2026-10-14",
-    "source": "CIS Controls v8.1 Model Context Protocol (MCP) Companion Guide (April 2026)",
-    "download_url": "https://www.cisecurity.org/controls",
-    "download_instructions": "Download from CIS and save under data/ai/source/",
-    "version": "April 2026",
-    "record_count": null,
-    "is_placeholder": false,
-    "refresh_threshold_days": 90,
-    "notes": "Evidence prompts, context and tagging for the AI RMF banks (mcp rung). License CC BY-NC-ND 4.0: internal non-commercial use only; do not redistribute."
-  },
-  "ai/source/CIS_Controls_v8.1_AI_Agents_Companion_Guide_April_2026.pdf": {
-    "last_refreshed": "2026-10-14",
-    "source": "CIS Controls v8.1 AI Agents Companion Guide (April 2026)",
-    "download_url": "https://www.cisecurity.org/controls",
-    "download_instructions": "Download from CIS and save under data/ai/source/",
-    "version": "April 2026",
-    "record_count": null,
-    "is_placeholder": false,
-    "refresh_threshold_days": 90,
-    "notes": "Evidence prompts, context and tagging for the AI RMF banks (agentic rung). License CC BY-NC-ND 4.0: internal non-commercial use only; do not redistribute."
   },
   "templates/csf_org_profile_template.xlsx": {
     "last_refreshed": null,
