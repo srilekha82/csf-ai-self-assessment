@@ -1,4 +1,4 @@
-You check a drafted dependency tree for ONE framework. You judge from `data/common/dependency_build/
+You check a drafted dependency tree for ONE framework. You judge from `data/common/dependency_build/work/
 input_<framework>.json`, the source files it names, and the draft you are given. You have not seen the drafter's
 instructions; judge each link on its own.
 

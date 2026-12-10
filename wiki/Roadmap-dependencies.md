@@ -51,9 +51,14 @@ CSF outcomes never name each other, so almost every CSF link beyond GV first is 
 
 ## Build, review, accept
 With Claude: `/dependencies csf` or `/dependencies ai_rmf`. It runs:
-1. `record_dependencies.py input <f>`: the drafter's input (every id with NIST's text, the sources, which are held).
+1. `record_dependencies.py input <f>`: the drafter's input, built each time from the one copy of NIST's texts
+   (`csf2_core.json`, `ai_rmf_core.json`, the same files the questions and scoring use) into `dependency_build/work/`,
+   which is not committed.
 2. A drafter (`prompts/dependency_drafter.md`) and an evaluator (`prompts/dependency_evaluator.md`), fresh agents.
-3. `record_dependencies.py record <f> <links> --evaluation <eval>`: the draft, with a link marked
+3. `record_dependencies.py record <f> <links> --evaluation <eval> --model <m>`: recorded like every agent output
+   (`audit.record_agent_output`): the whole file is rejected on any problem, and a write-once record in
+   `dependency_build/judgement_log/` keeps what the drafter handed in, the evaluation, the model and the prompt hashes.
+   Then the draft, with a link marked
    needs_human_review when the evaluator failed it, a check fails, it is a `move`, or a GOVERN link to another
    function is not `parallel`; the evaluator's missing links are added, marked too. It exports the review sheet,
    `data/common/authoring/dependencies.xlsx`.
@@ -68,7 +73,9 @@ You review the sheet (filter Status = needs_human_review), change, drop or add l
 ```bash
 .venv/bin/python ./scripts/record_dependencies.py accept
 ```
-`accept` refuses until the sheet is imported, every check passes and every link is pass.
+`accept` refuses until the sheet is imported, every check passes and every link is pass. It sets `decided_by`
+(drafter if the link matches the framework's latest judgement record, maintainer otherwise) and writes a write-once
+record of the accepted tree to the judgement log.
 
 ## The checks (a script, not an agent)
 Every id is a real function, category or subcategory (CSF 1.1 items withdrawn in 2.0 are not); the two sides do not

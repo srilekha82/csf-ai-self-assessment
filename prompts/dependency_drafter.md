@@ -1,5 +1,5 @@
 You draft the roadmap's dependency links for ONE framework (CSF 2.0 or AI RMF 1.0). You judge from
-`data/common/dependency_build/input_<framework>.json`, the source files it names, and this file only. Do not read any
+`data/common/dependency_build/work/input_<framework>.json`, the source files it names, and this file only. Do not read any
 file from a client run.
 
 ## Input

@@ -11,7 +11,9 @@ Input:     <run_dir>/filled_questionnaire_<Org>.xlsx (check_answers.py; its CSF,
            sheets), the rows behind its sheets (csf_rows.json, ai_rows.json, external_rows.json), csf_scope.json and
            ai_scope.json, both intakes, and if present soa_parsed.json (read_soa.py) and prefill_cells.json
            (prefill.py); the ISO 27001 and CIS v8.1 crosswalks, and PCI DSS if the client holds it (data/csf/crosswalks/); the
-           profile templates (templates/); data/common/scoring_rules.json, data/common/report_style.json
+           profile templates (templates/; their layout only: each outcome's text comes from data/csf/csf2_core.json
+           and data/ai/ai_rmf_core.json, the one copy of NIST's texts that questions and scoring share);
+           data/common/scoring_rules.json, data/common/report_style.json
            (review_fills), data/ai/severity_rules.json (ai_priority.py), data/ai/area_client_labels.json
 Output:    <run_dir>/csf_profile_<Org>_self_rated_draft.xlsx, ai_rmf_profile_<Org>_self_rated_draft.xlsx and
            score_note.md (counts, the rows lowered and the level 4 claims for review). A rerun replaces only these.
@@ -46,8 +48,8 @@ import openpyxl
 from openpyxl.styles import PatternFill
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (AI_AREA_LABELS, AI_QUESTION_RULES, CSF_CROSSWALKS, PROFILE_SHEETS, PROFILE_TEMPLATES,  # noqa: E402
-                    REPORT_STYLE, SCORING_RULES, SECTOR_LABELS, run_file)
+from config import (AI_AREA_LABELS, AI_CORE, AI_QUESTION_RULES, CSF_CORE, CSF_CROSSWALKS, PROFILE_SHEETS,  # noqa: E402
+                    PROFILE_TEMPLATES, REPORT_STYLE, SCORING_RULES, SECTOR_LABELS, run_file)
 from check_answers import NA, PROMPTS, TEXT, text  # noqa: E402
 import ai_priority  # noqa: E402
 import audit  # noqa: E402
@@ -207,8 +209,17 @@ def iso_controls(subcategories: list, crosswalk: dict) -> list[str]:
     return sorted(found, key=numbered)
 
 
+def outcome_texts(spec: str) -> dict:
+    """{subcategory id: NIST's outcome text} from the core JSON."""
+    if spec == "csf":
+        return {x["subcategory_id"]: x["subcategory_text"] for x in json.loads(CSF_CORE.read_text())["subcategories"]}
+    return {x["subcategory_id"]: x["outcome"] for f in json.loads(AI_CORE.read_text())["functions"]
+            for x in f["subcategories"]}
+
+
 class Profile:
-    """A profile template, filled by header name on the rows whose first column is a subcategory id."""
+    """A profile template, filled by header name on the rows whose first column is a subcategory id. Each outcome's
+    description is NIST's text from the core JSON, not the template's own copy (the AI RMF template rewords most)."""
 
     def __init__(self, spec: str, columns: dict):
         self.wb = openpyxl.load_workbook(PROFILE_TEMPLATES[spec])
@@ -218,6 +229,10 @@ class Profile:
         self.rows = {text(self.ws.cell(n, self.cols["id"]).value): n for n in range(2, self.ws.max_row + 1)}
         for n in self.rows.values():  # the template's own Included values; scoring sets them for the rows it fills
             self.ws.cell(n, self.cols["included"]).value = None
+        outcomes = outcome_texts(spec)
+        for sid, n in self.rows.items():
+            if sid in outcomes:
+                self.ws.cell(n, self.cols["description"]).value = outcomes[sid]
 
     def put(self, sid: str, values: dict, fill: str | None = None) -> bool:
         n = self.rows.get(sid)

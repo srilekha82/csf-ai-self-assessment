@@ -14,7 +14,7 @@ Tools: Bash, Read, Write, Agent. Working directory: repo root. Say little: the s
   JSON behind it yourself.
 
 ## 1 — Draft framework `<f>`
-1. `.venv/bin/python ./scripts/record_dependencies.py input <f>` → `data/common/dependency_build/input_<f>.json`. It
+1. `.venv/bin/python ./scripts/record_dependencies.py input <f>` → `data/common/dependency_build/work/input_<f>.json`. It
    names any source not held (the NIST AI 100-1 or CSWP 29 PDF): say so; links that need it are own judgement until
    it is added.
 2. **Drafter:** `prompts/dependency_drafter.md` with the input → `work/links_<f>.json`.
@@ -22,9 +22,10 @@ Tools: Bash, Read, Write, Agent. Working directory: repo root. Say little: the s
 4. Record it:
    ```bash
    .venv/bin/python ./scripts/record_dependencies.py record <f> data/common/dependency_build/work/links_<f>.json \
-       --evaluation data/common/dependency_build/work/eval_<f>.json
+       --evaluation data/common/dependency_build/work/eval_<f>.json \
+       --model <drafter model id> --session "evaluator=<model id>"
    ```
-   It writes the draft and exports the review sheet. If it refuses to overwrite the sheet, ask the user whether the
+   It rejects the whole file on any problem; otherwise it keeps a write-once judgement record, writes the draft and exports the review sheet. If it refuses to overwrite the sheet, ask the user whether the
    sheet is finished, import it, then record again.
 
 Then **stop**. Show the summary line (links, missing, for review), the links per level, strength and basis, and point

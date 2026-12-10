@@ -9,16 +9,17 @@ Called by: /dependencies; never in a client run
 Input:     data/ai/ai_rmf_core.json, data/csf/csf2_core.json, the AI RMF profile template (the texts per framework);
            a drafter's links file and the evaluator's verdicts; your reviewed sheet (data/common/authoring/
            dependencies.xlsx, imported by sheet_io.py import dependencies)
-Output:    data/common/dependency_build/input_<framework>.json (the drafter's input), drafted_<framework>.json (what the
-           drafter handed in, kept to tell your changes apart) and audit.jsonl; data/common/authoring/
+Output:    data/common/dependency_build/work/input_<framework>.json (the drafter's input, rebuilt from the core JSON
+           each time, not committed); dependency_build/judgement_log/ (write-once records: each draft exactly as the
+           drafter handed it in, with the evaluation, and each accept) and audit.jsonl; data/common/authoring/
            dependencies_draft.json and dependencies.xlsx (the review); data/common/dependencies.json (on accept)
 
 Usage: .venv/bin/python ./scripts/record_dependencies.py input <csf|ai_rmf>
-       .venv/bin/python ./scripts/record_dependencies.py record <csf|ai_rmf> <links.json> [--evaluation F] [--force]
+       .venv/bin/python ./scripts/record_dependencies.py record <csf|ai_rmf> <links.json> [--evaluation F] --model M [--session S] [--force]
        .venv/bin/python ./scripts/record_dependencies.py check [--draft]
        .venv/bin/python ./scripts/record_dependencies.py accept
 
-  input    writes the drafter's input for one framework: its functions, categories and subcategories with NIST's
+  input    writes the drafter's input (to work/, not committed) for one framework: its functions, categories and subcategories with NIST's
            texts, the sources a NIST-stated link may quote, and where each text is held.
   record   saves a drafter's links for one framework into the draft (replacing that framework's links) and exports
            the review sheet. The links file: {"links": [...]}, each link as in dependencies.json without decided_by;
@@ -26,10 +27,13 @@ Usage: .venv/bin/python ./scripts/record_dependencies.py input <csf|ai_rmf>
            [links it says should exist, with a reason]}. A link is marked needs_human_review when the evaluator failed
            it, when it fails a check, when it is a `move` (only the maintainer confirms one), and when a GOVERN link
            to another function is not `parallel`; the evaluator's missing links are added, marked too. --force
-           overwrites a sheet with edits that were never imported.
+           overwrites a sheet with edits that were never imported. Recorded through audit.record_agent_output: the whole
+           file is rejected on any problem, and a write-once judgement record keeps it, the evaluation, the model and
+           the prompt hashes.
   check    runs the checks on the accepted tree (or, with --draft, on the draft); exits 1 on any problem.
   accept   saves the draft as dependencies.json once the sheet is imported, every check passes and every link is
-           pass. decided_by: drafter if the link is as drafted, maintainer if you changed or added it.
+           pass. decided_by: drafter if the link is as drafted (the latest judgement record of its framework), maintainer if
+           you changed or added it. A write-once record of the accepted tree goes to the judgement log.
 """
 
 import argparse
@@ -89,19 +93,47 @@ def flag(link: dict, reason: str) -> None:
     link["review_reason"] = "; ".join(r for r in (link.get("review_reason", ""), reason) if r)
 
 
-def record(framework: str, links_file: Path, evaluation: Path | None, force: bool) -> None:
-    ev = audit.begin(LOG, f"record_dependencies_{framework}", {"links": str(links_file), "evaluation": str(evaluation)},
-                     actor="agent")
-    links = [normalised(x, framework) for x in read_json(links_file)["links"]]
-    wrong = [f"link {n}: framework {x['framework']!r}" for n, x in enumerate(links, 1) if x["framework"] != framework]
-    if wrong:
-        ev.reject(wrong, links_file.name, [links_file])
-    verdicts, missing = {}, []
-    if evaluation:
-        doc = read_json(evaluation)
-        verdicts = {(v["prerequisite"], v["dependant"], v.get("kind", "dependency")): v for v in doc.get("verdicts", [])}
-        missing = [normalised(x, framework) for x in doc.get("missing", [])]
+def record(framework: str, links_file: Path, evaluation: Path | None, force: bool, model: str,
+           session: str | None) -> None:
+    """The one recording contract (audit.record_agent_output): the whole file is checked, then stored in the draft,
+    and a write-once record of exactly what the drafter handed in (with the evaluation) goes to the judgement log."""
+    eval_doc = read_json(evaluation) if evaluation else {}
+
+    def validate(data: dict) -> list:
+        links = data.get("links")
+        if not isinstance(links, list):
+            return ["the file needs a list under 'links'"]
+        return [f"link {n}: framework {x.get('framework')!r}, not {framework!r}" for n, x in enumerate(links, 1)
+                if (x.get("framework") or framework) != framework]
+
+    def store(data: dict) -> tuple[Path, str]:
+        out, line = review_rows(framework, data["links"], eval_doc)
+        old = read_json(config.DEPENDENCIES_DRAFT) if config.DEPENDENCIES_DRAFT.is_file() else {}
+        kept = [x for x in old.get("links", []) if x.get("framework") != framework]
+        spec = sheet_io.load_spec("dependencies")
+        doc = {"description": spec["json_description"], "source": old.get("source"),
+               "source_sha": old.get("source_sha"), "links": kept + out}
+        config.DEPENDENCIES_DRAFT.parent.mkdir(parents=True, exist_ok=True)
+        config.DEPENDENCIES_DRAFT.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+        sheet_io.export_sheet(spec, config.DEPENDENCIES_XLSX, config.DEPENDENCIES_DRAFT, LOG, force)
+        return config.DEPENDENCIES_DRAFT, line
+
+    audit.record_agent_output(
+        log_path=LOG, log_dir=config.DEPENDENCY_LOG, step="record_dependencies",
+        args={"framework": framework, "links": str(links_file), "evaluation": str(evaluation)}, file=links_file,
+        validate=validate, store=store, model=model, session=session, prompts=config.DEPENDENCY_PROMPTS,
+        log_name=f"dependencies_{framework}", extra_inputs=[evaluation] if evaluation else [],
+        extra_record={"framework": framework, "evaluation_file": str(evaluation or ""), "evaluation": eval_doc})
+
+
+def review_rows(framework: str, drafted: list, eval_doc: dict) -> tuple[list, str]:
+    """The draft's rows for review: each link with status and review_reason, then the evaluator's missing links."""
+    links = [normalised(x, framework) for x in drafted]
+    verdicts = {(v["prerequisite"], v["dependant"], v.get("kind", "dependency")): v
+                for v in eval_doc.get("verdicts", [])}
+    missing = [normalised(x, framework) for x in eval_doc.get("missing", [])]
     r, out = rules(), []
+    govern = r["govern"][framework]
     for link in links:
         link.update(status="pass", review_reason="")
         v = verdicts.get((link["prerequisite"], link["dependant"], link["kind"]))
@@ -109,7 +141,6 @@ def record(framework: str, links_file: Path, evaluation: Path | None, force: boo
             flag(link, f"Evaluator: {v.get('reason', '')}")
         if link["strength"] == "move":
             flag(link, "move: confirm it is a hard prerequisite")
-        govern = r["govern"][framework]
         if (link["kind"] == "dependency" and link["strength"] != "parallel" and D.covers(framework, govern, first_sub(link))
                 and not D.covers(framework, govern, first_sub(link, "dependant"))):
             flag(link, "GOVERN link that is not parallel")
@@ -119,27 +150,22 @@ def record(framework: str, links_file: Path, evaluation: Path | None, force: boo
         out.append(link)
     for problem in D.check(out, r):
         n = int(problem.split()[1]) if problem.startswith("link ") else None
-        if n:
-            flag(out[n - 1], problem.split(": ", 1)[1])
-        else:
-            for link in out:
-                flag(link, problem)
-    config.DEPENDENCY_BUILD.mkdir(parents=True, exist_ok=True)
-    drafted = config.DEPENDENCY_BUILD / f"drafted_{framework}.json"
-    drafted.write_text(json.dumps({"links": [{k: x[k] for k in FIELDS} for x in links]}, indent=2, ensure_ascii=False) + "\n")
-    old = read_json(config.DEPENDENCIES_DRAFT) if config.DEPENDENCIES_DRAFT.is_file() else {}
-    kept = [x for x in old.get("links", []) if x.get("framework") != framework]
-    spec = sheet_io.load_spec("dependencies")
-    doc = {"description": spec["json_description"], "source": old.get("source"), "source_sha": old.get("source_sha"),
-           "links": kept + out}
-    config.DEPENDENCIES_DRAFT.parent.mkdir(parents=True, exist_ok=True)
-    config.DEPENDENCIES_DRAFT.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+        for link in ([out[n - 1]] if n else out):
+            flag(link, problem.split(": ", 1)[1] if n else problem)
     flagged = sum(x["status"] == REVIEW for x in out)
-    line = f"{framework}: {len(links)} links drafted, {len(missing)} added as missing, {flagged} for your review"
-    print(f"[record_dependencies] {line}")
-    ev.finish(inputs=[links_file] + ([evaluation] if evaluation else []), outputs=[drafted, config.DEPENDENCIES_DRAFT],
-              detail=line)
-    sheet_io.export_sheet(spec, config.DEPENDENCIES_XLSX, config.DEPENDENCIES_DRAFT, LOG, force)
+    return out, f"{framework}: {len(links)} links drafted, {len(missing)} added as missing, {flagged} for your review"
+
+
+def drafted_links() -> set:
+    """Every link as the drafters last handed it in (the latest judgement record per framework), to tell the
+    maintainer's changes apart."""
+    out = set()
+    for fw in D.FRAMEWORKS:
+        records = sorted(config.DEPENDENCY_LOG.glob(f"*_dependencies_{fw}.json"))
+        if records:
+            snap = read_json(records[-1])["output_snapshot"]["links"]
+            out |= {json.dumps({k: normalised(x, fw)[k] for k in FIELDS}, sort_keys=True) for x in snap}
+    return out
 
 
 def first_sub(link: dict, side: str = "prerequisite") -> str:
@@ -170,11 +196,7 @@ def accept() -> None:
                                           for n, x in enumerate(links, 1) if x.get("status") != "pass"]
     if problems:
         ev.reject(problems, config.DEPENDENCIES_DRAFT.name, [config.DEPENDENCIES_DRAFT], verb="accepted")
-    drafted = set()
-    for fw in D.FRAMEWORKS:
-        f = config.DEPENDENCY_BUILD / f"drafted_{fw}.json"
-        if f.is_file():
-            drafted |= {json.dumps({k: x[k] for k in FIELDS}, sort_keys=True) for x in read_json(f)["links"]}
+    drafted = drafted_links()
     out = []
     for x in links:
         link = {k: x.get(k) or "" for k in FIELDS}
@@ -188,8 +210,13 @@ def accept() -> None:
         key = f"{x['framework']} {x['level']} {x['strength']} {x['basis']}"
         counts[key] = counts.get(key, 0) + 1
     line = f"accepted {len(out)} links -> {config.DEPENDENCIES.name}: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))
-    print(f"[record_dependencies] {line}")
-    ev.finish(inputs=[config.DEPENDENCIES_DRAFT, config.DEPENDENCIES_XLSX], outputs=[config.DEPENDENCIES], detail=line)
+    record_file = audit.write_once_record(config.DEPENDENCY_LOG, "dependencies_accepted", {
+        "recorded_at": audit.datetime.now(audit.timezone.utc).isoformat(), "step": "accept_dependencies",
+        "decided_by": "human", "sheet": {"path": str(config.DEPENDENCIES_XLSX), "sha": audit.sha(config.DEPENDENCIES_XLSX)},
+        "accepted_snapshot": out})
+    print(f"[record_dependencies] {line}; audit record -> {record_file.name}")
+    ev.finish(inputs=[config.DEPENDENCIES_DRAFT, config.DEPENDENCIES_XLSX], outputs=[config.DEPENDENCIES, record_file],
+              detail=line)
 
 
 def main(argv=None):
@@ -202,20 +229,22 @@ def main(argv=None):
     p.add_argument("links", type=Path)
     p.add_argument("--evaluation", type=Path)
     p.add_argument("--force", action="store_true")
+    p.add_argument("--model", required=True, help="model id of the drafter")
+    p.add_argument("--session", help="session reference, e.g. evaluator=<model id>")
     p = sub.add_parser("check")
     p.add_argument("--draft", action="store_true")
     sub.add_parser("accept")
     args = ap.parse_args(argv)
     if args.mode == "input":
-        config.DEPENDENCY_BUILD.mkdir(parents=True, exist_ok=True)
-        out = config.DEPENDENCY_BUILD / f"input_{args.framework}.json"
+        config.DEPENDENCY_WORK.mkdir(parents=True, exist_ok=True)
+        out = config.DEPENDENCY_WORK / f"input_{args.framework}.json"
         doc = drafter_input(args.framework)
         out.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
         unheld = [n for n, s in doc["sources"].items() if not s["held"]]
         print(f"[record_dependencies] {out}: {len(doc['subcategories'])} subcategories, sources "
               f"{sorted(doc['sources'])}" + (f"; not held: {unheld}" if unheld else ""))
     elif args.mode == "record":
-        record(args.framework, args.links, args.evaluation, args.force)
+        record(args.framework, args.links, args.evaluation, args.force, args.model, args.session)
     elif args.mode == "check":
         sys.exit(check(args.draft))
     else:

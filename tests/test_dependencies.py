@@ -79,10 +79,12 @@ class RecordAndAccept(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         t = Path(tmp.name)
         saved = {k: getattr(config, k) for k in ("DEPENDENCIES", "DEPENDENCIES_DRAFT", "DEPENDENCIES_XLSX",
-                                                 "DEPENDENCY_BUILD", "ROADMAP_RULES")}
+                                                 "DEPENDENCY_BUILD", "DEPENDENCY_LOG", "DEPENDENCY_WORK",
+                                                 "ROADMAP_RULES")}
         self.addCleanup(lambda: [setattr(config, k, v) for k, v in saved.items()])
         config.DEPENDENCIES, config.DEPENDENCIES_DRAFT = t / "dependencies.json", t / "authoring" / "draft.json"
         config.DEPENDENCIES_XLSX, config.DEPENDENCY_BUILD = t / "authoring" / "dependencies.xlsx", t / "build"
+        config.DEPENDENCY_LOG, config.DEPENDENCY_WORK = t / "build" / "judgement_log", t / "build" / "work"
         config.ROADMAP_RULES = ROOT / "tests/fixtures/sample_run/rules/roadmap_rules.json"
         old_log = R.LOG
         R.LOG = t / "build" / "audit.jsonl"
@@ -116,13 +118,20 @@ class RecordAndAccept(unittest.TestCase):
         evaluation = self.write("eval.json", {"verdicts": [
             {"prerequisite": "ID.RA", "dependant": "DE.AE", "kind": "dependency", "verdict": "fail",
              "reason": "too broad"}], "missing": [link("RS.MA", "RC.RP")]})
-        code, out = self.run_mode("record", "csf", links, "--evaluation", evaluation)
+        code, out = self.run_mode("record", "csf", links, "--evaluation", evaluation, "--model", "test-model")
         self.assertNotEqual(code, 0, out)                                      # an ai_rmf link in a csf file
+        self.assertFalse(config.DEPENDENCY_LOG.exists())                       # rejected whole: nothing recorded
         links = self.write("links.json", {"links": [link("ID.AM", "PR"), link("ID.RA", "DE.AE"),
                                                     link("GV", "PR", strength="order")]})
-        code, out = self.run_mode("record", "csf", links, "--evaluation", evaluation)
+        code, out = self.run_mode("record", "csf", links, "--evaluation", evaluation, "--model", "test-model")
         self.assertEqual(code, 0, out)
         self.assertIn("csf: 3 links drafted, 1 added as missing, 3 for your review", out)
+        records = list(config.DEPENDENCY_LOG.glob("*_dependencies_csf.json"))  # write-once: as handed in
+        self.assertEqual(len(records), 1)
+        record = json.loads(records[0].read_text())
+        self.assertEqual(record["model"], "test-model")
+        self.assertEqual(len(record["output_snapshot"]["links"]), 3)
+        self.assertEqual(record["evaluation"]["missing"][0]["prerequisite"], "RS.MA")
         draft = {(x["prerequisite"], x["dependant"]): x for x in json.loads(config.DEPENDENCIES_DRAFT.read_text())["links"]}
         self.assertEqual(draft[("ID.AM", "PR")]["status"], "pass")
         self.assertIn("Evaluator: too broad", draft[("ID.RA", "DE.AE")]["review_reason"])
@@ -159,11 +168,14 @@ class RecordAndAccept(unittest.TestCase):
         self.assertEqual(accepted[("ID.RA", "DE.AE")]["decided_by"], "maintainer")
         self.assertEqual(accepted[("RS.MA", "RC.RP")]["decided_by"], "maintainer")
         self.assertNotIn("status", accepted[("ID.AM", "PR")])
+        records = list(config.DEPENDENCY_LOG.glob("*_dependencies_accepted.json"))
+        self.assertEqual(len(records), 1)
+        self.assertEqual(len(json.loads(records[0].read_text())["accepted_snapshot"]), 3)
 
     def test_input_lists_every_outcome_and_the_sources(self):
         code, out = self.run_mode("input", "ai_rmf")
         self.assertEqual(code, 0, out)
-        doc = json.loads((config.DEPENDENCY_BUILD / "input_ai_rmf.json").read_text())
+        doc = json.loads((config.DEPENDENCY_WORK / "input_ai_rmf.json").read_text())
         self.assertEqual(len(doc["subcategories"]), 72)
         self.assertEqual(doc["govern"], "GOVERN")
         self.assertEqual(set(doc["sources"]), {"ai_rmf_outcome", "ai_rmf_suggested_actions",
