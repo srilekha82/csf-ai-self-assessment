@@ -39,7 +39,6 @@
   "columns": {
     "csf": {
       "id": "CSF Outcome (Function, Category, or Subcategory)",
-      "description": "CSF Outcome Description",
       "included": "Included in Profile?",
       "rationale": "Rationale",
       "priority": "Current Priority",
@@ -60,7 +59,6 @@
     },
     "ai": {
       "id": "AI RMF (Function, Category,SubCategory)",
-      "description": "Outcome Description",
       "included": "Included in \nProfile",
       "rationale": "Rationale",
       "priority": " Priority",

@@ -50,10 +50,10 @@ The Notes start with the priority and why: "Priority High (data impact, regulate
 Function and category rows stay headings, as the templates have them; there is no roll-up. Rows outside the client's
 scope keep the template's values.
 
-Every subcategory's outcome description is NIST's text from `data/csf/csf2_core.json` and `data/ai/ai_rmf_core.json`,
-the one copy the questions, the banks and the dependency tree also read. The templates give only the layout: NIST's
-AI RMF template rewords most outcomes (GOVERN 2.1 drops "documented and clear to ... teams"), and the CSF template
-drops "external" from GV.OC-04.
+Both templates carry each subcategory's outcome text exactly as `data/csf/csf2_core.json` and
+`data/ai/ai_rmf_core.json` have it, the one wording the questions, the banks and the dependency tree also read. NIST's
+own AI RMF template reworded most outcomes and its CSF template dropped "external" from GV.OC-04; both were corrected
+to the core JSON, and a data check keeps them in step.
 
 | CSF profile | From |
 |---|---|
