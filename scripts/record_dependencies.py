@@ -115,7 +115,7 @@ def record(framework: str, links_file: Path, evaluation: Path | None, force: boo
             flag(link, "GOVERN link that is not parallel")
         out.append(link)
     for link in missing:
-        link.update(status=REVIEW, review_reason=f"Missing: {(link.get('why') or '')}")
+        link.update(status=REVIEW, review_reason="Missing: the evaluator says this link should exist (its reason is in Why)")
         out.append(link)
     for problem in D.check(out, r):
         n = int(problem.split()[1]) if problem.startswith("link ") else None
