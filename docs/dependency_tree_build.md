@@ -48,8 +48,9 @@ from the two NIST documents as remembered while writing this spec; quote them fr
 **AI RMF 1.0: a suggested sequence.** GOVERN runs throughout and informs the other functions. After GOVERN, NIST
 suggests starting with MAP and going on to MEASURE or MANAGE: MAP sets the context and finds the risks, MEASURE
 assesses the risks MAP found, MANAGE treats them using what GOVERN, MAP and MEASURE produced. The base of the AI RMF tree
-is therefore GOVERN -> MAP -> MEASURE and MANAGE, as `order` links, NIST-stated (quoted from the AI RMF 1.0 document).
-The process is iterative; the sequence is a recommendation, which is why these links are `order`, not `move`.
+is therefore GOVERN -> MAP -> MEASURE and MANAGE, NIST-stated (quoted from the AI RMF 1.0 document): GOVERN's links
+`parallel`, MAP's `order`. The process is iterative; the sequence is a recommendation, which is why none of them is
+`move`.
 
 **CSF 2.0: concurrent functions, but outputs flow.** NIST says the functions are addressed concurrently, with GOVERN at
 the centre: all should be running, not that they are independent. One function's output is another's input, and that
@@ -57,7 +58,7 @@ is what the CSF links record, at category level, each as own judgement with the 
 
 | Output | Used by |
 |---|---|
-| GV (context, strategy, roles, policy) | every other function |
+| GV (context, strategy, roles, policy) | every other function (`parallel`: "Revisit when") |
 | ID.AM (what you have) | PR (you protect what you know you have), DE.CM (you monitor it) |
 | ID.RA (your risks) | PR and DE.AE (where to focus, what an attack looks like) |
 | RS.MA (incident handled) | RC.RP (recovery starts from the response) |
@@ -77,22 +78,26 @@ ID.IM, which improves policies, protections and detection; in AI RMF, monitoring
 | Part | Spec |
 |---|---|
 | Levels | A link joins a function, a category or a subcategory to another (`GOVERN` -> `MAP`, `MAP 1` -> `MEASURE 1`, `MAP 5.1` -> `MANAGE 1.2`). A function or category link applies to every included subcategory under it. Chains and trees are the point: an outcome can have several prerequisites and several dependants, and a prerequisite's own prerequisites move too (`roadmap.py` already does this) |
-| Strength | Each link is `order` or `move`. `order`: within a phase, the prerequisite comes first; phases do not change. `move`: as today, the prerequisite's steps are pulled up to the dependant's phase. Function-level links are `order` by default (otherwise "GOVERN before MAP" would pull every GOVERN step into 0-3 months); category and subcategory links are `move` by default. The maintainer can change any link's strength in the review sheet |
+| Strength | Each link is `parallel`, `order` or `move`. A link never delays a step: priority drives the roadmap, links only add guidance or pull a foundation earlier. `parallel`: nothing moves or reorders; the dependant step gets "Revisit when: <prerequisite> reaches level <n>: check this step against it and fix any difference" (n: the level the prerequisite's own target names, or 3). This is for GOVERN: governance takes long, so work starts on the outcome as NIST writes it and is aligned to the organisation's own policy once that exists. GOVERN's links (function level, and GV / GOVERN category links) are `parallel` by default. `order`: within a phase, the prerequisite's steps come first; phases do not change. The default for every other link. `move`: the prerequisite's steps are pulled up to the dependant's phase (`roadmap.py` today). Only for a hard prerequisite, where the step cannot be done without the other (e.g. residual risk cannot be tested against a risk tolerance that does not exist: MAP 1.5 -> MEASURE 2.6); the drafter may propose it with a reason, and it is used only once the maintainer confirms it in the review sheet |
 | Each link | `prerequisite`, `dependant`, `kind` (dependency or feedback), `level` (function, category, subcategory), `strength`, `basis` (NIST-stated or own judgement), `source` and `quote` (NIST-stated: which text above, and the words that name the other side), `why` (one line, for own judgement), `decided_by` (drafter, or the maintainer after review) |
 | Files | `data/common/dependencies.json` (the accepted tree, read by `roadmap.py` instead of `roadmap_rules.json` `dependencies`, which is removed); `data/common/authoring/dependencies.xlsx` (the review sheet; a `sheet_specs.json` entry); `prompts/dependency_drafter.md`, `prompts/dependency_evaluator.md`; a script that prepares the drafter's input (the NIST texts per framework, the function and category lists) and one that records a draft, checks it and accepts the reviewed tree (extend `record_bank.py` or a new `record_dependencies.py`, whichever matches the mapping better); `.claude/commands/dependencies.md`; paths in `config.py`; `wiki/Roadmap-dependencies.md` |
-| Drafting | Per framework, in two passes. (1) Function and category links: for AI RMF, GOVERN -> MAP -> MEASURE and MANAGE and the function-level references above; for CSF, GV -> every function and the output-to-input links above; all `order` unless the text calls for `move`; feedback links marked `feedback`. (2) Subcategory links only where a text names the other outcome, or where the drafter gives a reason a reviewer can check. The evaluator checks every NIST-stated quote against its source, the direction (no link that inverts NIST's function order without saying so), and flags links that pin one outcome where the source names a function or category |
+| Drafting | Per framework, in two passes. (1) Function and category links: for AI RMF, GOVERN -> MAP -> MEASURE and MANAGE and the function-level references above; for CSF, GV -> every function and the output-to-input links above; GOVERN's links `parallel`, the rest `order`, `move` only proposed with a reason; feedback links marked `feedback`. (2) Subcategory links only where a text names the other outcome, or where the drafter gives a reason a reviewer can check. The evaluator checks every NIST-stated quote against its source, the direction (no link that inverts NIST's function order without saying so), and flags links that pin one outcome where the source names a function or category |
 | Checks (script, not agent) | Every id is a real function, category or subcategory; no cycle among the dependency links (feedback links excluded) at any level once function and category links are expanded; every NIST-stated link has a source and a quote found in that source; every own-judgement link has a why. The accept step refuses until these pass and every row is reviewed |
-| Roadmap | `roadmap.py` reads `dependencies.json`, expands function and category links to the included subcategories, and applies `order` and `move`. Feedback links never order steps. Each step shows the path: "Builds on: MAP 1.5 (level 2 to 3, same phase)", "Needed by: MEASURE 2.6" and, for feedback, "Improves: GV.PO-01"; wording in `roadmap_rules.json` `texts`. The hub's roadmap summary is unchanged |
-| Tests | Expansion of function and category links; `order` keeps phases, `move` pulls up; a chain of three moves twice; a cycle stops the script, a feedback link that would close one does not and orders nothing; the checks refuse a bad quote, an unknown id and a missing why; the sample roadmap with a frozen small tree (in `tests/fixtures/sample_run/rules/`); the "Builds on / Needed by" lines |
+| Roadmap | `roadmap.py` reads `dependencies.json`, expands function and category links to the included subcategories, and applies `parallel`, `order` and `move`. Feedback links never order steps. Each step shows the path: "Builds on: MAP 1.5 (level 2 to 3, same phase)", "Needed by: MEASURE 2.6", "Revisit when: GV.PO-01 (cybersecurity policy) reaches level 3: check this step against it and fix any difference" and, for feedback, "Improves: GV.PO-01"; wording in `roadmap_rules.json` `texts`. The hub's roadmap summary is unchanged |
+| Tests | Expansion of function and category links; `parallel` changes neither phase nor order and adds "Revisit when"; `order` keeps phases, `move` pulls up; a chain of three moves twice; a cycle stops the script, a feedback link that would close one does not and orders nothing; the checks refuse a bad quote, an unknown id and a missing why; the sample roadmap with a frozen small tree (in `tests/fixtures/sample_run/rules/`); the "Builds on / Needed by" lines |
 | Wiki | `wiki/Roadmap-dependencies.md` (what a link is, the two strengths, where NIST-stated comes from, how to review and accept); the dependencies part of `wiki/Reports.md` |
 
-## Decisions for the maintainer before building
+## Decisions (all taken)
 
-1. Function-level links as `order` only (recommended), or `move` too.
+1. Decided 10 Dec 2026: GOVERN links are `parallel` (work starts on the outcome as NIST writes it, "Revisit when" the
+   organisation's GOVERN outcome is in place); `order` is the default for the rest; `move` only for hard
+   prerequisites the maintainer confirms in review.
 2. Decided 10 Dec 2026: CSF gets output-to-input links at category level ("uses the output of ..."), not only
    "GV first"; AI RMF uses NIST's GOVERN -> MAP -> MEASURE and MANAGE as its base; feedback loops are shown, not used
    to order.
-3. Add the AI RMF 1.0 and CSF 2.0 documents to the sources (needed for the function-order links to be NIST-stated).
+3. Decided 10 Dec 2026: add the AI RMF 1.0 (NIST AI 100-1) and CSF 2.0 (NIST CSWP 29) PDFs to the sources, committed
+   like the Playbook (US government works, not under copyright), with their URL and SHA-256 in `data/metadata.json`.
+   Quote NIST's own words only, not third-party material the documents include.
 
 When done, report: what you built, the test results, the number of links per level, strength and basis, and anything
 this spec did not settle (and what you chose).
