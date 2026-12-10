@@ -145,7 +145,7 @@ class SampleRoadmap(unittest.TestCase):
             self.assertEqual(s["content"]["requires"], levels[str(s["to"])]["requires"])
             self.assertNotIn(levels["4"]["requires"], s["content"]["todo"])
         m31 = next(s for s in self.steps if s["id"] == "MANAGE 3.1")
-        self.assertEqual((m31["content"]["owner"], m31["content"]["references"]), ("Procurement", "CIS: LLM-15.6"))
+        self.assertEqual((m31["content"]["owner"], m31["content"]["references"]), ("Procurement", ""))
         self.assertIn("Re-assessment records", m31["content"]["proves"])
         gv = next(s for s in self.steps if s["id"] == "GV.PO-01")
         self.assertEqual(gv["content"]["owner"], "Security, Legal and compliance")

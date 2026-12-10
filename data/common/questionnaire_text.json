@@ -73,8 +73,7 @@
     "Default impact",
     "Question type",
     "Confidence",
-    "Source",
-    "CIS Reference"
+    "Source"
   ],
   "client_columns": [
     "Status",
@@ -179,7 +178,6 @@
     "glossary": [
       ["CSF", "NIST Cybersecurity Framework 2.0: the outcomes on the CSF sheet."],
       ["AI RMF", "NIST AI Risk Management Framework 1.0: the outcomes on the AI RMF sheet."],
-      ["CIS", "Center for Internet Security: its Controls v8.1 and AI companion guides are named as evidence references."],
       ["SoA", "ISO 27001 Statement of Applicability: which ISO 27001 controls you apply."],
       ["Shadow AI", "AI that staff use without approval."],
       ["LLM", "Large language model: the kind of AI behind chat assistants."],

@@ -293,7 +293,7 @@ class Workbook(unittest.TestCase):
     def rows(self, function, sid, question, **extra):
         return [{"row_id": sid, "subcategories": [sid], "function": function, "label": "l", "question": question,
                  "bullets": ["b1", "b2"], "show": "ev", "impact": ["process"], "question_type": "full_discovery",
-                 "confidence": "", "source": "s", "cis_reference": "", **extra}]
+                 "confidence": "", "source": "s", **extra}]
 
     def visible(self, wb):
         return [s.title for s in wb if s.sheet_state == "visible"]
@@ -323,8 +323,7 @@ class Workbook(unittest.TestCase):
         tmp = Path(tempfile.mkdtemp())
         ext, out = tmp / "external.json", run_file(tmp, "questionnaire")
         rows = [*self.rows("DE", "DE.AE-02", "Are agents told apart?", label="Agents", threat="t DE"),
-                *self.rows("PR", "PR.AA-05", "Are agent sign-ins limited?", label="Sign-ins", threat="t PR",
-                           cis_reference="CIS 8.11")]
+                *self.rows("PR", "PR.AA-05", "Are agent sign-ins limited?", label="Sign-ins", threat="t PR")]
         ext.write_text(json.dumps(rows))
         self.write("external", ext, out)
         wb = openpyxl.load_workbook(out)
@@ -340,10 +339,10 @@ class Workbook(unittest.TestCase):
         self.assertTrue(all(ws.column_dimensions[c.column_letter].hidden for c in ws[2][13:]))   # the assessor's
         got = [{h: c.value for h, c in zip(head, r)} for r in ws.iter_rows(min_row=3)]
         self.assertEqual([r["Subcategory"] for r in got], ["PR.AA-05", "DE.AE-02"])   # CSF order
-        self.assertEqual({k: got[0][k] for k in ("AI threat", "Cover in your answer", "Default impact", "CIS Reference",
+        self.assertEqual({k: got[0][k] for k in ("AI threat", "Cover in your answer", "Default impact", "Source",
                                                  "Status", "Who does it (team)", "Suggested team")},
                          {"AI threat": "Sign-ins", "Cover in your answer": "• b1\n• b2\nShow: ev",
-                          "Default impact": "Operations", "CIS Reference": "CIS 8.11", "Status": None,
+                          "Default impact": "Operations", "Source": "s", "Status": None,
                           "Who does it (team)": None, "Suggested team": "IT, Security"})   # by CSF category (PR.AA)
         notes = {c.value for c in ws[2] if c.comment}
         self.assertTrue(set(head[:13]) <= notes)                          # every column explained in its header note

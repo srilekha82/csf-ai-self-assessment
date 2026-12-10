@@ -178,8 +178,7 @@ class SampleRun(unittest.TestCase):
         self.assertEqual(get("PR.DS-11", 18).splitlines()[0],
                          "Priority Critical (data impact, regulated data, the sector's key impact); target 4.")
         self.assertEqual(get("PR.DS-11", 17).splitlines(),
-                         ["ISO 27001: A.8.13", "PCI DSS: 9.3.1.1, 9.4.1.1, 9.4.1.2, 9.4.7, 12.10.1",
-                          "CIS Controls v8.1: 11.2, 11.3, 11.5"])
+                         ["ISO 27001: A.8.13", "PCI DSS: 9.3.1.1, 9.4.1.1, 9.4.1.2, 9.4.7, 12.10.1"])
 
     def test_not_applicable_ai_and_external_rows_and_an_example_system(self):
         self.edit("AI RMF Questionnaire", "MANAGE 3.1", {"Status": "Not applicable", HOW: "No vendor AI any more"})

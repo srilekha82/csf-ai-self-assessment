@@ -14,8 +14,7 @@ Input:     csf: <run_dir>/csf_intake_<org>.json and csf_scope.json, the CSF bank
            ai:  <run_dir>/ai_intake_<org>.json, the two AI RMF banks, data/ai/scope_rules.json and question_rules.json,
                 data/ai/evidence_prompts.json, the AI area labels, data/ai/ai_rmf_core.json (the outcomes),
                 data/ai/questionnaire_rows.json (the rows)
-           external: the External AI bank, data/csf/csf2_core.json, data/ai/question_rules.json external_bank (how the
-                CIS reference is written), data/ai/questionnaire_rows.json (the rows)
+           external: the External AI bank, data/csf/csf2_core.json, data/ai/questionnaire_rows.json (the rows)
 Output:    csf: <run_dir>/csf_questions_draft.json, csf_rows.json and csf_question_bank_used.json (a copy of the bank)
            ai:  <run_dir>/ai_questions_draft_<bank>.json, ai_rows.json, ai_question_bank_used_<bank>.json, and
                 ai_scope.json (why each subcategory was picked or left out)
@@ -27,7 +26,7 @@ The drafts (*_questions_draft*.json) list every bank question picked, per subcat
 and why. The rows (*_rows.json) are what write_questionnaire.py writes, one per subcategory:
   {"row_id", "subcategories", "function", "label" (CSF category, AI area(s) or AI threat), "question", "bullets",
    "show" (the evidence to show), "impact" (the default impact if the client leaves it blank), "question_type",
-   "confidence", "source", "cis_reference"}
+   "confidence", "source"}
 
 CSF rules: every subcategory in scope is one row. The question is CSET's own CSF 2.0 question, word for word; the
 other CSET questions of the sector's bank (ACET for finance, SSG IT for SaaS / cloud) are its bullets, word for word. A
@@ -57,8 +56,7 @@ nothing written, if it breaks a rule, e.g. after a hand edit):
 
 External AI rules: every client gets every reviewed (status pass) subcategory of the External AI bank, whether it uses
 AI or not (no intake filter), in CSF order: one row each, its short threat name in the AI threat column, the bank's
-impact as the default. The others are counted in the summary line, not asked. CIS reference: the CIS safeguard ids
-and companion guide names (no CIS text).
+impact as the default. The others are counted in the summary line, not asked.
 """
 
 import argparse
@@ -85,11 +83,11 @@ def draft_entry(sid: str, function: str, outcome: str, qtype: str, questions: li
 
 
 def row(row_id: str, subcategories: list, function: str, label: str, question: str, bullets: list, show: str,
-        impact: list, qtype: str, confidence: str, source: str = "", cis_reference: str = "") -> dict:
+        impact: list, qtype: str, confidence: str, source: str = "") -> dict:
     """One row of a question sheet, in the shape write_questionnaire.py reads."""
     return {"row_id": row_id, "subcategories": subcategories, "function": function, "label": label,
             "question": question, "bullets": bullets, "show": show, "impact": impact, "question_type": qtype,
-            "confidence": confidence, "source": source, "cis_reference": cis_reference}
+            "confidence": confidence, "source": source}
 
 
 def write_rows(out: Path, rows: list) -> Path:
@@ -241,7 +239,6 @@ def ai_entry(bank: str, sid: str, rec: dict, picked: list, outcome: str, names: 
         questions.append({
             "question_text": q["question_text"],
             "source_reference": "AI RMF Playbook: " + "; ".join(q["playbook_refs"]),
-            "cis_refs": q["cis_refs"],
             "applies_to": (rules["foundation_label"] if bank == "foundation" else
                            rules["covers_note"].format(areas="; ".join(client_areas)) if len(q["rows"]) > 1
                            else client_areas[0]),
@@ -334,8 +331,7 @@ def ai_rows(profile: dict, rules: dict, banks: dict, layout: dict, names: dict, 
                        tags(covered) if area_row else rules["foundation_label"], question, lines, show,
                        [i for i in impact_order if i in imp], rules["default_type"],
                        rules["review_flag"] if any(r["status"] == "needs_human_review" for r in recs) else "",
-                       "AI RMF Playbook: " + "; ".join(dict.fromkeys(ref for q in picked for ref in q["playbook_refs"])),
-                       ", ".join(dict.fromkeys(c for q in picked for c in q["cis_refs"]))))
+                       "AI RMF Playbook: " + "; ".join(dict.fromkeys(ref for q in picked for ref in q["playbook_refs"]))))
     for b, subcategories in banks.items():
         for sid, rec in subcategories.items():
             picked = ai_questions_for(b, rec, roles[b], flags, profile["ai_areas"]) if sid not in layout else []
@@ -351,8 +347,7 @@ def ai_rows(profile: dict, rules: dict, banks: dict, layout: dict, names: dict, 
                            [i for i in impact_order if i in ({i for a in union for i in area_impacts[a]} if b == "areas"
                                                                 else set(impact_order))],
                            rules["default_type"], rules["review_flag"] if rec["status"] == "needs_human_review" else "",
-                           "AI RMF Playbook: " + "; ".join(r for q, _ in picked for r in q["playbook_refs"]),
-                           ", ".join(dict.fromkeys(c for q, _ in picked for c in q["cis_refs"]))))
+                           "AI RMF Playbook: " + "; ".join(r for q, _ in picked for r in q["playbook_refs"])))
     out.sort(key=lambda r: (AI_FUNCTION_ORDER.get(r["function"], 99), order.index(r["subcategories"][0])))
     return out
 
@@ -429,11 +424,10 @@ def pick_ai(run_dir: Path, ev) -> tuple[list, list, str]:
 # ── External AI: every question, for every client ─────────────────────────
 
 def pick_external(run_dir: Path, ev) -> tuple[list, list, str]:
-    import ai_external as X
-    inputs = [AI_BANK_EXTERNAL, CSF_CORE, SCOPE_RULES, AI_QUESTION_RULES, AI_QUESTIONNAIRE_ROWS]
+    inputs = [AI_BANK_EXTERNAL, CSF_CORE, SCOPE_RULES, AI_QUESTIONNAIRE_ROWS]
     if not AI_BANK_EXTERNAL.is_file():
         ev.fail(f"[pick_questions] ERROR: {AI_BANK_EXTERNAL} not found. Run /build-ai-bank first.", inputs)
-    r, frames = X.rules(), json.loads(SCOPE_RULES.read_text())["frames"]
+    frames = json.loads(SCOPE_RULES.read_text())["frames"]
     core = {s["subcategory_id"]: s for s in json.loads(CSF_CORE.read_text())["subcategories"]}
     layout = json.loads(AI_QUESTIONNAIRE_ROWS.read_text())["external"]
     entries, rows, not_asked = [], [], []
@@ -441,8 +435,7 @@ def pick_external(run_dir: Path, ev) -> tuple[list, list, str]:
         if not e.get("questions") or e.get("status") != "pass":
             not_asked.append(sid)
             continue
-        cis = X.cis_reference(e["cis_refs"], r)
-        questions = [{"question_text": q["question_text"], "source_reference": "", "cis_reference": cis,
+        questions = [{"question_text": q["question_text"], "source_reference": "",
                       **({"evidence_prompt": q["evidence_prompt"]} if q.get("evidence_prompt") else {})}
                      for q in e["questions"]]
         entries.append(draft_entry(sid, sid.split(".")[0], core[sid]["subcategory_text"], "full_discovery", questions,
@@ -452,7 +445,7 @@ def pick_external(run_dir: Path, ev) -> tuple[list, list, str]:
             "bullets": [{"text": q["question_text"]} for q in questions[1:]]}
         rows.append({**row(sid, [sid], sid.split(".")[0], spec["short_name"], spec["question"],
                            [b["text"] for b in spec["bullets"]], spec["show"], e["impact"], "full_discovery", "",
-                           "External AI bank", cis), "threat": e["threat"]})
+                           "External AI bank"), "threat": e["threat"]})
     entries.sort(key=lambda e: (CSF_FUNCTION_ORDER.get(e["function"], 99), e["subcategory_id"]))
     rows.sort(key=lambda e: (CSF_FUNCTION_ORDER.get(e["function"], 99), e["row_id"]))
     outputs = write_draft(run_dir, run_file(run_dir, "external_questions_draft"), entries, AI_BANK_EXTERNAL,

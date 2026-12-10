@@ -217,9 +217,7 @@ class ExternalBank(unittest.TestCase):
                          ("PR.AA-05", THREAT, nist["subcategory_text"]))
         self.assertEqual(entry["evidence_prompt"], "\n".join(nist["implementation_examples"]))   # NIST's, word for word
         self.assertEqual([q["question_text"] for q in entry["questions"]], [Q, Q + " Who owns it?"])
-        cis = entry["questions"][0]["cis_reference"]
-        self.assertTrue(cis.startswith("CIS Controls v8.1 ") and "companion guides:" in cis)
-        self.assertNotIn("-", cis.split("\n")[0].split(" (")[0])                               # ids, not guide-ids
+        self.assertNotIn("cis_reference", entry["questions"][0])
         self.assertTrue((run / "external_question_bank_used.json").is_file())
 
     def test_writer_input(self):

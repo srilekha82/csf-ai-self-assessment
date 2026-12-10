@@ -10,7 +10,7 @@ Called by: /score, or from the shell
 Input:     <run_dir>/filled_questionnaire_<Org>.xlsx (check_answers.py; its CSF, AI RMF, External AI and AI systems
            sheets), the rows behind its sheets (csf_rows.json, ai_rows.json, external_rows.json), csf_scope.json and
            ai_scope.json, both intakes, and if present soa_parsed.json (read_soa.py) and prefill_cells.json
-           (prefill.py); the ISO 27001 and CIS v8.1 crosswalks, and PCI DSS if the client holds it (data/csf/crosswalks/); the
+           (prefill.py); the ISO 27001 crosswalk, and PCI DSS if the client holds it (data/csf/crosswalks/); the
            profile templates (templates/); data/common/scoring_rules.json, data/common/report_style.json
            (review_fills), data/ai/severity_rules.json (ai_priority.py), data/ai/area_client_labels.json
 Output:    <run_dir>/csf_profile_<Org>_self_rated_draft.xlsx, ai_rmf_profile_<Org>_self_rated_draft.xlsx,
@@ -243,8 +243,7 @@ def load_run(run_dir: Path, book: Path) -> dict:
     ai_intake = load(run_file(run_dir, "ai_intake")) or {}
     rows = {k: {r["row_id"]: r for r in (load(run_file(run_dir, f)) or [])} for k, f in ROWS.items()}
     soa_doc = load(run_file(run_dir, "soa_parsed"))
-    crosswalk = {name: json.loads((CROSSWALKS / f"olir_{name}.json").read_text())["csf_to_controls"]
-                 for name in ("iso27001", "cis_v81")}
+    crosswalk = {"iso27001": json.loads((CROSSWALKS / "olir_iso27001.json").read_text())["csf_to_controls"]}
     crosswalk["pci"] = json.loads((CROSSWALKS / "olir_pcidss.json").read_text())["csf_to_controls"] \
         if "pci_dss" in intake.get("certs", []) else None
     wb = openpyxl.load_workbook(book)
@@ -349,9 +348,6 @@ def fill_csf(run: dict) -> Profile:
             pci_ids = sorted({c for x in row["subcategories"] for c in cw["pci"].get(x, [])}, key=numbered)
             if pci_ids:
                 target_refs.append(texts["references_pci"].format(controls=", ".join(pci_ids)))
-        cis_ids = sorted({c for x in row["subcategories"] for c in cw["cis_v81"].get(x, [])}, key=numbered)
-        if cis_ids:
-            target_refs.append(texts["references_cis_csf"].format(ids=", ".join(cis_ids)))
         todo = bullets(row, texts) or ([row["show"]] if text(row.get("show")) else [])
         for sid in row["subcategories"]:
             run["data"]["csf"][sid] = {"owner": owner_of(answer), "todo": todo, "proof": "",
@@ -422,12 +418,9 @@ def fill_ai_rmf(run: dict) -> Profile:
         target_state = [rules["target_levels"][str(target)]["requires"], *bullets(row, texts)]
         if text(row.get("show")):
             target_state.append(texts["target_state_evidence"].format(show=row["show"]))
-        cis = texts["references_cis"].format(ids=row["cis_reference"]) if text(row.get("cis_reference")) else ""
-        if cis:
-            target_state.append(cis)
         for sid in row["subcategories"]:
             run["data"]["ai_rmf"][sid] = {"owner": owner_of(answer), "todo": bullets(row, texts),
-                                          "proof": text(row.get("show")), "references": cis}
+                                          "proof": text(row.get("show")), "references": ""}
             placed = ai.put(sid, {
                 "included": "Yes", "rationale": rationale, "priority": priority, "layer": layer,
                 "status": scored["level"], "state": state, "target": target, "target_state": "\n".join(target_state),

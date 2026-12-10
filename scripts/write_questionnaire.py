@@ -21,8 +21,7 @@ to) | Status | How you do it (process) | Suggested team | Who does it (team) | t
 (document / record). The run fills Suggested team (data/common/suggested_teams.json: who usually answers the row, by
 CSF or AI RMF category, so a coordinator can filter and split the work); the client fills Status, How you do it, Who
 does it (free text; prefill.py may put a starting value from the SoA or the client's answers), the impacts and Evidence. Hidden, for the assessor: the default
-impact (used when the client leaves the four impact columns blank), the question type, the confidence, the source and
-the CIS reference.
+impact (used when the client leaves the four impact columns blank), the question type, the confidence, and the source.
 
 The layout (sheets, headers, colours, widths, drop-downs) lives in the template, not here: change it in Excel. The first
 run copies the template into the run folder; each mode then clears and refills only its own sheet, writing each value
@@ -99,8 +98,7 @@ def row_values(framework: str, row: dict, builds: bool = False) -> dict:
             "Suggested team": suggested_team(framework, row, builds),
             "Default impact": ", ".join(impact[i] for i in impact if i in row.get("impact", [])),
             "Question type": TEXT["question_type_labels"].get(row.get("question_type", ""), row.get("question_type", "")),
-            "Confidence": row.get("confidence", ""), "Source": row.get("source", ""),
-            "CIS Reference": row.get("cis_reference", "")}
+            "Confidence": row.get("confidence", ""), "Source": row.get("source", "")}
 
 
 def fill_questions(ws, framework: str, rows: list[dict], no_ai: bool = False, builds: bool = False) -> int:

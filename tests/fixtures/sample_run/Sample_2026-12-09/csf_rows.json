@@ -15,8 +15,7 @@
   ],
   "question_type": "full_discovery",
   "confidence": "High",
-  "source": "CSET NCSF_V2: 17893",
-  "cis_reference": ""
+  "source": "CSET NCSF_V2: 17893"
  },
  {
   "row_id": "GV.SC-10",
@@ -35,8 +34,7 @@
   ],
   "question_type": "full_discovery",
   "confidence": "High",
-  "source": "CSET NCSF_V2: 17907",
-  "cis_reference": ""
+  "source": "CSET NCSF_V2: 17907"
  },
  {
   "row_id": "ID.RA-03",
@@ -54,8 +52,7 @@
   ],
   "question_type": "confirmatory",
   "confidence": "LOW \u2014 assessor verification required",
-  "source": "CSET NCSF_V2: 17917",
-  "cis_reference": ""
+  "source": "CSET NCSF_V2: 17917"
  },
  {
   "row_id": "PR.AA-05",
@@ -74,8 +71,7 @@
   ],
   "question_type": "confirmatory",
   "confidence": "LOW \u2014 assessor verification required",
-  "source": "CSET NCSF_V2: 17933",
-  "cis_reference": ""
+  "source": "CSET NCSF_V2: 17933"
  },
  {
   "row_id": "PR.DS-11",
@@ -92,8 +88,7 @@
   ],
   "question_type": "confirmatory",
   "confidence": "LOW \u2014 assessor verification required",
-  "source": "CSET NCSF_V2: 17940",
-  "cis_reference": ""
+  "source": "CSET NCSF_V2: 17940"
  },
  {
   "row_id": "RC.RP-01",
@@ -111,7 +106,6 @@
   ],
   "question_type": "confirmatory",
   "confidence": "LOW \u2014 assessor verification required",
-  "source": "CSET NCSF_V2: 17975",
-  "cis_reference": ""
+  "source": "CSET NCSF_V2: 17975"
  }
 ]

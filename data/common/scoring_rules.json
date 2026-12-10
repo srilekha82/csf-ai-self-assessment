@@ -81,8 +81,6 @@
     "references_none": "Not available",
     "references_iso": "ISO 27001: {controls}",
     "references_pci": "PCI DSS: {controls}",
-    "references_cis": "CIS: {ids}",
-    "references_cis_csf": "CIS Controls v8.1: {ids}",
     "priority": "Priority {priority} ({why}); target {target}.",
     "why": {
       "people": "people impact, {sector}",

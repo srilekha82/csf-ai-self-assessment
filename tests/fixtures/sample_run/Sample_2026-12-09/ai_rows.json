@@ -24,8 +24,7 @@
   ],
   "question_type": "full_discovery",
   "confidence": "",
-  "source": "AI RMF Playbook: GOVERN 1.3 \u2014 suggested action 1; GOVERN 1.3 \u2014 suggested action 4; GOVERN 1.3 \u2014 suggested action 3; GOVERN 1.3 \u2014 suggested action 5; GOVERN 4.2 \u2014 suggested action 1; GOVERN 4.2 \u2014 suggested action 3; GOVERN 4.2 \u2014 suggested action 2; GOVERN 4.2 \u2014 suggested action 4",
-  "cis_reference": ""
+  "source": "AI RMF Playbook: GOVERN 1.3 \u2014 suggested action 1; GOVERN 1.3 \u2014 suggested action 4; GOVERN 1.3 \u2014 suggested action 3; GOVERN 1.3 \u2014 suggested action 5; GOVERN 4.2 \u2014 suggested action 1; GOVERN 4.2 \u2014 suggested action 3; GOVERN 4.2 \u2014 suggested action 2; GOVERN 4.2 \u2014 suggested action 4"
  },
  {
   "row_id": "MANAGE 3.1",
@@ -46,7 +45,6 @@
   ],
   "question_type": "full_discovery",
   "confidence": "",
-  "source": "AI RMF Playbook: MANAGE 3.1 \u2014 suggested action 3; MANAGE 3.1 \u2014 suggested action 9; MANAGE 3.1 \u2014 suggested action 10",
-  "cis_reference": "LLM-15.6"
+  "source": "AI RMF Playbook: MANAGE 3.1 \u2014 suggested action 3; MANAGE 3.1 \u2014 suggested action 9; MANAGE 3.1 \u2014 suggested action 10"
  }
 ]
