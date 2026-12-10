@@ -25,9 +25,9 @@ The dependency tree (dependencies.py) never delays a step. Its links are expande
 External AI step takes no part in them: it builds on its own CSF outcome, the control that counters the threat, with
 the strength in roadmap_rules.json dependency_rules external_ai (so a missing control is built first). A `move` link pulls the prerequisite up: for a dependant's step to level L,
 every prerequisite step to level L or below moves to that step's phase if it was later. `move` and `order` links put
-the prerequisite's steps first within a phase. `parallel` links change nothing but the dependant's "Revisit when".
-Feedback links order nothing; they are shown as "Improves". Each step carries its path: Builds on, Needed by, Revisit
-when, Improves (roadmap_rules.json texts).
+the prerequisite's steps first within a phase. `parallel` links change nothing: the prerequisites they name are listed once, as the roadmap's foundations
+(foundations()). Feedback links order nothing; they are shown as "Improves". Each step carries its path: Builds on,
+and on an outcome's first step Needed by and Improves (roadmap_rules.json texts).
 """
 
 import heapq
@@ -284,8 +284,9 @@ def step_links(outcomes: list, links: list, with_steps: set, external: dict) -> 
 
 
 def add_paths(steps: list, pairs: list, rules: dict) -> None:
-    """s["path"]: the step's Builds on (per step), and on an outcome's first step its Needed by, Revisit when and
-    Improves (roadmap_rules.json texts)."""
+    """s["path"]: the step's Builds on (per step), and on an outcome's first step its Needed by and Improves
+    (roadmap_rules.json texts). s["revisit"], on an outcome's first step: [(GOVERN outcome, its target)] of its
+    parallel links, shown once for the whole roadmap (foundations), not per step."""
     texts = rules["roadmap"]["texts"]
     limit = rules["roadmap"]["dependency_rules"]["max_listed"]
     phase_label = {p["id"]: p["label"] for p in rules["roadmap"]["phases"]["order"]}
@@ -315,10 +316,9 @@ def add_paths(steps: list, pairs: list, rules: dict) -> None:
         path = {"builds_on": listed(builds)}
         if s is mine[0]:
             path["needed_by"] = listed([d for p, d in orders if p == s["id"]])
-            revisit = [texts["revisit_item"].format(id=p, level=by_id[p][0]["outcome"]["target"])
-                       for p, d, link in pairs if d == s["id"] and link["kind"] == "dependency"
-                       and link["strength"] == "parallel"]
-            path["revisit_when"] = f"{listed(revisit)}: {texts['revisit_note']}" if revisit else ""
+            s["revisit"] = list(dict.fromkeys((p, by_id[p][0]["outcome"]["target"]) for p, d, link in pairs
+                                              if d == s["id"] and link["kind"] == "dependency"
+                                              and link["strength"] == "parallel"))
             path["improves"] = listed([d for p, d, link in pairs if p == s["id"] and link["kind"] == "feedback"])
         s["path"] = {k: v for k, v in path.items() if v}
 
@@ -349,6 +349,33 @@ def prerequisites_first(group: list, deps: list, key) -> list:
                 if not b:
                     heapq.heappush(ready, (key(group[j]), j))
     return out
+
+
+def foundations(steps: list, framework: str) -> list:
+    """The outcomes other steps revisit (parallel links, mostly GOVERN), once each for the framework's roadmap:
+    [{"id", "outcome", "level", "revisited_by": [step ids]}] in roadmap order of their own first step."""
+    first = {}
+    for s in steps:
+        first.setdefault(s["id"], s)
+    out = {}
+    for s in steps:
+        if s["framework"] != framework:
+            continue
+        for pre, level in s.get("revisit", []):
+            entry = out.setdefault(pre, {"id": pre, "outcome": first[pre]["outcome"], "level": level, "revisited_by": []})
+            entry["revisited_by"].append(s["id"])
+    order = {sid: i for i, sid in enumerate(first)}
+    return sorted(out.values(), key=lambda e: order[e["id"]])
+
+
+def phase_rows(steps: list, framework: str, phase: str) -> list:
+    """The roadmap's rows for one framework and phase: one per outcome with steps in the phase, in step order,
+    [{"id", "outcome", "steps": [the outcome's steps in this phase]}]."""
+    rows = {}
+    for s in steps:
+        if s["framework"] == framework and s["phase"] == phase:
+            rows.setdefault(s["id"], {"id": s["id"], "outcome": s["outcome"], "steps": []})["steps"].append(s)
+    return list(rows.values())
 
 
 def phase_counts(steps: list, rules: dict) -> dict:

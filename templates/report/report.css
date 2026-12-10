@@ -46,13 +46,31 @@ tr.pick:hover, tr.pick:focus { background: #F1F5F9; outline: none; }
 .detail dt { font-weight: 600; color: var(--heading); margin-top: 8px; }
 .detail dd { margin: 2px 0 0; white-space: pre-line; }
 .phase { margin-bottom: 8px; }
-.step { border: 1px solid #E2E8F0; border-left: 5px solid var(--muted); border-radius: 4px; padding: 10px 14px;
-        margin: 10px 0; page-break-inside: avoid; break-inside: avoid; }
-.step h3 { margin: 0 0 4px; }
-.step dl { display: grid; grid-template-columns: 150px 1fr; gap: 4px 12px; margin: 6px 0 0; font-size: 14px; }
-.step dt { color: var(--muted); }
-.step dd { margin: 0; white-space: pre-line; }
-.step:target { box-shadow: 0 0 0 3px var(--level3); }
+/* Compact lists: one line per outcome; the detail opens in a window */
+.glance p { margin: 4px 0; }
+.columns { display: flex; flex-wrap: wrap; gap: 8px 32px; }
+.columns > div { flex: 1 1 420px; min-width: 300px; }
+.foundations details summary, .points details summary { cursor: pointer; color: var(--heading); margin: 2px 0 6px 20px; }
+table.lines { table-layout: fixed; margin: 4px 0 12px; }
+table.lines td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+table.lines td.id { width: 190px; font-weight: 600; color: var(--heading); }
+table.lines th:nth-child(1) { width: 190px; }
+table.lines th:nth-child(3), table.lines th:nth-child(4) { width: 110px; }
+table.lines th:nth-child(5) { width: 190px; }
+.foundations table.lines th:nth-child(4) { width: 200px; }
+.phase h2 .count { font-size: 14px; font-weight: 400; margin-left: 6px; }
+tr:target { background: #FEF3C7; }
+dialog#outcome { max-width: 760px; width: calc(100% - 32px); max-height: 85vh; border: 0; border-radius: 8px;
+                 padding: 20px 24px; box-shadow: 0 10px 40px rgba(0,0,0,.25); color: var(--body); }
+dialog#outcome::backdrop { background: rgba(15,23,42,.45); }
+dialog#outcome h2 { margin-top: 0; padding-right: 32px; }
+dialog#outcome .close { position: sticky; top: 0; float: right; margin: -6px -10px 0 0; }
+dialog#outcome .close button { font-size: 24px; line-height: 1; border: 0; background: none; cursor: pointer; color: var(--muted); }
+.modal-step { border-left: 4px solid var(--level3); padding: 2px 0 2px 12px; margin: 10px 0; }
+.modal-step h4 { margin: 0; color: var(--heading); font-size: 14px; }
+dialog details { margin-top: 12px; }
+dialog details summary { cursor: pointer; color: var(--heading); font-weight: 600; }
+.pre { white-space: pre-line; }
 @media print {
   body { font-size: 11pt; }
   main { max-width: none; padding: 0; }
@@ -61,5 +79,7 @@ tr.pick:hover, tr.pick:focus { background: #F1F5F9; outline: none; }
   .tabpanel { page-break-before: always; }
   .tabpanel:first-of-type { page-break-before: auto; }
   a { text-decoration: none; color: inherit; }
-  .chart, .step, table { page-break-inside: avoid; break-inside: avoid; }
+  .chart, tr { page-break-inside: avoid; break-inside: avoid; }
+  table.lines td { white-space: normal; }
+  dialog { display: none !important; }
 }

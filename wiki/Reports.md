@@ -28,26 +28,42 @@ A subcategory counts when the profile has it Included (Yes) with a current and a
 applicable) is left out of every chart, count and step. Function and category rows are headings only.
 
 ## The hub
-Top to bottom:
+What to act on first, then the picture; each list is one line per outcome. Top to bottom:
 - **"Self-rated by <Org> on <date>; not an audit"** (the organisation and date from the run folder's name).
-- **Spider charts:** CSF by function, AI RMF by category; the average current and target level of each spoke, to one
-  decimal, also as a table. A spoke with no included outcome is left off and named under the chart.
-- **Key points:** Critical gaps; the top gaps (`top_gaps`, by priority, then gap, then CSF before AI RMF), each linked
-  to its first roadmap step; Critical and High outcomes at level 1; External AI threats below the row's target (from
-  `profile_data.json`, whatever the CSF row's own answer); level 4 claims for review and levels lowered (the
-  Current Status fill, `report_style.json` `review_fills`).
+- **At a glance:** per framework, the outcomes below target, how many are Critical or High, and the steps in the
+  first phase.
+- **Key points:** the top gaps (`top_gaps`, by priority, then gap, then CSF before AI RMF) and the External AI threats
+  below the row's target (from `profile_data.json`, whatever the CSF row's own answer), each linked to its first
+  roadmap step; **Check these levels**, one list of the levels lowered and the level 4 claims for review (the Current
+  Status fill, `report_style.json` `review_fills`), each opening the outcome's window. A list longer than
+  `hub_list_max` folds the rest under "and n more".
 - **Roadmap summary:** steps per phase per framework, each number linked to that report's roadmap at the phase.
+- **Spider charts:** CSF by function, AI RMF by category; the average current and target level of each spoke, to one
+  decimal, also as a table. An outcome above its target counts at its current level in the target average (it is
+  already beyond what its priority needs), so the target line never falls inside the current shape. A spoke with no
+  included outcome is left off and named under the chart.
 - **Links** to both reports and both Excel profiles.
 
 ## The heatmap tab
 A circular heatmap: a slice per category, grouped by function in the NIST colours; rings are levels 1 (inside) to 4.
 A cell is "x of y": y is the category's included outcomes whose target reaches that level, x those at it today. The
 colour is x / y on the level scale (`roadmap_rules.json` `heatmap.share_colours`); grey when y is 0. Clicking a cell
-lists its outcomes (current, target, gap, priority; a tick marks those there today); clicking one shows its detail,
-the profile columns in `detail_columns` (keys of `scoring_rules.json` `profile_columns`).
+lists its outcomes (current, target, gap, priority; a tick marks those there today); clicking one opens the outcome's
+window: its roadmap steps, if any, and the profile columns in `detail_columns` (keys of `scoring_rules.json`
+`profile_columns`).
 
 ## The roadmap tab
-One step per level crossed, for every counted subcategory below its target; joined rows each get their own steps (their
+The tab is short lines; the detail opens in a window. First **Foundations**: the outcomes other steps build on in
+parallel (`parallel` links, mostly GOVERN), listed once, folded behind one line ("18 foundations below target; 51 steps
+build on them in parallel"): start that work now from the outcome as NIST describes it, and check it against each
+foundation once it reaches its level. Then one table per phase, **one line per outcome with steps in the phase**: the
+outcome, what it is, its levels in the phase ("2 → 3"), priority and owner. Clicking a line (or a link from the hub,
+`#outcome=<id>`) opens the outcome's **window**: priority, owner, references, Notes, Needed by, Improves, and for a
+foundation the steps to check against it; then each step ("Level 2 → 3 (0-3 months)") with what the level asks, what
+proves it and what it builds on; then NIST's text once, folded; then the profile columns, folded. Printing gives the
+lines; the window is for the screen.
+
+The steps behind the lines: one per level crossed, for every counted subcategory below its target; joined rows each get their own steps (their
 Notes say "Answered together"). The first step goes in its priority's phase (`phases.first_phase`: Critical and High
 0-3 months, Medium 3-6, Low 6-12), each later step one phase on, and past 12 months "Later (12+ months)".
 
@@ -71,17 +87,16 @@ steps are pulled up and built first; where it is in place, the step builds on no
 ordered by priority, then gap (largest first), then CSF before AI RMF and profile order. A cycle in the links stops
 the script.
 
-Each step shows the outcome, the level from and to, the priority, the owner (the client's Who does it, else the
+Each step carries the outcome, the level from and to, the priority, the owner (the client's Who does it, else the
 Suggested team), what to do (the step level's requirement, `scoring_rules.json` `target_levels`, then the row's
 bullets), what proves it (the step level's evidence; on the last step also the row's own evidence line), the references
 (CSF: the target references; AI RMF: the CIS line) and the Notes. Owner, what to do, proof and references come from
 `profile_data.json`, which `score.py --accept` writes with the profiles, so the report never reads back the profiles'
 wording; levels, priority, Included and Notes come from the profiles themselves, so a reviewer's change there counts.
 The report refuses a run without `profile_data.json`, or whose profiles changed after they were accepted. Then its path, from the tree:
-"Builds on" (the prerequisite steps it uses, with their level and phase), and on the outcome's first step "Needed by"
-(the outcomes that build on it), "Revisit when" (a GOVERN outcome not yet at its target: "GV.PO-01 reaches level 3:
-check this step against it and fix any difference") and "Improves" (feedback). Each lists up to
-`dependency_rules.max_listed` ids, then "and n more".
+"Builds on" (the prerequisite steps it uses, with their level and phase), and for the outcome "Needed by" (the
+outcomes that build on it) and "Improves" (feedback); the `parallel` prerequisites are the Foundations, shown once.
+Each lists up to `dependency_rules.max_listed` ids, then "and n more".
 
 ## Changing the rules
 Phases, the first phase per priority, the number of top gaps, the dependency rules, the heatmap colour bands, the

@@ -16,10 +16,13 @@ Output:    <run_dir>/report/: hub_<Org>_self_rated.html, csf_report_<Org>_self_r
 Usage: .venv/bin/python ./scripts/report.py <run_dir>
 
 Each page is one self-contained HTML file: the charts are SVG drawn here, the tabs and clicks plain JavaScript, no
-outside library or web font. The hub: the self-rated line, spider charts (CSF by function, AI RMF by category; the
-average current and target level per spoke, to one decimal; a spoke with no included outcome is left off and named),
-key points, the roadmap summary and the links. A framework report: the heatmap tab (a slice per category, a ring per
-level, "x of y" per cell) and the roadmap tab (the steps by phase). Included No is left out of every chart, count and
+outside library or web font. The hub, what to act on first: the self-rated line, a line per framework at a glance, key points
+(top gaps, External AI threats, the levels to check), the roadmap summary, then spider charts (CSF by function, AI RMF
+by category; the average current and target level per spoke, to one decimal, an outcome above its target counted at its
+current level; a spoke with no included outcome is left off and named) and the links. A framework report: the heatmap
+tab (a slice per category, a ring per level, "x of y" per cell) and the roadmap tab (the foundations once, then a line
+per outcome per phase). A line opens the outcome's window (report.js): its steps, what proves them, its path, NIST's
+text and the profile columns. Included No is left out of every chart, count and
 step. Prints counts and paths, never the answers.
 
 Exit 1, writing nothing, if a final profile or profile_data.json is missing ("accept the profiles first"), or a
@@ -31,6 +34,7 @@ import html
 import json
 import math
 import re
+from urllib.parse import quote
 import shutil
 import sys
 from datetime import date
@@ -56,14 +60,16 @@ def nice_date(iso: str) -> str:
 
 def spider_values(profile: dict, by: str) -> tuple[list, list]:
     """([(spoke, average current, average target)], [spokes with no included outcome]); spokes are the functions
-    (by "function") or categories (by "category") in profile order, averages to one decimal."""
+    (by "function") or categories (by "category") in profile order, averages to one decimal. An outcome above its
+    target counts at its current level in the target average: it is already beyond what its priority needs, and the
+    aim is never to go down."""
     spokes = [f["id"] for f in profile["functions"]] if by == "function" else [c["id"] for c in profile["categories"]]
     values, empty = [], []
     for spoke in spokes:
         rows = [o for o in profile["outcomes"] if o[by] == spoke]
         if rows:
             values.append((spoke, round(sum(o["current"] for o in rows) / len(rows), 1),
-                           round(sum(o["target"] for o in rows) / len(rows), 1)))
+                           round(sum(max(o["target"], o["current"]) for o in rows) / len(rows), 1)))
         else:
             empty.append(spoke)
     return values, empty
@@ -99,23 +105,27 @@ def ink(background: str) -> str:
 
 
 def key_points(outcomes: list, external: list, rules: dict) -> dict:
-    """The hub's key points, each a list of outcomes (both frameworks): critical_gaps, top_gaps, at_level_1,
-    external_ai (with threat and level), for_review, lowered."""
+    """The hub's key points (both frameworks): top_gaps (outcomes), external_ai (with threat and level) and check
+    (the levels to check: lowered, and level 4 claims for review, each with its review kind)."""
     rm = rules["roadmap"]
     prio = {p: i for i, p in enumerate(rm["priority_order"])}
     fw = {f: i for i, f in enumerate(FRAMEWORKS)}
     gaps = sorted((o for o in outcomes if o["gap"] > 0),
                   key=lambda o: (prio.get(o["priority"], len(prio)), -o["gap"], fw[o["framework"]], o["row"]))
     external = [{**e, "id": e["outcome_id"], "step_id": e["id"]} for e in external]
-    top_two = set(rm["priority_order"][:2])
-    return {
-        "critical_gaps": [o for o in gaps if o["priority"] == rm["priority_order"][0]],
-        "top_gaps": gaps[:rm["top_gaps"]],
-        "at_level_1": [o for o in outcomes if o["priority"] in top_two and o["current"] == 1],
-        "external_ai": external,
-        "for_review": [o for o in outcomes if o["review"] == "level_4_review"],
-        "lowered": [o for o in outcomes if o["review"] == "lowered"],
-    }
+    check = sorted((o for o in outcomes if o["review"] in rm["texts"]["check_why"]),
+                   key=lambda o: (prio.get(o["priority"], len(prio)), fw[o["framework"]], o["row"]))
+    return {"top_gaps": gaps[:rm["top_gaps"]], "external_ai": external, "check": check}
+
+
+def glance(outcomes: list, counts: dict, framework: str, rules: dict) -> str:
+    """One line per framework for the top of the hub: outcomes below target, how many Critical or High, steps in the
+    first phase."""
+    rm = rules["roadmap"]
+    mine = [o for o in outcomes if o["framework"] == framework and o["gap"] > 0]
+    first = rm["phases"]["order"][0]
+    return rm["texts"]["glance"].format(below=len(mine), urgent=sum(o["priority"] in rm["priority_order"][:2] for o in mine),
+                                        first=counts[framework][first["id"]], phase=first["label"])
 
 
 # ── SVG ─────────────────────────────────────────────────────────────────────
@@ -249,57 +259,126 @@ def badge(priority: str, rules: dict) -> str:
     return f'<span class="badge" style="background:{colour}">{esc(priority)}</span>'
 
 
+def levels(item_steps: list, texts: dict) -> str:
+    return texts["levels"].format(**{"from": item_steps[0]["from"], "to": item_steps[-1]["to"]})
+
+
+def outcome_row(oid: str, o: dict, cells: list, rules: dict, anchor_id: str = "") -> str:
+    """One line of a roadmap or foundations table; a click opens the outcome's window (report.js)."""
+    ident = f' id="{anchor_id}"' if anchor_id else ""
+    tds = "".join(f"<td{cls}>{v}</td>" for cls, v in cells)
+    return (f'<tr class="pick" tabindex="0" role="button" data-outcome="{esc(oid)}"{ident}>'
+            f'<td class="id">{esc(oid)}</td><td class="what">{esc(o["description"])}</td>{tds}</tr>')
+
+
 def roadmap_html(framework: str, steps: list, rules: dict) -> str:
-    rm, lc = rules["roadmap"], rules["style"]["level_colours"]
-    labels, texts = rm["texts"]["step_labels"], rm["texts"]
-    out = []
+    """The foundations, then one table per phase: a line per outcome with steps in the phase (its levels there,
+    priority, owner). The detail opens in a window on click (plan_data, report.js)."""
+    rm, texts = rules["roadmap"], rules["roadmap"]["texts"]
+    found = roadmap.foundations(steps, framework)
+    out = [f'<section class="foundations" id="foundations"><h2>{esc(texts["foundations_title"])}</h2>'
+           f'<p class="muted">{esc(texts["foundations_intro"])}</p>']
+    if found:
+        head = "".join(f"<th>{esc(h)}</th>" for h in texts["foundations_columns"])
+        rows = []
+        for f in found:
+            mine = [s for s in steps if s["id"] == f["id"]]
+            rows.append(outcome_row(f["id"], f["outcome"], [("", esc(levels(mine, texts))),
+                                                           (' class="num"', len(set(f["revisited_by"])))], rules))
+        n_steps = len({sid for f in found for sid in f["revisited_by"]})
+        out.append(f'<details><summary>{esc(texts["foundations_summary"].format(n=len(found), steps=n_steps))}</summary>'
+                   f'<table class="lines"><tr>{head}</tr>{"".join(rows)}</table></details>')
+    else:
+        out.append(f'<p class="muted">{esc(texts["no_foundations"])}</p>')
+    out.append("</section>")
+    head = "".join(f"<th>{esc(h)}</th>" for h in texts["row_columns"])
     for phase in rm["phases"]["order"]:
-        mine = [s for s in steps if s["framework"] == framework and s["phase"] == phase["id"]]
-        out.append(f'<section class="phase" id="{anchor("phase", phase["id"])}"><h2>{esc(phase["label"])}</h2>')
-        if not mine:
+        rows = roadmap.phase_rows(steps, framework, phase["id"])
+        out.append(f'<section class="phase" id="{anchor("phase", phase["id"])}"><h2>{esc(phase["label"])} '
+                   f'<span class="muted count">{len(rows)}</span></h2>')
+        if not rows:
             out.append(f'<p class="muted">{esc(texts["no_steps"])}</p>')
-        for s in mine:
-            o, c = s["outcome"], s["content"]
-            todo = "\n".join(t for t in (c["requires"], c["todo"]) if t)
-            rows = [("priority", badge(o["priority"], rules)),
-                    ("owner", esc(c["owner"] or texts["not_named"])),
-                    ("todo", esc(todo)), ("proves", esc(c["proves"])),
-                    ("references", esc(c["references"])), ("notes", esc(o["notes"]))]
-            rows += [(k, esc(s.get("path", {}).get(k, ""))) for k in ("builds_on", "needed_by", "revisit_when", "improves")]
-            dl = "".join(f'<dt>{esc(labels[k])}</dt><dd>{v}</dd>' for k, v in rows if v)
-            title = texts["step_title"].format(**{"id": s["id"], "from": s["from"], "to": s["to"]})
-            out.append(f'<article class="step" id="{step_anchor(s)}" style="border-left-color:{lc[str(s["to"])]}">'
-                       f'<h3>{esc(title)}</h3><p>{esc(o["description"])}</p><dl>{dl}</dl></article>')
+        else:
+            lines = [outcome_row(r["id"], r["outcome"], [
+                ("", esc(levels(r["steps"], texts))), ("", badge(r["outcome"]["priority"], rules)),
+                ("", esc(r["steps"][0]["content"]["owner"] or texts["not_named"]))], rules, step_anchor(r["steps"][0]))
+                for r in rows]
+            out.append(f'<table class="lines"><tr>{head}</tr>{"".join(lines)}</table>')
         out.append("</section>")
     return "".join(out)
 
 
-def page_data(profile: dict, cells: dict, rules: dict) -> str:
+def plan_data(framework: str, steps: list, rules: dict) -> dict:
+    """{outcome id: the window's roadmap part}: facts (priority, owner, references, notes, needed by, improves), the
+    steps (levels and phase, what the level asks, what proves it, builds on), NIST's text once, and for a foundation
+    the steps to check against it."""
+    rm, texts = rules["roadmap"], rules["roadmap"]["texts"]
+    labels = texts["step_labels"]
+    phase_label = {p["id"]: p["label"] for p in rm["phases"]["order"]}
+    revisit = {f["id"]: f for f in roadmap.foundations(steps, framework)}
+    out = {}
+    for s in steps:
+        if s["framework"] != framework:
+            continue
+        o, c = s["outcome"], s["content"]
+        entry = out.get(s["id"])
+        if entry is None:
+            path = s.get("path", {})
+            facts = [(labels["priority"], o["priority"]), (labels["owner"], c["owner"] or texts["not_named"]),
+                     (labels["references"], c["references"]), (labels["notes"], o["notes"]),
+                     (labels["needed_by"], path.get("needed_by", "")), (labels["improves"], path.get("improves", ""))]
+            if s["id"] in revisit:
+                f = revisit[s["id"]]
+                ids = list(dict.fromkeys(f["revisited_by"]))
+                limit = rm["dependency_rules"]["max_listed"]
+                more = [texts["and_more"].format(n=len(ids) - limit)] if len(ids) > limit else []
+                facts.append((labels["foundation_for"], texts["modal_revisit"].format(
+                    level=f["level"], n=len(ids), ids="; ".join(ids[:limit] + more))))
+            entry = out[s["id"]] = {"title": s["id"], "description": o["description"], "priority": o["priority"],
+                                    "facts": [list(x) for x in facts if x[1]], "steps": [], "nist": c["todo"]}
+        entry["steps"].append({
+            "title": texts["modal_step"].format(**{"from": s["from"], "to": s["to"], "phase": phase_label[s["phase"]]}),
+            "lines": [list(x) for x in ((labels["todo"], c["requires"]), (labels["proves"], c["proves"]),
+                                        (labels["builds_on"], s.get("path", {}).get("builds_on", ""))) if x[1]]})
+    return out
+
+
+def page_data(profile: dict, cells: dict, plan: dict, rules: dict) -> str:
     texts = rules["roadmap"]["texts"]
     data = {
-        "labels": {"columns": texts["cell_columns"], "none": texts["none"]},
+        "labels": {"columns": texts["cell_columns"], "none": texts["none"], "steps": texts["modal_steps"],
+                   "nist": texts["modal_nist"], "profile": texts["modal_profile"]},
         "cells": {f"{cat}|{lvl}": {
             "title": texts["cell_title"].format(category=cat, level=lvl),
             "label": texts["cell"].format(x=c["x"], y=c["y"]),
             "subs": [{"id": o["id"], "current": o["current"], "target": o["target"], "gap": o["gap"],
                       "priority": o["priority"], "there": o["current"] >= lvl} for o in c["subs"]],
         } for (cat, lvl), c in cells.items() if c["y"]},
-        "outcomes": {o["id"]: {"description": o["description"], "detail": o["detail"]} for o in profile["outcomes"]},
+        "outcomes": {o["id"]: {"description": o["description"], "detail": o["detail"], "priority": o["priority"]}
+                     for o in profile["outcomes"]},
+        "plan": plan,
     }
     return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 
 
 def point_list(items: list, fmt: str, rules: dict, link=None) -> str:
-    texts = rules["roadmap"]["texts"]
+    """A hub list, one line each; after hub_list_max lines the rest folds away under "and n more"."""
+    rm = rules["roadmap"]
+    texts = rm["texts"]
     if not items:
         return f'<p class="muted">{esc(texts["none"])}</p>'
     lis = []
     for o in items:
-        line = esc(fmt.format(**{**o, "framework": texts["framework"][o["framework"]]}))
+        fields = {**o, "framework": texts["framework"][o["framework"]],
+                  "why": texts["check_why"].get(o.get("review") or "", "")}
+        line = esc(fmt.format(**fields))
         href = link(o) if link else None
         lis.append(f'<li>{badge(o["priority"], rules)}<a href="{href}">{line}</a></li>' if href
                    else f'<li>{badge(o["priority"], rules)}{line}</li>')
-    return "<ul>" + "".join(lis) + "</ul>"
+    shown, rest = lis[:rm["hub_list_max"]], lis[rm["hub_list_max"]:]
+    more = (f'<details><summary>{esc(texts["and_more"].format(n=len(rest)))}</summary><ul>{"".join(rest)}</ul></details>'
+            if rest else "")
+    return f'<ul>{"".join(shown)}</ul>{more}'
 
 
 def summary_table(counts: dict, names: dict, rules: dict) -> str:
@@ -367,7 +446,11 @@ def make_report(run_dir, rules: dict) -> dict:
 
     def link(o):
         s = first_step.get(o.get("step_id", o["id"]))
-        return f'{esc(names[o["framework"]])}#{step_anchor(s)}' if s else None
+        return f'{esc(names[o["framework"]])}#{step_anchor(s)}' if s else outcome_link(o)
+
+    def outcome_link(o):
+        """Opens the outcome's window on its report (report.js reads #outcome=<id>)."""
+        return f'{esc(names[o["framework"]])}#outcome={quote(o["id"])}'
 
     written = []
     for f in FRAMEWORKS:
@@ -378,7 +461,7 @@ def make_report(run_dir, rules: dict) -> dict:
                     framework=esc(rm["texts"]["framework"][f]), hub=esc(names["hub"]), profile=esc(paths[f].name),
                     heatmap=heatmap_svg(profiles[f], cells, rules), function_legend=function_legend(profiles[f]),
                     share_legend=share_legend(rules), roadmap=roadmap_html(f, steps, rules),
-                    data=page_data(profiles[f], cells, rules), script=(TEMPLATES / "report.js").read_text())
+                    data=page_data(profiles[f], cells, plan_data(f, steps, rules), rules), script=(TEMPLATES / "report.js").read_text())
         (out_dir / names[f]).write_text(page)
         written.append(out_dir / names[f])
 
@@ -386,13 +469,12 @@ def make_report(run_dir, rules: dict) -> dict:
     hub = fill((TEMPLATES / "hub.html").read_text(), **common,
                spider_csf=spider_svg(*spider_values(profiles["csf"], "function"), rules),
                spider_ai_rmf=spider_svg(*spider_values(profiles["ai_rmf"], "category"), rules),
-               critical_gaps=point_list(points["critical_gaps"], texts["key_point"], rules, link),
+               glance_csf=esc(glance(outcomes, counts, "csf", rules)),
+               glance_ai_rmf=esc(glance(outcomes, counts, "ai_rmf", rules)),
                top_gaps=point_list(points["top_gaps"], texts["key_point_priority"], rules, link),
-               at_level_1=point_list(points["at_level_1"], texts["key_point_priority"], rules, link),
                external_ai=point_list([{**o, "level": o["ext_level"]} for o in points["external_ai"]],
                                       texts["external_ai"], rules, link),
-               for_review=point_list(points["for_review"], texts["key_point"], rules),
-               lowered=point_list(points["lowered"], texts["key_point"], rules, link),
+               check=point_list(points["check"], texts["check_point"], rules, outcome_link),
                roadmap_summary=summary_table(counts, names, rules),
                csf_report=esc(names["csf"]), ai_rmf_report=esc(names["ai_rmf"]),
                csf_profile=esc(paths["csf"].name), ai_rmf_profile=esc(paths["ai_rmf"].name))

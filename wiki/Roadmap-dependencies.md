@@ -3,8 +3,8 @@
 Covers: `scripts/dependencies.py`, `scripts/record_dependencies.py`, `prompts/dependency_*.md`, `data/common/dependencies.json`, `.claude/commands/dependencies.md`
 
 The roadmap orders steps by priority, then gap. Priority says what matters most, not what has to exist first. The
-dependency tree (`data/common/dependencies.json`) adds that path: each step shows what it builds on, what needs it, and
-when to come back to it. A link never delays a step and never adds work. The tree is drafted by agents from NIST's
+dependency tree (`data/common/dependencies.json`) adds that path: each step shows what it builds on and what needs it, and
+the roadmap lists once the foundations to come back to. A link never delays a step and never adds work. The tree is drafted by agents from NIST's
 texts, checked by a script and accepted by you, like the AI mapping. Until a tree is accepted the file is empty and the
 roadmap uses priority and gap only.
 
@@ -17,7 +17,7 @@ prerequisites count too.
 | Field | Values |
 |---|---|
 | `kind` | `dependency`: a forward link, it orders the roadmap. `feedback`: lessons, monitoring or improvement flowing back (CSF: RS and RC to ID.IM; AI RMF: MANAGE 4, MEASURE 3-4 back to MAP or GOVERN). Shown as "Improves", never used to order, never counted as a cycle |
-| `strength` | `parallel`: nothing moves; the dependant's step says "Revisit when: GV.PO-01 reaches level 3: check this step against it and fix any difference". For GOVERN's links: governance takes long, so work starts on the outcome as NIST writes it and is aligned once the organisation's own policy exists. `order` (the default): within a phase the prerequisite comes first; phases do not change. `move`: the prerequisite is pulled up to the dependant's phase; only for a hard prerequisite, confirmed by you in review |
+| `strength` | `parallel`: nothing moves; the prerequisite is listed once in the roadmap's Foundations (start the dependant's work now; check it against the foundation once that reaches its level). For GOVERN's links: governance takes long, so work starts on the outcome as NIST writes it and is aligned once the organisation's own policy exists. `order` (the default): within a phase the prerequisite comes first; phases do not change. `move`: the prerequisite is pulled up to the dependant's phase; only for a hard prerequisite, confirmed by you in review |
 | `level` | The broader side's level: function, category, subcategory |
 | `basis` | `nist_stated`: a NIST text names the other side; `source` and `quote` say where. `own_judgement`: our reasoning, in `why` ("uses the output of ID.AM: you protect what you know you have") |
 | `decided_by` | `drafter`, or `maintainer` when you changed or added the link in review |
