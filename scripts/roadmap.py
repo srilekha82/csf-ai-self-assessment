@@ -21,8 +21,9 @@ target gets its own steps too, from that level, as "<id> (External AI)" with the
 goes in its priority's first phase, each later step one phase on, and the last phase holds the rest. Order: phase, then
 priority, then gap (largest first), then framework and profile order.
 
-The dependency tree (dependencies.py) never delays a step. Its links are expanded to the outcomes with steps (an
-External AI step counts as its outcome). A `move` link pulls the prerequisite up: for a dependant's step to level L,
+The dependency tree (dependencies.py) never delays a step. Its links are expanded to the outcomes with steps. An
+External AI step takes no part in them: it builds on its own CSF outcome, the control that counters the threat, with
+the strength in roadmap_rules.json dependency_rules external_ai (so a missing control is built first). A `move` link pulls the prerequisite up: for a dependant's step to level L,
 every prerequisite step to level L or below moves to that step's phase if it was later. `move` and `order` links put
 the prerequisite's steps first within a phase. `parallel` links change nothing but the dependant's "Revisit when".
 Feedback links order nothing; they are shown as "Improves". Each step carries its path: Builds on, Needed by, Revisit
@@ -235,7 +236,7 @@ def build_roadmap(outcomes: list, rules: dict) -> list:
     by_id = {}
     for s in steps:
         by_id.setdefault(s["id"], []).append(s)
-    pairs = step_links(outcomes, rules.get("dependencies", []), set(by_id))
+    pairs = step_links(outcomes, rules.get("dependencies", []), set(by_id), rm["dependency_rules"]["external_ai"])
     moves = [(p, d) for p, d, link in pairs if link["kind"] == "dependency" and link["strength"] == "move"]
     changed = True
     while changed:        # a move can make a prerequisite's own prerequisite move too
@@ -264,19 +265,22 @@ def build_roadmap(outcomes: list, rules: dict) -> list:
     return ordered
 
 
-def step_links(outcomes: list, links: list, with_steps: set) -> list:
+def step_links(outcomes: list, links: list, with_steps: set, external: dict) -> list:
     """[(prerequisite step id, dependant step id, link)] of every link between two outcomes that have steps (feedback
-    links: the dependant only needs to be counted). An External AI step stands for its outcome."""
-    base = {o["id"]: o.get("outcome_id", o["id"]) for o in outcomes}
-    fw = {o["id"]: o["framework"] for o in outcomes}
+    links: the dependant only needs to be counted). External AI steps take no part in the tree's links: each builds on
+    its own CSF outcome, the control that counters the threat (roadmap_rules.json dependency_rules external_ai)."""
+    own = {o["id"]: o["framework"] for o in outcomes if "outcome_id" not in o}
     out = []
     for link in links:
-        pres = [i for i in with_steps if fw.get(i) == link["framework"] and D.covers(link["framework"], link["prerequisite"], base[i])]
+        fw = link["framework"]
+        pres = [i for i in with_steps if own.get(i) == fw and D.covers(fw, link["prerequisite"], i)]
         if not pres:
             continue
-        pool = base if link["kind"] == "feedback" else with_steps
-        deps = [i for i in pool if fw.get(i) == link["framework"] and D.covers(link["framework"], link["dependant"], base[i])]
-        out += [(p, d, link) for p in pres for d in deps if base[p] != base[d]]
+        pool = own if link["kind"] == "feedback" else with_steps
+        deps = [i for i in pool if own.get(i) == fw and D.covers(fw, link["dependant"], i)]
+        out += [(p, d, link) for p in pres for d in deps if p != d]
+    out += [(o["outcome_id"], o["id"], external) for o in outcomes
+            if "outcome_id" in o and o["outcome_id"] in with_steps and o["id"] in with_steps]
     return sorted(out, key=lambda x: (x[0], x[1]))
 
 

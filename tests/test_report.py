@@ -240,6 +240,25 @@ class Phases(unittest.TestCase):
         self.assertEqual(self.phases(steps), plain)
         self.assertEqual(steps[1]["path"], {"improves": "GV.PO-01"})
 
+    def test_an_external_ai_step_builds_on_its_own_csf_outcome_and_on_nothing_else(self):
+        ext = outcome("ID.RA-03", "Critical", 1, 3)          # the control that counters the threat: level 1
+        ext["considerations"] = "External AI (New AI threats not assessed): level 2."
+        self.rules["dependencies"] = [link("ID.RA", "PR")]
+        steps = roadmap.build_roadmap([ext, outcome("PR.AA-05", "Critical", 2, 3, row=1)], self.rules)
+        self.assertEqual(self.phases(steps), [
+            ("ID.RA-03", 2, "0-3"), ("ID.RA-03", 3, "0-3"), ("ID.RA-03 (External AI)", 3, "0-3"),
+            ("PR.AA-05", 3, "0-3")])                               # the control's steps moved up, built first
+        by = {(s["id"], s["to"]): s.get("path", {}) for s in steps}
+        self.assertEqual(by[("ID.RA-03 (External AI)", 3)]["builds_on"], "ID.RA-03 (level 2 to 3, 0-3 months)")
+        self.assertEqual(by[("PR.AA-05", 3)]["builds_on"], "ID.RA-03 (level 2 to 3, 0-3 months)")   # never the External AI step
+
+    def test_an_external_ai_step_whose_control_is_in_place_builds_on_nothing(self):
+        ext = outcome("ID.RA-03", "High", 4, 3)
+        ext["considerations"] = "External AI (New AI threats not assessed): level 1."
+        self.rules["dependencies"] = [link("ID.RA", "PR")]
+        steps = roadmap.build_roadmap([ext, outcome("PR.AA-05", "High", 2, 3, row=1)], self.rules)
+        self.assertTrue(all("builds_on" not in s.get("path", {}) for s in steps))
+
     def test_a_long_list_ends_with_and_n_more(self):
         self.rules["dependencies"] = [link("GV", "PR.AA-01", "parallel")]
         outs = [outcome("PR.AA-01", "Critical", 2, 3)] + [outcome(f"GV.OC-0{i}", "Low", 2, 3, row=i) for i in range(1, 8)]

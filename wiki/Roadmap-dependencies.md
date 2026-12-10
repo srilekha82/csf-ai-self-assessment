@@ -30,6 +30,12 @@ prerequisites count too.
   links at category level, each own judgement: ID.AM -> PR and DE.CM, ID.RA -> PR and DE.AE, RS.MA -> RC.RP, and
   others of the same kind.
 
+## External AI
+External AI is a threat from AI used by others, and each External AI answer belongs to the CSF outcome that counters
+it. So an External AI step builds on that outcome only, never on the tree's links: if the control is below the level
+the step aims for, the control's steps are pulled up and built first (`roadmap_rules.json`
+`dependency_rules.external_ai`, a `move`); if the control is in place, the AI-specific gap is the only work.
+
 ## Where "NIST-stated" comes from
 `roadmap_rules.json` `dependency_rules.sources`; the check must find the quote in the source:
 

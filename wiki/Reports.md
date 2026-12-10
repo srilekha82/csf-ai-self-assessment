@@ -62,7 +62,10 @@ step. The wording is in `roadmap_rules.json` `texts` (`external_step_*`).
 ([Roadmap dependencies](Roadmap-dependencies.md); empty until the first tree is accepted, and then steps are ordered by
 priority and gap only). A link never delays a step. `move`: for a dependant's step to level L, every prerequisite step
 to level L or below moves up to that step's phase if it was later. `move` and `order`: within a phase the prerequisite
-comes first. `parallel` (GOVERN's links) and `feedback` links change no phase and no order. Otherwise steps are
+comes first. `parallel` (GOVERN's links) and `feedback` links change no phase and no order. An External AI step takes no part in the
+tree's links: External AI is a threat from AI used by others, countered by its own CSF outcome, so the step builds on
+that outcome (`dependency_rules.external_ai`, a `move`): where the control is below the level the step aims for, its
+steps are pulled up and built first; where it is in place, the step builds on nothing. Otherwise steps are
 ordered by priority, then gap (largest first), then CSF before AI RMF and profile order. A cycle in the links stops
 the script.
 
