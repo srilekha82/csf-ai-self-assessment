@@ -1,7 +1,7 @@
 {
   "description": "The drafted dependency tree under review (scripts/record_dependencies.py record writes it; sheet_io.py import dependencies reads your edits back; record_dependencies.py accept saves it as data/common/dependencies.json). Each link as in dependencies.json, plus status and review_reason.",
   "source": "data/common/authoring/dependencies.xlsx",
-  "source_sha": "9678aabcedd926f8",
+  "source_sha": "2f178caee94d02b8",
   "generated_by": "scripts/sheet_io.py import dependencies",
   "links": [
     {
@@ -95,11 +95,11 @@
       "kind": "dependency",
       "level": "category",
       "strength": "order",
-      "basis": "nist_stated",
-      "source": "csf_2_0",
-      "quote": "context, cybersecurity strategy, and priorities and is communicated and enforced",
-      "why": "",
-      "status": "needs_human_review",
+      "basis": "own_judgement",
+      "source": "",
+      "quote": "",
+      "why": "uses the output of GV.OC: GV.PO-01 says the policy is established based on organizational context",
+      "status": "pass",
       "review_reason": "Evaluator: Basis fails: the quote 'context, cybersecurity strategy, and priorities and is communicated and enforced' drops 'organizational' (the PDF breaks GV.PO-01 across a bullet), so on its own 'context' does not name GV.OC. It could equally mean any context. The link itself is sound and is NIST-anchored in GV.PO-01 ('established based on organizational context'). Recast it as own_judgement with a why citing GV.PO-01, or use a quote that contains 'organizational context'."
     },
     {
@@ -123,11 +123,11 @@
       "kind": "dependency",
       "level": "category",
       "strength": "order",
-      "basis": "nist_stated",
-      "source": "csf_2_0",
-      "quote": "strategy, roles, responsibilities, and policies",
-      "why": "",
-      "status": "needs_human_review",
+      "basis": "own_judgement",
+      "source": "",
+      "quote": "",
+      "why": "uses the output of GV.OC: GV.PO-01 says the policy is established based on organizational context",
+      "status": "pass",
       "review_reason": "Evaluator: Basis fails: the quote 'strategy, roles, responsibilities, and policies' drops 'cybersecurity risk' (the PDF breaks GV.RR-03 across a bullet), so a bare 'strategy' does not by itself name GV.RM. It could equally be the GV.SC supply-chain strategy. The link is sound per GV.RR-03 ('commensurate with the cybersecurity risk strategy'). Recast it as own_judgement with that why."
     },
     {
@@ -183,7 +183,7 @@
       "source": "",
       "quote": "",
       "why": "uses the output of GV.RM: GV.OV reviews and adjusts the risk management strategy, which cannot be reviewed before GV.RM has set it",
-      "status": "needs_human_review",
+      "status": "pass",
       "review_reason": "move: confirm it is a hard prerequisite"
     },
     {
@@ -295,7 +295,7 @@
       "source": "",
       "quote": "",
       "why": "uses the output of ID.IM-04: RS.MA-01 executes the incident response plan, which ID.IM-04 establishes; it cannot be executed before it exists",
-      "status": "needs_human_review",
+      "status": "pass",
       "review_reason": "move: confirm it is a hard prerequisite"
     },
     {
@@ -309,7 +309,7 @@
       "source": "",
       "quote": "",
       "why": "uses the output of ID.IM-04: RC.RP-01 executes the recovery portion of the incident response plan, which ID.IM-04 establishes",
-      "status": "needs_human_review",
+      "status": "pass",
       "review_reason": "move: confirm it is a hard prerequisite"
     },
     {
@@ -586,10 +586,10 @@
       "level": "category",
       "strength": "order",
       "basis": "nist_stated",
-      "source": "csf_2_0",
-      "quote": "Investigations are conducted to ensure effective response and support forensics and recovery activities",
+      "source": "",
+      "quote": "",
       "why": "The RS.AN category text names recovery activities as what incident analysis supports. RC.RP uses the analysis (root cause RS.AN-03, magnitude RS.AN-08) to scope recovery (RC.RP-02).",
-      "status": "needs_human_review",
+      "status": "pass",
       "review_reason": "Missing: The RS.AN category text names recovery activities as what incident analysis supports. RC.RP uses the analysis (root cause RS.AN-03, magnitude RS.AN-08) to scope recovery (RC.RP-02)."
     },
     {
@@ -603,7 +603,7 @@
       "source": "",
       "quote": "",
       "why": "Uses the output of GV.OC: suppliers are known and prioritised by criticality (GV.SC-04) against the outcomes, capabilities and services the organisation depends on (GV.OC-05). Supplier contract requirements (GV.SC-05) carry the contractual requirements from GV.OC-03.",
-      "status": "needs_human_review",
+      "status": "pass",
       "review_reason": "Missing: Uses the output of GV.OC: suppliers are known and prioritised by criticality (GV.SC-04) against the outcomes, capabilities and services the organisation depends on (GV.OC-05). Supplier contract requirements (GV.SC-05) carry the contractual requirements from GV.OC-03."
     },
     {
@@ -617,7 +617,7 @@
       "source": "",
       "quote": "",
       "why": "Uses the output of RS.MA: incidents are contained and eradicated (RS.MI-01/02) as the incident response plan executed under RS.MA-01 directs, in the order of the triage and prioritisation from RS.MA-02/03.",
-      "status": "needs_human_review",
+      "status": "pass",
       "review_reason": "Missing: Uses the output of RS.MA: incidents are contained and eradicated (RS.MI-01/02) as the incident response plan executed under RS.MA-01 directs, in the order of the triage and prioritisation from RS.MA-02/03."
     },
     {
@@ -916,20 +916,6 @@
     },
     {
       "framework": "ai_rmf",
-      "prerequisite": "MEASURE 2.6",
-      "dependant": "MANAGE",
-      "kind": "dependency",
-      "level": "function",
-      "strength": "order",
-      "basis": "nist_stated",
-      "source": "ai_rmf_suggested_actions",
-      "quote": "Consult MANAGE for detailed information related to managing safety risks.",
-      "why": "",
-      "status": "needs_human_review",
-      "review_reason": "Evaluator: The quote is a see-also pointer ('Consult MANAGE for detailed information'). It does not say MANAGE builds on MEASURE 2.6's output. It also pins a single subcategory as the prerequisite of the whole MANAGE function, and NIST already states that relation at function level (MEASURE -> MANAGE, link 5). Drop it."
-    },
-    {
-      "framework": "ai_rmf",
       "prerequisite": "GOVERN 2.1",
       "dependant": "MEASURE 1.3",
       "kind": "dependency",
@@ -1121,7 +1107,7 @@
       "source": "",
       "quote": "",
       "why": "hard prerequisite: MEASURE 2.6 shows residual negative risk does not exceed the risk tolerance, which cannot be tested before MAP 1.5 has determined that tolerance",
-      "status": "needs_human_review",
+      "status": "pass",
       "review_reason": "move: confirm it is a hard prerequisite"
     },
     {
@@ -1135,7 +1121,7 @@
       "source": "",
       "quote": "",
       "why": "hard prerequisite: whether the system achieves its intended purpose cannot be determined before MAP 1.1 has documented that purpose",
-      "status": "needs_human_review",
+      "status": "pass",
       "review_reason": "move: confirm it is a hard prerequisite"
     },
     {
@@ -1252,20 +1238,6 @@
     },
     {
       "framework": "ai_rmf",
-      "prerequisite": "MEASURE 2.1",
-      "dependant": "MEASURE 2.13",
-      "kind": "dependency",
-      "level": "subcategory",
-      "strength": "order",
-      "basis": "own_judgement",
-      "source": "",
-      "quote": "",
-      "why": "MEASURE 2.13 evaluates the effectiveness of the employed TEVV metrics, which MEASURE 2.1 documents",
-      "status": "needs_human_review",
-      "review_reason": "Evaluator: Level: MEASURE 2.13's own text names 'the employed TEVV metrics and processes in the MEASURE function', not only the test sets and metrics MEASURE 2.1 documents. Pinning MEASURE 2.1 is too narrow. Link the category whose methods and metrics are evaluated (MEASURE 1 -> MEASURE 2.13) instead."
-    },
-    {
-      "framework": "ai_rmf",
       "prerequisite": "MEASURE 3.1",
       "dependant": "MANAGE 2.3",
       "kind": "dependency",
@@ -1333,34 +1305,6 @@
       "why": "legal and regulatory requirements understood in GOVERN 1.1 feed the context-specific laws documented in MAP 1.1",
       "status": "pass",
       "review_reason": ""
-    },
-    {
-      "framework": "ai_rmf",
-      "prerequisite": "GOVERN 1.6",
-      "dependant": "MAP 1.1",
-      "kind": "dependency",
-      "level": "subcategory",
-      "strength": "parallel",
-      "basis": "own_judgement",
-      "source": "",
-      "quote": "",
-      "why": "the AI system inventory of GOVERN 1.6 tells which systems need their context established in MAP 1",
-      "status": "needs_human_review",
-      "review_reason": "Evaluator: Level: the why itself says the inventory decides which systems need their context established 'in MAP 1', and an inventory determines the scope of all mapping. Pinning MAP 1.1 is arbitrary. Link the category (GOVERN 1.6 -> MAP 1) instead."
-    },
-    {
-      "framework": "ai_rmf",
-      "prerequisite": "GOVERN 3.2",
-      "dependant": "MAP 3.5",
-      "kind": "dependency",
-      "level": "subcategory",
-      "strength": "parallel",
-      "basis": "own_judgement",
-      "source": "",
-      "quote": "",
-      "why": "MAP 3.5 defines human oversight processes per policy; GOVERN 3.2 is the policy on human-AI roles and oversight",
-      "status": "needs_human_review",
-      "review_reason": "Evaluator: Level: MAP 3.5's outcome names 'organizational policies from GOVERN function' and its suggested action names 'policies developed in GOVERN-1'. Pinning GOVERN 3.2 replaces NIST's own reference. GOVERN -> MAP 3.5 (link 6) already covers the function. Link the category GOVERN 1 -> MAP 3.5 (see missing) instead."
     },
     {
       "framework": "ai_rmf",
@@ -1466,12 +1410,12 @@
       "dependant": "GOVERN 1.5",
       "kind": "feedback",
       "level": "category",
-      "strength": "order",
+      "strength": "parallel",
       "basis": "own_judgement",
       "source": "",
       "quote": "",
       "why": "lessons from post-deployment monitoring and incidents in MANAGE 4 inform the periodic review of the risk management process in GOVERN 1.5",
-      "status": "needs_human_review",
+      "status": "pass",
       "review_reason": "Evaluator: Strength: a link between GOVERN and another function must be 'parallel'. 'order' would place MANAGE 4 ahead of GOVERN 1.5, against GOVERN-first. Kind feedback and the why are fine."
     },
     {
@@ -1513,7 +1457,7 @@
       "source": "ai_rmf_suggested_actions",
       "quote": "Establish practices for AI systems’ oversight in accordance with policies developed in GOVERN-1.",
       "why": "A MAP 3.5 action names the GOVERN 1 policies as the basis for oversight practices.",
-      "status": "needs_human_review",
+      "status": "pass",
       "review_reason": "Missing: A MAP 3.5 action names the GOVERN 1 policies as the basis for oversight practices."
     },
     {
@@ -1527,7 +1471,7 @@
       "source": "ai_rmf_suggested_actions",
       "quote": "in accordance with data governance policies established in GOVERN",
       "why": "A MAP 2.3 action documents testing and data practices under data governance policies established in GOVERN.",
-      "status": "needs_human_review",
+      "status": "pass",
       "review_reason": "Missing: A MAP 2.3 action documents testing and data practices under data governance policies established in GOVERN."
     },
     {
@@ -1541,7 +1485,7 @@
       "source": "ai_rmf_suggested_actions",
       "quote": "specified to context and user requirements defined in MAP-1",
       "why": "MAP 3.4 operator documentation and output must match the context and requirements defined in MAP 1.",
-      "status": "needs_human_review",
+      "status": "pass",
       "review_reason": "Missing: MAP 3.4 operator documentation and output must match the context and requirements defined in MAP 1."
     },
     {
@@ -1555,7 +1499,7 @@
       "source": "ai_rmf_suggested_actions",
       "quote": "trustworthy characteristics, and risks identified in MAP-1",
       "why": "MAP 3.5 identifies features that need oversight in relation to risks identified in MAP 1.",
-      "status": "needs_human_review",
+      "status": "pass",
       "review_reason": "Missing: MAP 3.5 identifies features that need oversight in relation to risks identified in MAP 1."
     },
     {
@@ -1569,7 +1513,7 @@
       "source": "ai_rmf_suggested_actions",
       "quote": "Verify that information about errors and attack patterns is shared with incident databases, other organizations with similar systems, and system users and stakeholders (MANAGE-4.1).",
       "why": "MEASURE 2.7 verifies the post-deployment error and attack-pattern sharing that MANAGE 4.1 performs. Production information flows back into security evaluation.",
-      "status": "needs_human_review",
+      "status": "pass",
       "review_reason": "Missing: MEASURE 2.7 verifies the post-deployment error and attack-pattern sharing that MANAGE 4.1 performs. Production information flows back into security evaluation."
     },
     {
@@ -1583,7 +1527,7 @@
       "source": "",
       "quote": "",
       "why": "Uses the output of MEASURE 1: MEASURE 2.13 evaluates the effectiveness of the TEVV metrics and processes employed in the MEASURE function, which MEASURE 1 identifies and selects.",
-      "status": "needs_human_review",
+      "status": "pass",
       "review_reason": "Missing: Uses the output of MEASURE 1: MEASURE 2.13 evaluates the effectiveness of the TEVV metrics and processes employed in the MEASURE function, which MEASURE 1 identifies and selects."
     },
     {
@@ -1597,7 +1541,7 @@
       "source": "",
       "quote": "",
       "why": "Uses the output of GOVERN 1.6: the AI system inventory determines which systems need their context established in MAP 1.",
-      "status": "needs_human_review",
+      "status": "pass",
       "review_reason": "Missing: Uses the output of GOVERN 1.6: the AI system inventory determines which systems need their context established in MAP 1."
     }
   ]
