@@ -1,5 +1,5 @@
 {
-  "description": "Priority (Critical / High / Medium / Low) of each AI RMF subcategory in the AI RMF profile XLS (its Priority column), from the AI system inventory (GOVERN 1.6, question_rules.json ai_system_inventory). Applied by scripts/ai_priority.py for scoring (score.py), which takes the higher of it and the impact priority (data/common/scoring_rules.json); it never changes which questions are asked. Decided 2026-11-02 (wiki/AI-RMF-model.md).",
+  "description": "AI RMF priority per subcategory, from the client's AI systems sheet (scripts/ai_priority.py; score.py takes the higher of it and the impact priority, data/common/scoring_rules.json). levels: lowest first. band_levels: per criticality band (question_rules.json ai_system_inventory.criticality, same order), the level of each answer; a system's level is the highest of its answers. blank: the level of a blank answer, of a client AI area no system is marked with, or of no inventory. sector_floor: in these sectors, a subcategory reached through an AI area with this impact, and these subcategories, are at least this level (it raises a level, never lowers one). A GOVERN or foundation subcategory (mapping_rules.json foundation) takes the highest level of any system; any other, the highest among the systems marked with an AI area mapped to it.",
   "levels": ["Low", "Medium", "High", "Critical"],
   "band_levels": {
     "Financial loss if it gets things wrong": ["Low", "Low", "Medium", "High"],
@@ -11,16 +11,11 @@
     "What it can act with": ["Low", "Medium", "High"],
     "Most sensitive data it uses": ["Low", "Low", "Medium", "High"]
   },
-  "band_levels_note": "One level per band, in the order of the bands in question_rules.json ai_system_inventory.criticality. A system's criticality is the highest level among its answers.",
   "blank": "High",
-  "blank_note": "A band left blank, a client AI area no inventory system is marked with, or no inventory at all counts as High: not being able to answer is itself a gap.",
   "sector_floor": {
     "sectors": ["healthcare", "manufacturing_ot", "finance"],
     "impact": "people",
     "subcategories": ["MEASURE 2.6"],
-    "level": "High",
-    "note": "Harm to people weighs most in these sectors (loss of life in healthcare and OT, people's money in finance): a subcategory reached through an AI area with a people impact, and MEASURE 2.6 (safety), are at least High. Elsewhere harm is answered per system under harm to people, whose Yes is Critical."
-  },
-  "foundation": "A foundation subcategory (all of GOVERN and mapping_rules.json foundation.subcategories) is organisation-wide: the highest criticality of any system.",
-  "areas": "Any other subcategory: the highest criticality among the systems marked with an AI area with a mapping row on the subcategory. Subcategories not in the client's questionnaire get no priority."
+    "level": "High"
+  }
 }
