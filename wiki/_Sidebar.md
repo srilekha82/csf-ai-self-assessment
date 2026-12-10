@@ -9,6 +9,7 @@
 - [Checking the answers](Checking-the-answers.md)
 - [Scoring](Scoring.md)
 - [Reports](Reports.md)
+- [Roadmap dependencies](Roadmap-dependencies.md)
 
 **Understand**
 - [Architecture](Architecture.md)

@@ -32,6 +32,8 @@ user, report the scripts' summary lines; do not read the client's intake, SoA or
   OK, `--accept`).
 - **Reports (Stage 3):** `/report <run_dir>` (from the accepted profiles: the hub page, one report per framework with
   heatmap and roadmap, in `<run_dir>/report/`).
+- **The roadmap's dependency tree (what comes first):** `/dependencies <csf|ai_rmf>` drafts it for you to review in
+  `data/common/authoring/dependencies.xlsx` and accept (rarely redone).
 
 ## Never
 - Commit `runs/` or copy it into `data/`: it holds client data.

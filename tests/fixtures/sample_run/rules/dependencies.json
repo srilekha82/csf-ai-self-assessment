@@ -1,0 +1,17 @@
+{
+  "description": "A small frozen dependency tree for the report tests: links among the sample's outcomes that leave its phases and order as they are, and show each kind of path line.",
+  "links": [
+    {"framework": "csf", "prerequisite": "GV", "dependant": "PR", "kind": "dependency", "level": "function",
+     "strength": "parallel", "basis": "nist_stated", "source": "csf_2_0",
+     "quote": "informs how an organization will implement the other five Functions", "why": "", "decided_by": "maintainer"},
+    {"framework": "csf", "prerequisite": "PR.DS", "dependant": "RC.RP", "kind": "dependency", "level": "category",
+     "strength": "order", "basis": "own_judgement", "source": "", "quote": "",
+     "why": "uses the output of PR.DS: recovery restores from the backups data security keeps", "decided_by": "maintainer"},
+    {"framework": "csf", "prerequisite": "RC", "dependant": "GV.PO-01", "kind": "feedback", "level": "function",
+     "strength": "order", "basis": "own_judgement", "source": "", "quote": "",
+     "why": "lessons from recovery improve the cybersecurity policy", "decided_by": "maintainer"},
+    {"framework": "ai_rmf", "prerequisite": "GOVERN", "dependant": "MANAGE", "kind": "dependency", "level": "function",
+     "strength": "parallel", "basis": "nist_stated", "source": "ai_rmf_profile_template",
+     "quote": "as defined by the govern function", "why": "", "decided_by": "maintainer"}
+  ]
+}

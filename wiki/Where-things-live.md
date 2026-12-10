@@ -31,7 +31,10 @@ lines); this page says where to look.
 | `common/suggested_teams.json` | The Suggested team column: teams per CSF and AI RMF category |
 | `common/sheet_specs.json` | Columns and allowed values of every review sheet |
 | `common/scoring_rules.json` | Scoring: what each level needs, lowering, priority, targets, the profile columns and wording ([Scoring](Scoring.md)) |
-| `common/roadmap_rules.json` | Reports: phases, top gaps, dependencies, heatmap bands, the columns read, the page wording ([Reports](Reports.md)) |
+| `common/roadmap_rules.json` | Reports: phases, top gaps, dependency rules (sources, max listed), heatmap bands, the columns read, the page wording ([Reports](Reports.md)) |
+| `common/dependencies.json` | The accepted dependency tree the roadmap reads ([Roadmap dependencies](Roadmap-dependencies.md)) |
+| `common/authoring/dependencies.xlsx`, `dependencies_draft.json` | The drafted tree under review |
+| `common/dependency_build/` | `judgement_log/` (each draft as handed in, each accept; write-once) and `audit.jsonl`; `work/` (the drafter's input, built from the core JSON) is temporary |
 | `common/report_style.json` | Colours, fills and fonts of the profiles and the report pages |
 | `common/prefill_rules.json` | Stage 2 prefill: the SoA template's columns and how other SoAs (Excel, CSV, Word) are read; what lands on a CSF row, the nudges from the client's answers and the shading; the prefill questions |
 

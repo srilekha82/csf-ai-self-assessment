@@ -8,7 +8,7 @@ Why:       the profiles are long spreadsheets. The pages show where the organisa
 Called by: /report, or from the shell
 Input:     <run_dir>/csf_profile_<Org>_self_rated.xlsx and ai_rmf_profile_<Org>_self_rated.xlsx (score.py --accept),
            nothing else of the run; data/common/roadmap_rules.json, report_style.json, scoring_rules.json
-           (target_levels and the wording it reads back); templates/report/ (the page layouts, style and script)
+           (target_levels and the wording it reads back), dependencies.json; templates/report/ (the page layouts, style and script)
 Output:    <run_dir>/report/: hub_<Org>_self_rated.html, csf_report_<Org>_self_rated.html,
            ai_rmf_report_<Org>_self_rated.html, and copies of the two profiles the pages link to. A rerun replaces them.
 
@@ -269,6 +269,7 @@ def roadmap_html(framework: str, steps: list, rules: dict) -> str:
                     ("owner", esc(c["owner"] or texts["not_named"])),
                     ("todo", esc(todo)), ("proves", esc(c["proves"])),
                     ("references", esc(c["references"] or texts["none"])), ("notes", esc(o["notes"]))]
+            rows += [(k, esc(s.get("path", {}).get(k, ""))) for k in ("builds_on", "needed_by", "revisit_when", "improves")]
             dl = "".join(f'<dt>{esc(labels[k])}</dt><dd>{v}</dd>' for k, v in rows if v)
             title = texts["step_title"].format(**{"id": s["id"], "from": s["from"], "to": s["to"]})
             out.append(f'<article class="step" id="{step_anchor(s)}" style="border-left-color:{lc[str(s["to"])]}">'

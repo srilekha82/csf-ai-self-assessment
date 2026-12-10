@@ -265,6 +265,52 @@
          "in_json": false,
          "help": "Do not edit. agent, or human once you changed the subcategory in this sheet."}
       ]
+    },
+    "dependencies": {
+      "xlsx": "DEPENDENCIES_XLSX", "json": "DEPENDENCIES_DRAFT", "audit": "DEPENDENCY_BUILD",
+      "sheet": "Links", "decision": "json", "list_key": "links", "key": null, "freeze": "D2",
+      "json_description": "The drafted dependency tree under review (scripts/record_dependencies.py record writes it; sheet_io.py import dependencies reads your edits back; record_dependencies.py accept saves it as data/common/dependencies.json). Each link as in dependencies.json, plus status and review_reason.",
+      "columns": [
+        {"key": "framework", "header": "Framework", "type": "enum", "required": true, "width": 9,
+         "allowed": ["csf", "ai_rmf"], "help": "csf or ai_rmf: both sides are of this framework."},
+        {"key": "prerequisite", "header": "Prerequisite", "type": "text", "required": true, "width": 13,
+         "help": "What comes first: a function (GV, MAP), a category (ID.AM, MAP 1) or a subcategory (ID.AM-01, MAP 1.5). A function or category covers every subcategory under it."},
+        {"key": "dependant", "header": "Dependant", "type": "text", "required": true, "width": 13,
+         "help": "What builds on it (feedback: what it improves). Same forms as Prerequisite."},
+        {"key": "kind", "header": "Kind", "type": "enum", "required": true, "width": 11,
+         "allowed": ["dependency", "feedback"],
+         "help": "dependency: a forward link, it orders the roadmap. feedback: lessons or monitoring that improve the other side (a loop); shown as Improves, never orders."},
+        {"key": "level", "header": "Level", "type": "enum", "required": true, "width": 11,
+         "allowed": ["function", "category", "subcategory"],
+         "help": "The broader side's level. The check refuses a level that does not match the ids."},
+        {"key": "strength", "header": "Strength", "type": "enum", "required": true, "width": 9,
+         "allowed": ["parallel", "order", "move"],
+         "help": "parallel: nothing moves; the dependant step says Revisit when (GOVERN's links). order: the prerequisite first within a phase (the default). move: the prerequisite is pulled up to the dependant's phase; only for a hard prerequisite, and only once you confirm it here (set pass)."},
+        {"key": "basis", "header": "Basis", "type": "enum", "required": true, "width": 13,
+         "allowed": ["nist_stated", "own_judgement"],
+         "help": "nist_stated: a NIST text names the other side (Source and Quote). own_judgement: our reasoning (Why)."},
+        {"key": "source", "header": "Source", "type": "text", "required": false, "width": 16,
+         "help": "nist_stated only: one of roadmap_rules.json dependency_rules sources (ai_rmf_outcome, ai_rmf_suggested_actions, ai_rmf_profile_template, ai_rmf_1_0, csf_2_0)."},
+        {"key": "quote", "header": "Quote", "type": "text", "required": false, "width": 40,
+         "help": "nist_stated only: NIST's words that name the other side. The check must find them in the source."},
+        {"key": "why", "header": "Why", "type": "text", "required": false, "width": 45,
+         "help": "own_judgement: why the dependant builds on the prerequisite, e.g. 'uses the output of ID.AM: you protect what you know you have'. One line."},
+        {"key": "status", "header": "Status", "type": "enum", "required": false, "width": 14,
+         "allowed": ["pass", "needs_human_review"],
+         "help": "pass once you agree with the link. Every link must be pass before accept."},
+        {"key": "review_reason", "header": "Why flagged", "type": "text", "required": false, "width": 40,
+         "help": "Do not edit. Why the link needs your review: the evaluator's reason, a failed check, a move to confirm, or 'Missing:' for a link the evaluator says should exist."}
+      ],
+      "readme": [
+        "The roadmap's dependency tree for review: one line per link, prerequisite -> dependant.",
+        "Filter Status = needs_human_review for what needs you. Check each link: is the direction right, is the strength right, does the quote or the why hold?",
+        "To change a link, edit its line; to drop one, delete its line; to add one, add a line (Framework, Prerequisite, Dependant, Kind, Level, Strength, Basis, then Source and Quote or Why). Set Status to pass once you agree.",
+        "After editing, run",
+        "  .venv/bin/python ./scripts/sheet_io.py import dependencies",
+        "  .venv/bin/python ./scripts/record_dependencies.py check --draft",
+        "  .venv/bin/python ./scripts/record_dependencies.py accept",
+        "accept refuses until every check passes and every link is pass. wiki/Roadmap-dependencies.md explains the links."
+      ]
     }
   }
 }

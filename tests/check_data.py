@@ -291,3 +291,33 @@ class PrefillRules(unittest.TestCase):
                 for key, allowed in n.get("when", {}).items():
                     self.assertEqual(key, "ai_in_use")
                     self.assertTrue(set(allowed) <= gate)
+
+
+class DependencyTree(unittest.TestCase):
+    def test_the_accepted_tree_passes_every_check(self):
+        """Real ids, levels that match them, no cycle, every NIST-stated quote found in its source, a why for the rest
+        (record_dependencies.py check)."""
+        import dependencies
+        from config import ROADMAP_RULES
+        rules = json.loads(ROADMAP_RULES.read_text())["dependency_rules"]
+        self.assertEqual(dependencies.check(dependencies.load(), rules), [])
+
+
+class ProfileTemplateOutcomes(unittest.TestCase):
+    """Both profile templates carry NIST's outcome text exactly as the core JSON has it (csf2_core.json,
+    ai_rmf_core.json): one wording for the questions, the profiles and the reports."""
+
+    def test_template_outcomes_match_the_core_json(self):
+        import openpyxl
+        core = {
+            "csf": ({x["subcategory_id"]: x["subcategory_text"]
+                     for x in json.loads(OPT.CSF_CORE.read_text())["subcategories"]}, "CSF Outcome Description"),
+            "ai_rmf": ({x["subcategory_id"]: x["outcome"] for f in json.loads(OPT.AI_CORE.read_text())["functions"]
+                        for x in f["subcategories"]}, "Outcome Description"),
+        }
+        for spec, (texts, header) in core.items():
+            ws = openpyxl.load_workbook(OPT.PROFILE_TEMPLATES[spec])[OPT.PROFILE_SHEETS[spec]]
+            col = [c.column for c in ws[1] if c.value == header][0]
+            rows = {str(ws.cell(r, 1).value or "").strip(): ws.cell(r, col).value for r in range(2, ws.max_row + 1)}
+            wrong = [sid for sid, text in rows.items() if sid in texts and text != texts[sid]]
+            self.assertEqual(wrong, [], f"{spec}: outcome text differs from the core JSON")

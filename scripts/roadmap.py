@@ -5,7 +5,8 @@ Why:       the reports show where each outcome stands and what to do next. The s
            crossed, phased by priority, prerequisites first), so the same profiles always give the same roadmap.
 Called by: report.py (imported, never run)
 Input:     <run_dir>/csf_profile_<Org>_self_rated.xlsx and ai_rmf_profile_<Org>_self_rated.xlsx (written by
-           score.py --accept); data/common/roadmap_rules.json (phases, priorities, dependencies, the columns read);
+           score.py --accept); data/common/roadmap_rules.json (phases, priorities, the columns read, the texts);
+           data/common/dependencies.json (the accepted dependency tree, through dependencies.py);
            data/common/report_style.json (function colours, the review fills); data/common/scoring_rules.json
            (target_levels, and the wording of the cells it parses)
 Output:    - (data for report.py)
@@ -16,11 +17,17 @@ marks a lowered level or a level 4 claim (report_style.json review_fills).
 
 Steps: one per level crossed, from the current level to the target, for every counted subcategory below its target
 (joined rows each get their own). A CSF outcome whose External AI answer (Considerations) is below the outcome's
-target gets its own steps too, from that level, as "<id> (External AI)" with the outcome's priority. The first step goes in its priority's first phase, each later step one phase on,
-and the last phase holds the rest. A prerequisite (roadmap_rules.json dependencies) moves up: for a dependant's step
-to level L, every prerequisite step to level L or below is moved to that step's phase if it was later. Order: phase,
-then priority, then gap (largest first), then framework and profile order; within a phase a prerequisite's steps come
-before its dependant's.
+target gets its own steps too, from that level, as "<id> (External AI)" with the outcome's priority. The first step
+goes in its priority's first phase, each later step one phase on, and the last phase holds the rest. Order: phase, then
+priority, then gap (largest first), then framework and profile order.
+
+The dependency tree (dependencies.py) never delays a step. Its links are expanded to the outcomes with steps. An
+External AI step takes no part in them: it builds on its own CSF outcome, the control that counters the threat, with
+the strength in roadmap_rules.json dependency_rules external_ai (so a missing control is built first). A `move` link pulls the prerequisite up: for a dependant's step to level L,
+every prerequisite step to level L or below moves to that step's phase if it was later. `move` and `order` links put
+the prerequisite's steps first within a phase. `parallel` links change nothing but the dependant's "Revisit when".
+Feedback links order nothing; they are shown as "Improves". Each step carries its path: Builds on, Needed by, Revisit
+when, Improves (roadmap_rules.json texts).
 """
 
 import heapq
@@ -32,7 +39,8 @@ from pathlib import Path
 import openpyxl
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import PROFILE_SHEETS, REPORT_STYLE, ROADMAP_RULES, SCORING_RULES, run_file  # noqa: E402
+import dependencies as D  # noqa: E402
+from config import DEPENDENCIES, PROFILE_SHEETS, REPORT_STYLE, ROADMAP_RULES, SCORING_RULES, run_file  # noqa: E402
 
 FRAMEWORKS = ("csf", "ai_rmf")
 
@@ -40,45 +48,17 @@ CSF_SUB, CSF_CAT, CSF_FN = re.compile(r"^[A-Z]{2}\.[A-Z]{2}-\d{2}$"), re.compile
 AI_SUB, AI_CAT = re.compile(r"^([A-Z]+) (\d+)\.(\d+)$"), re.compile(r"^([A-Za-z]+)\s*(\d+)$")
 
 
-def load_rules(roadmap=None, style=None, scoring=None) -> dict:
-    """The three rule files as one dict: roadmap, style, scoring. Paths default to the real files (tests pass frozen
-    copies)."""
+def load_rules(roadmap=None, style=None, scoring=None, dependencies=None) -> dict:
+    """The rule files as one dict: roadmap, style, scoring, and the dependency links. Paths default to the real files
+    (tests pass frozen copies)."""
     rules = {"roadmap": json.loads(Path(roadmap or ROADMAP_RULES).read_text()),
              "style": json.loads(Path(style or REPORT_STYLE).read_text()),
-             "scoring": json.loads(Path(scoring or SCORING_RULES).read_text())}
-    cycle = dependency_cycle(rules["roadmap"]["dependencies"])
+             "scoring": json.loads(Path(scoring or SCORING_RULES).read_text()),
+             "dependencies": D.load(dependencies or DEPENDENCIES)}
+    cycle = D.cycle(rules["dependencies"])
     if cycle:
-        raise ValueError(f"roadmap_rules.json dependencies form a cycle: {' -> '.join(cycle)}")
+        raise ValueError(f"dependencies.json: the dependency links form a cycle: {' -> '.join(cycle)}")
     return rules
-
-
-def dependency_cycle(deps: list) -> list:
-    """A cycle in the prerequisite links, as a list of ids, or []."""
-    graph = {}
-    for d in deps:
-        graph.setdefault(d["prerequisite"], []).append(d["dependant"])
-    state, path = {}, []
-
-    def visit(n):
-        state[n] = 1
-        path.append(n)
-        for m in graph.get(n, []):
-            if state.get(m) == 1:
-                return path[path.index(m):] + [m]
-            if not state.get(m):
-                found = visit(m)
-                if found:
-                    return found
-        state[n] = 2
-        path.pop()
-        return []
-
-    for n in list(graph):
-        if not state.get(n):
-            found = visit(n)
-            if found:
-                return found
-    return []
 
 
 def text(value) -> str:
@@ -256,13 +236,14 @@ def build_roadmap(outcomes: list, rules: dict) -> list:
     by_id = {}
     for s in steps:
         by_id.setdefault(s["id"], []).append(s)
-    deps = [d for d in rm["dependencies"] if d["prerequisite"] in by_id and d["dependant"] in by_id]
+    pairs = step_links(outcomes, rules.get("dependencies", []), set(by_id), rm["dependency_rules"]["external_ai"])
+    moves = [(p, d) for p, d, link in pairs if link["kind"] == "dependency" and link["strength"] == "move"]
     changed = True
     while changed:        # a move can make a prerequisite's own prerequisite move too
         changed = False
-        for d in deps:
-            for dep_step in by_id[d["dependant"]]:
-                for pre in by_id[d["prerequisite"]]:
+        for pre_id, dep_id in moves:
+            for dep_step in by_id[dep_id]:
+                for pre in by_id[pre_id]:
                     if pre["to"] <= dep_step["to"] and pre["phase_ix"] > dep_step["phase_ix"]:
                         pre["phase_ix"] = dep_step["phase_ix"]
                         changed = True
@@ -271,14 +252,74 @@ def build_roadmap(outcomes: list, rules: dict) -> list:
         o = s["outcome"]
         return (s["phase_ix"], prio.get(o["priority"], len(prio)), -o["gap"], fw_rank[s["framework"]], o["row"], s["to"])
 
+    first = [{"prerequisite": p, "dependant": d} for p, d, link in pairs
+             if link["kind"] == "dependency" and link["strength"] in ("order", "move")]
     ordered = []
     for ix in range(len(phases)):
         group = sorted((s for s in steps if s["phase_ix"] == ix), key=key)
-        ordered += prerequisites_first(group, deps, key)
+        ordered += prerequisites_first(group, first, key)
     for s in ordered:
         s["phase"] = phases[s.pop("phase_ix")]
         s["content"] = step_content(s["outcome"], s["to"], rules)
+    add_paths(ordered, pairs, rules)
     return ordered
+
+
+def step_links(outcomes: list, links: list, with_steps: set, external: dict) -> list:
+    """[(prerequisite step id, dependant step id, link)] of every link between two outcomes that have steps (feedback
+    links: the dependant only needs to be counted). External AI steps take no part in the tree's links: each builds on
+    its own CSF outcome, the control that counters the threat (roadmap_rules.json dependency_rules external_ai)."""
+    own = {o["id"]: o["framework"] for o in outcomes if "outcome_id" not in o}
+    out = []
+    for link in links:
+        fw = link["framework"]
+        pres = [i for i in with_steps if own.get(i) == fw and D.covers(fw, link["prerequisite"], i)]
+        if not pres:
+            continue
+        pool = own if link["kind"] == "feedback" else with_steps
+        deps = [i for i in pool if own.get(i) == fw and D.covers(fw, link["dependant"], i)]
+        out += [(p, d, link) for p in pres for d in deps if p != d]
+    out += [(o["outcome_id"], o["id"], external) for o in outcomes
+            if "outcome_id" in o and o["outcome_id"] in with_steps and o["id"] in with_steps]
+    return sorted(out, key=lambda x: (x[0], x[1]))
+
+
+def add_paths(steps: list, pairs: list, rules: dict) -> None:
+    """s["path"]: the step's Builds on (per step), and on an outcome's first step its Needed by, Revisit when and
+    Improves (roadmap_rules.json texts)."""
+    texts = rules["roadmap"]["texts"]
+    limit = rules["roadmap"]["dependency_rules"]["max_listed"]
+    phase_label = {p["id"]: p["label"] for p in rules["roadmap"]["phases"]["order"]}
+    by_id = {}
+    for s in steps:
+        by_id.setdefault(s["id"], []).append(s)
+
+    def listed(items: list) -> str:
+        items = list(dict.fromkeys(items))
+        extra = len(items) - limit
+        return "; ".join(items[:limit] + ([texts["and_more"].format(n=extra)] if extra > 0 else []))
+
+    orders = [(p, d) for p, d, link in pairs if link["kind"] == "dependency" and link["strength"] != "parallel"]
+    for s in steps:
+        mine = sorted(by_id[s["id"]], key=lambda t: t["to"])
+        builds = []
+        for pre_id, dep_id in orders:
+            if dep_id != s["id"]:
+                continue
+            pre_steps = sorted(by_id[pre_id], key=lambda t: t["to"])
+            earlier = [t for t in pre_steps if t["to"] <= s["to"]]
+            pre = earlier[-1] if earlier else pre_steps[0]
+            builds.append(texts["builds_on_item"].format(**{"id": pre_id, "from": pre["from"], "to": pre["to"],
+                                                            "phase": phase_label[pre["phase"]]}))
+        path = {"builds_on": listed(builds)}
+        if s is mine[0]:
+            path["needed_by"] = listed([d for p, d in orders if p == s["id"]])
+            revisit = [texts["revisit_item"].format(id=p, level=by_id[p][0]["outcome"]["target"])
+                       for p, d, link in pairs if d == s["id"] and link["kind"] == "dependency"
+                       and link["strength"] == "parallel"]
+            path["revisit_when"] = f"{listed(revisit)}: {texts['revisit_note']}" if revisit else ""
+            path["improves"] = listed([d for p, d, link in pairs if p == s["id"] and link["kind"] == "feedback"])
+        s["path"] = {k: v for k, v in path.items() if v}
 
 
 def prerequisites_first(group: list, deps: list, key) -> list:

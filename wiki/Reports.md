@@ -58,23 +58,32 @@ outcome at its target for CSF can still have External AI steps: in the sample, I
 External AI, so it gets 1 to 2 (0-3 months) and 2 to 3 (3-6 months). The hub's External AI key point links to the first
 step. The wording is in `roadmap_rules.json` `texts` (`external_step_*`).
 
-**Prerequisites** (`dependencies`, each marked NIST-stated or own judgement; **empty for now**: the links drafted
-first were single picks where NIST names a whole function, so they were removed until a full dependency tree is
-drafted and reviewed. Until then steps are ordered by priority and gap only.) For a dependant's step to level L, every
-prerequisite step to level L or below moves up to that step's phase if it was later; within a phase the prerequisite
-comes first. Otherwise steps are ordered by priority, then gap (largest first), then CSF before AI RMF and profile
-order. A cycle in the links stops the script.
+**Dependencies** come from the accepted dependency tree, `data/common/dependencies.json`
+([Roadmap dependencies](Roadmap-dependencies.md); empty until the first tree is accepted, and then steps are ordered by
+priority and gap only). A link never delays a step. `move`: for a dependant's step to level L, every prerequisite step
+to level L or below moves up to that step's phase if it was later. `move` and `order`: within a phase the prerequisite
+comes first. `parallel` (GOVERN's links) and `feedback` links change no phase and no order. An External AI step takes no part in the
+tree's links: External AI is a threat from AI used by others, countered by its own CSF outcome, so the step builds on
+that outcome (`dependency_rules.external_ai`, a `move`): where the control is below the level the step aims for, its
+steps are pulled up and built first; where it is in place, the step builds on nothing. Otherwise steps are
+ordered by priority, then gap (largest first), then CSF before AI RMF and profile order. A cycle in the links stops
+the script.
 
 Each step shows the outcome, the level from and to, the priority, the owner (CSF: Target Roles; AI RMF: who does it,
 from Current State), what to do (the step level's requirement, `scoring_rules.json` `target_levels`, then Target
 Practices or Target State), what proves it (the step level's evidence; on the last step also the row's own evidence
-line), the references (CSF: Target references; AI RMF: the CIS line) and the Notes.
+line), the references (CSF: Target references; AI RMF: the CIS line) and the Notes. Then its path, from the tree:
+"Builds on" (the prerequisite steps it uses, with their level and phase), and on the outcome's first step "Needed by"
+(the outcomes that build on it), "Revisit when" (a GOVERN outcome not yet at its target: "GV.PO-01 reaches level 3:
+check this step against it and fix any difference") and "Improves" (feedback). Each lists up to
+`dependency_rules.max_listed` ids, then "and n more".
 
 ## Changing the rules
-Phases, the first phase per priority, the number of top gaps, the prerequisite links, the heatmap colour bands, the
+Phases, the first phase per priority, the number of top gaps, the dependency rules, the heatmap colour bands, the
 profile columns read and every wording on the pages are in `data/common/roadmap_rules.json`; colours and fonts in
 `data/common/report_style.json`; the page layouts in `templates/report/`. The tests read a frozen copy of the rules
-(`tests/fixtures/sample_run/rules/`), so tuning the real files does not break them.
+(`tests/fixtures/sample_run/rules/`, with a small dependency tree), so tuning the real files does not break them.
+The tree itself is changed only through review ([Roadmap dependencies](Roadmap-dependencies.md)).
 
 ## Run it
 With Claude: `/report runs/<Org>_<date>`.

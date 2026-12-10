@@ -65,6 +65,26 @@
     "refresh_threshold_days": 90,
     "notes": "Primary question-content source for the AI RMF banks (72 subcategories with Suggested Actions). Freshness: each AI output records the SHA-256 of the sources it was built from; check_freshness.py --ai-bank compares them with the files on disk."
   },
+  "ai/source/NIST.AI.100-1.pdf": {
+    "last_refreshed": "2026-12-10",
+    "source": "NIST AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), January 2023",
+    "download_url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
+    "download_instructions": "Download the PDF and save as data/ai/source/NIST.AI.100-1.pdf",
+    "version": "AI RMF 1.0",
+    "is_placeholder": false,
+    "sha256": "7576edb531d9848825814ee88e28b1795d3a84b435b4b797d3670eafdc4a89f1",
+    "notes": "Quoted by NIST-stated links of the roadmap's dependency tree (section 5, how the functions relate). A US government work, committed."
+  },
+  "csf/source/NIST.CSWP.29.pdf": {
+    "last_refreshed": "2026-12-10",
+    "source": "NIST CSWP 29, The NIST Cybersecurity Framework (CSF) 2.0, February 26, 2024",
+    "download_url": "https://nvlpubs.nist.gov/nistpubs/CSWP/NIST.CSWP.29.pdf",
+    "download_instructions": "Download the PDF and save as data/csf/source/NIST.CSWP.29.pdf",
+    "version": "CSF 2.0",
+    "is_placeholder": false,
+    "sha256": "3c31f46fee98cac0c4323453e5109291a213b4de7fef8c058af9bf67f717433c",
+    "notes": "Quoted by NIST-stated links of the roadmap's dependency tree (section 2, how the functions relate). A US government work, committed."
+  },
   "ai/source/CIS_Controls_v8.1_AI_and_LLM_Companion_Guide_April_2026.pdf": {
     "last_refreshed": "2026-10-14",
     "source": "CIS Controls v8.1 AI and LLM Companion Guide v1.0 (April 2026)",
@@ -106,7 +126,7 @@
     "record_count": null,
     "is_placeholder": false,
     "refresh_threshold_days": null,
-    "notes": "NIST's own template, emptied: sheet 'Current and Target Profile', 19 columns, CSF ids and outcomes; no answers or author metadata. Stage 2 fills a copy per run."
+    "notes": "NIST's own template, emptied: sheet 'Current and Target Profile', 19 columns, CSF ids and outcomes (outcome text as csf2_core.json has it; GV.OC-04 corrected); no answers or author metadata. Stage 2 fills a copy per run."
   },
   "question_banks": {
     "csf_max_age_days": 365,
