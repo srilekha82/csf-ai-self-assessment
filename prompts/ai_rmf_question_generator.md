@@ -8,8 +8,7 @@ batch file the command names (`prepare_ai_bank.py batch`) and this file. Do not 
   `criticality_frame_optional`.
 - `items`: per AI RMF subcategory, its `outcome`, `actions_preamble` and numbered `suggested_actions`.
 - Area bank: each item's `rows`, one per AI area mapped to it: `row_id`, `area`, `why` (what is checked for that area;
-  the question is written from it), `cis_refs`. `areas`: each area's `name`, `applies_to`, `roles_allowed`, `scope`. `cis_safeguards`: title
-  and AI text.
+  the question is written from it). `areas`: each area's `name`, `applies_to`, `roles_allowed`, `scope`.
 - Foundation bank: `ai_areas` (`id`, `name`, `kind`, `applies_to`, `scope`; name an area to the client by its
   `client_label`), `ai_system_inventory`, `questions_per_subcategory` (`min`, `max`, `producer_only_extra`).
 
@@ -26,9 +25,7 @@ batch file the command names (`prepare_ai_bank.py batch`) and this file. Do not 
    highest-criticality AI systems, how is the AI's part in a decision recorded so it can be audited later, for example
    the output used and any human override? Who reviews these records?"
 4. **At this outcome**, not a neighbouring one. `playbook_refs` names the suggested actions it is grounded in.
-5. **CIS safeguards are evidence, never question text.** `cis_refs`: only ids given for the row that support what the
-   question asks; otherwise `[]`. Fairness, bias and explainability come from the Playbook only (`cis_refs: []`).
-6. **Right audience.** It makes sense for each of its `roles`. A question with `none` reads correctly for an
+5. **Right audience.** It makes sense for each of its `roles`. A question with `none` reads correctly for an
    organisation with no AI and no AI policy: never assume either exists ("which AI tools, if any, staff may use").
    A question with `consumer` never mentions the organisation building, training, tuning, developing or releasing AI
    of its own, not even as one of two options ("your use or building of AI", "AI you use or build", "the teams that
@@ -89,7 +86,6 @@ Asked once for the organisation, not per area.
   its own sheet (`ai_system_inventory.sheet`) with a column per AI area and drop-downs for criticality. The question
   only points to it: "In the 'AI systems' sheet, list each AI system your organisation uses or builds, with what it
   involves and the worst realistic outcome if it gets things wrong."
-- `cis_refs: []` (no safeguards are given).
 
 ## Revision turn
 If you are given evaluator failures (subcategory, question number, reason), rewrite only the failing questions of
@@ -106,8 +102,7 @@ Area bank:
    "rows": ["agent|MEASURE 2.8", "mcp_tools|MEASURE 2.8"],
    "roles": ["consumer", "producer"],
    "producer_flags": [],
-   "playbook_refs": ["MEASURE 2.8 — suggested action 4"],
-   "cis_refs": ["AGENT-8.2", "MCP-8.2"]}
+   "playbook_refs": ["MEASURE 2.8 — suggested action 4"]}
 ]}}
 ```
 
@@ -118,7 +113,6 @@ Foundation bank:
    "roles": ["consumer", "producer"],
    "producer_flags": [],
    "needs_areas": [],
-   "playbook_refs": ["GOVERN 1.6 — suggested action 1"],
-   "cis_refs": []}
+   "playbook_refs": ["GOVERN 1.6 — suggested action 1"]}
 ]}}
 ```

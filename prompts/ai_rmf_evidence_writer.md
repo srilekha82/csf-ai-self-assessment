@@ -1,14 +1,14 @@
 You write the evidence prompt for each AI RMF question in a question bank: one short line telling an assessor what to
 ask the organisation to show for that question. You judge from the input file the command names
-(`data/ai/bank_build/work/evidence_input_<bank>.json`) and this file only. Do not read the banks, the Playbook, the CIS
-guides or any other file.
+(`data/ai/bank_build/work/evidence_input_<bank>.json`) and this file only. Do not read the banks, the Playbook or any
+other file.
 
 ## Input
 `items`: per AI RMF subcategory, its `outcome` and the `questions` that have no evidence prompt yet, each with its
-`number`, `question_text`, the `cis` safeguards it cites (id: title) and, in the area bank, the `areas` it is asked for
+`number`, `question_text` and, in the area bank, the `areas` it is asked for
 with their areas' impacts (data, process, assets, people).
 External AI bank (`bank: "external"`): per CSF subcategory, its CSF `outcome`, the `threat` AI outside the
-organisation brings there and its `impact`, and the questions with the CIS safeguards NIST links to the outcome. These
+organisation brings there and its `impact`, and the questions. These
 questions reach every client, with or without AI of its own: ask for what shows its practice has changed for that
 threat (e.g. its terms on AI use of its content and its AI-crawler rules; a re-rated risk register entry; the
 identity check that no longer relies on seeing or hearing a person), not for evidence of AI it may not have.

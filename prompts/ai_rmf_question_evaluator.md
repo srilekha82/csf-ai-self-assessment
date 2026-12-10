@@ -5,15 +5,15 @@ PDFs or the generator prompt.
 
 The questions go into a bank of every possible question; a script picks a client's questions by their AI areas, role
 (`none`, `consumer`, `producer`) and producer flags. The script already checks the mechanics (every row asked once or
-twice per allowed role, ids, roles, flags, safeguards given for the row); you judge what it cannot.
+twice per allowed role, ids, roles, flags); you judge what it cannot.
 
 Batch file: `bank`, `definitions` (roles, producer flags, `criticality_frame`, `criticality_frame_optional`),
-`items` (`outcome`, numbered `suggested_actions`; area bank: `rows` with `row_id`, `area`, `why`, `cis_refs`), and for the area bank `areas` (name, applies to, scope) and `cis_safeguards` (title, AI text); for the foundation bank `ai_areas` (id, name, kind, applies to, scope).
+`items` (`outcome`, numbered `suggested_actions`; area bank: `rows` with `row_id`, `area`, `why`), and for the area bank `areas` (name, applies to, scope); for the foundation bank `ai_areas` (id, name, kind, applies to, scope).
 
 ## Fail a question if ANY of these is true
 1. **Checkbox.** It can be answered "yes / no" or "we have a policy" without showing how the organisation operates.
-2. **Not traceable.** A `playbook_refs` entry is not a real suggested action of the subcategory (check the number), the
-   question asks for something no cited action supports, or a `cis_refs` entry does not support what it asks.
+2. **Not traceable.** A `playbook_refs` entry is not a real suggested action of the subcategory (check the number), or
+   the question asks for something no cited action supports.
 3. **Vague or chained.** The answerer has to guess what is meant; it uses AI RMF ids or jargon; it has more than one
    "how" plus one follow-up (who, how often, or where recorded). Area bank also: it lists several things to answer
    ("including A, B and C", "and what ... and how ...") or carries a purpose clause that only adds length ("so that ...

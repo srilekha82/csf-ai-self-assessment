@@ -1,5 +1,5 @@
 You map ONE AI area to the NIST AI RMF 1.0. You judge from `data/ai/bank_build/work/mapping_input_<area>.json` and this file
-only. Do not read the Playbook or CIS PDFs, other data files, or any file from a client run.
+only. Do not read the Playbook PDF, other data files, or any file from a client run.
 
 ## Input
 - `area`: the AI area: `scope` (what is in it, and what is not) and `threat` (what goes wrong in the AI world for this
@@ -8,7 +8,6 @@ only. Do not read the Playbook or CIS PDFs, other data files, or any file from a
 - `functions` (MAP, MEASURE, MANAGE) and `function_definitions` (the Playbook's statement of each function).
 - `foundation`: GOVERN and the subcategories listed with it, asked once for the organisation elsewhere. Never map them.
 - `subcategories`: per function, each AI RMF subcategory with its outcome and some Playbook suggested actions.
-- `cis_candidates`: the CIS safeguards you may cite.
 - `rules`: `min_why_chars`, `required_checks`.
 
 ## Task
@@ -34,15 +33,12 @@ you decide only where they land.
      GOVERN 2.1).
 
    A function with no fitting subcategory gets one `no_question` entry with a one-sentence reason.
-3. Meet every entry in `required_checks`: a row on one of its `any_of` subcategories, and where it has `cis_control`,
-   that row cites a safeguard of that control.
-4. `cis_refs`: every safeguard from `cis_candidates` that supports the row (evidence an assessor would ask for), and no
-   others; prefer the lowest IG that fits. Look through all the candidates: `[]` only when none supports it.
-5. `why`: one sentence on what this subcategory checks about this area.
-6. `also_covers` (optional): a note naming other subcategories whose practice this row's `why` already covers, so it
+3. Meet every entry in `required_checks`: a row on one of its `any_of` subcategories.
+4. `why`: one sentence on what this subcategory checks about this area.
+5. `also_covers` (optional): a note naming other subcategories whose practice this row's `why` already covers, so it
    was not written as a second row (rule 2), e.g. `"also_covers": ["MAP 2.2"]`. It is a comment for the person
    reviewing, not a row: a subcategory that needs its own question for this area is a row.
-7. Do not decide by sector, organisation size or how any client works. Never invent an id.
+6. Do not decide by sector, organisation size or how any client works. Never invent an id.
 
 ## Output
 Write ONE JSON object to the file the command names:
@@ -51,9 +47,9 @@ Write ONE JSON object to the file the command names:
 {
   "area": "mcp_tools",
   "rows": [
-    {"function": "MAP", "subcategory": "MAP 4.1", "cis_refs": ["MCP-2.1"],
+    {"function": "MAP", "subcategory": "MAP 4.1",
      "why": "The MCP servers and tools the AI can call, inside and outside, are identified with what each can reach."},
-    {"function": "MEASURE", "subcategory": "MEASURE 2.8", "cis_refs": ["MCP-8.2"],
+    {"function": "MEASURE", "subcategory": "MEASURE 2.8",
      "why": "Tool calls are logged with the credentials used, so actions can be traced and accounted for."}
   ],
   "no_question": [
@@ -62,7 +58,7 @@ Write ONE JSON object to the file the command names:
 }
 ```
 
-A script checks the whole file (ids, functions, candidates, required checks) and rejects it if anything is
+A script checks the whole file (ids, functions, required checks) and rejects it if anything is
 wrong; nothing is stored until it passes.
 
 ## Revision turn
