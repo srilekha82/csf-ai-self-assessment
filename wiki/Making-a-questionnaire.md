@@ -58,7 +58,7 @@ The command files hold the exact calls:
 [`/ai-questionnaire`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/.claude/commands/ai-questionnaire.md).
 
 ## With Python
-The same run as the Claude commands above, as Python steps. From the repo root:
+The same run as the Claude commands above, as Python steps (`run.py new` asks the intake and runs them all: [Running a client](Running-a-client.md#with-runpy)). From the repo root:
 
 ```bash
 P=.venv/bin/python

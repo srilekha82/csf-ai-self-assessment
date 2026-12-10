@@ -1,6 +1,6 @@
 # Running a client end to end
 
-Covers: the order of a client run (each step's detail is on its own page)
+Covers: the order of a client run (each step's detail is on its own page), `scripts/run.py`, `data/common/run_steps.json`
 
 One client, from intake to reports. Every step is a script; the Claude command runs the same script, so use either
 column. `<run>` is `runs/<Org>_<date>`, printed by the intake. The run folder holds client data: never commit it.
@@ -15,6 +15,31 @@ column. `<run>` is `runs/<Org>_<date>`, printed by the intake. The run folder ho
 | 6 | Score into two draft profiles | `/score <run>` | `score.py <run>` | [Scoring](Scoring.md) |
 | 7 | Review the drafts, then accept | (asks you) | `score.py <run> --accept` | [Scoring](Scoring.md) |
 | 8 | Reports: hub, heatmaps, roadmap | `/report <run>` | `report.py <run>` | [Reports](Reports.md) |
+
+## With run.py
+One command walks the same steps, runs each script in order and stops where a person acts (filling, follow-up,
+review). It asks the intake and prefill questions one at a time; the step list and its wording are in
+`data/common/run_steps.json`.
+
+```bash
+.venv/bin/python ./scripts/run.py new
+```
+```bash
+.venv/bin/python ./scripts/run.py status runs/<Org>_<date>
+```
+```bash
+.venv/bin/python ./scripts/run.py next runs/<Org>_<date> --copies <team copy.xlsx> <team copy.xlsx>
+```
+```bash
+.venv/bin/python ./scripts/run.py accept runs/<Org>_<date>
+```
+
+- `new` takes the `intake.py write` options too (no questions then), and `--runs-dir`.
+- `status` shows each step: done, next, waiting for you, out of date (an input changed after it: redo), skipped
+  (no SoA).
+- `next` runs from the first open step: `--soa FILE` or `--no-soa`; `--copies` (the teams' copies) or `--answered`
+  (the questionnaire itself was filled) let it check the answers and score. It never accepts.
+- `accept` runs only once the drafts are the next step: it accepts them and writes the reports.
 
 **Redoing a step.** Re-run it; a later step refuses input that changed after it was made (accept refuses drafts
 whose answers changed; the report refuses profiles changed after accept). A new intake on the same folder

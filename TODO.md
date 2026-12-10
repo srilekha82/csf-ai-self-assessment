@@ -11,11 +11,8 @@ and merged; git history and the closed PRs hold how they got there.
   steps above are left.
 
 ## Next
-- One end-to-end run with a made-up client, every step, the pages checked in a browser.
 - Test data: a generator of fictitious companies (`tests/generator/`), with outputs and their `truth.json` under
   `tests/fixtures/companies/<name>/`. The pipeline never imports it.
-- `run.py`, a command-line orchestrator over every client step (shows where a run is, runs the next step, stops at the
-  person steps: filling, review). Built last, over the finished scripts.
 - Proposed, not decided: reviewer overrides, a small overrides file in the run folder for priorities set by hand, kept
   across reruns.
 
