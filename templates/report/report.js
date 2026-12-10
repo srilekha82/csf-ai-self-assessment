@@ -1,4 +1,4 @@
-// Tabs, the heatmap clicks and links to a tab (#id). Plain JavaScript, no libraries. The page's data is the JSON in
+// Tabs, the heatmap clicks, the outcome window and links to a tab (#id) or an outcome (#outcome=<id>). Plain JavaScript, no libraries. The page's data is the JSON in
 // <script id="report-data">, written by report.py.
 (function () {
   "use strict";
@@ -29,6 +29,7 @@
   });
   function followHash() {
     var id = decodeURIComponent(location.hash.slice(1));
+    if (id.indexOf("outcome=") === 0) { openOutcome(id.slice(8)); return; }
     var target = id ? document.getElementById(id) : null;
     if (!target) { return; }
     var panel = target.closest ? target.closest(".tabpanel") : null;
@@ -37,30 +38,65 @@
   }
   window.addEventListener("hashchange", followHash);
   if (buttons.length) { showTab(buttons[0].getAttribute("aria-controls")); }
-  followHash();
 
-  // Heatmap: a cell lists its subcategories; a row shows its detail
-  var list = document.getElementById("cell-list");
-  var detail = document.getElementById("row-detail");
-  function showDetail(id) {
-    var o = DATA.outcomes[id];
-    if (!detail || !o) { return; }
-    detail.innerHTML = "";
-    detail.appendChild(el("h3", {}, id));
-    detail.appendChild(el("p", {}, o.description));
+  // The outcome window: the roadmap part (DATA.plan) when the outcome has steps, then the profile's columns
+  var dialog = document.getElementById("outcome");
+  var body = document.getElementById("outcome-body");
+  function pairs(list, rows) {
     var dl = el("dl", {"class": "detail"});
-    o.detail.forEach(function (pair) {
-      dl.appendChild(el("dt", {}, pair[0]));
+    rows.forEach(function (pair) {
+      if (pair[0]) { dl.appendChild(el("dt", {}, pair[0])); }
       dl.appendChild(el("dd", {}, pair[1]));
     });
-    if (!o.detail.length) { dl.appendChild(el("dd", {"class": "muted"}, DATA.labels.none)); }
-    detail.appendChild(dl);
+    list.appendChild(dl);
   }
+  function openOutcome(id) {
+    var plan = (DATA.plan || {})[id], o = DATA.outcomes[id];
+    if (!dialog || !body || (!plan && !o)) { return; }
+    body.innerHTML = "";
+    body.appendChild(el("h2", {"id": "outcome-title"}, id));
+    body.appendChild(el("p", {}, (plan || o).description));
+    if (plan) {
+      pairs(body, plan.facts);
+      body.appendChild(el("h3", {}, DATA.labels.steps));
+      plan.steps.forEach(function (s) {
+        var box = el("div", {"class": "modal-step"});
+        box.appendChild(el("h4", {}, s.title));
+        pairs(box, s.lines);
+        body.appendChild(box);
+      });
+      if (plan.nist) {
+        var nist = el("details");
+        nist.appendChild(el("summary", {}, DATA.labels.nist));
+        nist.appendChild(el("p", {"class": "pre"}, plan.nist));
+        body.appendChild(nist);
+      }
+    }
+    if (o && o.detail.length) {
+      var prof = el("details");
+      prof.appendChild(el("summary", {}, DATA.labels.profile));
+      pairs(prof, o.detail);
+      body.appendChild(prof);
+    }
+    if (dialog.showModal) { if (!dialog.open) { dialog.showModal(); } } else { dialog.setAttribute("open", ""); }
+  }
+  if (dialog) {
+    dialog.addEventListener("click", function (e) { if (e.target === dialog) { dialog.close(); } });
+  }
+  function pickable(node, id) {
+    node.addEventListener("click", function () { openOutcome(id); });
+    node.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openOutcome(id); } });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("tr[data-outcome]"), function (tr) {
+    pickable(tr, tr.getAttribute("data-outcome"));
+  });
+
+  // Heatmap: a cell lists its subcategories; a line opens the outcome window
+  var list = document.getElementById("cell-list");
   function showCell(key) {
     var c = DATA.cells[key];
     if (!list || !c) { return; }
     list.innerHTML = "";
-    detail.innerHTML = "";
     list.appendChild(el("h3", {}, c.title));
     list.appendChild(el("p", {"class": "muted"}, c.label));
     var table = el("table");
@@ -74,8 +110,7 @@
       tr.appendChild(el("td", {"class": "num"}, s.target));
       tr.appendChild(el("td", {"class": "num"}, s.gap));
       tr.appendChild(el("td", {}, s.priority));
-      tr.addEventListener("click", function () { showDetail(s.id); });
-      tr.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showDetail(s.id); } });
+      pickable(tr, s.id);
       table.appendChild(tr);
     });
     list.appendChild(table);
@@ -85,4 +120,5 @@
     cell.addEventListener("click", function () { showCell(key); });
     cell.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showCell(key); } });
   });
+  followHash();   // last: the outcome window must exist first
 })();

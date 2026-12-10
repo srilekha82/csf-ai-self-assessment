@@ -15,9 +15,38 @@
   <h1>{{org}}: CSF 2.0 and AI RMF 1.0 self-assessment</h1>
 </header>
 
+<section class="glance">
+  <p><strong>CSF 2.0:</strong> {{glance_csf}}</p>
+  <p><strong>AI RMF 1.0:</strong> {{glance_ai_rmf}}</p>
+</section>
+
+<section class="points">
+  <h2>Key points</h2>
+  <div class="columns">
+    <div>
+      <h3>Top gaps</h3>
+      {{top_gaps}}
+    </div>
+    <div>
+      <h3>External AI threats below the target</h3>
+      {{external_ai}}
+    </div>
+  </div>
+  <h3>Check these levels</h3>
+  <p class="muted">Lowered because the proof asked for is missing, or claimed at level 4: confirm them before acting on the roadmap.</p>
+  {{check}}
+</section>
+
+<section>
+  <h2>Roadmap summary</h2>
+  <p class="muted">Steps per phase; each number opens that report's roadmap at the phase.</p>
+  {{roadmap_summary}}
+</section>
+
 <section>
   <h2>Where you stand</h2>
-  <p class="muted">Average level today and target, per spoke, of the outcomes included in the profile.</p>
+  <p class="muted">Average level today and target, per spoke, of the outcomes included in the profile. An outcome
+  already above its target counts at its current level: it is beyond what its priority needs.</p>
   <div class="charts">
     <div class="chart">
       <h3>CSF 2.0, by function</h3>
@@ -28,28 +57,6 @@
       {{spider_ai_rmf}}
     </div>
   </div>
-</section>
-
-<section class="points">
-  <h2>Key points</h2>
-  <h3>Critical gaps</h3>
-  {{critical_gaps}}
-  <h3>Top gaps</h3>
-  {{top_gaps}}
-  <h3>Critical and High outcomes at level 1</h3>
-  {{at_level_1}}
-  <h3>External AI threats below the target</h3>
-  {{external_ai}}
-  <h3>Level 4 claims for review</h3>
-  {{for_review}}
-  <h3>Levels lowered</h3>
-  {{lowered}}
-</section>
-
-<section>
-  <h2>Roadmap summary</h2>
-  <p class="muted">Steps per phase; each number opens that report's roadmap at the phase.</p>
-  {{roadmap_summary}}
 </section>
 
 <section>

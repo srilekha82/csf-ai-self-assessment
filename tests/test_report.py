@@ -3,6 +3,7 @@ rules are the frozen copy in tests/fixtures/sample_run/rules/, so tuning the rea
 Everything is written to temp folders."""
 
 import json
+from urllib.parse import unquote
 import re
 import shutil
 import subprocess
@@ -73,10 +74,13 @@ class SampleRoadmap(unittest.TestCase):
         self.assertEqual(path[("RC.RP-01", 2)]["builds_on"], "PR.DS-11 (level 1 to 2, 0-3 months)")
         self.assertEqual(path[("PR.DS-11", 2)]["needed_by"], "RC.RP-01")
         self.assertNotIn("needed_by", path[("PR.DS-11", 3)])            # outcome lines on its first step only
-        self.assertEqual(path[("PR.AA-05", 3)]["revisit_when"],
-                         "GV.PO-01 reaches level 4: check this step against it and fix any difference")
         self.assertEqual(path[("RC.RP-01", 2)]["improves"], "GV.PO-01")
-        self.assertTrue(path[("MANAGE 3.1", 3)]["revisit_when"].startswith("GOVERN 1.3 reaches level 4; GOVERN 4.2"))
+        found = {f["id"]: (f["level"], f["revisited_by"]) for f in roadmap.foundations(self.steps, "csf")}
+        self.assertEqual(found["GV.PO-01"][0], 4)                       # listed once, not on each step
+        self.assertIn("PR.AA-05", found["GV.PO-01"][1])
+        self.assertTrue(all("revisit_when" not in s.get("path", {}) for s in self.steps))
+        ai = [f["id"] for f in roadmap.foundations(self.steps, "ai_rmf")]
+        self.assertEqual(ai[:2], ["GOVERN 1.3", "GOVERN 4.2"])
 
     def test_the_roadmap_the_sample_must_give(self):
         got = {}
@@ -149,12 +153,12 @@ class SampleRoadmap(unittest.TestCase):
     def test_key_points(self):
         p = report.key_points(self.outcomes, self.external, self.rules)
         ids = {k: [o["id"] for o in v] for k, v in p.items()}
-        self.assertEqual(ids["critical_gaps"], ["GV.PO-01", "PR.AA-05", "GOVERN 1.3", "GOVERN 4.2"])
+        self.assertEqual(sorted(p), ["check", "external_ai", "top_gaps"])
         self.assertEqual(ids["top_gaps"], ["GV.PO-01", "PR.AA-05", "GOVERN 1.3", "GOVERN 4.2", "PR.DS-11"])
-        self.assertEqual(ids["at_level_1"], ["PR.DS-11"])
         self.assertEqual([(o["id"], o["ext_level"], o["target"]) for o in p["external_ai"]], [("ID.RA-03", 1, 3)])
-        self.assertEqual(ids["for_review"], ["ID.RA-03"])
-        self.assertEqual(ids["lowered"], ["GV.PO-01", "PR.AA-05", "PR.DS-11"])
+        self.assertEqual([(o["id"], o["review"]) for o in p["check"]],      # lowered and level 4 claims, one list
+                         [("GV.PO-01", "lowered"), ("PR.AA-05", "lowered"), ("ID.RA-03", "level_4_review"),
+                          ("PR.DS-11", "lowered")])
 
     def test_heatmap_x_of_y_and_grey_cells(self):
         csf = report.heatmap_cells(self.profiles["csf"])
@@ -179,7 +183,8 @@ class SampleRoadmap(unittest.TestCase):
 
     def test_spider_averages(self):
         values, empty = report.spider_values(self.profiles["csf"], "function")
-        self.assertEqual(values, [("GV", 2.0, 4.0), ("ID", 4.0, 3.0), ("PR", 1.5, 3.5), ("RC", 1.0, 2.0)])
+        self.assertEqual(values, [("GV", 2.0, 4.0), ("ID", 4.0, 4.0), ("PR", 1.5, 3.5), ("RC", 1.0, 2.0)])
+        # ID.RA-03 is at 4 with target 3: it counts at its current level, so the target line never falls inside
         self.assertEqual(empty, ["DE", "RS"])
         values, _ = report.spider_values(self.profiles["ai_rmf"], "category")
         self.assertEqual(values, [("GOVERN 1", 2.0, 4.0), ("GOVERN 4", 2.0, 4.0), ("MANAGE 3", 2.0, 3.0)])
@@ -235,8 +240,8 @@ class Phases(unittest.TestCase):
         self.rules["dependencies"] = [link("GV", "ID", "parallel")]
         steps = roadmap.build_roadmap(outs, self.rules)
         self.assertEqual(self.phases(steps), plain)
-        self.assertEqual(steps[0]["path"], {"revisit_when": "GV.PO-01 reaches level 3: check this step against it and "
-                                                            "fix any difference"})
+        self.assertEqual(steps[0]["path"], {})
+        self.assertEqual(steps[0]["revisit"], [("GV.PO-01", 3)])
 
     def test_a_category_or_function_link_covers_every_subcategory_under_it(self):
         self.rules["dependencies"] = [link("GV.OC", "GV.RM")]
@@ -283,7 +288,13 @@ class Phases(unittest.TestCase):
         self.rules["dependencies"] = [link("GV", "PR.AA-01", "parallel")]
         outs = [outcome("PR.AA-01", "Critical", 2, 3)] + [outcome(f"GV.OC-0{i}", "Low", 2, 3, row=i) for i in range(1, 8)]
         steps = roadmap.build_roadmap(outs, self.rules)
-        self.assertIn("GV.OC-05 reaches level 3; and 2 more:", steps[0]["path"]["revisit_when"])
+        self.assertEqual(len(roadmap.foundations(steps, "csf")), 7)          # each foundation once
+        self.rules["dependencies"] = [link("GV.OC-01", "PR.AA", "parallel")]
+        outs = [outcome("GV.OC-01", "Low", 2, 3)] + [outcome(f"PR.AA-0{i}", "High", 2, 3, row=i) for i in range(1, 8)]
+        steps = roadmap.build_roadmap(outs, self.rules)
+        facts = dict(map(tuple, report.plan_data("csf", steps, self.rules)["GV.OC-01"]["facts"]))
+        self.assertTrue(facts["Foundation for"].endswith("check these 7 steps against it: PR.AA-01; PR.AA-02; "
+                                                         "PR.AA-03; PR.AA-04; PR.AA-05; and 2 more"))
 
 
 class Pages(unittest.TestCase):
@@ -313,19 +324,31 @@ class Pages(unittest.TestCase):
                        "csf_profile_Sample_self_rated.xlsx", "ai_rmf_profile_Sample_self_rated.xlsx"):
             self.assertIn(f'href="{target}"', hub)
         for page, anchor in re.findall(r'href="([^"#]+\.html)#([^"]+)"', hub):   # every link lands on an anchor
-            self.assertIn(f'id="{anchor}"', self.pages[page], anchor)
+            if anchor.startswith("outcome="):                                    # or opens an outcome's window
+                self.assertIn(f'"{unquote(anchor[8:])}": {{', self.pages[page], anchor)
+            else:
+                self.assertIn(f'id="{anchor}"', self.pages[page], anchor)
         self.assertIn('href="csf_report_Sample_self_rated.html#phase-0-3">4</a>', hub)
         self.assertIn('href="ai_rmf_report_Sample_self_rated.html#phase-3-6">3</a>', hub)
         self.assertIn('href="csf_report_Sample_self_rated.html#step-GV.PO-01-3"', hub)
+        for word in ("Critical gaps", "Critical and High outcomes at level 1", "Levels lowered"):          # folded into Check these levels
+            self.assertNotIn(word, hub)
+        self.assertIn("Check these levels", hub)
+        self.assertLess(hub.index("Key points"), hub.index("Where you stand"))  # what to act on first
 
     def test_framework_pages(self):
         csf = self.pages["csf_report_Sample_self_rated.html"]
-        self.assertEqual(csf.count('class="step"'), 9)
-        self.assertEqual(self.pages["ai_rmf_report_Sample_self_rated.html"].count('class="step"'), 5)
+        self.assertEqual(len(re.findall(r'<tr class="pick"[^>]*id="step-', csf)), 9)     # a line per outcome and phase
+        self.assertEqual(len(re.findall(r'<tr class="pick"[^>]*id="step-',
+                                        self.pages["ai_rmf_report_Sample_self_rated.html"])), 5)
+        self.assertIn('<dialog id="outcome"', csf)
         data = json.loads(re.search(r'id="report-data">(.*?)</script>', csf, re.S).group(1).replace("<\\/", "</"))
         self.assertEqual(data["cells"]["PR.AA|3"]["label"], "0 of 1")
         self.assertNotIn("GV.SC-10", data["outcomes"])
         self.assertNotIn("GV.SC|1", data["cells"])
+        plan = data["plan"]["GV.PO-01"]                                         # the window's roadmap part
+        self.assertEqual([s["title"] for s in plan["steps"]], ["Level 2 → 3 (0-3 months)", "Level 3 → 4 (3-6 months)"])
+        self.assertEqual(csf.count(plan["nist"][:40]), 1)                       # NIST's text once, in the data
 
     def test_refused_without_the_final_profiles(self):
         run_dir = sample_run()

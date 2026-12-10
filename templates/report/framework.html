@@ -25,7 +25,7 @@
   <h2>Heatmap</h2>
   <p class="muted">One slice per category, grouped by function; rings are levels 1 (inside) to 4 (outside). A cell
   shows x of y: y is the category's included outcomes whose target reaches that level, x those there today. Grey: no
-  outcome targets that level. Click a cell to list its outcomes, then an outcome for its detail.</p>
+  outcome targets that level. Click a cell to list its outcomes, then an outcome to open its detail.</p>
   <div class="heatmap">
     <div class="wheel">
       {{heatmap}}
@@ -34,18 +34,21 @@
     </div>
     <div class="side">
       <div id="cell-list"><p class="muted noprint">Click a cell.</p></div>
-      <div id="row-detail"></div>
     </div>
   </div>
 </section>
 
 <section class="tabpanel" id="roadmap" role="tabpanel" hidden>
   <h2>Roadmap</h2>
-  <p class="muted">One step per level to cross, for every included outcome below its target. Order: priority, then
-  gap, prerequisites first. What proves it is the evidence for the step's level.</p>
+  <p class="muted">One line per outcome below its target, in the phase of its steps. Order: priority, then gap,
+  prerequisites first. Click a line for what to do, what proves it and what it builds on.</p>
   {{roadmap}}
 </section>
 </main>
+<dialog id="outcome" aria-labelledby="outcome-title">
+  <form method="dialog" class="close"><button type="submit" aria-label="Close">×</button></form>
+  <div id="outcome-body"></div>
+</dialog>
 <script type="application/json" id="report-data">{{data}}</script>
 <script>
 {{script}}
