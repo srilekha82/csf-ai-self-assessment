@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{org}}: {{framework}} report</title>
+<style>
+{{style}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="banner"><strong>{{self_rated}}</strong></p>
+  <h1>{{org}}: {{framework}} report</h1>
+  <nav class="links"><a href="{{hub}}">Summary</a><a href="{{profile}}">{{framework}} profile (Excel)</a></nav>
+</header>
+
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" aria-controls="heatmap" aria-selected="true">Heatmap</button>
+  <button type="button" role="tab" aria-controls="roadmap" aria-selected="false">Roadmap</button>
+</div>
+
+<section class="tabpanel" id="heatmap" role="tabpanel">
+  <h2>Heatmap</h2>
+  <p class="muted">One slice per category, grouped by function; rings are levels 1 (inside) to 4 (outside). A cell
+  shows x of y: y is the category's included outcomes whose target reaches that level, x those there today. Grey: no
+  outcome targets that level. Click a cell to list its outcomes, then an outcome for its detail.</p>
+  <div class="heatmap">
+    <div class="wheel">
+      {{heatmap}}
+      <div class="legend">{{function_legend}}</div>
+      <div class="legend">{{share_legend}}</div>
+    </div>
+    <div class="side">
+      <div id="cell-list"><p class="muted noprint">Click a cell.</p></div>
+      <div id="row-detail"></div>
+    </div>
+  </div>
+</section>
+
+<section class="tabpanel" id="roadmap" role="tabpanel" hidden>
+  <h2>Roadmap</h2>
+  <p class="muted">One step per level to cross, for every included outcome below its target. Order: priority, then
+  gap, prerequisites first. What proves it is the evidence for the step's level.</p>
+  {{roadmap}}
+</section>
+</main>
+<script type="application/json" id="report-data">{{data}}</script>
+<script>
+{{script}}
+</script>
+</body>
+</html>
