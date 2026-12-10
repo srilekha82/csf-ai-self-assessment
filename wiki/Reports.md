@@ -58,7 +58,9 @@ outcome at its target for CSF can still have External AI steps: in the sample, I
 External AI, so it gets 1 to 2 (0-3 months) and 2 to 3 (3-6 months). The hub's External AI key point links to the first
 step. The wording is in `roadmap_rules.json` `texts` (`external_step_*`).
 
-**Prerequisites** (`dependencies`, each marked NIST-stated or own judgement): for a dependant's step to level L, every
+**Prerequisites** (`dependencies`, each marked NIST-stated or own judgement; **empty for now**: the links drafted
+first were single picks where NIST names a whole function, so they were removed until a full dependency tree is
+drafted and reviewed. Until then steps are ordered by priority and gap only.) For a dependant's step to level L, every
 prerequisite step to level L or below moves up to that step's phase if it was later; within a phase the prerequisite
 comes first. Otherwise steps are ordered by priority, then gap (largest first), then CSF before AI RMF and profile
 order. A cycle in the links stops the script.
