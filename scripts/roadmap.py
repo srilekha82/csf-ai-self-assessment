@@ -193,8 +193,10 @@ def external_outcomes(csf: dict, data: dict, rules: dict) -> list:
     """One entry per External AI answer below its CSF outcome's target (profile_data.json external), whether or not
     the CSF outcome itself is counted: a threat with no control in place is still a gap. The entry is the outcome with
     id "<id> (External AI)" (roadmap_rules.json texts external_step_id), its current level the External AI level, and
-    outcome_id, threat and ext_level."""
+    outcome_id, threat and ext_level. control_missing: the CSF outcome itself is not counted (marked Not applicable),
+    so no control is known to counter the threat."""
     texts = rules["roadmap"]["texts"]
+    counted = {o["id"] for o in csf["outcomes"]}
     out = []
     for e in data.get("external", []):
         sid, lvl, target = e["subcategory"], e["level"], e.get("target")
@@ -209,7 +211,7 @@ def external_outcomes(csf: dict, data: dict, rules: dict) -> list:
             "priority": e["priority"], "current": lvl, "target": target, "gap": target - lvl,
             "owner": own.get("owner", ""), "todo": [texts["external_step_todo"].format(threat=e["threat"])],
             "proof": "", "references": own.get("references", ""), "notes": row["notes"], "review": None, "detail": [],
-            "row": row["row"]})
+            "row": row["row"], "control_missing": sid not in counted})
     return out
 
 
@@ -308,6 +310,8 @@ def add_paths(steps: list, pairs: list, rules: dict) -> None:
             pre = earlier[-1] if earlier else pre_steps[0]
             builds.append(texts["builds_on_item"].format(**{"id": pre_id, "from": pre["from"], "to": pre["to"],
                                                             "phase": phase_label[pre["phase"]]}))
+        if s["outcome"].get("control_missing"):
+            builds.append(texts["external_control_missing"].format(id=s["outcome"]["outcome_id"]))
         path = {"builds_on": listed(builds)}
         if s is mine[0]:
             path["needed_by"] = listed([d for p, d in orders if p == s["id"]])

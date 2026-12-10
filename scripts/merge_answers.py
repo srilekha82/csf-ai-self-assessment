@@ -93,5 +93,5 @@ def merge(run_dir: Path, paths: list[Path]) -> Path:
                                  for sheet, rid, col, files in conflicts]]).rstrip() + "\n")
     detail = f"{len(paths)} copies: {taken} cells taken, {len(conflicts)} conflicts"
     ev.finish(inputs=[book, *paths], outputs=[out, note], detail=detail)
-    print(f"[merge_answers] {detail} → {out.name}. Conflicts to settle: {note}")
+    print(f"[merge_answers] {detail} → {out.name}" + (f". Conflicts to settle: {note}" if conflicts else ""))
     return out

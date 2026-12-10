@@ -123,6 +123,10 @@ class SampleRoadmap(unittest.TestCase):
         csf = {**self.profiles["csf"], "outcomes": [o for o in self.profiles["csf"]["outcomes"] if o["id"] != "ID.RA-03"]}
         ext = roadmap.external_outcomes(csf, self.data, self.rules)
         self.assertEqual([(o["id"], o["current"], o["target"]) for o in ext], [("ID.RA-03 (External AI)", 1, 3)])
+        self.assertTrue(ext[0]["control_missing"])
+        step = [s for s in roadmap.build_roadmap(ext, self.rules) if s["to"] == 2][0]
+        self.assertEqual(step["path"]["builds_on"], "ID.RA-03 is marked Not applicable: check which control counters "
+                                                    "this threat, and build it if none does")
 
     def test_joined_rows_each_get_steps_and_show_answered_together(self):
         for oid in ("GOVERN 1.3", "GOVERN 4.2"):
