@@ -124,7 +124,7 @@ def normalise(text: str) -> str:
     text = text.replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
     text = text.replace("–", "-").replace("—", "-").replace(" ", " ")
     text = re.sub(r"-\s*\n\s*", "", text)          # a word broken across lines in a PDF
-    return " ".join(text.lower().split())
+    return "".join(text.lower().split())      # spaces dropped: PDF text often loses or adds them
 
 
 @lru_cache(maxsize=None)

@@ -38,7 +38,9 @@ class Checks(unittest.TestCase):
                  link("GOVERN", "MANAGE", "ai_rmf", strength="parallel", basis="nist_stated",
                       source="ai_rmf_profile_template", quote="as defined by the govern function", why=""),
                  link("GV", "ID", strength="parallel", basis="nist_stated", source="csf_2_0",
-                      quote="informs how an organization will implement the other five Functions", why="")]
+                      quote="informs how an organization will implement the other five Functions", why=""),
+                 link("MAP", "MANAGE", "ai_rmf", basis="nist_stated", source="ai_rmf_1_0", why="",
+                      quote="would start with the MAP function and continue to MEASURE or MANAGE")]
         self.assertEqual(D.check(links, RULES), [])
 
     def test_unknown_ids_and_a_level_that_does_not_match(self):
@@ -166,6 +168,7 @@ class RecordAndAccept(unittest.TestCase):
         self.assertEqual(doc["govern"], "GOVERN")
         self.assertEqual(set(doc["sources"]), {"ai_rmf_outcome", "ai_rmf_suggested_actions",
                                                "ai_rmf_profile_template", "ai_rmf_1_0"})
+        self.assertTrue(all(s["held"] for s in doc["sources"].values()))
 
 
 if __name__ == "__main__":

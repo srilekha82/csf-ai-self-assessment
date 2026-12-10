@@ -21,7 +21,8 @@ prerequisites count too.
 | `decided_by` | `drafter`, or `maintainer` when you changed or added the link in review |
 
 ## How the two frameworks flow
-- **AI RMF 1.0:** GOVERN is cross-cutting and enables the other functions; after it, MAP sets the context and finds
+- **AI RMF 1.0:** GOVERN is "a cross-cutting function to inform and be infused throughout the other three functions"
+  (NIST AI 100-1); after it, MAP sets the context and finds
   the risks, MEASURE assesses them, MANAGE treats them. Base: GOVERN -> MAP, MEASURE, MANAGE (`parallel`), MAP ->
   MEASURE and MANAGE (`order`). The process is iterative, so none is `move`.
 - **CSF 2.0:** GOVERN "informs how an organization will implement the other five Functions", and "the Functions should
@@ -37,7 +38,7 @@ prerequisites count too.
 | `ai_rmf_outcome` | `data/ai/ai_rmf_core.json` outcomes (from the Playbook), for the subcategories under either side | Function references, e.g. MEASURE 1.1 "enumerated during the Map function" |
 | `ai_rmf_suggested_actions` | the Playbook's suggested actions, the same way | A few outcome references |
 | `ai_rmf_profile_template` | NIST's AI RMF profile template (its function descriptions) | GOVERN "enables the other functions"; MANAGE "as defined by the govern function" |
-| `ai_rmf_1_0` | `data/ai/source/NIST.AI.100-1.pdf` (AI RMF 1.0, section 5) | The function order. Add the PDF (`data/metadata.json` has the link); until then it cannot be quoted |
+| `ai_rmf_1_0` | `data/ai/source/NIST.AI.100-1.pdf` (AI RMF 1.0, section 5) | The function order: "After instituting the outcomes in GOVERN, most users of the AI RMF would start with the MAP function and continue to MEASURE or MANAGE" |
 | `csf_2_0` | `data/csf/source/NIST.CSWP.29.pdf` (CSF 2.0, section 2) | GOVERN informs the others; the functions run concurrently |
 
 CSF outcomes never name each other, so almost every CSF link beyond GV first is own judgement. That is expected.
