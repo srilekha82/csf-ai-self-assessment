@@ -128,7 +128,7 @@ def spider_svg(values: list, empty: list, rules: dict) -> str:
     style, texts = rules["style"], rules["roadmap"]["texts"]
     lc, tc = style["level_colours"], style["text_colours"]
     R, n = 150, len(values)
-    parts = [f'<svg viewBox="-260 -205 520 410" role="img" aria-label="spider chart" xmlns="http://www.w3.org/2000/svg">']
+    parts = [f'<svg viewBox="-320 -215 640 430" role="img" aria-label="spider chart" xmlns="http://www.w3.org/2000/svg">']
     angles = [-math.pi / 2 + 2 * math.pi * i / max(n, 1) for i in range(n)]
     for lvl in range(1, 5):
         r = R * lvl / 4
@@ -264,7 +264,7 @@ def roadmap_html(framework: str, steps: list, rules: dict) -> str:
             rows = [("priority", badge(o["priority"], rules)),
                     ("owner", esc(c["owner"] or texts["not_named"])),
                     ("todo", esc(todo)), ("proves", esc(c["proves"])),
-                    ("references", esc(c["references"] or texts["none"])), ("notes", esc(o["notes"]))]
+                    ("references", esc(c["references"])), ("notes", esc(o["notes"]))]
             rows += [(k, esc(s.get("path", {}).get(k, ""))) for k in ("builds_on", "needed_by", "revisit_when", "improves")]
             dl = "".join(f'<dt>{esc(labels[k])}</dt><dd>{v}</dd>' for k, v in rows if v)
             title = texts["step_title"].format(**{"id": s["id"], "from": s["from"], "to": s["to"]})

@@ -289,7 +289,7 @@ without the SoA.""")
               detail=f"{len(entries)} controls, {len(skipped)} rows skipped")
     kind = layout if layout == "our SoA template" else "another layout"
     print(f"[read_soa] {len(entries)} controls read ({kind}), {len(skipped)} rows skipped "
-          f"-> {parsed}. Check: {note_path}")
+          f"→ {parsed}. Check: {note_path}")
 
 
 if __name__ == "__main__":

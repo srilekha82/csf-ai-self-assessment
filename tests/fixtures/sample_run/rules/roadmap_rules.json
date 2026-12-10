@@ -38,6 +38,7 @@
   "texts": {
     "external_step_id": "{id} (External AI)",
     "external_step_description": "External AI: {threat}. {description}",
+    "external_control_missing": "{id} is marked Not applicable: check which control counters this threat, and build it if none does",
     "external_step_todo": "Cover this outcome against AI used by others: {threat}",
     "framework": {"csf": "CSF 2.0", "ai_rmf": "AI RMF 1.0"},
     "self_rated": "Self-rated by {org} on {date}; not an audit",

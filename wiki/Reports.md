@@ -56,7 +56,9 @@ the outcome itself is Not applicable (a threat with no control in place is still
 references, counted with CSF. What to do names the threat ("Cover this outcome against AI used by others: ..."). So an
 outcome at its target for CSF can still have External AI steps: in the sample, ID.RA-03 is at 4 for CSF but 1 for
 External AI, so it gets 1 to 2 (0-3 months) and 2 to 3 (3-6 months). The hub's External AI key point links to the first
-step. The wording is in `roadmap_rules.json` `texts` (`external_step_*`).
+step. When the outcome is Not applicable, the first step's Builds on says so: check which control counters the
+threat, and build it if none does (`texts` `external_control_missing`). A step without references leaves the line out.
+The wording is in `roadmap_rules.json` `texts` (`external_step_*`).
 
 **Dependencies** come from the accepted dependency tree, `data/common/dependencies.json`
 ([Roadmap dependencies](Roadmap-dependencies.md); empty until the first tree is accepted, and then steps are ordered by
