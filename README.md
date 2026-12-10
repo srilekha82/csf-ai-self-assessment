@@ -7,7 +7,7 @@ self-check of where you stand and what to be aware of, not an official assessmen
 
 ```
 Stage 1: questionnaire  →  Stage 2: answers → maturity profiles  →  Stage 3: reports
-(done)                     (next)                                    (later)
+(done)                     (done)                                    (done)
 ```
 
 ## Use it
@@ -25,7 +25,10 @@ Claude Code from the repo root, `/generate-questions`. Both ask the intake as nu
 `runs/<Org>_<date>/questionnaire_<org>.xlsx`. Before you send it, prefill it from your SoA and answers:
 `/prefill runs/<Org>_<date>`, or the Python steps in `.venv/bin/python ./scripts/prefill.py --help`. Then send it to
 the people who own the controls. When it comes back, `/check-answers runs/<Org>_<date>` (or
-`.venv/bin/python ./scripts/check_answers.py runs/<Org>_<date> [copies]`) merges the copies teams filled, if any, and lists per team what is still missing. A GitHub Codespace on this repo sets everything up.
+`.venv/bin/python ./scripts/check_answers.py runs/<Org>_<date> [copies]`) merges the copies teams filled, if any, and lists per team what is still missing. Then `/score runs/<Org>_<date>`
+scores the answers into the two self-rated profiles (CSF 2.0 and AI RMF) for you to review and accept, and
+`/report runs/<Org>_<date>` turns them into a summary page and one report per framework, with a heatmap and a phased
+roadmap. A GitHub Codespace on this repo sets everything up.
 
 ## Keep private
 

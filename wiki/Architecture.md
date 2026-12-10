@@ -18,7 +18,16 @@ flowchart LR
         I["/generate-questions"]:::cmd --> Q([questionnaire_&lt;org&gt;.xlsx]):::file
     end
     BK --> I
-    Q --> S2["Stage 2: answers → profiles (next)"]:::later --> S3["Stage 3: reports (later)"]:::later
+    subgraph score["Stage 2: answers → profiles (every client)"]
+        F([filled_questionnaire_&lt;org&gt;.xlsx]):::file --> SC["/score"]:::cmd --> D([profile drafts]):::file
+        R["you: review and accept"]:::you --> PR([csf_profile, ai_rmf_profile]):::file
+        D --> R
+    end
+    subgraph reports["Stage 3: reports (every client)"]
+        RP["/report"]:::cmd --> H([report/: hub, CSF and AI RMF reports]):::file
+    end
+    Q --> F
+    PR --> RP
 
     classDef cmd fill:#e5e7eb,stroke:#6b7280,color:#111
     classDef you fill:#dcfce7,stroke:#16a34a,color:#111
@@ -72,6 +81,8 @@ Each is a rule in `DESIGN_RULES.md`; this is the one-line why.
 11. **Each fact in one place,** and the wiki kept in step with the code ([Making changes](Making-changes.md#keeping-the-wiki-in-step)).
 
 ## Stage 2 and Stage 3
-Not built. Stage 2 turns the answered workbook into two profile spreadsheets (`templates/csf_org_profile_template.xlsx`,
-`templates/ai_rmf_profile_template.xlsx`) with maturity and priority; Stage 3 builds a report from each. The plan is in
-[`TODO.md`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/TODO.md).
+Stage 2 scores the filled workbook into two self-rated profile spreadsheets (`templates/csf_org_profile_template.xlsx`,
+`templates/ai_rmf_profile_template.xlsx`): a level per outcome, lowered where the answer does not support it, a priority
+and a target. A person reviews the drafts and accepts them ([Scoring](Scoring.md)). Stage 3 reads only the accepted
+profiles and writes a hub page and one report per framework, with a heatmap and a phased roadmap
+([Reports](Reports.md)). Both are scripts only, with every rule and text in data files.

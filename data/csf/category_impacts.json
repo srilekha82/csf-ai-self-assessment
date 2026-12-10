@@ -1,5 +1,5 @@
 {
-  "description": "Default impact of each CSF category: what a failure there harms (people, data, process = operations, assets = systems and assets; question_rules.json impacts). Used only when the client leaves all four impact columns of a CSF row blank (not sure); the client's own Yes / No always wins. Decided by the user 2026-12-04. A data check fails if a category of the CSF banks has none.",
+  "description": "Default impact of each CSF category: what a failure there harms (people, data, process = operations, assets = systems and assets; question_rules.json impacts). Used only when the client leaves all four impact columns of a CSF row blank (not sure); the client's own Yes / No always wins. A data check fails if a category of the CSF banks has none.",
   "categories": {
     "GV.OC": [
       "process"

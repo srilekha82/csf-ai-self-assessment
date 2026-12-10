@@ -7,6 +7,8 @@
 - [The questionnaire](The-questionnaire.md)
 - [Prefilling the questionnaire](Prefilling.md)
 - [Checking the answers](Checking-the-answers.md)
+- [Scoring](Scoring.md)
+- [Reports](Reports.md)
 
 **Understand**
 - [Architecture](Architecture.md)
