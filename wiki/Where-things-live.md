@@ -25,15 +25,14 @@ lines); this page says where to look.
 | File | What |
 |---|---|
 | `metadata.json` | Sources, last refresh, and the banks' age limits |
-| `tier_definitions.json` | NIST Tiers 1-4 (not read by scoring, which uses `common/scoring_rules.json` `target_levels`) |
 | `common/intake_options.json` | Intake menus, sectors, certifications, question types |
-| `common/questionnaire_text.json` | All client text in the workbook |
+| `common/questionnaire_text.json` | All client text in the workbook, and its layout (sheet names, header row, the columns scripts read) |
 | `common/suggested_teams.json` | The Suggested team column: teams per CSF and AI RMF category |
 | `common/sheet_specs.json` | Columns and allowed values of every review sheet |
 | `common/scoring_rules.json` | Scoring: what each level needs, lowering, priority, targets, the profile columns and wording ([Scoring](Scoring.md)) |
 | `common/roadmap_rules.json` | Reports: phases, top gaps, dependency rules (sources, max listed), heatmap bands, the columns read, the page wording ([Reports](Reports.md)) |
 | `common/dependencies.json` | The accepted dependency tree the roadmap reads ([Roadmap dependencies](Roadmap-dependencies.md)) |
-| `common/authoring/dependencies.xlsx`, `dependencies_draft.json` | The drafted tree under review |
+| `common/authoring/dependencies.xlsx`, `dependencies_draft.json` | The drafted tree, only while a review is open (removed on accept) |
 | `common/dependency_build/` | `judgement_log/` (each draft as handed in, each accept; write-once) and `audit.jsonl`; `work/` (the drafter's input, built from the core JSON) is temporary |
 | `common/report_style.json` | Colours, fills and fonts of the profiles and the report pages |
 | `common/prefill_rules.json` | Stage 2 prefill: the SoA template's columns and how other SoAs (Excel, CSV, Word) are read; what lands on a CSF row, the nudges from the client's answers and the shading; the prefill questions |

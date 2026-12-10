@@ -8,14 +8,17 @@ Called by: every script (imported, never run)
 Input:     -
 Output:    audit.jsonl lines; judgement_log/ copies of agent output
 
-Where the log is: runs/<Org>_<date>/audit.jsonl (a client run), data/csf/bank_build/ and data/ai/bank_build/ (bank
-builds), data/audit.jsonl (data refreshes and freshness checks). None of them is committed.
+Where the log is: runs/<Org>_<date>/audit.jsonl (a client run), data/csf/bank_build/, data/ai/bank_build/ and
+data/common/dependency_build/ (builds), data/audit.jsonl (data refreshes and freshness checks). No audit.jsonl is
+committed; the judgement_log/ folders of the AI bank build and the dependency tree are.
+
+An agent's work reaches the data in three steps: a prepare script writes the agent's input, the agent writes its file,
+and a record script stores it through record_agent_output (record_bank.py, record_dependencies.py).
 
 In a script:
     ev = audit.begin(log_path, "my_script", args={...})        # at the start
     ev.finish(inputs=[...], outputs=[...], detail="one line")   # success
     ev.fail("message")                                           # error: logs, prints, exits 1
-    ev.pending("what the agent must do", outputs=[...])          # needs an agent: logs, exits 2
 
 A script that crashes or exits without finish still leaves an "incomplete" line. Lines are only ever added. Agent
 output is stored with record_agent_output(), which also keeps a write-once copy in judgement_log/.
@@ -91,10 +94,6 @@ class Event:
         self.finish(status, inputs, detail=f"{len(problems)} problems in {what}: {problems[:3]}")
         sys.exit(1)
 
-    def pending(self, detail: str, inputs=(), outputs=()) -> None:
-        self.finish("pending", inputs, outputs, detail=detail)
-        sys.exit(2)
-
     def _incomplete(self) -> None:
         if not self.done:
             self.finish("incomplete", detail="exited before finishing (error, or an unhandled exception)")
@@ -131,7 +130,7 @@ def write_once_record(log_dir, step: str, record: dict) -> Path:
 def record_agent_output(*, log_path, log_dir, step: str, args: dict, file, validate, store, model: str,
                         session: str | None = None, prompts=(), log_name=None, extra_inputs=(), extra_record=None,
                         snapshot_key: str = "output_snapshot", decided_by: str = "agent") -> tuple[Path, str]:
-    """The one recording contract for agent output (used by record_bank.py and compute_scope.py).
+    """The one recording contract for agent output (used by record_bank.py and record_dependencies.py).
 
     Reads the agent's JSON `file`, calls validate(data) -> list of problems, and if there are any rejects the WHOLE
     file: audit line "rejected", nothing stored, exit 1. Otherwise calls store(data) -> (store path, one-line summary),

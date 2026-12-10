@@ -29,6 +29,7 @@ import score  # noqa: E402
 
 SAMPLE = ROOT / "tests" / "fixtures" / "sample_run"
 RULES = SAMPLE / "rules"
+AI = ai_fixture.FIXTURE  # the one frozen copy of the AI rules and labels
 RUN = "Sample_2026-12-09"
 CSF_FINAL, AI_FINAL = "csf_profile_Sample_self_rated.xlsx", "ai_rmf_profile_Sample_self_rated.xlsx"
 CSF_DRAFT, AI_DRAFT = "csf_profile_Sample_self_rated_draft.xlsx", "ai_rmf_profile_Sample_self_rated_draft.xlsx"
@@ -39,9 +40,9 @@ HOW, WHO, EVIDENCE = "How you do it (process)", "Who does it (team)", "Evidence 
 def frozen():
     """Point score.py and ai_priority.py at the frozen rules."""
     score.SCORING_RULES, score.REPORT_STYLE = RULES / "scoring_rules.json", RULES / "report_style.json"
-    score.AREA_LABELS, score.QUESTION_RULES = RULES / "area_client_labels.json", RULES / "question_rules.json"
+    score.AREA_LABELS, score.QUESTION_RULES = AI / "area_client_labels.json", AI / "question_rules.json"
     ai_priority.AI_SEVERITY_RULES = RULES / "severity_rules.json"
-    ai_priority.AI_QUESTION_RULES = RULES / "question_rules.json"
+    ai_priority.AI_QUESTION_RULES = AI / "question_rules.json"
 
 
 def cells(path: Path) -> dict:
@@ -86,9 +87,22 @@ class SampleRun(unittest.TestCase):
             diff = [(k, got.get(k), want.get(k)) for k in sorted(set(got) | set(want))
                     if got.get(k, (None, None)) != want.get(k, (None, None))]
             self.assertEqual(diff, [], name)
+        got = json.loads((self.run_dir / "profile_data.json").read_text())
+        want = json.loads((SAMPLE / "expected" / "profile_data.json").read_text())
+        self.assertEqual(set(got.pop("profiles")), set(want.pop("profiles")))   # their hashes change with every save
+        self.assertEqual(got, want)
         note = (self.run_dir / "score_note.md").read_text()
         self.assertIn("PR.DS-11: 2 to 1 (no process described)", note)
         self.assertIn("  - ID.RA-03", note)
+
+    def test_accept_refused_once_the_answers_changed(self):
+        self.assertEqual(run_score(self.run_dir)[0], 0)
+        book = self.run_dir / "filled_questionnaire_Sample.xlsx"
+        book.write_bytes(book.read_bytes() + b"changed")
+        code, out = run_score(self.run_dir, "--accept")
+        self.assertEqual(code, 1)
+        self.assertIn("changed after the drafts were made", out)
+        self.assertFalse((self.run_dir / CSF_FINAL).exists())
 
     def test_refused_without_the_filled_workbook(self):
         (self.run_dir / "filled_questionnaire_Sample.xlsx").unlink()

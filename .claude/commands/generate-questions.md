@@ -42,10 +42,12 @@ Close in a friendly way, short, numbers from the summary lines:
    and whether the AI systems sheet is included.
 2. **Next steps,** numbered for the user to pick:
    1. Open and review the questionnaire (offer to explain any sheet, column or question).
-   2. Send it to the control owners: they can filter on "Who does it (team)"; the Read me explains every column.
+   2. Prefill it before sending: `/prefill <run_dir>` (the prefill questions and the ISO 27001 SoA, if held, fill
+      what is already known; the SoA is read now, before people fill it).
    3. Generate a questionnaire for another organisation.
    4. Exit.
-3. **When the answers come back:** keep the filled-in file in the run folder, with the ISO 27001 SoA if held (Stage 2
-   reads it as evidence). Stage 2 (answers → maturity profiles) is not built yet: say so plainly.
+3. **After the prefill:** send it to the control owners; they can filter on "Suggested team" (the Read me explains
+   every column). When the answers come back, `/check-answers <run_dir>`, then `/score <run_dir>`, then
+   `/report <run_dir>` (the wiki page "Running a client end to end" lists every step).
 
 Then ask which option. On exit, end with one line: where the questionnaire is.

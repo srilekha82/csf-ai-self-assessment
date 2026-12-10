@@ -1,7 +1,8 @@
 # Making changes
 
 Covers: `DESIGN_RULES.md`, `tests/`, `.github/workflows/unit-tests.yml`, `.github/workflows/wiki.yml`,
-`.claude/settings.json`, `.claude/commands/docs-check.md`, `data/metadata.json`
+`.claude/settings.json`, `.claude/commands/docs-check.md`, `data/metadata.json`, `.github/copilot-instructions.md`,
+`.github/instructions/`
 
 For anyone changing a rule, a wording, a script or the design. Read
 [`DESIGN_RULES.md`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/DESIGN_RULES.md) first. Rules and
@@ -66,6 +67,15 @@ so a maintainer can fit them to their own clients without touching code.
   committed banks (nothing missing, right roles and areas, no building words for a client who only uses AI, the rows
   per client pinned); `check_data.py` checks that the data files, the layout and the template agree.
 - CI (`.github/workflows/unit-tests.yml`) runs both on every pull request and push to main.
+
+## Reviews against the design rules
+- Every PR runs the unit tests and data checks (`.github/workflows/unit-tests.yml`). To make them a merge gate, require
+  the `unit-tests` and `data-checks` checks in the repo's branch protection (Settings → Branches).
+- GitHub Copilot reviews a PR against a short checklist of `DESIGN_RULES.md`: `.github/copilot-instructions.md` for the
+  whole repo, `.github/instructions/*.instructions.md` per folder. Turn on automatic review in Settings → Rules →
+  Rulesets ("Automatically request Copilot code review"). Its comments never block a merge.
+- A changed design rule changes the checklist in the same PR (`DESIGN_RULES.md` rule 13).
+- Claude also reads `CLAUDE.md`: a new agent step records through `audit.record_agent_output`, a new script audits.
 
 ## Keeping the wiki in step
 - `wiki/` in the repo is the source of the GitHub wiki. `.github/workflows/wiki.yml` publishes it on every merge to

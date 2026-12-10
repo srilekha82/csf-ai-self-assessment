@@ -3,7 +3,8 @@
 The assessment pipeline for a client: Stage 1, one questionnaire (CSF 2.0, AI RMF 1.0 and External AI sheets); Stage
 2, the answers scored into two self-rated profiles; Stage 3, the reports. The wiki
 (`wiki/`, published to the GitHub wiki) has the design, flows and file layout. **Before changing a script, prompt, command or data file, or adding a stage, read
-`DESIGN_RULES.md`.** You do not need it to run the flows below.
+`DESIGN_RULES.md`.** You do not need it to run the flows below. A new agent step hands its output to a record
+script that uses `audit.record_agent_output` (a write-once judgement record); a new script uses `audit.begin`/`finish`.
 
 A client run is scripts only, never an agent (`DESIGN_RULES.md`, Two kinds of use). When you run a client step for a
 user, report the scripts' summary lines; do not read the client's intake, SoA or answers unless the user asks.
@@ -18,10 +19,11 @@ user, report the scripts' summary lines; do not read the client's intake, SoA or
 
 ## What to run
 - **Generate questions:** `/generate-questions` (one numbered intake, CSF + AI RMF + External AI, one
-  `questionnaire.xlsx`). Parts on an existing run folder: `/csf-questionnaire` (CSF sheet), `/ai-questionnaire` (AI RMF
+  `questionnaire_<org>.xlsx`). Parts on an existing run folder: `/csf-questionnaire` (CSF sheet), `/ai-questionnaire` (AI RMF
   and External AI sheets).
 - **Build or refresh the AI banks (AI RMF and External AI):** `/build-ai-bank` (pilot first; it needs the AI mapping accepted:
   `/ai-mapping` drafts it and you review and accept it, rarely redone). CSF banks: `/build-csf-bank`.
+- **A whole client run, step by step:** `wiki/Running-a-client.md`.
 - **Questions about how something works or what a term means:** `/how-to` (the "I want to…" table of `wiki/Home.md`, then
   only the one page that answers; never the whole wiki). `/how-to` alone lists what you can do.
 - **Has the wiki drifted from the code?** `/docs-check` (reports only).

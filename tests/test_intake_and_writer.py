@@ -138,6 +138,21 @@ class Intake(unittest.TestCase):
         self.assertEqual(self.go(sector="2", replace=True), 0)
         self.assertEqual(json.loads(run_file(self.run_dir(), "csf_intake").read_text())["sector"], "healthcare")
 
+    def test_replace_moves_every_later_file_aside(self):
+        self.assertEqual(self.go(), 0)
+        run_dir = self.run_dir()
+        for kind in ("csf_scope", "csf_rows", "filled_questionnaire", "csf_profile"):
+            run_file(run_dir, kind).write_text("old")
+        run_file(run_dir, "ai_questions_draft", bank="areas").write_text("old")
+        (run_dir / "client_soa.xlsx").write_text("the client's own file")
+        self.assertEqual(self.go(sector="2", replace=True), 0)
+        moved = list(run_dir.glob("superseded_*"))
+        self.assertEqual(len(moved), 1)
+        self.assertEqual(len(list(moved[0].iterdir())), 5)
+        self.assertFalse(run_file(run_dir, "csf_scope").exists())
+        self.assertTrue((run_dir / "client_soa.xlsx").exists())                 # not ours: stays
+        self.assertTrue(run_file(run_dir, "csf_intake").exists())
+
     def test_downstream_scripts_find_sector_and_certs(self):
         self.go()
         self.assertEqual(OPT.load_csf_intake(self.run_dir())["certs"], ["iso27001", "pci_dss"])

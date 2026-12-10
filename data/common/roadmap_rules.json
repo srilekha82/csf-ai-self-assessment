@@ -1,5 +1,5 @@
 {
-  "description": "Rules and texts for the roadmap and the reports (roadmap.py, report.py). priority_order: the priorities, most urgent first. phases: the phase list in order (id, label) and the first phase of each priority; a subcategory's later steps go one phase on each, the last phase holds the rest. top_gaps: how many gaps the hub's key points list. dependency_rules: for the dependency tree (data/common/dependencies.json, scripts/dependencies.py): sources, the texts a NIST-stated link may quote (core_field: a field of the AI RMF core for the subcategories under either side; template, document: the whole file named by a config.py path); govern, each framework's GOVERN function, whose links are parallel by default; max_listed, how many ids a step's path line lists before 'and n more'. external_ai: how an External AI step builds on its own CSF outcome, the control that counters the threat (External AI steps take no part in the tree's links). heatmap: the share of a cell (x of y) at or above which each level colour is used. profiles: the column headers read from each final profile. detail_columns: the profile columns shown when a row is clicked. texts: the fixed wording on the pages (external_step_*: the roadmap step of an External AI answer below its outcome's target).",
+  "description": "Rules and texts for the roadmap and the reports (roadmap.py, report.py). priority_order: the priorities, most urgent first. phases: the phase list in order (id, label) and the first phase of each priority; a subcategory's later steps go one phase on each, the last phase holds the rest. top_gaps: how many gaps the hub's key points list. dependency_rules: for the dependency tree (data/common/dependencies.json, scripts/dependencies.py): sources, the texts a NIST-stated link may quote (core_field: a field of the AI RMF core for the subcategories under either side; template, document: the whole file named by a config.py path); govern, each framework's GOVERN function, whose links are parallel by default; max_listed, how many ids a step's path line lists before 'and n more'. external_ai: how an External AI step builds on its own CSF outcome, the control that counters the threat (External AI steps take no part in the tree's links). heatmap: the share of a cell (x of y) at or above which each level colour is used. detail_columns: the profile columns shown when a row is clicked, as keys of scoring_rules.json profile_columns. texts: the fixed wording on the pages (external_step_*: the roadmap step of an External AI answer below its outcome's target).",
   "priority_order": ["Critical", "High", "Medium", "Low"],
   "phases": {
     "order": [
@@ -31,40 +31,9 @@
       {"from": 1, "level_colour": "4"}
     ]
   },
-  "profiles": {
-    "csf": {
-      "columns": {
-        "id": "CSF Outcome (Function, Category, or Subcategory)",
-        "description": "CSF Outcome Description",
-        "included": "Included in Profile?",
-        "priority": "Current Priority",
-        "current": "Current Status",
-        "target": "Target CSF Tier",
-        "owner": "Target Roles and Responsibilities",
-        "practices": "Target Internal Practices",
-        "references": "Target Selected Informative References",
-        "notes": "Notes",
-        "considerations": "Considerations"
-      }
-    },
-    "ai_rmf": {
-      "columns": {
-        "id": "AI RMF (Function, Category,SubCategory)",
-        "description": "Outcome Description",
-        "included": "Included in Profile",
-        "priority": "Priority",
-        "current": "Current Maturity (1-4)",
-        "target": "Target Maturity (1-4)",
-        "current_state": "Current State",
-        "practices": "Target State",
-        "notes": "Notes"
-      }
-    }
-  },
   "detail_columns": {
-    "csf": ["Current Internal Practices", "Current Roles and Responsibilities", "Target Roles and Responsibilities",
-            "Current Selected Informative References", "Target Selected Informative References", "Notes", "Considerations"],
-    "ai_rmf": ["Current State", "Target State", "Current Evidence / Controls in Place", "Notes"]
+    "csf": ["practices", "roles", "target_roles", "references", "target_references", "notes", "considerations"],
+    "ai_rmf": ["state", "target_state", "evidence", "notes"]
   },
   "texts": {
     "external_step_id": "{id} (External AI)",
@@ -73,6 +42,8 @@
     "framework": {"csf": "CSF 2.0", "ai_rmf": "AI RMF 1.0"},
     "self_rated": "Self-rated by {org} on {date}; not an audit",
     "missing_profiles": "accept the profiles first: score.py <run_dir> --accept (missing: {files})",
+    "missing_profile_data": "{file} not found: run score.py <run_dir> --accept (it writes the profile data the reports read with the profiles).",
+    "profiles_changed": "{files} changed after the profiles were accepted: run score.py <run_dir> --accept again so the reports read what was accepted.",
     "key_point": "{id} ({framework}): level {current}, target {target}",
     "key_point_priority": "{id} ({framework}, {priority}): level {current}, target {target}",
     "external_ai": "{id}: External AI ({threat}) at level {level}, below target {target}",

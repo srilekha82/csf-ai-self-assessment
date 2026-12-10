@@ -7,11 +7,11 @@
   "prompts": [
     {
       "path": "prompts/dependency_drafter.md",
-      "sha": "8e8e81b7eb2dfb51"
+      "sha": "4ed690035b71fb23"
     },
     {
       "path": "prompts/dependency_evaluator.md",
-      "sha": "2a13ce1d0cc2686f"
+      "sha": "84c7373d1ffd959e"
     }
   ],
   "input_file": {
@@ -519,6 +519,46 @@
   },
   "framework": "csf",
   "evaluation_file": "",
-  "evaluation": {},
-  "note": "Migrated on 2026-12-10 from drafted_<framework>.json, which the first build kept instead of a judgement record. The drafter's model and the evaluator's verdicts were not kept at the time."
+  "evaluation": {
+    "verdicts": null,
+    "missing": [
+      {
+        "framework": "csf",
+        "prerequisite": "RS.AN",
+        "dependant": "RC.RP",
+        "kind": "dependency",
+        "level": "category",
+        "strength": "order",
+        "basis": "nist_stated",
+        "source": "csf_2_0",
+        "quote": "Investigations are conducted to ensure effective response and support forensics and recovery activities",
+        "why": "The RS.AN category text names recovery activities as what incident analysis supports. RC.RP uses the analysis (root cause RS.AN-03, magnitude RS.AN-08) to scope recovery (RC.RP-02)."
+      },
+      {
+        "framework": "csf",
+        "prerequisite": "GV.OC",
+        "dependant": "GV.SC",
+        "kind": "dependency",
+        "level": "category",
+        "strength": "order",
+        "basis": "own_judgement",
+        "source": "",
+        "quote": "",
+        "why": "Uses the output of GV.OC: suppliers are known and prioritised by criticality (GV.SC-04) against the outcomes, capabilities and services the organisation depends on (GV.OC-05). Supplier contract requirements (GV.SC-05) carry the contractual requirements from GV.OC-03."
+      },
+      {
+        "framework": "csf",
+        "prerequisite": "RS.MA",
+        "dependant": "RS.MI",
+        "kind": "dependency",
+        "level": "category",
+        "strength": "order",
+        "basis": "own_judgement",
+        "source": "",
+        "quote": "",
+        "why": "Uses the output of RS.MA: incidents are contained and eradicated (RS.MI-01/02) as the incident response plan executed under RS.MA-01 directs, in the order of the triage and prioritisation from RS.MA-02/03."
+      }
+    ]
+  },
+  "note": "Migrated on 2026-12-10 from drafted_<framework>.json, which the first build kept instead of a judgement record. The drafter's model and the evaluator's verdicts were not kept at the time. Corrected on 2026-12-10 after an independent review: the prompt hashes are now of the prompts as they were when the drafter ran (commit 1ffa303), and the evaluator's missing links are recovered from the draft it produced (the same commit); its verdicts on the drafted links were not kept."
 }

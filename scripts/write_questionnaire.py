@@ -53,16 +53,15 @@ from openpyxl.utils import get_column_letter
 
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (AI_AREA_LABELS, AI_AREAS, AI_FUNCTION_ORDER, AI_QUESTION_RULES, AI_QUESTIONNAIRE_ROWS,  # noqa: E402
-                    CERT_LABELS, CSF_FUNCTION_ORDER, QUESTIONNAIRE_TEMPLATE, QUESTIONNAIRE_TEXT, SECTOR_LABELS,
+                    CERT_LABELS, CSF_FUNCTION_ORDER, QUESTIONNAIRE_LAYOUT, QUESTIONNAIRE_TEMPLATE, QUESTIONNAIRE_TEXT, SECTOR_LABELS,
                     SUGGESTED_TEAMS, run_file)
 import audit  # noqa: E402
 
-FRAMEWORKS = {"csf": {"sheet": "CSF Questionnaire", "order": CSF_FUNCTION_ORDER},
-              "ai": {"sheet": "AI RMF Questionnaire", "order": AI_FUNCTION_ORDER},
-              "external": {"sheet": "External AI Questionnaire", "order": CSF_FUNCTION_ORDER}}
-HEADER_ROW = 2   # row 1 of a question sheet is the instructions, one bullet a line (questionnaire_text.json), row 2 the headers
+FRAMEWORKS = {k: {"sheet": QUESTIONNAIRE_LAYOUT["sheets"][k], "order": order}
+              for k, order in (("csf", CSF_FUNCTION_ORDER), ("ai", AI_FUNCTION_ORDER), ("external", CSF_FUNCTION_ORDER))}
+HEADER_ROW = QUESTIONNAIRE_LAYOUT["header_row"]   # row 1 of a question sheet is the instructions, one bullet a line (questionnaire_text.json), row 2 the headers
 TEXT = json.loads(QUESTIONNAIRE_TEXT.read_text())
-README_SHEET, RUN_SHEET = "Read me", "Run"
+README_SHEET, RUN_SHEET = QUESTIONNAIRE_LAYOUT["readme_sheet"], QUESTIONNAIRE_LAYOUT["run_sheet"]
 WRAP = Alignment(wrap_text=True, vertical="top")
 
 
@@ -196,13 +195,13 @@ def fill_readme(wb, run_dir: Path, framework: str, rows: list[dict]) -> None:
         elsewhere = labels.get("covered_elsewhere", {})
         lines += [(), (t["areas_heading"],), (t["areas_intro"],), tuple(t["areas_columns"])]
         impact, org = TEXT["impact_columns"], labels["organisation_legend"]
-        ai_rows = rows if framework == "ai" else load(run_dir / "ai_rows.json") or []
+        ai_rows = rows if framework == "ai" else load(run_file(run_dir, "ai_rows")) or []
         if any(r.get("label") == org["area"] for r in ai_rows):     # only when the client has organisation-wide rows
             lines += [(org["area"], org["kind"], org["covers"], "", ", ".join(impact.values()), "")]
         lines += [(labels["short_labels"][a["id"]], a["kind"].capitalize(), labels["labels"][a["id"]], a.get("threat", ""),
                    ", ".join(impact[i] for i in impact if i in a["impact"]), elsewhere.get(a["id"], ""))
                   for k in ("usage", "component") for a in areas if a["kind"] == k and a["id"] in mine]
-    ext = rows if framework == "external" else load(run_dir / "external_rows.json") or []
+    ext = rows if framework == "external" else load(run_file(run_dir, "external_rows")) or []
     if ext:
         lines += [(), (t["threats_heading"],), *[(r["label"], r.get("threat", "")) for r in ext]]
     lines += [(), (t["glossary_heading"],), *[tuple(term) for term in t["glossary"]]]
@@ -278,7 +277,7 @@ def main():
     fill_readme(wb, outpath.parent, args.framework, rows)
     fill_run(wb, outpath.parent)
     wb.save(outpath)
-    print(f"Written: {outpath} [{line}]")
+    print(f"[write_questionnaire] {line} → {outpath}")
     ev.finish(inputs=[args.rows, QUESTIONNAIRE_TEMPLATE], outputs=[outpath], detail=line)
 
 

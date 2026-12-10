@@ -166,11 +166,26 @@ class RecordAndAccept(unittest.TestCase):
         self.assertEqual(set(accepted), {("ID.AM", "PR"), ("ID.RA", "DE.AE"), ("RS.MA", "RC.RP")})
         self.assertEqual(accepted[("ID.AM", "PR")]["decided_by"], "drafter")
         self.assertEqual(accepted[("ID.RA", "DE.AE")]["decided_by"], "maintainer")
-        self.assertEqual(accepted[("RS.MA", "RC.RP")]["decided_by"], "maintainer")
+        self.assertEqual(accepted[("RS.MA", "RC.RP")]["decided_by"], "evaluator")
+        self.assertFalse(config.DEPENDENCIES_DRAFT.exists())                   # review closed: one copy of the tree
+        self.assertFalse(config.DEPENDENCIES_XLSX.exists())
         self.assertNotIn("status", accepted[("ID.AM", "PR")])
         records = list(config.DEPENDENCY_LOG.glob("*_dependencies_accepted.json"))
         self.assertEqual(len(records), 1)
         self.assertEqual(len(json.loads(records[0].read_text())["accepted_snapshot"]), 3)
+
+    def test_a_broken_draft_is_rejected_whole_and_judgement_is_left_for_review(self):
+        links = self.write("links.json", {"links": [link("ID.AM", "PR"), link("ID.ZZ", "PR"),
+                                                    link("ID.RA", "DE", strength="sometimes")]})
+        code, out = self.run_mode("record", "csf", links, "--model", "test-model")
+        self.assertNotEqual(code, 0)
+        self.assertIn("'ID.ZZ' is not a csf function", out)
+        self.assertIn("strength 'sometimes'", out)
+        self.assertFalse(config.DEPENDENCIES_DRAFT.exists())
+        links = self.write("links.json", {"links": [link("ID.AM", "PR", why="")]})   # a missing why: for review
+        code, out = self.run_mode("record", "csf", links, "--model", "test-model")
+        self.assertEqual(code, 0, out)
+        self.assertIn("1 for your review", out)
 
     def test_input_lists_every_outcome_and_the_sources(self):
         code, out = self.run_mode("input", "ai_rmf")

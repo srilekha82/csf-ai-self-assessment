@@ -6,9 +6,10 @@ Why:       the profiles are long spreadsheets. The pages show where the organisa
            heatmap per framework), what matters most (key points) and what to do next (the roadmap, roadmap.py), and
            open offline in any browser.
 Called by: /report, or from the shell
-Input:     <run_dir>/csf_profile_<Org>_self_rated.xlsx and ai_rmf_profile_<Org>_self_rated.xlsx (score.py --accept),
-           nothing else of the run; data/common/roadmap_rules.json, report_style.json, scoring_rules.json
-           (target_levels and the wording it reads back), dependencies.json; templates/report/ (the page layouts, style and script)
+Input:     <run_dir>/csf_profile_<Org>_self_rated.xlsx, ai_rmf_profile_<Org>_self_rated.xlsx and profile_data.json
+           (score.py --accept), nothing else of the run; data/common/roadmap_rules.json, report_style.json,
+           scoring_rules.json (target_levels, profile_columns), dependencies.json; templates/report/ (the page
+           layouts, style and script). The audit line lists every one of them, the dependency tree included.
 Output:    <run_dir>/report/: hub_<Org>_self_rated.html, csf_report_<Org>_self_rated.html,
            ai_rmf_report_<Org>_self_rated.html, and copies of the two profiles the pages link to. A rerun replaces them.
 
@@ -21,7 +22,8 @@ key points, the roadmap summary and the links. A framework report: the heatmap t
 level, "x of y" per cell) and the roadmap tab (the steps by phase). Included No is left out of every chart, count and
 step. Prints counts and paths, never the answers.
 
-Exit 1, writing nothing, if a final profile is missing ("accept the profiles first").
+Exit 1, writing nothing, if a final profile or profile_data.json is missing ("accept the profiles first"), or a
+final profile changed after it was accepted.
 """
 
 import argparse
@@ -35,7 +37,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import REPORT_TEMPLATES as TEMPLATES, run_file  # noqa: E402
+from config import REPORT_TEMPLATES as TEMPLATES, run_file, run_identity  # noqa: E402
 import audit  # noqa: E402
 import roadmap  # noqa: E402
 
@@ -44,12 +46,6 @@ esc = html.escape
 
 
 # ── Reading the run ─────────────────────────────────────────────────────────
-
-def run_identity(run_dir: Path) -> tuple[str, str]:
-    """(org, date) from the run folder's name <Org>_<YYYY-MM-DD>; without a date, the folder name and ""."""
-    m = re.fullmatch(r"(.+)_(\d{4}-\d{2}-\d{2})", run_dir.name)
-    return (m.group(1), m.group(2)) if m else (run_dir.name, "")
-
 
 def nice_date(iso: str) -> str:
     d = date.fromisoformat(iso)
@@ -102,7 +98,7 @@ def ink(background: str) -> str:
     return "#FFFFFF" if 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.55 else "#1F2937"
 
 
-def key_points(outcomes: list, steps: list, rules: dict) -> dict:
+def key_points(outcomes: list, external: list, rules: dict) -> dict:
     """The hub's key points, each a list of outcomes (both frameworks): critical_gaps, top_gaps, at_level_1,
     external_ai (with threat and level), for_review, lowered."""
     rm = rules["roadmap"]
@@ -110,7 +106,7 @@ def key_points(outcomes: list, steps: list, rules: dict) -> dict:
     fw = {f: i for i, f in enumerate(FRAMEWORKS)}
     gaps = sorted((o for o in outcomes if o["gap"] > 0),
                   key=lambda o: (prio.get(o["priority"], len(prio)), -o["gap"], fw[o["framework"]], o["row"]))
-    external = [{**e, "id": e["outcome_id"], "step_id": e["id"]} for e in roadmap.external_outcomes(outcomes, rules)]
+    external = [{**e, "id": e["outcome_id"], "step_id": e["id"]} for e in external]
     top_two = set(rm["priority_order"][:2])
     return {
         "critical_gaps": [o for o in gaps if o["priority"] == rm["priority_order"][0]],
@@ -349,11 +345,13 @@ def make_report(run_dir, rules: dict) -> dict:
     missing = [p.name for p in paths.values() if not p.is_file()]
     if missing:
         raise FileNotFoundError(rm["texts"]["missing_profiles"].format(files=", ".join(missing)))
-    profiles = {f: roadmap.read_profile(paths[f], f, rules) for f in FRAMEWORKS}
+    data = roadmap.profile_data(run_dir, rules)
+    profiles = {f: roadmap.read_profile(paths[f], f, rules, data) for f in FRAMEWORKS}
     outcomes = [o for f in FRAMEWORKS for o in profiles[f]["outcomes"]]
-    steps = roadmap.build_roadmap(outcomes, rules)
+    external = roadmap.external_outcomes(profiles["csf"], data, rules)
+    steps = roadmap.build_roadmap(outcomes + external, rules)
     counts = roadmap.phase_counts(steps, rules)
-    points = key_points(outcomes, steps, rules)
+    points = key_points(outcomes, external, rules)
 
     if not iso:
         iso = date.fromtimestamp(paths["csf"].stat().st_mtime).isoformat()
@@ -400,7 +398,8 @@ def make_report(run_dir, rules: dict) -> dict:
                csf_profile=esc(paths["csf"].name), ai_rmf_profile=esc(paths["ai_rmf"].name))
     (out_dir / names["hub"]).write_text(hub)
     written.append(out_dir / names["hub"])
-    return {"inputs": list(paths.values()), "outputs": written, "hub": out_dir / names["hub"],
+    layouts = [TEMPLATES / n for n in ("hub.html", "framework.html", "report.js", "report.css")]
+    return {"inputs": [*paths.values(), run_file(run_dir, "profile_data"), *layouts], "outputs": written, "hub": out_dir / names["hub"],
             "outcomes": {f: len(profiles[f]["outcomes"]) for f in FRAMEWORKS},
             "left_out": {f: profiles[f]["left_out"] for f in FRAMEWORKS},
             "steps": {f: sum(counts[f].values()) for f in FRAMEWORKS}, "points": points, "counts": counts}
@@ -424,7 +423,7 @@ def main(argv=None):
               f"AI RMF {result['outcomes']['ai_rmf']} outcomes, {result['steps']['ai_rmf']} steps; "
               f"left out (Included No): CSF {result['left_out']['csf']}, AI RMF {result['left_out']['ai_rmf']}")
     print(f"[report] {detail}. Hub: {result['hub']}")
-    ev.finish(inputs=[*result["inputs"], roadmap.ROADMAP_RULES], outputs=result["outputs"], detail=detail)
+    ev.finish(inputs=[*result["inputs"], *rules["files"]], outputs=result["outputs"], detail=detail)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,12 @@
 {
-  "description": "The questionnaire's client-facing text, written into the template (templates/questionnaire_template.xlsx) by write_questionnaire.py. instructions, instructions_no_ai: the lines above each question sheet's headers (no_ai: the AI RMF sheet's first line for an organisation with no AI). label_header: the second column's header per sheet. visible_columns, hidden_columns: each question sheet's columns; client_columns: those people fill. status_values: the Status drop-down. impact_columns: the impact names ('<name> impact (Yes/No)'). show_label: the word before the evidence line. confirmatory_mark: the first line of 'Cover in your answer' on a CSF row a held certification relates to. column_notes: the note on each header. question_type_labels: the hidden Question type column. readme: the Read me sheet. follow_up (read by check_answers.py): the Status values that need How you do it or Evidence, and each problem's text in follow_up.md.",
+  "layout": {
+    "sheets": {"csf": "CSF Questionnaire", "ai": "AI RMF Questionnaire", "external": "External AI Questionnaire"},
+    "readme_sheet": "Read me", "run_sheet": "Run", "header_row": 2,
+    "columns": {"status": "Status", "how": "How you do it (process)", "team": "Suggested team",
+                "who": "Who does it (team)", "evidence": "Evidence (document / record)"},
+    "not_applicable": "Not applicable"
+  },
+  "description": "The questionnaire's layout and client-facing text. layout: the sheet names, the header row and the columns every script reads by name (write_questionnaire, prefill, merge_answers, check_answers, score; config.QUESTIONNAIRE_LAYOUT). The text is written into the template (templates/questionnaire_template.xlsx) by write_questionnaire.py. instructions, instructions_no_ai: the lines above each question sheet's headers (no_ai: the AI RMF sheet's first line for an organisation with no AI). label_header: the second column's header per sheet. visible_columns, hidden_columns: each question sheet's columns; client_columns: those people fill. status_values: the Status drop-down. impact_columns: the impact names ('<name> impact (Yes/No)'). show_label: the word before the evidence line. confirmatory_mark: the first line of 'Cover in your answer' on a CSF row a held certification relates to. column_notes: the note on each header. question_type_labels: the hidden Question type column. readme: the Read me sheet. follow_up (read by check_answers.py): the Status values that need How you do it or Evidence, and each problem's text in follow_up.md.",
   "instructions": {
     "CSF Questionnaire": [
       "One row per CSF outcome.",

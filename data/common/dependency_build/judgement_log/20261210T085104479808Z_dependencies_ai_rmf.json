@@ -7,11 +7,11 @@
   "prompts": [
     {
       "path": "prompts/dependency_drafter.md",
-      "sha": "8e8e81b7eb2dfb51"
+      "sha": "4ed690035b71fb23"
     },
     {
       "path": "prompts/dependency_evaluator.md",
-      "sha": "2a13ce1d0cc2686f"
+      "sha": "84c7373d1ffd959e"
     }
   ],
   "input_file": {
@@ -783,6 +783,94 @@
   },
   "framework": "ai_rmf",
   "evaluation_file": "",
-  "evaluation": {},
-  "note": "Migrated on 2026-12-10 from drafted_<framework>.json, which the first build kept instead of a judgement record. The drafter's model and the evaluator's verdicts were not kept at the time."
+  "evaluation": {
+    "verdicts": null,
+    "missing": [
+      {
+        "framework": "ai_rmf",
+        "prerequisite": "GOVERN 1",
+        "dependant": "MAP 3.5",
+        "kind": "dependency",
+        "level": "category",
+        "strength": "parallel",
+        "basis": "nist_stated",
+        "source": "ai_rmf_suggested_actions",
+        "quote": "Establish practices for AI systems’ oversight in accordance with policies developed in GOVERN-1.",
+        "why": "A MAP 3.5 action names the GOVERN 1 policies as the basis for oversight practices."
+      },
+      {
+        "framework": "ai_rmf",
+        "prerequisite": "GOVERN",
+        "dependant": "MAP 2.3",
+        "kind": "dependency",
+        "level": "function",
+        "strength": "parallel",
+        "basis": "nist_stated",
+        "source": "ai_rmf_suggested_actions",
+        "quote": "in accordance with data governance policies established in GOVERN",
+        "why": "A MAP 2.3 action documents testing and data practices under data governance policies established in GOVERN."
+      },
+      {
+        "framework": "ai_rmf",
+        "prerequisite": "MAP 1",
+        "dependant": "MAP 3.4",
+        "kind": "dependency",
+        "level": "category",
+        "strength": "order",
+        "basis": "nist_stated",
+        "source": "ai_rmf_suggested_actions",
+        "quote": "specified to context and user requirements defined in MAP-1",
+        "why": "MAP 3.4 operator documentation and output must match the context and requirements defined in MAP 1."
+      },
+      {
+        "framework": "ai_rmf",
+        "prerequisite": "MAP 1",
+        "dependant": "MAP 3.5",
+        "kind": "dependency",
+        "level": "category",
+        "strength": "order",
+        "basis": "nist_stated",
+        "source": "ai_rmf_suggested_actions",
+        "quote": "trustworthy characteristics, and risks identified in MAP-1",
+        "why": "MAP 3.5 identifies features that need oversight in relation to risks identified in MAP 1."
+      },
+      {
+        "framework": "ai_rmf",
+        "prerequisite": "MANAGE 4.1",
+        "dependant": "MEASURE 2.7",
+        "kind": "feedback",
+        "level": "subcategory",
+        "strength": "order",
+        "basis": "nist_stated",
+        "source": "ai_rmf_suggested_actions",
+        "quote": "Verify that information about errors and attack patterns is shared with incident databases, other organizations with similar systems, and system users and stakeholders (MANAGE-4.1).",
+        "why": "MEASURE 2.7 verifies the post-deployment error and attack-pattern sharing that MANAGE 4.1 performs. Production information flows back into security evaluation."
+      },
+      {
+        "framework": "ai_rmf",
+        "prerequisite": "MEASURE 1",
+        "dependant": "MEASURE 2.13",
+        "kind": "dependency",
+        "level": "category",
+        "strength": "order",
+        "basis": "own_judgement",
+        "source": "",
+        "quote": "",
+        "why": "Uses the output of MEASURE 1: MEASURE 2.13 evaluates the effectiveness of the TEVV metrics and processes employed in the MEASURE function, which MEASURE 1 identifies and selects."
+      },
+      {
+        "framework": "ai_rmf",
+        "prerequisite": "GOVERN 1.6",
+        "dependant": "MAP 1",
+        "kind": "dependency",
+        "level": "category",
+        "strength": "parallel",
+        "basis": "own_judgement",
+        "source": "",
+        "quote": "",
+        "why": "Uses the output of GOVERN 1.6: the AI system inventory determines which systems need their context established in MAP 1."
+      }
+    ]
+  },
+  "note": "Migrated on 2026-12-10 from drafted_<framework>.json, which the first build kept instead of a judgement record. The drafter's model and the evaluator's verdicts were not kept at the time. Corrected on 2026-12-10 after an independent review: the prompt hashes are now of the prompts as they were when the drafter ran (commit 1ffa303), and the evaluator's missing links are recovered from the draft it produced (the same commit); its verdicts on the drafted links were not kept."
 }

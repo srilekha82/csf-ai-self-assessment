@@ -24,12 +24,12 @@ from pathlib import Path
 import openpyxl
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import QUESTIONNAIRE_TEXT, run_file  # noqa: E402
+from config import QUESTIONNAIRE_LAYOUT, QUESTIONNAIRE_TEXT, run_file  # noqa: E402
 import audit  # noqa: E402
 
 COLUMNS = json.loads(QUESTIONNAIRE_TEXT.read_text())["client_columns"]
-SHEETS = ("CSF Questionnaire", "AI RMF Questionnaire", "External AI Questionnaire")   # as write_questionnaire.py
-HEADER_ROW, RUN_SHEET = 2, "Run"
+SHEETS = tuple(QUESTIONNAIRE_LAYOUT["sheets"].values())
+HEADER_ROW, RUN_SHEET = QUESTIONNAIRE_LAYOUT["header_row"], QUESTIONNAIRE_LAYOUT["run_sheet"]
 
 
 def text(value) -> str:
@@ -60,20 +60,20 @@ def merge(run_dir: Path, paths: list[Path]) -> Path:
     """Merge the copies into <run_dir>/questionnaire_<Org>_merged.xlsx and write merge_note.md; returns the merged
     workbook's path. Exits, writing nothing, if a file is missing or a copy is from another run."""
     book = run_file(run_dir, "questionnaire")
+    ev = audit.begin(audit.run_log(run_dir), "merge_answers", {"run_dir": str(run_dir),
+                                                               "copies": [str(p) for p in paths]})
     for path in [book, *paths]:
         if not path.is_file():
-            sys.exit(f"[merge_answers] ERROR: {path} not found. Nothing written.")
+            ev.fail(f"[merge_answers] ERROR: {path} not found. Nothing written.")
     wb = openpyxl.load_workbook(book)
     base = cells(wb)
     copies = {}
     for path in paths:
         cwb = openpyxl.load_workbook(path)
         if run_folder(cwb) != run_dir.name:
-            sys.exit(f"[merge_answers] ERROR: {path.name} is not a copy of this run's questionnaire (its Run sheet "
-                     f"names {run_folder(cwb)!r}, not {run_dir.name!r}). Nothing written.")
+            ev.fail(f"[merge_answers] ERROR: {path.name} is not a copy of this run's questionnaire (its Run sheet "
+                    f"names {run_folder(cwb)!r}, not {run_dir.name!r}). Nothing written.")
         copies[path.name] = cells(cwb)
-    ev = audit.begin(audit.run_log(run_dir), "merge_answers", {"run_dir": str(run_dir),
-                                                               "copies": [str(p) for p in paths]})
     taken, conflicts = 0, []
     for key, cell in base.items():
         changed = {name: c[key] for name, c in copies.items() if key in c and text(c[key].value) != text(cell.value)}
@@ -84,7 +84,7 @@ def merge(run_dir: Path, paths: list[Path]) -> Path:
             cell.value = new.value
             cell.font, cell.fill = copy(new.font), copy(new.fill)
             taken += 1
-    out, note = book.with_name(f"{book.stem}_merged.xlsx"), run_dir / "merge_note.md"
+    out, note = book.with_name(f"{book.stem}_merged.xlsx"), run_file(run_dir, "merge_note")
     wb.save(out)
     note.write_text("\n".join([f"# Merge: {len(paths)} copies into {out.name}\n",
                                f"{taken} cells taken from the copies; {len(conflicts)} cells changed differently in "
@@ -93,5 +93,5 @@ def merge(run_dir: Path, paths: list[Path]) -> Path:
                                  for sheet, rid, col, files in conflicts]]).rstrip() + "\n")
     detail = f"{len(paths)} copies: {taken} cells taken, {len(conflicts)} conflicts"
     ev.finish(inputs=[book, *paths], outputs=[out, note], detail=detail)
-    print(f"[merge_answers] {detail} -> {out.name}. Conflicts to settle: {note}")
+    print(f"[merge_answers] {detail} → {out.name}. Conflicts to settle: {note}")
     return out

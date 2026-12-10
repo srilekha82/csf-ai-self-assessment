@@ -49,15 +49,14 @@ import openpyxl
 from openpyxl.styles import Font, PatternFill
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import CSF_CROSSWALKS, PREFILL_RULES, QUESTIONNAIRE_TEXT, run_file  # noqa: E402
+from config import CSF_CROSSWALKS, PREFILL_RULES, QUESTIONNAIRE_LAYOUT, QUESTIONNAIRE_TEXT, run_file  # noqa: E402
 import audit  # noqa: E402
 
 RULES = json.loads(PREFILL_RULES.read_text())
 COLUMNS, CSF, SHADING, NUDGES = RULES["columns"], RULES["csf"], RULES["shading"], RULES["nudges"]
 ORDER = RULES["soa"]["status_order"]
-SHEETS = {"csf": ("CSF Questionnaire", "csf_rows.json"), "ai": ("AI RMF Questionnaire", "ai_rows.json"),
-          "external": ("External AI Questionnaire", "external_rows.json")}   # as write_questionnaire.py writes them
-HEADER_ROW, README = 2, "Read me"
+SHEETS = {k: (title, f"{k}_rows") for k, title in QUESTIONNAIRE_LAYOUT["sheets"].items()}   # sheet title, its rows file (RUN_FILES)
+HEADER_ROW, README = QUESTIONNAIRE_LAYOUT["header_row"], QUESTIONNAIRE_LAYOUT["readme_sheet"]
 ANNEX, CLAUSE = "Annex A Controls: ", "Mandatory Clause: "
 
 
@@ -183,8 +182,11 @@ The rules (which answer nudges which row, with what text) are in data/common/pre
     run_dir = Path(ap.parse_args().run_dir)
     book = run_file(run_dir, "questionnaire")
     if not book.is_file():
+        if run_dir.is_dir():
+            audit.begin(audit.run_log(run_dir), "prefill", {"run_dir": str(run_dir)}).fail(
+                f"[prefill] ERROR: {book} not found. Make the questionnaire first.")
         sys.exit(f"[prefill] ERROR: {book} not found. Make the questionnaire first.")
-    parsed, inputs_path = run_dir / "soa_parsed.json", run_file(run_dir, "prefill_answers")
+    parsed, inputs_path = run_file(run_dir, "soa_parsed"), run_file(run_dir, "prefill_answers")
     soa_doc = load(parsed)
     soa = {c["control_id"]: c for c in soa_doc["controls"]} if soa_doc else {}
     answers = {"questions": (load(inputs_path) or {}).get("answers", {}),
@@ -197,12 +199,13 @@ The rules (which answer nudges which row, with what text) are in data/common/pre
     shade = PatternFill("solid", start_color=SHADING["color"], end_color=SHADING["color"])
     prompt = Font(**SHADING["prompt_font"])
     filled, left, seen, used_inputs = {}, [], set(), []
-    cells_path, cells_written = run_dir / "prefill_cells.json", load(run_dir / "prefill_cells.json") or {}
+    cells_path = run_file(run_dir, "prefill_cells")
+    cells_written = load(cells_path) or {}
     for sheet, (title, rows_file) in SHEETS.items():
-        rows = load(run_dir / rows_file)
+        rows = load(run_file(run_dir, rows_file))
         if not rows or title not in wb.sheetnames or wb[title].sheet_state != "visible":
             continue
-        used_inputs.append(run_dir / rows_file)
+        used_inputs.append(run_file(run_dir, rows_file))
         subs = {r["row_id"]: r["subcategories"] for r in rows}
         ws = wb[title]
         cols = {c.value: c.column for c in ws[HEADER_ROW] if c.value}
@@ -241,7 +244,7 @@ The rules (which answer nudges which row, with what text) are in data/common/pre
     sources = ([f"the SoA `{soa_doc.get('source', parsed.name)}` (see soa_read_note.md)"] if soa_doc else []) + \
               ["your answers (intake, prefill questions)"]
     unmapped = [short(c) for c in sorted((c for c in soa if c.startswith(ANNEX)), key=number) if short(c) not in seen]
-    note_path = run_dir / "prefill_note.md"
+    note_path = run_file(run_dir, "prefill_note")
     note_path.write_text(note(sources, filled, left, unmapped))
     cells = sum(len(w) for rows in filled.values() for _, w, _ in rows)
     per_sheet = ", ".join(f"{SHEETS[s][0].removesuffix(' Questionnaire')} {len(r)}" for s, r in filled.items())
@@ -250,7 +253,7 @@ The rules (which answer nudges which row, with what text) are in data/common/pre
          " (no SoA read, and no answer covers a row)")
     ev.finish(inputs=[p for p in (parsed, inputs_path) if p.is_file()] + used_inputs,
               outputs=[book, note_path] + ([cells_path] if filled else []), detail=detail)
-    print(f"[prefill] {detail} -> {book.name}. Check: {note_path}")
+    print(f"[prefill] {detail} → {book.name}. Check: {note_path}")
 
 
 if __name__ == "__main__":

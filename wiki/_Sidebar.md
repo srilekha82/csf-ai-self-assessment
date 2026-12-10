@@ -3,6 +3,7 @@
 - [Getting started](Getting-started.md)
 
 **Use**
+- [Running a client end to end](Running-a-client.md)
 - [Making a questionnaire](Making-a-questionnaire.md)
 - [The questionnaire](The-questionnaire.md)
 - [Prefilling the questionnaire](Prefilling.md)

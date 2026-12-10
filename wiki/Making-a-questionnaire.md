@@ -82,8 +82,8 @@ $P ./scripts/write_questionnaire.py runs/<Org>_<date>/ai_rows.json runs/<Org>_<d
 $P ./scripts/pick_questions.py runs/<Org>_<date> --framework external
 $P ./scripts/write_questionnaire.py runs/<Org>_<date>/external_rows.json runs/<Org>_<date>/questionnaire_<org>.xlsx --framework external
 ```
-If `check_bank_age.py` stops, a bank needs rebuilding: that is maintenance, done with Claude. A single `run.py` entry point that asks the intake and runs these steps is planned for
-Stage 2.
+If `check_bank_age.py` stops, a bank needs rebuilding: that is maintenance, done with Claude. The whole client run, prefill to reports, is on
+[Running a client end to end](Running-a-client.md).
 
 ## Redoing one sheet
 On an existing run folder, `/csf-questionnaire <run_dir>` redoes the CSF sheet and `/ai-questionnaire <run_dir>` the AI

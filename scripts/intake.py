@@ -36,12 +36,13 @@ then out of date).
 import argparse
 import json
 import re
+import shutil
 import sys
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import AI_AREAS, AI_SCOPE_RULES, INTAKE_QUESTIONS, RUNS, org_slug, run_file  # noqa: E402
+from config import AI_AREAS, AI_SCOPE_RULES, INTAKE_QUESTIONS, RUN_FILES, RUNS, org_slug, run_file  # noqa: E402
 import audit  # noqa: E402
 
 BY_KEY = {q["key"]: q for q in INTAKE_QUESTIONS}
@@ -122,8 +123,8 @@ def write(args) -> None:
 
     run_dir = Path(args.runs_dir) / run_folder_name(args.org, args.date)
     if run_file(run_dir, "csf_intake").is_file() and not args.replace:
-        fail([f"{run_dir} already has an intake. Use --replace to overwrite it (scope and drafts already in that folder "
-              "would then be out of date: re-run /csf-questionnaire and /ai-questionnaire), or use another --date."])
+        fail([f"{run_dir} already has an intake. Use --replace to overwrite it (every later file in that folder is then "
+              "moved to superseded_<time>/: re-run /csf-questionnaire and /ai-questionnaire), or use another --date."])
 
     certs = [c for c in values["certs"] if c != "none"]
     gate, role = values["ai_in_use"], values.get("role")
@@ -140,13 +141,33 @@ def write(args) -> None:
 
     ev = audit.begin(audit.run_log(run_dir), "intake", {"org": args.org, "date": args.date})
     run_dir.mkdir(parents=True, exist_ok=True)
+    moved = supersede(run_dir) if args.replace else None
     outputs = []
     for kind, doc in (("csf_intake", csf), ("ai_intake", ai)):
         run_file(run_dir, kind).write_text(json.dumps(doc, indent=2, ensure_ascii=False))
         outputs.append(run_file(run_dir, kind))
     detail = f"{values['sector']}; certs {', '.join(certs) or 'none'}; AI {gate}: {', '.join(areas)}"
+    if moved:
+        detail += f"; the earlier files moved to {moved.name}/"
     print(f"[intake] {run_dir}: {detail} → {outputs[0].name}, {outputs[1].name}")
     ev.finish(outputs=outputs, detail=detail)
+
+
+def supersede(run_dir: Path) -> Path | None:
+    """Move every file a later step wrote (RUN_FILES, the intakes and the client's answers file aside) into
+    superseded_<UTC time>/, so nothing made from the old intake is read with the new one. Returns the folder, or None."""
+    keep = {"csf_intake", "ai_intake", "prefill_answers"}
+    later = [p for k in RUN_FILES if k not in keep and "{bank}" not in RUN_FILES[k]
+             for p in [run_file(run_dir, k)] if p.exists()]
+    later += [p for p in run_dir.glob("*") if p.is_file() and any(
+        p.match(RUN_FILES[k].format(org="*", bank="*")) for k in RUN_FILES if "{bank}" in RUN_FILES[k])]
+    if not later:
+        return None
+    dest = run_dir / f"superseded_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
+    dest.mkdir()
+    for p in dict.fromkeys(later):
+        shutil.move(str(p), dest / p.name)
+    return dest
 
 
 def fail(problems: list[str]) -> None:

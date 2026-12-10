@@ -92,15 +92,13 @@ def row(row_id: str, subcategories: list, function: str, label: str, question: s
             "confidence": confidence, "source": source, "cis_reference": cis_reference}
 
 
-def write_rows(run_dir: Path, name: str, rows: list) -> Path:
-    out = run_dir / name
+def write_rows(out: Path, rows: list) -> Path:
     out.write_text(json.dumps(rows, indent=2, ensure_ascii=False))
     return out
 
 
-def write_draft(run_dir: Path, draft_name: str, entries: list, bank_file: Path, used_name: str) -> list[Path]:
+def write_draft(run_dir: Path, draft: Path, entries: list, bank_file: Path, used: Path) -> list[Path]:
     """The draft and a copy of the bank it was picked from (so the run can be read back later)."""
-    draft, used = run_dir / draft_name, run_dir / used_name
     draft.write_text(json.dumps(entries, indent=2, ensure_ascii=False))
     shutil.copy2(bank_file, used)
     return [draft, used]
@@ -132,7 +130,7 @@ def pick_csf(run_dir: Path, ev) -> tuple[list, list, str]:
     outcomes = {sid: s["subcategory_text"] for sid, s in core.items()}
 
     entries, rows, fallback, shown = [], [], 0, set()
-    for scope in sorted(json.loads((run_dir / "csf_scope.json").read_text()),
+    for scope in sorted(json.loads((run_file(run_dir, "csf_scope")).read_text()),
                         key=lambda x: (CSF_FUNCTION_ORDER.get(x["subcategory_id"].split(".")[0], 99), x["subcategory_id"])):
         sid, qtype = scope["subcategory_id"], scope["question_type"]
         selected = bank.get(sid, {}).get("candidates", [])
@@ -165,12 +163,13 @@ def pick_csf(run_dir: Path, ev) -> tuple[list, list, str]:
     entries.sort(key=key)
     rows.sort(key=key)
 
-    outputs = write_draft(run_dir, "csf_questions_draft.json", entries, bank_file, "csf_question_bank_used.json")
-    outputs.append(write_rows(run_dir, "csf_rows.json", rows))
+    outputs = write_draft(run_dir, run_file(run_dir, "csf_questions_draft"), entries, bank_file,
+                          run_file(run_dir, "csf_question_bank_used"))
+    outputs.append(write_rows(run_file(run_dir, "csf_rows"), rows))
     by_type = {t: sum(1 for e in entries if e["question_type"] == t) for t in sorted({e["question_type"] for e in entries})}
     detail = (f"csf: {len(rows)} rows, {sum(len(e['questions']) for e in entries)} bank questions; "
               f"by type {by_type}; generic question (no bank match): {fallback}")
-    return [run_file(run_dir, "csf_intake"), run_dir / "csf_scope.json", bank_file, SCOPE_RULES, CSF_CORE,
+    return [run_file(run_dir, "csf_intake"), run_file(run_dir, "csf_scope"), bank_file, SCOPE_RULES, CSF_CORE,
             CSF_CATEGORY_IMPACTS], outputs, detail
 
 
@@ -404,8 +403,8 @@ def pick_ai(run_dir: Path, ev) -> tuple[list, list, str]:
                                         list(qrules["impacts"]), area_impacts))
         entries.sort(key=lambda e: (AI_FUNCTION_ORDER.get(e["function"], 99),
                                     list(outcomes).index(e["subcategory_id"])))
-        outputs += write_draft(run_dir, f"ai_questions_draft_{bank}.json", entries, bank_file,
-                               f"ai_question_bank_used_{bank}.json")
+        outputs += write_draft(run_dir, run_file(run_dir, "ai_questions_draft", bank=bank), entries, bank_file,
+                               run_file(run_dir, "ai_question_bank_used", bank=bank))
         summary.append(f"{bank}: {len(entries)} subcategories, {sum(len(e['questions']) for e in entries)} questions")
 
     if not AI_QUESTIONNAIRE_ROWS.is_file():
@@ -413,9 +412,9 @@ def pick_ai(run_dir: Path, ev) -> tuple[list, list, str]:
     inputs.append(AI_QUESTIONNAIRE_ROWS)
     rows = ai_rows(profile, rules, banks, json.loads(AI_QUESTIONNAIRE_ROWS.read_text())["ai_rmf"], names, area_impacts,
                    list(qrules["impacts"]), list(outcomes))
-    outputs.append(write_rows(run_dir, "ai_rows.json", rows))
+    outputs.append(write_rows(run_file(run_dir, "ai_rows"), rows))
     summary.append(f"{len(rows)} rows")
-    scope_path = run_dir / "ai_scope.json"
+    scope_path = run_file(run_dir, "ai_scope")
     scope_path.write_text(json.dumps({
         "ai_in_use": profile["ai_in_use"], "role": profile.get("role"), "roles_asked_as": roles,
         "foundation_roles_asked_as": ai_client_roles(profile, rules, "foundation"),
@@ -456,9 +455,9 @@ def pick_external(run_dir: Path, ev) -> tuple[list, list, str]:
                            "External AI bank", cis), "threat": e["threat"]})
     entries.sort(key=lambda e: (CSF_FUNCTION_ORDER.get(e["function"], 99), e["subcategory_id"]))
     rows.sort(key=lambda e: (CSF_FUNCTION_ORDER.get(e["function"], 99), e["row_id"]))
-    outputs = write_draft(run_dir, "external_questions_draft.json", entries, AI_BANK_EXTERNAL,
-                          "external_question_bank_used.json")
-    outputs.append(write_rows(run_dir, "external_rows.json", rows))
+    outputs = write_draft(run_dir, run_file(run_dir, "external_questions_draft"), entries, AI_BANK_EXTERNAL,
+                          run_file(run_dir, "external_question_bank_used"))
+    outputs.append(write_rows(run_file(run_dir, "external_rows"), rows))
     detail = (f"external: {len(entries)} subcategories, {sum(len(e['questions']) for e in entries)} questions; "
               f"not asked (no questions yet, or needs human review): {len(not_asked)}")
     return inputs, outputs, detail
@@ -472,7 +471,7 @@ def main():
     run_dir = Path(args.run_dir)
     ev = audit.begin(audit.run_log(run_dir), "pick_questions", {"framework": args.framework})
     inputs, outputs, detail = {"csf": pick_csf, "ai": pick_ai, "external": pick_external}[args.framework](run_dir, ev)
-    print(f"[pick_questions] {detail} → {run_dir}", file=sys.stderr)
+    print(f"[pick_questions] {detail} → {run_dir}")
     ev.finish(inputs=inputs, outputs=outputs, detail=detail)
 
 
