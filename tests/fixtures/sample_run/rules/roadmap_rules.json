@@ -1,0 +1,83 @@
+{
+  "description": "Rules and texts for the roadmap and the reports (roadmap.py, report.py). priority_order: the priorities, most urgent first. phases: the phase list in order (id, label) and the first phase of each priority; a subcategory's later steps go one phase on each, the last phase holds the rest. top_gaps: how many gaps the hub's key points list. dependencies: prerequisite links between outcomes (empty until the dependency tree is drafted and reviewed) (the prerequisite's steps come no later than its dependant's), each with its basis (NIST-stated: NIST's text names the other function or outcome; own judgement: drafted by us) and why. heatmap: the share of a cell (x of y) at or above which each level colour is used. profiles: the column headers read from each final profile. detail_columns: the profile columns shown when a row is clicked. texts: the fixed wording on the pages (external_step_*: the roadmap step of an External AI answer below its outcome's target).",
+  "priority_order": ["Critical", "High", "Medium", "Low"],
+  "phases": {
+    "order": [
+      {"id": "0-3", "label": "0-3 months"},
+      {"id": "3-6", "label": "3-6 months"},
+      {"id": "6-12", "label": "6-12 months"},
+      {"id": "later", "label": "Later (12+ months)"}
+    ],
+    "first_phase": {"Critical": "0-3", "High": "0-3", "Medium": "3-6", "Low": "6-12"}
+  },
+  "top_gaps": 5,
+  "dependencies": [],
+  "heatmap": {
+    "share_colours": [
+      {"from": 0, "level_colour": "1"},
+      {"from": 0.34, "level_colour": "2"},
+      {"from": 0.67, "level_colour": "3"},
+      {"from": 1, "level_colour": "4"}
+    ]
+  },
+  "profiles": {
+    "csf": {
+      "columns": {
+        "id": "CSF Outcome (Function, Category, or Subcategory)",
+        "description": "CSF Outcome Description",
+        "included": "Included in Profile?",
+        "priority": "Current Priority",
+        "current": "Current Status",
+        "target": "Target CSF Tier",
+        "owner": "Target Roles and Responsibilities",
+        "practices": "Target Internal Practices",
+        "references": "Target Selected Informative References",
+        "notes": "Notes",
+        "considerations": "Considerations"
+      }
+    },
+    "ai_rmf": {
+      "columns": {
+        "id": "AI RMF (Function, Category,SubCategory)",
+        "description": "Outcome Description",
+        "included": "Included in Profile",
+        "priority": "Priority",
+        "current": "Current Maturity (1-4)",
+        "target": "Target Maturity (1-4)",
+        "current_state": "Current State",
+        "practices": "Target State",
+        "notes": "Notes"
+      }
+    }
+  },
+  "detail_columns": {
+    "csf": ["Current Internal Practices", "Current Roles and Responsibilities", "Target Roles and Responsibilities",
+            "Current Selected Informative References", "Target Selected Informative References", "Notes", "Considerations"],
+    "ai_rmf": ["Current State", "Target State", "Current Evidence / Controls in Place", "Notes"]
+  },
+  "texts": {
+    "external_step_id": "{id} (External AI)",
+    "external_step_description": "External AI: {threat}. {description}",
+    "external_step_todo": "Cover this outcome against AI used by others: {threat}",
+    "framework": {"csf": "CSF 2.0", "ai_rmf": "AI RMF 1.0"},
+    "self_rated": "Self-rated by {org} on {date}; not an audit",
+    "missing_profiles": "accept the profiles first: score.py <run_dir> --accept (missing: {files})",
+    "key_point": "{id} ({framework}): level {current}, target {target}",
+    "key_point_priority": "{id} ({framework}, {priority}): level {current}, target {target}",
+    "external_ai": "{id}: External AI ({threat}) at level {level}, below target {target}",
+    "none": "None",
+    "not_named": "Not named",
+    "no_data_spokes": "No included outcomes: {ids}",
+    "step_title": "{id}: level {from} to {to}",
+    "cell": "{x} of {y}",
+    "share": "from {from}%",
+    "no_share": "no outcome targets the level",
+    "cell_title": "{category}, level {level}",
+    "cell_columns": ["Outcome", "Current", "Target", "Gap", "Priority"],
+    "spider_columns": ["Spoke", "Current", "Target"],
+    "summary_columns": ["Framework", "Steps"],
+    "no_steps": "No steps in this phase.",
+    "step_labels": {"priority": "Priority", "owner": "Owner", "todo": "What to do", "proves": "What proves it",
+                    "references": "References", "notes": "Notes"}
+  }
+}

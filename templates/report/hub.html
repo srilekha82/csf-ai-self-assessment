@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{org}}: self-assessment summary</title>
+<style>
+{{style}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="banner"><strong>{{self_rated}}</strong></p>
+  <h1>{{org}}: CSF 2.0 and AI RMF 1.0 self-assessment</h1>
+</header>
+
+<section>
+  <h2>Where you stand</h2>
+  <p class="muted">Average level today and target, per spoke, of the outcomes included in the profile.</p>
+  <div class="charts">
+    <div class="chart">
+      <h3>CSF 2.0, by function</h3>
+      {{spider_csf}}
+    </div>
+    <div class="chart">
+      <h3>AI RMF 1.0, by category</h3>
+      {{spider_ai_rmf}}
+    </div>
+  </div>
+</section>
+
+<section class="points">
+  <h2>Key points</h2>
+  <h3>Critical gaps</h3>
+  {{critical_gaps}}
+  <h3>Top gaps</h3>
+  {{top_gaps}}
+  <h3>Critical and High outcomes at level 1</h3>
+  {{at_level_1}}
+  <h3>External AI threats below the target</h3>
+  {{external_ai}}
+  <h3>Level 4 claims for review</h3>
+  {{for_review}}
+  <h3>Levels lowered</h3>
+  {{lowered}}
+</section>
+
+<section>
+  <h2>Roadmap summary</h2>
+  <p class="muted">Steps per phase; each number opens that report's roadmap at the phase.</p>
+  {{roadmap_summary}}
+</section>
+
+<section>
+  <h2>Reports and profiles</h2>
+  <ul>
+    <li><a href="{{csf_report}}">CSF 2.0 report</a> (heatmap and roadmap)</li>
+    <li><a href="{{ai_rmf_report}}">AI RMF 1.0 report</a> (heatmap and roadmap)</li>
+    <li><a href="{{csf_profile}}">CSF 2.0 profile (Excel)</a></li>
+    <li><a href="{{ai_rmf_profile}}">AI RMF 1.0 profile (Excel)</a></li>
+  </ul>
+</section>
+</main>
+</body>
+</html>

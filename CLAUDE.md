@@ -1,6 +1,7 @@
 # csf-ai-self-assessment
 
-Stage 1 of the assessment pipeline: one questionnaire (CSF 2.0, AI RMF 1.0 and External AI sheets) for a client. The wiki
+The assessment pipeline for a client: Stage 1, one questionnaire (CSF 2.0, AI RMF 1.0 and External AI sheets); Stage
+2, the answers scored into two self-rated profiles; Stage 3, the reports. The wiki
 (`wiki/`, published to the GitHub wiki) has the design, flows and file layout. **Before changing a script, prompt, command or data file, or adding a stage, read
 `DESIGN_RULES.md`.** You do not need it to run the flows below.
 
@@ -27,7 +28,10 @@ user, report the scripts' summary lines; do not read the client's intake, SoA or
 - **The same client run as Python steps:** `wiki/Making-a-questionnaire.md`, "With Python".
 - **Before people fill it (Stage 2):** `/prefill <run_dir>` (the prefill questions, SoA, then the prefill).
 - **After people fill it (Stage 2):** `/check-answers <run_dir>` (merges copies sent to teams, if any; what is missing, per team, in `follow_up.md`; when every Status is valid, `filled_questionnaire_<Org>.xlsx` for scoring).
-- **Maturity XLS (Stage 2):** not built yet.
+- **Score the answers (Stage 2):** `/score <run_dir>` (the two self-rated profiles as drafts to review; on the user's
+  OK, `--accept`).
+- **Reports (Stage 3):** `/report <run_dir>` (from the accepted profiles: the hub page, one report per framework with
+  heatmap and roadmap, in `<run_dir>/report/`).
 
 ## Never
 - Commit `runs/` or copy it into `data/`: it holds client data.

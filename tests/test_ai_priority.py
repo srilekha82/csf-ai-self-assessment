@@ -1,7 +1,9 @@
 """Run: .venv/bin/python -m unittest discover -s tests -v
 
-Priority (High / Medium / Low) per AI RMF subcategory from the AI system inventory (scripts/ai_priority.py,
-data/ai/severity_rules.json). Pure functions; nothing is written."""
+Priority (Critical / High / Medium / Low) per AI RMF subcategory from the AI system inventory (scripts/ai_priority.py,
+data/ai/severity_rules.json), and the systems it comes from. Pure functions; nothing is written. The rules and the
+inventory's bands are the frozen copies of tests/fixtures/sample_run/rules/ (the AI fixture's are older: no Critical,
+no legal column)."""
 
 import sys
 import unittest
@@ -12,8 +14,11 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import ai_fixture  # noqa: E402,F401  (the frozen AI data: tests/fixtures/ai/)
 import ai_priority as AP  # noqa: E402
 
+RULES = ROOT / "tests" / "fixtures" / "sample_run" / "rules"
+AP.AI_SEVERITY_RULES, AP.AI_QUESTION_RULES = RULES / "severity_rules.json", RULES / "question_rules.json"
 FIN, REP = "Financial loss if it gets things wrong", "Reputational damage if it gets things wrong"
 HARM = "Possible harm to people (injury or loss of life, unfair treatment, harmful advice)"
+LEGAL = "Legal or regulatory trouble if it gets things wrong"
 
 
 LOWEST = {"Disruption to operations if it fails or gets things wrong": "None",
@@ -21,9 +26,9 @@ LOWEST = {"Disruption to operations if it fails or gets things wrong": "None",
           "What it can act with": "No access", "Most sensitive data it uses": "Public"}
 
 
-def system(name, areas, fin="Under USD 100k", rep="None", harm="No", **other):
+def system(name, areas, fin="None", rep="None", harm="No", legal="None", **other):
     """An AI systems sheet row: the given answers, the other bands at their lowest unless given (by header)."""
-    return {"name": name, "areas": areas, FIN: fin, REP: rep, HARM: harm, **LOWEST, **other}
+    return {"name": name, "areas": areas, FIN: fin, REP: rep, HARM: harm, LEGAL: legal, **LOWEST, **other}
 
 
 # A small mapping: MAP 1.4 reached by internal_process and by customer_facing; MAP 3.3 by customer_facing; MEASURE
@@ -44,8 +49,10 @@ class Priority(unittest.TestCase):
         lvl = lambda **kw: AP.system_level(system("s", [], **kw), self.rules)  # noqa: E731
         self.assertEqual(lvl(), "Low")
         self.assertEqual(lvl(rep="Local"), "Medium")
-        self.assertEqual(lvl(fin="Over USD 500k"), "High")
-        self.assertEqual(lvl(harm="Yes"), "High")
+        self.assertEqual(lvl(fin="Over 500k"), "High")
+        self.assertEqual(lvl(harm="Yes"), "Critical")
+        self.assertEqual(lvl(legal="A complaint or a contract dispute"), "Medium")
+        self.assertEqual(lvl(legal="A regulator could act or fine us"), "Critical")
         self.assertEqual(lvl(fin=""), "High")
         acts, data = "What it can act with", "Most sensitive data it uses"
         self.assertEqual(lvl(**{acts: "Read only"}), "Medium")
@@ -54,7 +61,7 @@ class Priority(unittest.TestCase):
         self.assertEqual(lvl(**{data: "Regulated (personal / payment / health data)"}), "High")
         self.assertEqual(lvl(**{"Disruption to operations if it fails or gets things wrong": ""}), "High")   # blank
 
-    def priorities(self, systems, sector="finance", areas=("internal_process", "customer_facing")):
+    def priorities(self, systems, sector="consulting", areas=("internal_process", "customer_facing")):
         subs = ["GOVERN 1.1", "MAP 1.5", "MAP 1.4", "MAP 3.3", "MEASURE 2.11", "MEASURE 2.6"]
         return AP.subcategory_priorities(subs, systems, sector, areas, CTX, self.rules)
 
@@ -75,10 +82,26 @@ class Priority(unittest.TestCase):
 
     def test_the_sector_floor_raises_people_rows_and_safety(self):
         systems = [system("HR screening", ["internal_process"]), system("Chatbot", ["customer_facing"])]
-        fin, hc = self.priorities(systems), self.priorities(systems, sector="healthcare")
-        self.assertEqual((fin["MEASURE 2.11"], hc["MEASURE 2.11"]), ("Low", "High"))
+        other, hc, fin = (self.priorities(systems, sector=s) for s in ("consulting", "healthcare", "finance"))
+        self.assertEqual((other["MEASURE 2.11"], hc["MEASURE 2.11"], fin["MEASURE 2.11"]), ("Low", "High", "High"))
         self.assertEqual(hc["MEASURE 2.6"], "High")
-        self.assertEqual((fin["MAP 3.3"], hc["MAP 3.3"]), ("Low", "Low"))   # a process row stays as it was
+        self.assertEqual((other["MAP 3.3"], hc["MAP 3.3"]), ("Low", "Low"))   # a process row stays as it was
+
+    def test_the_floor_never_lowers_a_critical_system(self):
+        got = self.priorities([system("Chatbot", ["customer_facing"], harm="Yes")], sector="healthcare")
+        self.assertEqual((got["MEASURE 2.11"], got["GOVERN 1.1"]), ("Critical", "Critical"))
+        self.assertEqual(got["MEASURE 2.6"], "High")     # no row reaches it: unknown, at the floor
+
+    def test_why_names_the_systems_at_the_level(self):
+        systems = [system("HR screening", ["internal_process"], rep="Local"), system("Chatbot", ["customer_facing"]),
+                   system("Assistant", ["internal_process"], rep="Local")]
+        got = AP.subcategory_levels(["GOVERN 1.1", "MAP 3.3", "MEASURE 2.11"], systems, "healthcare",
+                                    ["internal_process", "customer_facing", "agent"], CTX, self.rules)
+        self.assertEqual(got["GOVERN 1.1"], ("Medium", [("system", "HR screening"), ("system", "Assistant")]))
+        self.assertEqual(got["MAP 3.3"], ("Low", [("system", "Chatbot")]))
+        self.assertEqual(got["MEASURE 2.11"], ("High", [("floor", None)]))   # the chatbot is Low; people impact
+        none = AP.subcategory_levels(["GOVERN 1.1"], [], "consulting", [], CTX, self.rules)
+        self.assertEqual(none["GOVERN 1.1"], ("High", [("unknown", None)]))
 
     def test_the_accepted_mapping_gives_every_questionnaire_subcategory_a_level(self):
         from ai_bank_modules import R  # noqa: E402
@@ -87,7 +110,7 @@ class Priority(unittest.TestCase):
         got = AP.subcategory_priorities(subs, [system("Chatbot", ["customer_facing", "output"], rep="Local")],
                                         "finance", ["customer_facing", "output"], ctx, self.rules)
         self.assertEqual(set(got), set(subs))
-        self.assertTrue(set(got.values()) <= {"Low", "Medium", "High"})
+        self.assertTrue(set(got.values()) <= {"Low", "Medium", "High", "Critical"})
 
 
 if __name__ == "__main__":

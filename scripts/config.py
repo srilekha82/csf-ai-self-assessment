@@ -12,7 +12,8 @@ Output:    -
 Paths: the repository's folders and files (first part). Shared lists: sectors, certifications, intake
 menus, question types, the order of the framework functions, the AI bank names (second part), read once from the data
 files; to change one, edit the JSON. Also run_file (a run's own files, named with the organisation:
-csf_intake_<org>.json, ai_intake_<org>.json, questionnaire_<org>.xlsx) and load_csf_intake.
+csf_intake_<org>.json, ai_intake_<org>.json, questionnaire_<org>.xlsx, the profiles and report pages) and
+load_csf_intake.
 """
 
 import json
@@ -76,7 +77,7 @@ AI_PROMPTS = {
     "mapping": ["prompts/ai_rmf_mapping_drafter.md", "prompts/ai_rmf_mapping_evaluator.md"],
 }
 AI_QUESTION_RULES = AI / "question_rules.json"   # question banks: roles, producer flags, impacts (step 4)
-AI_SEVERITY_RULES = AI / "severity_rules.json"   # priority (High / Medium / Low) per AI RMF subcategory, Stage 2
+AI_SEVERITY_RULES = AI / "severity_rules.json"   # priority (Critical to Low) per AI RMF subcategory (score.py)
 AI_BANK_FOUNDATION = AI_BANKS / "question_bank_ai_rmf_foundation.json"   # foundation questions (record_bank.py ai-questions)
 AI_BANK_AREAS = AI_BANKS / "question_bank_ai_rmf_areas.json"             # area questions (record_bank.py ai-questions)
 AI_QUESTIONS_FOUNDATION_XLSX = AI_AUTHORING / "questions_foundation.xlsx"   # the foundation bank for review (sheet_io.py)
@@ -88,6 +89,15 @@ AI_QUESTIONNAIRE_ROWS = AI / "questionnaire_rows.json"   # how the AI RMF and Ex
                                                         # one row per subcategory, core question, bullets, themes
 CSF_CATEGORY_IMPACTS = CSF / "category_impacts.json"   # default impact per CSF category (client left it blank)
 SHEET_SPECS = COMMON / "sheet_specs.json"   # columns and allowed values of every spreadsheet sheet_io.py converts
+
+# Scoring and reports (Stage 2: score.py; Stage 3: roadmap.py, report.py)
+SCORING_RULES = COMMON / "scoring_rules.json"   # levels, lowering, priority, targets, profile columns, profile texts
+REPORT_STYLE = COMMON / "report_style.json"     # colours, fills and fonts of the profiles and the report pages
+ROADMAP_RULES = COMMON / "roadmap_rules.json"   # roadmap phases, top gaps, dependencies, report columns and texts
+PROFILE_TEMPLATES = {"csf": REPO_ROOT / "templates" / "csf_org_profile_template.xlsx",   # the profile layouts
+                     "ai_rmf": REPO_ROOT / "templates" / "ai_rmf_profile_template.xlsx"}
+PROFILE_SHEETS = {"csf": "Current and Target Profile", "ai_rmf": "AI RMF Profile"}   # each template's sheet
+REPORT_TEMPLATES = REPO_ROOT / "templates" / "report"   # the report pages: HTML layouts, style, script
 
 # Which folder each crosswalk file lives in (also used to resolve metadata.json keys)
 CROSSWALK_DIRS = {
@@ -134,7 +144,13 @@ def org_slug(org: str) -> str:
 
 RUN_FILES = {"csf_intake": "csf_intake_{org}.json", "ai_intake": "ai_intake_{org}.json",
              "prefill_answers": "prefill_answers_{org}.json", "questionnaire": "questionnaire_{org}.xlsx",
-             "filled_questionnaire": "filled_questionnaire_{org}.xlsx"}
+             "filled_questionnaire": "filled_questionnaire_{org}.xlsx",
+             "csf_profile_draft": "csf_profile_{org}_self_rated_draft.xlsx",
+             "ai_rmf_profile_draft": "ai_rmf_profile_{org}_self_rated_draft.xlsx",
+             "csf_profile": "csf_profile_{org}_self_rated.xlsx", "ai_rmf_profile": "ai_rmf_profile_{org}_self_rated.xlsx",
+             "score_note": "score_note.md", "report_dir": "report",
+             "hub": "report/hub_{org}_self_rated.html", "csf_report": "report/csf_report_{org}_self_rated.html",
+             "ai_rmf_report": "report/ai_rmf_report_{org}_self_rated.html"}
 
 
 def run_file(run_dir, kind: str) -> Path:

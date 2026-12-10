@@ -14,6 +14,8 @@ Only blank How you do it, Who does it and Evidence cells; Status and every other
 answer (the SoA's lines, owners and evidence; Who does it from accountability) is shaded light blue, to check; a nudge
 is a prompt in grey italic, no fill, to replace with the answer. `prefill_note.md` in the run folder lists every row,
 column and source ("How (prompt)" for a prompt), for a person to check before the workbook goes out.
+`prefill_cells.json` records what was written, `{sheet: {row id: {column header: text}}}`: scoring reads it, so
+evidence that is only the SoA's text the prefill put there does not count for level 3 ([Scoring](Scoring.md)).
 
 | From | Rows | Goes in |
 |---|---|---|

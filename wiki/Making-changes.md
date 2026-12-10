@@ -25,7 +25,10 @@ wording live in data files, not code; each file's own `description` says what it
 | Question roles, producer details, impacts, text limits, the AI systems sheet, External AI rules | `data/ai/question_rules.json` | `record_bank.py ai-check` lists stored questions that break the new rules; regenerate those (`/build-ai-bank`) |
 | Which roles a client is asked as; which AI areas the intake answers give | `data/ai/scope_rules.json` | Nothing (data check: every AI area reachable) |
 | The generic AI evidence line | `data/ai/evidence_prompts.json` | Nothing |
-| AI RMF priority (Stage 2) | `data/ai/severity_rules.json` | Nothing yet |
+| AI RMF priority from the AI systems sheet: band levels, blank, sector floor | `data/ai/severity_rules.json` | Rescore open runs (`/score`); the scoring tests read a frozen copy |
+| Scoring: lowering, impact priority, key impact, targets, profile wording | `data/common/scoring_rules.json` | Rescore open runs (`/score`); the scoring tests read a frozen copy ([Scoring](Scoring.md)) |
+| Reports: phases, top gaps, dependencies, heatmap bands, page wording | `data/common/roadmap_rules.json` | Rerun `/report`; the report tests read a frozen copy ([Reports](Reports.md)) |
+| Colours, fills and fonts of the profiles and reports | `data/common/report_style.json` | Rescore or rerun `/report` |
 | Expected counts and file names of the AI source PDFs | `data/ai/parse_config.json` | `parse_ai_rmf_sources.py --force` |
 | Review sheet columns, allowed values and words | `data/common/sheet_specs.json` | `sheet_io.py export <sheet>` again |
 | How the question generator or evaluator judges | `prompts/ai_rmf_question_generator.md`, `ai_rmf_question_evaluator.md` | A new pilot before the next question build (the acceptance goes stale) |

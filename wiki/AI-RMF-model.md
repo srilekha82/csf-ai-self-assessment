@@ -121,12 +121,15 @@ answers from": the **customer-facing** area.
 | Evidence | The monitoring rules and alert routing, the named recipients, an extract from the latest review or alert. |
 | Sources | AI RMF Playbook, MEASURE 2.4 suggested actions; CIS LLM companion guide, Control 8 (audit log management). |
 
-## Priority (Stage 2)
-Priority (High / Medium / Low) never changes which questions are asked. `ai_priority.py` with `severity_rules.json`,
-for the Stage 2 profile:
-- A system's **criticality** is the highest level among its AI systems sheet answers; a blank counts High.
+## Priority (scoring)
+Priority (Critical / High / Medium / Low) never changes which questions are asked. `ai_priority.py` with
+`severity_rules.json` gives each AI RMF subcategory a priority from the AI systems sheet; `score.py` takes the higher of
+it and the row's impact priority ([Scoring](Scoring.md)), so the higher level always wins.
+- A system's **criticality** is the highest level among its AI systems sheet answers; a blank counts High. Possible
+  harm to people "Yes" and "A regulator could act or fine us" are Critical.
 - An **area subcategory** takes the highest criticality of the systems marked with an area that reaches it; a
   **foundation** subcategory the highest system overall. An area no system is marked with, or no inventory, is High.
-- **Sector floor:** in healthcare and manufacturing / OT, a subcategory reached through an AI area with a people
-  impact, and MEASURE 2.6 (safety), are always High.
-- The intake's most sensitive data held is recorded for the priority of CSF and External AI findings; not applied yet.
+- **Sector floor:** in healthcare, manufacturing / OT and finance, a subcategory reached through an AI area with a
+  people impact (in the AI mapping), and MEASURE 2.6 (safety), are at least High. The floor only raises a level, never
+  lowers one. It reads the mapping, not the client's impact marks, so it can overrule a People impact marked "No"; the
+  row's Notes then say so.
