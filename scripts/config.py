@@ -155,6 +155,8 @@ def org_slug(org: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "_", org.strip()).strip("_")
 
 
+QUESTIONNAIRE_LAYOUT = json.loads(QUESTIONNAIRE_TEXT.read_text())["layout"]   # sheet names, header row, columns
+
 RUN_FILES = {"csf_intake": "csf_intake_{org}.json", "ai_intake": "ai_intake_{org}.json",
              "prefill_answers": "prefill_answers_{org}.json", "questionnaire": "questionnaire_{org}.xlsx",
              "filled_questionnaire": "filled_questionnaire_{org}.xlsx",
@@ -162,16 +164,30 @@ RUN_FILES = {"csf_intake": "csf_intake_{org}.json", "ai_intake": "ai_intake_{org
              "ai_rmf_profile_draft": "ai_rmf_profile_{org}_self_rated_draft.xlsx",
              "csf_profile": "csf_profile_{org}_self_rated.xlsx", "ai_rmf_profile": "ai_rmf_profile_{org}_self_rated.xlsx",
              "score_note": "score_note.md", "report_dir": "report",
+             "csf_scope": "csf_scope.json", "ai_scope": "ai_scope.json",
+             "csf_rows": "csf_rows.json", "ai_rows": "ai_rows.json", "external_rows": "external_rows.json",
+             "csf_questions_draft": "csf_questions_draft.json", "csf_question_bank_used": "csf_question_bank_used.json",
+             "ai_questions_draft": "ai_questions_draft_{bank}.json",
+             "ai_question_bank_used": "ai_question_bank_used_{bank}.json",
+             "external_questions_draft": "external_questions_draft.json",
+             "external_question_bank_used": "external_question_bank_used.json",
+             "soa_parsed": "soa_parsed.json", "soa_read_note": "soa_read_note.md",
+             "prefill_cells": "prefill_cells.json", "prefill_note": "prefill_note.md",
+             "follow_up": "follow_up.md", "merge_note": "merge_note.md",
+             "profile_data_draft": "profile_data_draft.json", "profile_data": "profile_data.json",
              "hub": "report/hub_{org}_self_rated.html", "csf_report": "report/csf_report_{org}_self_rated.html",
              "ai_rmf_report": "report/ai_rmf_report_{org}_self_rated.html"}
 
 
-def run_file(run_dir, kind: str) -> Path:
-    """A run's own named file (RUN_FILES), carrying the organisation's name: the run folder is <org>_<YYYY-MM-DD>
-    (intake.py), so the name is the folder's name without its date."""
-    run_dir = Path(run_dir)
-    org = run_dir.name.rsplit("_", 1)[0] if re.search(r"_\d{4}-\d{2}-\d{2}$", run_dir.name) else run_dir.name
-    return run_dir / RUN_FILES[kind].format(org=org)
+def run_identity(run_dir) -> tuple[str, str]:
+    """(org, date) from the run folder's name <Org>_<YYYY-MM-DD> (intake.py); without a date, the name and ""."""
+    m = re.fullmatch(r"(.+)_(\d{4}-\d{2}-\d{2})", Path(run_dir).name)
+    return (m.group(1), m.group(2)) if m else (Path(run_dir).name, "")
+
+
+def run_file(run_dir, kind: str, **parts) -> Path:
+    """A run's own named file (RUN_FILES), carrying the organisation's name (the folder's name without its date)."""
+    return Path(run_dir) / RUN_FILES[kind].format(org=run_identity(run_dir)[0], **parts)
 
 
 def load_csf_intake(run_dir) -> dict:

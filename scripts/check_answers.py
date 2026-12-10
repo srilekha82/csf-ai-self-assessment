@@ -31,16 +31,16 @@ from pathlib import Path
 import openpyxl
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import PREFILL_RULES, QUESTIONNAIRE_TEXT, run_file  # noqa: E402
+from config import QUESTIONNAIRE_LAYOUT, PREFILL_RULES, QUESTIONNAIRE_TEXT, run_file  # noqa: E402
 from merge_answers import merge  # noqa: E402
 import audit  # noqa: E402
 
 TEXT = json.loads(QUESTIONNAIRE_TEXT.read_text())
 RULES, PROBLEMS = TEXT["follow_up"], TEXT["follow_up"]["problems"]
 PROMPTS = tuple(json.loads(PREFILL_RULES.read_text())["shading"]["prompt_starts"])
-SHEETS = ("CSF Questionnaire", "AI RMF Questionnaire", "External AI Questionnaire")   # as write_questionnaire.py
-HEADER_ROW, RUN_SHEET, NA = 2, "Run", "Not applicable"
-STATUS, HOW, TEAM, EVIDENCE = "Status", "How you do it (process)", "Suggested team", "Evidence (document / record)"
+SHEETS = tuple(QUESTIONNAIRE_LAYOUT["sheets"].values())
+HEADER_ROW, RUN_SHEET, NA = QUESTIONNAIRE_LAYOUT["header_row"], QUESTIONNAIRE_LAYOUT["run_sheet"], QUESTIONNAIRE_LAYOUT["not_applicable"]
+STATUS, HOW, TEAM, EVIDENCE = (QUESTIONNAIRE_LAYOUT["columns"][k] for k in ("status", "how", "team", "evidence"))
 IMPACTS = [f"{name} impact (Yes/No)" for name in TEXT["impact_columns"].values()]
 
 
@@ -129,7 +129,7 @@ def main():
             for f in found:
                 key = f.split(":")[0]
                 counts[key] = counts.get(key, 0) + 1
-    out = run_dir / "follow_up.md"
+    out = run_file(run_dir, "follow_up")
     out.write_text(note(book, total, follow))
     todo = sum(map(len, follow.values()))
     detail = f"{total} rows: {total - todo} complete, {todo} to follow up" + \

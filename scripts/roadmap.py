@@ -44,7 +44,7 @@ from config import DEPENDENCIES, PROFILE_SHEETS, REPORT_STYLE, ROADMAP_RULES, SC
 
 FRAMEWORKS = ("csf", "ai_rmf")
 
-CSF_SUB, CSF_CAT, CSF_FN = re.compile(r"^[A-Z]{2}\.[A-Z]{2}-\d{2}$"), re.compile(r"^[A-Z]{2}\.[A-Z]{2}$"), re.compile(r"^[A-Z]{2}$")
+CSF_SUB, CSF_CAT, CSF_FN = (D.PATTERNS["csf"][k] for k in ("subcategory", "category", "function"))
 AI_SUB, AI_CAT = re.compile(r"^([A-Z]+) (\d+)\.(\d+)$"), re.compile(r"^([A-Za-z]+)\s*(\d+)$")
 
 

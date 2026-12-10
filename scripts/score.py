@@ -46,7 +46,7 @@ import openpyxl
 from openpyxl.styles import PatternFill
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (AI_AREA_LABELS, AI_QUESTION_RULES, CSF_CROSSWALKS, PROFILE_SHEETS, PROFILE_TEMPLATES,  # noqa: E402
+from config import (QUESTIONNAIRE_LAYOUT, AI_AREA_LABELS, AI_QUESTION_RULES, CSF_CROSSWALKS, PROFILE_SHEETS, PROFILE_TEMPLATES,  # noqa: E402
                     REPORT_STYLE, SCORING_RULES, SECTOR_LABELS, run_file)
 from check_answers import NA, PROMPTS, TEXT, text  # noqa: E402
 import ai_priority  # noqa: E402
@@ -56,11 +56,10 @@ AREA_LABELS = AI_AREA_LABELS
 QUESTION_RULES = AI_QUESTION_RULES
 CROSSWALKS = CSF_CROSSWALKS
 PROFILES = {"csf": "csf_profile", "ai": "ai_rmf_profile"}   # score.py's profile keys -> config.py's (RUN_FILES)
-SHEETS = {"csf": "CSF Questionnaire", "ai": "AI RMF Questionnaire", "external": "External AI Questionnaire"}
-ROWS = {"csf": "csf_rows.json", "ai": "ai_rows.json", "external": "external_rows.json"}   # pick_questions.py
-HEADER_ROW, RUN_SHEET = 2, "Run"                     # as write_questionnaire.py writes them
-STATUS, HOW, TEAM, WHO, EVIDENCE = ("Status", "How you do it (process)", "Suggested team", "Who does it (team)",
-                                    "Evidence (document / record)")
+SHEETS = QUESTIONNAIRE_LAYOUT["sheets"]
+ROWS = {k: f"{k}_rows" for k in SHEETS}   # RUN_FILES keys (pick_questions.py writes them)
+HEADER_ROW, RUN_SHEET = QUESTIONNAIRE_LAYOUT["header_row"], QUESTIONNAIRE_LAYOUT["run_sheet"]
+STATUS, HOW, TEAM, WHO, EVIDENCE = (QUESTIONNAIRE_LAYOUT["columns"][k] for k in ("status", "how", "team", "who", "evidence"))
 ANNEX = "Annex A Controls: "
 AREAS_IN_REASON = re.compile(r"; areas (.+)$")       # pick_questions.py: "Picked by role (...); areas A, B"
 
@@ -237,20 +236,20 @@ def score(run_dir: Path, book: Path) -> tuple[dict, list[Path], list[Path]]:
     fills = {k: v.lstrip("#") for k, v in style["review_fills"].items()}
     intake = load(run_file(run_dir, "csf_intake")) or {}
     ai_intake = load(run_file(run_dir, "ai_intake")) or {}
-    rows = {k: {r["row_id"]: r for r in (load(run_dir / f) or [])} for k, f in ROWS.items()}
-    csf_scope = load(run_dir / "csf_scope.json") or []
-    ai_scope = load(run_dir / "ai_scope.json") or {}
-    soa_doc = load(run_dir / "soa_parsed.json")
+    rows = {k: {r["row_id"]: r for r in (load(run_file(run_dir, f)) or [])} for k, f in ROWS.items()}
+    csf_scope = load(run_file(run_dir, "csf_scope")) or []
+    ai_scope = load(run_file(run_dir, "ai_scope")) or {}
+    soa_doc = load(run_file(run_dir, "soa_parsed"))
     soa = {c["control_id"].removeprefix(ANNEX) for c in soa_doc["controls"]
            if c["control_id"].startswith(ANNEX)} if soa_doc else set()
-    prefill = load(run_dir / "prefill_cells.json") or {}
+    prefill = load(run_file(run_dir, "prefill_cells")) or {}
     iso = json.loads((CROSSWALKS / "olir_iso27001.json").read_text())["csf_to_controls"]
     cis = json.loads((CROSSWALKS / "olir_cis_v81.json").read_text())["csf_to_controls"]
     pci = json.loads((CROSSWALKS / "olir_pcidss.json").read_text())["csf_to_controls"] \
         if "pci_dss" in intake.get("certs", []) else None
-    inputs = [book, *(run_dir / f for f in ROWS.values()), run_dir / "csf_scope.json", run_dir / "ai_scope.json",
-              run_file(run_dir, "csf_intake"), run_file(run_dir, "ai_intake"), run_dir / "soa_parsed.json",
-              run_dir / "prefill_cells.json", SCORING_RULES, REPORT_STYLE]
+    inputs = [book, *(run_file(run_dir, k) for k in (*ROWS.values(), "csf_scope", "ai_scope", "csf_intake",
+                                                        "ai_intake", "soa_parsed", "prefill_cells")),
+              SCORING_RULES, REPORT_STYLE]
 
     wb = openpyxl.load_workbook(book)
     answers = {k: read_sheet(wb, title) for k, title in SHEETS.items()}

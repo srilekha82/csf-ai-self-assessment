@@ -35,7 +35,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import REPORT_TEMPLATES as TEMPLATES, run_file  # noqa: E402
+from config import REPORT_TEMPLATES as TEMPLATES, run_file, run_identity  # noqa: E402
 import audit  # noqa: E402
 import roadmap  # noqa: E402
 
@@ -44,12 +44,6 @@ esc = html.escape
 
 
 # ── Reading the run ─────────────────────────────────────────────────────────
-
-def run_identity(run_dir: Path) -> tuple[str, str]:
-    """(org, date) from the run folder's name <Org>_<YYYY-MM-DD>; without a date, the folder name and ""."""
-    m = re.fullmatch(r"(.+)_(\d{4}-\d{2}-\d{2})", run_dir.name)
-    return (m.group(1), m.group(2)) if m else (run_dir.name, "")
-
 
 def nice_date(iso: str) -> str:
     d = date.fromisoformat(iso)

@@ -41,7 +41,7 @@ from pathlib import Path
 import openpyxl
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import CSF_CROSSWALKS, PREFILL_RULES, REPO_ROOT, SCOPE_RULES, SOA_TEMPLATE  # noqa: E402
+from config import CSF_CROSSWALKS, PREFILL_RULES, REPO_ROOT, SCOPE_RULES, SOA_TEMPLATE, run_file  # noqa: E402
 import audit  # noqa: E402
 
 RULES = json.loads(PREFILL_RULES.read_text())["soa"]
@@ -273,9 +273,9 @@ without the SoA.""")
         sys.exit(f"[read_soa] ERROR: {soa} not found.")
     ev = audit.begin(audit.run_log(run_dir), "read_soa", {"run_dir": str(run_dir), "soa": soa.name})
     entries, skipped, layout = read(soa)
-    note_path = run_dir / "soa_read_note.md"
+    note_path = run_file(run_dir, "soa_read_note")
     note_path.write_text(note(soa, entries, skipped, layout))
-    parsed = run_dir / "soa_parsed.json"
+    parsed = run_file(run_dir, "soa_parsed")
     if not entries:
         parsed.unlink(missing_ok=True)          # an old read must not prefill this run
         ev.finish(inputs=[soa], outputs=[note_path], detail=f"not read: {layout}")

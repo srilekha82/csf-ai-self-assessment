@@ -24,12 +24,12 @@ from pathlib import Path
 import openpyxl
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import QUESTIONNAIRE_TEXT, run_file  # noqa: E402
+from config import QUESTIONNAIRE_LAYOUT, QUESTIONNAIRE_TEXT, run_file  # noqa: E402
 import audit  # noqa: E402
 
 COLUMNS = json.loads(QUESTIONNAIRE_TEXT.read_text())["client_columns"]
-SHEETS = ("CSF Questionnaire", "AI RMF Questionnaire", "External AI Questionnaire")   # as write_questionnaire.py
-HEADER_ROW, RUN_SHEET = 2, "Run"
+SHEETS = tuple(QUESTIONNAIRE_LAYOUT["sheets"].values())
+HEADER_ROW, RUN_SHEET = QUESTIONNAIRE_LAYOUT["header_row"], QUESTIONNAIRE_LAYOUT["run_sheet"]
 
 
 def text(value) -> str:
@@ -84,7 +84,7 @@ def merge(run_dir: Path, paths: list[Path]) -> Path:
             cell.value = new.value
             cell.font, cell.fill = copy(new.font), copy(new.fill)
             taken += 1
-    out, note = book.with_name(f"{book.stem}_merged.xlsx"), run_dir / "merge_note.md"
+    out, note = book.with_name(f"{book.stem}_merged.xlsx"), run_file(run_dir, "merge_note")
     wb.save(out)
     note.write_text("\n".join([f"# Merge: {len(paths)} copies into {out.name}\n",
                                f"{taken} cells taken from the copies; {len(conflicts)} cells changed differently in "

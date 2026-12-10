@@ -87,7 +87,7 @@ def main():
                       "sector_bump": sid in bumps})
 
     scope.sort(key=lambda e: (CSF_FUNCTION_ORDER.get(e["subcategory_id"][:2], 99), e["subcategory_id"]))
-    out = run_dir / "csf_scope.json"
+    out = run_file(run_dir, "csf_scope")
     out.write_text(json.dumps(scope, indent=2, ensure_ascii=False))
     counts = Counter(e["question_type"] for e in scope)
     summary = " | ".join(f"{t}: {counts.get(t, 0)}" for t in SEVERITY_ORDER)
