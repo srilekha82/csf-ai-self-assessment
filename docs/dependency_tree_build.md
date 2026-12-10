@@ -35,9 +35,10 @@ check script verifies that the quote appears in that source. Anything else is **
 |---|---|---|
 | AI RMF subcategory outcomes | `data/ai/ai_rmf_core.json` `outcome` | Function-level references, e.g. MEASURE 1.1 "AI risks enumerated during the Map function", MEASURE 2.6-2.12 "as identified in the MAP function", MAP 3.5 "policies from GOVERN function" |
 | AI RMF Playbook suggested actions | `data/ai/ai_rmf_core.json` `suggested_actions` | A few outcome-level references (e.g. MEASURE 4.1 names MEASURE 3.3, MANAGE 1.4 names MAP 3.4) and some function-level ones |
+| AI RMF profile template (NIST's, `templates/ai_rmf_profile_template.xlsx`), function descriptions | Held | GOVERN "a cross-cutting function ... and enables the other functions"; MANAGE allocates resources "to mapped and measured risks ... as defined by the govern function" (source `ai_rmf_profile_template`) |
 | AI RMF 1.0 document (NIST AI 100-1), section 5 | Not held: add the PDF to `data/ai/source/` (committed, public NIST text) and its sections to the parse | The function order: GOVERN is cross-cutting and informs the others; MAP establishes the context that MEASURE and MANAGE use |
 | CSF 2.0 subcategories and implementation examples | `data/csf/csf2_core.json` | No outcome names another. The "moved to" notes of withdrawn CSF 1.1 items are not dependencies and are never used |
-| CSF 2.0 document (NIST CSWP 29), section 2 | Not held: add it as above | GOVERN informs how the other functions are carried out; the other functions are described as concurrent, so CSF order beyond "GV first" is own judgement |
+| CSF 2.0 document (NIST CSWP 29), section 2 | Held: `data/csf/source/NIST.CSWP.29.pdf` (added 10 Dec 2026) | GOVERN informs how the other functions are carried out; the other functions are described as concurrent, so CSF order beyond "GV first" is own judgement |
 
 Consequence: most AI RMF links are NIST-stated at **function** or **category** level; almost every CSF link beyond
 "GV first" is own judgement. That is expected, and the review sheet shows it. (The function-order statements above are

@@ -7,6 +7,8 @@ runs/
 data/ai/source/*.pdf
 # except the NIST AI RMF Playbook: a US government work, not under copyright, so it is committed
 !data/ai/source/AI_RMF_Playbook.pdf
+# and the AI RMF 1.0 document (NIST AI 100-1), also a US government work
+!data/ai/source/NIST.AI.100-1.pdf
 data/ai/source/*.xlsx
 # CIS safeguard text (CC BY-NC-ND 4.0): made locally by parse_ai_rmf_sources.py; the ids-only file is committed
 data/ai/cis_ai_safeguards.json

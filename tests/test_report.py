@@ -24,7 +24,12 @@ SAMPLE = {"GV.PO-01", "PR.AA-05", "PR.DS-11", "RC.RP-01", "ID.RA-03", "GV.SC-10"
 
 def frozen_rules() -> dict:
     return roadmap.load_rules(FROZEN / "roadmap_rules.json", FROZEN / "report_style.json",
-                              FROZEN / "scoring_rules.json")
+                              FROZEN / "scoring_rules.json", FROZEN / "dependencies.json")
+
+
+def link(pre, dep, strength="move", kind="dependency", framework="csf"):
+    return {"framework": framework, "prerequisite": pre, "dependant": dep, "kind": kind, "strength": strength,
+            "basis": "own_judgement", "why": "test link"}
 
 
 def sample_run() -> Path:
@@ -52,9 +57,15 @@ class SampleRoadmap(unittest.TestCase):
         cls.steps = roadmap.build_roadmap(cls.outcomes, cls.rules)
         cls.labels = {p["id"]: p["label"] for p in cls.rules["roadmap"]["phases"]["order"]}
 
-    def test_the_frozen_rules_link_no_sample_rows(self):
-        for d in self.rules["roadmap"]["dependencies"]:
-            self.assertFalse(d["prerequisite"] in SAMPLE and d["dependant"] in SAMPLE, d)
+    def test_the_frozen_tree_gives_each_path_line(self):
+        path = {(s["id"], s["to"]): s.get("path", {}) for s in self.steps}
+        self.assertEqual(path[("RC.RP-01", 2)]["builds_on"], "PR.DS-11 (level 1 to 2, 0-3 months)")
+        self.assertEqual(path[("PR.DS-11", 2)]["needed_by"], "RC.RP-01")
+        self.assertNotIn("needed_by", path[("PR.DS-11", 3)])            # outcome lines on its first step only
+        self.assertEqual(path[("PR.AA-05", 3)]["revisit_when"],
+                         "GV.PO-01 reaches level 4: check this step against it and fix any difference")
+        self.assertEqual(path[("RC.RP-01", 2)]["improves"], "GV.PO-01")
+        self.assertTrue(path[("MANAGE 3.1", 3)]["revisit_when"].startswith("GOVERN 1.3 reaches level 4; GOVERN 4.2"))
 
     def test_the_roadmap_the_sample_must_give(self):
         got = {}
@@ -162,7 +173,7 @@ class SampleRoadmap(unittest.TestCase):
 class Phases(unittest.TestCase):
     def setUp(self):
         self.rules = frozen_rules()
-        self.rules["roadmap"]["dependencies"] = []
+        self.rules["dependencies"] = []
 
     def phases(self, steps):
         return [(s["id"], s["to"], s["phase"]) for s in steps]
@@ -174,25 +185,66 @@ class Phases(unittest.TestCase):
             ("GV.OC-01", 2, "3-6"), ("GV.OC-01", 3, "6-12"), ("GV.OC-01", 4, "later"),
             ("GV.OC-02", 2, "6-12"), ("GV.OC-02", 3, "later"), ("GV.OC-02", 4, "later")])
 
-    def test_a_prerequisite_moves_up_to_its_dependants_phase_and_comes_first(self):
-        self.rules["roadmap"]["dependencies"] = [
-            {"prerequisite": "GV.OC-02", "dependant": "GV.OC-01", "basis": "own judgement", "why": "test"}]
+    def test_a_move_link_pulls_the_prerequisite_up_and_puts_it_first(self):
+        self.rules["dependencies"] = [link("GV.OC-02", "GV.OC-01")]
         steps = roadmap.build_roadmap([outcome("GV.OC-01", "Critical", 2, 3), outcome("GV.OC-02", "Low", 1, 4, row=1)],
                                       self.rules)
         self.assertEqual(self.phases(steps), [
             ("GV.OC-02", 2, "0-3"), ("GV.OC-02", 3, "0-3"), ("GV.OC-01", 3, "0-3"), ("GV.OC-02", 4, "later")])
+        self.assertEqual(steps[2]["path"]["builds_on"], "GV.OC-02 (level 2 to 3, 0-3 months)")
 
     def test_a_prerequisite_already_earlier_does_not_move(self):
-        self.rules["roadmap"]["dependencies"] = [
-            {"prerequisite": "GV.OC-02", "dependant": "GV.OC-01", "basis": "own judgement", "why": "test"}]
+        self.rules["dependencies"] = [link("GV.OC-02", "GV.OC-01")]
         steps = roadmap.build_roadmap([outcome("GV.OC-01", "Low", 1, 2), outcome("GV.OC-02", "High", 1, 2, row=1)],
                                       self.rules)
         self.assertEqual(self.phases(steps), [("GV.OC-02", 2, "0-3"), ("GV.OC-01", 2, "6-12")])
 
-    def test_a_cycle_is_refused(self):
-        deps = [{"prerequisite": "A", "dependant": "B"}, {"prerequisite": "B", "dependant": "A"}]
-        self.assertTrue(roadmap.dependency_cycle(deps))
-        self.assertEqual(roadmap.dependency_cycle(deps[:1]), [])
+    def test_an_order_link_keeps_phases_and_puts_the_prerequisite_first(self):
+        self.rules["dependencies"] = [link("GV.OC-02", "GV.OC-01", "order")]
+        outs = [outcome("GV.OC-01", "Critical", 2, 3), outcome("GV.OC-02", "High", 2, 3, row=1),
+                outcome("GV.OC-03", "Low", 1, 2, row=2)]
+        self.assertEqual(self.phases(roadmap.build_roadmap(outs, self.rules)),
+                         [("GV.OC-02", 3, "0-3"), ("GV.OC-01", 3, "0-3"), ("GV.OC-03", 2, "6-12")])
+        self.rules["dependencies"] = [link("GV.OC-03", "GV.OC-01", "order")]      # Low stays in its own phase
+        self.assertEqual(self.phases(roadmap.build_roadmap(outs, self.rules)),
+                         [("GV.OC-01", 3, "0-3"), ("GV.OC-02", 3, "0-3"), ("GV.OC-03", 2, "6-12")])
+
+    def test_a_parallel_link_moves_and_reorders_nothing_and_says_revisit_when(self):
+        outs = [outcome("ID.AM-01", "Critical", 2, 3), outcome("GV.PO-01", "High", 2, 3, row=1)]
+        plain = self.phases(roadmap.build_roadmap(outs, self.rules))
+        self.rules["dependencies"] = [link("GV", "ID", "parallel")]
+        steps = roadmap.build_roadmap(outs, self.rules)
+        self.assertEqual(self.phases(steps), plain)
+        self.assertEqual(steps[0]["path"], {"revisit_when": "GV.PO-01 reaches level 3: check this step against it and "
+                                                            "fix any difference"})
+
+    def test_a_category_or_function_link_covers_every_subcategory_under_it(self):
+        self.rules["dependencies"] = [link("GV.OC", "GV.RM")]
+        outs = [outcome("GV.RM-01", "Critical", 2, 3), outcome("GV.OC-01", "Low", 2, 3, row=1),
+                outcome("GV.OC-02", "Low", 2, 3, row=2)]
+        self.assertEqual(self.phases(roadmap.build_roadmap(outs, self.rules)),
+                         [("GV.OC-01", 3, "0-3"), ("GV.OC-02", 3, "0-3"), ("GV.RM-01", 3, "0-3")])
+
+    def test_a_chain_of_three_moves_twice(self):
+        self.rules["dependencies"] = [link("GV.OC-03", "GV.OC-02"), link("GV.OC-02", "GV.OC-01")]
+        outs = [outcome("GV.OC-01", "Critical", 2, 3), outcome("GV.OC-02", "Medium", 2, 3, row=1),
+                outcome("GV.OC-03", "Low", 2, 3, row=2)]
+        self.assertEqual(self.phases(roadmap.build_roadmap(outs, self.rules)),
+                         [("GV.OC-03", 3, "0-3"), ("GV.OC-02", 3, "0-3"), ("GV.OC-01", 3, "0-3")])
+
+    def test_a_feedback_link_orders_nothing_and_says_improves(self):
+        outs = [outcome("GV.PO-01", "Critical", 2, 3), outcome("RC.RP-01", "Low", 2, 3, row=1)]
+        plain = self.phases(roadmap.build_roadmap(outs, self.rules))
+        self.rules["dependencies"] = [link("RC.RP-01", "GV.PO-01", kind="feedback")]
+        steps = roadmap.build_roadmap(outs, self.rules)
+        self.assertEqual(self.phases(steps), plain)
+        self.assertEqual(steps[1]["path"], {"improves": "GV.PO-01"})
+
+    def test_a_long_list_ends_with_and_n_more(self):
+        self.rules["dependencies"] = [link("GV", "PR.AA-01", "parallel")]
+        outs = [outcome("PR.AA-01", "Critical", 2, 3)] + [outcome(f"GV.OC-0{i}", "Low", 2, 3, row=i) for i in range(1, 8)]
+        steps = roadmap.build_roadmap(outs, self.rules)
+        self.assertIn("GV.OC-05 reaches level 3; and 2 more:", steps[0]["path"]["revisit_when"])
 
 
 class Pages(unittest.TestCase):
@@ -247,22 +299,10 @@ class Pages(unittest.TestCase):
 
 
 class RealRules(unittest.TestCase):
-    """The real roadmap_rules.json names only real outcomes, has no cycle, and marks every link's basis."""
+    """The real rules: phases and priorities agree (the dependency tree: check_data.py)."""
 
-    def test_dependencies(self):
+    def test_phases(self):
         rules = roadmap.load_rules()
-        csf = {s["subcategory_id"] for s in json.loads((ROOT / "data/csf/csf2_core.json").read_text())["subcategories"]}
-        ai = {s["subcategory_id"] for f in json.loads((ROOT / "data/ai/ai_rmf_core.json").read_text())["functions"]
-              for s in f["subcategories"]}
-        for d in rules["roadmap"]["dependencies"]:
-            self.assertIn(d["prerequisite"], csf | ai, d)
-            self.assertIn(d["dependant"], csf | ai, d)
-            self.assertIn(d["basis"], ("NIST-stated", "own judgement"), d)
-            self.assertTrue(d["why"], d)
         phases = [p["id"] for p in rules["roadmap"]["phases"]["order"]]
         self.assertTrue(set(rules["roadmap"]["phases"]["first_phase"].values()) <= set(phases))
         self.assertEqual(set(rules["roadmap"]["phases"]["first_phase"]), set(rules["roadmap"]["priority_order"]))
-
-
-if __name__ == "__main__":
-    unittest.main()

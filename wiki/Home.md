@@ -37,6 +37,7 @@ points to.
 | Merge the copies teams filled, check the workbook and list what each team still has to answer | [Checking the answers](Checking-the-answers.md) |
 | Score the answers into the CSF and AI RMF profiles: levels, priority, targets | [Scoring](Scoring.md) |
 | Make the reports: summary page, heatmap, roadmap | [Reports](Reports.md) |
+| Build or change the roadmap's dependency tree (what comes first) | [Roadmap dependencies](Roadmap-dependencies.md) |
 | Understand how the parts fit and the principles behind them | [Architecture](Architecture.md) |
 | Know where the CSF questions come from and what certifications change | [CSF track](CSF-track.md) |
 | Understand AI areas, the mapping and the AI RMF banks | [AI RMF model](AI-RMF-model.md) |

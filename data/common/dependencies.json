@@ -1,0 +1,4 @@
+{
+  "description": "The roadmap's dependency tree, accepted by the maintainer (record_dependencies.py accept); read by roadmap.py. Each link: framework (csf, ai_rmf); prerequisite and dependant (a function, category or subcategory id of that framework; a link applies to every subcategory under each side); kind (dependency: orders the roadmap; feedback: shown as Improves, never orders); level (the broader side's: function, category, subcategory); strength (parallel: nothing moves, the dependant says Revisit when; order: first within a phase; move: pulled up to the dependant's phase); basis (nist_stated, with source and quote; own_judgement, with why); decided_by (drafter, or maintainer when changed in review). Empty until the first tree is accepted: the roadmap is then ordered by priority and gap only.",
+  "links": []
+}

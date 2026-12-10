@@ -1,5 +1,5 @@
 {
-  "description": "Rules and texts for the roadmap and the reports (roadmap.py, report.py). priority_order: the priorities, most urgent first. phases: the phase list in order (id, label) and the first phase of each priority; a subcategory's later steps go one phase on each, the last phase holds the rest. top_gaps: how many gaps the hub's key points list. dependencies: prerequisite links between outcomes (empty until the dependency tree is drafted and reviewed) (the prerequisite's steps come no later than its dependant's), each with its basis (NIST-stated: NIST's text names the other function or outcome; own judgement: drafted by us) and why. heatmap: the share of a cell (x of y) at or above which each level colour is used. profiles: the column headers read from each final profile. detail_columns: the profile columns shown when a row is clicked. texts: the fixed wording on the pages (external_step_*: the roadmap step of an External AI answer below its outcome's target).",
+  "description": "Rules and texts for the roadmap and the reports (roadmap.py, report.py). priority_order: the priorities, most urgent first. phases: the phase list in order (id, label) and the first phase of each priority; a subcategory's later steps go one phase on each, the last phase holds the rest. top_gaps: how many gaps the hub's key points list. dependency_rules: for the dependency tree (data/common/dependencies.json, scripts/dependencies.py): sources, the texts a NIST-stated link may quote (core_field: a field of the AI RMF core for the subcategories under either side; template, document: the whole file named by a config.py path); govern, each framework's GOVERN function, whose links are parallel by default; max_listed, how many ids a step's path line lists before 'and n more'. heatmap: the share of a cell (x of y) at or above which each level colour is used. profiles: the column headers read from each final profile. detail_columns: the profile columns shown when a row is clicked. texts: the fixed wording on the pages (external_step_*: the roadmap step of an External AI answer below its outcome's target).",
   "priority_order": ["Critical", "High", "Medium", "Low"],
   "phases": {
     "order": [
@@ -11,7 +11,17 @@
     "first_phase": {"Critical": "0-3", "High": "0-3", "Medium": "3-6", "Low": "6-12"}
   },
   "top_gaps": 5,
-  "dependencies": [],
+  "dependency_rules": {
+    "sources": {
+      "ai_rmf_outcome": {"framework": "ai_rmf", "kind": "core_field", "field": "outcome"},
+      "ai_rmf_suggested_actions": {"framework": "ai_rmf", "kind": "core_field", "field": "suggested_actions"},
+      "ai_rmf_profile_template": {"framework": "ai_rmf", "kind": "template", "path": "AI_RMF_PROFILE_TEMPLATE"},
+      "ai_rmf_1_0": {"framework": "ai_rmf", "kind": "document", "path": "AI_RMF_DOC", "note": "NIST AI 100-1"},
+      "csf_2_0": {"framework": "csf", "kind": "document", "path": "CSF_DOC", "note": "NIST CSWP 29"}
+    },
+    "govern": {"csf": "GV", "ai_rmf": "GOVERN"},
+    "max_listed": 5
+  },
   "heatmap": {
     "share_colours": [
       {"from": 0, "level_colour": "1"},
@@ -78,6 +88,11 @@
     "summary_columns": ["Framework", "Steps"],
     "no_steps": "No steps in this phase.",
     "step_labels": {"priority": "Priority", "owner": "Owner", "todo": "What to do", "proves": "What proves it",
-                    "references": "References", "notes": "Notes"}
+                    "references": "References", "notes": "Notes", "builds_on": "Builds on",
+                    "needed_by": "Needed by", "revisit_when": "Revisit when", "improves": "Improves"},
+    "builds_on_item": "{id} (level {from} to {to}, {phase})",
+    "revisit_item": "{id} reaches level {level}",
+    "revisit_note": "check this step against it and fix any difference",
+    "and_more": "and {n} more"
   }
 }

@@ -99,6 +99,17 @@ PROFILE_TEMPLATES = {"csf": REPO_ROOT / "templates" / "csf_org_profile_template.
 PROFILE_SHEETS = {"csf": "Current and Target Profile", "ai_rmf": "AI RMF Profile"}   # each template's sheet
 REPORT_TEMPLATES = REPO_ROOT / "templates" / "report"   # the report pages: HTML layouts, style, script
 
+# The roadmap's dependency tree (dependencies.py, record_dependencies.py, /dependencies)
+DEPENDENCIES = COMMON / "dependencies.json"   # the accepted tree, read by roadmap.py
+DEPENDENCY_AUTHORING = COMMON / "authoring"
+DEPENDENCIES_DRAFT = DEPENDENCY_AUTHORING / "dependencies_draft.json"   # the drafted tree under review
+DEPENDENCIES_XLSX = DEPENDENCY_AUTHORING / "dependencies.xlsx"         # the review sheet (sheet_io.py)
+DEPENDENCY_BUILD = COMMON / "dependency_build"   # the drafter's input, the drafted copies, audit.jsonl
+DEPENDENCY_PROMPTS = ["prompts/dependency_drafter.md", "prompts/dependency_evaluator.md"]
+AI_RMF_DOC = AI_SOURCE / "NIST.AI.100-1.pdf"            # AI RMF 1.0 (quoted by NIST-stated links)
+CSF_DOC = CSF / "source" / "NIST.CSWP.29.pdf"            # CSF 2.0 (quoted by NIST-stated links)
+AI_RMF_PROFILE_TEMPLATE = PROFILE_TEMPLATES["ai_rmf"]    # its function descriptions are NIST text (quoted too)
+
 # Which folder each crosswalk file lives in (also used to resolve metadata.json keys)
 CROSSWALK_DIRS = {
     "olir_iso27001.json": CSF_CROSSWALKS,

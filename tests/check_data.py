@@ -291,3 +291,13 @@ class PrefillRules(unittest.TestCase):
                 for key, allowed in n.get("when", {}).items():
                     self.assertEqual(key, "ai_in_use")
                     self.assertTrue(set(allowed) <= gate)
+
+
+class DependencyTree(unittest.TestCase):
+    def test_the_accepted_tree_passes_every_check(self):
+        """Real ids, levels that match them, no cycle, every NIST-stated quote found in its source, a why for the rest
+        (record_dependencies.py check)."""
+        import dependencies
+        from config import ROADMAP_RULES
+        rules = json.loads(ROADMAP_RULES.read_text())["dependency_rules"]
+        self.assertEqual(dependencies.check(dependencies.load(), rules), [])
