@@ -1,0 +1,34 @@
+{
+  "description": "The steps of a client run in order, for run.py (status, next, accept). Each step: id; label; outputs, the run files (config.py RUN_FILES) that show it is done; inputs, run files that, when newer than its outputs, make it out of date; person, a step a person does (run.py stops there and prints todo); optional, a step that may be skipped. texts: the fixed wording run.py prints.",
+  "steps": [
+    {"id": "intake", "label": "Intake", "outputs": ["csf_intake", "ai_intake"], "person": true,
+     "todo": "Start a run: run.py new"},
+    {"id": "questionnaire", "label": "Questionnaire (CSF, AI RMF, External AI)", "outputs": ["questionnaire"]},
+    {"id": "prefill_questions", "label": "Prefill questions", "outputs": ["prefill_answers"]},
+    {"id": "soa", "label": "ISO 27001 SoA (optional)", "outputs": ["soa_read_note"], "optional": true},
+    {"id": "prefill", "label": "Prefill", "outputs": ["prefill_note"]},
+    {"id": "fill", "label": "Teams fill the questionnaire", "person": true, "outputs": [],
+     "todo": "Send {questionnaire} to the teams (each filters on Suggested team). When answers come back: run.py next {run} --copies <file.xlsx> [...] for the copies teams sent, or run.py next {run} --answered if they filled {questionnaire} itself."},
+    {"id": "check", "label": "Check the answers", "outputs": ["filled_questionnaire"], "inputs": ["questionnaire"],
+     "todo": "Some rows are not ready: send each team its part of {follow_up}, then run.py next {run} --copies <file.xlsx> [...] (or --answered)."},
+    {"id": "score", "label": "Score into two draft profiles", "outputs": ["csf_profile_draft", "ai_rmf_profile_draft"],
+     "inputs": ["filled_questionnaire"]},
+    {"id": "accept", "label": "Review the drafts, then accept", "person": true,
+     "outputs": ["csf_profile", "ai_rmf_profile", "profile_data"], "inputs": ["csf_profile_draft", "ai_rmf_profile_draft"],
+     "todo": "Review {csf_profile_draft} and {ai_rmf_profile_draft} (and {score_note}); edit them if needed, then run.py accept {run}."},
+    {"id": "report", "label": "Reports", "outputs": ["hub"], "inputs": ["profile_data", "csf_profile", "ai_rmf_profile"]}
+  ],
+  "texts": {
+    "state": {"done": "done", "next": "next", "waiting": "waiting for you", "stale": "out of date: redo", "skipped": "skipped", "todo": "to do"},
+    "status_line": "{n:>2}. {label:<42} {state}",
+    "soa_prompt": "Path to the client's ISO 27001 SoA (Excel, CSV or Word), or Enter for none: ",
+    "soa_none": "No SoA given: the prefill uses the answers only.",
+    "org_prompt": "Organisation name: ",
+    "answer_prompt": "Your choice: ",
+    "again": "Not valid: {problems}. Try again.",
+    "all_done": "Every step is done. Hub: {hub}",
+    "stopped": "Stopped at step {n}, {label}: {todo}",
+    "no_run": "{run} is not a run folder (no intake). Start one with run.py new.",
+    "not_ready_to_accept": "Nothing to accept yet: the next step is {label}. run.py status {run} shows where the run is."
+  }
+}

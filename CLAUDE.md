@@ -23,7 +23,8 @@ user, report the scripts' summary lines; do not read the client's intake, SoA or
   and External AI sheets).
 - **Build or refresh the AI banks (AI RMF and External AI):** `/build-ai-bank` (pilot first; it needs the AI mapping accepted:
   `/ai-mapping` drafts it and you review and accept it, rarely redone). CSF banks: `/build-csf-bank`.
-- **A whole client run, step by step:** `wiki/Running-a-client.md`.
+- **A whole client run, step by step:** `wiki/Running-a-client.md`; as one command, `scripts/run.py` (`new`, `status`, `next`,
+  `accept`).
 - **Questions about how something works or what a term means:** `/how-to` (the "I want to…" table of `wiki/Home.md`, then
   only the one page that answers; never the whole wiki). `/how-to` alone lists what you can do.
 - **Has the wiki drifted from the code?** `/docs-check` (reports only).
