@@ -21,3 +21,4 @@ judgement_log/
 !data/ai/bank_build/judgement_log/
 # temporary bank build files (prepared inputs, agent drafts, verdicts): deleted at the end of a build
 data/*/bank_build/work/
+data/common/dependency_build/work/
