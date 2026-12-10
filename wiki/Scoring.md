@@ -68,7 +68,7 @@ scope keep the template's values.
 
 | AI RMF profile | From |
 |---|---|
-| Included, Rationale | from `ai_scope.json`: asked, Yes, "Asked because you use AI" (with the AI areas the stored reason names); not asked, No, the stored reason |
+| Included, Rationale | from `ai_scope.json`: asked, Yes, "Asked because you use AI" (with the AI areas the stored reason names); not asked, No, the stored reason; the template's own Included values are cleared first, so a row scoring does not fill stays blank |
 | Priority | the priority |
 | Applicability Layer | from the role: User, Developer, or Shared for both; blank when no role was asked (no AI in use, or not sure) (`applicability`) |
 | Current and Target Maturity | the level and the target |

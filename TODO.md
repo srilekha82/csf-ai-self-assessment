@@ -79,59 +79,19 @@ RMF and External AI banks. Steps 1-6 below are done; kept as a record.
   Claude (found 2026-12-07). Client run done 2026-12-07 (README, Getting started, Making a questionnaire "With
   Python"); the maintenance steps above are left.
 
-## Stage 2: answers → profile XLS — now
-- Freeze the Stage 1 → Stage 2 contract first: questionnaire columns, stable ids for the AI and External AI
-  questions, answer format, scale, comparing runs. From the 2026-12-07 review, decide: how a CSF answer and the
-  External AI answer for the same subcategory combine (12 shared ids); the rule from Status, process and evidence
-  to a level, and what blank and Not applicable mean; scoring a joined row (two ids, one answer) and a row that
-  covers several AI areas (one Status); Stage 2 reads the run folder (rows, scope, intake), not only the workbook.
-  Done (2026-12-07): Status is the level, picked in the workbook: 1 Not done or ad hoc / 2 Written down / 3 Done with
-  records / 4 Measured and improved, or Not applicable (drop-down, header note, Read me, tests); a row only partly at a
-  level takes the lower one.
-- Every client step is a script, no agent (decided 2026-12-07; `DESIGN_RULES.md`, Two kinds of use). Inputs: the filled
-  workbook and, if held, the ISO SoA, read by a script (our SoA template, other layouts by lookup tables, else no
-  prefill). A row whose only evidence is the SoA is capped at level 2. SoA template and `read_soa.py`: done
-  2026-12-07; the prefill questions (six, every organisation; 2026-12-08), the SoA prefill of CSF rows and the nudges from the client's answers (`prefill.py`,
-  `/prefill`): done 2026-12-08. Completeness check (`check_answers.py`, `/check-answers`): done 2026-12-09. Merge of copies sent to teams
-  (`merge_answers.py`, run by `check_answers.py` when given the copies): done 2026-12-09. Scoring reads only
-  `filled_questionnaire_<Org>.xlsx`, which the check writes when every Status is filled and valid (2026-12-09).
+## Stages 2 and 3: done (2026-12-10)
+Scoring (`score.py`, `/score`, [Scoring](wiki/Scoring.md)) and the reports (`report.py`, `/report`,
+[Reports](wiki/Reports.md)) are built and merged. Next:
+- Dependency tree for the roadmap: spec `docs/dependency_tree_build.md` (branch `claude/dependency-tree-spec`); the
+  drafted tree is reviewed and accepted by the maintainer, as with the AI mapping. Needs the NIST AI 100-1 and CSWP 29
+  PDFs in the sources.
+- An independent review session (design rules, maintainability, usability), findings only.
+- One end-to-end run with a made-up client, every step, the pages checked in a browser.
 - Test data: a generator of fictitious companies (`tests/generator/`), with outputs and their `truth.json` under
-  `tests/fixtures/companies/<name>/`. The pipeline never imports it. Build one company end to end first.
-- Answer flow: people fill one shared workbook in Excel (or copies per team, merged), a script lists what is
-  missing; no agent reads documents or drafts answers (dropped 2026-12-07).
-- Every client step gets both a Claude command and the Python steps (decided 2026-12-07): prefill (SoA and the six
-  prefill questions), then people fill and save the workbook, then merge and completeness check, scoring, profiles.
-- Scoring design (agreed with the user 2026-12-09). Reads only
-  `filled_questionnaire_<Org>.xlsx` (the check writes it when every Status is valid).
-  - Current level = Status, lowered by rules: 2+ needs How you do it (not only the prompt), else 1; 3+ needs Evidence,
-    not only the SoA's text, and Who does it, else 2. Level 4 cannot be checked by a rule: it stands, marked for review.
-    The evidence-kind cap is dropped (it needs judgement).
-  - Included / Rationale: from the run folder's scope files (why asked or not); Not applicable → Included No, the
-    reason from How you do it.
-  - Priority: each row's impacts (the client's Yes, else the default) → data from data sensitivity, operations and
-    systems from business criticality, people High in healthcare, OT and finance, else Medium; the highest wins (none:
-    Medium). AI rows of a client with AI: the higher of this and the AI systems sheet (`ai_priority.py`).
-    Four levels: High on the sector's key impact is Critical (healthcare and OT: people; finance and SaaS: data;
-    others: none); an AI system with harm to people Yes or "a regulator could act or fine us" is Critical.
-    `sector_bumps` not used for now.
-  - Target: Critical 4, High 3, Medium 3, Low 2.
-  - The profile marks lowered levels and level 4 claims in colour, with a line in Notes; a reviewer edits the profile,
-    and has the last word (scoring does not overwrite a profile unless --replace). "self_rated" in the file name.
-  - Profile columns: levels as numbers (1-4); Priority in Current and Target Priority; How you do it, Who does it and
-    Evidence in the Current columns; Target Policies and the kind of evidence from a per-level table (scoring data
-    file); Target Practices = the row's bullets (CSF: NIST's examples), Target Roles = Suggested team, Target
-    References = ISO 27001 controls for every client, PCI DSS for clients holding it, CIS ids (AI rows); Notes = why that priority and target, lowered levels, level 4 for review; Considerations (CSF) =
-    the External AI answer. Function and category rows stay headings: the roll-up is decided with the Stage 3 report.
-  - Draft, then final: scoring writes the two profiles as `_draft`; the reviewer edits them; `score.py --accept`
-    saves them under their final names, the only files Stage 3 reads. Document the whole Stage 2 flow properly once
-    Stage 3 is done.
-  - Rules and texts in a scoring data file, not in code.
-- After Stage 3: `run.py`, a command-line orchestrator over every client step (shows where a run is, runs the next
-  step, stops at the person steps: filling, review). Built last, over the finished scripts (agreed 2026-12-09).
-- Write the two profile XLS files (`templates/`).
-
-## Stage 3: reports — rebuild after Stage 2
-One report per profile XLS (CSF, AI RMF) and a page linking both, built from scratch.
+  `tests/fixtures/companies/<name>/`. The pipeline never imports it.
+- `run.py`, a command-line orchestrator over every client step (shows where a run is, runs the next step, stops at the
+  person steps: filling, review). Built last, over the finished scripts.
+- Proposed, not decided: reviewer overrides, a small overrides file in the run folder for priorities set by hand, kept across reruns.
 
 ## GitHub Pages: later, its own session
 For a lay reader (executives, anyone), served from main; lightweight, easy to maintain and navigate (how it is built

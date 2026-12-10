@@ -216,6 +216,8 @@ class Profile:
         headers = {c.value: c.column for c in self.ws[1] if c.value}
         self.cols = {key: headers[name] for key, name in columns.items()}
         self.rows = {text(self.ws.cell(n, self.cols["id"]).value): n for n in range(2, self.ws.max_row + 1)}
+        for n in self.rows.values():  # the template's own Included values; scoring sets them for the rows it fills
+            self.ws.cell(n, self.cols["included"]).value = None
 
     def put(self, sid: str, values: dict, fill: str | None = None) -> bool:
         n = self.rows.get(sid)

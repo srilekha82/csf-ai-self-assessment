@@ -19,8 +19,8 @@ each run only picks from them by fixed rules.
 |---|---|---|
 | Bank building | CSF banks from CISA's CSET; AI RMF and External AI banks written by agents, checked by a second agent, reviewed by a person | Built; rebuilt when a source changes or a bank passes its age limit |
 | 1. Questionnaire | Intake → one workbook for the control owners | Done (2026-12-07) |
-| 2. Answers → profiles | The answered workbook → a CSF and an AI RMF profile spreadsheet with maturity and priority | In progress |
-| 3. Reports | One report per profile | Later |
+| 2. Answers → profiles | The answered workbook → a CSF and an AI RMF profile spreadsheet with maturity and priority | Done (2026-12-10) |
+| 3. Reports | A summary page and one report per profile: heatmap and phased roadmap | Done (2026-12-10) |
 
 The plan and what is left: [`TODO.md`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/TODO.md).
 
@@ -35,6 +35,8 @@ points to.
 | Know what is in the workbook: sheets, columns, intake questions | [The questionnaire](The-questionnaire.md) |
 | Prefill a client's workbook from its SoA and answers, or know which SoA files are read | [Prefilling the questionnaire](Prefilling.md) |
 | Merge the copies teams filled, check the workbook and list what each team still has to answer | [Checking the answers](Checking-the-answers.md) |
+| Score the answers into the CSF and AI RMF profiles: levels, priority, targets | [Scoring](Scoring.md) |
+| Make the reports: summary page, heatmap, roadmap | [Reports](Reports.md) |
 | Understand how the parts fit and the principles behind them | [Architecture](Architecture.md) |
 | Know where the CSF questions come from and what certifications change | [CSF track](CSF-track.md) |
 | Understand AI areas, the mapping and the AI RMF banks | [AI RMF model](AI-RMF-model.md) |

@@ -12,7 +12,7 @@ lines); this page says where to look.
 | `.claude/commands/` | The commands you run in Claude Code; each lists its steps. `/how-to` lists them all |
 | `prompts/` | How each agent judges or writes (bank building only; a client run uses none) |
 | `data/` | The prepared content and rules, in `common/`, `csf/` and `ai/` (below). Not written by a client run |
-| `templates/` | The questionnaire layout, the SoA template and the two empty profile spreadsheets for Stage 2 |
+| `templates/` | The questionnaire layout, the SoA template, the two empty profile spreadsheets (Stage 2) and the report page layouts (`report/`, Stage 3) |
 | `tests/` | Unit tests (`test_*.py`) and data checks (`check_*.py`); fixtures in `tests/fixtures/` |
 | `wiki/` | This wiki's source, published on merge |
 | `runs/` | One folder per client run. Created by the intake; client data, never committed |
@@ -25,11 +25,14 @@ lines); this page says where to look.
 | File | What |
 |---|---|
 | `metadata.json` | Sources, last refresh, and the banks' age limits |
-| `tier_definitions.json` | NIST Tiers 1-4 (not used yet; for Stage 2 scoring) |
+| `tier_definitions.json` | NIST Tiers 1-4 (not read by scoring, which uses `common/scoring_rules.json` `target_levels`) |
 | `common/intake_options.json` | Intake menus, sectors, certifications, question types |
 | `common/questionnaire_text.json` | All client text in the workbook |
 | `common/suggested_teams.json` | The Suggested team column: teams per CSF and AI RMF category |
 | `common/sheet_specs.json` | Columns and allowed values of every review sheet |
+| `common/scoring_rules.json` | Scoring: what each level needs, lowering, priority, targets, the profile columns and wording ([Scoring](Scoring.md)) |
+| `common/roadmap_rules.json` | Reports: phases, top gaps, dependencies, heatmap bands, the columns read, the page wording ([Reports](Reports.md)) |
+| `common/report_style.json` | Colours, fills and fonts of the profiles and the report pages |
 | `common/prefill_rules.json` | Stage 2 prefill: the SoA template's columns and how other SoAs (Excel, CSV, Word) are read; what lands on a CSF row, the nudges from the client's answers and the shading; the prefill questions |
 
 **CSF** (`data/csf/`)
@@ -61,18 +64,23 @@ lines); this page says where to look.
 | `scope_rules.json` | Which areas and roles a client gets |
 | `questionnaire_rows.json` | How the AI RMF and External AI sheets lay out the bank questions |
 | `evidence_prompts.json` | The generic evidence line |
-| `severity_rules.json` | Priority rules (Stage 2) |
+| `severity_rules.json` | AI RMF priority from the AI systems sheet (scoring) |
 | `banks/` | The foundation, areas and External AI banks (review copies in `authoring/`) |
 | `bank_build/` | Acceptances (`mapping_accepted.json`, `pilot_accepted.json`) and `judgement_log/`; `work/` is temporary |
 
 ## A run folder
 `runs/<Org>_<date>/`: the intake files, the scope and draft files, the rows, copies of the banks used, the workbook
-and `audit.jsonl`. File by file: [Making a questionnaire](Making-a-questionnaire.md#what-lands-in-the-run-folder).
+and `audit.jsonl`; after the prefill `prefill_note.md` and `prefill_cells.json`; after checking
+`filled_questionnaire_<Org>.xlsx`; after scoring the profile drafts and `score_note.md`, then the accepted
+`csf_profile_<Org>_self_rated.xlsx` and `ai_rmf_profile_<Org>_self_rated.xlsx`; after the reports `report/` (the hub,
+both reports and copies of the profiles). File by file: [Making a questionnaire](Making-a-questionnaire.md#what-lands-in-the-run-folder).
 
 ## Templates and tests
 - `templates/questionnaire_template.xlsx`: the workbook layout each run copies and fills; edit its look in Excel.
 - `templates/soa_template.xlsx`: the SoA layout a client can fill, one row per Annex A control ([CSF track](CSF-track.md#the-soa)).
-- `templates/csf_org_profile_template.xlsx`, `ai_rmf_profile_template.xlsx`: NIST's profile templates, emptied, for
-  Stage 2.
-- `tests/fixtures/`: inputs for the unit tests, including a frozen copy of the AI rules (`fixtures/ai/`) and a sample
-  SoA.
+- `templates/csf_org_profile_template.xlsx`, `ai_rmf_profile_template.xlsx`: NIST's profile templates, emptied, filled
+  by scoring.
+- `templates/report/`: the report pages' HTML layouts, style and script.
+- `tests/fixtures/`: inputs for the unit tests, including a frozen copy of the AI rules (`fixtures/ai/`), a sample
+  SoA, and a sample run (`fixtures/sample_run/`: its run folder, the frozen scoring and report rules, and the expected
+  profiles).

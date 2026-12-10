@@ -54,13 +54,14 @@ With no prerequisite link between these rows (the frozen `roadmap_rules.json` us
 | CSF | GV.PO-01 | Critical | 2->3 in 0-3 months, 3->4 in 3-6 |
 | CSF | PR.AA-05 | Critical | 2->3 in 0-3 months, 3->4 in 3-6 |
 | CSF | PR.DS-11 | High | 1->2 in 0-3 months, 2->3 in 3-6 |
+| CSF | ID.RA-03 (External AI) | High | 1->2 in 0-3 months, 2->3 in 3-6 |
 | CSF | RC.RP-01 | Low | 1->2 in 6-12 months |
 | AI RMF | GOVERN 1.3 | Critical | 2->3 in 0-3 months, 3->4 in 3-6 |
 | AI RMF | GOVERN 4.2 | Critical | 2->3 in 0-3 months, 3->4 in 3-6 |
 | AI RMF | MANAGE 3.1 | Medium | 2->3 in 3-6 months |
 
-No steps: ID.RA-03 (current 4, target 3, for review), GV.SC-10 and MANAGE 3.2 (Included No). Roadmap summary: CSF
-0-3 months 3, 3-6 months 3, 6-12 months 1; AI RMF 0-3 months 2, 3-6 months 3. Key points: Critical gaps GV.PO-01,
+No steps from the CSF level: ID.RA-03 (current 4, target 3, for review; its External AI answer has its own steps), GV.SC-10 and MANAGE 3.2 (Included No). Roadmap summary: CSF
+0-3 months 4, 3-6 months 4, 6-12 months 1; AI RMF 0-3 months 2, 3-6 months 3. Key points: Critical gaps GV.PO-01,
 PR.AA-05, GOVERN 1.3, GOVERN 4.2; at level 1 PR.DS-11 (High); External AI ID.RA-03 at level 1, below target 3; for
 review ID.RA-03; lowered GV.PO-01, PR.AA-05, PR.DS-11.
 
