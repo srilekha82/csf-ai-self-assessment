@@ -240,7 +240,7 @@ def accept() -> None:
         "recorded_at": audit.datetime.now(audit.timezone.utc).isoformat(), "step": "accept_dependencies",
         "decided_by": "human", "sheet": {"path": str(config.DEPENDENCIES_XLSX), "sha": audit.sha(config.DEPENDENCIES_XLSX)},
         "accepted_snapshot": out})
-    print(f"[record_dependencies] {line}; audit record -> {record_file.name}")
+    print(f"[record_dependencies] {line}; audit record → {record_file.name}")
     ev.finish(inputs=[config.DEPENDENCIES_DRAFT, config.DEPENDENCIES_XLSX], outputs=[config.DEPENDENCIES, record_file],
               detail=line)
     for done in (config.DEPENDENCIES_DRAFT, config.DEPENDENCIES_XLSX):   # the review is closed: one copy of the tree
@@ -272,7 +272,7 @@ def main(argv=None):
         unheld = [n for n, s in doc["sources"].items() if not s["held"]]
         line = (f"{out.name}: {len(doc['subcategories'])} subcategories, sources {sorted(doc['sources'])}"
                 + (f"; not held: {unheld}" if unheld else ""))
-        print(f"[record_dependencies] {line} -> {out}")
+        print(f"[record_dependencies] {line} → {out}")
         ev.finish(inputs=[config.CSF_CORE if args.framework == "csf" else config.AI_CORE], outputs=[out], detail=line)
     elif args.mode == "record":
         record(args.framework, args.links, args.evaluation, args.force, args.model, args.session)

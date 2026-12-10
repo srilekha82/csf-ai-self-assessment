@@ -44,16 +44,6 @@
     "refresh_threshold_days": 365,
     "notes": "Parsed from the CIS Controls v8.1 references in the NIST CPRT export (NIST's own CSF -> CIS link). Read by the External AI bank: which CSF subcategories CIS safeguards reach. Safeguard ids only, no CIS text."
   },
-  "tier_definitions.json": {
-    "last_refreshed": "2026-07-27",
-    "source": "NIST CSF 2.0 publication (NIST.CSWP.29)",
-    "download_url": null,
-    "version": "CSF 2.0",
-    "record_count": 4,
-    "is_placeholder": false,
-    "refresh_threshold_days": null,
-    "notes": "Static — tied to the CSF 2.0 framework version. Only changes if NIST publishes a new CSF version."
-  },
   "ai/source/AI_RMF_Playbook.pdf": {
     "last_refreshed": "2026-10-14",
     "source": "NIST AI RMF Playbook (AI Resource Center)",

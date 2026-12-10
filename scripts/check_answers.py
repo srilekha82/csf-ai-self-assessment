@@ -113,15 +113,17 @@ def main():
     if args.copies and args.xlsx:
         ap.error("give the copies or --xlsx, not both")
     run_dir = Path(args.run_dir)
+    if not run_dir.is_dir():
+        sys.exit(f"[check_answers] ERROR: {run_dir} is not a folder.")
     book = merge(run_dir, args.copies) if args.copies else args.xlsx or run_file(run_dir, "questionnaire")
+    ev = audit.begin(audit.run_log(run_dir), "check_answers", {"run_dir": str(run_dir), "xlsx": str(book)})
     if not book.is_file():
-        sys.exit(f"[check_answers] ERROR: {book} not found.")
+        ev.fail(f"[check_answers] ERROR: {book} not found.")
     wb = openpyxl.load_workbook(book, read_only=True)
     run = dict(r[:2] for r in wb[RUN_SHEET].iter_rows(values_only=True)) if RUN_SHEET in wb.sheetnames else {}
     if run.get("run_folder") != run_dir.name:
-        sys.exit(f"[check_answers] ERROR: {book.name} is not this run's questionnaire (its Run sheet names "
-                 f"{run.get('run_folder')!r}, not {run_dir.name!r}). Nothing written.")
-    ev = audit.begin(audit.run_log(run_dir), "check_answers", {"run_dir": str(run_dir), "xlsx": str(book)})
+        ev.fail(f"[check_answers] ERROR: {book.name} is not this run's questionnaire (its Run sheet names "
+                f"{run.get('run_folder')!r}, not {run_dir.name!r}). Nothing written.")
     total, unscorable, follow = check(wb)
     counts = {}
     for rows in follow.values():

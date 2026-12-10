@@ -29,6 +29,7 @@ import score  # noqa: E402
 
 SAMPLE = ROOT / "tests" / "fixtures" / "sample_run"
 RULES = SAMPLE / "rules"
+AI = ai_fixture.FIXTURE  # the one frozen copy of the AI rules and labels
 RUN = "Sample_2026-12-09"
 CSF_FINAL, AI_FINAL = "csf_profile_Sample_self_rated.xlsx", "ai_rmf_profile_Sample_self_rated.xlsx"
 CSF_DRAFT, AI_DRAFT = "csf_profile_Sample_self_rated_draft.xlsx", "ai_rmf_profile_Sample_self_rated_draft.xlsx"
@@ -39,9 +40,9 @@ HOW, WHO, EVIDENCE = "How you do it (process)", "Who does it (team)", "Evidence 
 def frozen():
     """Point score.py and ai_priority.py at the frozen rules."""
     score.SCORING_RULES, score.REPORT_STYLE = RULES / "scoring_rules.json", RULES / "report_style.json"
-    score.AREA_LABELS, score.QUESTION_RULES = RULES / "area_client_labels.json", RULES / "question_rules.json"
+    score.AREA_LABELS, score.QUESTION_RULES = AI / "area_client_labels.json", AI / "question_rules.json"
     ai_priority.AI_SEVERITY_RULES = RULES / "severity_rules.json"
-    ai_priority.AI_QUESTION_RULES = RULES / "question_rules.json"
+    ai_priority.AI_QUESTION_RULES = AI / "question_rules.json"
 
 
 def cells(path: Path) -> dict:

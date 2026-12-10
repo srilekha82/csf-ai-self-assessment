@@ -182,6 +182,9 @@ The rules (which answer nudges which row, with what text) are in data/common/pre
     run_dir = Path(ap.parse_args().run_dir)
     book = run_file(run_dir, "questionnaire")
     if not book.is_file():
+        if run_dir.is_dir():
+            audit.begin(audit.run_log(run_dir), "prefill", {"run_dir": str(run_dir)}).fail(
+                f"[prefill] ERROR: {book} not found. Make the questionnaire first.")
         sys.exit(f"[prefill] ERROR: {book} not found. Make the questionnaire first.")
     parsed, inputs_path = run_file(run_dir, "soa_parsed"), run_file(run_dir, "prefill_answers")
     soa_doc = load(parsed)
@@ -250,7 +253,7 @@ The rules (which answer nudges which row, with what text) are in data/common/pre
          " (no SoA read, and no answer covers a row)")
     ev.finish(inputs=[p for p in (parsed, inputs_path) if p.is_file()] + used_inputs,
               outputs=[book, note_path] + ([cells_path] if filled else []), detail=detail)
-    print(f"[prefill] {detail} -> {book.name}. Check: {note_path}")
+    print(f"[prefill] {detail} → {book.name}. Check: {note_path}")
 
 
 if __name__ == "__main__":

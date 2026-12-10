@@ -277,7 +277,7 @@ def main():
     fill_readme(wb, outpath.parent, args.framework, rows)
     fill_run(wb, outpath.parent)
     wb.save(outpath)
-    print(f"Written: {outpath} [{line}]")
+    print(f"[write_questionnaire] {line} → {outpath}")
     ev.finish(inputs=[args.rows, QUESTIONNAIRE_TEMPLATE], outputs=[outpath], detail=line)
 
 

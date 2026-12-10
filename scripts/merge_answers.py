@@ -60,20 +60,20 @@ def merge(run_dir: Path, paths: list[Path]) -> Path:
     """Merge the copies into <run_dir>/questionnaire_<Org>_merged.xlsx and write merge_note.md; returns the merged
     workbook's path. Exits, writing nothing, if a file is missing or a copy is from another run."""
     book = run_file(run_dir, "questionnaire")
+    ev = audit.begin(audit.run_log(run_dir), "merge_answers", {"run_dir": str(run_dir),
+                                                               "copies": [str(p) for p in paths]})
     for path in [book, *paths]:
         if not path.is_file():
-            sys.exit(f"[merge_answers] ERROR: {path} not found. Nothing written.")
+            ev.fail(f"[merge_answers] ERROR: {path} not found. Nothing written.")
     wb = openpyxl.load_workbook(book)
     base = cells(wb)
     copies = {}
     for path in paths:
         cwb = openpyxl.load_workbook(path)
         if run_folder(cwb) != run_dir.name:
-            sys.exit(f"[merge_answers] ERROR: {path.name} is not a copy of this run's questionnaire (its Run sheet "
-                     f"names {run_folder(cwb)!r}, not {run_dir.name!r}). Nothing written.")
+            ev.fail(f"[merge_answers] ERROR: {path.name} is not a copy of this run's questionnaire (its Run sheet "
+                    f"names {run_folder(cwb)!r}, not {run_dir.name!r}). Nothing written.")
         copies[path.name] = cells(cwb)
-    ev = audit.begin(audit.run_log(run_dir), "merge_answers", {"run_dir": str(run_dir),
-                                                               "copies": [str(p) for p in paths]})
     taken, conflicts = 0, []
     for key, cell in base.items():
         changed = {name: c[key] for name, c in copies.items() if key in c and text(c[key].value) != text(cell.value)}
@@ -93,5 +93,5 @@ def merge(run_dir: Path, paths: list[Path]) -> Path:
                                  for sheet, rid, col, files in conflicts]]).rstrip() + "\n")
     detail = f"{len(paths)} copies: {taken} cells taken, {len(conflicts)} conflicts"
     ev.finish(inputs=[book, *paths], outputs=[out, note], detail=detail)
-    print(f"[merge_answers] {detail} -> {out.name}. Conflicts to settle: {note}")
+    print(f"[merge_answers] {detail} → {out.name}. Conflicts to settle: {note}")
     return out

@@ -91,7 +91,7 @@ def main():
     out.write_text(json.dumps(scope, indent=2, ensure_ascii=False))
     counts = Counter(e["question_type"] for e in scope)
     summary = " | ".join(f"{t}: {counts.get(t, 0)}" for t in SEVERITY_ORDER)
-    print(f"[compute_scope] {len(scope)} subcategories → {out}\n[compute_scope] {summary}", file=sys.stderr)
+    print(f"[compute_scope] {len(scope)} subcategories ({summary}) → {out}")
     ev.finish(inputs=inputs, outputs=[out], detail=summary)
 
 

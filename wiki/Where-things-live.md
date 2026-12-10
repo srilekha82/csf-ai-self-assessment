@@ -25,7 +25,6 @@ lines); this page says where to look.
 | File | What |
 |---|---|
 | `metadata.json` | Sources, last refresh, and the banks' age limits |
-| `tier_definitions.json` | NIST Tiers 1-4 (not read by scoring, which uses `common/scoring_rules.json` `target_levels`) |
 | `common/intake_options.json` | Intake menus, sectors, certifications, question types |
 | `common/questionnaire_text.json` | All client text in the workbook |
 | `common/suggested_teams.json` | The Suggested team column: teams per CSF and AI RMF category |
