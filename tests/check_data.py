@@ -40,7 +40,7 @@ class Options(unittest.TestCase):
         menu = {q["key"]: [o["value"] for o in q["options"]] for q in OPT.INTAKE_QUESTIONS}
         roles = {k: v for k, v in rules["client_roles"].items() if k != "description"}
         self.assertEqual(set(roles), set(menu["role"]) | {"none", "unsure"})
-        self.assertTrue({r for v in roles.values() for r in v} <= set(qrules["roles"]))
+        self.assertTrue({r for v in roles.values() for r in v} <= set(qrules["definitions"]["roles"]["kinds"]))
 
     def test_every_cert_has_a_file(self):
         menu = [o["value"] for o in next(q for q in OPT.INTAKE_QUESTIONS if q["key"] == "certs")["options"]]
@@ -77,7 +77,7 @@ class QuestionnaireTemplate(unittest.TestCase):
     def test_the_template_matches_the_data(self):
         import openpyxl
         from openpyxl.utils.cell import range_boundaries
-        from config import AI_AREAS, AI_AREA_LABELS, AI_QUESTION_RULES, QUESTIONNAIRE_TEMPLATE
+        from config import AI_AREAS, AI_AREA_LABELS, AI_SYSTEMS_SHEET, QUESTIONNAIRE_TEMPLATE
         wb = openpyxl.load_workbook(QUESTIONNAIRE_TEMPLATE)
         text = WQ.TEXT
         for framework, spec in WQ.FRAMEWORKS.items():
@@ -96,7 +96,7 @@ class QuestionnaireTemplate(unittest.TestCase):
             self.assertEqual(hidden, text["hidden_columns"], framework)
         self.assertEqual(wb[WQ.RUN_SHEET].sheet_state, "veryHidden")
         self.assertEqual(wb.sheetnames[0], WQ.README_SHEET)
-        inv = json.loads(AI_QUESTION_RULES.read_text())["ai_system_inventory"]
+        inv = json.loads(AI_SYSTEMS_SHEET.read_text())
         labels = json.loads(AI_AREA_LABELS.read_text())["labels"]
         areas = [labels[a["id"]] for a in json.loads(AI_AREAS.read_text())["ai_areas"]]
         ws = wb[inv["sheet"]]
@@ -121,9 +121,9 @@ class QuestionnaireTemplate(unittest.TestCase):
         heads = {h for f in WQ.FRAMEWORKS for h in WQ.headers(f)} - set(text["hidden_columns"])
         self.assertEqual(sorted(heads - set(text["column_notes"])), [])
         self.assertTrue(all(v in text["column_notes"]["Status"] for v in text["status_values"]))
-        inv = json.loads(OPT.AI_QUESTION_RULES.read_text())["ai_system_inventory"]
+        inv = json.loads(OPT.AI_SYSTEMS_SHEET.read_text())
         self.assertEqual(set(text["readme"]["sheets"]), {s["sheet"] for s in WQ.FRAMEWORKS.values()} | {inv["sheet"]})
-        self.assertEqual(set(text["impact_columns"]), set(json.loads(OPT.AI_QUESTION_RULES.read_text())["impacts"]))
+        self.assertEqual(set(text["impact_columns"]), set(json.loads(OPT.AI_QUESTION_RULES.read_text())["definitions"]["impacts"]))
         labels = json.loads(OPT.AI_AREA_LABELS.read_text())
         self.assertEqual(set(labels["short_labels"]), {a["id"] for a in json.loads(AI_AREAS.read_text())["ai_areas"]})
         self.assertTrue(set(labels.get("covered_elsewhere", {})) <= set(labels["short_labels"]))
@@ -161,7 +161,7 @@ class QuestionnaireRows(unittest.TestCase):
     def test_every_ai_rmf_bank_question_is_accounted_for_once(self):
         layout, problems = self.layout["ai_rmf"], []
         self.assertEqual(set(layout), {s for b in self.banks.values() for s in b})
-        roles = set(json.loads(OPT.AI_QUESTION_RULES.read_text())["roles"])
+        roles = set(json.loads(OPT.AI_QUESTION_RULES.read_text())["definitions"]["roles"]["kinds"])
         for sid, spec in layout.items():
             qs = self.banks[spec["bank"]][sid]["questions"]
             used = [n for b in spec["bullets"] for n in b["from"]]
@@ -207,7 +207,7 @@ class QuestionnaireRows(unittest.TestCase):
 
     def test_every_csf_category_has_a_default_impact(self):
         impacts = json.loads(OPT.CSF_CATEGORY_IMPACTS.read_text())["categories"]
-        known = set(json.loads(OPT.AI_QUESTION_RULES.read_text())["impacts"])
+        known = set(json.loads(OPT.AI_QUESTION_RULES.read_text())["definitions"]["impacts"])
         cats = {sid.split("-")[0] for sec in OPT.SECTORS
                 for sid in json.loads(OPT.bank_path(sec).read_text())["questions"]}
         self.assertEqual(set(impacts), cats)

@@ -1,18 +1,19 @@
 {
-  "description": "Rules for the AI RMF question banks. The banks hold every possible question: one bank of area questions (per mapping row, data/ai/mapping.json) and one of foundation questions (per foundation subcategory, mapping_rules.json foundation). Every question carries who it applies to (roles) and, where needed, producer flags, so pick_questions.py (--framework ai) picks a client's questions by filtering on the intake answers alone. prepare_ai_bank.py batch gives these definitions to the generator and evaluator; record_bank.py ai-questions checks against them. Model: wiki/AI-RMF-model.md.",
+  "description": "Rules for the AI RMF question banks: the definitions the question agents are given, and the limits record_bank.py checks their output against.",
   "banks": [
     "foundation",
     "areas"
   ],
-  "roles": {
-    "none": "An organisation that says it uses no AI. Only questions about AI policy and finding AI that is used without approval (shadow AI) apply.",
-    "consumer": "An organisation that uses AI built by others (a vendor model, an API, AI inside products) in its processes or products.",
-    "producer": "An organisation that builds or tunes its own model, from scratch or on an existing model, for itself or to give to others."
-  },
-  "roles_note": "A question lists the roles it is asked of. A client that is both producer and consumer gets every question tagged consumer or producer. A question tagged consumer and producer is shown as 'both'. Clients unsure whether they use AI are asked as consumers and as orgs with no AI (scope_rules.json client_roles).",
-  "area_roles": {
-    "description": "Roles an area question may carry: those of the area's applies_to, plus none for the areas every client gets even with no AI in use (scope_rules.json ai_area_rules.always).",
-    "applies_to": {
+  "definitions": {
+    "roles": {
+      "kinds": {
+        "none": "An organisation that says it uses no AI. Only questions about AI policy and finding AI that is used without approval (shadow AI) apply.",
+        "consumer": "An organisation that uses AI built by others (a vendor model, an API, AI inside products) in its processes or products.",
+        "producer": "An organisation that builds or tunes its own model, from scratch or on an existing model, for itself or to give to others."
+      },
+      "note": "A question lists the roles it is asked of. A client that is both producer and consumer gets every question tagged consumer or producer. A question tagged consumer and producer is shown as 'both'. Clients unsure whether they use AI are asked as consumers and as orgs with no AI (scope_rules.json client_roles)."
+    },
+    "area_roles": {
       "producer": [
         "producer"
       ],
@@ -23,141 +24,44 @@
         "consumer",
         "producer"
       ]
-    }
-  },
-  "producer_flags": {
-    "built_on_existing_model": "The producer's model is built on an existing model (trained or tuned from a base model). Questions about choosing, checking and monitoring the base model carry this flag.",
-    "given_to_others": "The producer gives the model to others (clients, partners, an API, devices, open weights). Questions about releasing a model, telling recipients its limits and withdrawing a release carry this flag."
-  },
-  "impacts": {
-    "data": "Data exposed, leaked or poisoned.",
-    "process": "A business process or decision goes wrong.",
-    "assets": "Model, code or infrastructure stolen, damaged or taken down.",
-    "people": "Harm to individuals from what the AI says or decides."
-  },
-  "criticality_frame": "for your highest-criticality AI systems",
-  "criticality_frame_optional": {
-    "description": "Areas whose questions may leave out the criticality frame: code generation; vendor AI, which usually sits inside another use (an internal process, a customer-facing application) where criticality is asked; and the producer's own model, its data and its build, where 'for your highest-criticality AI systems, how ... your model' reads badly (frame by the model instead, e.g. 'for the models behind your most critical AI systems', or leave it out). Also invisible AI usage: unapproved AI and outside agents are not in the AI system inventory, so they have no criticality to frame by.",
-    "areas": [
-      "code_generation",
-      "vendor_ai",
-      "model_building",
-      "model",
-      "test_tuning_data",
-      "invisible_usage"
-    ]
-  },
-  "row_questions": {
-    "max": 2
-  },
-  "foundation_questions": {
-    "min": 1,
-    "max": 4,
-    "producer_only_extra": 2,
-    "description": "Questions per foundation subcategory: at least min; each group (none, consumer, producer) is asked at most max of them, producers up to producer_only_extra more, asked of producers only (roles ['producer']), where producers' practice really differs (building, training, tuning or releasing their own model: a question consumers get never mentions these). A consumer or an org with no AI is never asked more than max. A foundation question may carry needs_areas: the AI area ids any of which makes it relevant (e.g. rules for third-party AI services); it is asked only of organisations with at least one of them, [] or absent for every organisation with its roles; never on a question asked of none. Counted per group: a question may be written for one group only, e.g. the same practice worded for an organisation with no AI and for one that uses AI."
-  },
-  "ai_system_inventory": {
-    "description": "The AI system inventory (GOVERN 1.6), the one per-system question, answered in its own sheet of questionnaire.xlsx so it reads as a table: one row per AI system, a Yes column per AI area (by its client label, data/ai/area_client_labels.json) and a drop-down per criticality band (wiki/AI-RMF-model.md). write_questionnaire.py adds the sheet when the AI questions include the subcategory; the question text points to it and does not repeat the areas or bands. The first row is a worked example (example: the system name, the AI areas it involves, and a value per criticality column), shown in grey; Stage 2 skips a row whose system name starts with \"Example\". criticality: each column and its drop-down values, lowest first. `help` is the note on a column's header.",
-    "subcategory": "GOVERN 1.6",
-    "sheet": "AI systems",
-    "instructions": "One row per AI system your organisation uses or builds. Mark Yes under each thing it involves, then answer the columns on the right for it: the worst realistic outcome if it gets things wrong, what it can act with, and the most sensitive data it uses.",
-    "system_column": "AI system (name and what it is used for)",
-    "criticality": {
-      "Financial loss if it gets things wrong": [
-        "None",
-        "Under 100k",
-        "100k to 500k",
-        "Over 500k"
-      ],
-      "Reputational damage if it gets things wrong": [
-        "None",
-        "Local",
-        "Public"
-      ],
-      "Legal or regulatory trouble if it gets things wrong": [
-        "None",
-        "A complaint or a contract dispute",
-        "A regulator could act or fine us"
-      ],
-      "Possible harm to people (injury or loss of life, unfair treatment, harmful advice)": [
-        "No",
-        "Yes"
-      ],
-      "Disruption to operations if it fails or gets things wrong": [
-        "None",
-        "Hours",
-        "Days or more"
-      ],
-      "Effect on customers, partners or the supply chain if it gets things wrong": [
-        "None",
-        "Some affected",
-        "Many affected or a contract breached"
-      ],
-      "What it can act with": [
-        "No access",
-        "Read only",
-        "A person's or service's own rights (read and write)"
-      ],
-      "Most sensitive data it uses": [
-        "Public",
-        "Internal",
-        "Confidential",
-        "Regulated (personal / payment / health data)"
-      ]
     },
-    "rows": 30,
-    "example": {
-      "system": "Example (overwrite or delete this row): CV screening assistant inside your HR software",
-      "areas": [
-        "internal_process",
+    "producer_flags": {
+      "built_on_existing_model": "The producer's model is built on an existing model (trained or tuned from a base model). Questions about choosing, checking and monitoring the base model carry this flag.",
+      "given_to_others": "The producer gives the model to others (clients, partners, an API, devices, open weights). Questions about releasing a model, telling recipients its limits and withdrawing a release carry this flag."
+    },
+    "impacts": {
+      "data": "Data exposed, leaked or poisoned.",
+      "process": "A business process or decision goes wrong.",
+      "assets": "Model, code or infrastructure stolen, damaged or taken down.",
+      "people": "Harm to individuals from what the AI says or decides."
+    },
+    "criticality_frame": {
+      "text": "for your highest-criticality AI systems",
+      "optional_areas": [
+        "code_generation",
         "vendor_ai",
-        "input",
-        "output"
-      ],
-      "values": {
-        "Financial loss if it gets things wrong": "Under 100k",
-        "Reputational damage if it gets things wrong": "Local",
-        "Legal or regulatory trouble if it gets things wrong": "A regulator could act or fine us",
-        "Possible harm to people (injury or loss of life, unfair treatment, harmful advice)": "Yes",
-        "What it can act with": "Read only",
-        "Most sensitive data it uses": "Regulated (personal / payment / health data)"
-      }
-    },
-    "help": {
-      "Financial loss if it gets things wrong": "In your own currency. Think of the worst realistic case.",
-      "Reputational damage if it gets things wrong": "Local: noticed by the customers, partners or staff involved. Public: in the press or on social media.",
-      "What it can act with": "No access: it only answers. Read only: it can read your data or systems. A person's or service's own rights: it acts with that account's rights and can change things.",
-      "Legal or regulatory trouble if it gets things wrong": "Think of the worst realistic case. A regulator could act or fine us: choose it if the AI decides about people (hiring, credit, insurance, health), handles personal or payment data, or falls under data protection law, the EU AI Act or your sector's rules."
+        "model_building",
+        "model",
+        "test_tuning_data",
+        "invisible_usage"
+      ]
     }
   },
-  "external_bank": {
-    "description": "The External AI bank (ai_external.py): questions per CSF subcategory, and the CSF subcategories it covers.",
-    "questions": {
+  "limits": {
+    "area_questions_per_row": 2,
+    "foundation_questions": {
+      "min": 1,
+      "max_per_role": 4,
+      "extra_for_producers": 2
+    },
+    "external_questions": {
       "min": 1,
       "max": 2
     },
-    "subcategories": {
-      "description": "The CSF 2.0 subcategories External AI covers, kept by a person: where AI outside the organisation (other people's agents, MCP clients, scrapers, AI-enabled attackers, AI platforms between it and its customers) changes what the organisation must do, including how the business itself is reached, its legal position and how its risks are recorded and accepted. Any active CSF 2.0 subcategory may be added; a subcategory is listed here before its threat is added in the review sheet. The questions are written from the threat and the outcome.",
-      "ids": [
-        "GV.OC-03",
-        "GV.OC-04",
-        "GV.RM-02",
-        "GV.RR-02",
-        "ID.AM-02",
-        "ID.RA-03",
-        "ID.RA-04",
-        "PR.AA-02",
-        "PR.AT-01",
-        "PR.DS-01",
-        "RS.MA-01",
-        "RS.AN-03"
-      ]
+    "text": {
+      "min_chars": 30,
+      "evidence_max_chars": 400,
+      "threat_min_chars": 30
     }
-  },
-  "text_limits": {
-    "description": "Length limits record_bank.py applies to agent output in the AI RMF bank build: a question or an evidence line shorter than min_chars, an evidence line longer than evidence_max_chars, or an External AI threat shorter than threat_min_chars is rejected.",
-    "min_chars": 30,
-    "evidence_max_chars": 400,
-    "threat_min_chars": 30
   }
 }

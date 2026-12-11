@@ -20,6 +20,7 @@ FILES = {
     "AI_AREAS": "ai_areas.json", "AI_AREAS_XLSX": "ai_areas.xlsx", "AI_AREA_LABELS": "area_client_labels.json",
     "AI_MAPPING": "mapping.json", "AI_MAPPING_XLSX": "mapping.xlsx", "AI_MAPPING_ACCEPTED": "mapping_accepted.json",
     "AI_MAPPING_RULES": "mapping_rules.json", "AI_QUESTION_RULES": "question_rules.json",
+    "AI_SYSTEMS_SHEET": "ai_systems_sheet.json", "AI_EXTERNAL_SUBCATEGORIES": "external_ai_subcategories.json",
     "AI_SCOPE_RULES": "scope_rules.json", "AI_EVIDENCE_PROMPTS": "evidence_prompts.json",
     "AI_PILOT": "pilot_accepted.json",
     "QUESTIONNAIRE_TEMPLATE": "questionnaire_template.xlsx",

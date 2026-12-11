@@ -36,7 +36,7 @@ Example question.
 - **Impact** is what a failure harms: **data** (exposed, leaked, poisoned), **process** (a business process or
   decision goes wrong, or must change: business continuity), **assets** (model, code or infrastructure stolen,
   damaged or taken down), **people** (harm to individuals). There is no "access" impact: access is a way in, not a
-  harm. Defined in `question_rules.json` `impacts`.
+  harm. Defined in `question_rules.json` `definitions.impacts`.
 - **Client labels** (`area_client_labels.json`): the plain label and short name the client sees, and
   `covered_elsewhere` (where a topic a client might look for here is asked instead, e.g. secure development for code
   generation is CSF PR.PS-06). A label is client text only and never makes the mapping or a bank stale.
@@ -96,9 +96,21 @@ Two banks of every possible question; a client run only filters them.
 - **Foundation** (`question_bank_ai_rmf_foundation.json`): per foundation subcategory, 1 to 4 questions from the
   Playbook, with separate questions for users (`consumer`) and builders (`producer`), and `none` only for the AI policy
   and shadow-AI discovery. `needs_areas` (optional) limits a question to organisations with one of the listed areas.
+  Counted per group (`none`, `consumer`, `producer`; `question_rules.json` `limits.foundation_questions`): at least
+  `min` questions, each group asked at most `max_per_role`, and producers up to `extra_for_producers` more, asked of
+  producers only, where their practice really differs (building, training, tuning or releasing their own model). A
+  consumer or an organisation with no AI is never asked more than `max_per_role`. A question may be written for one
+  group only, e.g. the same practice worded for an organisation with no AI and for one that uses AI. `needs_areas` is
+  never set on a question asked of `none`.
 - **Areas** (`question_bank_ai_rmf_areas.json`): per area subcategory, the questions for its mapping rows. Similar
   rows of different areas share one question that names no area; each row is asked once per role its area allows (twice
   when its why holds two practices).
+- **The criticality frame** (`definitions.criticality_frame`): an area question about systems the organisation runs
+  starts "for your highest-criticality AI systems", once for all systems, never per system. `optional_areas` may leave
+  it out: code generation; vendor AI, which usually sits inside another use (an internal process, a customer-facing
+  application) where criticality is asked; the producer's own model, its data and its build, where the frame reads
+  badly (frame by the model instead, e.g. "for the models behind your most critical AI systems"); and invisible AI
+  usage, which is not in the AI system inventory, so it has no criticality to frame by.
 - Every question carries `roles` and any `producer_flags`; a question for users never mentions building, training or
   releasing AI. Questions ask about practice (how, who, how often, what evidence), never "do you have a policy".
 - **No gap rule:** every AI question is `full_discovery` and asks what is done for AI, so it never repeats the CSF

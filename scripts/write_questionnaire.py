@@ -37,7 +37,7 @@ folder and the banks and row layout used (sha256), so answers can be matched bac
 The AI systems sheet (the client lists its AI systems for the GOVERN 1.6 inventory question) is shown only when that
 question is asked: AI in use "none" does not get it, so it is hidden. Its AI area columns show only the client's own AI
 areas (ai_intake_<org>.json); for AI in use "unsure" all of them, since the sheet is how such a client finds out what AI
-it has. Its first row is a worked example in grey (question_rules.json ai_system_inventory example).
+it has. Its first row is a worked example in grey (ai_systems_sheet.json example).
 """
 import argparse
 import json
@@ -51,7 +51,7 @@ from openpyxl.styles import Alignment, Font
 from openpyxl.utils import get_column_letter
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (AI_AREA_LABELS, AI_AREAS, AI_FUNCTION_ORDER, AI_QUESTION_RULES, AI_QUESTIONNAIRE_ROWS,  # noqa: E402
+from config import (AI_AREA_LABELS, AI_AREAS, AI_FUNCTION_ORDER, AI_SYSTEMS_SHEET, AI_QUESTIONNAIRE_ROWS,  # noqa: E402
                     CERT_LABELS, CSF_FUNCTION_ORDER, QUESTIONNAIRE_LAYOUT, QUESTIONNAIRE_TEMPLATE, QUESTIONNAIRE_TEXT, SECTOR_LABELS,
                     SUGGESTED_TEAMS, run_file)
 import audit  # noqa: E402
@@ -228,7 +228,7 @@ def fill_run(wb, run_dir: Path) -> None:
 
 def show_inventory(wb, rows: list[dict], usage_path: Path) -> str:
     """Show the AI systems sheet only when the inventory question is asked, with the client's AI area columns."""
-    inv = json.loads(AI_QUESTION_RULES.read_text())["ai_system_inventory"]
+    inv = json.loads(AI_SYSTEMS_SHEET.read_text())
     ws = wb[inv["sheet"]]
     if not any(inv["subcategory"] in r.get("subcategories", []) for r in rows):
         ws.sheet_state = "veryHidden"

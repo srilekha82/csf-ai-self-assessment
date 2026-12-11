@@ -23,7 +23,9 @@ wording live in data files, not code; each file's own `description` says what it
 | The AI areas (scope, AI threat, impact) | `data/ai/authoring/ai_areas.xlsx`, then `sheet_io.py import ai_areas` | `/ai-mapping <area>` (you review and accept), then `/build-ai-bank`. Keep `area_client_labels.json` and the template's AI systems sheet in step (data check) |
 | The label or short name a client sees for an AI area; where a topic is covered elsewhere | `data/ai/area_client_labels.json` | Update the template's AI systems sheet to match (data check) |
 | Required checks per area, foundation subcategories, drafter input | `data/ai/mapping_rules.json` | `record_bank.py ai-revalidate`; re-draft only the areas it names |
-| Question roles, producer details, impacts, text limits, the AI systems sheet, External AI rules | `data/ai/question_rules.json` | `record_bank.py ai-check` lists stored questions that break the new rules; regenerate those (`/build-ai-bank`) |
+| Question roles, producer details, impacts, the criticality frame (`definitions`); questions per row or subcategory, text limits (`limits`) | `data/ai/question_rules.json` | `record_bank.py ai-check` lists stored questions that break the new rules; regenerate those (`/build-ai-bank`). Rewording a definition changes what the agents are told: pilot it first |
+| The AI systems sheet (columns, criticality bands, example row) | `data/ai/ai_systems_sheet.json` | Update the template's AI systems sheet to match (data check); keep `severity_rules.json` `band_levels` in step |
+| Which CSF subcategories External AI covers | `data/ai/external_ai_subcategories.json` | Add the new one's threat and impact in `questions_external.xlsx`, then `/build-ai-bank` |
 | Which roles a client is asked as; which AI areas the intake answers give | `data/ai/scope_rules.json` | Nothing (data check: every AI area reachable) |
 | The generic AI evidence line | `data/ai/evidence_prompts.json` | Nothing |
 | AI RMF priority from the AI systems sheet: band levels, blank, sector floor | `data/ai/severity_rules.json` | Rescore open runs (`/score`); the scoring tests read a frozen copy |

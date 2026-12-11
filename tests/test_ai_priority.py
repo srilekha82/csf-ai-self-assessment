@@ -15,7 +15,7 @@ import ai_fixture  # noqa: E402,F401  (the frozen AI data: tests/fixtures/ai/)
 import ai_priority as AP  # noqa: E402
 
 RULES = ROOT / "tests" / "fixtures" / "sample_run" / "rules"
-AP.AI_SEVERITY_RULES, AP.AI_QUESTION_RULES = RULES / "severity_rules.json", ai_fixture.FIXTURE / "question_rules.json"
+AP.AI_SEVERITY_RULES, AP.AI_SYSTEMS_SHEET = RULES / "severity_rules.json", ai_fixture.FIXTURE / "ai_systems_sheet.json"
 FIN, REP = "Financial loss if it gets things wrong", "Reputational damage if it gets things wrong"
 HARM = "Possible harm to people (injury or loss of life, unfair treatment, harmful advice)"
 LEGAL = "Legal or regulatory trouble if it gets things wrong"

@@ -3,7 +3,7 @@
 Covers: `templates/questionnaire_template.xlsx`, `data/common/questionnaire_text.json`, `data/ai/questionnaire_rows.json`,
 `data/common/intake_options.json`, `data/ai/area_client_labels.json`, `data/csf/category_impacts.json`,
 `data/common/suggested_teams.json`,
-`data/ai/question_rules.json` (`ai_system_inventory`)
+`data/ai/ai_systems_sheet.json`
 
 What the client receives, and how the intake shapes it. The layout decisions themselves are rules in
 `DESIGN_RULES.md` ("The questionnaire"); this page describes the result.
@@ -96,7 +96,7 @@ Blank means "not sure", and the run fills it from a fallback; the client's answe
 
 ## The AI systems sheet
 The one per-system question (GOVERN 1.6): one row per AI system the client uses or builds. The first row is a worked
-example in grey. Columns (`question_rules.json` `ai_system_inventory`):
+example in grey. Columns (`ai_systems_sheet.json`):
 - the system's name and what it is used for;
 - a Yes column per AI area, by its client label: only the client's own areas, or all of them for AI in use unsure;
 - a drop-down per criticality band: financial loss, reputational damage, legal or regulatory trouble, possible harm to
