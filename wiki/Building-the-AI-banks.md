@@ -68,7 +68,8 @@ Two banks, foundation and areas, in batches (one per AI RMF function, or the sub
 
 ## Evidence lines
 For questions without one: a writer agent writes the line, an evaluator checks it, `record_bank.py ai-evidence` stores
-it. One pass only: a failed line is not stored, and the question keeps the generic line of `evidence_prompts.json`.
+it. One pass only: a failed line is not stored, and the question has none. The client sees its row's Show line
+(`questionnaire_rows.json`).
 
 ## External AI
 You decide each threat and its impact in `questions_external.xlsx`; agents write questions only for threats set to

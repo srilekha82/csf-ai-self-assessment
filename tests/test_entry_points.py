@@ -44,11 +44,12 @@ class CommandLines(unittest.TestCase):
         r = run(SCRIPTS / "compute_scope.py", run_dir)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertTrue(json.loads((run_dir / "csf_scope.json").read_text()))
-        draft = run_dir / "csf_questions_draft.json"
-        draft.write_text(json.dumps([{"subcategory_id": "GV.OC-01", "function": "GV", "outcome": "o",
-                                      "question_type": "full_discovery", "evidence_prompt": "e", "confidence_flag": "",
-                                      "questions": [{"question_text": "How is the mission used?", "source_reference": "s"}]}]))
-        r = run(SCRIPTS / "write_questionnaire.py", draft, run_file(run_dir, "questionnaire"))
+        rows = run_file(run_dir, "csf_rows")
+        rows.write_text(json.dumps([{"row_id": "GV.OC-01", "subcategories": ["GV.OC-01"], "function": "GV",
+                                     "label": "Govern › Organizational Context", "question": "How is the mission used?",
+                                     "bullets": [], "show": "e", "impact": ["process"], "question_type": "full_discovery",
+                                     "confidence": "", "source": "s", "picked": []}]))
+        r = run(SCRIPTS / "write_questionnaire.py", rows, run_file(run_dir, "questionnaire"))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertTrue(run_file(run_dir, "questionnaire").is_file())
 

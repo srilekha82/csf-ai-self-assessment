@@ -1,7 +1,7 @@
 # AI RMF model
 
 Covers: `data/ai/authoring/ai_areas.xlsx`, `data/ai/ai_areas.json`, `data/ai/mapping_rules.json`, `data/ai/mapping.json`,
-`data/ai/question_rules.json`, `data/ai/scope_rules.json`, `data/ai/severity_rules.json`, `data/ai/evidence_prompts.json`,
+`data/ai/question_rules.json`, `data/ai/scope_rules.json`, `data/ai/severity_rules.json`,
 `scripts/ai_priority.py`
 
 The model the AI RMF sheet is built on: **how AI is used and what it is made of (AI areas) → what a failure there
@@ -115,8 +115,9 @@ Two banks of every possible question; a client run only filters them.
   releasing AI. Questions ask about practice (how, who, how often, what evidence), never "do you have a policy".
 - **No gap rule:** every AI question is `full_discovery` and asks what is done for AI, so it never repeats the CSF
   sheet or ISO 27001.
-- **Evidence lines:** each question may carry its own, written and checked in the build; otherwise the generic line of
-  `evidence_prompts.json`.
+- **Evidence lines:** each question may carry its own, written and checked in the build. The client sees the Show
+  line of its row in `questionnaire_rows.json`; a question's own line is shown only for a subcategory the layout has
+  no row for yet (a bank rebuilt since; the data check fails until the layout is updated).
 - How bank questions become one row per subcategory with bullets and themes: `questionnaire_rows.json`
   ([The questionnaire](The-questionnaire.md#how-rows-are-built)).
 

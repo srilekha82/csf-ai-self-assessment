@@ -27,7 +27,6 @@ wording live in data files, not code; each file's own `description` says what it
 | The AI systems sheet (columns, criticality bands, example row) | `data/ai/ai_systems_sheet.json` | Update the template's AI systems sheet to match (data check); keep `severity_rules.json` `band_levels` in step |
 | Which CSF subcategories External AI covers | `data/ai/external_ai_subcategories.json` | Add the new one's threat and impact in `questions_external.xlsx`, then `/build-ai-bank` |
 | Which roles a client is asked as; which AI areas the intake answers give | `data/ai/scope_rules.json` | Nothing (data check: every AI area reachable) |
-| The generic AI evidence line | `data/ai/evidence_prompts.json` | Nothing |
 | AI RMF priority from the AI systems sheet: band levels, blank, sector floor | `data/ai/severity_rules.json` | Rescore open runs (`/score`); the scoring tests read a frozen copy |
 | Scoring: lowering, impact priority, key impact, targets, profile wording | `data/common/scoring_rules.json` | Rescore open runs (`/score`); the scoring tests read a frozen copy ([Scoring](Scoring.md)) |
 | Reports: phases, top gaps, dependencies, heatmap bands, page wording | `data/common/roadmap_rules.json` | Rerun `/report`; the report tests read a frozen copy ([Reports](Reports.md)) |

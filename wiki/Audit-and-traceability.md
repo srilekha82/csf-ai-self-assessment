@@ -30,5 +30,6 @@ files as they are now:
 - **incomplete:** not every subcategory is there yet, or a mapping row changed after its questions were written;
 - **missing:** never built.
 
-A client run checks only the banks' age (`check_bank_age.py`); the Run sheet of each workbook keeps the sha256 of the
-banks and layout used.
+A client run checks only the banks' age (`check_bank_age.py`). What a client was asked stays in its run folder: the
+rows (`*_rows.json`, each row's `picked`: the bank questions behind it) and a copy of each bank used
+(`*_bank_used*.json`). The workbook's hidden Run sheet holds only the run folder's name.
