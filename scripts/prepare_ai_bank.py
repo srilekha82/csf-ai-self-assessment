@@ -45,7 +45,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (AI_AREAS, AI_AREA_LABELS, AI_BANKS, AI_BUILD, AI_WORK, AI_CORE, AI_FUNCTION_ORDER, AI_MAPPING,  # noqa: E402
                      AI_MAPPING_RULES, AI_QUESTION_BANKS as QUESTION_BANKS, AI_QUESTION_RULES,
-                     AI_SCOPE_RULES, AI_BANK_EXTERNAL, CSF_CORE, ai_bank_path)
+                     AI_SCOPE_RULES, AI_BANK_EXTERNAL, AI_EXTERNAL_SUBCATEGORIES, AI_SYSTEMS_SHEET, CSF_CORE,
+                     ai_bank_path)
 from ai_bank_common import area_roles, foundation_subcategories, load_inputs, load_json, rel, row_id  # noqa: E402
 from ai_mapping import area_checks, check_mapping_rules, drafter_view, mapping_status  # noqa: E402
 
@@ -115,11 +116,16 @@ def prepare_batch(inp: dict, bank: str, ids: list[str], function: str | None, ev
         chosen = [s for s in chosen if s not in done]
     if not chosen:
         sys.exit("[prepare_ai_bank] ERROR: no subcategories selected" + (" (all already recorded)" if missing_only else ""))
-    definitions = {k: qrules[k] for k in ("roles", "roles_note", "producer_flags", "criticality_frame",
-                                          "criticality_frame_optional")}
+    d, fq = qrules["definitions"], qrules["limits"]["foundation_questions"]
+    definitions = {"roles": d["roles"]["kinds"], "roles_note": d["roles"]["note"], "producer_flags": d["producer_flags"],
+                   "criticality_frame": d["criticality_frame"]["text"],
+                   "criticality_frame_optional": {"areas": d["criticality_frame"]["optional_areas"]}}
     if bank == "foundation":
-        doc = {"bank": bank, "definitions": definitions, "questions_per_subcategory": qrules["foundation_questions"],
-               "ai_system_inventory": {k: qrules["ai_system_inventory"][k] for k in ("subcategory", "sheet")},
+        sheet = load_json(AI_SYSTEMS_SHEET, "ai_systems_sheet.json")
+        doc = {"bank": bank, "definitions": definitions,
+               "questions_per_subcategory": {"min": fq["min"], "max": fq["max_per_role"],
+                                             "producer_only_extra": fq["extra_for_producers"]},
+               "ai_system_inventory": {k: sheet[k] for k in ("subcategory", "sheet")},
                "ai_areas": [{**{k: a[k] for k in ("id", "name", "kind", "applies_to", "scope")},
                              "client_label": load_json(AI_AREA_LABELS, "area_client_labels.json")["labels"][a["id"]]}
                             for a in load_json(AI_AREAS, "ai_areas.json")["ai_areas"]],
@@ -258,7 +264,7 @@ def main():
     if args.what == "external":
         out = prepare_external(inp, args.ids, args.missing, args.all)
         n = len(json.loads(out.read_text())["items"])
-        ev.finish(inputs=[AI_BANK_EXTERNAL, CSF_CORE], outputs=[out], detail=f"prepared {out.name}: {n}")
+        ev.finish(inputs=[AI_BANK_EXTERNAL, CSF_CORE, AI_EXTERNAL_SUBCATEGORIES, AI_QUESTION_RULES], outputs=[out], detail=f"prepared {out.name}: {n}")
         print(f"[prepare_ai_bank] wrote {rel(out)}: {n} CSF subcategories")
         return
     if args.what == "mapping":
@@ -270,7 +276,7 @@ def main():
         if not args.bank:
             ev.fail("[prepare_ai_bank] ERROR: batch needs a bank (areas|foundation)")
         out = prepare_batch(inp, args.bank, args.ids, args.function, args.all, args.tag, args.missing)
-        inputs = [AI_CORE, AI_MAPPING, AI_AREAS, AI_QUESTION_RULES]
+        inputs = [AI_CORE, AI_MAPPING, AI_AREAS, AI_QUESTION_RULES, AI_SYSTEMS_SHEET]
     print(f"[prepare_ai_bank] wrote {rel(out)} ({out.stat().st_size // 1024} KB)")
     ev.finish(inputs=inputs, outputs=[out], detail=f"prepared {out.name}")
 

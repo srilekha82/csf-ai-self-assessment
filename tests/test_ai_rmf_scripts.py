@@ -420,7 +420,7 @@ class Scope(unittest.TestCase):
         ev = json.loads(BQ.AI_EVIDENCE_PROMPTS.read_text())
         impacts = {i for a in json.loads(BQ.AI_AREAS.read_text())["ai_areas"] if a["id"] in ("agent", "mcp_tools")
                    for i in a["impact"]}                             # the impacts of the areas the question is asked for
-        order = list(json.loads(BQ.AI_QUESTION_RULES.read_text())["impacts"])
+        order = list(json.loads(BQ.AI_QUESTION_RULES.read_text())["definitions"]["impacts"])
         self.assertEqual(shared["evidence_prompt"], " ".join(ev["by_impact"][i] for i in order if i in impacts))
         self.assertEqual(e["question_type"], "full_discovery")
         f = json.loads((self.run / "ai_questions_draft_foundation.json").read_text())

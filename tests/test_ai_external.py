@@ -132,7 +132,7 @@ class ExternalBank(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("2 of 2 subcategories without questions", text)
         doc["subcategories"]["GV.OC-01"] = {"threat": THREAT, "impact": ["data"]}   # not in the person's list
-        self.assertIn("GV.OC-01: not in question_rules.json external_bank.subcategories", X.bank_freshness(doc)[1])
+        self.assertIn("GV.OC-01: not in external_ai_subcategories.json", X.bank_freshness(doc)[1])
 
     def test_assemble_uses_the_external_checks(self):
         g1 = {"PR.AA-05": {"questions": [{"question_text": Q}]}}
@@ -167,7 +167,7 @@ class ExternalBank(unittest.TestCase):
         new, problems, changed = X.from_sheet(added, doc)                    # a new subcategory, questions to come
         self.assertEqual((problems, changed), ([], 1))
         self.assertNotIn("questions", new["subcategories"]["PR.AA-01"])
-        bad = {"not in external_bank.subcategories": lines + [dict(lines[0], subcategory="GV.OC-01")],
+        bad = {"not in external_ai_subcategories.json": lines + [dict(lines[0], subcategory="GV.OC-01")],
                "two threats": lines + [dict(lines[1], threat="another threat that is long enough to pass")],
                "short threat": edit(threat="short")}
         for name, rows in bad.items():
@@ -181,7 +181,7 @@ class ExternalBank(unittest.TestCase):
         threat = "Customers reach the business through AI answers, which may leave it out or describe it wrongly."
         new, problems, changed = X.from_sheet(lines + [dict(lines[0], subcategory="GV.OC-04", threat=threat,
                                                             question_text="", q="")], doc)
-        self.assertEqual((problems, changed), ([], 1))                       # in external_bank.subcategories
+        self.assertEqual((problems, changed), ([], 1))                       # in external_ai_subcategories.json
         self.assertTrue(X.from_sheet(lines + [dict(lines[0], subcategory="GV.OC-01", threat=threat)], doc)[1])
         X.write_bank(new)
         self.assertEqual(self.record({"GV.OC-04": self.entry(Q)}), 0)

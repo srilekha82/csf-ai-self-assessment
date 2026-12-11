@@ -70,7 +70,7 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    (`data/ai/bank_build/work/`) and are deleted when the build ends; a client run's whole folder is gitignored.
    Only kept inputs, approvals and results are committed.
 10. **Prompts and docs stand alone.** A prompt carries its own rules; it does not point to a design document. Shared
-    definitions (AI areas in `data/ai/ai_areas.json`; roles, producer details and impacts in `data/ai/question_rules.json`)
+    definitions (AI areas in `data/ai/ai_areas.json`; roles, producer details and impacts in `data/ai/question_rules.json` `definitions`)
     reach agents through the files scripts prepare.
 11. **Keeping the wiki in step.** `wiki/` is the source of the GitHub wiki (published on merge by
     `.github/workflows/wiki.yml`; edits made in the wiki itself are overwritten). Each fact lives in one place: a
@@ -205,14 +205,14 @@ clients reaching its applications) or through its people (AI-made phishing, deep
 CSF outcome. Every organisation gets it, whether it uses AI or not.
 - **External AI has no AI area.** An area is how the organisation uses AI; for AI outside, how it came about does not
   matter, only what it hits. Each subcategory has its **threat** and its **impact** on the organisation (data,
-  process, assets, people, as in `question_rules.json` `impacts`). Business continuity is the **process** impact: a
+  process, assets, people, as in `question_rules.json` `definitions.impacts`). Business continuity is the **process** impact: a
   business process or application must change (identity proofing that relies on seeing or hearing a person, customers
   reaching the business through AI platforms).
 - **Not External AI:** a supplier's or vendor's AI (known, under contract: the vendor AI area of the AI RMF sheet); an
   agent acting with a real customer's identity (an authorised user: detecting the bot and preventing mass abuse is
   the CSF sheet's monitoring and access control); business continuity of the organisation's own AI use (the internal
   process and customer-facing areas).
-- **The CSF subcategories are a list a person keeps** (`question_rules.json` `external_bank.subcategories`): where AI
+- **The CSF subcategories are a list a person keeps** (`data/ai/external_ai_subcategories.json`): where AI
   outside changes what the organisation must do, its security controls and the business itself (how customers reach
   it through AI, its legal position, identity proofing, how its risks are recorded and rated). Any active CSF 2.0
   subcategory may be added. The questions come from the threat and the outcome.

@@ -1,6 +1,6 @@
 # External AI
 
-Covers: `data/ai/banks/question_bank_external.json`, `data/ai/question_rules.json` (`external_bank`),
+Covers: `data/ai/banks/question_bank_external.json`, `data/ai/external_ai_subcategories.json`, `data/ai/question_rules.json` (`limits.external_questions`),
 `scripts/ai_external.py`
 
 AI outside the organisation, and what it changes for a CSF outcome. Every client gets this sheet, whether it uses AI
@@ -20,7 +20,7 @@ It is **not**:
 External AI has no AI area: an area is how the organisation uses AI, and for AI outside only what it hits matters.
 Each CSF subcategory in the bank has:
 - a **threat**: what AI outside changes for this outcome;
-- an **impact** on the organisation: data, process, assets, people (as in `question_rules.json` `impacts`).
+- an **impact** on the organisation: data, process, assets, people (as in `question_rules.json` `definitions.impacts`).
   **Business continuity is the process impact:** a business process or application must change, e.g. identity proofing
   that relies on seeing or hearing a person, or customers reaching the business through AI platforms.
 
@@ -29,7 +29,7 @@ question is written from it until a person sets it to pass. Agents write only th
 threat holds two practices) and each question's evidence line.
 
 ## Which CSF subcategories
-A list a person keeps (`question_rules.json` `external_bank.subcategories`): the CSF outcomes where AI outside changes
+A list a person keeps (`external_ai_subcategories.json`): the CSF outcomes where AI outside changes
 what the organisation must do. That is its security controls, and also the business itself: how customers reach it
 through AI, its legal position, identity proofing, and how its risks are recorded, rated and accepted. Any active CSF
 2.0 subcategory may be added: list it there, then add its threat and impact in the review sheet. The questions come

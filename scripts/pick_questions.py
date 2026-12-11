@@ -184,7 +184,7 @@ def ai_check_intake(p: dict, areas: list[str], qrules: dict) -> list[str]:
         errors.append("role must be consumer, producer or both when AI is in use")
     if p["ai_in_use"] != "some" and role is not None:
         errors.append("role is asked only when AI is in use")
-    flags = list(qrules["producer_flags"])
+    flags = list(qrules["definitions"]["producer_flags"])
     prod = p.get("producer")
     if role in ("producer", "both"):
         if not isinstance(prod, dict) or set(prod) != set(flags) or not all(isinstance(v, bool) for v in prod.values()):
@@ -395,7 +395,7 @@ def pick_ai(run_dir: Path, ev) -> tuple[list, list, str]:
                                 "No question of this subcategory applies to the client's role, flags or AI areas"})
             if picked:
                 entries.append(ai_entry(bank, sid, rec, picked, outcomes[sid], names, rules, evidence,
-                                        list(qrules["impacts"]), area_impacts))
+                                        list(qrules["definitions"]["impacts"]), area_impacts))
         entries.sort(key=lambda e: (AI_FUNCTION_ORDER.get(e["function"], 99),
                                     list(outcomes).index(e["subcategory_id"])))
         outputs += write_draft(run_dir, run_file(run_dir, "ai_questions_draft", bank=bank), entries, bank_file,
@@ -406,7 +406,7 @@ def pick_ai(run_dir: Path, ev) -> tuple[list, list, str]:
         ev.fail(f"[pick_questions] ERROR: {AI_QUESTIONNAIRE_ROWS} not found", inputs)
     inputs.append(AI_QUESTIONNAIRE_ROWS)
     rows = ai_rows(profile, rules, banks, json.loads(AI_QUESTIONNAIRE_ROWS.read_text())["ai_rmf"], names, area_impacts,
-                   list(qrules["impacts"]), list(outcomes))
+                   list(qrules["definitions"]["impacts"]), list(outcomes))
     outputs.append(write_rows(run_file(run_dir, "ai_rows"), rows))
     summary.append(f"{len(rows)} rows")
     scope_path = run_file(run_dir, "ai_scope")

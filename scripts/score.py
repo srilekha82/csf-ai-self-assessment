@@ -53,14 +53,14 @@ import openpyxl
 from openpyxl.styles import PatternFill
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (QUESTIONNAIRE_LAYOUT, AI_AREA_LABELS, AI_QUESTION_RULES, CSF_CROSSWALKS, PROFILE_SHEETS, PROFILE_TEMPLATES,  # noqa: E402
+from config import (QUESTIONNAIRE_LAYOUT, AI_AREA_LABELS, AI_SYSTEMS_SHEET, CSF_CROSSWALKS, PROFILE_SHEETS, PROFILE_TEMPLATES,  # noqa: E402
                     REPORT_STYLE, SCORING_RULES, SECTOR_LABELS, run_file)
 from check_answers import NA, PROMPTS, TEXT, text  # noqa: E402
 import ai_priority  # noqa: E402
 import audit  # noqa: E402
 
 AREA_LABELS = AI_AREA_LABELS
-QUESTION_RULES = AI_QUESTION_RULES
+SYSTEMS_SHEET = AI_SYSTEMS_SHEET
 CROSSWALKS = CSF_CROSSWALKS
 PROFILES = {"csf": "csf_profile", "ai": "ai_rmf_profile"}   # score.py's profile keys -> config.py's (RUN_FILES)
 SHEETS = QUESTIONNAIRE_LAYOUT["sheets"]
@@ -247,7 +247,7 @@ def load_run(run_dir: Path, book: Path) -> dict:
     crosswalk["pci"] = json.loads((CROSSWALKS / "olir_pcidss.json").read_text())["csf_to_controls"] \
         if "pci_dss" in intake.get("certs", []) else None
     wb = openpyxl.load_workbook(book)
-    systems = read_systems(wb, json.loads(QUESTION_RULES.read_text())["ai_system_inventory"],
+    systems = read_systems(wb, json.loads(SYSTEMS_SHEET.read_text()),
                            json.loads(AREA_LABELS.read_text())["labels"])
     ai_levels = None
     if ai_intake.get("ai_in_use") in rules["priority"]["ai_systems_when"] and rows["ai"]:

@@ -29,7 +29,7 @@ from ai_bank_common import area_roles, foundation_subcategories, load_json, row_
 import audit  # noqa: E402
 
 
-TEXT_LIMITS = json.loads(AI_QUESTION_RULES.read_text())["text_limits"]   # data/ai/question_rules.json
+TEXT_LIMITS = json.loads(AI_QUESTION_RULES.read_text())["limits"]["text"]   # data/ai/question_rules.json
 MIN_QUESTION_CHARS = TEXT_LIMITS["min_chars"]
 PLAYBOOK_REF = re.compile(rf"^((?:{'|'.join(AI_FUNCTION_ORDER)}) \d+\.\d+) [—–-] suggested action (\d+)$")
 SHEET_WORDS = json.loads(SHEET_SPECS.read_text())["review_words"]   # data/common/sheet_specs.json
@@ -53,8 +53,9 @@ def question_context(inp: dict) -> dict:
                 "roles": roles, "also_covers": r.get("also_covers", []),
                 "area": area_id, "impact": areas[area_id]["impact"], "sig": [r["why"]]}
     return {"rows": rows, "foundation": foundation_subcategories(load_json(AI_MAPPING_RULES, "mapping_rules.json"), inp),
-            "roles": list(qrules["roles"]), "flags": list(qrules["producer_flags"]), "area_ids": list(areas),
-            "foundation_count": qrules["foundation_questions"], "row_max": qrules["row_questions"]["max"]}
+            "roles": list(qrules["definitions"]["roles"]["kinds"]), "flags": list(qrules["definitions"]["producer_flags"]),
+            "area_ids": list(areas), "foundation_count": qrules["limits"]["foundation_questions"],
+            "row_max": qrules["limits"]["area_questions_per_row"]}
 
 
 def rows_record(ctx: dict, sid: str) -> dict:
@@ -134,17 +135,17 @@ def check_question(tag: str, sid: str, q, bank: str, inp: dict, ctx: dict) -> li
 
 def validate_questions(data, bank: str, inp: dict, ctx: dict) -> list[str]:
     """The whole file, per subcategory: status, the questions, and coverage (area bank: every row asked once, or up to
-    row_questions max times, per role its area allows; foundation: the count, a consumer and a producer question).
+    limits.area_questions_per_row times, per role its area allows; foundation: the count, a consumer and a producer question).
 
     A question: question_text, playbook_refs ["<subcategory> — suggested action N", ...], roles (none /
     consumer / producer), producer_flags (the producer details, data/ai/question_rules.json); in the area bank also
     rows (mapping row ids "<area>|<subcategory>" it covers).
 
-    Area bank: the subcategory has rows in data/ai/mapping.json; each row is asked once (twice at most, row_questions
+    Area bank: the subcategory has rows in data/ai/mapping.json; each row is asked once (twice at most, limits.area_questions_per_row
     max) for each role its area allows; a question's roles are allowed by every row it covers; its playbook_refs are suggested actions of the subcategory (or of one a row's also_covers
     note names).
-    Foundation bank: the subcategory is a foundation one; it has question_rules.json foundation_questions min to max
-    questions (plus producer_only_extra for producers), at least one consumer and one producer question without
+    Foundation bank: the subcategory is a foundation one; it has question_rules.json limits.foundation_questions min to
+    max_per_role questions (plus extra_for_producers for producers), at least one consumer and one producer question without
     producer details. Both: real suggested action numbers, distinct question texts, and a question
     needing producer details has roles ["producer"] only. Whether a question reveals practice is the evaluator's job.
     A subcategory a person decided in the review sheet is not overwritten unless --replace-human."""
@@ -186,7 +187,7 @@ def validate_questions(data, bank: str, inp: dict, ctx: dict) -> list[str]:
                         errors.append(f"{sid}: row {rid} is asked {n} times for role {role} (1 to {ctx['row_max']})")
         else:
             fc = ctx["foundation_count"]
-            lo, hi, extra = fc["min"], fc["max"], fc["producer_only_extra"]
+            lo, hi, extra = fc["min"], fc["max_per_role"], fc["extra_for_producers"]
             asked = {role: sum(1 for q in qs if role in q["roles"]) for role in ("none", "consumer", "producer")}
             limit = {"none": hi, "consumer": hi, "producer": hi + extra}
             if len(qs) < lo or any(asked[r] > limit[r] for r in asked):

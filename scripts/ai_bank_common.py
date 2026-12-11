@@ -30,7 +30,7 @@ def row_id(area: str, subcategory: str) -> str:
 
 def area_roles(area: dict, qrules: dict, scope_rules: dict) -> list[str]:
     """Roles an area question may carry: the area's applies_to, plus `none` for areas every client gets."""
-    roles = list(qrules["area_roles"]["applies_to"][area["applies_to"]])
+    roles = list(qrules["definitions"]["area_roles"][area["applies_to"]])
     return (["none"] if area["id"] in scope_rules["ai_area_rules"]["always"] else []) + roles
 
 

@@ -1,5 +1,5 @@
 """
-The External AI question bank: per CSF 2.0 subcategory in question_rules.json external_bank.subcategories (a list a
+The External AI question bank: per CSF 2.0 subcategory in external_ai_subcategories.json (a list a
 person keeps), the threat AI outside the organisation brings there (other people's agents, MCP clients, scrapers, AI-enabled attackers) and one or two questions
 on how the organisation's practice has changed for it. Every organisation gets them, whether it uses AI or not. Checks
 the generated questions before they are stored, says whether the bank is complete, and converts the bank to and from
@@ -9,12 +9,12 @@ Why:       the questions reach every client. A script checks what agents get wro
            distinct questions, a person's decisions kept) before anything is stored.
 Called by: record_bank.py (ai-external, ai-assemble --kind external, ai-check, ai-confirm-current), prepare_ai_bank.py
            (external), sheet_io.py (the external_questions sheet), check_freshness.py (bank external)
-Input:     data/ai/banks/question_bank_external.json, data/csf/csf2_core.json, data/ai/question_rules.json
-           (external_bank, including its subcategories; text_limits)
+Input:     data/ai/banks/question_bank_external.json, data/csf/csf2_core.json, data/ai/external_ai_subcategories.json,
+           data/ai/question_rules.json (limits.external_questions, limits.text, definitions.impacts)
 Output:    data/ai/banks/question_bank_external.json
 
 A bank entry: `threat` (decided by a person: what AI outside changes for this outcome), `impact` (decided by a person:
-what the threat hits in the organisation, one or more of question_rules.json impacts; process = a business process or
+what the threat hits in the organisation, one or more of question_rules.json definitions.impacts; process = a business process or
 application must change), and, once generated, `questions` [{question_text}], `status`, `turns`, `review_reasons`, `decided_by`. An entry with no
 questions yet is waiting for /build-ai-bank. Each question gets its own evidence_prompt (what to ask the client to
 show, written by the evidence pass of /build-ai-bank and checked by a second agent); the client sees it as Evidence
@@ -29,7 +29,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import AI_BANK_EXTERNAL, AI_QUESTION_RULES, CSF_CORE, SHEET_SPECS  # noqa: E402
+from config import AI_BANK_EXTERNAL, AI_EXTERNAL_SUBCATEGORIES, AI_QUESTION_RULES, CSF_CORE, SHEET_SPECS  # noqa: E402
 from ai_bank_common import load_json  # noqa: E402
 
 SHEET_WORDS = json.loads(SHEET_SPECS.read_text())["review_words"]   # data/common/sheet_specs.json
@@ -41,10 +41,12 @@ EXTERNAL_TURN_TWO_RECHECKS = {"6"}
 
 
 def rules() -> dict:
-    """question_rules.json external_bank (questions per subcategory, the subcategories covered) and the text limits."""
+    """The subcategories External AI covers (external_ai_subcategories.json), questions per subcategory, the text limits
+    and the impacts (question_rules.json)."""
     q = load_json(AI_QUESTION_RULES, "question_rules.json")
-    return {**q["external_bank"], "min_chars": q["text_limits"]["min_chars"],
-            "threat_min_chars": q["text_limits"]["threat_min_chars"], "impacts": list(q["impacts"])}
+    return {"ids": load_json(AI_EXTERNAL_SUBCATEGORIES, "external_ai_subcategories.json")["ids"],
+            "questions": q["limits"]["external_questions"], "min_chars": q["limits"]["text"]["min_chars"],
+            "threat_min_chars": q["limits"]["text"]["threat_min_chars"], "impacts": list(q["definitions"]["impacts"])}
 
 
 def outcomes() -> dict[str, dict]:
@@ -155,8 +157,8 @@ def entry_problems(sid: str, e: dict, active: dict, r: dict) -> list[str]:
     """Problems of one stored entry that do not depend on its questions having been generated yet."""
     if sid not in active:
         return [f"{sid}: not an active CSF 2.0 subcategory"]
-    if sid not in r["subcategories"]["ids"]:
-        return [f"{sid}: not in question_rules.json external_bank.subcategories (External AI covers only those; a "
+    if sid not in r["ids"]:
+        return [f"{sid}: not in external_ai_subcategories.json (External AI covers only those; a "
                 "person adds it there first)"]
     if not isinstance(e.get("threat"), str) or len(e["threat"].strip()) < r["threat_min_chars"]:
         return [f"{sid}: threat must be at least {r['threat_min_chars']} characters"]
@@ -211,7 +213,7 @@ def sheet_rows(doc: dict) -> list[dict]:
 
 def from_sheet(lines: list[dict], doc: dict) -> tuple[dict, list[str], int]:
     """(new bank, problems, subcategories changed) from the review sheet. A person may edit a threat or a question, add
-    or delete question lines, set Status, add a subcategory (one listed in external_bank.subcategories, with its threat;
+    or delete question lines, set Status, add a subcategory (one listed in external_ai_subcategories.json, with its threat;
     its questions may be left blank for /build-ai-bank to write) or drop one (delete all its lines). Every line of a subcategory carries
     the same threat and impact. A changed subcategory is stored as decided_by human; clearing its questions leaves it for the
     next build. A subcategory with no questions yet carries a status too (its threat reviewed or not)."""

@@ -5,7 +5,7 @@ RMF profile, and the AI systems it comes from (for the profile's Notes).
 Why:       findings need an order of importance. Taking it from the client's own AI systems sheet (how critical each
            system is) makes it reflect their risk, not a generic ranking.
 Called by: score.py (it takes the higher of this and the row's impact priority)
-Input:     the client's AI systems sheet, data/ai/severity_rules.json, data/ai/question_rules.json, the accepted
+Input:     the client's AI systems sheet, data/ai/severity_rules.json, data/ai/ai_systems_sheet.json, the accepted
            mapping (mapping_context)
 Output:    priorities returned to the caller; no files written
 
@@ -15,7 +15,7 @@ Output:    priorities returned to the caller; no files written
   subcategory_priorities(...)    {subcategory: level} for the subcategories in the client's questionnaire
   mapping_context()              the mapping rows per subcategory and the foundation subcategories
 
-Rules: data/ai/severity_rules.json. Criticality bands: data/ai/question_rules.json `ai_system_inventory`.
+Rules: data/ai/severity_rules.json. Criticality bands: data/ai/ai_systems_sheet.json `criticality`.
 An AI system is {"name": ..., "areas": [AI area ids], "<criticality column>": "<band as written in the sheet>"}.
 """
 
@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import AI_QUESTION_RULES, AI_SEVERITY_RULES  # noqa: E402
+from config import AI_SEVERITY_RULES, AI_SYSTEMS_SHEET  # noqa: E402
 from ai_bank_common import load_inputs  # noqa: E402
 from ai_questions import question_context  # noqa: E402
 
@@ -32,10 +32,10 @@ from ai_questions import question_context  # noqa: E402
 def load_rules() -> dict:
     """The severity rules, checked against the inventory's bands so the two files cannot drift apart."""
     rules = json.loads(AI_SEVERITY_RULES.read_text())
-    bands = json.loads(AI_QUESTION_RULES.read_text())["ai_system_inventory"]["criticality"]
+    bands = json.loads(AI_SYSTEMS_SHEET.read_text())["criticality"]
     if set(rules["band_levels"]) != set(bands) or any(len(rules["band_levels"][h]) != len(b) for h, b in bands.items()):
         sys.exit("[ai_priority] ERROR: severity_rules.json band_levels must have one level per band of "
-                 "question_rules.json ai_system_inventory.criticality")
+                 "ai_systems_sheet.json criticality")
     rules["bands"] = bands
     return rules
 

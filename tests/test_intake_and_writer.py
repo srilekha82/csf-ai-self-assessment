@@ -352,12 +352,12 @@ class Workbook(unittest.TestCase):
 
     def test_the_ai_system_inventory_sheet_shows_only_when_asked(self):
         import openpyxl
-        from config import AI_QUESTION_RULES
+        from config import AI_SYSTEMS_SHEET
         tmp = Path(tempfile.mkdtemp())
         ai, out = tmp / "ai.json", run_file(tmp, "questionnaire")
         ai.write_text(json.dumps(self.rows("GOVERN", "GOVERN 1.1", "Is AI governed?")))
         self.write("ai", ai, out)
-        inv = json.loads(AI_QUESTION_RULES.read_text())["ai_system_inventory"]
+        inv = json.loads(AI_SYSTEMS_SHEET.read_text())
         self.assertEqual(self.visible(openpyxl.load_workbook(out)), ["Read me", "CSF Questionnaire",
                                                                      "AI RMF Questionnaire",
                                                                      "External AI Questionnaire"])
@@ -376,10 +376,10 @@ class Workbook(unittest.TestCase):
 
     def area_columns_shown(self, usage):
         import openpyxl
-        from config import AI_AREA_LABELS, AI_QUESTION_RULES
+        from config import AI_AREA_LABELS, AI_SYSTEMS_SHEET
         tmp = Path(tempfile.mkdtemp())
         run_file(tmp, "ai_intake").write_text(json.dumps(usage))
-        inv = json.loads(AI_QUESTION_RULES.read_text())["ai_system_inventory"]
+        inv = json.loads(AI_SYSTEMS_SHEET.read_text())
         ai, out = tmp / "ai.json", run_file(tmp, "questionnaire")
         ai.write_text(json.dumps(self.rows("GOVERN", inv["subcategory"], "Do you keep a list of ...")))
         self.write("ai", ai, out)
