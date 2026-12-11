@@ -401,45 +401,45 @@ class Scope(unittest.TestCase):
             return e.code
         return 0
 
-    def asked(self, bank):
-        """{subcategory: [question text fragment]} of the draft."""
-        d = json.loads((self.run / f"ai_questions_draft_{bank}.json").read_text())
-        return {e["subcategory_id"]: [q["question_text"].split(" how is ")[1].split(" handled")[0] for q in e["questions"]]
-                for e in d}
+    def picked(self, bank):
+        """[(subcategory, question number, the client's rows it covers)] the rows say were picked from a bank."""
+        return [(p["subcategory"], p["question"], p["rows"]) for r in json.loads((self.run / "ai_rows.json").read_text())
+                for p in r["picked"] if p["bank"] == bank]
 
-    def test_consumer_gets_its_roles_and_areas_with_a_covers_note(self):
+    def asked(self, bank):
+        """{subcategory: [question text fragment]} of the bank questions the rows stand for."""
+        subs = json.loads(self.banks[bank].read_text())["subcategories"]
+        out = {}
+        for sid, n, _ in self.picked(bank):
+            text = subs[sid]["questions"][n - 1]["question_text"]
+            out.setdefault(sid, []).append(text.split(" how is ")[1].split(" handled")[0])
+        return out
+
+    def test_consumer_gets_its_roles_and_areas(self):
         self.assertEqual(self.go(self.profile()), 0)
         self.assertEqual(self.asked("foundation"), {"GOVERN 1.1": ["the AI policy"], "GOVERN 6.1": ["vendor AI risk"]})
         self.assertEqual(self.asked("areas"), {"MEASURE 2.8": ["action logging", "shadow AI logging"]})
-        e = json.loads((self.run / "ai_questions_draft_areas.json").read_text())[0]
-        shared, single = e["questions"]
-        self.assertEqual(shared["applies_to"], f"{self.names['mcp_tools']}; {self.names['agent']}"
-                         if shared["rows"][0].startswith("mcp") else
-                         f"{self.names['agent']}; {self.names['mcp_tools']}")
-        self.assertEqual(single["applies_to"], self.names["invisible_usage"])
-        ev = json.loads(BQ.AI_EVIDENCE_PROMPTS.read_text())
-        impacts = {i for a in json.loads(BQ.AI_AREAS.read_text())["ai_areas"] if a["id"] in ("agent", "mcp_tools")
-                   for i in a["impact"]}                             # the impacts of the areas the question is asked for
+        (shared, single) = [rows for _, _, rows in self.picked("areas")]
+        self.assertEqual(sorted(shared), ["agent|MEASURE 2.8", "mcp_tools|MEASURE 2.8"])   # the client's rows it covers
+        self.assertEqual(single, ["invisible_usage|MEASURE 2.8"])
+        r = self.rows()["MEASURE 2.8"]
+        self.assertEqual(r["question_type"], "full_discovery")
+        impacts = {i for a in json.loads(BQ.AI_AREAS.read_text())["ai_areas"]
+                   if a["id"] in ("agent", "mcp_tools", "invisible_usage") for i in a["impact"]}
         order = list(json.loads(BQ.AI_QUESTION_RULES.read_text())["definitions"]["impacts"])
-        self.assertEqual(shared["evidence_prompt"], " ".join(ev["by_impact"][i] for i in order if i in impacts))
-        self.assertEqual(e["question_type"], "full_discovery")
-        f = json.loads((self.run / "ai_questions_draft_foundation.json").read_text())
-        self.assertTrue(all(q["applies_to"] == "Organisation-wide" and q["impact"] == [] for x in f for q in x["questions"]))
-        self.assertEqual(shared["impact"], [i for i in order if i in impacts])          # what its areas' failures hit
+        self.assertEqual(r["impact"], [i for i in order if i in impacts])          # what its areas' failures hit
+        self.assertTrue(all(p["rows"] == [] for p in json.loads((self.run / "ai_rows.json").read_text())[0]["picked"]))
 
-    def test_a_bank_evidence_prompt_replaces_the_generic_line(self):
+    def test_a_row_the_layout_lacks_shows_its_first_questions_evidence_line(self):
         doc = json.loads(self.banks["areas"].read_text())
         doc["subcategories"]["MEASURE 2.8"]["questions"][0]["evidence_prompt"] = "An extract of the agent action log."
         self.banks["areas"].write_text(json.dumps(doc))
         self.assertEqual(self.go(self.profile()), 0)
-        e = json.loads((self.run / "ai_questions_draft_areas.json").read_text())[0]
-        self.assertEqual(e["questions"][0]["evidence_prompt"], "An extract of the agent action log.")
+        self.assertEqual(self.rows()["MEASURE 2.8"]["show"], "An extract of the agent action log.")
 
-    def test_a_shared_question_names_only_the_clients_areas(self):
+    def test_a_shared_question_covers_only_the_clients_areas(self):
         self.assertEqual(self.go(self.profile(ai_areas=["invisible_usage", "input", "output", "agent"])), 0)
-        e = json.loads((self.run / "ai_questions_draft_areas.json").read_text())[0]
-        self.assertEqual(e["questions"][0]["applies_to"], self.names["agent"])
-        self.assertEqual(e["questions"][0]["rows"], ["agent|MEASURE 2.8"])
+        self.assertEqual(self.picked("areas")[0], ("MEASURE 2.8", 1, ["agent|MEASURE 2.8"]))
 
     def test_producer_flags_pick_the_flagged_questions(self):
         self.assertEqual(self.go(self.producer(built=True, given=False)), 0)
@@ -448,9 +448,8 @@ class Scope(unittest.TestCase):
         self.assertEqual(self.asked("areas"), {"MEASURE 2.8": ["weights access logging", "shadow AI logging"]})
         self.assertEqual(self.go(self.producer(built=False, given=True)), 0)
         self.assertEqual(self.asked("foundation"), {"GOVERN 1.1": ["the AI policy", "model law"]})
-        d = {e["subcategory_id"]: e for e in json.loads((self.run / "ai_questions_draft_areas.json").read_text())}
-        self.assertIn("MANAGE 2.4", d)
-        self.assertTrue(d["MANAGE 2.4"]["confidence_flag"].startswith("LOW"))
+        self.assertIn("MANAGE 2.4", self.asked("areas"))
+        self.assertTrue(self.rows()["MANAGE 2.4"]["confidence"].startswith("LOW"))
 
     def test_both_gets_consumer_and_producer_questions(self):
         p = self.producer(built=True, given=False, role="both")
@@ -573,8 +572,8 @@ class Scope(unittest.TestCase):
 
     def test_every_ai_question_is_full_discovery(self):
         self.assertEqual(self.go(self.profile()), 0)
-        drafts = [json.loads((self.run / f"ai_questions_draft_{b}.json").read_text()) for b in ("foundation", "areas")]
-        self.assertTrue(all(e["question_type"] == "full_discovery" for bank in drafts for e in bank))
+        rows = json.loads((self.run / "ai_rows.json").read_text())
+        self.assertTrue(rows and all(r["question_type"] == "full_discovery" for r in rows))
 
     def test_missing_bank_fails(self):
         self.banks["areas"].unlink()

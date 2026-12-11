@@ -143,7 +143,7 @@ class Intake(unittest.TestCase):
         run_dir = self.run_dir()
         for kind in ("csf_scope", "csf_rows", "filled_questionnaire", "csf_profile"):
             run_file(run_dir, kind).write_text("old")
-        run_file(run_dir, "ai_questions_draft", bank="areas").write_text("old")
+        run_file(run_dir, "ai_question_bank_used", bank="areas").write_text("old")
         (run_dir / "client_soa.xlsx").write_text("the client's own file")
         self.assertEqual(self.go(sector="2", replace=True), 0)
         moved = list(run_dir.glob("superseded_*"))

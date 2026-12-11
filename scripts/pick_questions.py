@@ -12,21 +12,23 @@ Input:     csf: <run_dir>/csf_intake_<org>.json and csf_scope.json, the CSF bank
                 data/csf/scope_rules.json (the fallback wording), data/csf/csf2_core.json (the outcomes, categories and
                 NIST's implementation examples), data/csf/category_impacts.json
            ai:  <run_dir>/ai_intake_<org>.json, the two AI RMF banks, data/ai/scope_rules.json and question_rules.json,
-                data/ai/evidence_prompts.json, the AI area labels, data/ai/ai_rmf_core.json (the outcomes),
-                data/ai/questionnaire_rows.json (the rows)
-           external: the External AI bank, data/csf/csf2_core.json, data/ai/questionnaire_rows.json (the rows)
-Output:    csf: <run_dir>/csf_questions_draft.json, csf_rows.json and csf_question_bank_used.json (a copy of the bank)
-           ai:  <run_dir>/ai_questions_draft_<bank>.json, ai_rows.json, ai_question_bank_used_<bank>.json, and
-                ai_scope.json (why each subcategory was picked or left out)
-           external: <run_dir>/external_questions_draft.json, external_rows.json and external_question_bank_used.json
+                the AI area labels, data/ai/ai_rmf_core.json (the outcomes), data/ai/questionnaire_rows.json (the rows)
+           external: the External AI bank, data/ai/questionnaire_rows.json (the rows)
+Output:    csf: <run_dir>/csf_rows.json and csf_question_bank_used.json (a copy of the bank)
+           ai:  <run_dir>/ai_rows.json, ai_question_bank_used_<bank>.json, and ai_scope.json (why each subcategory
+                was picked or left out)
+           external: <run_dir>/external_rows.json and external_question_bank_used.json
 
 Usage: .venv/bin/python ./scripts/pick_questions.py <run_dir> --framework csf|ai|external
 
-The drafts (*_questions_draft*.json) list every bank question picked, per subcategory: the record of what was asked
-and why. The rows (*_rows.json) are what write_questionnaire.py writes, one per subcategory:
+The rows (*_rows.json) are what write_questionnaire.py writes, one per subcategory:
   {"row_id", "subcategories", "function", "label" (CSF category, AI area(s) or AI threat), "question", "bullets",
    "show" (the evidence to show), "impact" (the default impact if the client leaves it blank), "question_type",
-   "confidence", "source"}
+   "confidence", "source", "picked"}
+"picked" is the record of which bank questions the row stands for: [{"subcategory", "question" (1-based, in the bank
+entry's order)}], plus "bank" and "rows" (the client's mapping rows it covers) on the AI RMF sheet. It is not written
+to the workbook; it says what was asked and why, and the checks read it. The copy of each bank (*_bank_used*.json)
+gives the questions' text.
 
 CSF rules: every subcategory in scope is one row. The question is CSET's own CSF 2.0 question, word for word; the
 other CSET questions of the sector's bank (ACET for finance, SSG IT for SaaS / cloud) are its bullets, word for word. A
@@ -66,7 +68,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (AI_AREAS, AI_AREA_LABELS, AI_BANK_EXTERNAL, AI_CORE, AI_EVIDENCE_PROMPTS, AI_FUNCTION_ORDER,  # noqa: E402
+from config import (AI_AREAS, AI_AREA_LABELS, AI_BANK_EXTERNAL, AI_CORE, AI_FUNCTION_ORDER,  # noqa: E402
                     AI_QUESTION_BANKS, AI_QUESTION_RULES, AI_QUESTIONNAIRE_ROWS, AI_SCOPE_RULES, CSF_CATEGORY_IMPACTS,
                     CSF_CORE, CSF_FUNCTION_ORDER, SCOPE_RULES, ai_bank_path, bank_path, load_csf_intake, run_file)
 from ai_bank_common import core_subcategories  # noqa: E402
@@ -75,19 +77,12 @@ import audit  # noqa: E402
 
 # ── shared ──────────────────────────────────────────────────────────────────
 
-def draft_entry(sid: str, function: str, outcome: str, qtype: str, questions: list, evidence: str, flag: str,
-                **extra) -> dict:
-    """One subcategory of a draft, in the shape write_questionnaire.py reads."""
-    return {"subcategory_id": sid, **extra, "function": function, "outcome": outcome, "question_type": qtype,
-            "questions": questions, "evidence_prompt": evidence, "confidence_flag": flag}
-
-
 def row(row_id: str, subcategories: list, function: str, label: str, question: str, bullets: list, show: str,
-        impact: list, qtype: str, confidence: str, source: str = "") -> dict:
-    """One row of a question sheet, in the shape write_questionnaire.py reads."""
+        impact: list, qtype: str, confidence: str, source: str = "", picked: list | None = None) -> dict:
+    """One row of a question sheet, in the shape write_questionnaire.py reads; picked: the bank questions behind it."""
     return {"row_id": row_id, "subcategories": subcategories, "function": function, "label": label,
             "question": question, "bullets": bullets, "show": show, "impact": impact, "question_type": qtype,
-            "confidence": confidence, "source": source}
+            "confidence": confidence, "source": source, "picked": picked or []}
 
 
 def write_rows(out: Path, rows: list) -> Path:
@@ -95,11 +90,10 @@ def write_rows(out: Path, rows: list) -> Path:
     return out
 
 
-def write_draft(run_dir: Path, draft: Path, entries: list, bank_file: Path, used: Path) -> list[Path]:
-    """The draft and a copy of the bank it was picked from (so the run can be read back later)."""
-    draft.write_text(json.dumps(entries, indent=2, ensure_ascii=False))
+def copy_bank(bank_file: Path, used: Path) -> Path:
+    """A copy of the bank the rows were picked from (so the run can be read back later)."""
     shutil.copy2(bank_file, used)
-    return [draft, used]
+    return used
 
 
 # ── CSF: one row per subcategory, CSET's questions word for word ──────────
@@ -127,7 +121,7 @@ def pick_csf(run_dir: Path, ev) -> tuple[list, list, str]:
     core = {s["subcategory_id"]: s for s in json.loads(CSF_CORE.read_text())["subcategories"]}
     outcomes = {sid: s["subcategory_text"] for sid, s in core.items()}
 
-    entries, rows, fallback, shown = [], [], 0, set()
+    rows, fallback, shown = [], 0, set()
     for scope in sorted(json.loads((run_file(run_dir, "csf_scope")).read_text()),
                         key=lambda x: (CSF_FUNCTION_ORDER.get(x["subcategory_id"].split(".")[0], 99), x["subcategory_id"])):
         sid, qtype = scope["subcategory_id"], scope["question_type"]
@@ -150,22 +144,18 @@ def pick_csf(run_dir: Path, ev) -> tuple[list, list, str]:
         details = [q["question_text"] for q in questions[1:] if q["question_text"] not in shown]
         shown.update(details)
         evidence = csf_evidence_prompt(core.get(sid, {}), rules["frames"])
-        entries.append(draft_entry(sid, sid.split(".")[0], outcomes.get(sid, ""), qtype, questions, evidence, flag))
+        picked = [{"subcategory": sid, "question": n} for n in range(1, len(bank.get(sid, {}).get("candidates", [])) + 1)]
         rows.append(row(sid, [sid], sid.split(".")[0], csf_category(core.get(sid)), questions[0]["question_text"],
                         details,
                         "; ".join(e.split(": ", 1)[-1] for e in evidence.split("\n")),
                         impacts.get(sid.split("-")[0], []), qtype, flag,
-                        "; ".join(q["source_reference"] for q in questions)))
-    key = lambda e: (CSF_FUNCTION_ORDER.get(e["function"], 99), e["subcategory_id"] if "subcategory_id" in e  # noqa: E731
-                     else e["row_id"])
-    entries.sort(key=key)
-    rows.sort(key=key)
+                        "; ".join(q["source_reference"] for q in questions), picked))
+    rows.sort(key=lambda r: (CSF_FUNCTION_ORDER.get(r["function"], 99), r["row_id"]))
 
-    outputs = write_draft(run_dir, run_file(run_dir, "csf_questions_draft"), entries, bank_file,
-                          run_file(run_dir, "csf_question_bank_used"))
-    outputs.append(write_rows(run_file(run_dir, "csf_rows"), rows))
-    by_type = {t: sum(1 for e in entries if e["question_type"] == t) for t in sorted({e["question_type"] for e in entries})}
-    detail = (f"csf: {len(rows)} rows, {sum(len(e['questions']) for e in entries)} bank questions; "
+    outputs = [copy_bank(bank_file, run_file(run_dir, "csf_question_bank_used")),
+               write_rows(run_file(run_dir, "csf_rows"), rows)]
+    by_type = {t: sum(1 for r in rows if r["question_type"] == t) for t in sorted({r["question_type"] for r in rows})}
+    detail = (f"csf: {len(rows)} rows, {sum(len(r['picked']) for r in rows)} bank questions; "
               f"by type {by_type}; generic question (no bank match): {fallback}")
     return [run_file(run_dir, "csf_intake"), run_file(run_dir, "csf_scope"), bank_file, SCOPE_RULES, CSF_CORE,
             CSF_CATEGORY_IMPACTS], outputs, detail
@@ -221,35 +211,10 @@ def ai_questions_for(bank: str, rec: dict, roles: list, flags: list, areas: list
     return out
 
 
-def ai_evidence_prompt(bank: str, rec: dict, rows: list, evidence: dict, impact_order: list,
-                       area_impacts: dict) -> str:
-    """A question with no evidence line of its own: the lines for the impacts of the areas it is asked for."""
-    if bank == "foundation":
-        return evidence["foundation"]
-    impacts = {i for r in rows for i in area_impacts[rec["rows"][r]["area"]]}
-    return " ".join(evidence["by_impact"][i] for i in impact_order if i in impacts) or evidence["default"]
-
-
-def ai_entry(bank: str, sid: str, rec: dict, picked: list, outcome: str, names: dict, rules: dict, evidence: dict,
-             impact_order: list, area_impacts: dict) -> dict:
-    questions = []
-    for q, rows in picked:
-        client_areas = [names[rec["rows"][r]["area"]] for r in rows]
-        impacts = {i for r in rows for i in area_impacts[rec["rows"][r]["area"]]}
-        questions.append({
-            "question_text": q["question_text"],
-            "source_reference": "AI RMF Playbook: " + "; ".join(q["playbook_refs"]),
-            "applies_to": (rules["foundation_label"] if bank == "foundation" else
-                           rules["covers_note"].format(areas="; ".join(client_areas)) if len(q["rows"]) > 1
-                           else client_areas[0]),
-            "impact": [i for i in impact_order if i in impacts],
-            "rows": rows,
-            "evidence_prompt": q.get("evidence_prompt") or ai_evidence_prompt(bank, rec, rows, evidence, impact_order,
-                                                                                area_impacts),
-        })
-    flag = rules["review_flag"] if rec["status"] == "needs_human_review" else ""
-    return draft_entry(sid, sid.split()[0], outcome, rules["default_type"], questions,
-                       questions[0]["evidence_prompt"], flag, bank=bank)
+def picked_refs(bank: str, sid: str, rec: dict, picked: list) -> list[dict]:
+    """The record of the bank questions a row stands for: subcategory, bank, 1-based number, the client's rows."""
+    return [{"subcategory": sid, "bank": bank, "question": rec["questions"].index(q) + 1, "rows": rows}
+            for q, rows in picked]
 
 
 def ai_bullet(bank: str, rec: dict, bullet: dict, roles: list, flags: list, areas: list) -> tuple[bool, set]:
@@ -324,14 +289,17 @@ def ai_rows(profile: dict, rules: dict, banks: dict, layout: dict, names: dict, 
         if area_row and covered == {"invisible_usage"}:     # the row reaches the client only through Shadow AI
             question, show = spec.get("question_shadow_ai", question), spec.get("show_shadow_ai", show)
         recs = [banks[layout[s]["bank"]][s] for s in subs]
-        picked = [q for r, s in zip(recs, subs) for q, _ in ai_questions_for(layout[s]["bank"], r, roles[layout[s]["bank"]],
-                                                                               flags, profile["ai_areas"])]
+        refs = [ref for r, s in zip(recs, subs)
+                for ref in picked_refs(layout[s]["bank"], s, r, ai_questions_for(
+                    layout[s]["bank"], r, roles[layout[s]["bank"]], flags, profile["ai_areas"]))]
+        picked = [banks[x["bank"]][x["subcategory"]]["questions"][x["question"] - 1] for x in refs]
         imp = {i for a in covered for i in area_impacts[a]} if area_row else set(impact_order)
         out.append(row(target + "".join(" + " + s.split(" ", 1)[1] for s in subs[1:]), subs, target.split()[0],
                        tags(covered) if area_row else rules["foundation_label"], question, lines, show,
                        [i for i in impact_order if i in imp], rules["default_type"],
                        rules["review_flag"] if any(r["status"] == "needs_human_review" for r in recs) else "",
-                       "AI RMF Playbook: " + "; ".join(dict.fromkeys(ref for q in picked for ref in q["playbook_refs"]))))
+                       "AI RMF Playbook: " + "; ".join(dict.fromkeys(ref for q in picked for ref in q["playbook_refs"])),
+                       refs))
     for b, subcategories in banks.items():
         for sid, rec in subcategories.items():
             picked = ai_questions_for(b, rec, roles[b], flags, profile["ai_areas"]) if sid not in layout else []
@@ -347,14 +315,15 @@ def ai_rows(profile: dict, rules: dict, banks: dict, layout: dict, names: dict, 
                            [i for i in impact_order if i in ({i for a in union for i in area_impacts[a]} if b == "areas"
                                                                 else set(impact_order))],
                            rules["default_type"], rules["review_flag"] if rec["status"] == "needs_human_review" else "",
-                           "AI RMF Playbook: " + "; ".join(r for q, _ in picked for r in q["playbook_refs"])))
+                           "AI RMF Playbook: " + "; ".join(r for q, _ in picked for r in q["playbook_refs"]),
+                           picked_refs(b, sid, rec, picked)))
     out.sort(key=lambda r: (AI_FUNCTION_ORDER.get(r["function"], 99), order.index(r["subcategories"][0])))
     return out
 
 
 def pick_ai(run_dir: Path, ev) -> tuple[list, list, str]:
     usage_path = run_file(run_dir, "ai_intake")
-    inputs = [usage_path, AI_SCOPE_RULES, AI_QUESTION_RULES, AI_EVIDENCE_PROMPTS, AI_AREAS, AI_AREA_LABELS, AI_CORE]
+    inputs = [usage_path, AI_SCOPE_RULES, AI_QUESTION_RULES, AI_AREAS, AI_AREA_LABELS, AI_CORE]
     for p in inputs:
         if not p.is_file():
             ev.fail(f"[pick_questions] ERROR: {p} not found" + (
@@ -362,7 +331,6 @@ def pick_ai(run_dir: Path, ev) -> tuple[list, list, str]:
                 " (run parse_ai_rmf_sources.py)" if p == AI_CORE else ""), inputs)
     rules = json.loads(AI_SCOPE_RULES.read_text())
     qrules = json.loads(AI_QUESTION_RULES.read_text())
-    evidence = json.loads(AI_EVIDENCE_PROMPTS.read_text())
     labels = json.loads(AI_AREA_LABELS.read_text())["short_labels"]
     ai_areas = json.loads(AI_AREAS.read_text())["ai_areas"]
     names = {a["id"]: labels.get(a["id"]) for a in ai_areas}
@@ -384,7 +352,7 @@ def pick_ai(run_dir: Path, ev) -> tuple[list, list, str]:
         if not bank_file.is_file():
             ev.fail(f"[pick_questions] ERROR: {bank_file} not found. Run /build-ai-bank first.", inputs)
         inputs.append(bank_file)
-        entries, scope[bank] = [], []
+        scope[bank] = []
         banks[bank] = json.loads(bank_file.read_text())["subcategories"]
         for sid, rec in banks[bank].items():
             picked = ai_questions_for(bank, rec, ai_client_roles(profile, rules, bank), flags, profile["ai_areas"])
@@ -393,14 +361,9 @@ def pick_ai(run_dir: Path, ev) -> tuple[list, list, str]:
                                             areas=f"; areas {', '.join(names[a] for a in covered)}" if covered else "")
             scope[bank].append({"subcategory_id": sid, "questions": len(picked), "reason": reason if picked else
                                 "No question of this subcategory applies to the client's role, flags or AI areas"})
-            if picked:
-                entries.append(ai_entry(bank, sid, rec, picked, outcomes[sid], names, rules, evidence,
-                                        list(qrules["definitions"]["impacts"]), area_impacts))
-        entries.sort(key=lambda e: (AI_FUNCTION_ORDER.get(e["function"], 99),
-                                    list(outcomes).index(e["subcategory_id"])))
-        outputs += write_draft(run_dir, run_file(run_dir, "ai_questions_draft", bank=bank), entries, bank_file,
-                               run_file(run_dir, "ai_question_bank_used", bank=bank))
-        summary.append(f"{bank}: {len(entries)} subcategories, {sum(len(e['questions']) for e in entries)} questions")
+        outputs.append(copy_bank(bank_file, run_file(run_dir, "ai_question_bank_used", bank=bank)))
+        summary.append(f"{bank}: {sum(1 for s in scope[bank] if s['questions'])} subcategories, "
+                       f"{sum(s['questions'] for s in scope[bank])} questions")
 
     if not AI_QUESTIONNAIRE_ROWS.is_file():
         ev.fail(f"[pick_questions] ERROR: {AI_QUESTIONNAIRE_ROWS} not found", inputs)
@@ -424,34 +387,27 @@ def pick_ai(run_dir: Path, ev) -> tuple[list, list, str]:
 # ── External AI: every question, for every client ─────────────────────────
 
 def pick_external(run_dir: Path, ev) -> tuple[list, list, str]:
-    inputs = [AI_BANK_EXTERNAL, CSF_CORE, SCOPE_RULES, AI_QUESTIONNAIRE_ROWS]
+    inputs = [AI_BANK_EXTERNAL, AI_QUESTIONNAIRE_ROWS]
     if not AI_BANK_EXTERNAL.is_file():
         ev.fail(f"[pick_questions] ERROR: {AI_BANK_EXTERNAL} not found. Run /build-ai-bank first.", inputs)
-    frames = json.loads(SCOPE_RULES.read_text())["frames"]
-    core = {s["subcategory_id"]: s for s in json.loads(CSF_CORE.read_text())["subcategories"]}
     layout = json.loads(AI_QUESTIONNAIRE_ROWS.read_text())["external"]
-    entries, rows, not_asked = [], [], []
+    rows, not_asked = [], []
     for sid, e in json.loads(AI_BANK_EXTERNAL.read_text())["subcategories"].items():
         if not e.get("questions") or e.get("status") != "pass":
             not_asked.append(sid)
             continue
-        questions = [{"question_text": q["question_text"], "source_reference": "",
-                      **({"evidence_prompt": q["evidence_prompt"]} if q.get("evidence_prompt") else {})}
-                     for q in e["questions"]]
-        entries.append(draft_entry(sid, sid.split(".")[0], core[sid]["subcategory_text"], "full_discovery", questions,
-                                   csf_evidence_prompt(core[sid], frames), "", threat=e["threat"], impact=e["impact"]))
+        questions = e["questions"]
         spec = layout.get(sid) or {   # not in the layout yet (tests/check_data.py fails on it): the bank's questions
             "short_name": sid, "question": questions[0]["question_text"], "show": questions[0].get("evidence_prompt", ""),
             "bullets": [{"text": q["question_text"]} for q in questions[1:]]}
         rows.append({**row(sid, [sid], sid.split(".")[0], spec["short_name"], spec["question"],
                            [b["text"] for b in spec["bullets"]], spec["show"], e["impact"], "full_discovery", "",
-                           "External AI bank"), "threat": e["threat"]})
-    entries.sort(key=lambda e: (CSF_FUNCTION_ORDER.get(e["function"], 99), e["subcategory_id"]))
+                           "External AI bank", [{"subcategory": sid, "question": n}
+                                                for n in range(1, len(questions) + 1)]), "threat": e["threat"]})
     rows.sort(key=lambda e: (CSF_FUNCTION_ORDER.get(e["function"], 99), e["row_id"]))
-    outputs = write_draft(run_dir, run_file(run_dir, "external_questions_draft"), entries, AI_BANK_EXTERNAL,
-                          run_file(run_dir, "external_question_bank_used"))
-    outputs.append(write_rows(run_file(run_dir, "external_rows"), rows))
-    detail = (f"external: {len(entries)} subcategories, {sum(len(e['questions']) for e in entries)} questions; "
+    outputs = [copy_bank(AI_BANK_EXTERNAL, run_file(run_dir, "external_question_bank_used")),
+               write_rows(run_file(run_dir, "external_rows"), rows)]
+    detail = (f"external: {len(rows)} subcategories, {sum(len(r['picked']) for r in rows)} questions; "
               f"not asked (no questions yet, or needs human review): {len(not_asked)}")
     return inputs, outputs, detail
 

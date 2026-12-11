@@ -52,7 +52,6 @@ AI_SOURCE = AI / "source"                # the AI RMF Playbook and NIST AI 100-1
 AI_PILOT = AI / "bank_build" / "pilot_accepted.json"  # written by record_bank.py ai-accept-pilot
 AI_CORE = AI / "ai_rmf_core.json"        # 72 subcategories + Playbook suggested actions (parse_ai_rmf_sources.py)
 AI_SCOPE_RULES = AI / "scope_rules.json"        # engagement-time policy for the AI RMF questionnaire
-AI_EVIDENCE_PROMPTS = AI / "evidence_prompts.json"  # evidence hint per question (foundation, or by impact)
 AI_BANKS = AI / "banks"                  # question_bank_ai_rmf_<foundation|areas>.json
 AI_BUILD = AI / "bank_build"             # kept: mapping_accepted.json, pilot_accepted.json; logs
 AI_WORK = AI_BUILD / "work"              # temporary build files (gitignored; cleared after a build)
@@ -164,10 +163,8 @@ RUN_FILES = {"csf_intake": "csf_intake_{org}.json", "ai_intake": "ai_intake_{org
              "score_note": "score_note.md", "report_dir": "report",
              "csf_scope": "csf_scope.json", "ai_scope": "ai_scope.json",
              "csf_rows": "csf_rows.json", "ai_rows": "ai_rows.json", "external_rows": "external_rows.json",
-             "csf_questions_draft": "csf_questions_draft.json", "csf_question_bank_used": "csf_question_bank_used.json",
-             "ai_questions_draft": "ai_questions_draft_{bank}.json",
+             "csf_question_bank_used": "csf_question_bank_used.json",
              "ai_question_bank_used": "ai_question_bank_used_{bank}.json",
-             "external_questions_draft": "external_questions_draft.json",
              "external_question_bank_used": "external_question_bank_used.json",
              "soa_parsed": "soa_parsed.json", "soa_read_note": "soa_read_note.md",
              "prefill_cells": "prefill_cells.json", "prefill_note": "prefill_note.md",

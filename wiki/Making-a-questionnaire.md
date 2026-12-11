@@ -98,8 +98,7 @@ RMF, AI systems and External AI sheets. Each replaces only its own sheets, in an
 | `csf_intake_<org>.json`, `ai_intake_<org>.json` | The intake answers; every later step reads them |
 | `csf_scope.json` | Question type, reason and confidence per CSF subcategory (for the assessor) |
 | `ai_scope.json` | Why each AI RMF subcategory was picked or left out |
-| `*_questions_draft*.json` | Every bank question picked, per subcategory: the record of what was asked and why |
-| `csf_rows.json`, `ai_rows.json`, `external_rows.json` | The rows each sheet shows |
-| `*_bank_used*.json` | Copies of the banks used, so answers can be matched to the exact questions |
+| `csf_rows.json`, `ai_rows.json`, `external_rows.json` | The rows each sheet shows; each row's `picked` lists the bank questions behind it (not written to the workbook) |
+| `*_bank_used*.json` | Copies of the banks used, so the picked questions can be read back later |
 | `questionnaire_<org>.xlsx` | The deliverable |
 | `audit.jsonl` | The run's timeline ([Audit and traceability](Audit-and-traceability.md)) |

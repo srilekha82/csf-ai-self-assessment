@@ -37,7 +37,7 @@ become AI areas: [AI RMF model](AI-RMF-model.md#from-intake-to-ai-areas).
 | AI RMF Questionnaire | One row per AI RMF subcategory the client's role and AI areas call for |
 | External AI Questionnaire | One row per External AI subcategory (12 today) |
 | AI systems | The AI system inventory (GOVERN 1.6), below. Hidden for AI in use none |
-| Run (hidden) | The run folder and the sha256 of the banks and layout used, so answers match the exact questions |
+| Run (hidden) | The run folder's name, so merging, checking and scoring refuse a workbook from another run |
 
 The layout (headers, colours, widths, drop-downs) is the template, edited in Excel; the client text (header notes,
 Read me, instructions, the Status list) is `questionnaire_text.json`. A data check fails if they disagree. Every

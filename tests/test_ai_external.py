@@ -201,14 +201,14 @@ class ExternalBank(unittest.TestCase):
         ev = audit.begin(run / "audit.jsonl", "pick_questions", {})
         _, outputs, detail = PQ.pick_external(run, ev)
         self.assertIn("not asked (no questions yet, or needs human review): 1", detail)
-        (entry,) = json.loads((run / "external_questions_draft.json").read_text())
-        nist = {s["subcategory_id"]: s for s in json.loads(PQ.CSF_CORE.read_text())["subcategories"]}["PR.AA-05"]
-        self.assertEqual((entry["subcategory_id"], entry["threat"], entry["outcome"]),
-                         ("PR.AA-05", THREAT, nist["subcategory_text"]))
-        self.assertEqual(entry["evidence_prompt"], "\n".join(nist["implementation_examples"]))   # NIST's, word for word
-        self.assertEqual([q["question_text"] for q in entry["questions"]], [Q, Q + " Who owns it?"])
-        self.assertEqual(set(entry["questions"][0]), {"question_text", "source_reference"})
+        (r,) = json.loads((run / "external_rows.json").read_text())
+        self.assertEqual((r["row_id"], r["threat"], r["impact"]), ("PR.AA-05", THREAT, ["process", "data"]))
+        self.assertEqual(r["picked"], [{"subcategory": "PR.AA-05", "question": 1},
+                                       {"subcategory": "PR.AA-05", "question": 2}])     # every question of the bank
+        # not in the layout yet: the bank's first question, the others as bullets
+        self.assertEqual((r["question"], r["bullets"]), (Q, [Q + " Who owns it?"]))
         self.assertTrue((run / "external_question_bank_used.json").is_file())
+        self.assertFalse((run / "external_questions_draft.json").exists())
 
     def test_writer_input(self):
         P.AI_WORK = self.tmp / "work"

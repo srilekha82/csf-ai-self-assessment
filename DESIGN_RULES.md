@@ -136,7 +136,7 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
     used, and The columns: every column with its header note, so the definitions are in one visible place (decided by
     the user 2026-12-07). Every drop-down refuses a typed value. Every column, the joined rows and
     a blank impact are explained in the column header notes; the AI systems sheet's headers carry their help. The
-    hidden Run sheet keeps the run folder and the sha256 of the banks and the layout used. `tests/check_data.py`
+    hidden Run sheet keeps only the run folder's name, so a returned workbook is matched to its run. `tests/check_data.py`
     fails if a column has no header note.
 12. **Covered elsewhere.** AI and External AI questions never repeat the CSF sheet. Where a client might look for a
     topic in the AI sheet, the Read me's AI areas table says where it is asked (`area_client_labels.json` `covered_elsewhere`,

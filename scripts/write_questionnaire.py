@@ -6,8 +6,8 @@ Why:       the client answers in Excel. Filling a fixed template (its layout edi
            shows, so a client with only the file can fill every row.
 Called by: /csf-questionnaire and /ai-questionnaire (last steps), or from the shell
 Input:     <run_dir>/csf_rows.json, ai_rows.json or external_rows.json (pick_questions.py); the run folder's
-           csf_intake_<org>.json and ai_intake_<org>.json (who the file was built for, which AI areas to show) and its
-           *_bank_used*.json snapshots (the hidden Run sheet); templates/questionnaire_template.xlsx (the layout);
+           csf_intake_<org>.json and ai_intake_<org>.json (who the file was built for, which AI areas to show);
+           templates/questionnaire_template.xlsx (the layout);
            data/common/questionnaire_text.json (the client text); data/common/suggested_teams.json (Suggested team)
 Output:    <run_dir>/questionnaire_<org>.xlsx (its CSF sheet, its AI RMF and AI systems sheets, or its External AI sheet;
            the Read me and the hidden Run sheet every time)
@@ -32,7 +32,7 @@ and date (for the client), before you start (practical lines; the confirmatory m
 line per sheet shown, every column with its header note, the client's AI areas as a table (the columns the AI areas sheet had: kind, what it covers, AI threat,
 impact, where a related topic is asked instead), what each External AI threat means and the terms used. Each column is explained in
 its header note. Run (hidden): the run
-folder and the banks and row layout used (sha256), so answers can be matched back to the exact questions.
+folder's name, so merging, checking and scoring refuse a workbook from another run.
 
 The AI systems sheet (the client lists its AI systems for the GOVERN 1.6 inventory question) is shown only when that
 question is asked: AI in use "none" does not get it, so it is hidden. Its AI area columns show only the client's own AI
@@ -51,7 +51,7 @@ from openpyxl.styles import Alignment, Font
 from openpyxl.utils import get_column_letter
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (AI_AREA_LABELS, AI_AREAS, AI_FUNCTION_ORDER, AI_SYSTEMS_SHEET, AI_QUESTIONNAIRE_ROWS,  # noqa: E402
+from config import (AI_AREA_LABELS, AI_AREAS, AI_FUNCTION_ORDER, AI_SYSTEMS_SHEET,  # noqa: E402
                     CERT_LABELS, CSF_FUNCTION_ORDER, QUESTIONNAIRE_LAYOUT, QUESTIONNAIRE_TEMPLATE, QUESTIONNAIRE_TEXT, SECTOR_LABELS,
                     SUGGESTED_TEAMS, run_file)
 import audit  # noqa: E402
@@ -214,16 +214,13 @@ def fill_readme(wb, run_dir: Path, framework: str, rows: list[dict]) -> None:
 
 
 def fill_run(wb, run_dir: Path) -> None:
-    """The hidden Run sheet: the run folder and the sha256 of every bank snapshot and of the row layout used."""
+    """The hidden Run sheet: the run folder's name, so a returned workbook is matched to its run (merge_answers.py,
+    check_answers.py, score.py). What was asked stays in the run folder (*_rows.json, *_bank_used*.json)."""
     ws = wb[RUN_SHEET]
     if ws.max_row > 1:
         ws.delete_rows(2, ws.max_row - 1)
-    used = sorted(run_dir.glob("*_bank_used*.json"))
-    for n, (key, value) in enumerate([("run_folder", run_dir.name),
-                                      *[(p.name, audit.sha(p)) for p in used],
-                                      ("questionnaire_rows.json", audit.sha(AI_QUESTIONNAIRE_ROWS))], 2):
-        ws.cell(row=n, column=1, value=key)
-        ws.cell(row=n, column=2, value=value)
+    ws.cell(row=2, column=1, value="run_folder")
+    ws.cell(row=2, column=2, value=run_dir.name)
 
 
 def show_inventory(wb, rows: list[dict], usage_path: Path) -> str:
