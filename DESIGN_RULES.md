@@ -124,8 +124,7 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
    system: None / A complaint or a contract dispute / A regulator could act or fine us. It sets a Low / Medium /
    High level in `severity_rules.json`. A drop-down choice never contains a comma (Excel splits the list on it).
 10. **"Who does it (team)" is filled by people.** The prefill may put a starting value in a blank cell, light blue,
-    taken from the client's own SoA or answers, never from our data: on CSF rows, the owners its ISO 27001 SoA names; on GV.RR-01 and 02 and GOVERN 2.1 and 2.3, who it said is accountable for
-    security and for AI. People keep, change or replace it like any cell. Beside it, **Suggested team** is filled by the run as a guide to
+    taken from the client's own SoA, never from our data: on CSF rows, the owners its ISO 27001 SoA names. People keep, change or replace it like any cell. Beside it, **Suggested team** is filled by the run as a guide to
     split the work: who usually answers the row, by CSF or AI RMF category, decided by a person in
     `data/common/suggested_teams.json` (Data science shown as IT for a client that does not build AI; decided by
     the user 2026-12-07). **Who does it** itself: free text, lead team first; the sheet's instructions and its
@@ -151,20 +150,18 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
     client's questionnaire and is reviewed.
 
 ## Prefill (Stage 2)
-1. **Best effort.** Before people fill the workbook, a script puts what the client has already given on the rows it
-   is about: from a document it shares, and from its answers as nudges. Today the document is its ISO 27001 SoA, read
-   into the run folder. A document not in the run folder is not used, and the run goes on. Not found means not shared,
-   never "has none": no prefilled line says the client lacks a document.
-2. **A document wins.** Where a document fills a cell, no nudge is added to it. A nudge fills only a cell no document
-   filled.
-3. **Rules in data, not code.** What is read from a document, which answer nudges which row, and every line's wording
-   are in `data/common/prefill_rules.json`. A maintainer changes them there (wiki, Making changes, "Changing the
-   prefill"). `tests/check_data.py` fails if a rule names a row that is not a real CSF 2.0 or AI RMF outcome, leaves an
-   answer value without a text, or writes any column but How you do it, Who does it and Evidence.
-4. **Blank cells only, Status never.** What is taken from a document or an answer (the SoA's lines, owners and
-   evidence; Who does it from accountability) is shaded light blue, to check. A nudge is a prompt in grey italic with
-   no fill, an instruction ("In brief: ..."), to replace with the answer; a prompt left in place is not an answer.
-   Running it again changes nothing. `prefill_note.md` lists every cell and its source for a person to check.
+1. **From a document only.** Before people fill the workbook, a script puts what the client's ISO 27001 SoA says on
+   the CSF rows it is about, when an SoA was read into the run folder; otherwise nothing is prefilled (Suggested team
+   is on every row anyway). Nothing is prefilled from the client's answers: prompts from them did not help (decided by
+   the user 2026-12-11). Not found means not shared, never "has none": no prefilled line says the client lacks a
+   document.
+2. **Gaps first.** A row's controls are listed by status, gaps first; the Implemented ones share one line.
+3. **Rules in data, not code.** What is read from the SoA and every line's wording are in
+   `data/common/prefill_rules.json`. A maintainer changes them there (wiki, Making changes, "Changing the prefill").
+   `tests/check_data.py` fails if a rule writes any column but How you do it, Who does it and Evidence.
+4. **Blank cells only, Status never.** What is taken from the SoA (its lines, owners and evidence) is shaded light
+   blue, to check. Running it again changes nothing. `prefill_note.md` lists every cell and its source for a person to
+   check.
 
 ## CSF track
 - **CSF questions come from CSET only; they are never generated.** CSF is a mature practice: the

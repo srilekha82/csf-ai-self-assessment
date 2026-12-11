@@ -19,7 +19,7 @@ import run  # noqa: E402
 
 # what each step's script leaves in the run folder (the outputs run_steps.json names)
 WRITES = {"check_bank_age.py": [], "compute_scope.py": [], "pick_questions.py": [],
-          "write_questionnaire.py": ["questionnaire"], "prefill_questions.py": ["prefill_answers"],
+          "write_questionnaire.py": ["questionnaire"],
           "read_soa.py": ["soa_read_note"], "prefill.py": ["prefill_note"],
           "score.py": ["csf_profile_draft", "ai_rmf_profile_draft"], "report.py": ["hub"]}
 
@@ -77,14 +77,14 @@ class Status(unittest.TestCase):
 
     def test_no_soa_is_skipped_and_the_person_steps_done_behind_a_later_step(self):
         run_dir = new_run()
-        touch(run_dir, "questionnaire", "prefill_answers", "prefill_note", "filled_questionnaire")
+        touch(run_dir, "questionnaire", "prefill_note", "filled_questionnaire")
         s = self.state(run_dir)
         self.assertEqual((s["soa"], s["fill"], s["check"]), ("skipped", "done", "done"))
         self.assertEqual(run.first_open(run_dir)[1]["id"], "score")
 
     def test_answers_changed_after_scoring_make_the_drafts_out_of_date(self):
         run_dir = new_run()
-        touch(run_dir, "questionnaire", "prefill_answers", "prefill_note", "filled_questionnaire",
+        touch(run_dir, "questionnaire", "prefill_note", "filled_questionnaire",
               "csf_profile_draft", "ai_rmf_profile_draft")
         touch(run_dir, "filled_questionnaire", later=60)
         self.assertEqual(self.state(run_dir)["score"], "stale")
@@ -103,7 +103,7 @@ class Status(unittest.TestCase):
 class Next(unittest.TestCase):
     def go(self, run_dir, stand_in, **kw):
         out = io.StringIO()
-        with mock.patch.object(run, "script", stand_in), mock.patch("builtins.input", side_effect=["1"] * 6), \
+        with mock.patch.object(run, "script", stand_in), mock.patch("builtins.input", side_effect=[]), \
                 redirect_stdout(out):
             run.advance(run_dir, opts(**kw))
         return out.getvalue()
@@ -114,25 +114,25 @@ class Next(unittest.TestCase):
         out = self.go(run_dir, s)
         self.assertEqual([c[0] for c in s.calls], [
             "check_bank_age.py", "compute_scope.py", "pick_questions.py", "write_questionnaire.py", "pick_questions.py",
-            "write_questionnaire.py", "pick_questions.py", "write_questionnaire.py", "prefill_questions.py", "prefill.py"])
-        self.assertIn("Stopped at step 6, Teams fill the questionnaire", out)       # no copies: waits for the teams
+            "write_questionnaire.py", "pick_questions.py", "write_questionnaire.py", "prefill.py"])
+        self.assertIn("Stopped at step 5, Teams fill the questionnaire", out)       # no copies: waits for the teams
         s.calls.clear()
         out = self.go(run_dir, s, copies=["a.xlsx", "b.xlsx"])
         self.assertEqual(s.calls[0], ("check_answers.py", str(run_dir), "a.xlsx", "b.xlsx"))
         self.assertEqual([c[0] for c in s.calls], ["check_answers.py", "score.py"])
-        self.assertIn("Stopped at step 9, Review the drafts, then accept", out)       # never accepts on its own
+        self.assertIn("Stopped at step 8, Review the drafts, then accept", out)       # never accepts on its own
 
     def test_not_ready_after_the_check_stops_for_the_follow_up(self):
         run_dir = new_run()
-        touch(run_dir, "questionnaire", "prefill_answers", "prefill_note")
+        touch(run_dir, "questionnaire", "prefill_note")
         s = Stand_in(run_dir, ready_after_check=False)
         out = self.go(run_dir, s, answered=True)
         self.assertEqual([c[0] for c in s.calls], ["check_answers.py"])
-        self.assertIn("Stopped at step 7, Check the answers: Some rows are not ready", out)
+        self.assertIn("Stopped at step 6, Check the answers: Some rows are not ready", out)
 
     def test_an_soa_is_read_before_the_prefill(self):
         run_dir = new_run()
-        touch(run_dir, "questionnaire", "prefill_answers")
+        touch(run_dir, "questionnaire")
         s = Stand_in(run_dir)
         self.go(run_dir, s, soa="soa.xlsx", no_soa=False)
         self.assertEqual(s.calls[:2], [("read_soa.py", str(run_dir), "soa.xlsx"), ("prefill.py", str(run_dir))])
@@ -144,7 +144,7 @@ class Accept(unittest.TestCase):
         with self.assertRaises(SystemExit):                       # the drafts are not there yet
             with redirect_stdout(io.StringIO()):
                 run.main(["accept", str(run_dir)])
-        touch(run_dir, "questionnaire", "prefill_answers", "prefill_note", "filled_questionnaire",
+        touch(run_dir, "questionnaire", "prefill_note", "filled_questionnaire",
               "csf_profile_draft", "ai_rmf_profile_draft")
         s = Stand_in(run_dir)
         with mock.patch.object(run, "script", s), redirect_stdout(io.StringIO()):

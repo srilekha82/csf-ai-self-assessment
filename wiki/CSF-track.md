@@ -63,7 +63,7 @@ folder.
 
 On each CSF row, `prefill.py` lists the Annex A controls NIST's ISO 27001 crosswalk maps to the row and the SoA has,
 gaps first, one line each in How you do it ("A.5.15 (Partial): how it is implemented", or "(not applicable)" with
-the SoA's reason); their owners go in Who does it and their evidence in Evidence. A row mapped only to clauses 4 to 10
+the SoA's reason), the Implemented ones together on one line ("A.5.1, A.8.2 (Implemented)"); their owners go in Who does it and their evidence in Evidence. A row mapped only to clauses 4 to 10
 (7 rows) says it is covered by the certification, not by an SoA control. Wording: `prefill_rules.json` `csf`. No agent
 reads a client's SoA (the agent reader, `record_soa.py` and `prompts/soa_reader.md`, was removed
 on 2026-12-07). Other SoA layouts are tried out in `tests/test_read_soa.py`.

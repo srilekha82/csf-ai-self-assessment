@@ -35,25 +35,20 @@ wording live in data files, not code; each file's own `description` says what it
 | How the question generator or evaluator judges | `prompts/ai_rmf_question_generator.md`, `ai_rmf_question_evaluator.md` | A new pilot before the next question build (the acceptance goes stale) |
 | How any other agent judges (mapping, evidence, External AI) | its file in `prompts/` | Nothing: the next draft uses it |
 | A source (Playbook, NIST CSF file) | Replace the file (`data/ai/source/`, `data/csf/source/csf2.xlsx`; links in `data/metadata.json`) | The freshness check sees it; rebuild with the build commands |
-| What the prefill puts on which row: a nudge's rows or wording, a new nudge, the SoA line wording, the shading | `data/common/prefill_rules.json` (`nudges`, `csf`, `shading`); see [Changing the prefill](#changing-the-prefill) | The data checks |
+| What the prefill puts on a CSF row: the SoA line wording, which status shares one line, the shading | `data/common/prefill_rules.json` (`csf`, `shading`); see [Changing the prefill](#changing-the-prefill) | The data checks |
 | How an SoA is read: the template's columns, the column names and words other SoAs are read by | `data/common/prefill_rules.json` (`soa`) | Update `templates/soa_template.xlsx` to match (data check) |
 | A script, command or the design | The file, after reading `DESIGN_RULES.md` | The unit tests; update the wiki page that covers it (below) |
 
 ## Changing the prefill
-The prefill is best effort ([Prefilling the questionnaire](Prefilling.md)): it fills a cell from a document the client
-shares (today the ISO 27001 SoA), else from a nudge on its answers. Both are rules in `data/common/prefill_rules.json`,
-so a maintainer can fit them to their own clients without touching code.
+The prefill fills CSF rows from the client's ISO 27001 SoA only ([Prefilling the questionnaire](Prefilling.md)). Its
+rules are in `data/common/prefill_rules.json`, so a maintainer can fit them to their own clients without touching code.
 
-- **A nudge** is one entry in `nudges`: `source` and `key` name the answer (`csf_intake` or `questions`, and the
-  question's key), `rows` lists the rows per sheet (`csf`, `ai`, `external`; a subcategory id, a row counts when one
-  of its subcategories is listed), `text` gives one How you do it line per answer value, `who` (where wanted) a Who
-  does it value per answer value, and `when` (where wanted) limits it to an AI in use value of the AI intake.
-  Change a row or a wording there; add an entry for a new nudge.
-- **The data checks** (`tests/check_data.py`, `PrefillRules`) fail if a row is not a real CSF 2.0 or AI RMF outcome,
-  if an answer value has no text or a text no answer value, if `when` names anything else, or if a rule would write a
-  column other than How you do it, Who does it and Evidence. Run them after every change.
-- **An answer that is not asked yet**, or a new kind of document, needs code: the question in the intake or AI
-  inputs, or a reader beside `read_soa.py`; read `DESIGN_RULES.md` first.
+- **The wording** of a row's lines is `csf`: one line per control (`line`, `line_no_how`, the unclear and not
+  applicable texts), and `collapse_status` with `collapsed_line` for the status whose controls share one line
+  (Implemented).
+- **The data checks** (`tests/check_data.py`, `PrefillRules`) fail if a rule would write a column other than How you
+  do it, Who does it and Evidence, or if `collapse_status` is not an SoA status. Run them after every change.
+- **A new kind of document** needs code: a reader beside `read_soa.py`; read `DESIGN_RULES.md` first.
 
 ## Tests and data checks
 ```bash

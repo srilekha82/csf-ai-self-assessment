@@ -29,7 +29,7 @@ user, report the scripts' summary lines; do not read the client's intake, SoA or
   only the one page that answers; never the whole wiki). `/how-to` alone lists what you can do.
 - **Has the wiki drifted from the code?** `/docs-check` (reports only).
 - **The same client run as Python steps:** `wiki/Making-a-questionnaire.md`, "With Python".
-- **Before people fill it (Stage 2):** `/prefill <run_dir>` (the prefill questions, SoA, then the prefill).
+- **Before people fill it (Stage 2):** `/prefill <run_dir>` (the ISO 27001 SoA, if held, then the prefill).
 - **After people fill it (Stage 2):** `/check-answers <run_dir>` (merges copies sent to teams, if any; what is missing, per team, in `follow_up.md`; when every Status is valid, `filled_questionnaire_<Org>.xlsx` for scoring).
 - **Score the answers (Stage 2):** `/score <run_dir>` (the two self-rated profiles as drafts to review; on the user's
   OK, `--accept`).

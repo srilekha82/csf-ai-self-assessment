@@ -27,7 +27,7 @@ The CSF, AI RMF and External AI sheets (the AI systems sheet is not checked), ea
 | No evidence | Status 3 or 4 and Evidence blank |
 | No reason | Not applicable and How you do it blank |
 
-A How you do it cell that holds only the prefill's grey prompts ("In brief: ...") counts as blank; an answer written
+A How you do it cell that holds only a grey prompt ("In brief: ...", from a prefill before 2026-12-11) counts as blank; an answer written
 below the prompt counts. Which levels need a process or evidence, and each problem's text: `questionnaire_text.json`
 `follow_up`.
 

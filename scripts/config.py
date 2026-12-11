@@ -34,7 +34,7 @@ INTAKE_OPTIONS = COMMON / "intake_options.json"   # intake menus, sectors, certs
 QUESTIONNAIRE_TEXT = COMMON / "questionnaire_text.json"   # client-facing text of the questionnaire (instructions, notes)
 SUGGESTED_TEAMS = COMMON / "suggested_teams.json"   # the Suggested team column: teams per CSF and AI RMF category
 RUN_STEPS = COMMON / "run_steps.json"        # the steps of a client run, for run.py
-PREFILL_RULES = COMMON / "prefill_rules.json"   # Stage 2 prefill rules: the SoA columns and lookups (read_soa.py), the prefill questions (prefill_questions.py)
+PREFILL_RULES = COMMON / "prefill_rules.json"   # Stage 2 prefill rules: the SoA columns and lookups (read_soa.py), the SoA lines (prefill.py)
 
 # CSF track
 CSF = DATA / "csf"
@@ -154,7 +154,7 @@ def org_slug(org: str) -> str:
 QUESTIONNAIRE_LAYOUT = json.loads(QUESTIONNAIRE_TEXT.read_text())["layout"]   # sheet names, header row, columns
 
 RUN_FILES = {"csf_intake": "csf_intake_{org}.json", "ai_intake": "ai_intake_{org}.json",
-             "prefill_answers": "prefill_answers_{org}.json", "questionnaire": "questionnaire_{org}.xlsx",
+             "questionnaire": "questionnaire_{org}.xlsx",
              "filled_questionnaire": "filled_questionnaire_{org}.xlsx",
              "csf_profile_draft": "csf_profile_{org}_self_rated_draft.xlsx",
              "ai_rmf_profile_draft": "ai_rmf_profile_{org}_self_rated_draft.xlsx",

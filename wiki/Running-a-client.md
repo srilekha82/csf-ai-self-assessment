@@ -8,7 +8,7 @@ column. `<run>` is `runs/<Org>_<date>`, printed by the intake. The run folder ho
 | # | Step | With Claude | With Python (`P=.venv/bin/python`, from the repo root) | Detail |
 |---|---|---|---|---|
 | 1 | Intake and questionnaire | `/generate-questions` | `$P ./scripts/intake.py menu`, then `intake.py write …`, then the sheet steps | [Making a questionnaire](Making-a-questionnaire.md#with-python) |
-| 2 | Prefill questions, SoA, prefill | `/prefill <run>` | `prefill_questions.py menu/write <run> …`, `read_soa.py <run> <soa file>`, `prefill.py <run>` | [Prefilling](Prefilling.md) |
+| 2 | SoA, prefill | `/prefill <run>` | `read_soa.py <run> <soa file>`, `prefill.py <run>` | [Prefilling](Prefilling.md) |
 | 3 | Send to the teams | | Each team filters on "Suggested team"; the Read me explains every column | [The questionnaire](The-questionnaire.md) |
 | 4 | Merge the copies, check, list what is missing | `/check-answers <run>` | `check_answers.py <run> [<copy.xlsx> …]` | [Checking the answers](Checking-the-answers.md) |
 | 5 | Follow up | | Send each team its part of `follow_up.md`; repeat step 4 until every Status is valid | [Checking the answers](Checking-the-answers.md) |
@@ -18,7 +18,7 @@ column. `<run>` is `runs/<Org>_<date>`, printed by the intake. The run folder ho
 
 ## With run.py
 One command walks the same steps, runs each script in order and stops where a person acts (filling, follow-up,
-review). It asks the intake and prefill questions one at a time; the step list and its wording are in
+review). It asks the intake questions one at a time, then for the SoA; the step list and its wording are in
 `data/common/run_steps.json`.
 
 ```bash

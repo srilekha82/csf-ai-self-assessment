@@ -42,8 +42,8 @@ Close in a friendly way, short, numbers from the summary lines:
    and whether the AI systems sheet is included.
 2. **Next steps,** numbered for the user to pick:
    1. Open and review the questionnaire (offer to explain any sheet, column or question).
-   2. Prefill it before sending: `/prefill <run_dir>` (the prefill questions and the ISO 27001 SoA, if held, fill
-      what is already known; the SoA is read now, before people fill it).
+   2. Prefill it before sending: `/prefill <run_dir>` (the ISO 27001 SoA, if held, fills the CSF rows it covers; it
+      is read now, before people fill it).
    3. Generate a questionnaire for another organisation.
    4. Exit.
 3. **After the prefill:** send it to the control owners; they can filter on "Suggested team" (the Read me explains
