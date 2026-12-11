@@ -186,9 +186,6 @@ class ScopeFromCertifications(unittest.TestCase):
              "applicable_raw": "No", "exclusion_reason": "x", "implemented": None}]))
         self.assertEqual(compute().returncode, 0)
         self.assertEqual((run / "csf_scope.json").read_text(), before)
-        # a sector bump marks the subcategory for a higher priority; it no longer changes what is asked
-        self.assertTrue(scope["DE.CM-01"]["sector_bump"] and not scope["DE.CM-03"]["sector_bump"])
-        self.assertFalse(any("bump" in e["reason"] for e in scope.values()))
 
 
 class Metadata(unittest.TestCase):

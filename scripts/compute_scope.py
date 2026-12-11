@@ -8,8 +8,7 @@ Why:       a certification already covers part of the CSF. The question type and
            The ISO 27001 SoA is not read here (decided by the user 2026-12-05): it is evidence, read in Stage 2.
 Called by: /csf-questionnaire (step 2)
 Input:     <run_dir>/csf_intake_<org>.json (sector, certifications), the crosswalks, data/csf/scope_rules.json (the policy)
-Output:    <run_dir>/csf_scope.json: per subcategory the question type, why, the confidence, the related controls and
-           sector_bump
+Output:    <run_dir>/csf_scope.json: per subcategory the question type, why, the confidence and the related controls
 
 Usage: .venv/bin/python ./scripts/compute_scope.py <run_dir>
 
@@ -20,8 +19,7 @@ For each subcategory it works out a STATE (a fact) and looks up its type in scop
   GOVERN                                     govern
   no certification / no related control      no_cert / no_mapping
   related controls of a certification held   mapped
-With several certifications, the most demanding type wins. `sector_bumps` mark the subcategories that matter most in
-the client's sector (sector_bump: true): not used for priority for now (data/csf/scope_rules.json).
+With several certifications, the most demanding type wins.
 """
 
 import argparse
@@ -64,7 +62,6 @@ def main():
 
     rules = load_rules()
     rank = lambda state: SEVERITY_ORDER.index(rules["states"][state]["type"])  # noqa: E731
-    bumps = set(rules["sector_bumps"].get(sector, []))
     crosswalks = {c: json.loads((CROSSWALK_DIRS[CERT_FILES[c]] / CERT_FILES[c]).read_text()) for c in certs}
 
     scope = []
@@ -83,8 +80,7 @@ def main():
         policy = rules["states"][state]
         scope.append({"subcategory_id": sid, "question_type": policy["type"], "state": state,
                       "reason": policy["reason"].format(cert=cert), "confidence": policy["confidence"],
-                      "mapped_controls": controls,
-                      "sector_bump": sid in bumps})
+                      "mapped_controls": controls})
 
     scope.sort(key=lambda e: (CSF_FUNCTION_ORDER.get(e["subcategory_id"][:2], 99), e["subcategory_id"]))
     out = run_file(run_dir, "csf_scope")

@@ -12,13 +12,13 @@ wording live in data files, not code; each file's own `description` says what it
 | To change | Edit | Then |
 |---|---|---|
 | Which CSET question sets go to which sector; which questions are left out | `data/csf/bank_rules.json` | `/build-csf-bank`, then the data checks |
-| CSF question type per state, the fallback question, sector bumps, the ISO 27001 controls an SoA may list | `data/csf/scope_rules.json` | Nothing: the next client run uses it |
+| CSF question type per state, the fallback question, the ISO 27001 controls an SoA may list | `data/csf/scope_rules.json` | Nothing: the next client run uses it |
 | The default impact of a CSF category | `data/csf/category_impacts.json` | Nothing |
 | The suggested team per CSF or AI RMF category, or the teams list | `data/common/suggested_teams.json` | Nothing (data check: every category has known teams) |
 | How the AI RMF and External AI sheets show the bank questions (core question per role, bullets, themes, joined rows, short threat names) | `data/ai/questionnaire_rows.json` | The data checks: they fail until every bank question is a bullet's source or in `not_bullets` |
 | The client text: column header notes, Read me, drop-down lists, instructions | `data/common/questionnaire_text.json` | Update `templates/questionnaire_template.xlsx` to match (data check) |
 | The workbook's look: sheets, headers, colours, widths | `templates/questionnaire_template.xlsx`, in Excel | The data checks |
-| Intake menus, sectors, certifications | `data/common/intake_options.json` | A new sector also needs its `sector_bumps` entry and a bank (`/build-csf-bank`); a new certification its crosswalk (`parse_csf_source.py`) |
+| Intake menus, sectors, certifications | `data/common/intake_options.json` | A new sector also needs a bank (`/build-csf-bank`); a new certification its crosswalk (`parse_csf_source.py`) |
 | How old a bank may be | `data/metadata.json` (`question_banks`) | Nothing |
 | The AI areas (scope, AI threat, impact) | `data/ai/authoring/ai_areas.xlsx`, then `sheet_io.py import ai_areas` | `/ai-mapping <area>` (you review and accept), then `/build-ai-bank`. Keep `area_client_labels.json` and the template's AI systems sheet in step (data check) |
 | The label or short name a client sees for an AI area; where a topic is covered elsewhere | `data/ai/area_client_labels.json` | Update the template's AI systems sheet to match (data check) |

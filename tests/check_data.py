@@ -42,9 +42,7 @@ class Options(unittest.TestCase):
         self.assertEqual(set(roles), set(menu["role"]) | {"none", "unsure"})
         self.assertTrue({r for v in roles.values() for r in v} <= set(qrules["roles"]))
 
-    def test_every_sector_has_its_bumps_and_every_cert_a_file(self):
-        bumps = json.loads(OPT.SCOPE_RULES.read_text())["sector_bumps"]
-        self.assertEqual(set(bumps) - {"description"}, set(OPT.SECTORS))
+    def test_every_cert_has_a_file(self):
         menu = [o["value"] for o in next(q for q in OPT.INTAKE_QUESTIONS if q["key"] == "certs")["options"]]
         self.assertEqual(set(OPT.CERT_FILES), set(menu) - {"none"})
 

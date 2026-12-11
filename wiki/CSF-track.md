@@ -22,9 +22,6 @@ One bank per sector: finance, healthcare, manufacturing / OT, SaaS / cloud, cons
 - CSET links sector questions to CSF 2.0 only for **finance** (ACET) and **SaaS / cloud** (SSG IT)
   (`bank_rules.json` `sector_by_model`). CSET's health and OT sets are not linked to CSF 2.0 in its public source, so
   the other sectors get CSET's CSF 2.0 question only.
-- A sector also marks the subcategories that matter most to it (`scope_rules.json` `sector_bumps`): not used for
-  now: scoring takes priority from the row's impacts, data sensitivity, business criticality and sector, with no
-  raise. Kept to add later if results need it. A bump adds no questions.
 
 ## Certifications
 ISO 27001 and PCI DSS set two hidden columns for the assessor, per subcategory, using NIST's crosswalks

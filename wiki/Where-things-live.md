@@ -45,7 +45,7 @@ lines); this page says where to look.
 | `source/csf2.xlsx` | NIST's CSF 2.0 download |
 | `csf2_core.json` | The 106 subcategories and NIST's implementation examples (parsed) |
 | `crosswalks/` | NIST's mappings to ISO 27001 and PCI DSS (parsed) |
-| `scope_rules.json` | Question type per state, sector bumps, the fallback question, the ISO 27001 controls an SoA may list |
+| `scope_rules.json` | Question type per state, the fallback question, the ISO 27001 controls an SoA may list |
 | `bank_rules.json` | How CSET questions are picked into the sector banks |
 | `category_impacts.json` | Default impact per CSF category |
 | `banks/` | `question_bank_<sector>.json`, six |
