@@ -134,13 +134,13 @@ class MappingSheet(unittest.TestCase):
         self.spec = S.load_spec("mapping")
         self.xlsx, self.json, self.log = self.tmp / "m.xlsx", self.tmp / "m.json", self.tmp / "audit.jsonl"
 
-        def row(sub, cis=(), status="pass"):
-            return {"function": sub.split()[0], "subcategory": sub, "cis_refs": list(cis),
+        def row(sub, status="pass"):
+            return {"function": sub.split()[0], "subcategory": sub,
                     "why": f"{sub} checks how the org handles MCP servers and tool credentials.", "status": status,
                     "decided_by": "agent", **({"review_reason": "Too generic."} if status != "pass" else {})}
-        rows = [row("MAP 2.2"), dict(row("MAP 4.1", ["MCP-2.1"]), also_covers=["MAP 1.6"]),
-                row("MEASURE 2.7", ["MCP-6.8"], "needs_human_review"),
-                row("MEASURE 2.8", ["MCP-8.2"]), row("MANAGE 2.4", ["MCP-6.2"]), row("MANAGE 4.3")]
+        rows = [row("MAP 2.2"), dict(row("MAP 4.1"), also_covers=["MAP 1.6"]),
+                row("MEASURE 2.7", "needs_human_review"),
+                row("MEASURE 2.8"), row("MANAGE 2.4"), row("MANAGE 4.3")]
         self.json.write_text(json.dumps({"areas": {"mcp_tools": {"recorded_on": "2026-10-22", "inputs": {},
                                                                  "rows": rows, "no_question": []}}}))
         self.export()
@@ -190,13 +190,12 @@ class MappingSheet(unittest.TestCase):
 
     def test_export_has_a_line_per_row_and_a_coverage_grid(self):
         wb, _, heads = self.sheet()
-        self.assertEqual(heads, ["AI area", "Subcategory", "What it means (Playbook outcome)", "Why", "CIS safeguards",
+        self.assertEqual(heads, ["AI area", "Subcategory", "What it means (Playbook outcome)", "Why",
                                  "Also covers", "Status", "Evaluator note"])
         lines = self.lines()
         self.assertEqual(sorted(lines), sorted(self.rows()))             # only the rows: no unmapped lines
         self.assertEqual(lines["MAP 4.1"]["Also covers"], "MAP 1.6")
         self.assertTrue(lines["MAP 2.2"]["What it means (Playbook outcome)"])
-        self.assertNotIn("Safeguard titles", heads)                     # CIS text is not written to the repo
         cov = list(wb["Coverage"].iter_rows(values_only=True))
         self.assertEqual(len(cov) - 1, 72)                               # every subcategory, GOVERN as foundation
         self.assertEqual(len(cov[0]) - 4, len(json.loads(AI_AREAS.read_text())["ai_areas"]))   # every AI area
@@ -215,14 +214,12 @@ class MappingSheet(unittest.TestCase):
         self.assertEqual(self.rows(), before)
 
     def test_edits_are_stored_as_human_decisions(self):
-        self.add("MEASURE 2.10", **{"CIS safeguards": "MCP-6.8",
-                                    "Why": "Personal data a tool can reach is checked for privacy risk."})
+        self.add("MEASURE 2.10", Why="Personal data a tool can reach is checked for privacy risk.")
         self.edit("MEASURE 2.7", Status="pass")                          # the person decides the failed row
         self.delete("MAP 2.2")                                           # and removes one
         self.assertEqual(self.do_import(), 0)
         rows = self.rows()
         self.assertEqual(rows["MEASURE 2.10"]["decided_by"], "human")
-        self.assertEqual(rows["MEASURE 2.10"]["cis_refs"], ["MCP-6.8"])
         self.assertEqual((rows["MEASURE 2.7"]["status"], rows["MEASURE 2.7"]["decided_by"]), ("pass", "human"))
         self.assertNotIn("review_reason", rows["MEASURE 2.7"])
         self.assertNotIn("MAP 2.2", rows)
@@ -236,7 +233,7 @@ class MappingSheet(unittest.TestCase):
 
     def test_bad_edits_are_rejected_and_nothing_is_written(self):
         why = "Privacy of what tools can reach is checked."
-        cases = {"not a candidate safeguard": lambda: self.add("MEASURE 2.10", Why=why, **{"CIS safeguards": "LLM-3.1"}),
+        cases = {"a short why": lambda: self.add("MEASURE 2.10", Why="tools"),
                  "the audit trail check": lambda: self.delete("MEASURE 2.8"),
                  "foundation, never per area": lambda: self.edit("MAP 2.2", Subcategory="GOVERN 1.6"),
                  "also covers an unknown subcategory": lambda: self.edit("MAP 4.1", **{"Also covers": "MAP 9.9"}),
@@ -308,10 +305,10 @@ class MappingSheet(unittest.TestCase):
         self.assertEqual(json.loads(self.json.read_text())["areas"]["mcp_tools"]["removed_by_human"], ["MAP 2.2"])
         inp = R.load_inputs()
         m = R.mapping_inputs(inp)
-        agent = [{"function": r["function"], "subcategory": r["subcategory"], "cis_refs": r["cis_refs"],
+        agent = [{"function": r["function"], "subcategory": r["subcategory"],
                   "why": "The agent's new wording of what this subcategory checks for tools."}
                  for r in self.rows().values() if r["subcategory"] != "MEASURE 2.10"]
-        agent.append(dict(agent[0], subcategory="MAP 2.2", cis_refs=[]))            # the agent brings MAP 2.2 back
+        agent.append(dict(agent[0], subcategory="MAP 2.2"))            # the agent brings MAP 2.2 back
         saved = R.AI_MAPPING
         R.AI_MAPPING = self.json
         try:
@@ -383,7 +380,7 @@ class QuestionSheets(unittest.TestCase):
             groups.setdefault(tuple(r["roles"]), []).append(rid)
         q = lambda n, **o: {"question_text": f"For your highest-criticality AI systems, how are AI actions logged ({n}), "  # noqa: E731
                                              "and who reviews the logs?",
-                            "playbook_refs": ["MEASURE 2.8 — suggested action 1"], "cis_refs": [],
+                            "playbook_refs": ["MEASURE 2.8 — suggested action 1"],
                             "roles": ["consumer", "producer"], "producer_flags": [], **o}
         areas = {"subcategories": {"MEASURE 2.8": {
             "status": "needs_human_review", "turns": 2, "review_reasons": {"1": "vague"}, **R.rows_record(ctx, "MEASURE 2.8"),

@@ -2,7 +2,7 @@
 
 The unit tests check the code, so they must not change when the real data does (a re-drafted area, a new AI area, a
 rules edit). Importing this module points every script module at the copies; the data checks (check_*.py) still test
-the real files. Reference data (the parsed Playbook and the CIS safeguard ids) stays real: it changes only with a new
+the real files. Reference data (the parsed Playbook) stays real: it changes only with a new
 source edition. Refresh the copies only on purpose, when a test needs data the copies lack. The AI priority rules
 (severity_rules.json) are frozen with the scoring rules instead (tests/fixtures/sample_run/rules/, read by
 test_ai_priority.py and test_score.py).

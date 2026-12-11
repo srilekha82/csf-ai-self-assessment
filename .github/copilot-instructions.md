@@ -20,8 +20,8 @@ rule and the file and line for each breach. Report only real breaches; do not re
    one allowed exception, guarded by `tests/check_data.py`.
 8. **Rules files carry no dates or history.** A data file's `description` says what it holds, not who decided what
    when. History belongs in git.
-9. **Never commit client data or CIS text.** Nothing under `runs/`; no CIS guide text (only
-   `data/ai/cis_ai_safeguard_ids.json`, ids only).
+9. **Never commit client data or unshareable text.** Nothing under `runs/`; no text from a source whose licence does
+   not allow sharing it (the sources used are NIST's and CSET's).
 10. **The wiki stays in step.** A changed script, command, prompt, template or policy data file updates the wiki page
     whose `Covers:` line names it, in the same PR; a new file is added to a page's `Covers:` line.
 11. **Tests use frozen copies.** Unit tests read their rules from `tests/fixtures/` (one frozen copy per rule file),

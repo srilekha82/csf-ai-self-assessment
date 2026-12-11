@@ -13,7 +13,7 @@ All in `data/ai/authoring/`. Columns and allowed values: `data/common/sheet_spec
 | `mapping` | `mapping.xlsx` | Mapping row, plus each subcategory the evaluator says is missing | Status `needs_human_review` flags what the evaluator failed, with its note; a Coverage sheet shows every subcategory against every area |
 | `foundation_questions` | `questions_foundation.xlsx` | Foundation question | Asked of, producer flag, needs AI areas, evidence prompt, status |
 | `area_questions` | `questions_areas.xlsx` | Area question | Areas covered, asked of, producer flag, evidence prompt, status |
-| `external_questions` | `questions_external.xlsx` | External AI question | Threat and impact (your decision), question, evidence prompt, CIS safeguards, status |
+| `external_questions` | `questions_external.xlsx` | External AI question | Threat and impact (your decision), question, evidence prompt, status |
 
 ## Export, edit, import
 ```bash

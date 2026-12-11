@@ -40,6 +40,5 @@ user, report the scripts' summary lines; do not read the client's intake, SoA or
 
 ## Never
 - Commit `runs/` or copy it into `data/`: it holds client data.
-- Commit CIS text. The CIS guide PDFs (`data/ai/source/`) and the text parsed from them
-  (`data/ai/cis_ai_safeguards.json`) stay on your machine; the CIS licence does not allow sharing them. The repo keeps
-  only `cis_ai_safeguard_ids.json` (IDs, no text).
+- Commit a source, or text parsed from it, whose licence does not allow sharing it. The committed sources are NIST's
+  (US government works) and CSET's (MIT and Apache 2.0).

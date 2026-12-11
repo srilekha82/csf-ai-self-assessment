@@ -18,7 +18,7 @@ import prepare_ai_bank as P  # noqa: E402
 from ai_bank_modules import R  # noqa: E402
 from ai_bank_common import core_subcategories  # noqa: E402
 from config import AI_PROMPTS  # noqa: E402
-from config import AI_AREAS, AI_CORE, AI_MAPPING, AI_SAFEGUARDS, REPO_ROOT, run_file  # noqa: E402
+from config import AI_AREAS, AI_CORE, AI_MAPPING, REPO_ROOT, run_file  # noqa: E402
 
 
 class ParsedSources(unittest.TestCase):
@@ -36,24 +36,6 @@ class ParsedSources(unittest.TestCase):
         self.assertTrue(all(s["suggested_actions"] and len(s["outcome"]) > 20 for s in subs))
         self.assertEqual({s["function"] for s in subs}, {"GOVERN", "MAP", "MEASURE", "MANAGE"})
 
-    def test_safeguards(self):
-        from config import AI_SAFEGUARD_IDS
-        ids_doc = json.loads(AI_SAFEGUARD_IDS.read_text())              # committed, without CIS text
-        self.assertFalse({"title", "base_text", "ai_applicability"} & {k for r in ids_doc["safeguards"] for k in r})
-        if not AI_SAFEGUARDS.is_file():
-            self.skipTest("cis_ai_safeguards.json (CIS text, local only) not present")
-        doc = json.loads(AI_SAFEGUARDS.read_text())
-        self.assertEqual([r["id"] for r in doc["safeguards"]], [r["id"] for r in ids_doc["safeguards"]])
-        ids = [r["id"] for r in doc["safeguards"]]
-        self.assertEqual(len(ids), 459)
-        self.assertEqual(len(set(ids)), 459)
-        for g in ("LLM", "MCP", "AGENT"):
-            self.assertEqual(sum(1 for i in ids if i.startswith(g + "-")), 153)
-            for tenth in ("4.10", "8.10", "16.10"):  # the numeric-collapse gotcha
-                self.assertIn(f"{g}-{tenth}", ids)
-        self.assertTrue(all(r["title"] and r["base_text"] for r in doc["safeguards"]))
-        self.assertIn("LLM-1.1", {r["id"] for r in doc["safeguards"] if r["has_ai_guidance"]})
-
 
 class Recording(unittest.TestCase):
     def setUp(self):
@@ -65,7 +47,6 @@ class Recording(unittest.TestCase):
         self.addCleanup(setattr, P, "mapping_status", P.mapping_status)   # tests stub the accept gate
         R.AI_BUILD.mkdir(parents=True, exist_ok=True)
         self.inp = R.load_inputs()
-        self.inp["has_text"] = True   # these tests check the inputs' structure; the CIS text itself is local only
         self.subs = list(self.inp["subs"])
 
     def run_mode(self, mode, data, bank=None):
@@ -81,7 +62,7 @@ class Recording(unittest.TestCase):
     def question(self, sid, n=1, **over):
         q = {"question_text": f"For your highest-criticality AI systems, how is the outcome of {sid} handled (variant {n}), "
                               "and who owns it?",
-             "playbook_refs": [f"{sid} — suggested action 1"], "cis_refs": [], "roles": ["consumer", "producer"],
+             "playbook_refs": [f"{sid} — suggested action 1"], "roles": ["consumer", "producer"],
              "producer_flags": []}
         q.update(over)
         return q
@@ -104,7 +85,6 @@ class Recording(unittest.TestCase):
         good = {sid: {"status": "pass", "turns": 1, "questions": qs}}
         model_row = "model|MEASURE 2.8"
         q_model = next(q for q in qs if model_row in q["rows"])
-        some_row = next(r for r in ctx["rows"][sid] if ctx["rows"][sid][r]["cis_refs"])
         bad = lambda **k: {sid: dict(good[sid], questions=[dict(qs[0], **k)] + qs[1:])}   # noqa: E731
         cases = {
             "row asked three times": {sid: dict(good[sid], questions=qs + [
@@ -114,7 +94,7 @@ class Recording(unittest.TestCase):
             "role the area does not allow": {sid: dict(good[sid], questions=[dict(q_model, roles=["consumer", "producer"])]
                                                        + [q for q in qs if q is not q_model])},
             "unknown row": bad(rows=qs[0]["rows"] + ["agent|MAP 1.1"]),
-            "cis ref not of the rows": bad(cis_refs=["LLM-77.7"]),
+            "an unknown field": bad(references=[]),
             "no such suggested action": bad(playbook_refs=[f"{sid} — suggested action 99"]),
             "playbook ref of another subcategory": bad(playbook_refs=["GOVERN 1.1 — suggested action 1"]),
             "flag on a consumer question": bad(producer_flags=["given_to_others"]),
@@ -132,8 +112,6 @@ class Recording(unittest.TestCase):
         self.assertEqual((list(bank["subcategories"]), bank["subcategories"][sid]["status"]), ([sid], "pass"))
         self.assertNotIn("summary", bank)
         self.assertTrue(bank["subcategories"][sid]["rows_sha"])
-        cited = [dict(q, cis_refs=ctx["rows"][sid][some_row]["cis_refs"][:1]) if some_row in q["rows"] else q for q in qs]
-        self.assertEqual(self.run_mode("questions", {sid: dict(good[sid], questions=cited)}, "areas"), 0)
         split = qs + [self.question(sid, 9, rows=[model_row], roles=["producer"])]   # a row split in two questions
         self.assertEqual(self.run_mode("questions", {sid: dict(good[sid], questions=split)}, "areas"), 0)
         flagged = [dict(q_model, producer_flags=["built_on_existing_model"])] + [q for q in qs if q is not q_model]
@@ -166,7 +144,7 @@ class Recording(unittest.TestCase):
                                                                      for n in (5, 6, 7)],
             "an unknown AI area": [dict(both, roles=["consumer", "producer"], needs_areas=["robots"]), prod],
             "needs_areas on a none question": [dict(both, needs_areas=["vendor_ai"]), prod],
-            "cis ref": [dict(both, cis_refs=["LLM-3.1"])],
+            "an unknown field": [dict(both, references=[])],
             "unknown role": [dict(both, roles=["vendor"])],
             "rows on a foundation question": [dict(both, rows=[])],
             "same text twice": [both, dict(both)],
@@ -255,10 +233,10 @@ class Recording(unittest.TestCase):
         self.assertEqual(got, want)                                   # every mapping row once, grouped by subcategory
         self.assertTrue(all(r["row_id"].endswith(i["subcategory_id"]) for i in doc["items"] for r in i["rows"]))
         self.assertEqual(set(doc["areas"]), set(mapping))
-        self.assertEqual(set(doc["cis_safeguards"]), {c for e in mapping.values() for r in e["rows"] for c in r["cis_refs"]})
         self.assertEqual(doc["areas"]["invisible_usage"]["roles_allowed"], ["none", "consumer", "producer"])
         self.assertEqual(doc["areas"]["model"]["roles_allowed"], ["producer"])
-        self.assertTrue(all(set(r) == {"row_id", "area", "why", "cis_refs"} for i in doc["items"] for r in i["rows"]))
+        self.assertTrue(all(set(r) == {"row_id", "area", "why"} for i in doc["items"] for r in i["rows"]))
+        self.assertEqual(set(doc), {"bank", "definitions", "areas", "items"})
         found = json.loads(P.AI_MAPPING_RULES.read_text())["foundation"]
         self.assertFalse({i["subcategory_id"] for i in doc["items"]} & set(found["subcategories"]))
 
@@ -361,7 +339,7 @@ class Scope(unittest.TestCase):
 
     def q(self, text, roles, rows=None, flags=()):
         q = {"question_text": f"For your highest-criticality AI systems, how is {text} handled, and who owns it?",
-             "playbook_refs": ["MAP 1.1 — suggested action 1"], "cis_refs": [], "roles": roles,
+             "playbook_refs": ["MAP 1.1 — suggested action 1"], "roles": roles,
              "producer_flags": list(flags)}
         if rows is not None:
             q["rows"] = rows
@@ -621,30 +599,27 @@ class Mapping(unittest.TestCase):
         P.AI_WORK = R.AI_BUILD / "work"
         R.AI_BUILD.mkdir(parents=True, exist_ok=True)
         self.inp = R.load_inputs()
-        self.inp["has_text"] = True   # structure only; the CIS text is local only
 
-    def test_a_new_guide_edition_redrafts_only_the_areas_that_cite_it(self):
+    def test_a_new_playbook_edition_redrafts_the_area(self):
         import copy
-        entry = {"inputs": R.mapping_input_hashes(self.inp, "agent")}          # agent cites the Agents guide only
+        entry = {"inputs": R.mapping_input_hashes(self.inp, "agent")}
         self.assertEqual(R.mapping_freshness(entry, "agent", self.inp), "current")
-        llm = copy.deepcopy(self.inp)
-        llm["sg_doc"]["sources"]["LLM"]["sha256_16"] = "new-llm-edition"
-        self.assertEqual(R.mapping_freshness(entry, "agent", llm), "recheck")   # not its guide: no agent needed
-        agents = copy.deepcopy(self.inp)
-        agents["sg_doc"]["sources"]["AGENT"]["sha256_16"] = "new-agents-edition"
-        self.assertEqual(R.mapping_freshness(entry, "agent", agents), "redraft")
+        self.assertEqual(set(entry["inputs"]), {"area", "ai_areas", "rules", "playbook"})   # no other source
+        new = copy.deepcopy(self.inp)
+        new["core"]["source_sha256_16"] = "new-playbook-edition"
+        self.assertEqual(R.mapping_freshness(entry, "agent", new), "redraft")
 
-    def row(self, function, sub, cis=(), why=None):
-        return {"function": function, "subcategory": sub, "cis_refs": list(cis),
+    def row(self, function, sub, why=None):
+        return {"function": function, "subcategory": sub,
                 "why": why or f"{sub} checks how the org handles MCP servers and tool credentials."}
 
     def good(self):
         return {"area": "mcp_tools", "rows": [
-            self.row("MAP", "MAP 4.1", ["MCP-2.1", "MCP-2.3"]),
+            self.row("MAP", "MAP 4.1"),
             self.row("MAP", "MAP 2.2"),
-            self.row("MEASURE", "MEASURE 2.7", ["MCP-6.8"]),
-            self.row("MEASURE", "MEASURE 2.8", ["MCP-8.2"]),
-            self.row("MANAGE", "MANAGE 2.4", ["MCP-6.2"]),
+            self.row("MEASURE", "MEASURE 2.7"),
+            self.row("MEASURE", "MEASURE 2.8"),
+            self.row("MANAGE", "MANAGE 2.4"),
             self.row("MANAGE", "MANAGE 4.3"),
         ], "no_question": []}
 
@@ -662,19 +637,11 @@ class Mapping(unittest.TestCase):
         except SystemExit as e:
             return e.code
 
-    def test_agent_inputs_need_the_local_cis_text(self):
-        with self.assertRaises(SystemExit) as cm:
-            P.prepare_mapping(dict(self.inp, has_text=False), "mcp_tools")
-        self.assertIn("CIS companion guides", str(cm.exception.code))
-
-    def test_prepare_gives_only_the_areas_candidates(self):
+    def test_prepare_gives_the_subcategories_and_the_areas_checks(self):
         out = P.prepare_mapping(self.inp, "mcp_tools")
         doc = json.loads(out.read_text())
-        rules = json.loads(R.AI_MAPPING_RULES.read_text())
-        allowed = set(rules["area_cis"]["mcp_tools"]["controls"]) | {int(n) for n in rules["always_cis_controls"]["controls"]}
-        cand = doc["cis_candidates"]
-        self.assertTrue(cand and all(c["id"].startswith("MCP-") for c in cand))
-        self.assertTrue(all(int(c["id"].split("-")[1].split(".")[0]) in allowed for c in cand))
+        self.assertEqual(set(doc), {"area", "other_areas", "functions", "function_definitions", "foundation", "rules",
+                                    "subcategories"})
         self.assertEqual(list(doc["subcategories"]), ["MAP", "MEASURE", "MANAGE"])   # GOVERN is foundation
         self.assertEqual(sum(len(v) for v in doc["subcategories"].values()), 72 - 19 - 12)   # and 12 foundation subs
         self.assertEqual(set(doc["function_definitions"]), {"GOVERN", "MAP", "MEASURE", "MANAGE"})
@@ -686,18 +653,13 @@ class Mapping(unittest.TestCase):
         self.assertEqual(doc["foundation"], ["GOVERN"] + ["MAP 1.3", "MAP 1.5", "MAP 3.4", "MEASURE 1.1", "MEASURE 1.2", "MEASURE 3.1", "MEASURE 3.2", "MEASURE 4.1", "MANAGE 1.2", "MANAGE 1.3", "MANAGE 1.4", "MANAGE 2.1"])
         self.assertIn("audit trail", [c["name"] for c in doc["rules"]["required_checks"]])
 
-    def test_mapping_rules_match_the_cis_guides(self):
+    def test_mapping_rules_match_the_ai_rmf_core(self):
         from ai_mapping import check_mapping_rules
         rules = json.loads(R.AI_MAPPING_RULES.read_text())
         self.assertEqual(check_mapping_rules(rules, self.inp), [])
         bad = json.loads(json.dumps(rules))
-        bad["always_cis_controls"]["controls"]["8"] = "Data Protection"      # wrong name for control 8
-        bad["always_cis_controls"]["controls"]["19"] = "No such control"     # CIS v8.1 has 18 controls
-        bad["area_cis"]["mcp_tools"]["controls"].append(42)
         bad["functions"].append("GOVERN")                                    # both mapped and foundation
         problems = check_mapping_rules(bad, self.inp)
-        self.assertTrue(any("8" in p and "Audit Log Management" in p for p in problems), problems)
-        self.assertTrue(any("19" in p for p in problems) and any("mcp_tools" in p and "42" in p for p in problems))
         self.assertTrue(any("split the AI RMF functions" in p for p in problems), problems)
         govern_check = json.loads(json.dumps(rules))                         # a required check on a foundation function
         govern_check["required_checks"].append({"name": "inventory", "areas": "all", "any_of": ["GOVERN 1.6"]})
@@ -734,15 +696,13 @@ class Mapping(unittest.TestCase):
         cases = {
             "unknown subcategory": [self.row("MAP", "MAP 9.9")] + rows,
             "subcategory of another function": [self.row("MAP", "GOVERN 2.1")] + rows,
-            "safeguard not a candidate": [self.row("MAP", "MAP 3.5", ["LLM-3.1"])] + rows,
+            "a list field rows do not have": [dict(rows[0], references=[])] + rows[1:],
             "impact on a row (impact is the area's, not the row's)": [dict(rows[0], impact=["data"])] + rows[1:],
             "repeated row": rows + [rows[0]],
             "short why": [self.row("MAP", "MAP 3.5", why="tools")] + rows,
             "missing function": [r for r in rows if r["function"] != "MANAGE"],
             "missing audit trail": [r for r in rows if r["subcategory"] != "MEASURE 2.8"],
-            "audit row without a control 8 safeguard": [dict(r, cis_refs=["MCP-6.8"]) if r["subcategory"] == "MEASURE 2.8"
-                                                        else r for r in rows],
-            "GOVERN row (foundation, never per area)": [self.row("GOVERN", "GOVERN 1.6", ["MCP-2.1"])] + rows,
+            "GOVERN row (foundation, never per area)": [self.row("GOVERN", "GOVERN 1.6")] + rows,
             "also_covers an unknown subcategory": [dict(rows[0], also_covers=["MAP 9.9"])] + rows[1:],
             "also_covers its own subcategory": [dict(rows[0], also_covers=[rows[0]["subcategory"]])] + rows[1:],
             "also_covers not a list": [dict(rows[0], also_covers="MAP 1.6")] + rows[1:],
@@ -908,11 +868,11 @@ class FreshnessGate(unittest.TestCase):
         cfg = json.loads(CF.AI_PARSE_CONFIG.read_text())
         self.src = self.tmp / "source"
         self.src.mkdir()
-        self.files = {"playbook": cfg["playbook"]["file"], **{g: c["file"] for g, c in cfg["guides"].items()}}
+        self.files = {"playbook": cfg["playbook"]["file"]}
         for name in self.files.values():
             (self.src / name).write_text(f"content of {name}")
         CF.AI_SOURCE = self.src
-        CF.AI_CORE, CF.AI_SAFEGUARDS = self.tmp / "core.json", self.tmp / "sg.json"
+        CF.AI_CORE = self.tmp / "core.json"
         self.want = 2                             # subcategories a complete bank must hold (stubbed)
         real_completeness = CF.bank_completeness
         CF.bank_completeness = lambda bank, doc: ((len(doc["subcategories"]) >= self.want),
@@ -945,30 +905,20 @@ class FreshnessGate(unittest.TestCase):
     def build_everything(self, applicable=2, recorded=2):
         self.mapping_ok = True
         pb = self.sha(self.files["playbook"])
-        g = {k: self.sha(self.files[k]) for k in ("LLM", "MCP", "AGENT")}
         CF.AI_CORE.write_text(json.dumps({"source_sha256_16": pb}))
-        CF.AI_SAFEGUARDS.write_text(json.dumps({"sources": {k: {"sha256_16": v} for k, v in g.items()}}))
         self.want = applicable
         for bank in ("foundation", "areas"):
             (CF.AI_BANKS / f"question_bank_ai_rmf_{bank}.json").write_text(json.dumps({
-                "playbook_sha256_16": pb, "guide_sha256_16": g, "subcategories": {f"S{i}": {} for i in range(recorded)},
+                "playbook_sha256_16": pb, "subcategories": {f"S{i}": {} for i in range(recorded)},
                 "summary": {"needs_human_review": 1}}))
         CF.AI_BANK_EXTERNAL.write_text(json.dumps({
-            "guide_sha256_16": g, "cis_links_sha256_16": self.audit.sha(CF.CSF_CIS_CROSSWALK),
-            "subcategories": {f"S{i}": {} for i in range(recorded)}}))
+            "built_on": "2026-12-10", "subcategories": {f"S{i}": {} for i in range(recorded)}}))
         self.accept_pilot()
         CF.AI_AREAS_XLSX.write_text("a spreadsheet")
         CF.AI_AREAS.write_text(json.dumps({"source_sha": self.audit.sha(CF.AI_AREAS_XLSX)}))
 
     def states(self):
         return {stage: ok for stage, ok, _ in CF.ai_stages()}
-
-    def test_a_parse_without_the_local_cis_text_is_not_current(self):
-        self.build_everything()
-        CF.AI_SAFEGUARDS.unlink()                   # a fresh clone: only the committed ids file
-        stage = next(s for s in CF.ai_stages() if s[0] == "parse")
-        self.assertFalse(stage[1])
-        self.assertIn("missing the CIS text", stage[2])
 
     def test_nothing_built_is_not_current_even_though_sources_exist(self):
         s = self.states()
@@ -984,12 +934,12 @@ class FreshnessGate(unittest.TestCase):
         self.assertFalse(s["bank areas"][0])
         self.assertIn("2 of 3", s["bank areas"][1])
 
-    def test_a_changed_guide_makes_only_its_dependents_stale(self):
+    def test_a_changed_playbook_makes_only_its_dependents_stale(self):
         self.build_everything()
-        (self.src / self.files["LLM"]).write_text("changed")
+        (self.src / self.files["playbook"]).write_text("changed")
         s = self.states()
-        self.assertFalse(s["parse"] or s["bank foundation"] or s["bank areas"] or s["bank external"])
-        self.assertTrue(s["pilot"] and s["ai areas"] and s["mapping"])   # they do not read the guides
+        self.assertFalse(s["parse"] or s["bank foundation"] or s["bank areas"])
+        self.assertTrue(s["bank external"] and s["pilot"] and s["ai areas"] and s["mapping"])   # not from the Playbook
 
     def test_external_bank_stage(self):
         self.build_everything()
@@ -999,7 +949,7 @@ class FreshnessGate(unittest.TestCase):
         self.assertIn("sheet_io.py import external_questions", stages["bank external"][1])
         CF.AI_EXTERNAL_XLSX.unlink()
         doc = json.loads(CF.AI_BANK_EXTERNAL.read_text())
-        doc["cis_links_sha256_16"] = "0" * 16                    # NIST's CIS references re-parsed with changes
+        del doc["built_on"]                                      # never built: only threats so far
         CF.AI_BANK_EXTERNAL.write_text(json.dumps(doc))
         self.assertFalse(self.states()["bank external"])
         CF.AI_BANK_EXTERNAL.unlink()
@@ -1007,10 +957,10 @@ class FreshnessGate(unittest.TestCase):
 
     def test_missing_source_stops_everything(self):
         self.build_everything()
-        (self.src / self.files["MCP"]).unlink()
+        (self.src / self.files["playbook"]).unlink()
         stages = CF.ai_stages()
         self.assertEqual([s[0] for s in stages], ["sources"])
-        self.assertIn("MCP", stages[0][2])
+        self.assertIn("Playbook", stages[0][2])
 
     def test_ai_areas_stage(self):
         self.build_everything()
@@ -1162,31 +1112,27 @@ class RegressionCheck(unittest.TestCase):
         self.assertEqual(R.stored_mapping_problems(inp, m), [])
         doc = J.loads((FIXTURE / "mapping.json").read_text())
         area = next(iter(doc["areas"]))
-        doc["areas"][area]["rows"][0]["cis_refs"] = ["LLM-77.7"]
+        doc["areas"][area]["rows"][0]["why"] = "short"
         R.AI_MAPPING = tmp / "mapping.json"
         R.AI_MAPPING.write_text(J.dumps(doc))
         problems = R.stored_mapping_problems(inp, m)
-        self.assertTrue(problems and problems[0].startswith(f"mapping {area}: ") and "cis_refs" in problems[0])
+        self.assertTrue(problems and problems[0].startswith(f"mapping {area}: ") and "why" in problems[0])
 
 
 class ParseUpToDate(unittest.TestCase):
-    """parse_ai_rmf_sources.py reads the PDFs only when an output is missing or a source file changed."""
+    """parse_ai_rmf_sources.py reads the PDF only when the output is missing or the Playbook changed."""
 
-    def test_up_to_date_only_when_every_output_records_the_current_sources(self):
+    def test_up_to_date_only_when_the_output_records_the_current_playbook(self):
         import audit
         import parse_ai_rmf_sources as PS
         tmp = Path(tempfile.mkdtemp())
-        playbook, guides = tmp / "pb.pdf", {g: tmp / f"{g}.pdf" for g in ("LLM", "MCP", "AGENT")}
-        for f in (playbook, *guides.values()):
-            f.write_text(f"content of {f.name}")
-        sources = {"sources": {g: {"sha256_16": audit.sha(p)} for g, p in guides.items()}}
+        playbook = tmp / "pb.pdf"
+        playbook.write_text("content of the Playbook")
+        self.assertFalse(PS.up_to_date(playbook, tmp))                  # no output yet
         (tmp / PS.AI_CORE.name).write_text(json.dumps({"source_sha256_16": audit.sha(playbook)}))
-        (tmp / PS.AI_SAFEGUARD_IDS.name).write_text(json.dumps(sources))
-        self.assertFalse(PS.up_to_date(playbook, guides, tmp))          # no local CIS text file
-        (tmp / PS.AI_SAFEGUARDS.name).write_text(json.dumps(sources))
-        self.assertTrue(PS.up_to_date(playbook, guides, tmp))
-        guides["MCP"].write_text("a new edition")
-        self.assertFalse(PS.up_to_date(playbook, guides, tmp))          # a source changed
+        self.assertTrue(PS.up_to_date(playbook, tmp))
+        playbook.write_text("a new edition")
+        self.assertFalse(PS.up_to_date(playbook, tmp))                  # the source changed
 
 
 if __name__ == "__main__":

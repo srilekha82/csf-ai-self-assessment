@@ -1,8 +1,8 @@
 {
-  "accepted_on": "2026-12-01",
-  "note": "2026-12-01: user asked for monitoring of suspicious requests in the hosting MAP 1.6 requirements (pilot review); mapping otherwise as accepted earlier today",
+  "accepted_on": "2026-12-10",
+  "note": "2026-12-10: CIS references removed; rows unchanged. Earlier note: 2026-12-01: user asked for monitoring of suspicious requests in the hosting MAP 1.6 requirements (pilot review); mapping otherwise as accepted earlier today",
   "areas": 14,
   "rows": 239,
   "unreached": [],
-  "mapping_sha": "92c57e0677597d3a"
+  "mapping_sha": "fd9c1523b525f647"
 }

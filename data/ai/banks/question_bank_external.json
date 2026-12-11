@@ -19,8 +19,7 @@
           "question_text": "How do you enforce and monitor what your terms allow outside AI to do with your content and services, for example rules for AI crawlers, API terms and usage limits, spotting misuse, or legal follow-up? Who owns this?",
           "evidence_prompt": "The current AI-crawler rules for each public site, the API usage limits and their settings, the procedure for spotting and following up misuse with its named owner, and the latest misuse case and action taken, if any."
         }
-      ],
-      "cis_refs": []
+      ]
     },
     "GV.OC-04": {
       "threat": "Customers increasingly reach a business through AI answers, assistants and agents instead of its own site. If its site and documentation are not structured for AI to read correctly, AI answers may leave it out, describe it wrongly or rank others first. And because the business has no say over those AI platforms, a change in how they rank or summarise can cut customers off overnight, with no attack involved.",
@@ -39,8 +38,7 @@
           "question_text": "How do you plan to keep serving customers if a change at an AI platform you have no say over suddenly stops it sending customers to you, for example other ways for customers to reach you? Who owns that plan?",
           "evidence_prompt": "The continuity plan or risk entry for losing customers sent by AI platforms, the other customer channels it lists, its named owner and the date it was last reviewed."
         }
-      ],
-      "cis_refs": []
+      ]
     },
     "GV.RM-02": {
       "threat": "Risk appetite and tolerance statements written before AI do not say how much exposure to AI outside the organisation accepts (AI-enabled fraud and impersonation, content taken by AI, dependence on AI platforms between it and its customers), so nobody can say when such a risk is too high.",
@@ -57,8 +55,7 @@
           "question_text": "When a risk from AI outside the organisation comes up, for example AI-enabled fraud and impersonation or dependence on AI platforms between you and your customers, how do you decide whether it is within the level of risk you accept? Who makes that call?",
           "evidence_prompt": "The current risk appetite or tolerance statement with its section on risks from AI outside the organisation, its approval record, and the latest decision made against it on such a risk, if any."
         }
-      ],
-      "cis_refs": []
+      ]
     },
     "GV.RR-02": {
       "threat": "Roles and authorities for handling cybersecurity risk should be clear enough to cover new kinds of outside automated activity, such as agents calling your services. Someone needs the authority to block or disable access quickly when it is abused.",
@@ -67,11 +64,6 @@
         "assets"
       ],
       "status": "pass",
-      "cis_refs": [
-        "LLM-14.9",
-        "MCP-14.9",
-        "AGENT-14.9"
-      ],
       "turns": 1,
       "questions": [
         {
@@ -87,11 +79,6 @@
         "data"
       ],
       "status": "pass",
-      "cis_refs": [
-        "LLM-2.1",
-        "MCP-2.1",
-        "AGENT-2.1"
-      ],
       "turns": 1,
       "questions": [
         {
@@ -115,8 +102,7 @@
           "question_text": "How do you identify and record threats from AI outside the organisation, for example AI-enabled attackers, other organisations' agents and scrapers, or AI platforms between you and your customers? How often is the record updated?",
           "evidence_prompt": "The current threat register or threat assessment with its entries for AI outside the organisation, the sources it draws on, and the dates of its last two updates."
         }
-      ],
-      "cis_refs": []
+      ]
     },
     "ID.RA-04": {
       "threat": "AI outside changes both likelihood and impact: attacks that were rare become cheap and frequent (personalised phishing, deepfake calls, automated probing), and a change at an AI platform can cut off customers at once. Ratings made before AI understate both, so priorities set from them put these threats too low. The new ratings need recording in the risk register and keeping up to date as AI threats change.",
@@ -133,8 +119,7 @@
           "question_text": "How have you re-rated the likelihood and impact of threats, and the priorities set from those ratings, now that outside AI makes some attacks cheap and frequent, for example personalised phishing, deepfake calls, automated probing, or a change at an AI platform cutting off your customers at once? Where are the new ratings recorded, for example a risk register or knowledge base?",
           "evidence_prompt": "The risk register entries for AI-enabled threats showing their earlier and current likelihood and impact ratings, the date and approver of the re-rating, and any priorities or treatment plans changed as a result."
         }
-      ],
-      "cis_refs": []
+      ]
     },
     "PR.AA-02": {
       "threat": "The CSF sheet already asks how identities are proofed; this asks only what AI outside changes. Attackers can now fake a face, voice or document well enough to pass checks that rely on seeing or hearing a person (customer onboarding, help-desk password resets, a supplier asking to change bank details). Proofing for these must no longer rely on sight or sound alone, for example by using liveness or deepfake checks, a call back to a number already on file, or a second channel.",
@@ -150,8 +135,7 @@
           "question_text": "When you confirm who someone is by seeing or hearing them, for example at customer onboarding, a help-desk password reset or a supplier asking to change bank details, how do you check that the face, voice or document is not an AI-made fake? Who decides which of these requests need that extra check?",
           "evidence_prompt": "The identity-proofing procedure for each request type relying on sight or sound (onboarding, help-desk resets, bank-detail changes), the extra checks it requires, who approved that list, and a recent completed check record."
         }
-      ],
-      "cis_refs": []
+      ]
     },
     "PR.AT-01": {
       "threat": "AI lets attackers write fluent, personal messages at scale and fake the voice or video of a manager or supplier, so the usual warning signs (poor wording, an unknown voice) are gone. Awareness training should teach staff to check any request for money, access or data through a second, known channel, however genuine it looks or sounds.",
@@ -160,11 +144,6 @@
         "data"
       ],
       "status": "pass",
-      "cis_refs": [
-        "LLM-14.1",
-        "MCP-14.1",
-        "AGENT-14.1"
-      ],
       "turns": 1,
       "questions": [
         {
@@ -190,11 +169,6 @@
           "question_text": "Now that AI gives attackers more ways in, works faster and can quickly analyse any data it collects, what have you changed in how you find and protect stored data outsiders could reach, for example checking more often, covering shared links and backups, or encrypting more of it? Who decided?",
           "evidence_prompt": "The decision or risk record, if any, that changed how often or how widely reachable stored data is checked or encrypted because of AI, and the latest result of the changed check, if any."
         }
-      ],
-      "cis_refs": [
-        "LLM-3.11",
-        "MCP-3.11",
-        "AGENT-3.11"
       ]
     },
     "RS.MA-01": {
@@ -204,11 +178,6 @@
         "data"
       ],
       "status": "pass",
-      "cis_refs": [
-        "LLM-17.4",
-        "MCP-17.4",
-        "AGENT-17.4"
-      ],
       "turns": 1,
       "questions": [
         {
@@ -228,11 +197,6 @@
         "process"
       ],
       "status": "pass",
-      "cis_refs": [
-        "LLM-17.8",
-        "MCP-17.8",
-        "AGENT-17.8"
-      ],
       "turns": 1,
       "questions": [
         {
@@ -246,12 +210,6 @@
       ]
     }
   },
-  "source_sha": "53ab9bfef7d3b714",
-  "built_on": "2026-12-03",
-  "guide_sha256_16": {
-    "LLM": "fae3d032d78cd956",
-    "MCP": "4faa140a9b5f3071",
-    "AGENT": "824ab8a2e829a11a"
-  },
-  "cis_links_sha256_16": "477baf92a15a8118"
+  "source_sha": "4a1f17927a046a76",
+  "built_on": "2026-12-03"
 }

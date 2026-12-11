@@ -83,8 +83,8 @@ Per bank (`foundation`, then `areas`):
    One pass, no revision. Then export the bank's review sheet.
 
 ## Step 6 — External AI questions (only when the `bank external` line is not current)
-Threats are the user's (`questions_external.xlsx`); agents write only questions. If the gate says the CIS safeguards
-changed, or `stale`, use the `--ids` it names (or `--all`); otherwise `--missing`.
+Threats are the user's (`questions_external.xlsx`); agents write only questions. If the gate names subcategories,
+use the `--ids` it names (or `--all`); otherwise `--missing`.
 1. `.venv/bin/python ./scripts/prepare_ai_bank.py external (--missing | --ids ... | --all)` → `work/batch_external.json`.
 2. **Generator:** `prompts/ai_external_question_generator.md` with the batch → `work/external_gen1.json`.
 3. **Evaluator:** `prompts/ai_external_question_evaluator.md` with the batch and gen1 → `work/external_eval1.json`.

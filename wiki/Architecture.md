@@ -10,7 +10,7 @@ explains them.
 ```mermaid
 flowchart LR
     subgraph build["Bank building (maintainer, occasional)"]
-        S([NIST, CISA CSET, AI RMF Playbook, CIS guides]):::file --> B["/build-csf-bank, /ai-mapping, /build-ai-bank"]:::cmd
+        S([NIST, CISA CSET, AI RMF Playbook]):::file --> B["/build-csf-bank, /ai-mapping, /build-ai-bank"]:::cmd
         B --> BK([question banks, committed]):::file
         P["you: review and accept"]:::you --> BK
     end

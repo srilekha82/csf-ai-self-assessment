@@ -31,7 +31,7 @@ flowchart TD
 |---|---|---|
 | CSET copy | Clones CISA's public CSET repo (SQL folder only) to `~/workstuff/cset` the first time | [`/build-csf-bank`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/.claude/commands/build-csf-bank.md) step 1 |
 | What is out of date | The age of NIST's reference data, and the banks against CSET | [`check_freshness.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/check_freshness.py) `--csf` |
-| NIST refresh (when stale) | You download NIST's "Download English (xlsx)" (NIST blocks automated downloads); it is parsed into the subcategories and the ISO 27001, PCI DSS and CIS v8.1 crosswalks | [`parse_csf_source.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/parse_csf_source.py) |
+| NIST refresh (when stale) | You download NIST's "Download English (xlsx)" (NIST blocks automated downloads); it is parsed into the subcategories and the ISO 27001 and PCI DSS crosswalks | [`parse_csf_source.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/parse_csf_source.py) |
 | Candidates | Replays CSET's SQL migrations into every CSET question linked to CSF 2.0; skipped when CSET has not changed | [`extract_cset_candidates.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/extract_cset_candidates.py) |
 | Banks | All six sector banks at once, by the rules in `bank_rules.json` | [`build_csf_bank.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/build_csf_bank.py) |
 

@@ -1,8 +1,8 @@
 """Run: .venv/bin/python -m unittest discover -s tests -v
 
 The External AI bank (scripts/ai_external.py): recording questions, assembling verdicts, the review sheet, completeness
-and the writer's input. The bank is redirected to a temp dir; NIST's CSF -> CIS references and the CSF outcomes are
-the real (read-only) reference files."""
+and the writer's input. The bank is redirected to a temp dir; the CSF outcomes are the real (read-only) reference file,
+and the subcategories External AI covers come from the frozen question rules (tests/fixtures/ai/)."""
 
 import argparse
 import json
@@ -50,12 +50,8 @@ class ExternalBank(unittest.TestCase):
     def entry(self, *texts, status="pass", **extra):
         return {"status": status, "turns": 1, "questions": [{"question_text": t} for t in texts], **extra}
 
-    def test_cis_refs_and_order_come_from_nists_references(self):
-        bank = self.bank()
-        self.assertEqual(list(bank), ["PR.AA-05", "DE.AE-02"])                 # CSF order (PROTECT before DETECT)
-        links = X.cis_links()
-        self.assertEqual({r.split("-", 1)[1] for r in bank["DE.AE-02"]["cis_refs"]}, set(links["DE.AE-02"]))
-        self.assertTrue(all(r.split("-")[0] in ("LLM", "MCP", "AGENT") for r in bank["PR.AA-05"]["cis_refs"]))
+    def test_entries_are_kept_in_csf_order(self):
+        self.assertEqual(list(self.bank()), ["PR.AA-05", "DE.AE-02"])          # CSF order (PROTECT before DETECT)
 
     def test_record(self):
         bad = {"unknown subcategory": {"GV.OC-01": self.entry(Q)},
@@ -63,7 +59,7 @@ class ExternalBank(unittest.TestCase):
                "no questions": {"PR.AA-05": self.entry()},
                "short": {"PR.AA-05": self.entry("How?")},
                "same twice": {"PR.AA-05": self.entry(Q, Q)},
-               "extra field": {"PR.AA-05": {**self.entry(), "questions": [{"question_text": Q, "cis_refs": []}]}},
+               "extra field": {"PR.AA-05": {**self.entry(), "questions": [{"question_text": Q, "refs": []}]}},
                "review without reasons": {"PR.AA-05": self.entry(Q, status="needs_human_review")},
                "turns": {"PR.AA-05": {**self.entry(Q), "turns": 3}}}
         for name, data in bad.items():
@@ -75,10 +71,8 @@ class ExternalBank(unittest.TestCase):
         bank = self.bank()
         self.assertEqual(len(bank["PR.AA-05"]["questions"]), 2)
         self.assertEqual(bank["DE.AE-02"]["review_reasons"], {"1": "check 2: not the threat"})
-        self.assertTrue(bank["PR.AA-05"]["cis_refs"])
         doc = json.loads(X.AI_BANK_EXTERNAL.read_text())
-        self.assertEqual(doc["guide_sha256_16"], {g: s["sha256_16"] for g, s in self.inp["sg_doc"]["sources"].items()})
-        self.assertTrue(doc["built_on"] and doc["cis_links_sha256_16"])
+        self.assertTrue(doc["built_on"])
         self.assertEqual(X.bank_freshness(doc)[0], True)
         self.assertEqual(X.stored_bank_problems(), [])
 
@@ -137,8 +131,8 @@ class ExternalBank(unittest.TestCase):
         ok, text = X.bank_freshness(doc)
         self.assertFalse(ok)
         self.assertIn("2 of 2 subcategories without questions", text)
-        doc["subcategories"]["PR.AA-05"]["cis_refs"] = []                   # NIST's references moved since
-        self.assertIn("CIS safeguards changed: PR.AA-05", X.bank_freshness(doc)[1])
+        doc["subcategories"]["GV.OC-01"] = {"threat": THREAT, "impact": ["data"]}   # not in the person's list
+        self.assertIn("GV.OC-01: not in question_rules.json external_bank.subcategories", X.bank_freshness(doc)[1])
 
     def test_assemble_uses_the_external_checks(self):
         g1 = {"PR.AA-05": {"questions": [{"question_text": Q}]}}
@@ -172,9 +166,8 @@ class ExternalBank(unittest.TestCase):
         added = lines + [dict(lines[0], subcategory="PR.AA-01", threat=THREAT, question_text="")]
         new, problems, changed = X.from_sheet(added, doc)                    # a new subcategory, questions to come
         self.assertEqual((problems, changed), ([], 1))
-        self.assertTrue(new["subcategories"]["PR.AA-01"]["cis_refs"])
         self.assertNotIn("questions", new["subcategories"]["PR.AA-01"])
-        bad = {"not linked to CIS by NIST": lines + [dict(lines[0], subcategory="GV.OC-01")],
+        bad = {"not in external_bank.subcategories": lines + [dict(lines[0], subcategory="GV.OC-01")],
                "two threats": lines + [dict(lines[1], threat="another threat that is long enough to pass")],
                "short threat": edit(threat="short")}
         for name, rows in bad.items():
@@ -182,24 +175,21 @@ class ExternalBank(unittest.TestCase):
         new, problems, changed = X.from_sheet([ln for ln in lines if ln["subcategory"] != "DE.AE-02"], doc)
         self.assertEqual((problems, changed, list(new["subcategories"])), ([], 1, ["PR.AA-05"]))   # dropped
 
-    def test_a_listed_subcategory_without_a_cis_link_is_covered_with_no_safeguards(self):
+    def test_any_listed_subcategory_is_covered(self):
         doc = json.loads(X.AI_BANK_EXTERNAL.read_text())
         lines = X.sheet_rows(doc)
         threat = "Customers reach the business through AI answers, which may leave it out or describe it wrongly."
         new, problems, changed = X.from_sheet(lines + [dict(lines[0], subcategory="GV.OC-04", threat=threat,
                                                             question_text="", q="")], doc)
-        self.assertEqual((problems, changed), ([], 1))                       # in external_bank.without_cis
-        self.assertEqual(new["subcategories"]["GV.OC-04"]["cis_refs"], [])
+        self.assertEqual((problems, changed), ([], 1))                       # in external_bank.subcategories
         self.assertTrue(X.from_sheet(lines + [dict(lines[0], subcategory="GV.OC-01", threat=threat)], doc)[1])
         X.write_bank(new)
         self.assertEqual(self.record({"GV.OC-04": self.entry(Q)}), 0)
         self.assertEqual(X.stored_bank_problems(), [])
-        self.inp["has_text"] = True
         P.AI_WORK = self.tmp / "work"
         item = json.loads(P.prepare_external(self.inp, ["GV.OC-04"], False, False).read_text())["items"][0]
-        self.assertEqual((item["threat"], item["cis_safeguards"]), (threat, []))
-        self.assertTrue(item["implementation_examples"])                     # NIST's evidence line still there
-        self.assertEqual(X.cis_reference([], X.rules()), "")                 # the client's CIS column stays empty
+        self.assertEqual(item["threat"], threat)
+        self.assertTrue(item["implementation_examples"])                     # NIST's evidence line
 
     def test_every_client_gets_every_reviewed_question(self):
         import audit
@@ -217,13 +207,10 @@ class ExternalBank(unittest.TestCase):
                          ("PR.AA-05", THREAT, nist["subcategory_text"]))
         self.assertEqual(entry["evidence_prompt"], "\n".join(nist["implementation_examples"]))   # NIST's, word for word
         self.assertEqual([q["question_text"] for q in entry["questions"]], [Q, Q + " Who owns it?"])
-        cis = entry["questions"][0]["cis_reference"]
-        self.assertTrue(cis.startswith("CIS Controls v8.1 ") and "companion guides:" in cis)
-        self.assertNotIn("-", cis.split("\n")[0].split(" (")[0])                               # ids, not guide-ids
+        self.assertEqual(set(entry["questions"][0]), {"question_text", "source_reference"})
         self.assertTrue((run / "external_question_bank_used.json").is_file())
 
     def test_writer_input(self):
-        self.inp["has_text"] = True   # the CIS text is local only; the input's structure is what is checked
         P.AI_WORK = self.tmp / "work"
         self.assertEqual(self.record({"PR.AA-05": self.entry(Q)}), 0)
         out = P.prepare_external(self.inp, [], missing_only=True, everything=False)
@@ -232,7 +219,7 @@ class ExternalBank(unittest.TestCase):
         item = doc["items"][0]
         self.assertEqual(item["threat"], THREAT + " Logs look routine.")
         self.assertTrue(item["implementation_examples"] and item["outcome"])
-        self.assertEqual([s["id"] for s in item["cis_safeguards"]], self.bank()["DE.AE-02"]["cis_refs"])
+        self.assertEqual(set(item), {"subcategory_id", "outcome", "implementation_examples", "threat", "impact"})
         self.assertEqual(doc["questions_per_subcategory"], {"min": 1, "max": 2})
         with self.assertRaises(SystemExit):
             P.prepare_external(self.inp, ["GV.OC-01"], False, False)

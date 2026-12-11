@@ -44,7 +44,7 @@ lines); this page says where to look.
 |---|---|
 | `source/csf2.xlsx` | NIST's CSF 2.0 download |
 | `csf2_core.json` | The 106 subcategories and NIST's implementation examples (parsed) |
-| `crosswalks/` | NIST's mappings to ISO 27001, PCI DSS and CIS Controls v8.1 (parsed) |
+| `crosswalks/` | NIST's mappings to ISO 27001 and PCI DSS (parsed) |
 | `scope_rules.json` | Question type per state, sector bumps, the fallback question, the ISO 27001 controls an SoA may list |
 | `bank_rules.json` | How CSET questions are picked into the sector banks |
 | `category_impacts.json` | Default impact per CSF category |
@@ -55,10 +55,9 @@ lines); this page says where to look.
 
 | File | What |
 |---|---|
-| `source/` | The AI RMF Playbook (committed); the CIS guides (local only) |
+| `source/` | The AI RMF Playbook and the AI RMF 1.0 (committed) |
 | `parse_config.json` | What the source parser expects |
 | `ai_rmf_core.json` | The 4 functions and 72 subcategories with the Playbook's suggested actions (parsed) |
-| `cis_ai_safeguard_ids.json` | CIS AI safeguards, ids only (committed); `cis_ai_safeguards.json` with text stays local |
 | `authoring/ai_areas.xlsx` → `ai_areas.json` | The AI areas, decided in the spreadsheet |
 | `area_client_labels.json` | What the client sees for each area |
 | `mapping_rules.json` | Rules for the mapping |

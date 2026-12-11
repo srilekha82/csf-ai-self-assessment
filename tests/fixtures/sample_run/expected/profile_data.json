@@ -1,7 +1,7 @@
 {
   "filled_questionnaire": {
     "name": "filled_questionnaire_Sample.xlsx",
-    "sha": "87b914b19f455393"
+    "sha": "f32f75924b917e07"
   },
   "csf": {
     "GV.PO-01": {
@@ -18,7 +18,7 @@
         "Establish processes for terminating critical relationships under both normal and adverse circumstances; Define and implement plans for component end-of-life maintenance support and obsolescence; Verify that supplier access to organization resources is deactivated promptly when it is no longer needed; Verify that assets containing the organization's data are returned or properly disposed of in a timely, controlled, and safe manner; Develop and execute a plan for terminating or transitioning supplier relationships that takes supply chain security risk and resiliency into account; Mitigate risks to data and systems created by supplier termination; Manage data leakage risks associated with supplier termination"
       ],
       "proof": "",
-      "references": "ISO 27001: A.5.19, A.5.20, A.5.21, A.5.22\nCIS Controls v8.1: 15.7"
+      "references": "ISO 27001: A.5.19, A.5.20, A.5.21, A.5.22"
     },
     "ID.RA-03": {
       "owner": "Security",
@@ -34,7 +34,7 @@
         "Review logical and physical access privileges periodically and whenever someone changes roles or leaves the organization, and promptly rescind privileges that are no longer needed; Take attributes of the requester and the requested resource into account for authorization decisions (e.g., geolocation, day/time, requester endpoint's cyber health); Restrict access and privileges to the minimum necessary (e.g., zero trust architecture); Periodically review the privileges associated with critical business functions to confirm proper separation of duties"
       ],
       "proof": "",
-      "references": "ISO 27001: A.5.1, A.5.3, A.5.14, A.5.15, A.5.16, A.5.17, A.5.18, A.8.2, A.8.3, A.8.4, A.8.5, A.8.18\nCIS Controls v8.1: 3.3, 5.1, 6.8"
+      "references": "ISO 27001: A.5.1, A.5.3, A.5.14, A.5.15, A.5.16, A.5.17, A.5.18, A.8.2, A.8.3, A.8.4, A.8.5, A.8.18"
     },
     "PR.DS-11": {
       "owner": "IT",
@@ -42,7 +42,7 @@
         "Continuously back up critical data in near-real-time, and back up other data frequently at agreed-upon schedules; Test backups and restores for all types of data sources at least annually; Securely store some backups offline and offsite so that an incident or disaster will not damage them; Enforce geographic separation and geolocation restrictions for data backup storage"
       ],
       "proof": "",
-      "references": "ISO 27001: A.8.13\nCIS Controls v8.1: 11.2, 11.3, 11.5"
+      "references": "ISO 27001: A.8.13"
     },
     "RC.RP-01": {
       "owner": "IT, Security",
@@ -84,7 +84,7 @@
         "- AI services and providers re-assessed on a cycle and on change — each supplier's AI re-assessed on a set cycle and when the supplier changes it"
       ],
       "proof": "Re-assessment records; monitoring of providers and sources",
-      "references": "CIS: LLM-15.6"
+      "references": ""
     }
   },
   "external": [
@@ -97,7 +97,7 @@
     }
   ],
   "profiles": {
-    "csf_profile_Sample_self_rated.xlsx": "c75f459222dee66e",
-    "ai_rmf_profile_Sample_self_rated.xlsx": "15f26197d848506a"
+    "csf_profile_Sample_self_rated.xlsx": "9e5de684ab992c48",
+    "ai_rmf_profile_Sample_self_rated.xlsx": "9f6313cd149093f1"
   }
 }

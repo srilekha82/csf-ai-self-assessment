@@ -95,7 +95,7 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
 2. **The same columns on every sheet:** Subcategory | Category (CSF) / Area (AI RMF) / AI threat (External AI) |
    Question | Cover in your answer | Status | How you do it (process) | Suggested team | Who does it (team) | People impact | Data
    impact | Operations impact | Systems and assets impact (each headed "(Yes/No)") | Evidence (document / record). Status is the maturity level: 1 Not done or ad hoc / 2 Written down / 3 Done with records / 4 Measured and improved, or Not applicable. Hidden,
-   for the assessor: default impact, question type, confidence, source, CIS reference.
+   for the assessor: default impact, question type, confidence, source.
 3. **Repeated details are columns, not questions.** Who, how, how often and evidence are answered in their columns.
    No question asks only "who owns this" or "where is it documented".
 4. **"Cover in your answer" is a guide, not a checklist.** The bullets list what a full answer covers, and they end
@@ -194,10 +194,9 @@ How it works, with a worked example (AI area → AI RMF statement → question):
   CSF sheet or ISO 27001 covers.
 - **Ask about practice, not checkboxes** (how, who, how often, what evidence). A policy is asked as practice: where it
   is kept and how people learn about it.
-- **Sources:** the Playbook sets what good looks like (fairness, bias and explainability come from it only); CIS guides
-  give evidence only, never question text. OWASP LLM Top 10 is not a source.
-- **Read CIS safeguard IDs as text.** The CIS xlsx stores them as numbers, so 4.10 becomes 4.1. The guide tables drop
-  IDs: rebuild them from the control number and row order.
+- **Sources:** the Playbook sets what good looks like; the AI RMF questions and their evidence lines come from it only.
+  OWASP LLM Top 10 is not a source. A source is used only if its licence lets this repository share what is built
+  from it.
 - **The maintainer rebuilds a bank when a source it was built from changed, or when it passes its age limit.** Editing a
   prompt only marks it stale. The pilot (`record_bank.py ai-accept-pilot`) is the one human gate.
 - **Profile XLS schemas are fixed by the Stage 2 writer;** reporting reads them as they are.
@@ -217,16 +216,13 @@ CSF outcome. Every organisation gets it, whether it uses AI or not.
   agent acting with a real customer's identity (an authorised user: detecting the bot and preventing mass abuse is
   the CSF sheet's monitoring and access control); business continuity of the organisation's own AI use (the internal
   process and customer-facing areas).
-- **CSF subcategories NIST links to CIS Controls v8.1,** by NIST's own CSF 2.0 references
-  (`data/csf/crosswalks/olir_cis_v81.json`, from `parse_csf_source.py`). CIS's own mapping spreadsheet is not used.
-  **Plus a short named list without a CIS link** (`question_rules.json` `external_bank.without_cis`): how AI outside
-  changes the business itself (how customers reach it through AI, its legal position, identity proofing, how
-  its risks are recorded and rated). They carry no CIS safeguards; the questions come from the threat and the outcome.
+- **The CSF subcategories are a list a person keeps** (`question_rules.json` `external_bank.subcategories`): where AI
+  outside changes what the organisation must do, its security controls and the business itself (how customers reach
+  it through AI, its legal position, identity proofing, how its risks are recorded and rated). Any active CSF 2.0
+  subcategory may be added. The questions come from the threat and the outcome.
 - **The threat and its impact are a person's decision;** agents write only the questions, from the threat (one, or two when the threat
   holds two practices). A threat an agent seeds or carries over is stored as `needs_human_review`, and no question is
   written from it until a person sets it pass in the review sheet.
-- **The CIS safeguards come from NIST's references,** worked out by `ai_external.py`, never by an agent. The client sees
-  their ids and companion guide names, never CIS text.
 - **Each bank question has its own evidence line** (what shows the practice changed for the threat),
   written by the evidence pass of `/build-ai-bank` and checked by a second agent, as on the AI RMF sheet (decided by the
   user 2026-12-02); the client run keeps it in the draft. The sheet's row shows the row's "Show:" line

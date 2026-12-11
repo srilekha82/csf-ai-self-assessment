@@ -19,7 +19,6 @@
   "question_type": "full_discovery",
   "confidence": "",
   "source": "External AI bank",
-  "cis_reference": "",
   "threat": "AI outside creates new kinds of threat (AI-enabled attackers, other organisations' agents and scrapers, AI platforms between the organisation and its customers) that threat registers written before AI do not list, so they go unassessed."
  }
 ]

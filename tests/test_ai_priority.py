@@ -113,5 +113,32 @@ class Priority(unittest.TestCase):
         self.assertTrue(set(got.values()) <= {"Low", "Medium", "High", "Critical"})
 
 
+class FreshClone(unittest.TestCase):
+    """Scoring needs only committed files: every file the mapping context reads is tracked by git."""
+
+    def test_the_mapping_context_reads_only_committed_files(self):
+        import subprocess
+        from unittest import mock
+        repo = Path(__file__).resolve().parent.parent
+        tracked = {repo / f for f in subprocess.run(["git", "ls-files"], cwd=repo, capture_output=True, text=True,
+                                                    check=True).stdout.splitlines()}
+        real_read, real_is_file = Path.read_text, Path.is_file
+        seen = []
+
+        def read_text(path, *a, **k):
+            seen.append(Path(path).resolve())
+            return real_read(path, *a, **k)
+
+        def is_file(path):
+            seen.append(Path(path).resolve())
+            return real_is_file(path)
+
+        with mock.patch.object(Path, "read_text", read_text), mock.patch.object(Path, "is_file", is_file):
+            ctx = AP.mapping_context()
+        self.assertTrue(ctx["rows"] and ctx["foundation"])
+        self.assertTrue(seen)
+        self.assertEqual([p for p in seen if p.is_relative_to(repo) and p not in tracked], [])
+
+
 if __name__ == "__main__":
     unittest.main()

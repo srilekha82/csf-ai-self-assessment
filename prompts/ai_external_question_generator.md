@@ -13,9 +13,8 @@ names (`prepare_ai_bank.py external`) and this file. Do not read PDFs or other d
 - `impact`: what the threat hits in the organisation (data, process, assets, people). A person decided it. `process`
   means a business process or application must change (business continuity): ask how that process has changed.
 - `implementation_examples`: NIST's examples, shown to the client as the evidence to provide.
-- `cis_safeguards`: the CIS AI companion guide safeguards NIST links to the outcome (id, title, AI text): background
-  on what the threat looks like in practice. Never copy their text into a question. Empty for an outcome NIST links
-  to no CIS safeguard (how the business itself is affected): write from the threat and the outcome alone.
+
+Write from the threat and the outcome.
 
 `questions_per_subcategory`: `min` and `max` questions per subcategory.
 
@@ -28,8 +27,8 @@ names (`prepare_ai_bank.py external`) and this file. Do not read PDFs or other d
 3. **Practice, not checkbox.** Never "Do you have ...?" or "Is X documented?". Ask how it is done, and at most one
    follow-up: who owns it, how often, or where it is recorded.
 4. **Short and single.** One "how" about one practice. No lists of asks ("including A, B and C"); details go after "for
-   example". Plain words an owner can answer without guessing; no CSF or CIS ids, no jargon, no vendor names.
-5. **Supported.** Nothing the threat, the outcome and the safeguard text (if any) do not support: no invented risk,
+   example". Plain words an owner can answer without guessing; no CSF ids, no jargon, no vendor names.
+5. **Supported.** Nothing the threat and the outcome do not support: no invented risk,
    number or practice.
 
 Example, for "Identities and credentials are managed" with the threat "outside agents sign in and call your services

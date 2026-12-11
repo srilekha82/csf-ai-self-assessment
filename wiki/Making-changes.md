@@ -22,7 +22,7 @@ wording live in data files, not code; each file's own `description` says what it
 | How old a bank may be | `data/metadata.json` (`question_banks`) | Nothing |
 | The AI areas (scope, AI threat, impact) | `data/ai/authoring/ai_areas.xlsx`, then `sheet_io.py import ai_areas` | `/ai-mapping <area>` (you review and accept), then `/build-ai-bank`. Keep `area_client_labels.json` and the template's AI systems sheet in step (data check) |
 | The label or short name a client sees for an AI area; where a topic is covered elsewhere | `data/ai/area_client_labels.json` | Update the template's AI systems sheet to match (data check) |
-| Candidate CIS controls per area, required checks, foundation subcategories, drafter input | `data/ai/mapping_rules.json` | `record_bank.py ai-revalidate`; re-draft only the areas it names |
+| Required checks per area, foundation subcategories, drafter input | `data/ai/mapping_rules.json` | `record_bank.py ai-revalidate`; re-draft only the areas it names |
 | Question roles, producer details, impacts, text limits, the AI systems sheet, External AI rules | `data/ai/question_rules.json` | `record_bank.py ai-check` lists stored questions that break the new rules; regenerate those (`/build-ai-bank`) |
 | Which roles a client is asked as; which AI areas the intake answers give | `data/ai/scope_rules.json` | Nothing (data check: every AI area reachable) |
 | The generic AI evidence line | `data/ai/evidence_prompts.json` | Nothing |
@@ -34,7 +34,7 @@ wording live in data files, not code; each file's own `description` says what it
 | Review sheet columns, allowed values and words | `data/common/sheet_specs.json` | `sheet_io.py export <sheet>` again |
 | How the question generator or evaluator judges | `prompts/ai_rmf_question_generator.md`, `ai_rmf_question_evaluator.md` | A new pilot before the next question build (the acceptance goes stale) |
 | How any other agent judges (mapping, evidence, External AI) | its file in `prompts/` | Nothing: the next draft uses it |
-| A source (Playbook, CIS guide, NIST CSF file) | Replace the file (`data/ai/source/`, `data/csf/source/csf2.xlsx`; links in `data/metadata.json`) | The freshness check sees it; rebuild with the build commands |
+| A source (Playbook, NIST CSF file) | Replace the file (`data/ai/source/`, `data/csf/source/csf2.xlsx`; links in `data/metadata.json`) | The freshness check sees it; rebuild with the build commands |
 | What the prefill puts on which row: a nudge's rows or wording, a new nudge, the SoA line wording, the shading | `data/common/prefill_rules.json` (`nudges`, `csf`, `shading`); see [Changing the prefill](#changing-the-prefill) | The data checks |
 | How an SoA is read: the template's columns, the column names and words other SoAs are read by | `data/common/prefill_rules.json` (`soa`) | Update `templates/soa_template.xlsx` to match (data check) |
 | A script, command or the design | The file, after reading `DESIGN_RULES.md` | The unit tests; update the wiki page that covers it (below) |

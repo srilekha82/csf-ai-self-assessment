@@ -1,12 +1,12 @@
 {
-  "accepted_on": "2026-12-03",
-  "note": "2026-12-03: user accepted the foundation pilot (GOVERN 1.1, 2.1, 4.1, 6.1, 6.2, MAP 1.3) after editing it: users and builders get separate questions with their own wording, no building words for users, a no-AI version where it applies; questions counted per group, limit 4 per group for now (a leaner AI RMF sheet is a later session). User agreed to add builder questions to the earlier person-decided GOVERN 1.3, 2.3, 3.1, 4.2, 5.1 and MAP 3.4.",
+  "accepted_on": "2026-12-10",
+  "note": "2026-12-10: re-accepted after removing CIS from the generator and evaluator prompts (their CIS inputs, rule and examples removed and the rules after it renumbered; no other wording changed). Earlier note: 2026-12-03: user accepted the foundation pilot (GOVERN 1.1, 2.1, 4.1, 6.1, 6.2, MAP 1.3) after editing it: users and builders get separate questions with their own wording, no building words for users, a no-AI version where it applies; questions counted per group, limit 4 per group for now (a leaner AI RMF sheet is a later session). User agreed to add builder questions to the earlier person-decided GOVERN 1.3, 2.3, 3.1, 4.2, 5.1 and MAP 3.4.",
   "recorded": {
     "foundation": 31,
     "areas": 41
   },
   "prompts": {
-    "prompts/ai_rmf_question_generator.md": "80d60ac3b12318ed",
-    "prompts/ai_rmf_question_evaluator.md": "ef36b75c0b2b9b24"
+    "prompts/ai_rmf_question_generator.md": "a51cd10ee9be0587",
+    "prompts/ai_rmf_question_evaluator.md": "f7a6bc47c58b2b0f"
   }
 }
