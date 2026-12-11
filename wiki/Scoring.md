@@ -15,7 +15,7 @@ Each row's level is its Status as a number (1 to 4), lowered where the answer do
 
 | Status | Needs | Else |
 |---|---|---|
-| 2 and up | How you do it (the prefill's grey prompts do not count) | 1 |
+| 2 and up | How you do it (a grey prompt from a prefill before 2026-12-11 does not count) | 1 |
 | 3 and up | Evidence that is not only the text the prefill took from the SoA (`prefill_cells.json`), and Who does it | 2 |
 
 A level 4 that passes stands, marked for review. In the profile, the Current Status cell of a lowered level is filled

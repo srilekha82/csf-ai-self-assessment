@@ -6,7 +6,7 @@ Why:       a client run is a dozen scripts in a fixed order. run.py knows the or
            (answering the intake, filling the questionnaire, reviewing the drafts) it stops and says what to do.
 Called by: you, from the shell (the Claude commands run the same scripts one by one)
 Input:     the run folder's files (config.py RUN_FILES), the step list and wording (data/common/run_steps.json), the
-           intake and prefill menus (data/common/intake_options.json, prefill_rules.json), your answers
+           intake menus (data/common/intake_options.json), your answers
 Output:    nothing of its own: each step's script writes its files and its audit line, and prints its summary line
 
 Usage: .venv/bin/python ./scripts/run.py new [--runs-dir DIR | intake.py write options]
@@ -18,8 +18,8 @@ Usage: .venv/bin/python ./scripts/run.py new [--runs-dir DIR | intake.py write o
           makes the questionnaire and goes on as next does
   status  lists every step: done, next, waiting for you, skipped, or out of date (a file it read is newer than what it
           wrote; redo it with next)
-  next    runs the steps from the first one not done until one needs a person. It asks the six prefill questions and
-          for the SoA (--soa FILE or --no-soa answer it without asking). At "Teams fill the questionnaire" it needs
+  next    runs the steps from the first one not done until one needs a person. It asks for the SoA (--soa FILE or
+          --no-soa answer it without asking). At "Teams fill the questionnaire" it needs
           --copies (the copies teams sent) or --answered (they filled the run's own workbook).
   accept  after you reviewed the drafts: accepts them (score.py --accept), then writes the reports
 
@@ -38,7 +38,6 @@ sys.path.insert(0, str(Path(__file__).parent))
 from config import INTAKE_QUESTIONS, RUN_STEPS, RUNS, run_file  # noqa: E402
 import audit  # noqa: E402
 import intake  # noqa: E402
-import prefill_questions as pq  # noqa: E402
 
 SCRIPTS = Path(__file__).parent
 STEPS = json.loads(RUN_STEPS.read_text())
@@ -141,14 +140,6 @@ def run_questionnaire(run_dir: Path) -> None:
         script("write_questionnaire.py", run_file(run_dir, rows), q, *(["--framework", fw] if fw != "csf" else []))
 
 
-def run_prefill_questions(run_dir: Path) -> None:
-    group = pq.group_of(run_dir)
-    args = []
-    for q in pq.QUESTIONS:
-        args += [f"--{q['key'].replace('_', '-')}", ask(pq.worded(q, group))]
-    script("prefill_questions.py", "write", run_dir, *args)
-
-
 def run_soa(run_dir: Path, opts) -> None:
     path = opts.soa
     if path is None and not opts.no_soa:
@@ -185,12 +176,10 @@ def advance(run_dir: Path, opts) -> None:
             return stop(n, step, run_dir)
         if sid == "questionnaire":
             run_questionnaire(run_dir)
-        elif sid == "prefill_questions":
-            run_prefill_questions(run_dir)
         elif sid == "soa":
             run_soa(run_dir, opts)
             if not run_file(run_dir, "soa_read_note").exists():
-                script("prefill.py", run_dir)        # no SoA: the prefill from the answers only (the SoA is skipped)
+                script("prefill.py", run_dir)        # no SoA: the prefill notes there is nothing to fill
         elif sid == "prefill":
             script("prefill.py", run_dir)
         elif sid == "score":

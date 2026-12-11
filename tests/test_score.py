@@ -252,7 +252,7 @@ class PrefillCells(unittest.TestCase):
             script("prefill.py", run_dir)
             saved = json.loads((run_dir / "prefill_cells.json").read_text())
             self.assertEqual(saved["CSF Questionnaire"]["PR.AA-05"], {
-                HOW: "A.5.15 (Implemented): Role-based access", WHO: "IT", EVIDENCE: "Access standard"})
+                HOW: "A.5.15 (Implemented)", WHO: "IT", EVIDENCE: "Access standard"})
             script("prefill.py", run_dir)                     # nothing new to write: what was saved stays
             self.assertEqual(json.loads((run_dir / "prefill_cells.json").read_text()), saved)
 

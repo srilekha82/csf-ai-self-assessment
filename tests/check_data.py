@@ -247,7 +247,7 @@ class SoaTemplate(unittest.TestCase):
 
 class PrefillRules(unittest.TestCase):
     """prefill_rules.json: the prefill writes only How you do it, Who does it and Evidence (never Status or any other
-    column a person picks), every nudge row is a real CSF or AI RMF outcome, and every answer it reads has a text."""
+    column a person picks), and the status whose controls share one line is one an SoA can give."""
 
     def setUp(self):
         self.rules = json.loads(OPT.PREFILL_RULES.read_text())
@@ -259,38 +259,8 @@ class PrefillRules(unittest.TestCase):
         client = json.loads(OPT.QUESTIONNAIRE_TEXT.read_text())["client_columns"]
         self.assertTrue(set(self.rules["columns"].values()) <= set(client))
 
-    def test_every_question_feeds_a_nudge_and_each_text_is_a_prompt(self):
-        """A question is asked only if an answer to it lands on a row; every nudge text is an instruction that starts
-        with one of shading.prompt_starts ("In brief: ..."), written in grey italic for people to replace, never
-        a claim about the client (decided by the user 2026-12-08)."""
-        used = {n["key"] for n in self.rules["nudges"] if n["source"] == "questions"}
-        self.assertEqual(sorted({q["key"] for q in self.rules["questions"]} - used), [])
-        starts = tuple(self.rules["shading"]["prompt_starts"])
-        for n in self.rules["nudges"]:
-            for value, text in n["text"].items():
-                with self.subTest(f"{n['key']} {value}"):
-                    self.assertTrue(text.startswith(starts), text)
-
-    def test_every_nudge_row_is_an_outcome_and_every_answer_has_a_text(self):
-        csf = {s["subcategory_id"] for s in json.loads(OPT.CSF_CORE.read_text())["subcategories"]
-               if not s["subcategory_text"].startswith("[Withdrawn")}
-        ai = {s["subcategory_id"] for f in json.loads(OPT.AI_CORE.read_text())["functions"]
-              for s in f["subcategories"]}
-        options = {"questions": {q["key"]: q["options"] for q in self.rules["questions"]},
-                   "csf_intake": {q["key"]: q["options"] for q in OPT.INTAKE_QUESTIONS}}
-        gate = {o["value"] for o in next(q for q in OPT.INTAKE_QUESTIONS if q["key"] == "ai_in_use")["options"]}
-        for n in self.rules["nudges"]:
-            with self.subTest(n["key"]):
-                values = [o["value"] for o in options[n["source"]][n["key"]]]
-                self.assertEqual(set(n["text"]), set(values))
-                self.assertTrue(set(n.get("who", {})) <= set(values))
-                self.assertTrue(set(n["rows"]) <= {"csf", "ai", "external"})
-                for sheet, rows in n["rows"].items():
-                    self.assertEqual(sorted(set(rows) - (ai if sheet == "ai" else csf)), [])
-                    self.assertEqual(len(rows), len(set(rows)))
-                for key, allowed in n.get("when", {}).items():
-                    self.assertEqual(key, "ai_in_use")
-                    self.assertTrue(set(allowed) <= gate)
+    def test_the_collapsed_status_is_an_soa_status(self):
+        self.assertIn(self.rules["csf"]["collapse_status"], self.rules["soa"]["status_order"])
 
 
 class DependencyTree(unittest.TestCase):

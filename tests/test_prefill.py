@@ -1,7 +1,7 @@
-"""prefill.py on a small workbook of its own (intake.py, hand-written rows, write_questionnaire.py), a hand-written SoA
-reading (soa_parsed.json) and the client's answers: what goes in How, Who and Evidence, the order (gaps first), not applicable
-and clause-only rows, the nudges from the client's answers on each sheet and when they apply, shading, Status
-untouched, text never overwritten, and no SoA or no workbook."""
+"""prefill.py on a small workbook of its own (intake.py, hand-written rows, write_questionnaire.py) and a hand-written
+SoA reading (soa_parsed.json): what goes in How, Who and Evidence, the order (gaps first, the implemented controls on
+one line), not applicable and clause-only rows, shading, Status untouched, text never overwritten, and no SoA or no
+workbook."""
 
 import json
 import subprocess
@@ -74,13 +74,21 @@ class Prefill(unittest.TestCase):
         row = self.cells()["PR.AA-05"]
         self.assertEqual(row[HOW].value.splitlines(), ["A.5.18 (status not clear in your SoA: mostly)",
                                                        "A.5.15 (Partial): Role-based access; SaaS not yet",
-                                                       "A.5.1 (Implemented): Policy approved by the board"])
+                                                       "A.5.1 (Implemented)"])
         self.assertEqual(row[WHO].value, "HR, IT, CISO")
         self.assertEqual(row[EVIDENCE].value, "Access standard; ISMS-POL-01")
         for h in (HOW, WHO, EVIDENCE):
             self.assertEqual(row[h].fill.fgColor.rgb, "00DDEBF7")
         self.assertIsNone(row["Status"].value)
         self.assertNotEqual(row["Status"].fill.fgColor.rgb, "00DDEBF7")
+
+    def test_the_implemented_controls_share_one_line_after_the_gaps(self):
+        self.soa([SOA[0], control("5.15", how="Role-based access", owner="IT"), *SOA[2:]])
+        script("prefill.py", self.run_dir)
+        row = self.cells()["PR.AA-05"]
+        self.assertEqual(row[HOW].value.splitlines(), ["A.5.18 (status not clear in your SoA: mostly)",
+                                                       "A.5.1, A.5.15 (Implemented)"])
+        self.assertEqual(row[WHO].value, "HR, CISO, IT")
 
     def test_not_applicable_clause_only_and_unmapped_rows(self):
         clause = {**control("5.1"), "control_id": "Mandatory Clause: 4.1", "control_raw": "4.1"}   # SoAs may list one
@@ -110,13 +118,13 @@ class Prefill(unittest.TestCase):
         p = script("prefill.py", self.run_dir)
         self.assertIn("nothing prefilled; 5 cells already had text", p.stdout)
         self.assertEqual(self.readme().count("Light blue cells"), 1)
-        self.assertIn("Grey italic text in How you do it is a prompt, not an answer", self.readme())
 
     def test_no_soa_prefills_nothing(self):
         before = self.book.read_bytes()
         p = script("prefill.py", self.run_dir)
         self.assertEqual(p.returncode, 0)
-        self.assertIn("nothing prefilled (no SoA read, and no answer covers a row)", p.stdout)
+        self.assertIn("nothing prefilled (no SoA read)", p.stdout)
+        self.assertIn("No SoA was read", (self.run_dir / "prefill_note.md").read_text())
         self.assertEqual(self.book.read_bytes(), before)
         self.assertNotIn("Light blue cells", self.readme())
 
@@ -127,122 +135,6 @@ class Prefill(unittest.TestCase):
         self.assertEqual(p.returncode, 1)
         self.assertIn("Make the questionnaire first", p.stderr)
 
-
-GATE = {"some": ["--ai-in-use", "2", "--role", "1", "--ai-usage", "1", "--ai-components", ""],
-        "none": ["--ai-in-use", "1"]}
-SHEET_ROWS = {"csf": ["RC.RP-02", "RC.RP-01", "PR.AA-05", "GV.RR-01", "ID.AM-07"], "ai": ["GOVERN 2.1", "MEASURE 2.10", "GOVERN 1.1"],
-              "external": ["RS.AN-03", "PR.AT-01"]}
-TITLES = {"csf": "CSF Questionnaire", "ai": "AI RMF Questionnaire", "external": "External AI Questionnaire"}
-
-
-class Nudges(unittest.TestCase):
-    """The nudges of prefill_rules.json, on rows of all three sheets, for an organisation with AI in use or none."""
-
-    def make(self, gate: str, criticality: str = "2", sensitivity: str = "4") -> None:
-        tmp = tempfile.TemporaryDirectory()
-        self.addCleanup(tmp.cleanup)
-        p = script("intake.py", "write", "--org", "Nudge", "--sector", "1", "--certs", "2", "--data-sensitivity",
-                   sensitivity, "--business-criticality", criticality, *GATE[gate], "--ai-energy", "3", "--date",
-                   "2026-12-08", "--runs-dir", tmp.name)
-        self.assertEqual(p.returncode, 0, p.stderr)
-        self.run_dir = Path(tmp.name) / "Nudge_2026-12-08"
-        self.book = self.run_dir / "questionnaire_Nudge.xlsx"
-        for sheet, ids in SHEET_ROWS.items():
-            rows = [{"row_id": r, "subcategories": [r], "function": r.split()[0] if sheet == "ai" else r[:2],
-                     "label": "x", "question": "Q?", "bullets": [], "show": ""} for r in ids]
-            (self.run_dir / f"{sheet}_rows.json").write_text(json.dumps(rows))
-            p = script("write_questionnaire.py", self.run_dir / f"{sheet}_rows.json", self.book, "--framework", sheet)
-            self.assertEqual(p.returncode, 0, p.stderr)
-
-    def cells(self, sheet: str) -> dict:
-        ws = openpyxl.load_workbook(self.book)[TITLES[sheet]]
-        cols = {c.value: c.column for c in ws[2] if c.value}
-        return {ws.cell(n, 1).value: {h: ws.cell(n, cols[h]).value for h in ("Status", HOW, WHO, EVIDENCE)}
-                for n in range(3, ws.max_row + 1)}
-
-    def answer(self, *numbers: str) -> None:
-        flags = ["--policy", "--accountability", "--risk", "--protection", "--incidents", "--data-into-ai"]
-        p = script("prefill_questions.py", "write", self.run_dir, *[x for f, n in zip(flags, numbers) for x in (f, n)])
-        self.assertEqual(p.returncode, 0, p.stderr)
-
-    def styled(self, sheet: str) -> dict:
-        ws = openpyxl.load_workbook(self.book)[TITLES[sheet]]
-        cols = {c.value: c.column for c in ws[2] if c.value}
-        return {ws.cell(n, 1).value: {h: ws.cell(n, cols[h]) for h in (HOW, WHO)} for n in range(3, ws.max_row + 1)}
-
-    def test_the_answers_prompt_rows_on_every_sheet_and_accountability_fills_who(self):
-        self.make("some")
-        self.answer("4", "4", "2", "3", "2", "5")
-        self.assertEqual(script("prefill.py", self.run_dir).returncode, 0)
-        csf, ai, ext = self.cells("csf"), self.cells("ai"), self.cells("external")
-        self.assertEqual(ai["GOVERN 2.1"][HOW], "In brief: who your AI owner or committee is, and where their role "
-                                                 "is written.")
-        self.assertEqual(ai["GOVERN 2.1"][WHO], "AI owner or AI committee")
-        self.assertIn("who your security owner is", csf["GV.RR-01"][HOW])
-        self.assertEqual(csf["GV.RR-01"][WHO], "Security owner")
-        self.assertIn("which tools receive regulated data", ai["MEASURE 2.10"][HOW])
-        self.assertIn("receiving regulated data", csf["ID.AM-07"][HOW])
-        self.assertIn("how your incident plan covers this, and how often the plan is reviewed", ext["RS.AN-03"][HOW])
-        both = csf["RC.RP-01"][HOW].splitlines()                          # incidents (backups), then criticality
-        self.assertEqual(len(both), 2)
-        self.assertIn("whether one has been restored in a test", both[0])
-        self.assertIn("recovery within hours", both[1])
-        self.assertIsNone(ai["GOVERN 1.1"][HOW])                          # no answer covers it
-        self.assertIsNone(ext["PR.AT-01"][HOW])
-        self.assertTrue(all(r["Status"] is None for r in [*csf.values(), *ai.values(), *ext.values()]))
-
-    def test_a_prompt_is_grey_italic_and_a_who_value_is_light_blue(self):
-        self.make("some")
-        self.answer("4", "4", "2", "3", "2", "5")
-        script("prefill.py", self.run_dir)
-        how, who = self.styled("ai")["GOVERN 2.1"][HOW], self.styled("ai")["GOVERN 2.1"][WHO]
-        self.assertTrue(how.font.italic)
-        self.assertEqual(how.font.color.rgb, "00808080")
-        self.assertNotEqual(how.fill.fgColor.rgb, "00DDEBF7")
-        self.assertEqual(who.fill.fgColor.rgb, "00DDEBF7")
-        self.assertFalse(who.font.italic)
-        note = (self.run_dir / "prefill_note.md").read_text()
-        self.assertIn("- GOVERN 2.1: How (prompt), Who (from your answers:", note)
-
-    def test_no_one_accountable_leaves_who_blank(self):
-        self.make("some")
-        self.answer("1", "1", "1", "1", "1", "1")
-        script("prefill.py", self.run_dir)
-        for sheet, rid in (("ai", "GOVERN 2.1"), ("csf", "GV.RR-01")):
-            row = self.cells(sheet)[rid]
-            self.assertIn("In brief: who decides about", row[HOW])
-            self.assertIsNone(row[WHO])
-
-    def test_without_ai_the_questions_still_prompt(self):
-        self.make("none", criticality="6")
-        self.answer("3", "2", "1", "2", "1", "1")
-        p = script("prefill.py", self.run_dir)
-        self.assertEqual(p.returncode, 0, p.stderr)
-        csf = self.cells("csf")
-        self.assertIn("about data going into AI tools", csf["ID.AM-07"][HOW])
-        self.assertIn("how you would restore your systems and data today", csf["RC.RP-01"][HOW])
-        self.assertIn("as no recovery time is set", csf["RC.RP-02"][HOW])
-        self.assertIn("the person or team in IT who is accountable", csf["GV.RR-01"][HOW])
-        note = (self.run_dir / "prefill_note.md").read_text()
-        self.assertIn("- RC.RP-02: How (prompt) (from your answers: business_criticality)", note)
-
-    def test_with_no_answers_saved_only_the_intake_prompts(self):
-        self.make("none", criticality="6")
-        self.assertEqual(script("prefill.py", self.run_dir).returncode, 0)
-        self.assertIn("as no recovery time is set", self.cells("csf")["RC.RP-01"][HOW])
-        self.assertIsNone(self.cells("csf")["ID.AM-07"][HOW])
-        self.assertIsNone(self.cells("ai")["MEASURE 2.10"][HOW])
-
-    def test_a_cell_the_soa_fills_gets_no_prompt(self):
-        self.make("none", criticality="2")
-        (self.run_dir / "soa_parsed.json").write_text(json.dumps({"source": "soa.xlsx", "layout": "test", "controls": [
-            control("5.30", status="Planned", how="BCP being written", owner="Risk")]}))
-        script("prefill.py", self.run_dir)
-        row = self.cells("csf")["RC.RP-02"]
-        self.assertEqual(row[HOW], "A.5.30 (Planned): BCP being written")
-        self.assertEqual(row[WHO], "Risk")
-        self.assertFalse(self.styled("csf")["RC.RP-02"][HOW].font.italic)
-        self.assertIn("recovery within hours", self.cells("csf")["RC.RP-01"][HOW])  # SoA has no 5.26 or 5.29
 
 
 if __name__ == "__main__":

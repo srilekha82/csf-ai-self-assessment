@@ -22,7 +22,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 Then run the Python steps in the wiki ([Making a questionnaire, With
 Python](https://github.com/srilekha82/csf-ai-self-assessment/wiki/Making-a-questionnaire#with-python)), or, in
 Claude Code from the repo root, `/generate-questions`. Both ask the intake as numbered choices and write
-`runs/<Org>_<date>/questionnaire_<org>.xlsx`. Before you send it, prefill it from your SoA and answers:
+`runs/<Org>_<date>/questionnaire_<org>.xlsx`. Before you send it, prefill it from your ISO 27001 SoA, if you have one:
 `/prefill runs/<Org>_<date>`, or the Python steps in `.venv/bin/python ./scripts/prefill.py --help`. Then send it to
 the people who own the controls. When it comes back, `/check-answers runs/<Org>_<date>` (or
 `.venv/bin/python ./scripts/check_answers.py runs/<Org>_<date> [copies]`) merges the copies teams filled, if any, and lists per team what is still missing. Then `/score runs/<Org>_<date>`

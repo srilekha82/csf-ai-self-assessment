@@ -156,7 +156,7 @@ def write(args) -> None:
 def supersede(run_dir: Path) -> Path | None:
     """Move every file a later step wrote (RUN_FILES, the intakes and the client's answers file aside) into
     superseded_<UTC time>/, so nothing made from the old intake is read with the new one. Returns the folder, or None."""
-    keep = {"csf_intake", "ai_intake", "prefill_answers"}
+    keep = {"csf_intake", "ai_intake"}
     later = [p for k in RUN_FILES if k not in keep and "{bank}" not in RUN_FILES[k]
              for p in [run_file(run_dir, k)] if p.exists()]
     later += [p for p in run_dir.glob("*") if p.is_file() and any(
