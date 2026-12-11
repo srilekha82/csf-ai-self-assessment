@@ -196,7 +196,7 @@
    "not_bullets": {
     "3": {
      "kind": "drop",
-     "note": "Which roles monitor and respond: now the 'Who does it' column; responsibilities overall are GOVERN 2.1."
+     "note": "Which roles monitor and respond: the 'Who does it' column; responsibilities overall are GOVERN 2.1."
     }
    }
   },
@@ -378,7 +378,7 @@
    "not_bullets": {
     "1": {
      "kind": "drop",
-     "note": "Where roles are written down: GOVERN 2.1 and the 'Who does it' column cover it (reviewer, your round-1 question)."
+     "note": "Where roles are written down: GOVERN 2.1 and the 'Who does it' column cover it."
     }
    }
   },
@@ -1394,7 +1394,7 @@
    "not_bullets": {
     "2": {
      "kind": "drop",
-     "note": "Who accepted the prioritisation: now the 'Who does it' column."
+     "note": "Who accepted the prioritisation: the 'Who does it' column."
     }
    }
   },
