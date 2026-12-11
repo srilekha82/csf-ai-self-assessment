@@ -56,7 +56,6 @@ lines); this page says where to look.
 | File | What |
 |---|---|
 | `source/` | The AI RMF Playbook and the AI RMF 1.0 (committed) |
-| `parse_config.json` | What the source parser expects |
 | `ai_rmf_core.json` | The 4 functions and 72 subcategories with the Playbook's suggested actions (parsed) |
 | `authoring/ai_areas.xlsx` → `ai_areas.json` | The AI areas, decided in the spreadsheet |
 | `area_client_labels.json` | What the client sees for each area |

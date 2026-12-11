@@ -30,8 +30,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (AI_AREAS, AI_AREAS_XLSX, AI_BANK_EXTERNAL, AI_BANKS, AI_CORE, AI_EXTERNAL_XLSX,  # noqa: E402
-                    AI_PARSE_CONFIG, AI_PILOT, AI_QUESTIONS_AREAS_XLSX, AI_QUESTIONS_FOUNDATION_XLSX,
-                    AI_QUESTION_BANKS, AI_SOURCE, CERT_FILES, DATA_AUDIT, SECTORS, METADATA, ai_bank_path, bank_path)
+                    AI_PILOT, AI_PLAYBOOK, AI_QUESTIONS_AREAS_XLSX, AI_QUESTIONS_FOUNDATION_XLSX,
+                    AI_QUESTION_BANKS, CERT_FILES, DATA_AUDIT, SECTORS, METADATA, ai_bank_path, bank_path)
 import audit  # noqa: E402
 from sheet_io import sheet_status  # noqa: E402
 from extract_cset_candidates import DEFAULT_CSET_PATH, git, sql_changed  # noqa: E402
@@ -61,8 +61,7 @@ def external_completeness(doc: dict) -> tuple[bool, str]:
 
 def ai_stages() -> list[tuple[str, bool, str]]:
     """(stage, current?, text) per stage of the AI RMF build; see the module docstring."""
-    cfg = json.loads(AI_PARSE_CONFIG.read_text())
-    playbook = audit.sha(AI_SOURCE / cfg["playbook"]["file"])
+    playbook = audit.sha(AI_PLAYBOOK)
     if playbook is None:
         return [("sources", False, "missing: Playbook (see data/ai/source/README.md)")]
 
