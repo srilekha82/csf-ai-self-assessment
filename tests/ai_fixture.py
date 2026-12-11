@@ -4,7 +4,7 @@ The unit tests check the code, so they must not change when the real data does (
 rules edit). Importing this module points every script module at the copies; the data checks (check_*.py) still test
 the real files. Reference data (the parsed Playbook) stays real: it changes only with a new
 source edition. Refresh the copies only on purpose, when a test needs data the copies lack. The AI priority rules
-(severity_rules.json) are frozen with the scoring rules instead (tests/fixtures/sample_run/rules/, read by
+(scoring_rules.json priority.ai_systems) are frozen with the scoring rules (tests/fixtures/sample_run/rules/, read by
 test_ai_priority.py and test_score.py).
 """
 import sys

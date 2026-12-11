@@ -60,7 +60,6 @@
   },
   "default_type": "full_discovery",
   "reason": "Picked by role ({roles}){areas}",
-  "covers_note": "{areas}",
   "foundation_label": "Organisation-wide",
   "review_flag": "LOW — bank entry flagged for human review; assessor verification required",
   "foundation_client_roles": {

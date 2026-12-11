@@ -12,7 +12,7 @@ Input:     <run_dir>/filled_questionnaire_<Org>.xlsx (check_answers.py; its CSF,
            ai_scope.json, both intakes, and if present soa_parsed.json (read_soa.py) and prefill_cells.json
            (prefill.py); the ISO 27001 crosswalk, and PCI DSS if the client holds it (data/csf/crosswalks/); the
            profile templates (templates/); data/common/scoring_rules.json, data/common/report_style.json
-           (review_fills), data/ai/severity_rules.json (ai_priority.py), data/ai/area_client_labels.json
+           (review_fills), data/ai/ai_systems_sheet.json (ai_priority.py), data/ai/area_client_labels.json
 Output:    <run_dir>/csf_profile_<Org>_self_rated_draft.xlsx, ai_rmf_profile_<Org>_self_rated_draft.xlsx,
            profile_data_draft.json (for each outcome the values the reports read: owner, what to do, proof,
            references; the External AI answers; the filled questionnaire's hash) and score_note.md (counts, the rows
@@ -170,7 +170,7 @@ def ai_why(why: list, sector: str, texts: dict) -> list[str]:
 def row_priority(row: dict, answer: dict, intake: dict, rules: dict, ai_levels: dict | None) -> tuple[str, list, str]:
     """(priority, why, overruled): the impact priority; for an AI RMF row with AI systems in play, the higher of it and
     ai_priority.py. overruled: the impact's name if the sector floor set the priority although the client marked
-    that impact No (severity_rules.json sector_floor), else ""."""
+    that impact No (scoring_rules.json priority.ai_systems.floor), else ""."""
     levels = rules["priority"]["levels"]
     level, why = impact_priority(answer, row.get("impact"), intake, rules)
     if ai_levels is None:
@@ -185,7 +185,7 @@ def row_priority(row: dict, answer: dict, intake: dict, rules: dict, ai_levels: 
         return level, why, ""
     if ai_level == level:
         return level, list(dict.fromkeys(why + ai_reasons)), ""
-    floor_impact = TEXT["impact_columns"][ai_priority.load_rules()["sector_floor"]["impact"]]
+    floor_impact = TEXT["impact_columns"][rules["priority"]["ai_systems"]["floor"]["impact"]]
     overruled = floor_impact if ("floor", None) in raw and \
         text(answer.get(f"{floor_impact} impact (Yes/No)")).lower() == "no" else ""
     return ai_level, ai_reasons, overruled

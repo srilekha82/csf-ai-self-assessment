@@ -1,5 +1,5 @@
 {
-  "description": "Rules and texts for scoring (score.py). target_levels: per target level 2-4, what it requires (Target Policies, Processes) and the kind of evidence that proves it (also the roadmap's 'What proves it'); a target is never 1. lowering: per check, the lowest Status it applies to (a level that fails a check drops to one below it); review_level: the self-rated level marked for review. priority: the levels (lowest first); per impact, the intake answer it reads and the level of each answer (default: any other answer); the level with no impact; the sector's key impact (High there becomes the top level); the AI in use answers for which an AI row also takes the AI system priority (data/ai/severity_rules.json); the words for each intake answer in the Notes. targets: the target level per priority. applicability: the AI RMF Applicability Layer per role (none: no role asked, as when the client does not use AI; blank). profile_columns: each profile's header per value, as the templates have them; the one copy, read by score.py to write and by roadmap.py to read (headers compared without extra spaces). texts: the profile's fixed wording (Rationale, references, Notes, Considerations, the AI RMF state cells).",
+  "description": "Rules and texts for scoring (score.py). target_levels: per target level 2-4, what it requires (Target Policies, Processes) and the kind of evidence that proves it (also the roadmap's 'What proves it'); a target is never 1. lowering: per check, the lowest Status it applies to (a level that fails a check drops to one below it); review_level: the self-rated level marked for review. priority: the levels (lowest first); per impact, the intake answer it reads and the level of each answer (default: any other answer); the level with no impact; the sector's key impact (High there becomes the top level); the AI in use answers for which an AI row also takes the AI system priority; ai_systems: that priority (scripts/ai_priority.py): band_levels, the level of each answer on the AI systems sheet (data/ai/ai_systems_sheet.json criticality, same order; a system takes its highest), blank (a blank answer, an AI area no system is marked with, or no sheet), floor (in a sector listed under that impact, a row reached through an AI area with this impact, and these subcategories, are at least that sector's level); the words for each intake answer in the Notes. targets: the target level per priority. applicability: the AI RMF Applicability Layer per role (none: no role asked, as when the client does not use AI; blank). profile_columns: each profile's header per value, as the templates have them; the one copy, read by score.py to write and by roadmap.py to read (headers compared without extra spaces). texts: the profile's fixed wording (Rationale, references, Notes, Considerations, the AI RMF state cells).",
   "target_levels": {
     "2": {
       "requires": "A policy, procedure or plan is written, approved and shared with the people who follow it",
@@ -14,28 +14,156 @@
       "evidence": "Measures or test results over time, and records of the changes made from them"
     }
   },
-  "lowering": {"no_how": 2, "no_evidence": 3, "soa_only": 3, "no_owner": 3},
+  "lowering": {
+    "no_how": 2,
+    "no_evidence": 3,
+    "soa_only": 3,
+    "no_owner": 3
+  },
   "review_level": 4,
   "priority": {
-    "levels": ["Low", "Medium", "High", "Critical"],
+    "levels": [
+      "Low",
+      "Medium",
+      "High",
+      "Critical"
+    ],
     "impacts": {
-      "people": {"from": "sector", "levels": {"healthcare": "High", "manufacturing_ot": "High", "finance": "High"}, "default": "Medium"},
-      "data": {"from": "data_sensitivity", "levels": {"regulated": "High", "confidential": "Medium"}, "default": "Low"},
-      "process": {"from": "business_criticality", "levels": {"minutes": "High", "hours": "High", "one_day": "Medium", "days": "Medium", "week_or_more": "Low", "none_set": "Medium"}, "default": "Medium"},
-      "assets": {"from": "business_criticality", "levels": {"minutes": "High", "hours": "High", "one_day": "Medium", "days": "Medium", "week_or_more": "Low", "none_set": "Medium"}, "default": "Medium"}
+      "people": {
+        "from": "sector",
+        "levels": {
+          "healthcare": "High",
+          "manufacturing_ot": "High",
+          "finance": "High"
+        },
+        "default": "Medium"
+      },
+      "data": {
+        "from": "data_sensitivity",
+        "levels": {
+          "regulated": "High",
+          "confidential": "Medium"
+        },
+        "default": "Low"
+      },
+      "process": {
+        "from": "business_criticality",
+        "levels": {
+          "minutes": "High",
+          "hours": "High",
+          "one_day": "Medium",
+          "days": "Medium",
+          "week_or_more": "Low",
+          "none_set": "Medium"
+        },
+        "default": "Medium"
+      },
+      "assets": {
+        "from": "business_criticality",
+        "levels": {
+          "minutes": "High",
+          "hours": "High",
+          "one_day": "Medium",
+          "days": "Medium",
+          "week_or_more": "Low",
+          "none_set": "Medium"
+        },
+        "default": "Medium"
+      }
     },
     "no_impact": "Medium",
-    "key_impact": {"healthcare": "people", "manufacturing_ot": "people", "finance": "data", "saas_cloud": "data"},
+    "key_impact": {
+      "healthcare": "people",
+      "manufacturing_ot": "people",
+      "finance": "data",
+      "saas_cloud": "data"
+    },
     "key_from": "High",
     "key_to": "Critical",
-    "ai_systems_when": ["some"],
+    "ai_systems_when": [
+      "some"
+    ],
+    "ai_systems": {
+      "band_levels": {
+        "Financial loss if it gets things wrong": [
+          "Low",
+          "Low",
+          "Medium",
+          "High"
+        ],
+        "Reputational damage if it gets things wrong": [
+          "Low",
+          "Medium",
+          "High"
+        ],
+        "Legal or regulatory trouble if it gets things wrong": [
+          "Low",
+          "Medium",
+          "Critical"
+        ],
+        "Possible harm to people (injury or loss of life, unfair treatment, harmful advice)": [
+          "Low",
+          "Critical"
+        ],
+        "Disruption to operations if it fails or gets things wrong": [
+          "Low",
+          "Medium",
+          "High"
+        ],
+        "Effect on customers, partners or the supply chain if it gets things wrong": [
+          "Low",
+          "Medium",
+          "High"
+        ],
+        "What it can act with": [
+          "Low",
+          "Medium",
+          "High"
+        ],
+        "Most sensitive data it uses": [
+          "Low",
+          "Low",
+          "Medium",
+          "High"
+        ]
+      },
+      "blank": "High",
+      "floor": {
+        "impact": "people",
+        "subcategories": [
+          "MEASURE 2.6"
+        ]
+      }
+    },
     "words": {
-      "data_sensitivity": {"public": "public", "internal": "internal", "confidential": "confidential", "regulated": "regulated"},
-      "business_criticality": {"minutes": "minutes", "hours": "hours", "one_day": "about a day", "days": "two to three days", "week_or_more": "a week or more", "none_set": "not set"}
+      "data_sensitivity": {
+        "public": "public",
+        "internal": "internal",
+        "confidential": "confidential",
+        "regulated": "regulated"
+      },
+      "business_criticality": {
+        "minutes": "minutes",
+        "hours": "hours",
+        "one_day": "about a day",
+        "days": "two to three days",
+        "week_or_more": "a week or more",
+        "none_set": "not set"
+      }
     }
   },
-  "targets": {"Critical": 4, "High": 3, "Medium": 3, "Low": 2},
-  "applicability": {"consumer": "User", "producer": "Developer", "both": "Shared", "none": ""},
+  "targets": {
+    "Critical": 4,
+    "High": 3,
+    "Medium": 3,
+    "Low": 2
+  },
+  "applicability": {
+    "consumer": "User",
+    "producer": "Developer",
+    "both": "Shared",
+    "none": ""
+  },
   "profile_columns": {
     "csf": {
       "id": "CSF Outcome (Function, Category, or Subcategory)",

@@ -41,7 +41,7 @@ def frozen():
     """Point score.py and ai_priority.py at the frozen rules."""
     score.SCORING_RULES, score.REPORT_STYLE = RULES / "scoring_rules.json", RULES / "report_style.json"
     score.AREA_LABELS, score.SYSTEMS_SHEET = AI / "area_client_labels.json", AI / "ai_systems_sheet.json"
-    ai_priority.AI_SEVERITY_RULES = RULES / "severity_rules.json"
+    ai_priority.SCORING_RULES = RULES / "scoring_rules.json"
     ai_priority.AI_SYSTEMS_SHEET = AI / "ai_systems_sheet.json"
 
 

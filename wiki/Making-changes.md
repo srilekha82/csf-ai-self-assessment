@@ -24,10 +24,10 @@ wording live in data files, not code; each file's own `description` says what it
 | The label or short name a client sees for an AI area; where a topic is covered elsewhere | `data/ai/area_client_labels.json` | Update the template's AI systems sheet to match (data check) |
 | Required checks per area, foundation subcategories, drafter input | `data/ai/mapping_rules.json` | `record_bank.py ai-revalidate`; re-draft only the areas it names |
 | Question roles, producer details, impacts, the criticality frame (`definitions`); questions per row or subcategory, text limits (`limits`) | `data/ai/question_rules.json` | `record_bank.py ai-check` lists stored questions that break the new rules; regenerate those (`/build-ai-bank`). Rewording a definition changes what the agents are told: pilot it first |
-| The AI systems sheet (columns, criticality bands, example row) | `data/ai/ai_systems_sheet.json` | Update the template's AI systems sheet to match (data check); keep `severity_rules.json` `band_levels` in step |
+| The AI systems sheet (columns, criticality bands, example row) | `data/ai/ai_systems_sheet.json` | Update the template's AI systems sheet to match (data check); keep `scoring_rules.json` `priority.ai_systems.band_levels` in step |
 | Which CSF subcategories External AI covers | `data/ai/external_ai_subcategories.json` | Add the new one's threat and impact in `questions_external.xlsx`, then `/build-ai-bank` |
 | Which roles a client is asked as; which AI areas the intake answers give | `data/ai/scope_rules.json` | Nothing (data check: every AI area reachable) |
-| AI RMF priority from the AI systems sheet: band levels, blank, sector floor | `data/ai/severity_rules.json` | Rescore open runs (`/score`); the scoring tests read a frozen copy |
+| AI RMF priority from the AI systems sheet: band levels, blank, sector floor | `data/common/scoring_rules.json` (`priority.ai_systems`) | Rescore open runs (`/score`); the scoring tests read a frozen copy |
 | Scoring: lowering, impact priority, key impact, targets, profile wording | `data/common/scoring_rules.json` | Rescore open runs (`/score`); the scoring tests read a frozen copy ([Scoring](Scoring.md)) |
 | Reports: phases, top gaps, dependencies, heatmap bands, page wording | `data/common/roadmap_rules.json` | Rerun `/report`; the report tests read a frozen copy ([Reports](Reports.md)) |
 | Colours, fills and fonts of the profiles and reports | `data/common/report_style.json` | Rescore or rerun `/report` |
