@@ -66,7 +66,6 @@ lines); this page says where to look.
 | `external_ai_subcategories.json` | The CSF subcategories External AI covers |
 | `scope_rules.json` | Which areas and roles a client gets |
 | `questionnaire_rows.json` | How the AI RMF and External AI sheets lay out the bank questions |
-| `severity_rules.json` | AI RMF priority from the AI systems sheet (scoring) |
 | `banks/` | The foundation, areas and External AI banks (review copies in `authoring/`) |
 | `bank_build/` | Acceptances (`mapping_accepted.json`, `pilot_accepted.json`) and `judgement_log/`; `work/` is temporary |
 

@@ -121,8 +121,8 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
    organisation; CSF rows, the category default (`data/csf/category_impacts.json`); External AI rows, the impact in the
    bank. The client's answer always wins. The banks keep their impacts only as this fallback.
 9. **Legal or regulatory trouble is not an impact.** It is a column on the AI systems sheet, one answer per AI
-   system: None / A complaint or a contract dispute / A regulator could act or fine us. It sets a Low / Medium /
-   High level in `severity_rules.json`. A drop-down choice never contains a comma (Excel splits the list on it).
+   system: None / A complaint or a contract dispute / A regulator could act or fine us. It sets a level in
+   `scoring_rules.json` `priority.ai_systems.band_levels`. A drop-down choice never contains a comma (Excel splits the list on it).
 10. **"Who does it (team)" is filled by people.** The prefill may put a starting value in a blank cell, light blue,
     taken from the client's own SoA, never from our data: on CSF rows, the owners its ISO 27001 SoA names. People keep, change or replace it like any cell. Beside it, **Suggested team** is filled by the run as a guide to
     split the work: who usually answers the row, by CSF or AI RMF category, decided by a person in

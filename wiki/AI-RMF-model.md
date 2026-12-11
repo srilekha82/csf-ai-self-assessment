@@ -1,7 +1,7 @@
 # AI RMF model
 
 Covers: `data/ai/authoring/ai_areas.xlsx`, `data/ai/ai_areas.json`, `data/ai/mapping_rules.json`, `data/ai/mapping.json`,
-`data/ai/question_rules.json`, `data/ai/scope_rules.json`, `data/ai/severity_rules.json`,
+`data/ai/question_rules.json`, `data/ai/scope_rules.json`,
 `scripts/ai_priority.py`
 
 The model the AI RMF sheet is built on: **how AI is used and what it is made of (AI areas) → what a failure there
@@ -135,7 +135,7 @@ answers from": the **customer-facing** area.
 
 ## Priority (scoring)
 Priority (Critical / High / Medium / Low) never changes which questions are asked. `ai_priority.py` with
-`severity_rules.json` gives each AI RMF subcategory a priority from the AI systems sheet; `score.py` takes the higher of
+`scoring_rules.json` `priority.ai_systems` gives each AI RMF subcategory a priority from the AI systems sheet; `score.py` takes the higher of
 it and the row's impact priority ([Scoring](Scoring.md)), so the higher level always wins.
 - A system's **criticality** is the highest level among its AI systems sheet answers; a blank counts High. Possible
   harm to people "Yes" and "A regulator could act or fine us" are Critical.
