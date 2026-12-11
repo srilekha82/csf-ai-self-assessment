@@ -33,7 +33,7 @@ from pathlib import Path
 from openpyxl import load_workbook
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import CERT_FILES, CERT_NIST, CSF_SOURCE, crosswalk_path  # noqa: E402
+from config import CERT_FILES, CERT_NIST, CSF_SOURCE, DATA, crosswalk_path  # noqa: E402
 import audit  # noqa: E402
 
 SOURCE = {"source_url": "https://www.nist.gov/cyberframework/csf-20-informative-references",
@@ -110,16 +110,19 @@ def build_csf_to_controls(records: list[dict], cert: str) -> dict:
     return {r["subcategory_id"]: r["mappings"][cert] for r in records if r["subcategory_id"] and r["mappings"][cert]}
 
 
+SOURCE_KEY = CSF_SOURCE.relative_to(DATA).as_posix()   # the download's entry in metadata.json
+
+
 def record_refresh(metadata_path: Path, counts: dict) -> str:
-    """Mark the files just parsed as refreshed today in metadata.json. counts: {filename: record_count}."""
+    """Mark NIST's download as refreshed today in metadata.json (one entry, SOURCE_KEY), with the records in each file
+    it was parsed into. counts: {filename: record_count}."""
     if not metadata_path.is_file():
         return f"{metadata_path} not found: refresh not recorded"
     metadata = json.loads(metadata_path.read_text())
-    for name, count in counts.items():
-        metadata.setdefault(name, {}).update(
-            {"last_refreshed": date.today().isoformat(), "is_placeholder": False, "record_count": count})
+    metadata.setdefault(SOURCE_KEY, {}).update(
+        {"last_refreshed": date.today().isoformat(), "is_placeholder": False, "outputs": counts})
     metadata_path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n")
-    return f"refresh recorded in {metadata_path.name} for {', '.join(counts)}"
+    return f"refresh recorded in {metadata_path.name} for {SOURCE_KEY} ({', '.join(counts)})"
 
 
 def main():
@@ -158,6 +161,7 @@ def main():
     print(f"[parse_csf_source] {core_path}: {len(records)} subcategories ({counts['csf2_core.json']} active)")
 
     metadata_path = output_dir / "metadata.json"
+    counts = {"csf2_core.json": counts.pop("csf2_core.json"), **counts}   # the core first, then the crosswalks
     print(f"[parse_csf_source] {record_refresh(metadata_path, counts)}")
     ev.finish(inputs=[input_path], outputs=written + [core_path] + ([metadata_path] if metadata_path.is_file() else []),
               detail=f"{len(records)} subcategory records parsed")

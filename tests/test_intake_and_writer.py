@@ -186,9 +186,6 @@ class ScopeFromCertifications(unittest.TestCase):
              "applicable_raw": "No", "exclusion_reason": "x", "implemented": None}]))
         self.assertEqual(compute().returncode, 0)
         self.assertEqual((run / "csf_scope.json").read_text(), before)
-        # a sector bump marks the subcategory for a higher priority; it no longer changes what is asked
-        self.assertTrue(scope["DE.CM-01"]["sector_bump"] and not scope["DE.CM-03"]["sector_bump"])
-        self.assertFalse(any("bump" in e["reason"] for e in scope.values()))
 
 
 class Metadata(unittest.TestCase):
@@ -196,12 +193,13 @@ class Metadata(unittest.TestCase):
         import parse_csf_source as PC
         from datetime import date
         path = Path(tempfile.mkdtemp()) / "metadata.json"
-        old = {"last_refreshed": "2020-01-01", "is_placeholder": True, "record_count": None, "notes": "n"}
-        path.write_text(json.dumps({"csf2_core.json": dict(old), "other.json": dict(old)}))
-        PC.record_refresh(path, {"csf2_core.json": 106})
+        old = {"last_refreshed": "2020-01-01", "is_placeholder": True, "outputs": {"csf2_core.json": None}, "notes": "n"}
+        path.write_text(json.dumps({"csf/source/csf2.xlsx": dict(old), "other.json": dict(old)}))
+        PC.record_refresh(path, {"csf2_core.json": 106, "olir_iso27001.json": 106})
         doc = json.loads(path.read_text())
-        self.assertEqual(doc["csf2_core.json"], {"last_refreshed": date.today().isoformat(), "is_placeholder": False,
-                                                  "record_count": 106, "notes": "n"})
+        self.assertEqual(doc["csf/source/csf2.xlsx"], {"last_refreshed": date.today().isoformat(), "is_placeholder": False,
+                                                       "outputs": {"csf2_core.json": 106, "olir_iso27001.json": 106},
+                                                       "notes": "n"})
         self.assertEqual(doc["other.json"], old)
         self.assertIn("not recorded", PC.record_refresh(path.parent / "missing.json", {"x": 1}))
 

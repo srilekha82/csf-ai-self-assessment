@@ -180,8 +180,7 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
   questions. Stage 1 sets each row's hidden question type and confidence from the certifications held only
   (`confirmatory`, LOW where a certification relates to the subcategory); the questions are the same with or
   without a certification, and a `confirmatory` row starts with a ✓ line saying a short answer naming the evidence
-  is enough. Status is never pre-filled. `sector_bumps` mark a sector's key subcategories; they
-  add no questions and are not used for priority for now. CSET links sector questions to CSF 2.0 only for finance (ACET) and SaaS / cloud (SSG IT); CSET's
+  is enough. Status is never pre-filled. CSET links sector questions to CSF 2.0 only for finance (ACET) and SaaS / cloud (SSG IT); CSET's
   health (HHS 405d) and OT (SP 800-82, ISA/IEC 62443) sets are not linked to CSF 2.0 in its public source, so other
   sectors get CSET's CSF 2.0 question only and the sector sets priority. A CSET sector
   question linked to several subcategories is a bullet under the first only.

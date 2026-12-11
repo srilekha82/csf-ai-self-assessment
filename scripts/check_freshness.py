@@ -17,8 +17,8 @@ Usage: .venv/bin/python ./scripts/check_freshness.py --ai-bank
                bank, the External AI bank, pilot, AI areas, mapping): current, stale, missing or incomplete. Current
                means built from the source files as they are now (compared by fingerprint), complete, and approved
                where an approval is needed. Needs the Playbook PDF.
-  --csf        for the maintainer (/build-csf-bank): the age of NIST's CSF reference data (csf2_core.json, the ISO
-               27001 and PCI DSS crosswalks, from data/metadata.json), and the CSF banks
+  --csf        for the maintainer (/build-csf-bank): the age of NIST's CSF download (data/metadata.json; parsed into
+               csf2_core.json and the ISO 27001 and PCI DSS crosswalks), and the CSF banks
                against CSET (it runs git fetch on your CSET copy, default ~/workstuff/cset, and says so if that fails). The six banks are built
                together, so they share one record of what they were built from, and one line reports them.
 
@@ -31,7 +31,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (AI_AREAS, AI_AREAS_XLSX, AI_BANK_EXTERNAL, AI_BANKS, AI_CORE, AI_EXTERNAL_XLSX,  # noqa: E402
                     AI_PILOT, AI_PLAYBOOK, AI_QUESTIONS_AREAS_XLSX, AI_QUESTIONS_FOUNDATION_XLSX,
-                    AI_QUESTION_BANKS, CERT_FILES, DATA_AUDIT, SECTORS, METADATA, ai_bank_path, bank_path)
+                    AI_QUESTION_BANKS, CERT_FILES, CSF_SOURCE, DATA, DATA_AUDIT, SECTORS, METADATA, ai_bank_path,
+                    bank_path)
 import audit  # noqa: E402
 from sheet_io import sheet_status  # noqa: E402
 from extract_cset_candidates import DEFAULT_CSET_PATH, git, sql_changed  # noqa: E402
@@ -148,22 +149,20 @@ def csf_bank_stage(sector: str, cset_path: Path, upstream: tuple | None = None) 
 
 
 def reference_lines() -> list[tuple[str, bool, str]]:
-    """(file, ok?, text) per NIST CSF reference file (csf2_core.json and every crosswalk), by its age in metadata.json.
-    These files are downloaded by hand (NIST blocks automated downloads), so their age is a reminder to check NIST."""
-    metadata = json.loads(METADATA.read_text())
-    lines = []
-    for name in ["csf2_core.json", *CERT_FILES.values()]:
-        info = metadata.get(name, {})
-        refreshed, limit = info.get("last_refreshed"), info.get("refresh_threshold_days")
-        if info.get("is_placeholder") or refreshed is None:
-            lines.append((name, False, "never refreshed: download it from NIST"))
-            continue
-        age = (date.today() - date.fromisoformat(refreshed)).days
-        if limit and age > limit:
-            lines.append((name, False, f"stale: refreshed {refreshed}, {age} days ago, limit {limit}"))
-        else:
-            lines.append((name, True, f"ok: refreshed {refreshed}, {age} days ago" + (f", limit {limit}" if limit else "")))
-    return lines
+    """(file, ok?, text) for NIST's CSF download (parsed into csf2_core.json and every crosswalk), by its age in
+    metadata.json. It is downloaded by hand (NIST blocks automated downloads), so its age is a reminder to check NIST."""
+    name = CSF_SOURCE.name
+    info = json.loads(METADATA.read_text()).get(CSF_SOURCE.relative_to(DATA).as_posix(), {})
+    refreshed, limit = info.get("last_refreshed"), info.get("refresh_threshold_days")
+    if info.get("is_placeholder") or refreshed is None:
+        return [(name, False, "never refreshed: download it from NIST")]
+    missing = [f for f in ["csf2_core.json", *CERT_FILES.values()] if f not in info.get("outputs", {})]
+    if missing:
+        return [(name, False, f"not parsed into {', '.join(missing)}: run parse_csf_source.py")]
+    age = (date.today() - date.fromisoformat(refreshed)).days
+    if limit and age > limit:
+        return [(name, False, f"stale: refreshed {refreshed}, {age} days ago, limit {limit}")]
+    return [(name, True, f"ok: refreshed {refreshed}, {age} days ago" + (f", limit {limit}" if limit else ""))]
 
 
 def csf_banks_line(cset_path: Path, upstream: tuple) -> tuple[str, bool, str]:
