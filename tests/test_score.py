@@ -108,7 +108,7 @@ class SampleRun(unittest.TestCase):
         (self.run_dir / "filled_questionnaire_Sample.xlsx").unlink()
         code, out = run_score(self.run_dir)
         self.assertEqual(code, 1)
-        self.assertIn("run /check-answers first", out)
+        self.assertIn("check the answers first", out)
         self.assertFalse(list(self.run_dir.glob("*profile*")))
 
     def test_accept_needs_the_drafts_and_a_rerun_replaces_only_the_drafts(self):

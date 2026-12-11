@@ -1,6 +1,6 @@
 # Checking the answers
 
-Covers: `.claude/commands/check-answers.md`, `scripts/check_answers.py`, `scripts/merge_answers.py`,
+Covers: `.claude/commands/score.md` (steps 2 and 3), `scripts/check_answers.py`, `scripts/merge_answers.py`,
 `data/common/questionnaire_text.json` (`follow_up`)
 
 Stage 2, after people fill the workbook: a script lists the rows that cannot be scored yet, per team, for one more
@@ -38,7 +38,8 @@ invalid, that file is not written, and an earlier one is removed. Other problems
 it. The script stops, writing nothing, if the workbook's hidden Run sheet names another run.
 
 ## Run it
-With Claude: `/check-answers runs/<Org>_<date>` (it asks for the copies, if any).
+With Claude: part of `/score runs/<Org>_<date>`: it asks whether teams filled copies, merges and checks them, and
+scores only when every Status is valid; otherwise it stops at `follow_up.md`.
 
 With Python, copies teams filled (merged, then checked):
 
