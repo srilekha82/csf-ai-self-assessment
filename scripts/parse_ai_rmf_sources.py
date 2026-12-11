@@ -9,10 +9,11 @@ Output:    data/ai/ai_rmf_core.json
 Usage: .venv/bin/python ./scripts/parse_ai_rmf_sources.py [--source-dir DIR] [--output-dir DIR] [--force]
 
 Up to date (prints so, reads nothing) when the output exists and records the SHA-256 of the Playbook on disk; --force
-reads the PDF anyway (e.g. after editing parse_config.json).
+reads the PDF anyway.
 
-ai_rmf_core.json holds the 4 functions and 72 subcategories, each with its suggested actions. Expected counts are in
-data/ai/parse_config.json; any mismatch stops the run and nothing is written.
+ai_rmf_core.json holds the 4 functions and 72 subcategories, each with its suggested actions. What the parse must find:
+the functions of data/ai/scope_rules.json (function_order, also the order they are written in) and the Playbook's
+record_count in data/metadata.json; any mismatch stops the run and nothing is written.
 """
 
 import argparse
@@ -24,7 +25,7 @@ from pathlib import Path
 import pdfplumber
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import AI, AI_BUILD, AI_CORE, AI_PARSE_CONFIG, AI_SOURCE  # noqa: E402
+from config import AI, AI_BUILD, AI_CORE, AI_FUNCTION_ORDER, AI_PLAYBOOK, AI_SOURCE, DATA, METADATA  # noqa: E402
 import audit  # noqa: E402
 
 SUB_RE = re.compile(r"^((GOVERN|MAP|MEASURE|MANAGE) (\d+)\.(\d+))\s*$")
@@ -89,7 +90,7 @@ def parse_playbook(pdf_path: Path) -> list[dict]:
     return list(functions.values())
 
 
-# ── checks against data/ai/parse_config.json ───────────────────────────────
+# ── checks against the expected functions and count ─────────────────────────
 
 def check_playbook(functions: list[dict], expected: dict) -> list[str]:
     """Problems with the parsed Playbook: the functions and the subcategory count expected, no duplicate ids, every
@@ -123,10 +124,11 @@ def main():
     args = parser.parse_args()
 
     src, out = Path(args.source_dir), Path(args.output_dir)
-    cfg = json.loads(AI_PARSE_CONFIG.read_text())
+    expected = {"functions": list(AI_FUNCTION_ORDER),
+                "subcategories": json.loads(METADATA.read_text())[AI_PLAYBOOK.relative_to(DATA).as_posix()]["record_count"]}
     ev = audit.begin(AI_BUILD / "audit.jsonl", "parse_ai_rmf_sources", {"source_dir": str(src), "output_dir": str(out)})
 
-    playbook = src / cfg["playbook"]["file"]
+    playbook = src / AI_PLAYBOOK.name
     if not playbook.is_file():
         ev.fail(f"[parse_ai_rmf_sources] ERROR: source file missing (see data/ai/source/README.md): {playbook}")
     inputs = [playbook]
@@ -140,9 +142,9 @@ def main():
         functions = parse_playbook(playbook)
     except ValueError as e:
         ev.fail(f"[parse_ai_rmf_sources] ERROR: Playbook: {e}", inputs)
-    order = cfg["playbook"]["functions"]
+    order = expected["functions"]
     functions.sort(key=lambda f: order.index(f["id"]) if f["id"] in order else len(order))   # AI RMF order, not page order
-    errors = check_playbook(functions, cfg["playbook"])
+    errors = check_playbook(functions, expected)
     subs = [s for f in functions for s in f["subcategories"]]
 
     if errors:

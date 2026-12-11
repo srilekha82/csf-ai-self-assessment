@@ -865,13 +865,13 @@ class FreshnessGate(unittest.TestCase):
         import audit
         self.audit = audit
         self.tmp = Path(tempfile.mkdtemp())
-        cfg = json.loads(CF.AI_PARSE_CONFIG.read_text())
         self.src = self.tmp / "source"
         self.src.mkdir()
-        self.files = {"playbook": cfg["playbook"]["file"]}
+        self.files = {"playbook": CF.AI_PLAYBOOK.name}
         for name in self.files.values():
             (self.src / name).write_text(f"content of {name}")
-        CF.AI_SOURCE = self.src
+        self.addCleanup(setattr, CF, "AI_PLAYBOOK", CF.AI_PLAYBOOK)
+        CF.AI_PLAYBOOK = self.src / self.files["playbook"]
         CF.AI_CORE = self.tmp / "core.json"
         self.want = 2                             # subcategories a complete bank must hold (stubbed)
         real_completeness = CF.bank_completeness

@@ -30,7 +30,7 @@ wording live in data files, not code; each file's own `description` says what it
 | Scoring: lowering, impact priority, key impact, targets, profile wording | `data/common/scoring_rules.json` | Rescore open runs (`/score`); the scoring tests read a frozen copy ([Scoring](Scoring.md)) |
 | Reports: phases, top gaps, dependencies, heatmap bands, page wording | `data/common/roadmap_rules.json` | Rerun `/report`; the report tests read a frozen copy ([Reports](Reports.md)) |
 | Colours, fills and fonts of the profiles and reports | `data/common/report_style.json` | Rescore or rerun `/report` |
-| Expected counts and file names of the AI source PDFs | `data/ai/parse_config.json` | `parse_ai_rmf_sources.py --force` |
+| The AI RMF Playbook's file name; its expected subcategory count | `scripts/config.py` (`AI_PLAYBOOK`); its `record_count` in `data/metadata.json` | `parse_ai_rmf_sources.py --force` |
 | Review sheet columns, allowed values and words | `data/common/sheet_specs.json` | `sheet_io.py export <sheet>` again |
 | How the question generator or evaluator judges | `prompts/ai_rmf_question_generator.md`, `ai_rmf_question_evaluator.md` | A new pilot before the next question build (the acceptance goes stale) |
 | How any other agent judges (mapping, evidence, External AI) | its file in `prompts/` | Nothing: the next draft uses it |

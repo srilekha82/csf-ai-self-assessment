@@ -1,4 +1,0 @@
-{
-  "description": "What parse_ai_rmf_sources.py expects from the source files. A mismatch fails the parse; edit here, not in code, when a source is updated. playbook.functions is also the order functions are written in ai_rmf_core.json.",
-  "playbook": {"file": "AI_RMF_Playbook.pdf", "functions": ["GOVERN", "MAP", "MEASURE", "MANAGE"], "subcategories": 72}
-}

@@ -51,7 +51,6 @@ AI = DATA / "ai"
 AI_SOURCE = AI / "source"                # the AI RMF Playbook and NIST AI 100-1 (committed)
 AI_PILOT = AI / "bank_build" / "pilot_accepted.json"  # written by record_bank.py ai-accept-pilot
 AI_CORE = AI / "ai_rmf_core.json"        # 72 subcategories + Playbook suggested actions (parse_ai_rmf_sources.py)
-AI_PARSE_CONFIG = AI / "parse_config.json"      # expected counts and source file names for the parser
 AI_SCOPE_RULES = AI / "scope_rules.json"        # engagement-time policy for the AI RMF questionnaire
 AI_EVIDENCE_PROMPTS = AI / "evidence_prompts.json"  # evidence hint per question (foundation, or by impact)
 AI_BANKS = AI / "banks"                  # question_bank_ai_rmf_<foundation|areas>.json
@@ -106,6 +105,8 @@ DEPENDENCY_LOG = DEPENDENCY_BUILD / "judgement_log"   # write-once records: each
 DEPENDENCY_WORK = DEPENDENCY_BUILD / "work"   # not committed: the drafter's input (from the core JSON), agent files
 DEPENDENCY_PROMPTS = ["prompts/dependency_drafter.md", "prompts/dependency_evaluator.md"]
 AI_RMF_DOC = AI_SOURCE / "NIST.AI.100-1.pdf"            # AI RMF 1.0 (quoted by NIST-stated links)
+AI_PLAYBOOK = AI_SOURCE / "AI_RMF_Playbook.pdf"         # the AI RMF Playbook (parse_ai_rmf_sources.py; its expected
+                                                        # subcategory count is its record_count in metadata.json)
 CSF_DOC = CSF / "source" / "NIST.CSWP.29.pdf"            # CSF 2.0 (quoted by NIST-stated links)
 AI_RMF_PROFILE_TEMPLATE = PROFILE_TEMPLATES["ai_rmf"]    # its function descriptions are NIST text (quoted too)
 

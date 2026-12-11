@@ -32,7 +32,7 @@ The gate's `mapping` line:
   `/build-ai-bank` again.
 
 ## Step 3 — Parse the sources
-`.venv/bin/python ./scripts/parse_ai_rmf_sources.py` (`--force` only after `data/ai/parse_config.json` was edited).
+`.venv/bin/python ./scripts/parse_ai_rmf_sources.py` (`--force` only to read the Playbook again, e.g. after its `record_count` in `data/metadata.json` was edited).
 
 ## Step 4 — Questions (only when a bank line is `missing` or `incomplete`)
 **Pilot or full.** The gate's `pilot` line not `accepted`: pilot. Propose about 6 subcategories and wait for the user's

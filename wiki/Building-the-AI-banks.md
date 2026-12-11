@@ -2,7 +2,7 @@
 
 Covers: `.claude/commands/ai-mapping.md`, `.claude/commands/build-ai-bank.md`, `scripts/parse_ai_rmf_sources.py`,
 `scripts/prepare_ai_bank.py`, `scripts/record_bank.py`, `scripts/ai_mapping.py`, `scripts/ai_questions.py`,
-`scripts/ai_bank_common.py`, `scripts/check_freshness.py` (`--ai-bank`), `prompts/ai_*.md`, `data/ai/parse_config.json`,
+`scripts/ai_bank_common.py`, `scripts/check_freshness.py` (`--ai-bank`), `prompts/ai_*.md`,
 `data/ai/bank_build/`
 
 For the maintainer: the AI mapping (`/ai-mapping`, rarely), the two AI RMF banks and the External AI bank
