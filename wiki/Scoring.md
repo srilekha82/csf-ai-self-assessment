@@ -4,7 +4,7 @@ Covers: `.claude/commands/score.md`, `scripts/score.py`, `data/common/scoring_ru
 `data/common/report_style.json` (`review_fills`), `templates/csf_org_profile_template.xlsx`,
 `templates/ai_rmf_profile_template.xlsx`
 
-Stage 2, after `/check-answers` saved `filled_questionnaire_<Org>.xlsx`: a script turns the answers into the two
+Stage 2, once the check of the answers (the first step of `/score`, [Checking the answers](Checking-the-answers.md)) saved `filled_questionnaire_<Org>.xlsx`: a script turns the answers into the two
 self-rated profiles, NIST's CSF 2.0 Organizational Profile and the AI RMF profile, as drafts. A person reviews them;
 on their OK the script copies them to their final names, the only files the reports (Stage 3) read. Fixed rules, no
 agent: every rule and text is in `scoring_rules.json`, and changing one changes the results.
@@ -89,8 +89,8 @@ Suggested team; what to do; the proof; the references; and the External AI answe
 applicable) and `score_note.md` (counts, the rows lowered and the level 4 claims for review; row ids, never the answers). A rerun
 replaces only these. `--accept` copies the drafts to `csf_profile_<Org>_self_rated.xlsx`,
 `ai_rmf_profile_<Org>_self_rated.xlsx` and `profile_data.json`; it refuses if the filled workbook changed after the
-drafts were made (score again and review the new drafts). The script stops, writing nothing, without the filled workbook ("run
-/check-answers first"), with one from another run, or with a row without a valid Status.
+drafts were made (score again and review the new drafts). The script stops, writing nothing, without the filled workbook ("check
+the answers first"), with one from another run, or with a row without a valid Status.
 The file names, the profile templates and their sheets are in `scripts/config.py` (`RUN_FILES`, `PROFILE_TEMPLATES`,
 `PROFILE_SHEETS`), like every other path.
 

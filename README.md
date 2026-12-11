@@ -24,9 +24,9 @@ Python](https://github.com/srilekha82/csf-ai-self-assessment/wiki/Making-a-quest
 Claude Code from the repo root, `/generate-questions`. Both ask the intake as numbered choices and write
 `runs/<Org>_<date>/questionnaire_<org>.xlsx`. Before you send it, prefill it from your ISO 27001 SoA, if you have one:
 `/prefill runs/<Org>_<date>`, or the Python steps in `.venv/bin/python ./scripts/prefill.py --help`. Then send it to
-the people who own the controls. When it comes back, `/check-answers runs/<Org>_<date>` (or
-`.venv/bin/python ./scripts/check_answers.py runs/<Org>_<date> [copies]`) merges the copies teams filled, if any, and lists per team what is still missing. Then `/score runs/<Org>_<date>`
-scores the answers into the two self-rated profiles (CSF 2.0 and AI RMF) for you to review and accept, and
+the people who own the controls. When it comes back, `/score runs/<Org>_<date>` merges the copies teams filled, if
+any, checks the answers (listing per team what is still missing, if anything), and scores them into the two
+self-rated profiles (CSF 2.0 and AI RMF) for you to review and accept; then
 `/report runs/<Org>_<date>` turns them into a summary page and one report per framework, with a heatmap and a phased
 roadmap. A GitHub Codespace on this repo sets everything up.
 

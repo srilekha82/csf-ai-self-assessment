@@ -3,7 +3,7 @@ Merges the copies teams filled, if given (merge_answers.py), then checks the que
 
 Why:       Status is the level Stage 2 scores; a row with no Status, a level with nothing behind it, or a value typed
            past the drop-down cannot be scored. Listing them per team lets the coordinator send each its rows.
-Called by: /check-answers, or from the shell
+Called by: /score (its first step), or from the shell
 Input:     the filled workbook (default <run_dir>/questionnaire_<Org>.xlsx), or the copies teams filled, merged
            first into <run_dir>/questionnaire_<Org>_merged.xlsx (merge_answers.py, with merge_note.md); its CSF, AI RMF and External AI sheets
            that are shown; the rules and texts (data/common/questionnaire_text.json follow_up, status_values,

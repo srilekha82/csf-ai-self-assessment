@@ -37,7 +37,7 @@ systems sheet; a system whose name starts with "Example" is skipped). Target: pe
 Owner (profile data): the client's Who does it, else the Suggested team. External AI answers are kept whatever the
 CSF row's own answer, Not applicable included: a threat with no control in place is still a gap.
 
-Exit 1, writing nothing, if the filled questionnaire is missing (run /check-answers first), names another run folder,
+Exit 1, writing nothing, if the filled questionnaire is missing (check_answers.py first; /score runs it), names another run folder,
 or has a row without a valid Status; with --accept, if a draft is missing or the filled questionnaire changed after
 the drafts were made (score again). Every refusal is in the run's audit.jsonl.
 """
@@ -510,7 +510,7 @@ def main(argv=None):
     ev = audit.begin(audit.run_log(run_dir), "score", {"run_dir": str(run_dir)})
     book = run_file(run_dir, "filled_questionnaire")
     if not book.is_file():
-        ev.fail(f"[score] ERROR: {book} not found: run /check-answers first.")
+        ev.fail(f"[score] ERROR: {book} not found: check the answers first (check_answers.py; /score runs it).")
     wb = openpyxl.load_workbook(book)
     run = dict(r[:2] for r in wb[RUN_SHEET].iter_rows(values_only=True)) if RUN_SHEET in wb.sheetnames else {}
     if run.get("run_folder") != run_dir.name:
@@ -519,7 +519,7 @@ def main(argv=None):
     bad = sum(text(r.get(STATUS)) not in TEXT["status_values"]
               for t in SHEETS.values() for r in read_sheet(wb, t).values())
     if bad:
-        ev.fail(f"[score] ERROR: {bad} rows of {book.name} have no valid Status: run /check-answers first. "
+        ev.fail(f"[score] ERROR: {bad} rows of {book.name} have no valid Status: check the answers first (check_answers.py; /score runs it). "
                 "Nothing written.")
     note, inputs, outputs = score(run_dir, book)
     detail = "; ".join(f"{name}: {n['scored']} rows scored, {len(n['lowered'])} lowered, {len(n['review'])} level 4 "
