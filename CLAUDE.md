@@ -18,9 +18,20 @@ user, report the scripts' summary lines; do not read the client's intake, SoA or
   `.venv/bin/python -m unittest discover -s tests -p "check_*.py"`.
 
 ## What to run
-- **Generate questions:** `/generate-questions` (one numbered intake, CSF + AI RMF + External AI, one
-  `questionnaire_<org>.xlsx`). Parts on an existing run folder: `/csf-questionnaire` (CSF sheet), `/ai-questionnaire` (AI RMF
-  and External AI sheets).
+A client run is four commands, in order; the user runs only these, and the merging and checking of answers are steps
+inside `/score`, never something to ask the user to run:
+- **Generate questions (Stage 1):** `/generate-questions` (one numbered intake, CSF + AI RMF + External AI, one
+  `questionnaire_<org>.xlsx`). Its parts, `/csf-questionnaire` (CSF sheet) and `/ai-questionnaire` (AI RMF and
+  External AI sheets), also redo one part on an existing run folder.
+- **Before people fill it (Stage 2):** `/prefill <run_dir>` (the ISO 27001 SoA, if held, then the prefill; it ends by
+  telling the user to run `/score` once the teams have filled it).
+- **After people fill it (Stage 2):** `/score <run_dir>` (asks whether teams filled separate copies, merges them, checks
+  the answers: rows to complete, per team, in `follow_up.md`; when ready, the two self-rated profiles as drafts to
+  review; on the user's OK, `--accept`; then offers `/report`).
+- **Reports (Stage 3):** `/report <run_dir>` (from the accepted profiles: the hub page, one report per framework with
+  heatmap and roadmap, in `<run_dir>/report/`).
+
+Maintainer and other commands:
 - **Build or refresh the AI banks (AI RMF and External AI):** `/build-ai-bank` (pilot first; it needs the AI mapping accepted:
   `/ai-mapping` drafts it and you review and accept it, rarely redone). CSF banks: `/build-csf-bank`.
 - **A whole client run, step by step:** `wiki/Running-a-client.md`; as one command, `scripts/run.py` (`new`, `status`, `next`,
@@ -29,12 +40,6 @@ user, report the scripts' summary lines; do not read the client's intake, SoA or
   only the one page that answers; never the whole wiki). `/how-to` alone lists what you can do.
 - **Has the wiki drifted from the code?** `/docs-check` (reports only).
 - **The same client run as Python steps:** `wiki/Making-a-questionnaire.md`, "With Python".
-- **Before people fill it (Stage 2):** `/prefill <run_dir>` (the ISO 27001 SoA, if held, then the prefill).
-- **After people fill it (Stage 2):** `/check-answers <run_dir>` (merges copies sent to teams, if any; what is missing, per team, in `follow_up.md`; when every Status is valid, `filled_questionnaire_<Org>.xlsx` for scoring).
-- **Score the answers (Stage 2):** `/score <run_dir>` (the two self-rated profiles as drafts to review; on the user's
-  OK, `--accept`).
-- **Reports (Stage 3):** `/report <run_dir>` (from the accepted profiles: the hub page, one report per framework with
-  heatmap and roadmap, in `<run_dir>/report/`).
 - **The roadmap's dependency tree (what comes first):** `/dependencies <csf|ai_rmf>` drafts it for you to review in
   `data/common/authoring/dependencies.xlsx` and accept (rarely redone).
 

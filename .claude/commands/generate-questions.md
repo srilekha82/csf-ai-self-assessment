@@ -47,7 +47,7 @@ Close in a friendly way, short, numbers from the summary lines:
    3. Generate a questionnaire for another organisation.
    4. Exit.
 3. **After the prefill:** send it to the control owners; they can filter on "Suggested team" (the Read me explains
-   every column). When the answers come back, `/check-answers <run_dir>`, then `/score <run_dir>`, then
+   every column). When the answers come back, `/score <run_dir>` (it merges and checks them first), then
    `/report <run_dir>` (the wiki page "Running a client end to end" lists every step).
 
 Then ask which option. On exit, end with one line: where the questionnaire is.
