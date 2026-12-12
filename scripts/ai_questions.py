@@ -1,5 +1,5 @@
 """
-The two AI RMF question banks (foundation and areas). Checks generated questions and evidence lines before they are
+The two AI RMF question banks (foundation and areas). Checks generated questions before they are
 stored, combines the generator's and checker's files (assemble), says whether a bank is complete, converts the
 banks to and from their review spreadsheets, and records your approval of the pilot (pilot_accepted.json, with
 fingerprints of the generator and evaluator prompts: change either and a new pilot is needed).
@@ -7,7 +7,7 @@ fingerprints of the generator and evaluator prompts: change either and a new pil
 Why:       the questions reach clients. A script checks what agents get wrong (every mapping row asked for every role
            its area allows, real Playbook actions, roles and producer flags) before
            anything is stored, and says when a bank no longer matches the mapping.
-Called by: record_bank.py (ai-questions, ai-evidence, ai-assemble, ai-accept-pilot), sheet_io.py (the question
+Called by: record_bank.py (ai-questions, ai-assemble, ai-accept-pilot), sheet_io.py (the question
            sheets), check_freshness.py (bank completeness, pilot status)
 Input:     data/ai/mapping.json, data/ai/question_rules.json, data/ai/scope_rules.json, the parsed AI RMF core
 Output:    data/ai/banks/question_bank_ai_rmf_<foundation|areas>.json
@@ -86,13 +86,10 @@ def bank_freshness(bank: str, doc: dict, inp: dict) -> tuple[bool, str]:
 def check_question(tag: str, sid: str, q, bank: str, inp: dict, ctx: dict) -> list[str]:
     """Problems of one question (fields, refs, roles, flags; area bank: the rows it covers)."""
     need = {"question_text", "playbook_refs", "roles", "producer_flags"} | ({"rows"} if bank == "areas" else set())
-    optional = {"evidence_prompt"} | ({"needs_areas"} if bank == "foundation" else set())
+    optional = {"needs_areas"} if bank == "foundation" else set()
     if not isinstance(q, dict) or not need <= set(q) <= need | optional:
         return [f"{tag}: fields must be exactly {sorted(need)} (and optionally {sorted(optional)})"
                 + (f"; diff {sorted(set(q) ^ need)}" if isinstance(q, dict) else "")]
-    if "evidence_prompt" in q and (not isinstance(q["evidence_prompt"], str)
-                                   or len(q["evidence_prompt"].strip()) < MIN_QUESTION_CHARS):
-        return [f"{tag}: evidence_prompt must be text of at least {MIN_QUESTION_CHARS} characters"]
     if not all(isinstance(q[k], list) for k in need - {"question_text"}):
         return [f"{tag}: {sorted(need - {'question_text'})} must be lists"]
     errors = []
@@ -200,57 +197,6 @@ def validate_questions(data, bank: str, inp: dict, ctx: dict) -> list[str]:
     return errors
 
 
-EVIDENCE_MAX_CHARS = TEXT_LIMITS["evidence_max_chars"]
-
-
-def evidence_bank_path(bank: str) -> Path:
-    """The bank file the evidence pass writes to: an AI RMF bank (foundation, areas) or the External AI bank."""
-    return AI_BANK_EXTERNAL if bank == "external" else ai_bank_path(bank, AI_BANKS)
-
-
-def evidence_targets(bank: str) -> dict[tuple[str, int], dict]:
-    """{(subcategory, question number 1-based): question} for the bank's questions with no evidence_prompt yet."""
-    doc = load_json(evidence_bank_path(bank), f"{bank} bank")
-    return {(sid, n): q for sid, e in doc["subcategories"].items() for n, q in enumerate(e.get("questions") or [], 1)
-            if not q.get("evidence_prompt")}
-
-
-def validate_evidence(data, review, bank: str) -> list[str]:
-    """The evidence writer's file {subcategory: {"<question number>": "evidence prompt"}}, only for questions with no
-    evidence_prompt yet, and the evidence evaluator's verdicts [{subcategory_id, question_number, verdict, reason}], one
-    per written prompt."""
-    if not isinstance(data, dict) or not data:
-        return ["the file must be a non-empty JSON object {subcategory: {question number: evidence prompt}}"]
-    targets, errors, written = evidence_targets(bank), [], set()
-    for sid, per in data.items():
-        if not isinstance(per, dict) or not per:
-            errors.append(f"{sid}: must map question numbers to evidence prompts")
-            continue
-        for n, text in per.items():
-            key = (sid, int(n)) if str(n).isdigit() else None
-            if key not in targets:
-                errors.append(f"{sid} question {n}: not a {bank} bank question without an evidence prompt")
-            elif not isinstance(text, str) or not MIN_QUESTION_CHARS <= len(text.strip()) <= EVIDENCE_MAX_CHARS:
-                errors.append(f"{sid} question {n}: evidence prompt must be {MIN_QUESTION_CHARS} to "
-                              f"{EVIDENCE_MAX_CHARS} characters")
-            else:
-                written.add(key)
-    if not isinstance(review, list):
-        return errors + ["--review must be the evaluator's JSON list of verdicts"]
-    got = []
-    for v in review:
-        key = (v.get("subcategory_id"), v.get("question_number")) if isinstance(v, dict) else None
-        got.append(key)
-        if key not in written:
-            errors.append(f"verdict {v!r}: not an evidence prompt in this file")
-        elif v.get("verdict") not in ("pass", "fail") or (v["verdict"] == "fail" and not str(v.get("reason", "")).strip()):
-            errors.append(f"verdict {key}: must be pass or fail, and a fail needs a reason")
-    if sorted(written) != sorted(k for k in got if k in written) or len(got) != len(set(got)):
-        errors.append(f"the review needs exactly one verdict per written evidence prompt "
-                      f"(missing {sorted(written - set(got))})")
-    return errors
-
-
 def human_decided(data, args) -> list[str]:
     """A subcategory a person decided in the review sheet is not overwritten by agent output unless --replace-human."""
     path = ai_bank_path(args.bank, AI_BANKS)
@@ -309,7 +255,7 @@ def question_sheet_rows(bank: str, doc: dict, inp: dict) -> list[dict]:
                 "needs_areas": q.get("needs_areas", []),
                 "producer_flags": q["producer_flags"], "question_text": q["question_text"],
                 "playbook_refs": q["playbook_refs"],
-                "evidence_prompt": q.get("evidence_prompt", ""), "status": status,
+                "status": status,
                 "review_reason": reason, "decided_by": entry.get("decided_by", "agent")})
     return lines
 
@@ -338,7 +284,6 @@ def questions_from_sheet(bank: str, lines: list[dict], doc: dict, inp: dict) -> 
     data, changed = {}, []
     for sid, sub_lines in by_sub.items():
         old = review_view(bank, doc["subcategories"][sid], sid, ctx)
-        old_evidence = {q["question_text"]: q["evidence_prompt"] for q in old["questions"] if q.get("evidence_prompt")}
         qs = []
         for ln in sub_lines:
             q = {"question_text": ln["question_text"], "playbook_refs": ln["playbook_refs"],
@@ -347,9 +292,6 @@ def questions_from_sheet(bank: str, lines: list[dict], doc: dict, inp: dict) -> 
                 q["rows"] = [row_id(a, sid) for a in ln["areas"]]
             elif ln.get("needs_areas"):
                 q["needs_areas"] = ln["needs_areas"]
-            evidence = str(ln.get("evidence_prompt") or "").strip() or old_evidence.get(ln["question_text"])
-            if evidence:   # a blank cell keeps what the bank has for the same question
-                q["evidence_prompt"] = evidence
             qs.append(q)
         parts = reason_from_lines(sub_lines)
         status = "needs_human_review" if parts else "pass"
@@ -525,24 +467,6 @@ def store_questions(data: dict, args, inp: dict) -> tuple[Path, str]:
     questions = sum(len(e["questions"]) for e in bank["subcategories"].values())
     return path, (f"{args.bank} bank: recorded {len(data)} subcategories; bank has "
                   f"{len(bank['subcategories']) - review} passed, {review} needing human review, {questions} questions")
-
-
-def store_evidence(data: dict, args, inp: dict) -> tuple[Path, str]:
-    """Store the evidence lines the evaluator passed in their bank; returns (path, summary)."""
-    review = load_json(Path(args.review), "review file")
-    failed = {(v["subcategory_id"], v["question_number"]) for v in review if v["verdict"] == "fail"}
-    path = evidence_bank_path(args.bank)
-    bank = load_json(path, path.name)
-    stored = 0
-    for sid, per in data.items():
-        for n, text in per.items():
-            if (sid, int(n)) not in failed:   # a failed prompt is not stored: the generic line stays for it
-                bank["subcategories"][sid]["questions"][int(n) - 1]["evidence_prompt"] = text.strip()
-                stored += 1
-    path.write_text(json.dumps(bank, indent=2, ensure_ascii=False))
-    left = len(evidence_targets(args.bank))
-    return path, (f"{args.bank} bank: {stored} evidence prompts stored, {len(failed)} failed the check (not "
-                  f"stored); {left} questions still without one. Refresh the review sheet (sheet_io.py export).")
 
 
 # ── Your approval of the pilot ──────────────────────────────────────────────

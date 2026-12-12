@@ -311,7 +311,7 @@ def ai_rows(profile: dict, rules: dict, banks: dict, layout: dict, names: dict, 
                            picked[0][0]["question_text"],
                            [q["question_text"] + (f" [{tags(c)}]" if c and len(union) > 1 else "")
                             for (q, _), c in zip(picked[1:], covered[1:])],
-                           picked[0][0].get("evidence_prompt", ""),
+                           "",
                            [i for i in impact_order if i in ({i for a in union for i in area_impacts[a]} if b == "areas"
                                                                 else set(impact_order))],
                            rules["default_type"], rules["review_flag"] if rec["status"] == "needs_human_review" else "",
@@ -387,10 +387,12 @@ def pick_ai(run_dir: Path, ev) -> tuple[list, list, str]:
 # ── External AI: every question, for every client ─────────────────────────
 
 def pick_external(run_dir: Path, ev) -> tuple[list, list, str]:
-    inputs = [AI_BANK_EXTERNAL, AI_QUESTIONNAIRE_ROWS]
+    inputs = [AI_BANK_EXTERNAL, AI_QUESTIONNAIRE_ROWS, SCOPE_RULES, CSF_CORE]
     if not AI_BANK_EXTERNAL.is_file():
         ev.fail(f"[pick_questions] ERROR: {AI_BANK_EXTERNAL} not found. Run /build-ai-bank first.", inputs)
     layout = json.loads(AI_QUESTIONNAIRE_ROWS.read_text())["external"]
+    frames = json.loads(SCOPE_RULES.read_text())["frames"]
+    core = {s["subcategory_id"]: s for s in json.loads(CSF_CORE.read_text())["subcategories"]}
     rows, not_asked = [], []
     for sid, e in json.loads(AI_BANK_EXTERNAL.read_text())["subcategories"].items():
         if not e.get("questions") or e.get("status") != "pass":
@@ -398,7 +400,8 @@ def pick_external(run_dir: Path, ev) -> tuple[list, list, str]:
             continue
         questions = e["questions"]
         spec = layout.get(sid) or {   # not in the layout yet (tests/check_data.py fails on it): the bank's questions
-            "short_name": sid, "question": questions[0]["question_text"], "show": questions[0].get("evidence_prompt", ""),
+            "short_name": sid, "question": questions[0]["question_text"],
+            "show": "; ".join(csf_evidence_prompt(core.get(sid, {}), frames).split("\n")),
             "bullets": [{"text": q["question_text"]} for q in questions[1:]]}
         rows.append({**row(sid, [sid], sid.split(".")[0], spec["short_name"], spec["question"],
                            [b["text"] for b in spec["bullets"]], spec["show"], e["impact"], "full_discovery", "",

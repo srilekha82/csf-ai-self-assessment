@@ -174,9 +174,17 @@ class SampleRoadmap(unittest.TestCase):
                          [(1, 1), (1, 1), (0, 1), (0, 0)])
         self.assertEqual(sum(c["y"] > 0 for c in ai.values()), 11)
         grey = self.rules["style"]["level_colours"]["none"]
-        self.assertEqual(report.share_colour(0, 0, self.rules), grey)
-        self.assertEqual(report.share_colour(1, 1, self.rules), self.rules["style"]["level_colours"]["4"])
-        self.assertEqual(report.share_colour(0, 1, self.rules), self.rules["style"]["level_colours"]["1"])
+        bands = self.rules["roadmap"]["heatmap"]["share_colours"]
+        self.assertEqual(report.share_colour(0, 0, "#4BB2E0", self.rules), grey)
+        self.assertEqual(report.share_colour(1, 1, "#4BB2E0", self.rules), report.shade("#4BB2E0", bands[-1]["shade"]))
+        self.assertEqual(report.share_colour(0, 1, "#4BB2E0", self.rules), report.shade("#4BB2E0", bands[0]["shade"]))
+        self.assertEqual(report.shade("#4BB2E0", 0), "#4BB2E0")                         # the function's own colour
+        self.assertEqual((report.shade("#4BB2E0", 1), report.shade("#4BB2E0", -1)), ("#FFFFFF", "#000000"))
+        darker = [sum(int(report.shade("#4BB2E0", b["shade"])[i:i + 2], 16) for i in (1, 3, 5)) for b in bands]
+        self.assertEqual(darker, sorted(darker, reverse=True))                         # more reached: darker
+        csf_colour = {f["id"]: f["colour"] for f in self.profiles["csf"]["functions"]}["PR"]
+        self.assertIn(report.share_colour(*[(c["x"], c["y"]) for k, c in csf.items() if k == ("PR.AA", 1)][0],
+                                          csf_colour, self.rules), report.heatmap_svg(self.profiles["csf"], csf, self.rules))
         svg = report.heatmap_svg(self.profiles["csf"], csf, self.rules)
         self.assertEqual(svg.count('class="cell" '), 16)
         self.assertEqual(svg.count('class="cell empty"'), 4 * len(self.profiles["csf"]["categories"]) - 16)

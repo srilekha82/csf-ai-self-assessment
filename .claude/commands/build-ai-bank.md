@@ -71,17 +71,6 @@ Per batch (`<b>` = `foundation` or `areas`, `<t>` = batch tag):
 `.venv/bin/python ./scripts/check_freshness.py --ai-bank`: `bank foundation` and `bank areas` must be `current`;
 `incomplete` names what is left: back to Step 4 for those.
 
-### Step 5b — Evidence lines (only questions without one)
-Per bank (`foundation`, then `areas`):
-1. `.venv/bin/python ./scripts/prepare_ai_bank.py evidence <b>` → `work/evidence_input_<b>.json` (0: nothing to do).
-2. **Writer:** `prompts/ai_rmf_evidence_writer.md` with the input → `work/evidence_<b>.json` (split the area bank by
-   function if the input is large).
-3. **Evaluator:** `prompts/ai_rmf_evidence_evaluator.md` with the input and the writer's file →
-   `work/evidence_<b>_eval.json`.
-4. `.venv/bin/python ./scripts/record_bank.py ai-evidence <b> data/ai/bank_build/work/evidence_<b>.json \
-   --review data/ai/bank_build/work/evidence_<b>_eval.json --model <writer model id> --session "evaluator=<model id>"`.
-   One pass, no revision. Then export the bank's review sheet.
-
 ## Step 6 — External AI questions (only when the `bank external` line is not current)
 Threats are the user's (`questions_external.xlsx`); agents write only questions. If the gate names subcategories,
 use the `--ids` it names (or `--all`); otherwise `--missing`.

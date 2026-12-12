@@ -190,7 +190,7 @@ How it works, with a worked example (AI area → AI RMF statement → question):
   CSF sheet or ISO 27001 covers.
 - **Ask about practice, not checkboxes** (how, who, how often, what evidence). A policy is asked as practice: where it
   is kept and how people learn about it.
-- **Sources:** the Playbook sets what good looks like; the AI RMF questions and their evidence lines come from it only.
+- **Sources:** the Playbook sets what good looks like; the AI RMF questions come from it only.
   OWASP LLM Top 10 is not a source. A source is used only if its licence lets this repository share what is built
   from it.
 - **The maintainer rebuilds a bank when a source it was built from changed, or when it passes its age limit.** Editing a
@@ -219,8 +219,7 @@ CSF outcome. Every organisation gets it, whether it uses AI or not.
 - **The threat and its impact are a person's decision;** agents write only the questions, from the threat (one, or two when the threat
   holds two practices). A threat an agent seeds or carries over is stored as `needs_human_review`, and no question is
   written from it until a person sets it pass in the review sheet.
-- **Each bank question has its own evidence line** (what shows the practice changed for the threat),
-  written by the evidence pass of `/build-ai-bank` and checked by a second agent, as on the AI RMF sheet (decided by the
-  user 2026-12-02); the client run keeps it in the draft. The sheet's row shows the row's "Show:" line
-  (`questionnaire_rows.json`) and its short threat name; the long threat is in the Read me.
+- **What to show comes from the row, not the bank:** the sheet's row shows the row's "Show:" line
+  (`questionnaire_rows.json`) and its short threat name; the long threat is in the Read me. For a subcategory with
+  no row yet, the Show line is NIST's implementation examples.
 - **A client run asks every reviewed question;** there is no intake filter, and nothing still needing review is asked.

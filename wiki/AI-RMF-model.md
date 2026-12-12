@@ -115,9 +115,9 @@ Two banks of every possible question; a client run only filters them.
   releasing AI. Questions ask about practice (how, who, how often, what evidence), never "do you have a policy".
 - **No gap rule:** every AI question is `full_discovery` and asks what is done for AI, so it never repeats the CSF
   sheet or ISO 27001.
-- **Evidence lines:** each question may carry its own, written and checked in the build. The client sees the Show
-  line of its row in `questionnaire_rows.json`; a question's own line is shown only for a subcategory the layout has
-  no row for yet (a bank rebuilt since; the data check fails until the layout is updated).
+- **Show lines:** what the client is asked to show is the Show line of its row in `questionnaire_rows.json`. Bank
+  questions have none; a subcategory the layout has no row for yet (a bank rebuilt since; the data check fails until
+  the layout is updated) is asked with a blank Show line.
 - How bank questions become one row per subcategory with bullets and themes: `questionnaire_rows.json`
   ([The questionnaire](The-questionnaire.md#how-rows-are-built)).
 

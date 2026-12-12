@@ -185,44 +185,6 @@ class Recording(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn(f"mapping rows changed since written: {sid}", text)
 
-    def test_evidence_prompts_are_added_to_bank_questions_once_checked(self):
-        sid = "MEASURE 2.8"                                           # two questions (roles differ by area)
-        good = {sid: {"status": "pass", "turns": 1, "questions": self.area_questions(sid)}}
-        self.assertEqual(self.run_mode("questions", good, "areas"), 0)
-        path = R.AI_BANKS / "question_bank_ai_rmf_areas.json"
-        n = len(good[sid]["questions"])
-        text = "The intended-use record for one AI system, who owns it, and the list of AI systems it covers."
-
-        def go(data, review):
-            f, rv = self.tmp / "evidence.json", self.tmp / "evidence_review.json"
-            f.write_text(json.dumps(data))
-            rv.write_text(json.dumps(review))
-            a = argparse.Namespace(file=str(f), bank="areas", review=str(rv), model="m", session=None, prompt=None)
-            try:
-                R.record_ai("evidence", a)
-                return 0
-            except SystemExit as e:
-                return e.code
-        ok = [{"subcategory_id": sid, "question_number": 1, "verdict": "pass", "reason": ""}]
-        for name, data, review in (("unknown question", {sid: {"99": text}}, ok),
-                                   ("too short", {sid: {"1": "Records."}}, ok),
-                                   ("no verdict", {sid: {"1": text}}, []),
-                                   ("fail without reason", {sid: {"1": text}}, [dict(ok[0], verdict="fail")])):
-            self.assertEqual(go(data, review), 1, name)
-        data = {sid: {str(k): text for k in range(1, n + 1)}}
-        review = [dict(ok[0], question_number=k) for k in range(1, n + 1)]
-        self.assertGreater(n, 1)
-        review[-1] = dict(review[-1], verdict="fail", reason="Check 2: generic.")
-        self.assertEqual(go(data, review), 0)
-        qs = json.loads(path.read_text())["subcategories"][sid]["questions"]
-        self.assertEqual(qs[0]["evidence_prompt"], text)                  # a passing prompt is stored
-        self.assertNotIn("evidence_prompt", qs[-1])                       # a failing one is not
-        self.assertEqual(go({sid: {"1": text + " Again."}}, ok), 1)       # never overwrites an evidence prompt
-        P.AI_BANKS = R.AI_BANKS
-        doc = json.loads(P.prepare_evidence(self.inp, "areas").read_text())
-        self.assertEqual([q["number"] for q in doc["items"].get(sid, {}).get("questions", [])],
-                         [n])                                             # only questions still without one
-
     def test_prepare_batch_areas(self):
         P.mapping_status = lambda: (True, "accepted")
         out = P.prepare_batch(self.inp, "areas", [], None, True, "t")
@@ -430,12 +392,11 @@ class Scope(unittest.TestCase):
         self.assertEqual(r["impact"], [i for i in order if i in impacts])          # what its areas' failures hit
         self.assertTrue(all(p["rows"] == [] for p in json.loads((self.run / "ai_rows.json").read_text())[0]["picked"]))
 
-    def test_a_row_the_layout_lacks_shows_its_first_questions_evidence_line(self):
-        doc = json.loads(self.banks["areas"].read_text())
-        doc["subcategories"]["MEASURE 2.8"]["questions"][0]["evidence_prompt"] = "An extract of the agent action log."
-        self.banks["areas"].write_text(json.dumps(doc))
+    def test_a_row_the_layout_lacks_asks_its_bank_questions_with_no_show_line(self):
         self.assertEqual(self.go(self.profile()), 0)
-        self.assertEqual(self.rows()["MEASURE 2.8"]["show"], "An extract of the agent action log.")
+        r = self.rows()["MEASURE 2.8"]
+        self.assertEqual(r["show"], "")
+        self.assertTrue(r["question"])
 
     def test_a_shared_question_covers_only_the_clients_areas(self):
         self.assertEqual(self.go(self.profile(ai_areas=["invisible_usage", "input", "output", "agent"])), 0)

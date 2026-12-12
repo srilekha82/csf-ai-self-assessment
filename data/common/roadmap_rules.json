@@ -1,5 +1,5 @@
 {
-  "description": "Rules and texts for the roadmap and the reports (roadmap.py, report.py). priority_order: the priorities, most urgent first. phases: the phase list in order (id, label) and the first phase of each priority; a subcategory's later steps go one phase on each, the last phase holds the rest. top_gaps: how many gaps the hub's key points list; hub_list_max: how many lines any other hub list shows before the rest folds away. dependency_rules: for the dependency tree (data/common/dependencies.json, scripts/dependencies.py): sources, the texts a NIST-stated link may quote (core_field: a field of the AI RMF core for the subcategories under either side; template, document: the whole file named by a config.py path); govern, each framework's GOVERN function, whose links are parallel by default; max_listed, how many ids a path line lists before 'and n more'. external_ai: how an External AI step builds on its own CSF outcome, the control that counters the threat (External AI steps take no part in the tree's links). heatmap: the share of a cell (x of y) at or above which each level colour is used. detail_columns: the profile columns shown when a row is clicked, as keys of scoring_rules.json profile_columns. texts: the fixed wording on the pages (external_step_*: the roadmap step of an External AI answer below its outcome's target).",
+  "description": "Rules and texts for the roadmap and the reports (roadmap.py, report.py). priority_order: the priorities, most urgent first. phases: the phase list in order (id, label) and the first phase of each priority; a subcategory's later steps go one phase on each, the last phase holds the rest. top_gaps: how many gaps the hub's key points list; hub_list_max: how many lines any other hub list shows before the rest folds away. dependency_rules: for the dependency tree (data/common/dependencies.json, scripts/dependencies.py): sources, the texts a NIST-stated link may quote (core_field: a field of the AI RMF core for the subcategories under either side; template, document: the whole file named by a config.py path); govern, each framework's GOVERN function, whose links are parallel by default; max_listed, how many ids a path line lists before 'and n more'. external_ai: how an External AI step builds on its own CSF outcome, the control that counters the threat (External AI steps take no part in the tree's links). heatmap: the share of a cell (x of y) at or above which each shade is used, in the colour of the cell's function (report_style.json function_colours): shade above 0 mixes it with white by that much, below 0 with black, 0 is the colour itself (a cell fully reached matches its function band). detail_columns: the profile columns shown when a row is clicked, as keys of scoring_rules.json profile_columns. texts: the fixed wording on the pages (external_step_*: the roadmap step of an External AI answer below its outcome's target).",
   "priority_order": ["Critical", "High", "Medium", "Low"],
   "phases": {
     "order": [
@@ -26,10 +26,10 @@
   },
   "heatmap": {
     "share_colours": [
-      {"from": 0, "level_colour": "1"},
-      {"from": 0.34, "level_colour": "2"},
-      {"from": 0.67, "level_colour": "3"},
-      {"from": 1, "level_colour": "4"}
+      {"from": 0, "shade": 0.85},
+      {"from": 0.34, "shade": 0.6},
+      {"from": 0.67, "shade": 0.3},
+      {"from": 1, "shade": 0}
     ]
   },
   "detail_columns": {

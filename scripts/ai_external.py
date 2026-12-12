@@ -16,9 +16,7 @@ Output:    data/ai/banks/question_bank_external.json
 A bank entry: `threat` (decided by a person: what AI outside changes for this outcome), `impact` (decided by a person:
 what the threat hits in the organisation, one or more of question_rules.json definitions.impacts; process = a business process or
 application must change), and, once generated, `questions` [{question_text}], `status`, `turns`, `review_reasons`, `decided_by`. An entry with no
-questions yet is waiting for /build-ai-bank. Each question gets its own evidence_prompt (what to ask the client to
-show, written by the evidence pass of /build-ai-bank and checked by a second agent); the client sees it as Evidence
-Required. Until it has one, NIST's implementation examples for the subcategory are shown instead.
+questions yet is waiting for /build-ai-bank. The client's Show line is the row's in questionnaire_rows.json.
 
 Terms (needs human review, decided by a person): see wiki/Glossary.md.
 """
@@ -70,13 +68,10 @@ def check_questions(sid: str, qs, r: dict) -> list[str]:
         return [f"{sid}: questions must be a list of {r['questions']['min']} to {r['questions']['max']}"]
     errors = []
     for n, q in enumerate(qs, 1):
-        if not isinstance(q, dict) or not {"question_text"} <= set(q) <= {"question_text", "evidence_prompt"}:
-            errors.append(f"{sid}#{n}: a question has question_text and, once written, an evidence_prompt")
+        if not isinstance(q, dict) or set(q) != {"question_text"}:
+            errors.append(f"{sid}#{n}: a question has question_text only")
         elif not isinstance(q["question_text"], str) or len(q["question_text"].strip()) < r["min_chars"]:
             errors.append(f"{sid}#{n}: question_text shorter than {r['min_chars']} characters")
-        elif "evidence_prompt" in q and (not isinstance(q["evidence_prompt"], str)
-                                         or len(q["evidence_prompt"].strip()) < r["min_chars"]):
-            errors.append(f"{sid}#{n}: evidence_prompt shorter than {r['min_chars']} characters")
     texts = [str(q.get("question_text", "")).strip().lower() for q in qs if isinstance(q, dict)]
     if len(set(texts)) != len(texts):
         errors.append(f"{sid}: the same question_text twice")
@@ -206,7 +201,6 @@ def sheet_rows(doc: dict) -> list[dict]:
         for n, q in enumerate(e.get("questions") or [None], 1):
             own = "\n".join(filter(None, [reasons.get(str(n)), WHOLE + reasons["0"] if "0" in reasons else ""]))
             lines.append({**base, "q": str(n) if q else "", "question_text": q["question_text"] if q else "",
-                          "evidence_prompt": (q or {}).get("evidence_prompt", ""),
                           "status": "needs_human_review" if own else "pass", "review_reason": own})
     return lines
 
@@ -236,13 +230,7 @@ def from_sheet(lines: list[dict], doc: dict) -> tuple[dict, list[str], int]:
         impact = list(impacts.pop())
         problems += entry_problems(sid, {"threat": threat, "impact": impact}, active, r)
         asked = [ln for ln in sub_lines if str(ln["question_text"] or "").strip()]
-        old_evidence = {q["question_text"]: q["evidence_prompt"]
-                        for q in (doc["subcategories"].get(sid) or {}).get("questions") or [] if q.get("evidence_prompt")}
-        qs = []
-        for ln in asked:   # a blank Evidence prompt cell keeps what the bank has for the same question
-            text = str(ln["question_text"]).strip()
-            evidence = str(ln.get("evidence_prompt") or "").strip() or old_evidence.get(text)
-            qs.append({"question_text": text, **({"evidence_prompt": evidence} if evidence else {})})
+        qs = [{"question_text": str(ln["question_text"]).strip()} for ln in asked]
         if qs:
             problems += check_questions(sid, qs, r)
         parts = reason_from_lines(asked or sub_lines[:1])

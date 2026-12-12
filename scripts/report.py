@@ -87,15 +87,22 @@ def heatmap_cells(profile: dict) -> dict:
     return cells
 
 
-def share_colour(x: int, y: int, rules: dict) -> str:
-    style = rules["style"]["level_colours"]
+def shade(colour: str, amount: float) -> str:
+    """The colour mixed with white (amount above 0) or black (below 0) by that share; 0 is the colour itself."""
+    rgb = [int(colour.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)]
+    end = 255 if amount > 0 else 0
+    return "#" + "".join(f"{round(c + (end - c) * abs(amount)):02X}" for c in rgb)
+
+
+def share_colour(x: int, y: int, base: str, rules: dict) -> str:
+    """A cell's fill: a shade of its function's colour (base) by the share x / y it has reached; grey when y is 0."""
     if not y:
-        return style["none"]
-    share, colour = x / y, style["1"]
+        return rules["style"]["level_colours"]["none"]
+    share, amount = x / y, None
     for band in rules["roadmap"]["heatmap"]["share_colours"]:
         if share >= band["from"]:
-            colour = style[band["level_colour"]]
-    return colour
+            amount = band["shade"]
+    return shade(base, amount if amount is not None else rules["roadmap"]["heatmap"]["share_colours"][0]["shade"])
 
 
 def ink(background: str) -> str:
@@ -199,7 +206,7 @@ def heatmap_svg(profile: dict, cells: dict, rules: dict) -> str:
         mid = (a0 + a1) / 2
         for lvl in range(1, 5):
             c = cells[(cat["id"], lvl)]
-            fill = share_colour(c["x"], c["y"], rules)
+            fill = share_colour(c["x"], c["y"], colours.get(cat["function"], "#888888"), rules)
             label = texts["cell"].format(x=c["x"], y=c["y"])
             title = f'{texts["cell_title"].format(category=cat["id"], level=lvl)}: {label}'
             path = sector_path(r0 + (lvl - 1) * ring, r0 + lvl * ring, a0, a1)
@@ -235,11 +242,15 @@ def function_legend(profile: dict) -> str:
                    for f in profile["functions"])
 
 
-def share_legend(rules: dict) -> str:
+def share_legend(profile: dict, rules: dict) -> str:
+    """One swatch per share band, split into the band's shade of every function's colour."""
     texts, lc = rules["roadmap"]["texts"], rules["style"]["level_colours"]
+    colours = [f["colour"] for f in profile["functions"]] or ["#888888"]
+    step = 100 / len(colours)
     items = [f'<span><span class="swatch" style="background:{lc["none"]}"></span>{esc(texts["no_share"])}</span>']
     for band in rules["roadmap"]["heatmap"]["share_colours"]:
-        items.append(f'<span><span class="swatch" style="background:{lc[band["level_colour"]]}"></span>'
+        stops = ", ".join(f"{shade(c, band['shade'])} {i * step:.0f}% {(i + 1) * step:.0f}%" for i, c in enumerate(colours))
+        items.append(f'<span><span class="swatch" style="background:linear-gradient(90deg, {stops})"></span>'
                      f'{esc(texts["share"].format(**{"from": round(band["from"] * 100)}))}</span>')
     return "".join(items)
 
@@ -460,7 +471,7 @@ def make_report(run_dir, rules: dict) -> dict:
         page = fill((TEMPLATES / "framework.html").read_text(), **common,
                     framework=esc(rm["texts"]["framework"][f]), hub=esc(names["hub"]), profile=esc(paths[f].name),
                     heatmap=heatmap_svg(profiles[f], cells, rules), function_legend=function_legend(profiles[f]),
-                    share_legend=share_legend(rules), roadmap=roadmap_html(f, steps, rules),
+                    share_legend=share_legend(profiles[f], rules), roadmap=roadmap_html(f, steps, rules),
                     data=page_data(profiles[f], cells, plan_data(f, steps, rules), rules), script=(TEMPLATES / "report.js").read_text())
         (out_dir / names[f]).write_text(page)
         written.append(out_dir / names[f])
