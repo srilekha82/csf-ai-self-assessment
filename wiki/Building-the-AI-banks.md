@@ -25,7 +25,6 @@ flowchart TD
     U1 --> PB["prepare_ai_bank.py batch"]:::script --> AQ["agents: question generator + evaluator"]:::agent
     AQ --> RQ["record_bank.py ai-assemble + ai-questions"]:::script --> BANKS([foundation and areas banks]):::file
     BANKS --> U2["you: review the pilot, accept"]:::you
-    BANKS --> PE["prepare_ai_bank.py evidence"]:::script --> AE["agents: evidence writer + evaluator"]:::agent --> RE["record_bank.py ai-evidence"]:::script --> BANKS
 
     U3["you: decide each threat in questions_external.xlsx"]:::you --> PX["prepare_ai_bank.py external"]:::script
     PX --> AX["agents: question generator + evaluator"]:::agent --> RX["record_bank.py ai-assemble --kind external + ai-external"]:::script --> EXT([External AI bank]):::file
@@ -66,14 +65,13 @@ Two banks, foundation and areas, in batches (one per AI RMF function, or the sub
   new pilot.
 - Questions you edited in the review sheet are stored as decided by a person and never overwritten by an agent.
 
-## Evidence lines
-For questions without one: a writer agent writes the line, an evaluator checks it, `record_bank.py ai-evidence` stores
-it. One pass only: a failed line is not stored, and the question has none. The client sees its row's Show line
-(`questionnaire_rows.json`).
+## Show lines
+Bank questions carry no evidence line. What the client is asked to show is the "Show:" line of its row in
+`questionnaire_rows.json`, written with the row.
 
 ## External AI
 You decide each threat and its impact in `questions_external.xlsx`; agents write questions only for threats set to
-pass, then their evidence lines.
+pass.
 
 ## What needs redoing
 - `check_freshness.py --ai-bank` prints one line per stage (parsed sources, each bank, pilot, AI areas, mapping):

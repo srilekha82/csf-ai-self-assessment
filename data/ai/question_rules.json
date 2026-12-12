@@ -60,7 +60,6 @@
     },
     "text": {
       "min_chars": 30,
-      "evidence_max_chars": 400,
       "threat_min_chars": 30
     }
   }

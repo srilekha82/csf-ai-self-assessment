@@ -47,7 +47,8 @@ What to act on first, then the picture; each list is one line per outcome. Top t
 ## The heatmap tab
 A circular heatmap: a slice per category, grouped by function in the NIST colours; rings are levels 1 (inside) to 4.
 A cell is "x of y": y is the category's included outcomes whose target reaches that level, x those at it today. The
-colour is x / y on the level scale (`roadmap_rules.json` `heatmap.share_colours`); grey when y is 0. Clicking a cell
+colour is a shade of the function's colour (the slice's outer band): the larger x / y, the darker
+(`roadmap_rules.json` `heatmap.share_colours`); grey when y is 0. Clicking a cell
 lists its outcomes (current, target, gap, priority; a tick marks those there today); clicking one opens the outcome's
 window: its roadmap steps, if any, and the profile columns in `detail_columns` (keys of `scoring_rules.json`
 `profile_columns`).

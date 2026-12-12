@@ -1,34 +1,30 @@
 # TODO
 
-## Done
-Stage 1 (questionnaire), Stage 2 (scoring), Stage 3 (reports) and the roadmap's dependency tree are built
-and merged; git history and the closed PRs hold how they got there.
+| # | Item | What | Days |
+|---|---|---|---|
+| 1 | Report: priority and heatmap | Split exposure (sets target) from priority (exposure adjusted by gap); AI foundation rows not set by one system; a warning when one priority dominates. Heatmap shades in NIST's colours: CSF has NIST's function colours. As far as I know NIST doesn't publish an AI RMF palette, so pick one and say it's yours. *Heatmap cells are now shades of their function's colour; still open: the AI RMF palette (`report_style.json` says "as in NIST AI 100-1") and the rest.* | 1 |
+| 2 | Bank check and rebuild steps | Run check_freshness with the sources on your machine after the CIS removal and clean-ups; re-accept the pilot if asked. Write down the step after a rebuild: update questionnaire_rows.json for changed questions (or have an agent draft it, checked by check_data.py). Check whether the evidence-writer stage still feeds anything; if not, remove it. *Evidence-writer stage removed (it fed nothing the client sees).* | 0.5–1 |
+| 3 | Eval set and harness review aid | 20–30 items from the pilot with an agreement score; a "Changed" column on review sheets since the last accepted version | 1–1.5 |
+| 4 | Standalone local run and CI sample | No traceback without a terminal (--soa/--no-soa on new); a fresh-clone run on your machine; the sample company committed with expected outputs, rerun in CI | 1 |
+| 5 | Documentation | Written after 1–4: the client run; which steps need no Claude; rebuilding the banks (the customisable/fixed table); scripts listed as client run vs bank building; known limitations | 1–1.5 |
+| 6 | Hand-over basics and BOM | Pinned versions and Python version; bom.json (sources, banks, models, rule hashes) and an SBOM; v0.1 tag and changelog; issue templates; NOTICE after CIS; secret scanning and Dependabot | 0.5–1 |
+| 7 | User-friendly client run | Keep Python only. Simplest: run.py as a guided wizard (asks each step, shows status, opens the files). Heavier: a small local web form; not needed yet. | 0.5–1 |
+| 8 | Model-independent bank building | The driver: calls a model API with the existing prompts; provider and model as settings; pilot or eval set before trusting a new model | 1–2 |
+| 9 | Health report (optional) | One page: sources, bank status, open review items, tests, changes since release | 1 |
+| 10 | GitHub Pages | Exec cut using the sample, then share | 1–2 |
 
-## Docs: which steps need no Claude
-- Say in the wiki (and the command files where they list steps) which steps run with Python alone, with no Claude
-  session or agent: e.g. `record_bank.py ai-revalidate` after a rules edit (it only re-checks the saved mapping and
-  refreshes its fingerprints), `check_freshness.py`, the data checks. The client run's Python steps are in the wiki; the maintenance
-  steps above are left.
+Before hand-over: 1–6, about 5–7 days. Nice to have: 7–9. Sharing: 10.
 
-## Next
+## Notes for item 10 (GitHub Pages)
+For a lay reader, served from main, light to maintain. Ideas: why security matters more now (speed and scale;
+preventing and managing loss, balanced against doing business); what AI changes (faster attacks and analysis, always-on
+security); CSF as the foundation and how AI shifts priorities; what the tool is and is not (a self-check, not an
+official assessment); the stages; a worked example (kept in the wiki's AI RMF model page until then).
+
+## Parked
 - Test data: a generator of fictitious companies (`tests/generator/`), with outputs and their `truth.json` under
   `tests/fixtures/companies/<name>/`. The pipeline never imports it.
 - Proposed, not decided: reviewer overrides, a small overrides file in the run folder for priorities set by hand, kept
   across reruns.
-
-## GitHub Pages: later, its own session
-For a lay reader (executives, anyone), served from main; lightweight, easy to maintain and navigate (how it is built
-decided then). Ideas: why security always mattered and why more now (speed and scale; the question was never whether
-data can be stolen but how to prevent and manage it, balanced against doing business; roles change); what AI changes
-(faster attacks and analysis, man vs bot, always-on security); CSF as the foundation and how AI shifts priorities;
-what the tool is and is not (a self-check, not an official assessment); the stages (maturity questions, fill them,
-find the gaps, test control statements against your platforms, check for drift); a worked example (kept in the wiki's
-AI RMF model page until then).
-
-## Parked
-- Unit tests for each `compute_scope.py` state (today it is tested end to end, through `tests/check_picks.py`'s five
-  typical clients, and for its certification states).
-- With the prompt review: store review reasons in the AI banks as a list per question instead of one joined text
-  (removes about 40 lines of splitting and joining in `ai_questions.py`).
-- A small evaluation set (20–30 questions with known verdicts) to measure prompt changes; seed it from the pilot.
-- An agent-free driver script for the bank-build loops (an agent carries out the commands today).
+- Unit tests for each `compute_scope.py` state (today tested end to end through `tests/check_picks.py`).
+- Store review reasons in the AI banks as a list per question instead of one joined text.

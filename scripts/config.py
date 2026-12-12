@@ -67,7 +67,6 @@ AI_MAPPING_ACCEPTED = AI / "bank_build" / "mapping_accepted.json"   # written by
 # record_bank.py keeps a hash of the prompts an agent followed with what it handed in.
 AI_PROMPTS = {
     "questions": ["prompts/ai_rmf_question_generator.md", "prompts/ai_rmf_question_evaluator.md"],
-    "evidence": ["prompts/ai_rmf_evidence_writer.md", "prompts/ai_rmf_evidence_evaluator.md"],
     "external": ["prompts/ai_external_question_generator.md", "prompts/ai_external_question_evaluator.md"],
     "mapping": ["prompts/ai_rmf_mapping_drafter.md", "prompts/ai_rmf_mapping_evaluator.md"],
 }

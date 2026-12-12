@@ -9,5 +9,5 @@ refresh one, download it and save it here under the exact name below. SHA-256 va
 | `AI_RMF_Playbook.pdf` | https://airc.nist.gov/airmf-resources/playbook/ |
 | `NIST.AI.100-1.pdf` | https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf |
 
-`parse_ai_rmf_sources.py` turns the Playbook into `data/ai/ai_rmf_core.json`, which the AI RMF mapping, banks and
-evidence prompts are built from. Answering a questionnaire needs neither PDF.
+`parse_ai_rmf_sources.py` turns the Playbook into `data/ai/ai_rmf_core.json`, which the AI RMF mapping and banks
+are built from. Answering a questionnaire needs neither PDF.

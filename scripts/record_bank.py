@@ -38,8 +38,6 @@ ai_external.py)
                                             built_on to today (the age a client run checks), like a CSF rebuild
   ai-accept-pilot [--note T]                you approve the pilot questions (a new pilot is needed if the question
                                             prompts change)
-  ai-evidence <foundation|areas|external> <file> --review F
-                                            evidence lines the evaluator passed -> that bank   check: validate_evidence
 
 Related: prepare_ai_bank.py writes the AI agents' input; check_freshness.py reads the two approvals.
 Terms (AI area, mapping row, foundation): wiki/Glossary.md.
@@ -55,8 +53,8 @@ from config import (AI_AREAS, AI_BANK_EXTERNAL, AI_BANKS, AI_BUILD, AI_MAPPING, 
 from ai_bank_common import load_inputs, load_json  # noqa: E402
 import audit  # noqa: E402
 from ai_mapping import accept_mapping, mapping_inputs, revalidate, store_mapping, validate_mapping  # noqa: E402
-from ai_questions import (accept_pilot, assemble, human_decided, question_context, store_evidence,  # noqa: E402
-                          store_questions, validate_evidence, validate_questions)
+from ai_questions import (accept_pilot, assemble, human_decided, question_context,  # noqa: E402
+                          store_questions, validate_questions)
 from ai_external import (EXTERNAL_CHECKS, EXTERNAL_TURN_TWO_RECHECKS, store_external,  # noqa: E402
                          validate_external)
 
@@ -76,12 +74,10 @@ def record_ai(mode: str, args) -> None:
     else:
         validate = {"questions": lambda d: (validate_questions(d, args.bank, inp, question_context(inp))
                                             + human_decided(d, args)),
-                    "evidence": lambda d: validate_evidence(d, review, args.bank),
                     "external": lambda d: validate_external(d, getattr(args, "replace_human", False))}[mode]
-        store = {"questions": store_questions, "evidence": store_evidence,
-                 "external": store_external}[mode]
-        store_fn, extra = (lambda d: store(d, args, inp)), ({"review": review} if mode == "evidence" else None)
-        log_name = f"{mode}_{args.bank}" if mode in ("questions", "evidence") else mode
+        store = {"questions": store_questions, "external": store_external}[mode]
+        store_fn, extra = (lambda d: store(d, args, inp)), None
+        log_name = f"{mode}_{args.bank}" if mode == "questions" else mode
     audit.record_agent_output(
         log_path=AI_BUILD / "audit.jsonl", log_dir=AI_LOG_DIR, step=f"ai_{mode}",
         args={"file": args.file, "bank": getattr(args, "bank", None)}, file=args.file,
@@ -108,20 +104,16 @@ def parser() -> argparse.ArgumentParser:
         p.add_argument("--session", help="session reference, e.g. evaluator=<model id>")
 
 
-    for m in ("mapping", "questions", "evidence", "external"):
+    for m in ("mapping", "questions", "external"):
         p = sub.add_parser(f"ai-{m}")
         if m == "questions":
             p.add_argument("bank", choices=AI_QUESTION_BANKS)
-        if m == "evidence":
-            p.add_argument("bank", choices=[*AI_QUESTION_BANKS, "external"])
         p.add_argument("file")
         if m in ("questions", "external"):
             p.add_argument("--replace-human", action="store_true",
                            help="overwrite subcategories a person decided in the review sheet (only when they agreed)")
         if m == "mapping":
             p.add_argument("--review", help="the evaluator's last list of failures (rows stored as needs_human_review)")
-        if m == "evidence":
-            p.add_argument("--review", required=True, help="the evidence evaluator's verdicts")
         agent_args(p)
     p = sub.add_parser("ai-assemble")
     for name in ("gen1", "eval1", "gen2", "eval2"):

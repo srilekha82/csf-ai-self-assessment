@@ -26,7 +26,7 @@ Each CSF subcategory in the bank has:
 
 Both are a person's decision, in the review sheet. A threat an agent proposes is stored as needs human review, and no
 question is written from it until a person sets it to pass. Agents write only the questions (one, or two when the
-threat holds two practices) and each question's evidence line.
+threat holds two practices).
 
 ## Which CSF subcategories
 A list a person keeps (`external_ai_subcategories.json`): the CSF outcomes where AI outside changes
