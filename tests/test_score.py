@@ -322,6 +322,18 @@ class SectorFloor(unittest.TestCase):
         self.assertEqual(self.priority("")[:3:2], ("High", ""))
 
 
+class KeyImpact(unittest.TestCase):
+    """The sector's key impact raises a CSF row from High to Critical, never an AI RMF row."""
+
+    def test_only_csf_rows_are_raised_on_the_key_impact(self):
+        frozen()
+        rules = json.loads(score.SCORING_RULES.read_text())
+        intake = {"sector": "finance", "data_sensitivity": "regulated", "business_criticality": "week_or_more"}
+        answer = {"Data impact (Yes/No)": "Yes"}
+        self.assertEqual(score.impact_priority(answer, [], intake, rules, "csf")[0], "Critical")
+        self.assertEqual(score.impact_priority(answer, [], intake, rules, "ai_rmf")[0], "High")
+
+
 class PrefillCells(unittest.TestCase):
     """prefill.py saves what it wrote, by sheet, row and column, and adds to it on a rerun."""
 

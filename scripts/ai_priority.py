@@ -22,7 +22,8 @@ The rules (decided by the user 2026-12-14):
 - A usage reaches the AI areas its row names (ai_systems_sheet.json: the Area, `always`, the assets choice, `reach`);
   a legacy row, the areas marked Yes. A subcategory reached through those areas' mapping rows takes the highest level
   among the usages that reach it.
-- GOVERN and the foundation subcategories take the level most usages have (a tie: the higher), not the worst one.
+- GOVERN and the foundation subcategories take the level most usages have (a tie: the higher), not the worst one. A
+  usage on several rows (one per area) counts once, at its highest level.
 - No usage reaches it (or none is listed): no level here, so the row keeps its own impact priority.
 - The sector floor (priority.ai_systems.floor) raises rows reached through an area with the floor's impact, and its
   subcategories, to the sector's level.
@@ -108,8 +109,12 @@ def subcategory_levels(subcategories, usages: list[dict], sector: str, client_ar
 
     org = None
     if scored:
-        level = most_usages([lvl for _, lvl, _ in scored], rules)
-        org = (level, why_at(level, [(lvl, w) for _, lvl, w in scored]))
+        per_name = {}
+        for _, lvl, w in scored:
+            if w[1] not in per_name or rules["levels"].index(lvl) > rules["levels"].index(per_name[w[1]][0]):
+                per_name[w[1]] = (lvl, w)
+        level = most_usages([lvl for lvl, _ in per_name.values()], rules)
+        org = (level, why_at(level, list(per_name.values())))
     floor = rules["sector_floor"] if sector in rules["sector_floor"]["levels"] else None
     floor_level = floor["levels"][sector] if floor else None
     reached, client_areas = reach(ctx), set(client_areas)

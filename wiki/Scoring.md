@@ -31,7 +31,9 @@ Four levels: Critical, High, Medium, Low (`scoring_rules.json` `priority`).
   Medium, else Low); operations and systems from the shortest recovery time (minutes or hours High, a day to 3 days
   Medium, a week or more Low, none set Medium); people High in healthcare, manufacturing / OT and finance, else
   Medium. The highest wins; a row with no impact is Medium.
-- **The sector's key impact:** High there becomes Critical (healthcare and OT: people; finance and SaaS: data).
+- **The sector's key impact, CSF rows only:** High there becomes Critical (healthcare and OT: people; finance and
+  SaaS: data). AI RMF rows are not raised this way: the sector floor sets their minimum, and Critical comes from an
+  AI usage (`priority.key_impact_frameworks`).
 - **AI RMF rows of a client using AI:** the higher of this and the AI usage priority (`ai_priority.py`, from the AI
   usage sheet, a row whose name starts with "Example" skipped; [AI RMF model](AI-RMF-model.md), Priority). With no AI
   usage listed, the rows keep this priority and GOVERN 1.6 is lowered to 1 ("no AI usage listed in the AI usage

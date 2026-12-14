@@ -80,6 +80,14 @@ class Priority(unittest.TestCase):
                                usage("Chatbot", ["customer_facing"])])
         self.assertEqual(tie["GOVERN 1.1"], "Medium")      # a tie goes to the higher level
 
+    def test_a_usage_on_two_rows_counts_once_in_the_govern_vote(self):
+        # The chatbot is on two rows (two areas), both Medium; two other usages are Low. Counted per row it would
+        # be a tie, so Medium; counted once per usage, Low wins.
+        got = self.priorities([usage("Chatbot", ["customer_facing"], **{REP: "Local"}),
+                               usage("Chatbot", ["vendor_ai"], **{REP: "Local"}),
+                               usage("Assistant", ["internal_process"]), usage("Copilot", ["vendor_ai"])])
+        self.assertEqual(got["GOVERN 1.1"], "Low")
+
     def test_no_usage_listed_gives_no_level(self):
         self.assertEqual(set(self.priorities([]).values()), {None})
         got = self.priorities([usage("HR screening", ["internal_process"])])

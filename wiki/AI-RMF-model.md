@@ -146,7 +146,8 @@ it and the row's impact priority ([Scoring](Scoring.md)), so the higher level al
   outcomes (your cloud or servers); reading your systems, the tools outcomes, and changing things, the agent outcomes
   too (`ai_systems_sheet.json` `always`, `assets`, `reach`). An **area subcategory** takes the highest level of the
   usages that reach it.
-- A **GOVERN or foundation** subcategory takes the level most usages have (a tie: the higher), not the worst one.
+- A **GOVERN or foundation** subcategory takes the level most usages have (a tie: the higher), not the worst one. A usage on two rows
+  (two areas) counts once, at its higher level.
 - **No usage reaches it, or none is listed:** no AI usage level; the row keeps its own impact priority. With none
   listed, GOVERN 1.6 (the inventory) is lowered to 1, `follow_up.md` says so, and the hub warns.
 - The report's window lists the usages behind a priority with the answer that set each one's level and its area's AI

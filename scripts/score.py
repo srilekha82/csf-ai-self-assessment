@@ -33,7 +33,7 @@ values.
 
 Priority: each impact of the row (the client's Yes marks if it marked any impact Yes or No, else the row's default)
 gets a level from the intake (scoring_rules.json priority); the highest wins, and the top of it on the sector's key
-impact is raised to Critical. An AI RMF row of a client with AI takes the higher of this and ai_priority.py (the AI
+impact is raised to Critical on a CSF row (an AI RMF row is not: the sector floor sets its minimum). An AI RMF row of a client with AI takes the higher of this and ai_priority.py (the AI
 usage sheet; a usage whose name starts with "Example" is skipped; the Notes name each usage and the answer that set
 its level). With no AI usage listed, the AI RMF rows keep their own priority and the inventory row (GOVERN 1.6) is
 lowered to 1. An External AI threat takes the higher of its CSF outcome's priority and its own (its impacts through
@@ -156,8 +156,11 @@ def level_of(answer: dict, prefilled: dict, rules: dict) -> dict:
             "review": level == claimed and level >= rules["review_level"]}
 
 
-def impact_priority(answer: dict, default: list, intake: dict, rules: dict) -> tuple[str, list[str]]:
-    """(priority, why) from the row's impacts and the intake (scoring_rules.json priority)."""
+def impact_priority(answer: dict, default: list, intake: dict, rules: dict,
+                    framework: str = "csf") -> tuple[str, list[str]]:
+    """(priority, why) from the row's impacts and the intake (scoring_rules.json priority). The raise on the sector's
+    key impact applies only to the frameworks in priority.key_impact_frameworks (CSF: the sector floor of
+    ai_priority.py sets AI RMF's minimum instead)."""
     p, texts = rules["priority"], rules["texts"]
     marks = {k: text(answer.get(f"{name} impact (Yes/No)")).lower() for k, name in TEXT["impact_columns"].items()}
     impacts = [k for k, v in marks.items() if v == "yes"] if any(marks.values()) else list(default or [])
@@ -174,7 +177,7 @@ def impact_priority(answer: dict, default: list, intake: dict, rules: dict) -> t
     top = max(levels.values(), key=p["levels"].index)
     at_top = [k for k, lvl in levels.items() if lvl == top]
     key = p["key_impact"].get(sector)
-    if top == p["key_from"] and key in at_top:
+    if top == p["key_from"] and key in at_top and framework in p["key_impact_frameworks"]:
         return p["key_to"], [texts["key_impact"].format(why=texts["why"][key].format(**words))]
     return top, [texts["why"][k].format(**words) for k in at_top]
 
@@ -199,13 +202,13 @@ def ai_why(why: list, sector: str, texts: dict) -> list[tuple[str, dict | None]]
 
 
 def row_priority(row: dict, answer: dict, intake: dict, rules: dict,
-                 ai_levels: dict | None) -> tuple[str, list, str, list]:
+                 ai_levels: dict | None, framework: str = "csf") -> tuple[str, list, str, list]:
     """(priority, why, overruled, usages): the impact priority; for an AI RMF row with AI usage in play, the higher
     of it and ai_priority.py. overruled: the impact's name if the sector floor set the priority although the client
     marked that impact No (scoring_rules.json priority.ai_systems.floor), else "". usages: the AI usages behind the
     priority ({name, reason, area}), for the report's window."""
     levels = rules["priority"]["levels"]
-    level, why = impact_priority(answer, row.get("impact"), intake, rules)
+    level, why = impact_priority(answer, row.get("impact"), intake, rules, framework)
     found = [ai_levels[s] for s in row["subcategories"] if s in ai_levels and ai_levels[s][0]] if ai_levels else []
     if not found:
         return level, why, "", []
@@ -464,7 +467,7 @@ def fill_ai_rmf(run: dict) -> Profile:
             for sid in row["subcategories"]:
                 ai.put(sid, {"included": "No", "rationale": how})
             continue
-        priority, why, overruled, usages = row_priority(row, answer, run["intake"], rules, run["ai_levels"])
+        priority, why, overruled, usages = row_priority(row, answer, run["intake"], rules, run["ai_levels"], "ai_rmf")
         target = rules["targets"][priority]
         if has_ai and not run["usages"] and run["inventory"]["subcategory"] in row["subcategories"]:
             scored = no_inventory(scored)

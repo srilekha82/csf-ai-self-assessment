@@ -127,7 +127,8 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
    question sheets; it is asked here, per usage). Each choice has a level (`scoring_rules.json`
    `priority.ai_systems.band_levels`); a usage takes its highest, and the Notes name the answer that set it. Its Area,
    what goes in and its answers (always), its assets choice and what it can reach decide which AI RMF outcomes it
-   reaches; GOVERN and organisation-wide outcomes take the level most usages have, not the worst one. A blank impact
+   reaches; GOVERN and organisation-wide outcomes take the level most usages have (a usage counted once), not the worst one. The sector's key
+   impact raises CSF rows to Critical, never AI RMF rows (the sector floor sets their minimum). A blank impact
    counts Medium; no usage listed leaves each row its own impact priority and lowers GOVERN 1.6 to 1, and the answer
    check lists the sheet's gaps without stopping scoring. A workbook with the older AI systems sheet is still read. A
    drop-down choice never contains a comma (Excel splits the list on it).
