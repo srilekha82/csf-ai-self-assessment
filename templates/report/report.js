@@ -58,6 +58,14 @@
     body.appendChild(el("p", {}, (plan || o).description));
     if (plan) {
       pairs(body, plan.facts);
+      if (plan.systems) {
+        var sys = el("details");
+        sys.appendChild(el("summary", {}, plan.systems.title));
+        var ul = el("ul");
+        plan.systems.names.forEach(function (n) { ul.appendChild(el("li", {}, n)); });
+        sys.appendChild(ul);
+        body.appendChild(sys);
+      }
       body.appendChild(el("h3", {}, DATA.labels.steps));
       plan.steps.forEach(function (s) {
         var box = el("div", {"class": "modal-step"});

@@ -15,8 +15,8 @@ Input:     <run_dir>/filled_questionnaire_<Org>.xlsx (check_answers.py; its CSF,
            (review_fills), data/ai/ai_systems_sheet.json (ai_priority.py), data/ai/area_client_labels.json
 Output:    <run_dir>/csf_profile_<Org>_self_rated_draft.xlsx, ai_rmf_profile_<Org>_self_rated_draft.xlsx,
            profile_data_draft.json (for each outcome the values the reports read: owner, what to do, proof,
-           references; the External AI answers; the filled questionnaire's hash) and score_note.md (counts, the rows
-           lowered and the level 4 claims for review). A rerun replaces only these. With --accept: the drafts copied
+           references, the priority with its reasons and AI systems; the External AI answers; the filled
+           questionnaire's hash) and score_note.md (counts, the rows lowered and the level 4 claims for review). A rerun replaces only these. With --accept: the drafts copied
            to their final names (no _draft) and profile_data.json (with the final profiles' hashes), the only files
            Stage 3 reads.
 
@@ -191,6 +191,15 @@ def row_priority(row: dict, answer: dict, intake: dict, rules: dict, ai_levels: 
     return ai_level, ai_reasons, overruled
 
 
+def priority_of(priority: str, why: list, target: int, run: dict) -> dict:
+    """What the report's outcome window shows of the priority (profile_data.json): line, the Notes line it is written
+    as; why, its reasons other than the AI systems; systems, the names of the AI systems behind it."""
+    texts = run["texts"]
+    lines = {texts["why"]["ai_system"].format(system=n): n for n in run["system_names"]}
+    return {"line": texts["priority"].format(priority=priority, why="; ".join(why), target=target),
+            "why": [w for w in why if w not in lines], "systems": [lines[w] for w in why if w in lines]}
+
+
 def notes(sid: str, row: dict, scored: dict, priority: str, why: list, target: int, texts: dict,
           overruled: str = "") -> str:
     out = [texts["priority"].format(priority=priority, why="; ".join(why), target=target)]
@@ -264,6 +273,7 @@ def load_run(run_dir: Path, book: Path) -> dict:
         if soa_doc else set(),
         "prefill": load(run_file(run_dir, "prefill_cells")) or {}, "crosswalk": crosswalk,
         "answers": {k: read_sheet(wb, title) for k, title in SHEETS.items()}, "ai_levels": ai_levels,
+        "system_names": [s["name"] for s in systems],
         "fills": {k: v.lstrip("#") for k, v in style["review_fills"].items()}, "inputs": inputs,
         "note": {"csf": {"scored": 0, "na": 0, "lowered": [], "review": [], "missing": [], "priority": {}},
                  "ai": {"scored": 0, "na": 0, "lowered": [], "review": [], "missing": [], "priority": {},
@@ -351,7 +361,8 @@ def fill_csf(run: dict) -> Profile:
         todo = bullets(row, texts) or ([row["show"]] if text(row.get("show")) else [])
         for sid in row["subcategories"]:
             run["data"]["csf"][sid] = {"owner": owner_of(answer), "todo": todo, "proof": "",
-                                       "references": "\n".join(target_refs)}
+                                       "references": "\n".join(target_refs),
+                                       "priority": priority_of(priority, why, target, run)}
             run["data"]["external"] += [{"subcategory": sid, "threat": threat, "level": lvl, "priority": priority,
                                          "target": target} for threat, lvl in external.get(sid, [])]
         tally(run, "csf", rid, scored, None if scored["na"] else priority)
@@ -420,7 +431,8 @@ def fill_ai_rmf(run: dict) -> Profile:
             target_state.append(texts["target_state_evidence"].format(show=row["show"]))
         for sid in row["subcategories"]:
             run["data"]["ai_rmf"][sid] = {"owner": owner_of(answer), "todo": bullets(row, texts),
-                                          "proof": text(row.get("show")), "references": ""}
+                                          "proof": text(row.get("show")), "references": "",
+                                          "priority": priority_of(priority, why, target, run)}
             placed = ai.put(sid, {
                 "included": "Yes", "rationale": rationale, "priority": priority, "layer": layer,
                 "status": scored["level"], "state": state, "target": target, "target_state": "\n".join(target_state),

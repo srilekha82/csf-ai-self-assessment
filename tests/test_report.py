@@ -152,9 +152,12 @@ class SampleRoadmap(unittest.TestCase):
 
     def test_key_points(self):
         p = report.key_points(self.outcomes, self.external, self.rules)
-        ids = {k: [o["id"] for o in v] for k, v in p.items()}
+        ids = {k: [o["id"] for o in v] for k, v in p.items() if k != "top_gaps"}
         self.assertEqual(sorted(p), ["check", "external_ai", "top_gaps"])
-        self.assertEqual(ids["top_gaps"], ["GV.PO-01", "PR.AA-05", "GOVERN 1.3", "GOVERN 4.2", "PR.DS-11"])
+        self.assertEqual({f: [o["id"] for o in v] for f, v in p["top_gaps"].items()},   # per framework, CSF first
+                         {"csf": ["GV.PO-01", "PR.AA-05", "PR.DS-11", "RC.RP-01"],
+                          "ai_rmf": ["GOVERN 1.3", "GOVERN 4.2", "MANAGE 3.1"]})
+        self.assertEqual(list(p["top_gaps"]), ["csf", "ai_rmf"])
         self.assertEqual([(o["id"], o["ext_level"], o["target"]) for o in p["external_ai"]], [("ID.RA-03", 1, 3)])
         self.assertEqual([(o["id"], o["review"]) for o in p["check"]],      # lowered and level 4 claims, one list
                          [("GV.PO-01", "lowered"), ("PR.AA-05", "lowered"), ("ID.RA-03", "level_4_review"),
@@ -196,6 +199,34 @@ class SampleRoadmap(unittest.TestCase):
         self.assertEqual(empty, ["DE", "RS"])
         values, _ = report.spider_values(self.profiles["ai_rmf"], "category")
         self.assertEqual(values, [("GOVERN 1", 2.0, 4.0), ("GOVERN 4", 2.0, 4.0), ("MANAGE 3", 2.0, 3.0)])
+
+    def test_spider_in_the_function_colours(self):
+        values, empty = report.spider_values(self.profiles["ai_rmf"], "category")
+        colours = report.spoke_colours(self.profiles["ai_rmf"], "category")
+        govern = {f["id"]: f["colour"] for f in self.profiles["ai_rmf"]["functions"]}["GOVERN"]
+        self.assertEqual((colours["GOVERN 1"], colours["GOVERN 4"]), (govern, govern))   # a category: its function's
+        svg = report.spider_svg(values, empty, colours, report.function_legend(self.profiles["ai_rmf"]), self.rules)
+        self.assertEqual(svg.count(f'fill="{govern}"'), 4)                  # GOVERN 1 and 4: a band and a point each
+        self.assertIn(f'class="swatch" style="background:{govern}"', svg)   # the function legend
+
+    def test_the_window_shows_the_priority_why_and_the_ai_systems_by_name(self):
+        self.assertEqual(report.short_name("Patient triage chatbot (vendor): suggests urgency", [" (", ": "]),
+                         "Patient triage chatbot")
+        self.assertEqual(report.short_name("Copilot", [" (", ": "]), "Copilot")
+        self.assertEqual(report.window_notes("Priority High (x); target 3.\nLevel 4 is self-rated: for review.",
+                                             {"line": "Priority High (x); target 3."}), "Level 4 is self-rated: for review.")
+        self.assertEqual(report.window_notes("Edited by the reviewer", {"line": "Priority High (x); target 3."}),
+                         "Edited by the reviewer")
+        steps = roadmap.build_roadmap(self.outcomes, self.rules)
+        csf = report.plan_data("csf", steps, self.rules)["PR.DS-11"]
+        facts = dict(map(tuple, csf["facts"]))
+        self.assertEqual(facts["Priority"], "High: data impact, regulated data")
+        self.assertNotIn("Priority High", facts.get("Notes", ""))
+        self.assertIsNone(csf["systems"])
+        ai = report.plan_data("ai_rmf", steps, self.rules)["GOVERN 1.3"]
+        self.assertEqual(dict(map(tuple, ai["facts"]))["Priority"], "Critical")
+        self.assertEqual(ai["systems"], {"title": "AI systems behind this priority (1)", "names": ["Patient triage chatbot"]})
+        self.assertEqual(dict(map(tuple, ai["facts"]))["Notes"], "Answered together with GOVERN 4.2.")
 
     def test_not_applicable_is_left_out(self):
         ids = {o["id"] for o in self.outcomes}

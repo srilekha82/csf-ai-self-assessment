@@ -17,9 +17,9 @@ Usage: .venv/bin/python ./scripts/report.py <run_dir>
 
 Each page is one self-contained HTML file: the charts are SVG drawn here, the tabs and clicks plain JavaScript, no
 outside library or web font. The hub, what to act on first: the self-rated line, a line per framework at a glance, key points
-(top gaps, External AI threats, the levels to check), the roadmap summary, then spider charts (CSF by function, AI RMF
+(CSF before AI RMF: top gaps per framework, External AI threats, the levels to check), the roadmap summary, then spider charts (CSF by function, AI RMF
 by category; the average current and target level per spoke, to one decimal, an outcome above its target counted at its
-current level; a spoke with no included outcome is left off and named) and the links. A framework report: the heatmap
+current level; a spoke with no included outcome is left off and named; in the function colours) and the links. A framework report: the heatmap
 tab (a slice per category, a ring per level, "x of y" per cell) and the roadmap tab (the foundations once, then a line
 per outcome per phase). A line opens the outcome's window (report.js): its steps, what proves them, its path, NIST's
 text and the profile columns. Included No is left out of every chart, count and
@@ -112,17 +112,19 @@ def ink(background: str) -> str:
 
 
 def key_points(outcomes: list, external: list, rules: dict) -> dict:
-    """The hub's key points (both frameworks): top_gaps (outcomes), external_ai (with threat and level) and check
-    (the levels to check: lowered, and level 4 claims for review, each with its review kind)."""
+    """The hub's key points, CSF before AI RMF (the order of the assessment): top_gaps ({framework: its top gaps}),
+    external_ai (with threat and level) and check (the levels to check: lowered, and level 4 claims for review, each
+    with its review kind)."""
     rm = rules["roadmap"]
     prio = {p: i for i, p in enumerate(rm["priority_order"])}
     fw = {f: i for i, f in enumerate(FRAMEWORKS)}
-    gaps = sorted((o for o in outcomes if o["gap"] > 0),
-                  key=lambda o: (prio.get(o["priority"], len(prio)), -o["gap"], fw[o["framework"]], o["row"]))
+    gaps = {f: sorted((o for o in outcomes if o["gap"] > 0 and o["framework"] == f),
+                      key=lambda o: (prio.get(o["priority"], len(prio)), -o["gap"], o["row"]))[:rm["top_gaps"]]
+            for f in FRAMEWORKS}
     external = [{**e, "id": e["outcome_id"], "step_id": e["id"]} for e in external]
     check = sorted((o for o in outcomes if o["review"] in rm["texts"]["check_why"]),
-                   key=lambda o: (prio.get(o["priority"], len(prio)), fw[o["framework"]], o["row"]))
-    return {"top_gaps": gaps[:rm["top_gaps"]], "external_ai": external, "check": check}
+                   key=lambda o: (fw[o["framework"]], prio.get(o["priority"], len(prio)), o["row"]))
+    return {"top_gaps": gaps, "external_ai": external, "check": check}
 
 
 def glance(outcomes: list, counts: dict, framework: str, rules: dict) -> str:
@@ -141,9 +143,17 @@ def pt(r: float, a: float) -> str:
     return f"{r * math.cos(a):.1f},{r * math.sin(a):.1f}"
 
 
-def spider_svg(values: list, empty: list, rules: dict) -> str:
+def spoke_colours(profile: dict, by: str) -> dict:
+    """{spoke: its function's colour}: a function spoke takes its own, a category spoke its function's."""
+    colours = {f["id"]: f["colour"] for f in profile["functions"]}
+    return colours if by == "function" else {c["id"]: colours.get(c["function"], "#888888") for c in profile["categories"]}
+
+
+def spider_svg(values: list, empty: list, colours: dict, legend: str, rules: dict) -> str:
+    """The spider chart, in the function colours as the heatmap: a band in the function's colour outside each spoke,
+    the spoke's point in it; the current shape neutral, the target a dashed line. legend: the function legend."""
     style, texts = rules["style"], rules["roadmap"]["texts"]
-    lc, tc = style["level_colours"], style["text_colours"]
+    sc, tc = style["spider_colours"], style["text_colours"]
     R, n = 150, len(values)
     parts = [f'<svg viewBox="-320 -215 640 430" role="img" aria-label="spider chart" xmlns="http://www.w3.org/2000/svg">']
     angles = [-math.pi / 2 + 2 * math.pi * i / max(n, 1) for i in range(n)]
@@ -154,9 +164,13 @@ def spider_svg(values: list, empty: list, rules: dict) -> str:
         else:
             parts.append(f'<circle r="{r}" fill="none" stroke="#E5E7EB"/>')
         parts.append(f'<text x="4" y="{-r + 12:.1f}" font-size="10" fill="{tc["muted"]}">{lvl}</text>')
+    half = math.pi / max(n, 1)
     for (spoke, cur, tgt), a in zip(values, angles):
         parts.append(f'<line x1="0" y1="0" x2="{R * math.cos(a):.1f}" y2="{R * math.sin(a):.1f}" stroke="#E5E7EB"/>')
-        lx, ly = (R + 14) * math.cos(a), (R + 14) * math.sin(a)
+        if n >= 3:
+            parts.append(f'<path d="{sector_path(R + 4, R + 10, a - half, a + half)}" '
+                         f'fill="{colours.get(spoke, "#888888")}"><title>{esc(spoke)}</title></path>')
+        lx, ly = (R + 22) * math.cos(a), (R + 22) * math.sin(a)
         anchor = "middle" if abs(lx) < 20 else ("start" if lx > 0 else "end")
         parts.append(f'<text x="{lx:.1f}" y="{ly + 4:.1f}" font-size="12" text-anchor="{anchor}" fill="{tc["body"]}">'
                      f'{esc(spoke)} <tspan fill="{tc["muted"]}">{cur:.1f} / {tgt:.1f}</tspan></text>')
@@ -165,12 +179,15 @@ def spider_svg(values: list, empty: list, rules: dict) -> str:
         tgt_pts = " ".join(pt(R * v[2] / 4, a) for v, a in zip(values, angles))
         parts.append(f'<polygon points="{tgt_pts}" fill="none" stroke="{tc["heading"]}" stroke-width="2" '
                      f'stroke-dasharray="6 4"/>')
-        parts.append(f'<polygon points="{cur_pts}" fill="{lc["2"]}" fill-opacity="0.55" stroke="{lc["3"]}" stroke-width="2"/>')
+        parts.append(f'<polygon points="{cur_pts}" fill="{sc["current"]}" fill-opacity="0.35" stroke="{sc["current_line"]}" '
+                     f'stroke-width="2"/>')
         for (spoke, cur, tgt), a in zip(values, angles):
-            parts.append(f'<circle cx="{R * cur / 4 * math.cos(a):.1f}" cy="{R * cur / 4 * math.sin(a):.1f}" r="3.5" '
-                         f'fill="{lc["3"]}"><title>{esc(spoke)}: {cur:.1f} / {tgt:.1f}</title></circle>')
+            parts.append(f'<circle cx="{R * cur / 4 * math.cos(a):.1f}" cy="{R * cur / 4 * math.sin(a):.1f}" r="4.5" '
+                         f'fill="{colours.get(spoke, "#888888")}" stroke="{sc["current_line"]}" stroke-width="1">'
+                         f'<title>{esc(spoke)}: {cur:.1f} / {tgt:.1f}</title></circle>')
     parts.append("</svg>")
-    legend = (f'<div class="legend"><span><span class="swatch" style="background:{lc["2"]}"></span>Current</span>'
+    legend = (f'<div class="legend">{legend}</div>'
+              f'<div class="legend"><span><span class="swatch" style="background:{sc["current"]}"></span>Current</span>'
               f'<span><span class="swatch line"></span>Target</span></div>')
     cols = texts["spider_columns"]
     rows = "".join(f'<tr><td>{esc(s)}</td><td class="num">{c:.1f}</td><td class="num">{t:.1f}</td></tr>'
@@ -319,8 +336,23 @@ def roadmap_html(framework: str, steps: list, rules: dict) -> str:
     return "".join(out)
 
 
+def short_name(name: str, ends: list) -> str:
+    """An AI system's name without the description written after it: up to the first of `ends` (roadmap_rules.json
+    system_name_ends), the whole name if none is found."""
+    cut = min((i for i in (name.find(e) for e in ends) if i > 0), default=len(name))
+    return name[:cut].strip()
+
+
+def window_notes(notes: str, why: dict) -> str:
+    """The profile's Notes without the priority line, which the window shows as the Priority fact (score.py
+    profile_data priority.line); the Notes as they are when the line is not there (edited, or an older run)."""
+    line = why.get("line")
+    return "\n".join(x for x in notes.splitlines() if x != line).strip() if line else notes
+
+
 def plan_data(framework: str, steps: list, rules: dict) -> dict:
-    """{outcome id: the window's roadmap part}: facts (priority, owner, references, notes, needed by, improves), the
+    """{outcome id: the window's roadmap part}: facts (priority and why, owner, references, notes, needed by,
+    improves), the AI systems behind the priority (short names, folded), the
     steps (levels and phase, what the level asks, what proves it, builds on), NIST's text once, and for a foundation
     the steps to check against it."""
     rm, texts = rules["roadmap"], rules["roadmap"]["texts"]
@@ -335,8 +367,11 @@ def plan_data(framework: str, steps: list, rules: dict) -> dict:
         entry = out.get(s["id"])
         if entry is None:
             path = s.get("path", {})
-            facts = [(labels["priority"], o["priority"]), (labels["owner"], c["owner"] or texts["not_named"]),
-                     (labels["references"], c["references"]), (labels["notes"], o["notes"]),
+            why = o.get("priority_detail") or {}
+            facts = [(labels["priority"], texts["modal_priority"].format(priority=o["priority"], why="; ".join(why["why"]))
+                      if why.get("why") else o["priority"]),
+                     (labels["owner"], c["owner"] or texts["not_named"]),
+                     (labels["references"], c["references"]), (labels["notes"], window_notes(o["notes"], why)),
                      (labels["needed_by"], path.get("needed_by", "")), (labels["improves"], path.get("improves", ""))]
             if s["id"] in revisit:
                 f = revisit[s["id"]]
@@ -345,8 +380,11 @@ def plan_data(framework: str, steps: list, rules: dict) -> dict:
                 more = [texts["and_more"].format(n=len(ids) - limit)] if len(ids) > limit else []
                 facts.append((labels["foundation_for"], texts["modal_revisit"].format(
                     level=f["level"], n=len(ids), ids="; ".join(ids[:limit] + more))))
+            systems = [short_name(n, rm["system_name_ends"]) for n in why.get("systems", [])]
             entry = out[s["id"]] = {"title": s["id"], "description": o["description"], "priority": o["priority"],
-                                    "facts": [list(x) for x in facts if x[1]], "steps": [], "nist": c["todo"]}
+                                    "facts": [list(x) for x in facts if x[1]], "steps": [], "nist": c["todo"],
+                                    "systems": {"title": texts["modal_systems"].format(n=len(systems)),
+                                                "names": systems} if systems else None}
         entry["steps"].append({
             "title": texts["modal_step"].format(**{"from": s["from"], "to": s["to"], "phase": phase_label[s["phase"]]}),
             "lines": [list(x) for x in ((labels["todo"], c["requires"]), (labels["proves"], c["proves"]),
@@ -478,11 +516,15 @@ def make_report(run_dir, rules: dict) -> dict:
 
     texts = rm["texts"]
     hub = fill((TEMPLATES / "hub.html").read_text(), **common,
-               spider_csf=spider_svg(*spider_values(profiles["csf"], "function"), rules),
-               spider_ai_rmf=spider_svg(*spider_values(profiles["ai_rmf"], "category"), rules),
+               spider_csf=spider_svg(*spider_values(profiles["csf"], "function"), spoke_colours(profiles["csf"], "function"),
+                                     function_legend(profiles["csf"]), rules),
+               spider_ai_rmf=spider_svg(*spider_values(profiles["ai_rmf"], "category"),
+                                        spoke_colours(profiles["ai_rmf"], "category"), function_legend(profiles["ai_rmf"]),
+                                        rules),
                glance_csf=esc(glance(outcomes, counts, "csf", rules)),
                glance_ai_rmf=esc(glance(outcomes, counts, "ai_rmf", rules)),
-               top_gaps=point_list(points["top_gaps"], texts["key_point_priority"], rules, link),
+               top_gaps_csf=point_list(points["top_gaps"]["csf"], texts["key_point_priority"], rules, link),
+               top_gaps_ai_rmf=point_list(points["top_gaps"]["ai_rmf"], texts["key_point_priority"], rules, link),
                external_ai=point_list([{**o, "level": o["ext_level"]} for o in points["external_ai"]],
                                       texts["external_ai"], rules, link),
                check=point_list(points["check"], texts["check_point"], rules, outcome_link),
