@@ -171,6 +171,7 @@ def read_profile(path, framework: str, rules: dict, data: dict | None = None) ->
                 "current": current, "target": target, "gap": max(target - current, 0),
                 "owner": own.get("owner", ""), "todo": own.get("todo", []), "proof": own.get("proof", ""),
                 "references": own.get("references", ""), "notes": get("notes"),
+                "priority_detail": own.get("priority") or {},
                 "review": fills.get(hex_fill(cells[col["status"]])),
                 "detail": [(h, text(cells[i].value)) for h, i in detail_cols if text(cells[i].value)],
                 "row": rows[oid]["row"],

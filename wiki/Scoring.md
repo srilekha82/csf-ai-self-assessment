@@ -86,7 +86,8 @@ to the core JSON, and a data check keeps them in step.
 ## Files
 In the run folder: `csf_profile_<Org>_self_rated_draft.xlsx`, `ai_rmf_profile_<Org>_self_rated_draft.xlsx`,
 `profile_data_draft.json` (for each outcome what the reports show: the owner, the client's Who does it or else the
-Suggested team; what to do; the proof; the references; and the External AI answers, kept even when the CSF row is Not
+Suggested team; what to do; the proof; the references; the priority as its Notes line, its reasons and the AI
+systems behind it, for the report's window; and the External AI answers, kept even when the CSF row is Not
 applicable) and `score_note.md` (counts, the rows lowered and the level 4 claims for review; row ids, never the answers). A rerun
 replaces only these. `--accept` copies the drafts to `csf_profile_<Org>_self_rated.xlsx`,
 `ai_rmf_profile_<Org>_self_rated.xlsx` and `profile_data.json`; it refuses if the filled workbook changed after the

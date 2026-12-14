@@ -32,14 +32,17 @@ What to act on first, then the picture; each list is one line per outcome. Top t
 - **"Self-rated by <Org> on <date>; not an audit"** (the organisation and date from the run folder's name).
 - **At a glance:** per framework, the outcomes below target, how many are Critical or High, and the steps in the
   first phase.
-- **Key points:** the top gaps (`top_gaps`, by priority, then gap, then CSF before AI RMF) and the External AI threats
-  below the row's target (from `profile_data.json`, whatever the CSF row's own answer), each linked to its first
-  roadmap step; **Check these levels**, one list of the levels lowered and the level 4 claims for review (the Current
-  Status fill, `report_style.json` `review_fills`), each opening the outcome's window. A list longer than
+- **Key points,** CSF before AI RMF, the order of the assessment: the top gaps, one list per framework side by side
+  (`top_gaps` each, by priority, then gap), then the External AI threats below the row's target (CSF outcomes; from
+  `profile_data.json`, whatever the CSF row's own answer), each linked to its first roadmap step; **Check these
+  levels**, one list of the levels lowered and the level 4 claims for review (the Current Status fill,
+  `report_style.json` `review_fills`), CSF first, each opening the outcome's window. A list longer than
   `hub_list_max` folds the rest under "and n more".
 - **Roadmap summary:** steps per phase per framework, each number linked to that report's roadmap at the phase.
 - **Spider charts:** CSF by function, AI RMF by category; the average current and target level of each spoke, to one
-  decimal, also as a table. An outcome above its target counts at its current level in the target average (it is
+  decimal, also as a table. In the function colours, as the heatmap: a band in the function's colour outside each
+  spoke (an AI RMF category takes its function's), the spoke's point in it, with the function legend; the current
+  shape is neutral and the target a dashed line (`report_style.json` `spider_colours`). An outcome above its target counts at its current level in the target average (it is
   already beyond what its priority needs), so the target line never falls inside the current shape. A spoke with no
   included outcome is left off and named under the chart.
 - **Links** to both reports and both Excel profiles.
@@ -59,8 +62,10 @@ parallel (`parallel` links, mostly GOVERN), listed once, folded behind one line 
 build on them in parallel"): start that work now from the outcome as NIST describes it, and check it against each
 foundation once it reaches its level. Then one table per phase, **one line per outcome with steps in the phase**: the
 outcome, what it is, its levels in the phase ("2 → 3"), priority and owner. Clicking a line (or a link from the hub,
-`#outcome=<id>`) opens the outcome's **window**: priority, owner, references, Notes, Needed by, Improves, and for a
-foundation the steps to check against it; then each step ("Level 2 → 3 (0-3 months)") with what the level asks, what
+`#outcome=<id>`) opens the outcome's **window**: priority with its reasons on one line ("High: data impact, regulated data"),
+owner, references, Notes (without the priority line, already shown), Needed by, Improves, and for a foundation the
+steps to check against it; the AI systems behind the priority, folded, by name only (cut where the client's
+description starts, `system_name_ends`; the full text stays in the profile's Notes); then each step ("Level 2 → 3 (0-3 months)") with what the level asks, what
 proves it and what it builds on; then NIST's text once, folded; then the profile columns, folded. Printing gives the
 lines; the window is for the screen.
 
