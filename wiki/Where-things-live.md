@@ -62,7 +62,7 @@ lines); this page says where to look.
 | `mapping_rules.json` | Rules for the mapping |
 | `mapping.json` | The mapping (review copy `authoring/mapping.xlsx`) |
 | `question_rules.json` | Rules for the AI banks: definitions for the agents, limits |
-| `ai_systems_sheet.json` | The AI systems sheet: columns, criticality bands, example row |
+| `ai_systems_sheet.json` | The AI usage sheet: columns, areas, assets, impact drop-downs, what each reaches, example row; the older AI systems sheet's columns |
 | `external_ai_subcategories.json` | The CSF subcategories External AI covers |
 | `scope_rules.json` | Which areas and roles a client gets |
 | `questionnaire_rows.json` | How the AI RMF and External AI sheets lay out the bank questions |

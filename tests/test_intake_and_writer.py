@@ -374,26 +374,19 @@ class Workbook(unittest.TestCase):
         hidden = [c.value for c in ws[2] if ws.column_dimensions[c.column_letter].hidden]
         self.assertEqual(hidden, [])                                      # no ai_intake_<org>.json: treated as unsure, all shown
 
-    def area_columns_shown(self, usage):
+    def test_the_ai_usage_sheet_shows_every_column_and_every_area(self):
         import openpyxl
-        from config import AI_AREA_LABELS, AI_SYSTEMS_SHEET
+        from config import AI_SYSTEMS_SHEET
         tmp = Path(tempfile.mkdtemp())
-        run_file(tmp, "ai_intake").write_text(json.dumps(usage))
+        run_file(tmp, "ai_intake").write_text(json.dumps({"ai_in_use": "some", "ai_areas": ["customer_facing"]}))
         inv = json.loads(AI_SYSTEMS_SHEET.read_text())
         ai, out = tmp / "ai.json", run_file(tmp, "questionnaire")
         ai.write_text(json.dumps(self.rows("GOVERN", inv["subcategory"], "Do you keep a list of ...")))
         self.write("ai", ai, out)
         ws = openpyxl.load_workbook(out)[inv["sheet"]]
-        labels = json.loads(AI_AREA_LABELS.read_text())["labels"]
-        return {c.value for c in ws[2] if c.value in labels.values() and not ws.column_dimensions[c.column_letter].hidden}
-
-    def test_the_ai_systems_sheet_shows_only_the_clients_ai_areas(self):
-        from config import AI_AREA_LABELS
-        labels = json.loads(AI_AREA_LABELS.read_text())["labels"]
-        some = {"ai_in_use": "some", "ai_areas": ["customer_facing", "invisible_usage"]}
-        self.assertEqual(self.area_columns_shown(some), {labels["customer_facing"], labels["invisible_usage"]})
-        self.assertEqual(self.area_columns_shown({"ai_in_use": "unsure", "ai_areas": ["invisible_usage"]}),
-                         set(labels.values()))                            # unsure: all, to find out what AI it has
+        self.assertEqual([c.value for c in ws[2] if ws.column_dimensions[c.column_letter].hidden], [])
+        area = [dv for dv in ws.data_validations.dataValidation if str(dv.sqref).startswith("B")][0]
+        self.assertEqual(area.formula1.strip('"').split(","), list(inv["areas"].values()))   # not only the intake's
 
 
 if __name__ == "__main__":

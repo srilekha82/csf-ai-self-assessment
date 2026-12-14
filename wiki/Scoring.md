@@ -32,8 +32,13 @@ Four levels: Critical, High, Medium, Low (`scoring_rules.json` `priority`).
   Medium, a week or more Low, none set Medium); people High in healthcare, manufacturing / OT and finance, else
   Medium. The highest wins; a row with no impact is Medium.
 - **The sector's key impact:** High there becomes Critical (healthcare and OT: people; finance and SaaS: data).
-- **AI RMF rows of a client using AI:** the higher of this and the AI systems priority (`ai_priority.py`, from the AI
-  systems sheet, a row whose name starts with "Example" skipped; [AI RMF model](AI-RMF-model.md), Priority).
+- **AI RMF rows of a client using AI:** the higher of this and the AI usage priority (`ai_priority.py`, from the AI
+  usage sheet, a row whose name starts with "Example" skipped; [AI RMF model](AI-RMF-model.md), Priority). With no AI
+  usage listed, the rows keep this priority and GOVERN 1.6 is lowered to 1 ("no AI usage listed in the AI usage
+  sheet").
+- **External AI threats:** the higher of the CSF outcome's priority and the threat's own: its impacts (the client's
+  Yes marks on the External AI row, else the bank's) through the same intake rules. A threat can rank above its CSF
+  outcome; its target follows its own priority.
   The higher level always wins; nothing lowers a level another rule gave.
 - **The AI sector floor** (`data/common/scoring_rules.json` `priority.ai_systems.floor`): in the sectors where
   `priority.impacts.people` sets a level (healthcare, manufacturing / OT and finance), an AI RMF subcategory that one
@@ -87,7 +92,8 @@ to the core JSON, and a data check keeps them in step.
 In the run folder: `csf_profile_<Org>_self_rated_draft.xlsx`, `ai_rmf_profile_<Org>_self_rated_draft.xlsx`,
 `profile_data_draft.json` (for each outcome what the reports show: the owner, the client's Who does it or else the
 Suggested team; what to do; the proof; the references; the priority as its Notes line, its reasons and the AI
-systems behind it, for the report's window; and the External AI answers, kept even when the CSF row is Not
+usages behind it (the answer that set each one's level, its area and the area's AI threat), for the report's
+window; for a client with AI, how many AI usages were listed; and the External AI answers, kept even when the CSF row is Not
 applicable) and `score_note.md` (counts, the rows lowered and the level 4 claims for review; row ids, never the answers). A rerun
 replaces only these. `--accept` copies the drafts to `csf_profile_<Org>_self_rated.xlsx`,
 `ai_rmf_profile_<Org>_self_rated.xlsx` and `profile_data.json`; it refuses if the filled workbook changed after the

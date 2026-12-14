@@ -87,7 +87,7 @@ If `check_bank_age.py` stops, a bank needs rebuilding: that is maintenance, done
 
 ## Redoing one sheet
 On an existing run folder, `/csf-questionnaire <run_dir>` redoes the CSF sheet and `/ai-questionnaire <run_dir>` the AI
-RMF, AI systems and External AI sheets. Each replaces only its own sheets, in any order. A new intake needs a new run
+RMF, AI usage and External AI sheets. Each replaces only its own sheets, in any order. A new intake needs a new run
 (`intake.py write --replace` overwrites one, and the folder's later files are then out of date).
 
 ## What lands in the run folder

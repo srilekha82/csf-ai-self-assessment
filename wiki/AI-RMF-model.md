@@ -135,12 +135,22 @@ answers from": the **customer-facing** area.
 
 ## Priority (scoring)
 Priority (Critical / High / Medium / Low) never changes which questions are asked. `ai_priority.py` with
-`scoring_rules.json` `priority.ai_systems` gives each AI RMF subcategory a priority from the AI systems sheet; `score.py` takes the higher of
-it and the row's impact priority ([Scoring](Scoring.md)), so the higher level always wins.
-- A system's **criticality** is the highest level among its AI systems sheet answers; a blank counts High. Possible
-  harm to people "Yes" and "A regulator could act or fine us" are Critical.
-- An **area subcategory** takes the highest criticality of the systems marked with an area that reaches it; a
-  **foundation** subcategory the highest system overall. An area no system is marked with, or no inventory, is High.
+`scoring_rules.json` `priority.ai_systems` gives each AI RMF subcategory a priority from the AI usage sheet; `score.py` takes the higher of
+it and the row's impact priority ([Scoring](Scoring.md)), so the higher level always wins (decided by the user
+2026-12-14).
+- A usage's **level** is the highest level among its seven impact answers; a blank counts Medium. Serious harm to
+  people and "A regulator could act or fine us" are Critical. The Notes name the answer that set it: "AI usage:
+  Chargeback agent (Legal or regulatory trouble: A regulator could act or fine us)".
+- **What a usage reaches:** its Area's outcomes; what goes in and its answers (every usage); with IP and data assets,
+  the source data, model and training data outcomes, plus the vendor outcomes (kept by the provider) or the hosting
+  outcomes (your cloud or servers); reading your systems, the tools outcomes, and changing things, the agent outcomes
+  too (`ai_systems_sheet.json` `always`, `assets`, `reach`). An **area subcategory** takes the highest level of the
+  usages that reach it.
+- A **GOVERN or foundation** subcategory takes the level most usages have (a tie: the higher), not the worst one.
+- **No usage reaches it, or none is listed:** no AI usage level; the row keeps its own impact priority. With none
+  listed, GOVERN 1.6 (the inventory) is lowered to 1, `follow_up.md` says so, and the hub warns.
+- The report's window lists the usages behind a priority with the answer that set each one's level and its area's AI
+  threat (`ai_areas.json`).
 - **Sector floor:** in healthcare, manufacturing / OT and finance, a subcategory reached through an AI area with a
   people impact (in the AI mapping), and MEASURE 2.6 (safety), are at least High. The floor only raises a level, never
   lowers one. It reads the mapping, not the client's impact marks, so it can overrule a People impact marked "No"; the

@@ -1,5 +1,5 @@
 {
-  "description": "Rules and texts for scoring (score.py). target_levels: per target level 2-4, what it requires (Target Policies, Processes) and the kind of evidence that proves it (also the roadmap's 'What proves it'); a target is never 1. lowering: per check, the lowest Status it applies to (a level that fails a check drops to one below it); review_level: the self-rated level marked for review. priority: the levels (lowest first); per impact, the intake answer it reads and the level of each answer (default: any other answer); the level with no impact; the sector's key impact (High there becomes the top level); the AI in use answers for which an AI row also takes the AI system priority; ai_systems: that priority (scripts/ai_priority.py): band_levels, the level of each answer on the AI systems sheet (data/ai/ai_systems_sheet.json criticality, same order; a system takes its highest), blank (a blank answer, an AI area no system is marked with, or no sheet), floor (in a sector listed under that impact, a row reached through an AI area with this impact, and these subcategories, are at least that sector's level); the words for each intake answer in the Notes. targets: the target level per priority. applicability: the AI RMF Applicability Layer per role (none: no role asked, as when the client does not use AI; blank). profile_columns: each profile's header per value, as the templates have them; the one copy, read by score.py to write and by roadmap.py to read (headers compared without extra spaces). texts: the profile's fixed wording (Rationale, references, Notes, Considerations, the AI RMF state cells).",
+  "description": "Rules and texts for scoring (score.py). target_levels: per target level 2-4, what it requires (Target Policies, Processes) and the kind of evidence that proves it (also the roadmap's 'What proves it'); a target is never 1. lowering: per check, the lowest Status it applies to (a level that fails a check drops to one below it); review_level: the self-rated level marked for review. priority: the levels (lowest first); per impact, the intake answer it reads and the level of each answer (default: any other answer); the level with no impact; the sector's key impact (High there becomes the top level); the AI in use answers for which an AI row also takes the AI system priority; ai_systems: that priority (scripts/ai_priority.py): band_levels, the level of each answer on the AI usage sheet (data/ai/ai_systems_sheet.json criticality, and its legacy criticality for older workbooks, same order; a usage takes its highest, and the Notes name the column that set it), blank (an impact left blank on a listed usage; an outcome no usage reaches, or a run with no usage listed, takes no AI usage priority and keeps its own), floor (in a sector listed under that impact, a row reached through an AI area with this impact, and these subcategories, are at least that sector's level); the words for each intake answer in the Notes. targets: the target level per priority. applicability: the AI RMF Applicability Layer per role (none: no role asked, as when the client does not use AI; blank). profile_columns: each profile's header per value, as the templates have them; the one copy, read by score.py to write and by roadmap.py to read (headers compared without extra spaces). texts: the profile's fixed wording (Rationale, references, Notes, Considerations, the AI RMF state cells).",
   "target_levels": {
     "2": {
       "requires": "A policy, procedure or plan is written, approved and shared with the people who follow it",
@@ -85,6 +85,43 @@
     ],
     "ai_systems": {
       "band_levels": {
+        "People impact": [
+          "Low",
+          "High",
+          "Critical"
+        ],
+        "Data impact": [
+          "Low",
+          "Low",
+          "Medium",
+          "High"
+        ],
+        "Operations impact": [
+          "Low",
+          "Medium",
+          "High"
+        ],
+        "Financial loss": [
+          "Low",
+          "Low",
+          "Medium",
+          "High"
+        ],
+        "Reputational damage": [
+          "Low",
+          "Medium",
+          "High"
+        ],
+        "Systems and assets impact": [
+          "Low",
+          "Medium",
+          "High"
+        ],
+        "Legal or regulatory trouble": [
+          "Low",
+          "Medium",
+          "Critical"
+        ],
         "Financial loss if it gets things wrong": [
           "Low",
           "Low",
@@ -127,7 +164,7 @@
           "High"
         ]
       },
-      "blank": "High",
+      "blank": "Medium",
       "floor": {
         "impact": "people",
         "subcategories": [
@@ -215,10 +252,11 @@
       "data": "data impact, {data} data",
       "process": "operations impact, recovery {criticality}",
       "assets": "systems and assets impact, recovery {criticality}",
-      "ai_system": "AI system: {system}",
-      "ai_unknown": "no AI system listed for it, or a criticality left blank",
+      "ai_system": "AI usage: {system} ({reason})",
       "ai_floor": "harm to people possible through AI, {sector}",
-      "none": "no impact"
+      "none": "no impact",
+      "ai_reason": "{column}: {value}",
+      "ai_blank": "{column} left blank"
     },
     "key_impact": "{why}, the sector's key impact",
     "floor_overruled": "{impact} impact was marked No, but the AI areas behind this outcome can affect people, so in this sector it is kept at {priority}.",
@@ -227,7 +265,8 @@
       "no_how": "no process described",
       "no_evidence": "no evidence",
       "soa_only": "evidence is only the SoA's text",
-      "no_owner": "no owner named"
+      "no_owner": "no owner named",
+      "no_usage_listed": "no AI usage listed in the AI usage sheet"
     },
     "review": "Level 4 is self-rated: for review.",
     "joined": "Answered together with {other}.",
@@ -235,6 +274,7 @@
     "considerations_na": "External AI ({threat}): not applicable.",
     "current_state": "{how}\nWho does it: {who}",
     "target_state_bullet": "- {bullet}",
-    "target_state_evidence": "Evidence: {show}"
+    "target_state_evidence": "Evidence: {show}",
+    "usage_listed_note": "No AI usage was listed in the AI usage sheet: this outcome's priority comes from its own impacts, not from your AI usage."
   }
 }

@@ -343,6 +343,17 @@ def short_name(name: str, ends: list) -> str:
     return name[:cut].strip()
 
 
+def usage_line(u, rm: dict) -> dict:
+    """One AI usage behind a priority, for the window: {"title": its short name and the answer that set its level,
+    "threat": its area and that area's AI threat}. A run scored before 2026-12-14 has the name only."""
+    if isinstance(u, str):
+        return {"title": short_name(u, rm["system_name_ends"]), "threat": ""}
+    title = short_name(u["name"], rm["system_name_ends"])
+    threat = rm["texts"]["modal_threat"].format(area=u["area"], threat=u["threat"]) if u.get("threat") else ""
+    return {"title": rm["texts"]["modal_usage"].format(name=title, reason=u["reason"]) if u.get("reason") else title,
+            "threat": threat}
+
+
 def window_notes(notes: str, why: dict) -> str:
     """The profile's Notes without the priority line, which the window shows as the Priority fact (score.py
     profile_data priority.line); the Notes as they are when the line is not there (edited, or an older run)."""
@@ -352,7 +363,8 @@ def window_notes(notes: str, why: dict) -> str:
 
 def plan_data(framework: str, steps: list, rules: dict) -> dict:
     """{outcome id: the window's roadmap part}: facts (priority and why, owner, references, notes, needed by,
-    improves), the AI systems behind the priority (short names, folded), the
+    improves), the AI usages behind the priority (short names, the answer that set each one's level and its area's
+    AI threat, folded), the
     steps (levels and phase, what the level asks, what proves it, builds on), NIST's text once, and for a foundation
     the steps to check against it."""
     rm, texts = rules["roadmap"], rules["roadmap"]["texts"]
@@ -380,11 +392,11 @@ def plan_data(framework: str, steps: list, rules: dict) -> dict:
                 more = [texts["and_more"].format(n=len(ids) - limit)] if len(ids) > limit else []
                 facts.append((labels["foundation_for"], texts["modal_revisit"].format(
                     level=f["level"], n=len(ids), ids="; ".join(ids[:limit] + more))))
-            systems = [short_name(n, rm["system_name_ends"]) for n in why.get("systems", [])]
+            systems = [usage_line(u, rm) for u in why.get("systems", [])]
             entry = out[s["id"]] = {"title": s["id"], "description": o["description"], "priority": o["priority"],
                                     "facts": [list(x) for x in facts if x[1]], "steps": [], "nist": c["todo"],
                                     "systems": {"title": texts["modal_systems"].format(n=len(systems)),
-                                                "names": systems} if systems else None}
+                                                "items": systems} if systems else None}
         entry["steps"].append({
             "title": texts["modal_step"].format(**{"from": s["from"], "to": s["to"], "phase": phase_label[s["phase"]]}),
             "lines": [list(x) for x in ((labels["todo"], c["requires"]), (labels["proves"], c["proves"]),
@@ -408,6 +420,14 @@ def page_data(profile: dict, cells: dict, plan: dict, rules: dict) -> str:
         "plan": plan,
     }
     return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+
+
+def no_usage_note(data: dict, rules: dict) -> str:
+    """The hub's line when a client with AI listed no AI usage (profile_data.json ai_usage): its AI RMF priorities come
+    from each row's own impacts. Empty otherwise."""
+    if data.get("ai_usage", {}).get("listed", 1):
+        return ""
+    return f'<p class="warning">{esc(rules["roadmap"]["texts"]["no_usage_listed"])}</p>'
 
 
 def point_list(items: list, fmt: str, rules: dict, link=None) -> str:
@@ -528,6 +548,7 @@ def make_report(run_dir, rules: dict) -> dict:
                external_ai=point_list([{**o, "level": o["ext_level"]} for o in points["external_ai"]],
                                       texts["external_ai"], rules, link),
                check=point_list(points["check"], texts["check_point"], rules, outcome_link),
+               no_usage=no_usage_note(data, rules),
                roadmap_summary=summary_table(counts, names, rules),
                csf_report=esc(names["csf"]), ai_rmf_report=esc(names["ai_rmf"]),
                csf_profile=esc(paths["csf"].name), ai_rmf_profile=esc(paths["ai_rmf"].name))

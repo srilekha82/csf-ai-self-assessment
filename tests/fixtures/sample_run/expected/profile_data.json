@@ -109,10 +109,15 @@
       "proof": "AI risk rating method; ratings and impact assessments per AI system with review dates",
       "references": "",
       "priority": {
-        "line": "Priority Critical (AI system: Patient triage chatbot (vendor): suggests urgency from symptoms); target 4.",
+        "line": "Priority Critical (AI usage: Patient triage chatbot (vendor): suggests urgency from symptoms (Possible harm to people (injury or loss of life, unfair treatment, harmful advice): Yes)); target 4.",
         "why": [],
         "systems": [
-          "Patient triage chatbot (vendor): suggests urgency from symptoms"
+          {
+            "name": "Patient triage chatbot (vendor): suggests urgency from symptoms",
+            "reason": "Possible harm to people (injury or loss of life, unfair treatment, harmful advice): Yes",
+            "area": "",
+            "threat": ""
+          }
         ]
       }
     },
@@ -128,10 +133,15 @@
       "proof": "AI risk rating method; ratings and impact assessments per AI system with review dates",
       "references": "",
       "priority": {
-        "line": "Priority Critical (AI system: Patient triage chatbot (vendor): suggests urgency from symptoms); target 4.",
+        "line": "Priority Critical (AI usage: Patient triage chatbot (vendor): suggests urgency from symptoms (Possible harm to people (injury or loss of life, unfair treatment, harmful advice): Yes)); target 4.",
         "why": [],
         "systems": [
-          "Patient triage chatbot (vendor): suggests urgency from symptoms"
+          {
+            "name": "Patient triage chatbot (vendor): suggests urgency from symptoms",
+            "reason": "Possible harm to people (injury or loss of life, unfair treatment, harmful advice): Yes",
+            "area": "",
+            "threat": ""
+          }
         ]
       }
     },
@@ -143,10 +153,15 @@
       "proof": "Re-assessment records; monitoring of providers and sources",
       "references": "",
       "priority": {
-        "line": "Priority Medium (AI system: Invoice scanning (vendor): reads supplier invoices); target 3.",
+        "line": "Priority Medium (AI usage: Invoice scanning (vendor): reads supplier invoices (Financial loss if it gets things wrong: 100k to 500k, What it can act with: Read only)); target 3.",
         "why": [],
         "systems": [
-          "Invoice scanning (vendor): reads supplier invoices"
+          {
+            "name": "Invoice scanning (vendor): reads supplier invoices",
+            "reason": "Financial loss if it gets things wrong: 100k to 500k, What it can act with: Read only",
+            "area": "AI inside products you buy",
+            "threat": ""
+          }
         ]
       }
     }
@@ -156,12 +171,15 @@
       "subcategory": "ID.RA-03",
       "threat": "New AI threats not assessed",
       "level": 1,
-      "priority": "High",
-      "target": 3
+      "priority": "Critical",
+      "target": 4
     }
   ],
+  "ai_usage": {
+    "listed": 2
+  },
   "profiles": {
     "csf_profile_Sample_self_rated.xlsx": "9e5de684ab992c48",
-    "ai_rmf_profile_Sample_self_rated.xlsx": "9f6313cd149093f1"
+    "ai_rmf_profile_Sample_self_rated.xlsx": "32c61de32bbd05c8"
   }
 }

@@ -1,74 +1,166 @@
 {
-  "description": "The AI systems sheet of the questionnaire (GOVERN 1.6): one row per AI system, a Yes column per AI area and a drop-down per criticality column, values lowest first.",
+  "description": "The AI usage sheet of the questionnaire (GOVERN 1.6), the client's AI inventory: one row per AI usage and area (a usage in two areas takes two rows). usage_column: free text. area_column: a drop-down of the usage areas (areas: AI area id -> the choice shown). assets_column: a drop-down; assets: each choice -> the AI areas it reaches (vendor_ai for a provider, hosting for your own cloud or servers). always: the AI areas every usage reaches (what goes in, its answers). criticality: the impact drop-downs, values lowest first; each value's level is in data/common/scoring_rules.json priority.ai_systems.band_levels. reach: the AI areas a criticality value reaches besides setting a level (what the AI can reach: tools, agents). legacy: the 23-column AI systems sheet of workbooks written before 2026-12-14 (one Yes column per AI area), still read when a returned workbook has it. Read by write_questionnaire.py, score.py and ai_priority.py, check_answers.py.",
   "subcategory": "GOVERN 1.6",
-  "sheet": "AI systems",
-  "instructions": "One row per AI system your organisation uses or builds. Mark Yes under each thing it involves, then answer the columns on the right for it: the worst realistic outcome if it gets things wrong, what it can act with, and the most sensitive data it uses.",
-  "system_column": "AI system (name and what it is used for)",
+  "sheet": "AI usage",
+  "instructions": "One row per AI usage your organisation has: an AI tool, feature, assistant, agent or model, used or built. Name it and say what it is used for, pick its area (a usage in two areas, such as a chatbot a vendor built for your customers, takes one row per area), then answer the columns on the right for the worst realistic case if it gets things wrong. These answers set the priority of your AI RMF outcomes.",
+  "usage_column": "AI usage (name and what it is used for)",
+  "area_column": "Area",
+  "areas": {
+    "internal_process": "Internal decisions and workflows",
+    "code_generation": "Code generation",
+    "customer_facing": "Customer-facing AI",
+    "vendor_ai": "AI inside products you buy",
+    "model_building": "Building or tuning your own model",
+    "invisible_usage": "AI used without approval"
+  },
+  "assets_column": "Your IP and data assets it uses or holds, and where they are kept",
+  "assets": {
+    "No": [],
+    "Yes - kept by the provider": [
+      "source_data",
+      "model",
+      "test_tuning_data",
+      "vendor_ai"
+    ],
+    "Yes - in your cloud account": [
+      "source_data",
+      "model",
+      "test_tuning_data",
+      "hosting"
+    ],
+    "Yes - on your own servers": [
+      "source_data",
+      "model",
+      "test_tuning_data",
+      "hosting"
+    ]
+  },
+  "always": [
+    "input",
+    "output"
+  ],
   "criticality": {
-    "Financial loss if it gets things wrong": [
+    "People impact": [
+      "None",
+      "Some people affected (unfair treatment or harmful advice)",
+      "Serious harm (injury or loss of life)"
+    ],
+    "Data impact": [
+      "Public",
+      "Internal",
+      "Confidential or IP (trade secrets / designs / source code)",
+      "Regulated (personal / payment / health data)"
+    ],
+    "Operations impact": [
+      "None",
+      "Hours of disruption",
+      "Days or more / customers or partners affected"
+    ],
+    "Financial loss": [
       "None",
       "Under 100k",
       "100k to 500k",
       "Over 500k"
     ],
-    "Reputational damage if it gets things wrong": [
+    "Reputational damage": [
       "None",
       "Local",
       "Public"
     ],
-    "Legal or regulatory trouble if it gets things wrong": [
+    "Systems and assets impact": [
+      "Only answers (no access)",
+      "Reads your systems (tools / plugins / MCP / APIs)",
+      "Changes things in your systems or acts on its own"
+    ],
+    "Legal or regulatory trouble": [
       "None",
       "A complaint or a contract dispute",
       "A regulator could act or fine us"
-    ],
-    "Possible harm to people (injury or loss of life, unfair treatment, harmful advice)": [
-      "No",
-      "Yes"
-    ],
-    "Disruption to operations if it fails or gets things wrong": [
-      "None",
-      "Hours",
-      "Days or more"
-    ],
-    "Effect on customers, partners or the supply chain if it gets things wrong": [
-      "None",
-      "Some affected",
-      "Many affected or a contract breached"
-    ],
-    "What it can act with": [
-      "No access",
-      "Read only",
-      "A person's or service's own rights (read and write)"
-    ],
-    "Most sensitive data it uses": [
-      "Public",
-      "Internal",
-      "Confidential",
-      "Regulated (personal / payment / health data)"
     ]
+  },
+  "reach": {
+    "Systems and assets impact": {
+      "Reads your systems (tools / plugins / MCP / APIs)": [
+        "mcp_tools"
+      ],
+      "Changes things in your systems or acts on its own": [
+        "mcp_tools",
+        "agent"
+      ]
+    }
   },
   "rows": 30,
   "example": {
-    "system": "Example (overwrite or delete this row): CV screening assistant inside your HR software",
-    "areas": [
-      "internal_process",
-      "vendor_ai",
-      "input",
-      "output"
-    ],
+    "usage": "Example (overwrite or delete this row): CV screening assistant inside your HR software",
     "values": {
-      "Financial loss if it gets things wrong": "Under 100k",
-      "Reputational damage if it gets things wrong": "Local",
-      "Legal or regulatory trouble if it gets things wrong": "A regulator could act or fine us",
-      "Possible harm to people (injury or loss of life, unfair treatment, harmful advice)": "Yes",
-      "What it can act with": "Read only",
-      "Most sensitive data it uses": "Regulated (personal / payment / health data)"
+      "Area": "AI inside products you buy",
+      "Your IP and data assets it uses or holds, and where they are kept": "Yes - kept by the provider",
+      "People impact": "Some people affected (unfair treatment or harmful advice)",
+      "Data impact": "Regulated (personal / payment / health data)",
+      "Operations impact": "None",
+      "Financial loss": "Under 100k",
+      "Reputational damage": "Local",
+      "Systems and assets impact": "Reads your systems (tools / plugins / MCP / APIs)",
+      "Legal or regulatory trouble": "A regulator could act or fine us"
     }
   },
   "help": {
-    "Financial loss if it gets things wrong": "In your own currency. Think of the worst realistic case.",
-    "Reputational damage if it gets things wrong": "Local: noticed by the customers, partners or staff involved. Public: in the press or on social media.",
-    "What it can act with": "No access: it only answers. Read only: it can read your data or systems. A person's or service's own rights: it acts with that account's rights and can change things.",
-    "Legal or regulatory trouble if it gets things wrong": "Think of the worst realistic case. A regulator could act or fine us: choose it if the AI decides about people (hiring, credit, insurance, health), handles personal or payment data, or falls under data protection law, the EU AI Act or your sector's rules."
+    "AI usage (name and what it is used for)": "The name first, then what it is used for after a dash or in brackets, e.g. 'Ask ABCC chatbot - answers customers from the help centre'. The reports show the name.",
+    "Area": "Where it is used. Internal decisions and workflows: HR, finance, approvals, operations. Customer-facing AI: your customers or the public talk to it or get answers from it. AI inside products you buy: e.g. Jira, Slack, ServiceNow, Microsoft 365. AI used without approval: tools, features and experiments nobody approved. A usage in two areas takes one row per area.",
+    "Your IP and data assets it uses or holds, and where they are kept": "Your stores the AI reads from or that hold your IP: a knowledge base or graph, documents, records, your own model and the data you train or tune it with. No: it holds none of yours (what people paste in is not an asset here). Then where they are kept: by the provider, in your cloud account or on your own servers.",
+    "People impact": "Harm to people if it gets things wrong: unfair treatment or harmful advice, or serious harm such as injury or loss of life.",
+    "Data impact": "The most sensitive data it uses, reads or is sent.",
+    "Operations impact": "How long work stops or is disrupted if it fails or gets things wrong, or whether customers or partners are affected.",
+    "Financial loss": "In your own currency. Think of the worst realistic case.",
+    "Reputational damage": "Local: noticed by the customers, partners or staff involved. Public: in the press or on social media.",
+    "Systems and assets impact": "What it can reach. Only answers: no access to your systems. Reads your systems: through tools, plugins, MCP servers or APIs. Changes things: it writes, sends or acts with an account's rights, or carries out tasks on its own.",
+    "Legal or regulatory trouble": "Think of the worst realistic case. A regulator could act or fine us: choose it if the AI decides about people (hiring, credit, insurance, health), handles personal or payment data, or falls under data protection law, the EU AI Act or your sector's rules."
+  },
+  "legacy": {
+    "sheet": "AI systems",
+    "system_column": "AI system (name and what it is used for)",
+    "criticality": {
+      "Financial loss if it gets things wrong": [
+        "None",
+        "Under 100k",
+        "100k to 500k",
+        "Over 500k"
+      ],
+      "Reputational damage if it gets things wrong": [
+        "None",
+        "Local",
+        "Public"
+      ],
+      "Legal or regulatory trouble if it gets things wrong": [
+        "None",
+        "A complaint or a contract dispute",
+        "A regulator could act or fine us"
+      ],
+      "Possible harm to people (injury or loss of life, unfair treatment, harmful advice)": [
+        "No",
+        "Yes"
+      ],
+      "Disruption to operations if it fails or gets things wrong": [
+        "None",
+        "Hours",
+        "Days or more"
+      ],
+      "Effect on customers, partners or the supply chain if it gets things wrong": [
+        "None",
+        "Some affected",
+        "Many affected or a contract breached"
+      ],
+      "What it can act with": [
+        "No access",
+        "Read only",
+        "A person's or service's own rights (read and write)"
+      ],
+      "Most sensitive data it uses": [
+        "Public",
+        "Internal",
+        "Confidential",
+        "Regulated (personal / payment / health data)"
+      ]
+    }
   }
 }

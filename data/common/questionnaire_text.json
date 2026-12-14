@@ -107,6 +107,15 @@
       "no_how": "No process: say in How you do it how it is done (the grey prompt is not an answer).",
       "no_evidence": "No evidence: name a document or record in Evidence.",
       "no_reason": "No reason: say in How you do it why it does not apply."
+    },
+    "usage": {
+      "title": "AI usage sheet",
+      "intro": "It sets the priority of your AI RMF outcomes. These do not stop scoring, but the priorities will be less exact until they are fixed.",
+      "empty": "No AI usage listed: list each AI usage, its area and what could go wrong. Without it, the AI RMF priorities come from each row's own impacts, and GOVERN 1.6 (the AI inventory) is lowered to level 1.",
+      "no_usage_in_area": "Areas you ticked in the intake with no AI usage listed: {areas}. List the usage in each, or check the intake.",
+      "no_area": "{name}: no Area picked.",
+      "blank": "{name}: {columns} left blank (counted as Medium).",
+      "invalid": "{name}: invalid value in {columns}: pick from the drop-down."
     }
   },
   "column_notes": {
@@ -151,7 +160,7 @@
       "CSF Questionnaire": "Your cybersecurity practices: one row per NIST CSF 2.0 outcome.",
       "AI RMF Questionnaire": "How you manage the risk of the AI you use or build: one row per NIST AI RMF outcome.",
       "External AI Questionnaire": "What AI outside your organisation changes for you (other people's agents, scrapers, AI-made phishing and deepfakes). Asked of every organisation.",
-      "AI systems": "One row per AI system you use or build, and what could go wrong with it."
+      "AI usage": "One row per AI usage you have (used or built), its area, and what could go wrong with it. Its answers set the priority of your AI RMF outcomes."
     },
     "areas_heading": "Your AI areas (the Area column of the AI RMF sheet)",
     "areas_intro": "Usage: where and how your organisation uses AI (e.g. code generation, customer-facing AI, vendor AI, shadow AI). Component: a part of an AI system that several uses share (e.g. what goes in, what comes out, source data, tools, agents, hosting); a row tagged with a component covers every use that has that part, so you answer it once. Impact: what a failure in the area harms. Covered elsewhere: where a related topic is asked instead.",

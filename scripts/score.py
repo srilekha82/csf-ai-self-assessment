@@ -4,19 +4,21 @@ profile, as drafts for a person to review, then (--accept) as the final files St
 
 Why:       the client's Status is a claim. Fixed rules turn it into a level the answer supports (a level with nothing
            behind it is lowered, a level 4 claim is marked for review), give each outcome a priority and a target from
-           the client's own intake and AI systems, and lay it out in the NIST profile templates. The script decides
+           the client's own intake and AI usage, and lay it out in the NIST profile templates. The script decides
            nothing: every rule and text is in data/common/scoring_rules.json, and a person reviews the drafts.
 Called by: /score, or from the shell
-Input:     <run_dir>/filled_questionnaire_<Org>.xlsx (check_answers.py; its CSF, AI RMF, External AI and AI systems
-           sheets), the rows behind its sheets (csf_rows.json, ai_rows.json, external_rows.json), csf_scope.json and
+Input:     <run_dir>/filled_questionnaire_<Org>.xlsx (check_answers.py; its CSF, AI RMF, External AI and AI usage
+           sheets, or the legacy AI systems sheet of an older workbook), the rows behind its sheets (csf_rows.json, ai_rows.json, external_rows.json), csf_scope.json and
            ai_scope.json, both intakes, and if present soa_parsed.json (read_soa.py) and prefill_cells.json
            (prefill.py); the ISO 27001 crosswalk, and PCI DSS if the client holds it (data/csf/crosswalks/); the
            profile templates (templates/); data/common/scoring_rules.json, data/common/report_style.json
-           (review_fills), data/ai/ai_systems_sheet.json (ai_priority.py), data/ai/area_client_labels.json
+           (review_fills), data/ai/ai_systems_sheet.json (ai_priority.py), data/ai/area_client_labels.json,
+           data/ai/ai_areas.json (each area's AI threat, for the report's window)
 Output:    <run_dir>/csf_profile_<Org>_self_rated_draft.xlsx, ai_rmf_profile_<Org>_self_rated_draft.xlsx,
            profile_data_draft.json (for each outcome the values the reports read: owner, what to do, proof,
-           references, the priority with its reasons and AI systems; the External AI answers; the filled
-           questionnaire's hash) and score_note.md (counts, the rows lowered and the level 4 claims for review). A rerun replaces only these. With --accept: the drafts copied
+           references, the priority with its reasons and the AI usages behind it; the External AI answers; for a
+           client with AI, how many AI usages were listed; the filled questionnaire's hash) and score_note.md
+           (counts, the rows lowered and the level 4 claims for review). A rerun replaces only these. With --accept: the drafts copied
            to their final names (no _draft) and profile_data.json (with the final profiles' hashes), the only files
            Stage 3 reads.
 
@@ -32,7 +34,10 @@ values.
 Priority: each impact of the row (the client's Yes marks if it marked any impact Yes or No, else the row's default)
 gets a level from the intake (scoring_rules.json priority); the highest wins, and the top of it on the sector's key
 impact is raised to Critical. An AI RMF row of a client with AI takes the higher of this and ai_priority.py (the AI
-systems sheet; a system whose name starts with "Example" is skipped). Target: per priority (targets).
+usage sheet; a usage whose name starts with "Example" is skipped; the Notes name each usage and the answer that set
+its level). With no AI usage listed, the AI RMF rows keep their own priority and the inventory row (GOVERN 1.6) is
+lowered to 1. An External AI threat takes the higher of its CSF outcome's priority and its own (its impacts through
+the intake). Target: per priority (targets).
 
 Owner (profile data): the client's Who does it, else the Suggested team. External AI answers are kept whatever the
 CSF row's own answer, Not applicable included: a threat with no control in place is still a gap.
@@ -53,13 +58,14 @@ import openpyxl
 from openpyxl.styles import PatternFill
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (QUESTIONNAIRE_LAYOUT, AI_AREA_LABELS, AI_SYSTEMS_SHEET, CSF_CROSSWALKS, PROFILE_SHEETS, PROFILE_TEMPLATES,  # noqa: E402
+from config import (QUESTIONNAIRE_LAYOUT, AI_AREA_LABELS, AI_AREAS, AI_SYSTEMS_SHEET, CSF_CROSSWALKS, PROFILE_SHEETS, PROFILE_TEMPLATES,  # noqa: E402
                     REPORT_STYLE, SCORING_RULES, SECTOR_LABELS, run_file)
 from check_answers import NA, PROMPTS, TEXT, text  # noqa: E402
 import ai_priority  # noqa: E402
 import audit  # noqa: E402
 
 AREA_LABELS = AI_AREA_LABELS
+AREAS = AI_AREAS
 SYSTEMS_SHEET = AI_SYSTEMS_SHEET
 CROSSWALKS = CSF_CROSSWALKS
 PROFILES = {"csf": "csf_profile", "ai": "ai_rmf_profile"}   # score.py's profile keys -> config.py's (RUN_FILES)
@@ -94,21 +100,39 @@ def read_sheet(wb, title: str) -> dict:
     return out
 
 
-def read_systems(wb, inventory: dict, labels: dict) -> list[dict]:
-    """The AI systems sheet as ai_priority.py takes it; a row with no name, or a name starting with "Example", is
-    skipped."""
-    if inventory["sheet"] not in wb.sheetnames:
+def read_usages(wb, inventory: dict, labels: dict) -> list[dict]:
+    """The AI usage sheet as ai_priority.py takes it (its module header): one usage per row, the areas it reaches from
+    its Area, `always`, its assets choice and `reach` (ai_systems_sheet.json). A workbook written before the AI usage
+    sheet has the legacy AI systems sheet instead: a Yes column per AI area. A row with no name, or a name starting
+    with "Example", is skipped."""
+    legacy = inventory.get("legacy", {})
+    if inventory["sheet"] in wb.sheetnames:
+        spec, layout = inventory, "current"
+    elif legacy.get("sheet") in wb.sheetnames:
+        spec, layout = legacy, "legacy"
+    else:
         return []
-    ws = wb[inventory["sheet"]]
+    ws = wb[spec["sheet"]]
     cols = [c.value for c in ws[HEADER_ROW]]
+    area_of = {label: a for a, label in inventory["areas"].items()}
     out = []
     for values in ws.iter_rows(min_row=HEADER_ROW + 1, values_only=True):
         row = dict(zip(cols, values))
-        name = text(row.get(inventory["system_column"]))
+        name = text(row.get(spec["usage_column"] if layout == "current" else spec["system_column"]))
         if not name or name.startswith("Example"):
             continue
-        out.append({"name": name, "areas": [a for a, label in labels.items() if text(row.get(label)).lower() == "yes"],
-                    **{h: text(row.get(h)) for h in inventory["criticality"]}})
+        answers = {h: text(row.get(h)) for h in spec["criticality"]}
+        if layout == "current":
+            area = area_of.get(text(row.get(inventory["area_column"])))
+            areas = [*([area] if area else []), *inventory["always"],
+                     *inventory["assets"].get(text(row.get(inventory["assets_column"])), [])]
+            for header, by_value in inventory.get("reach", {}).items():
+                areas += by_value.get(answers.get(header, ""), [])
+        else:
+            areas = [a for a, label in labels.items() if text(row.get(label)).lower() == "yes"]
+            area = next((a for a in inventory["areas"] if a in areas), None)
+        out.append({"name": name, "layout": layout, "area": area, "areas": list(dict.fromkeys(areas)),
+                    "answers": answers})
     return out
 
 
@@ -155,49 +179,60 @@ def impact_priority(answer: dict, default: list, intake: dict, rules: dict) -> t
     return top, [texts["why"][k].format(**words) for k in at_top]
 
 
-def ai_why(why: list, sector: str, texts: dict) -> list[str]:
-    out = []
-    for kind, name in why:
+def usage_reason(detail: dict, texts: dict) -> str:
+    """Which answers set a usage's level: "Legal or regulatory trouble: A regulator could act or fine us"."""
+    return ", ".join(texts["why"]["ai_reason"].format(column=c, value=v) if v else
+                     texts["why"]["ai_blank"].format(column=c) for c, v in detail["columns"])
+
+
+def ai_why(why: list, sector: str, texts: dict) -> list[tuple[str, dict | None]]:
+    """[(the reason's text, the usage behind it or None)] for ai_priority.py's why entries."""
+    out = {}
+    for kind, name, detail in why:
         if kind == "system":
-            out.append(texts["why"]["ai_system"].format(system=name))
-        elif kind == "floor":
-            out.append(texts["why"]["ai_floor"].format(sector=SECTOR_LABELS.get(sector, sector)))
+            reason = usage_reason(detail, texts)
+            line = texts["why"]["ai_system"].format(system=name, reason=reason)
+            out.setdefault(line, {"name": name, "reason": reason, "area": detail.get("area")})
         else:
-            out.append(texts["why"]["ai_unknown"])
-    return list(dict.fromkeys(out))
+            out.setdefault(texts["why"]["ai_floor"].format(sector=SECTOR_LABELS.get(sector, sector)), None)
+    return list(out.items())
 
 
-def row_priority(row: dict, answer: dict, intake: dict, rules: dict, ai_levels: dict | None) -> tuple[str, list, str]:
-    """(priority, why, overruled): the impact priority; for an AI RMF row with AI systems in play, the higher of it and
-    ai_priority.py. overruled: the impact's name if the sector floor set the priority although the client marked
-    that impact No (scoring_rules.json priority.ai_systems.floor), else ""."""
+def row_priority(row: dict, answer: dict, intake: dict, rules: dict,
+                 ai_levels: dict | None) -> tuple[str, list, str, list]:
+    """(priority, why, overruled, usages): the impact priority; for an AI RMF row with AI usage in play, the higher
+    of it and ai_priority.py. overruled: the impact's name if the sector floor set the priority although the client
+    marked that impact No (scoring_rules.json priority.ai_systems.floor), else "". usages: the AI usages behind the
+    priority ({name, reason, area}), for the report's window."""
     levels = rules["priority"]["levels"]
     level, why = impact_priority(answer, row.get("impact"), intake, rules)
-    if ai_levels is None:
-        return level, why, ""
-    found = [ai_levels[s] for s in row["subcategories"] if s in ai_levels]
+    found = [ai_levels[s] for s in row["subcategories"] if s in ai_levels and ai_levels[s][0]] if ai_levels else []
     if not found:
-        return level, why, ""
+        return level, why, "", []
     ai_level = max((lvl for lvl, _ in found), key=levels.index)
     raw = [w for lvl, w_list in found if lvl == ai_level for w in w_list]
     ai_reasons = ai_why(raw, intake.get("sector"), rules["texts"])
+    lines, usages = [t for t, _ in ai_reasons], [u for _, u in ai_reasons if u]
     if levels.index(ai_level) < levels.index(level):
-        return level, why, ""
+        return level, why, "", []
     if ai_level == level:
-        return level, list(dict.fromkeys(why + ai_reasons)), ""
+        return level, list(dict.fromkeys(why + lines)), "", usages
     floor_impact = TEXT["impact_columns"][rules["priority"]["ai_systems"]["floor"]["impact"]]
-    overruled = floor_impact if ("floor", None) in raw and \
+    overruled = floor_impact if any(w[0] == "floor" for w in raw) and \
         text(answer.get(f"{floor_impact} impact (Yes/No)")).lower() == "no" else ""
-    return ai_level, ai_reasons, overruled
+    return ai_level, lines, overruled, usages
 
 
-def priority_of(priority: str, why: list, target: int, run: dict) -> dict:
+def priority_of(priority: str, why: list, target: int, run: dict, usages: list | None = None) -> dict:
     """What the report's outcome window shows of the priority (profile_data.json): line, the Notes line it is written
-    as; why, its reasons other than the AI systems; systems, the names of the AI systems behind it."""
-    texts = run["texts"]
-    lines = {texts["why"]["ai_system"].format(system=n): n for n in run["system_names"]}
+    as; why, its reasons other than the AI usages; systems, the AI usages behind it ({name, reason, area, threat}:
+    the answers that set its level, and its area's name and AI threat, ai_areas.json)."""
+    texts, usages = run["texts"], usages or []
+    lines = {texts["why"]["ai_system"].format(system=u["name"], reason=u["reason"]) for u in usages}
     return {"line": texts["priority"].format(priority=priority, why="; ".join(why), target=target),
-            "why": [w for w in why if w not in lines], "systems": [lines[w] for w in why if w in lines]}
+            "why": [w for w in why if w not in lines],
+            "systems": [{**u, "area": run["area_names"].get(u["area"], ""), "threat": run["threats"].get(u["area"], "")}
+                        for u in usages]}
 
 
 def notes(sid: str, row: dict, scored: dict, priority: str, why: list, target: int, texts: dict,
@@ -256,16 +291,16 @@ def load_run(run_dir: Path, book: Path) -> dict:
     crosswalk["pci"] = json.loads((CROSSWALKS / "olir_pcidss.json").read_text())["csf_to_controls"] \
         if "pci_dss" in intake.get("certs", []) else None
     wb = openpyxl.load_workbook(book)
-    systems = read_systems(wb, json.loads(SYSTEMS_SHEET.read_text()),
-                           json.loads(AREA_LABELS.read_text())["labels"])
+    inventory = json.loads(SYSTEMS_SHEET.read_text())
+    usages = read_usages(wb, inventory, json.loads(AREA_LABELS.read_text())["labels"])
     ai_levels = None
     if ai_intake.get("ai_in_use") in rules["priority"]["ai_systems_when"] and rows["ai"]:
         subs = [x for r in rows["ai"].values() for x in r["subcategories"]]
-        ai_levels = ai_priority.subcategory_levels(subs, systems, intake.get("sector"), ai_intake.get("ai_areas", []),
+        ai_levels = ai_priority.subcategory_levels(subs, usages, intake.get("sector"), ai_intake.get("ai_areas", []),
                                                    ai_priority.mapping_context())
     inputs = [book, *(run_file(run_dir, k) for k in (*ROWS.values(), "csf_scope", "ai_scope", "csf_intake",
                                                         "ai_intake", "soa_parsed", "prefill_cells")),
-              SCORING_RULES, REPORT_STYLE]
+              SCORING_RULES, REPORT_STYLE, SYSTEMS_SHEET, AREAS]
     return {
         "rules": rules, "texts": rules["texts"], "intake": intake, "ai_intake": ai_intake, "rows": rows,
         "csf_scope": load(run_file(run_dir, "csf_scope")) or [], "ai_scope": load(run_file(run_dir, "ai_scope")) or {},
@@ -273,13 +308,15 @@ def load_run(run_dir: Path, book: Path) -> dict:
         if soa_doc else set(),
         "prefill": load(run_file(run_dir, "prefill_cells")) or {}, "crosswalk": crosswalk,
         "answers": {k: read_sheet(wb, title) for k, title in SHEETS.items()}, "ai_levels": ai_levels,
-        "system_names": [s["name"] for s in systems],
+        "usages": usages, "inventory": inventory, "area_names": inventory["areas"],
+        "threats": {a["id"]: a.get("threat", "") for a in json.loads(AREAS.read_text())["ai_areas"]},
         "fills": {k: v.lstrip("#") for k, v in style["review_fills"].items()}, "inputs": inputs,
         "note": {"csf": {"scored": 0, "na": 0, "lowered": [], "review": [], "missing": [], "priority": {}},
                  "ai": {"scored": 0, "na": 0, "lowered": [], "review": [], "missing": [], "priority": {},
                         "not_asked": 0}},
         "data": {"csf": {}, "ai_rmf": {}, "external": []},
     }
+
 
 
 def scored_row(run: dict, kind: str, rid: str):
@@ -319,14 +356,17 @@ def bullets(row: dict, texts: dict) -> list[str]:
 
 
 def external_answers(run: dict) -> dict:
-    """{CSF subcategory: [(threat, level or None if not applicable)]} from the External AI sheet."""
+    """{CSF subcategory: [(threat, level or None if not applicable, the threat's own priority)]} from the External AI
+    sheet. The threat's own priority: its impacts (the client's Yes marks, else the bank's) through the intake, as a
+    CSF row's (impact_priority)."""
     out = {}
     for rid in run["rows"]["external"]:
         got = scored_row(run, "external", rid)
         if got:
-            row, _, scored = got
+            row, answer, scored = got
+            own, _ = impact_priority(answer, row.get("impact"), run["intake"], run["rules"])
             for sid in row["subcategories"]:
-                out.setdefault(sid, []).append((row["label"], None if scored["na"] else scored["level"]))
+                out.setdefault(sid, []).append((row["label"], None if scored["na"] else scored["level"], own))
     return out
 
 
@@ -348,7 +388,7 @@ def fill_csf(run: dict) -> Profile:
         done.add(rid)
         row, answer, scored = got
         how = how_text(answer.get(HOW))
-        priority, why, _ = row_priority(row, answer, run["intake"], rules, None)
+        priority, why, _, _ = row_priority(row, answer, run["intake"], rules, None)
         target = rules["targets"][priority]
         controls = iso_controls(row["subcategories"], cw["iso27001"])
         target_refs = []
@@ -363,8 +403,10 @@ def fill_csf(run: dict) -> Profile:
             run["data"]["csf"][sid] = {"owner": owner_of(answer), "todo": todo, "proof": "",
                                        "references": "\n".join(target_refs),
                                        "priority": priority_of(priority, why, target, run)}
-            run["data"]["external"] += [{"subcategory": sid, "threat": threat, "level": lvl, "priority": priority,
-                                         "target": target} for threat, lvl in external.get(sid, [])]
+            for threat, lvl, own in external.get(sid, []):    # the higher of the CSF outcome's and its own
+                ext = max(priority, own, key=rules["priority"]["levels"].index)
+                run["data"]["external"].append({"subcategory": sid, "threat": threat, "level": lvl, "priority": ext,
+                                                "target": rules["targets"][ext]})
         tally(run, "csf", rid, scored, None if scored["na"] else priority)
         if scored["na"]:
             for sid in row["subcategories"]:
@@ -389,8 +431,16 @@ def fill_csf(run: dict) -> Profile:
     for sid, answers in external.items():
         csf.put(sid, {"considerations": "\n".join(
             texts["considerations_na"].format(threat=t) if lvl is None else
-            texts["considerations"].format(threat=t, level=lvl) for t, lvl in answers)})
+            texts["considerations"].format(threat=t, level=lvl) for t, lvl, _ in answers)})
     return csf
+
+
+def no_inventory(scored: dict) -> dict:
+    """The inventory row (GOVERN 1.6) of a client with AI who listed no AI usage: the sheet is the inventory, so the
+    level is lowered to 1 (lowered_reasons no_usage_listed)."""
+    if scored["level"] <= 1:
+        return scored
+    return {**scored, "level": 1, "reasons": [*scored["reasons"], "no_usage_listed"], "review": False}
 
 
 def fill_ai_rmf(run: dict) -> Profile:
@@ -414,8 +464,10 @@ def fill_ai_rmf(run: dict) -> Profile:
             for sid in row["subcategories"]:
                 ai.put(sid, {"included": "No", "rationale": how})
             continue
-        priority, why, overruled = row_priority(row, answer, run["intake"], rules, run["ai_levels"])
+        priority, why, overruled, usages = row_priority(row, answer, run["intake"], rules, run["ai_levels"])
         target = rules["targets"][priority]
+        if has_ai and not run["usages"] and run["inventory"]["subcategory"] in row["subcategories"]:
+            scored = no_inventory(scored)
         tally(run, "ai", rid, scored, priority)
         areas = []
         for sid in row["subcategories"]:
@@ -432,7 +484,7 @@ def fill_ai_rmf(run: dict) -> Profile:
         for sid in row["subcategories"]:
             run["data"]["ai_rmf"][sid] = {"owner": owner_of(answer), "todo": bullets(row, texts),
                                           "proof": text(row.get("show")), "references": "",
-                                          "priority": priority_of(priority, why, target, run)}
+                                          "priority": priority_of(priority, why, target, run, usages)}
             placed = ai.put(sid, {
                 "included": "Yes", "rationale": rationale, "priority": priority, "layer": layer,
                 "status": scored["level"], "state": state, "target": target, "target_state": "\n".join(target_state),
@@ -456,18 +508,23 @@ def score(run_dir: Path, book: Path) -> tuple[dict, list[Path], list[Path]]:
         profile.wb.save(path)
         outputs.append(path)
     data_path = run_file(run_dir, "profile_data_draft")
+    has_ai = run["ai_intake"].get("ai_in_use") in run["rules"]["priority"]["ai_systems_when"]
+    usage = {"ai_usage": {"listed": len({u["name"] for u in run["usages"]})}} if has_ai else {}
     data_path.write_text(json.dumps({"filled_questionnaire": {"name": book.name, "sha": audit.sha(book)},
-                                     **run["data"]}, indent=2, ensure_ascii=False) + "\n")
+                                     **run["data"], **usage}, indent=2, ensure_ascii=False) + "\n")
     note_path = run_file(run_dir, "score_note")
-    note_path.write_text(score_note(run["note"], outputs, run["rules"]["priority"]["levels"]))
+    note_path.write_text(score_note(run["note"], outputs, run["rules"]["priority"]["levels"],
+                                    run["texts"]["usage_listed_note"] if usage and not usage["ai_usage"]["listed"] else ""))
     return run["note"], [x for x in run["inputs"] if x.is_file()], [*outputs, data_path, note_path]
 
 
-def score_note(note: dict, drafts: list[Path], levels: list[str]) -> str:
+def score_note(note: dict, drafts: list[Path], levels: list[str], usage_note: str = "") -> str:
     names = {"csf": "CSF", "ai": "AI RMF"}
     out = ["# Score note\n", "Drafts to review: " + ", ".join(p.name for p in drafts) + ". Levels are the client's "
            "Status, lowered where the answer does not support it; a level 4 claim stands, marked for review. In the "
            "drafts, a lowered level is filled orange and a level 4 claim yellow; each row's Notes say why.\n"]
+    if usage_note:
+        out.append(usage_note + "\n")
     for kind, n in note.items():
         pr = ", ".join(f"{k} {n['priority'][k]}" for k in reversed(levels) if k in n["priority"])
         out += [f"## {names[kind]}\n", f"- Rows scored: {n['scored']}" + (f" (priority: {pr})" if pr else ""),

@@ -36,7 +36,7 @@ become AI areas: [AI RMF model](AI-RMF-model.md#from-intake-to-ai-areas).
 | CSF Questionnaire | One row per CSF 2.0 subcategory (106) |
 | AI RMF Questionnaire | One row per AI RMF subcategory the client's role and AI areas call for |
 | External AI Questionnaire | One row per External AI subcategory (12 today) |
-| AI systems | The AI system inventory (GOVERN 1.6), below. Hidden for AI in use none |
+| AI usage | The AI usage inventory (GOVERN 1.6), below; it sets the AI RMF priorities. Hidden for AI in use none |
 | Run (hidden) | The run folder's name, so merging, checking and scoring refuse a workbook from another run |
 
 The layout (headers, colours, widths, drop-downs) is the template, edited in Excel; the client text (header notes,
@@ -94,16 +94,25 @@ Blank means "not sure", and the run fills it from a fallback; the client's answe
 | CSF | The category's default (`data/csf/category_impacts.json`) |
 | External AI | The impact in the bank |
 
-## The AI systems sheet
-The one per-system question (GOVERN 1.6): one row per AI system the client uses or builds. The first row is a worked
-example in grey. Columns (`ai_systems_sheet.json`):
-- the system's name and what it is used for;
-- a Yes column per AI area, by its client label: only the client's own areas, or all of them for AI in use unsure;
-- a drop-down per criticality band: financial loss, reputational damage, legal or regulatory trouble, possible harm to
-  people, disruption to operations, effect on customers, partners or the supply chain, what it can act with, and the
-  most sensitive data it uses. Financial loss is None / Under 100k / 100k to 500k / Over 500k, in the client's own
-  currency; the unclear bands (financial loss, reputational damage, what it can act with, legal trouble) carry a
-  header note.
+## The AI usage sheet
+The inventory question (GOVERN 1.6), and what sets the AI RMF priorities: one row per AI usage and area (a usage in
+two areas, such as a chatbot a vendor built for customers, takes two rows). The first row is a worked example in grey.
+Ten columns (`ai_systems_sheet.json`), every one with a header note:
 
-Legal or regulatory trouble is asked here, per system, not as an impact column. The bands set the system's
-criticality, which sets priority in Stage 2 ([AI RMF model](AI-RMF-model.md#priority-stage-2)).
+| Column | Filled with |
+|---|---|
+| AI usage (name and what it is used for) | Free text; the reports show the name, cut where the description starts |
+| Area | Internal decisions and workflows / Code generation / Customer-facing AI / AI inside products you buy / Building or tuning your own model / AI used without approval |
+| Your IP and data assets it uses or holds, and where they are kept | No / Yes - kept by the provider / Yes - in your cloud account / Yes - on your own servers |
+| People impact | None / Some people affected / Serious harm |
+| Data impact | Public / Internal / Confidential or IP / Regulated |
+| Operations impact | None / Hours of disruption / Days or more or customers or partners affected |
+| Financial loss | None / Under 100k / 100k to 500k / Over 500k, in the client's own currency |
+| Reputational damage | None / Local / Public |
+| Systems and assets impact | Only answers / Reads your systems (tools, plugins, MCP, APIs) / Changes things or acts on its own |
+| Legal or regulatory trouble | None / A complaint or a contract dispute / A regulator could act or fine us |
+
+Every column is shown, and the Area drop-down lists every usage area, since a client may find AI it did not tick in
+the intake. Legal or regulatory trouble is asked here, per usage, not as an impact column. How the answers set
+priority: [AI RMF model](AI-RMF-model.md#priority-scoring). A workbook sent before 2026-12-14 has the older AI systems
+sheet (a Yes column per AI area and eight criticality drop-downs); scoring still reads it.

@@ -35,7 +35,7 @@
  "organisation_legend": {
   "area": "Organisation-wide",
   "kind": "Organisation",
-  "covers": "Questions asked once for the whole organisation: governance, policies, roles, training, the AI systems inventory and how AI risks are rated and handled overall."
+  "covers": "Questions asked once for the whole organisation: governance, policies, roles, training, the AI usage inventory and how AI risks are rated and handled overall."
  },
  "covered_elsewhere": {
   "code_generation": "Secure development (code review, testing, scanning): CSF sheet, PR.PS-06."

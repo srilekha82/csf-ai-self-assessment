@@ -202,6 +202,100 @@ class SampleRun(unittest.TestCase):
         self.assertIsNone(self.profile(AI_DRAFT, AI_SHEET, "MANAGE 3.1", 6))
 
 
+class AIUsageSheet(unittest.TestCase):
+    """The AI usage sheet (decided by the user 2026-12-14): a usage's level and the answer that set it in the Notes and
+    profile data, GOVERN at the level most usages have, and no usage listed."""
+
+    def setUp(self):
+        frozen()
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.run_dir = Path(tmp.name) / RUN
+        shutil.copytree(SAMPLE / RUN, self.run_dir)
+        self.inv = json.loads((AI / "ai_systems_sheet.json").read_text())
+
+    def usages(self, *rows):
+        """Replace the workbook's legacy AI systems sheet with an AI usage sheet holding these rows ({column: value})."""
+        book = self.run_dir / "filled_questionnaire_Sample.xlsx"
+        wb = openpyxl.load_workbook(book)
+        for old in (self.inv["legacy"]["sheet"], self.inv["sheet"]):
+            if old in wb.sheetnames:
+                del wb[old]
+        ws = wb.create_sheet(self.inv["sheet"])
+        heads = [self.inv["usage_column"], self.inv["area_column"], self.inv["assets_column"], *self.inv["criticality"]]
+        for i, h in enumerate(heads, start=1):
+            ws.cell(2, i, h)
+        for n, row in enumerate(rows, start=3):
+            for i, h in enumerate(heads, start=1):
+                ws.cell(n, i, row.get(h))
+        wb.save(book)
+
+    def usage(self, name, area, **answers):
+        lowest = {h: v[0] for h, v in self.inv["criticality"].items()}
+        return {self.inv["usage_column"]: name, self.inv["area_column"]: self.inv["areas"][area],
+                self.inv["assets_column"]: "No", **lowest, **answers}
+
+    def notes(self, sid):
+        ws = openpyxl.load_workbook(self.run_dir / AI_DRAFT)[AI_SHEET]
+        n = next(n for n in range(2, ws.max_row + 1) if ws.cell(n, 1).value == sid)
+        return ws.cell(n, 12).value, ws.cell(n, 5).value
+
+    def test_the_notes_name_the_usage_and_the_answer_that_set_its_level(self):
+        self.usages(self.usage("Chargeback agent - drafts responses", "internal_process",
+                               **{"Legal or regulatory trouble": "A regulator could act or fine us"}),
+                    self.usage("Copilot", "vendor_ai",
+                               **{"Data impact": "Confidential or IP (trade secrets / designs / source code)"}))
+        self.assertEqual(run_score(self.run_dir)[0], 0)
+        notes, priority = self.notes("GOVERN 1.3")      # one Critical, one Medium: a tie goes to the higher
+        self.assertEqual(priority, "Critical")
+        self.assertIn("AI usage: Chargeback agent - drafts responses (Legal or regulatory trouble: A regulator could act "
+                      "or fine us)", notes)
+        data = json.loads((self.run_dir / "profile_data_draft.json").read_text())
+        usage = data["ai_rmf"]["GOVERN 1.3"]["priority"]["systems"][0]
+        self.assertEqual((usage["name"], usage["area"]), ("Chargeback agent - drafts responses",
+                                                          "Internal decisions and workflows"))
+        self.assertIn("threat", usage)                   # the area's AI threat, for the report's window
+        self.assertEqual(data["ai_usage"], {"listed": 2})
+
+    def test_govern_takes_the_level_most_usages_have(self):
+        regulator = {"Legal or regulatory trouble": "A regulator could act or fine us"}
+        self.usages(self.usage("Chargeback agent", "internal_process", **regulator),
+                    self.usage("Copilot", "vendor_ai", **{"Reputational damage": "Local"}),
+                    self.usage("Translation", "vendor_ai", **{"Reputational damage": "Local"}))
+        self.assertEqual(run_score(self.run_dir)[0], 0)
+        self.assertEqual(self.notes("GOVERN 1.3")[1], "Medium")     # not the one Critical usage
+
+    def test_no_usage_listed_keeps_each_rows_own_priority(self):
+        self.usages()
+        self.assertEqual(run_score(self.run_dir)[0], 0)
+        notes, priority = self.notes("GOVERN 1.3")
+        self.assertNotIn("AI usage", notes)              # its own impacts (systems and assets) only
+        self.assertEqual(json.loads((self.run_dir / "profile_data_draft.json").read_text())["ai_usage"], {"listed": 0})
+        self.assertIn("No AI usage was listed", (self.run_dir / "score_note.md").read_text())
+
+    def test_the_inventory_row_is_lowered_to_1_when_no_usage_is_listed(self):
+        scored = {"na": False, "claimed": 3, "level": 3, "reasons": [], "review": False}
+        self.assertEqual(score.no_inventory(scored),
+                         {"na": False, "claimed": 3, "level": 1, "reasons": ["no_usage_listed"], "review": False})
+        at_one = {**scored, "claimed": 1, "level": 1}
+        self.assertEqual(score.no_inventory(at_one), at_one)
+
+    def test_follow_up_lists_the_usage_sheets_gaps_without_stopping_scoring(self):
+        import check_answers
+        self.usages(self.usage("Copilot", "vendor_ai", **{"Financial loss": None}),
+                    {self.inv["usage_column"]: "Mystery tool"})
+        wb = openpyxl.load_workbook(self.run_dir / "filled_questionnaire_Sample.xlsx")
+        got = check_answers.check_usage(wb, {"ai_in_use": "some", "ai_areas": ["vendor_ai", "invisible_usage"]})
+        self.assertEqual(got[0], "Areas you ticked in the intake with no AI usage listed: AI used without approval. "
+                                 "List the usage in each, or check the intake.")
+        self.assertIn("Copilot: Financial loss left blank (counted as Medium).", got)
+        self.assertIn("Mystery tool: no Area picked.", got)
+        self.assertEqual(check_answers.check_usage(wb, {"ai_in_use": "none"}), [])
+        self.usages()
+        wb = openpyxl.load_workbook(self.run_dir / "filled_questionnaire_Sample.xlsx")
+        self.assertTrue(check_answers.check_usage(wb, {"ai_in_use": "some"})[0].startswith("No AI usage listed"))
+
+
 class SectorFloor(unittest.TestCase):
     """The AI sector floor can overrule the client's own No on people impact; the Notes then say so."""
 
@@ -210,14 +304,14 @@ class SectorFloor(unittest.TestCase):
         self.rules = json.loads(score.SCORING_RULES.read_text())
         self.row = {"row_id": "MEASURE 2.6", "subcategories": ["MEASURE 2.6"], "impact": ["people", "data"]}
         self.intake = {"sector": "healthcare", "data_sensitivity": "internal", "business_criticality": "week_or_more"}
-        self.floor = {"MEASURE 2.6": ("High", [("floor", None)])}
+        self.floor = {"MEASURE 2.6": ("High", [("floor", None, None)])}
 
     def priority(self, people: str):
         answer = {"People impact (Yes/No)": people, "Data impact (Yes/No)": "Yes"}
         return score.row_priority(self.row, answer, self.intake, self.rules, self.floor)
 
     def test_a_no_on_people_raised_by_the_floor_is_named_in_the_notes(self):
-        level, why, overruled = self.priority("No")
+        level, why, overruled, _ = self.priority("No")
         self.assertEqual((level, overruled), ("High", "People"))     # data internal alone is Low
         scored = {"reasons": [], "review": False}
         self.assertEqual(score.notes("MEASURE 2.6", self.row, scored, level, why, 3, self.rules["texts"], overruled)
@@ -225,7 +319,7 @@ class SectorFloor(unittest.TestCase):
                          "affect people, so in this sector it is kept at High.")
 
     def test_no_line_when_people_was_not_marked_no(self):
-        self.assertEqual(self.priority("")[::2], ("High", ""))
+        self.assertEqual(self.priority("")[:3:2], ("High", ""))
 
 
 class PrefillCells(unittest.TestCase):
