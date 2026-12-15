@@ -1,19 +1,18 @@
 """
-Merges the copies teams filled, if given (merge_answers.py), then checks the questionnaire for what is missing or invalid, and lists it per team for one more round.
+Checks the filled questionnaire for what is missing or invalid, and lists it per team for one more round.
 
 Why:       Status is the level Stage 2 scores; a row with no Status, a level with nothing behind it, or a value typed
            past the drop-down cannot be scored. Listing them per team lets the coordinator send each its rows.
 Called by: /score (its first step), or from the shell
-Input:     the filled workbook (default <run_dir>/questionnaire_<Org>.xlsx), or the copies teams filled, merged
-           first into <run_dir>/questionnaire_<Org>_merged.xlsx (merge_answers.py, with merge_note.md); its CSF, AI RMF and External AI sheets
-           that are shown; the rules and texts (data/common/questionnaire_text.json follow_up, status_values,
+Input:     the filled workbook (default <run_dir>/questionnaire_<Org>.xlsx; if teams filled separate copies, a person
+           combines them into one workbook first); its CSF, AI RMF and External AI sheets that are shown; the rules and texts (data/common/questionnaire_text.json follow_up, status_values,
            impact_columns; the prompt marker, data/common/prefill_rules.json shading.prompt_starts)
 Output:    <run_dir>/follow_up.md: per team (the first in Suggested team), each row's id and its problems. Never the
            answers. The workbook is not changed. When every Status is filled and valid, a copy of it as
            <run_dir>/filled_questionnaire_<Org>.xlsx, the only workbook scoring reads; otherwise that copy is removed.
 
-Usage: .venv/bin/python ./scripts/check_answers.py <run_dir> [<copy.xlsx> ...]      (copies: merged, then checked)
-       .venv/bin/python ./scripts/check_answers.py <run_dir> --xlsx PATH             (one workbook elsewhere)
+Usage: .venv/bin/python ./scripts/check_answers.py <run_dir>
+       .venv/bin/python ./scripts/check_answers.py <run_dir> --xlsx PATH             (the workbook elsewhere)
 
 Problems: Status blank; Status or an impact cell not a drop-down value; Status in follow_up.needs_how with no How you
 do it; Status in follow_up.needs_evidence with no Evidence; Not applicable with no reason in How you do it. A How cell
@@ -38,7 +37,6 @@ import openpyxl
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (AI_SYSTEMS_SHEET, QUESTIONNAIRE_LAYOUT, PREFILL_RULES, QUESTIONNAIRE_TEXT, SCORING_RULES,  # noqa: E402
                     run_file)
-from merge_answers import merge  # noqa: E402
 import audit  # noqa: E402
 
 TEXT = json.loads(QUESTIONNAIRE_TEXT.read_text())
@@ -151,19 +149,15 @@ def note(book: Path, total: int, follow: dict, usage: list[str] | None = None) -
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Merge the copies teams filled, if given, then check the questionnaire and "
-                                             "list, per team, the rows to follow up (<run_dir>/follow_up.md). The "
-                                             "workbook is not changed.")
+    ap = argparse.ArgumentParser(description="Check the filled questionnaire and list, per team, the rows to follow up "
+                                             "(<run_dir>/follow_up.md). The workbook is not changed.")
     ap.add_argument("run_dir", help="the run folder, runs/<Org>_<date>")
-    ap.add_argument("copies", nargs="*", type=Path, help="the copies teams filled, to merge first")
-    ap.add_argument("--xlsx", type=Path, help="the filled workbook, if not the run folder's questionnaire (no copies)")
+    ap.add_argument("--xlsx", type=Path, help="the filled workbook, if not the run folder's questionnaire")
     args = ap.parse_args()
-    if args.copies and args.xlsx:
-        ap.error("give the copies or --xlsx, not both")
     run_dir = Path(args.run_dir)
     if not run_dir.is_dir():
         sys.exit(f"[check_answers] ERROR: {run_dir} is not a folder.")
-    book = merge(run_dir, args.copies) if args.copies else args.xlsx or run_file(run_dir, "questionnaire")
+    book = args.xlsx or run_file(run_dir, "questionnaire")
     ev = audit.begin(audit.run_log(run_dir), "check_answers", {"run_dir": str(run_dir), "xlsx": str(book)})
     if not book.is_file():
         ev.fail(f"[check_answers] ERROR: {book} not found.")

@@ -3,7 +3,7 @@
 Covers: the order of a client run (each step's detail is on its own page), `scripts/run.py`, `data/common/run_steps.json`
 
 One client, from intake to reports. With Claude you run four commands, in order: `/generate-questions`, `/prefill`,
-`/score` and `/report`; the merging and checking of answers are steps inside `/score`. Every step is a script that the
+`/score` and `/report`; the checking of answers is a step inside `/score`. If teams fill separate copies, combine them into one workbook by hand before `/score`. Every step is a script that the
 command runs, so the Python column does the same. `<run>` is `runs/<Org>_<date>`, printed by the intake. The run folder holds client data: never commit it.
 
 | # | Step | With Claude | With Python (`P=.venv/bin/python`, from the repo root) | Detail |
@@ -11,7 +11,7 @@ command runs, so the Python column does the same. `<run>` is `runs/<Org>_<date>`
 | 1 | Intake and questionnaire | `/generate-questions` | `$P ./scripts/intake.py menu`, then `intake.py write …`, then the sheet steps | [Making a questionnaire](Making-a-questionnaire.md#with-python) |
 | 2 | SoA, prefill | `/prefill <run>` | `read_soa.py <run> <soa file>`, `prefill.py <run>` | [Prefilling](Prefilling.md) |
 | 3 | Send to the teams | | Each team filters on "Suggested team"; the Read me explains every column | [The questionnaire](The-questionnaire.md) |
-| 4 | Merge the copies, check, list what is missing | `/score <run>` (asks whether teams filled copies) | `check_answers.py <run> [<copy.xlsx> …]` | [Checking the answers](Checking-the-answers.md) |
+| 4 | Check, list what is missing | `/score <run>` (asks for the filled workbook) | `check_answers.py <run> [--xlsx <path>]` | [Checking the answers](Checking-the-answers.md) |
 | 5 | Follow up | | Send each team its part of `follow_up.md`; run `/score` again (step 4) until every Status is valid | [Checking the answers](Checking-the-answers.md) |
 | 6 | Score into two draft profiles | (`/score`, once the check passes) | `score.py <run>` | [Scoring](Scoring.md) |
 | 7 | Review the drafts, then accept | (`/score` asks you) | `score.py <run> --accept` | [Scoring](Scoring.md) |
@@ -29,7 +29,7 @@ review). It asks the intake questions one at a time, then for the SoA; the step 
 .venv/bin/python ./scripts/run.py status runs/<Org>_<date>
 ```
 ```bash
-.venv/bin/python ./scripts/run.py next runs/<Org>_<date> --copies <team copy.xlsx> <team copy.xlsx>
+.venv/bin/python ./scripts/run.py next runs/<Org>_<date> --answered
 ```
 ```bash
 .venv/bin/python ./scripts/run.py accept runs/<Org>_<date>
@@ -38,8 +38,8 @@ review). It asks the intake questions one at a time, then for the SoA; the step 
 - `new` takes the `intake.py write` options too (no questions then), and `--runs-dir`.
 - `status` shows each step: done, next, waiting for you, out of date (an input changed after it: redo), skipped
   (no SoA).
-- `next` runs from the first open step: `--soa FILE` or `--no-soa`; `--copies` (the teams' copies) or `--answered`
-  (the questionnaire itself was filled) let it check the answers and score. It never accepts.
+- `next` runs from the first open step: `--soa FILE` or `--no-soa`; `--answered` (the run folder's questionnaire is
+  filled; copies combined into it by hand) lets it check the answers and score. It never accepts.
 - `accept` runs only once the drafts are the next step: it accepts them and writes the reports.
 
 **Redoing a step.** Re-run it; a later step refuses input that changed after it was made (accept refuses drafts

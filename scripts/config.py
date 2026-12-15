@@ -166,7 +166,7 @@ RUN_FILES = {"csf_intake": "csf_intake_{org}.json", "ai_intake": "ai_intake_{org
              "external_question_bank_used": "external_question_bank_used.json",
              "soa_parsed": "soa_parsed.json", "soa_read_note": "soa_read_note.md",
              "prefill_cells": "prefill_cells.json", "prefill_note": "prefill_note.md",
-             "follow_up": "follow_up.md", "merge_note": "merge_note.md",
+             "follow_up": "follow_up.md",
              "profile_data_draft": "profile_data_draft.json", "profile_data": "profile_data.json",
              "hub": "report/hub_{org}_self_rated.html", "csf_report": "report/csf_report_{org}_self_rated.html",
              "ai_rmf_report": "report/ai_rmf_report_{org}_self_rated.html"}
