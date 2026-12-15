@@ -430,6 +430,23 @@ def no_usage_note(data: dict, rules: dict) -> str:
     return f'<p class="warning">{esc(rules["roadmap"]["texts"]["no_usage_listed"])}</p>'
 
 
+def dominance(outcomes: list, rules: dict) -> list[str]:
+    """The hub's warning lines, CSF first: a framework where more than roadmap_rules.json dominance of the included
+    outcomes share one priority (priority then no longer orders the work; the gap does)."""
+    rm = rules["roadmap"]
+    out = []
+    for f in FRAMEWORKS:
+        mine = [o["priority"] for o in outcomes if o["framework"] == f]
+        if not mine:
+            continue
+        top = max(rm["priority_order"], key=mine.count)
+        n = mine.count(top)
+        if n / len(mine) > rm["dominance"]:
+            out.append(rm["texts"]["dominance"].format(framework=rm["texts"]["framework"][f], n=n, total=len(mine),
+                                                       share=round(100 * n / len(mine)), priority=top))
+    return out
+
+
 def point_list(items: list, fmt: str, rules: dict, link=None) -> str:
     """A hub list, one line each; after hub_list_max lines the rest folds away under "and n more"."""
     rm = rules["roadmap"]
@@ -549,6 +566,7 @@ def make_report(run_dir, rules: dict) -> dict:
                                       texts["external_ai"], rules, link),
                check=point_list(points["check"], texts["check_point"], rules, outcome_link),
                no_usage=no_usage_note(data, rules),
+               dominance="".join(f'<p class="warning">{esc(line)}</p>' for line in dominance(outcomes, rules)),
                roadmap_summary=summary_table(counts, names, rules),
                csf_report=esc(names["csf"]), ai_rmf_report=esc(names["ai_rmf"]),
                csf_profile=esc(paths["csf"].name), ai_rmf_profile=esc(paths["ai_rmf"].name))

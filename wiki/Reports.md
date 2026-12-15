@@ -32,7 +32,9 @@ What to act on first, then the picture; each list is one line per outcome. Top t
 - **"Self-rated by <Org> on <date>; not an audit"** (the organisation and date from the run folder's name).
 - **At a glance:** per framework, the outcomes below target, how many are Critical or High, and the steps in the
   first phase.
-- **Key points,** CSF before AI RMF, the order of the assessment: the top gaps, one list per framework side by side
+- **Key points,** CSF before AI RMF, the order of the assessment. First, for a framework where more than 60% of
+  the included outcomes share one priority (`roadmap_rules.json` `dominance`), a warning that priority no longer
+  separates the work and the roadmap orders it by gap. Then the top gaps, one list per framework side by side
   (`top_gaps` each, by priority, then gap), then the External AI threats below their target (CSF outcomes, each at its own priority: the higher of
   the CSF outcome's and the threat's own impacts; from `profile_data.json`, whatever the CSF row's own answer), each linked to its first roadmap step; **Check these
   levels**, one list of the levels lowered and the level 4 claims for review (the Current Status fill,

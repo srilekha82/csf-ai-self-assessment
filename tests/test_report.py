@@ -238,6 +238,16 @@ class SampleRoadmap(unittest.TestCase):
                           "threat": "Internal decisions and workflows: Decisions made on wrong output."})
         self.assertEqual(report.usage_line("Copilot (Microsoft)", rm), {"title": "Copilot", "threat": ""})   # an older run
 
+    def test_the_hub_warns_when_one_priority_dominates(self):
+        sample = report.dominance(self.outcomes, self.rules)                   # the sample: 4 of 5 High, 3 of 3 Medium
+        self.assertEqual([x.split(" are ")[0] for x in sample],
+                         ["CSF 2.0: 4 of 5 outcomes (80%)", "AI RMF 1.0: 3 of 3 outcomes (100%)"])
+        many = [{"framework": "csf", "priority": "High"}] * 7 + [{"framework": "csf", "priority": "Medium"}] * 3 + \
+               [{"framework": "ai_rmf", "priority": "High"}] * 3 + [{"framework": "ai_rmf", "priority": "Low"}] * 2
+        self.assertEqual(report.dominance(many, self.rules), [
+            "CSF 2.0: 7 of 10 outcomes (70%) are High, so priority does not separate the work here. The roadmap orders "
+            "it by gap: start with the largest."])                               # AI RMF at 60%: not above it
+
     def test_the_hub_says_when_no_ai_usage_was_listed(self):
         self.assertIn("No AI usage was listed", report.no_usage_note({"ai_usage": {"listed": 0}}, self.rules))
         self.assertEqual(report.no_usage_note({"ai_usage": {"listed": 2}}, self.rules), "")
@@ -388,6 +398,7 @@ class Pages(unittest.TestCase):
         for word in ("Critical gaps", "Critical and High outcomes at level 1", "Levels lowered"):          # folded into Check these levels
             self.assertNotIn(word, hub)
         self.assertIn("Check these levels", hub)
+        self.assertIn('<p class="warning">CSF 2.0: 4 of 5 outcomes (80%) are High', hub)
         self.assertLess(hub.index("Key points"), hub.index("Where you stand"))  # what to act on first
 
     def test_framework_pages(self):
