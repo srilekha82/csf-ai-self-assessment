@@ -43,6 +43,7 @@ def frozen():
     score.AREA_LABELS, score.SYSTEMS_SHEET = AI / "area_client_labels.json", AI / "ai_systems_sheet.json"
     ai_priority.SCORING_RULES = RULES / "scoring_rules.json"
     ai_priority.AI_SYSTEMS_SHEET = AI / "ai_systems_sheet.json"
+    score.DEPENDENCY_TREE = RULES / "dependencies.json"
 
 
 def cells(path: Path) -> dict:
@@ -170,13 +171,13 @@ class SampleRun(unittest.TestCase):
         self.assertEqual((get(5), get(6), get(7), get(13)), ("Medium", 2, "Playbook followed", 3))
         self.assertEqual(get(18), "Priority Medium (no impact); target 3.")
 
-    def test_finance_key_impact_and_pci_dss_held(self):
+    def test_finance_regulated_data_and_pci_dss_held(self):
         self.intake(sector="finance", certs=["iso27001", "pci_dss"])
         self.assertEqual(run_score(self.run_dir)[0], 0)
         get = lambda sid, col: self.profile(CSF_DRAFT, CSF_SHEET, sid, col)  # noqa: E731
-        self.assertEqual(get("PR.DS-11", 5), "Critical")         # data High is finance's key impact
+        self.assertEqual(get("PR.DS-11", 5), "High")             # no sector raise: a fine is bearable
         self.assertEqual(get("PR.DS-11", 18).splitlines()[0],
-                         "Priority Critical (data impact, regulated data, the sector's key impact); target 4.")
+                         "Priority High (data impact, regulated data); target 3.")
         self.assertEqual(get("PR.DS-11", 17).splitlines(),
                          ["ISO 27001: A.8.13", "PCI DSS: 9.3.1.1, 9.4.1.1, 9.4.1.2, 9.4.7, 12.10.1"])
 
@@ -203,8 +204,8 @@ class SampleRun(unittest.TestCase):
 
 
 class AIUsageSheet(unittest.TestCase):
-    """The AI usage sheet (decided by the user 2026-12-14): a usage's level and the answer that set it in the Notes and
-    profile data, GOVERN at the level most usages have, and no usage listed."""
+    """The AI usage sheet (decided by the user 2026-12-14 and 15): a usage's level and the answers that set it in the
+    Notes and profile data, GOVERN borrowed through the dependency tree, and no usage listed."""
 
     def setUp(self):
         frozen()
@@ -241,29 +242,31 @@ class AIUsageSheet(unittest.TestCase):
         return ws.cell(n, 12).value, ws.cell(n, 5).value
 
     def test_the_notes_name_the_usage_and_the_answer_that_set_its_level(self):
+        changes = "Changes customer-facing or production systems"
         self.usages(self.usage("Chargeback agent - drafts responses", "internal_process",
                                **{"Legal or regulatory trouble": "A regulator could act or fine us"}),
-                    self.usage("Copilot", "vendor_ai",
-                               **{"Data impact": "Confidential or IP (trade secrets / designs / source code)"}))
+                    self.usage("Copilot", "vendor_ai", **{"Systems and assets impact": changes}))
         self.assertEqual(run_score(self.run_dir)[0], 0)
-        notes, priority = self.notes("GOVERN 1.3")      # one Critical, one Medium: a tie goes to the higher
-        self.assertEqual(priority, "Critical")
-        self.assertIn("AI usage: Chargeback agent - drafts responses (Legal or regulatory trouble: A regulator could act "
-                      "or fine us)", notes)
+        notes, priority = self.notes("MANAGE 3.1")      # third-party AI, systems impact: Copilot, not the agent
+        self.assertEqual(priority, "High")
+        self.assertIn(f"AI usage: Copilot (Systems and assets impact: {changes})", notes)
+        self.assertNotIn("Chargeback", notes)
         data = json.loads((self.run_dir / "profile_data_draft.json").read_text())
-        usage = data["ai_rmf"]["GOVERN 1.3"]["priority"]["systems"][0]
-        self.assertEqual((usage["name"], usage["area"]), ("Chargeback agent - drafts responses",
-                                                          "Internal decisions and workflows"))
+        usage = data["ai_rmf"]["MANAGE 3.1"]["priority"]["systems"][0]
+        self.assertEqual((usage["name"], usage["area"]), ("Copilot", "AI inside products you buy"))
         self.assertIn("threat", usage)                   # the area's AI threat, for the report's window
         self.assertEqual(data["ai_usage"], {"listed": 2})
 
-    def test_govern_takes_the_level_most_usages_have(self):
-        regulator = {"Legal or regulatory trouble": "A regulator could act or fine us"}
-        self.usages(self.usage("Chargeback agent", "internal_process", **regulator),
-                    self.usage("Copilot", "vendor_ai", **{"Reputational damage": "Local"}),
-                    self.usage("Translation", "vendor_ai", **{"Reputational damage": "Local"}))
+    def test_govern_borrows_the_level_of_the_outcomes_it_supports(self):
+        self.usages(self.usage("Copilot", "vendor_ai",
+                               **{"Systems and assets impact": "Reads your systems or changes internal ones"}),
+                    self.usage("Chargeback agent", "internal_process",
+                               **{"People impact": "Serious harm or loss of life"}))
         self.assertEqual(run_score(self.run_dir)[0], 0)
-        self.assertEqual(self.notes("GOVERN 1.3")[1], "Medium")     # not the one Critical usage
+        self.assertEqual(self.notes("MANAGE 3.1")[1], "Medium")
+        notes, priority = self.notes("GOVERN 1.3")       # GOVERN runs in parallel with MANAGE in the frozen tree
+        self.assertEqual(priority, "Medium")             # not the Critical usage
+        self.assertEqual(notes.splitlines()[0], "Priority Medium (governance: supports MANAGE 3.1); target 3.")
 
     def test_no_usage_listed_keeps_each_rows_own_priority(self):
         self.usages()
@@ -296,42 +299,40 @@ class AIUsageSheet(unittest.TestCase):
         self.assertTrue(check_answers.check_usage(wb, {"ai_in_use": "some"})[0].startswith("No AI usage listed"))
 
 
-class SectorFloor(unittest.TestCase):
-    """The AI sector floor can overrule the client's own No on people impact; the Notes then say so."""
+class PriorityRules(unittest.TestCase):
+    """Impact x severity (decided by the user 2026-12-15): a blank row takes its sector's impacts; no sector raise;
+    governance borrows through the dependency tree."""
 
     def setUp(self):
         frozen()
         self.rules = json.loads(score.SCORING_RULES.read_text())
-        self.row = {"row_id": "MEASURE 2.6", "subcategories": ["MEASURE 2.6"], "impact": ["people", "data"]}
-        self.intake = {"sector": "healthcare", "data_sensitivity": "internal", "business_criticality": "week_or_more"}
-        self.floor = {"MEASURE 2.6": ("High", [("floor", None, None)])}
+        self.row = {"row_id": "PR.DS-11", "subcategories": ["PR.DS-11"], "impact": ["data"]}
 
-    def priority(self, people: str):
-        answer = {"People impact (Yes/No)": people, "Data impact (Yes/No)": "Yes"}
-        return score.row_priority(self.row, answer, self.intake, self.rules, self.floor)
+    def priority(self, answer, **intake):
+        base = {"sector": "finance", "data_sensitivity": "regulated", "business_criticality": "week_or_more"}
+        return score.row_priority(self.row, answer, {**base, **intake}, self.rules)[:2]
 
-    def test_a_no_on_people_raised_by_the_floor_is_named_in_the_notes(self):
-        level, why, overruled, _ = self.priority("No")
-        self.assertEqual((level, overruled), ("High", "People"))     # data internal alone is Low
-        scored = {"reasons": [], "review": False}
-        self.assertEqual(score.notes("MEASURE 2.6", self.row, scored, level, why, 3, self.rules["texts"], overruled)
-                         .splitlines()[1], "People impact was marked No, but the AI areas behind this outcome can "
-                         "affect people, so in this sector it is kept at High.")
+    def test_a_blank_row_takes_its_sectors_impacts(self):
+        self.assertEqual(self.priority({}), ("High", ["data impact, regulated data"]))   # finance: data, operations
+        self.assertEqual(self.priority({}, sector="healthcare")[0], "Medium")           # people, operations
+        self.assertEqual(self.priority({}, sector="healthcare", business_criticality="hours"),
+                         ("High", ["operations impact, recovery hours"]))
 
-    def test_no_line_when_people_was_not_marked_no(self):
-        self.assertEqual(self.priority("")[:3:2], ("High", ""))
+    def test_no_sector_raise_and_ip_is_critical(self):
+        marked = {"Data impact (Yes/No)": "Yes", "People impact (Yes/No)": "No"}
+        self.assertEqual(self.priority(marked)[0], "High")                 # regulated data: bearable
+        self.assertEqual(self.priority(marked, data_sensitivity="ip"), ("Critical", ["data impact, IP data"]))
 
-
-class KeyImpact(unittest.TestCase):
-    """The sector's key impact raises a CSF row from High to Critical, never an AI RMF row."""
-
-    def test_only_csf_rows_are_raised_on_the_key_impact(self):
-        frozen()
-        rules = json.loads(score.SCORING_RULES.read_text())
-        intake = {"sector": "finance", "data_sensitivity": "regulated", "business_criticality": "week_or_more"}
-        answer = {"Data impact (Yes/No)": "Yes"}
-        self.assertEqual(score.impact_priority(answer, [], intake, rules, "csf")[0], "Critical")
-        self.assertEqual(score.impact_priority(answer, [], intake, rules, "ai_rmf")[0], "High")
+    def test_governance_blocks_at_the_highest_runs_in_parallel_at_the_most_common(self):
+        link = lambda pre, dep, strength: {"framework": "csf", "prerequisite": pre, "dependant": dep,  # noqa: E731
+                                           "kind": "dependency", "strength": strength}
+        levels = {"PR.DS-01": "Medium", "PR.DS-02": "Medium", "RC.RP-01": "High", "DE.CM-01": "Low"}
+        got = score.governance(levels, ["GV.RM-01", "GV.PO-01", "GV.OC-01"], "csf", self.rules,
+                               [link("GV.RM", "RC.RP", "order"), link("GV.PO", "PR", "parallel"),
+                                {**link("GV.OC", "RC", "order"), "kind": "feedback"}])
+        self.assertEqual(got["GV.RM-01"], ("High", ["governance: comes before RC.RP-01"]))
+        self.assertEqual(got["GV.PO-01"], ("Medium", ["governance: supports PR.DS-01, PR.DS-02"]))
+        self.assertEqual(got["GV.OC-01"], ("Medium", ["governance: the level most outcomes have"]))   # feedback: no
 
 
 class PrefillCells(unittest.TestCase):

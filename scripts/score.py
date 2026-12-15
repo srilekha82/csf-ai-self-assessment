@@ -31,13 +31,16 @@ text the prefill took from the SoA (prefill_cells.json), and Who does it, else 2
 Not applicable: Included No, How you do it as the Rationale, the rest blank. A joined row gives both outcomes the same
 values.
 
-Priority: each impact of the row (the client's Yes marks if it marked any impact Yes or No, else the row's default)
-gets a level from the intake (scoring_rules.json priority); the highest wins, and the top of it on the sector's key
-impact is raised to Critical on a CSF row (an AI RMF row is not: the sector floor sets its minimum). An AI RMF row of a client with AI takes the higher of this and ai_priority.py (the AI
-usage sheet; a usage whose name starts with "Example" is skipped; the Notes name each usage and the answer that set
-its level). With no AI usage listed, the AI RMF rows keep their own priority and the inventory row (GOVERN 1.6) is
-lowered to 1. An External AI threat takes the higher of its CSF outcome's priority and its own (its impacts through
-the intake). Target: per priority (targets).
+Priority (scoring_rules.json priority): an outcome has the impacts its row marks Yes (if it marked any impact Yes or
+No), else its sector's (blank_impacts; an External AI threat, the bank's). Each impact gets a level from the intake
+(data held, committed recovery time), or, on an AI RMF outcome an AI usage reaches, from the worst of those usages
+(ai_priority.py: each usage's answers on the outcome's impacts; a usage whose name starts with "Example" is skipped;
+the Notes name each usage and the answers that set its level). The outcome takes the highest. Governance (CSF GV,
+AI RMF GOVERN) is not scored on impacts: it borrows the level of the outcomes it supports in the accepted dependency
+tree (data/common/dependencies.json): the highest of those it blocks (order, move), the level most of those it runs
+in parallel with have, else the level most outcomes outside governance have. With no AI usage listed, the AI RMF
+outcomes keep their intake priority and the inventory row (GOVERN 1.6) is lowered to 1. An External AI threat takes
+the higher of its CSF outcome's priority and its own. Target: per priority (targets).
 
 Owner (profile data): the client's Who does it, else the Suggested team. External AI answers are kept whatever the
 CSF row's own answer, Not applicable included: a threat with no control in place is still a gap.
@@ -58,15 +61,17 @@ import openpyxl
 from openpyxl.styles import PatternFill
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (QUESTIONNAIRE_LAYOUT, AI_AREA_LABELS, AI_AREAS, AI_SYSTEMS_SHEET, CSF_CROSSWALKS, PROFILE_SHEETS, PROFILE_TEMPLATES,  # noqa: E402
-                    REPORT_STYLE, SCORING_RULES, SECTOR_LABELS, run_file)
+from config import (QUESTIONNAIRE_LAYOUT, AI_AREA_LABELS, AI_AREAS, AI_SYSTEMS_SHEET, CSF_CROSSWALKS, DEPENDENCIES,  # noqa: E402
+                    PROFILE_SHEETS, PROFILE_TEMPLATES, REPORT_STYLE, SCORING_RULES, run_file)
 from check_answers import NA, PROMPTS, TEXT, text  # noqa: E402
 import ai_priority  # noqa: E402
 import audit  # noqa: E402
+import dependencies as D  # noqa: E402
 
 AREA_LABELS = AI_AREA_LABELS
 AREAS = AI_AREAS
 SYSTEMS_SHEET = AI_SYSTEMS_SHEET
+DEPENDENCY_TREE = DEPENDENCIES
 CROSSWALKS = CSF_CROSSWALKS
 PROFILES = {"csf": "csf_profile", "ai": "ai_rmf_profile"}   # score.py's profile keys -> config.py's (RUN_FILES)
 SHEETS = QUESTIONNAIRE_LAYOUT["sheets"]
@@ -124,15 +129,16 @@ def read_usages(wb, inventory: dict, labels: dict) -> list[dict]:
         answers = {h: text(row.get(h)) for h in spec["criticality"]}
         if layout == "current":
             area = area_of.get(text(row.get(inventory["area_column"])))
-            areas = [*([area] if area else []), *inventory["always"],
-                     *inventory["assets"].get(text(row.get(inventory["assets_column"])), [])]
+            asset_areas = inventory["assets"].get(text(row.get(inventory["assets_column"])), [])
+            areas = [*([area] if area else []), *inventory["always"], *asset_areas]
             for header, by_value in inventory.get("reach", {}).items():
                 areas += by_value.get(answers.get(header, ""), [])
         else:
             areas = [a for a, label in labels.items() if text(row.get(label)).lower() == "yes"]
             area = next((a for a in inventory["areas"] if a in areas), None)
+            asset_areas = []
         out.append({"name": name, "layout": layout, "area": area, "areas": list(dict.fromkeys(areas)),
-                    "answers": answers})
+                    "asset_areas": asset_areas, "answers": answers})
     return out
 
 
@@ -156,30 +162,29 @@ def level_of(answer: dict, prefilled: dict, rules: dict) -> dict:
             "review": level == claimed and level >= rules["review_level"]}
 
 
-def impact_priority(answer: dict, default: list, intake: dict, rules: dict,
-                    framework: str = "csf") -> tuple[str, list[str]]:
-    """(priority, why) from the row's impacts and the intake (scoring_rules.json priority). The raise on the sector's
-    key impact applies only to the frameworks in priority.key_impact_frameworks (CSF: the sector floor of
-    ai_priority.py sets AI RMF's minimum instead)."""
-    p, texts = rules["priority"], rules["texts"]
+def row_impacts(answer: dict, default: list) -> list[str]:
+    """The impacts the row marks Yes, if it marked any impact Yes or No; else `default`."""
     marks = {k: text(answer.get(f"{name} impact (Yes/No)")).lower() for k, name in TEXT["impact_columns"].items()}
-    impacts = [k for k, v in marks.items() if v == "yes"] if any(marks.values()) else list(default or [])
+    return [k for k, v in marks.items() if v == "yes"] if any(marks.values()) else list(default or [])
+
+
+def sector_impacts(intake: dict, rules: dict) -> list[str]:
+    """The impacts a row the client left blank takes: its sector's (scoring_rules.json priority.blank_impacts)."""
+    p = rules["priority"]
+    return p["blank_impacts"].get(intake.get("sector"), p["blank_impacts_default"])
+
+
+def impact_priority(impacts: list, intake: dict, rules: dict) -> tuple[str, list[str]]:
+    """(priority, why) of these impacts through the intake (scoring_rules.json priority.impacts): the highest."""
+    p, texts = rules["priority"], rules["texts"]
     if not impacts:
         return p["no_impact"], [texts["why"]["none"]]
-    sector = intake.get("sector")
-    words = {"sector": SECTOR_LABELS.get(sector, sector or ""),
-             "data": p["words"]["data_sensitivity"].get(intake.get("data_sensitivity"), ""),
+    words = {"data": p["words"]["data_sensitivity"].get(intake.get("data_sensitivity"), ""),
              "criticality": p["words"]["business_criticality"].get(intake.get("business_criticality"), "")}
-    levels = {}
-    for k, rule in p["impacts"].items():
-        if k in impacts:
-            levels[k] = rule["levels"].get(intake.get(rule["from"]), rule["default"])
+    levels = {k: rule["levels"].get(intake.get(rule["from"]), rule["default"])
+              for k, rule in p["impacts"].items() if k in impacts}
     top = max(levels.values(), key=p["levels"].index)
-    at_top = [k for k, lvl in levels.items() if lvl == top]
-    key = p["key_impact"].get(sector)
-    if top == p["key_from"] and key in at_top and framework in p["key_impact_frameworks"]:
-        return p["key_to"], [texts["key_impact"].format(why=texts["why"][key].format(**words))]
-    return top, [texts["why"][k].format(**words) for k in at_top]
+    return top, [texts["why"][k].format(**words) for k, lvl in levels.items() if lvl == top]
 
 
 def usage_reason(detail: dict, texts: dict) -> str:
@@ -188,42 +193,118 @@ def usage_reason(detail: dict, texts: dict) -> str:
                      texts["why"]["ai_blank"].format(column=c) for c, v in detail["columns"])
 
 
-def ai_why(why: list, sector: str, texts: dict) -> list[tuple[str, dict | None]]:
+def ai_why(why: list, texts: dict) -> list[tuple[str, dict | None]]:
     """[(the reason's text, the usage behind it or None)] for ai_priority.py's why entries."""
     out = {}
-    for kind, name, detail in why:
-        if kind == "system":
-            reason = usage_reason(detail, texts)
-            line = texts["why"]["ai_system"].format(system=name, reason=reason)
-            out.setdefault(line, {"name": name, "reason": reason, "area": detail.get("area")})
-        else:
-            out.setdefault(texts["why"]["ai_floor"].format(sector=SECTOR_LABELS.get(sector, sector)), None)
+    for _, name, detail in why:
+        reason = usage_reason(detail, texts)
+        line = texts["why"]["ai_system"].format(system=name, reason=reason)
+        out.setdefault(line, {"name": name, "reason": reason, "area": detail.get("area")})
     return list(out.items())
 
 
-def row_priority(row: dict, answer: dict, intake: dict, rules: dict,
-                 ai_levels: dict | None, framework: str = "csf") -> tuple[str, list, str, list]:
-    """(priority, why, overruled, usages): the impact priority; for an AI RMF row with AI usage in play, the higher
-    of it and ai_priority.py. overruled: the impact's name if the sector floor set the priority although the client
-    marked that impact No (scoring_rules.json priority.ai_systems.floor), else "". usages: the AI usages behind the
-    priority ({name, reason, area}), for the report's window."""
-    levels = rules["priority"]["levels"]
-    level, why = impact_priority(answer, row.get("impact"), intake, rules, framework)
-    found = [ai_levels[s] for s in row["subcategories"] if s in ai_levels and ai_levels[s][0]] if ai_levels else []
-    if not found:
-        return level, why, "", []
-    ai_level = max((lvl for lvl, _ in found), key=levels.index)
-    raw = [w for lvl, w_list in found if lvl == ai_level for w in w_list]
-    ai_reasons = ai_why(raw, intake.get("sector"), rules["texts"])
-    lines, usages = [t for t, _ in ai_reasons], [u for _, u in ai_reasons if u]
-    if levels.index(ai_level) < levels.index(level):
-        return level, why, "", []
-    if ai_level == level:
-        return level, list(dict.fromkeys(why + lines)), "", usages
-    floor_impact = TEXT["impact_columns"][rules["priority"]["ai_systems"]["floor"]["impact"]]
-    overruled = floor_impact if any(w[0] == "floor" for w in raw) and \
-        text(answer.get(f"{floor_impact} impact (Yes/No)")).lower() == "no" else ""
-    return ai_level, lines, overruled, usages
+def row_priority(row: dict, answer: dict, intake: dict, rules: dict, ai: dict | None = None) -> tuple[str, list, list]:
+    """(priority, why, usages) of an impact outcome: its impacts (the row's marks, else its sector's) through the
+    intake; on an AI RMF row an AI usage reaches (ai: {"usages", "ctx"}), through the worst of those usages instead.
+    usages: the AI usages behind the priority ({name, reason, area}), for the report's window."""
+    impacts = row_impacts(answer, sector_impacts(intake, rules))
+    if ai:
+        level, why = ai_priority.outcome_level(row["subcategories"], impacts, ai["usages"], ai["ctx"])
+        if level:
+            reasons = ai_why(why, rules["texts"])
+            return level, [t for t, _ in reasons], [u for _, u in reasons]
+    level, why = impact_priority(impacts, intake, rules)
+    return level, why, []
+
+
+def framework_of(sid: str) -> str:
+    return "csf" if re.match(r"^[A-Z]{2}\.", sid) else "ai_rmf"
+
+
+def function_of(sid: str) -> str:
+    return sid[:2] if framework_of(sid) == "csf" else sid.split()[0]
+
+
+def most_common(levels: list[str], order: list[str]) -> str:
+    """The level most outcomes have; a tie goes to the higher level."""
+    counts = {lvl: levels.count(lvl) for lvl in set(levels)}
+    return max(counts, key=lambda lvl: (counts[lvl], order.index(lvl)))
+
+
+def id_list(ids: list[str], texts: dict, shown: int = 3) -> str:
+    ids = sorted(dict.fromkeys(ids), key=numbered)
+    if len(ids) <= shown:
+        return ", ".join(ids)
+    return texts["why"]["more"].format(ids=", ".join(ids[:shown]), n=len(ids) - shown)
+
+
+def governance(levels: dict, governed: list, framework: str, rules: dict, links: list) -> dict:
+    """{governance subcategory: (level, why)}: borrowed from the outcomes it supports in the dependency tree (the
+    module header). levels: {subcategory: priority} of the framework's impact outcomes in scope."""
+    p, texts = rules["priority"], rules["texts"]
+    order, g = p["levels"], p["governance"]
+    links = [x for x in links if x["framework"] == framework and x["kind"] in g["kinds"]]
+    every = [*levels, *governed]
+    default = most_common(list(levels.values()), order) if levels else p["no_impact"]
+    supports = {}
+    for sid in governed:
+        block, parallel = [], []
+        for link in links:
+            if D.covers(framework, link["prerequisite"], sid):
+                deps = [d for d in every if d != sid and D.covers(framework, link["dependant"], d)]
+                (block if link["strength"] in g["blocking"] else parallel).extend(deps)
+        supports[sid] = (list(dict.fromkeys(block)), list(dict.fromkeys(parallel)))
+    current = {sid: (default, [texts["why"]["governance_default"]]) for sid in governed}
+    for _ in range(len(governed) + 2):
+        level_of_ = {**levels, **{k: v[0] for k, v in current.items()}}
+        changed = False
+        for sid, (block, parallel) in supports.items():
+            parts = []
+            if block:
+                top = max((level_of_[d] for d in block), key=order.index)
+                parts.append((top, texts["why"]["governance_blocking"].format(
+                    ids=id_list([d for d in block if level_of_[d] == top], texts))))
+            if parallel:
+                most = most_common([level_of_[d] for d in parallel], order)
+                parts.append((most, texts["why"]["governance_parallel"].format(
+                    ids=id_list([d for d in parallel if level_of_[d] == most], texts))))
+            if not parts:
+                continue
+            top = max((lvl for lvl, _ in parts), key=order.index)
+            new = (top, [w for lvl, w in parts if lvl == top][:1])
+            if new != current[sid]:
+                current[sid], changed = new, True
+        if not changed:
+            break
+    return current
+
+
+def plan_priorities(run: dict, kind: str) -> dict:
+    """{row id: (priority, why, usages)} for every answered row of `kind` ("csf" or "ai"): the impact outcomes first,
+    then governance borrowing from those in scope (not Not applicable)."""
+    rules, intake = run["rules"], run["intake"]
+    framework = "csf" if kind == "csf" else "ai_rmf"
+    gov_functions = rules["priority"]["governance"]["functions"][framework]
+    ai = run["ai"] if kind == "ai" else None
+    out, levels, governed, na = {}, {}, {}, set()
+    for rid in run["rows"][kind]:
+        got = scored_row(run, kind, rid)
+        if not got:
+            continue
+        row, answer, scored = got
+        if all(function_of(s) in gov_functions for s in row["subcategories"]):
+            governed[rid] = row["subcategories"]
+            continue
+        out[rid] = row_priority(row, answer, intake, rules, ai)
+        if not scored["na"]:
+            levels.update({s: out[rid][0] for s in row["subcategories"]})
+    borrowed = governance(levels, [s for subs in governed.values() for s in subs], framework, rules, run["links"])
+    order = rules["priority"]["levels"]
+    for rid, subs in governed.items():
+        top = max((borrowed[s][0] for s in subs), key=order.index)
+        why = list(dict.fromkeys(w for s in subs if borrowed[s][0] == top for w in borrowed[s][1]))
+        out[rid] = (top, why, [])
+    return out
 
 
 def priority_of(priority: str, why: list, target: int, run: dict, usages: list | None = None) -> dict:
@@ -238,11 +319,8 @@ def priority_of(priority: str, why: list, target: int, run: dict, usages: list |
                         for u in usages]}
 
 
-def notes(sid: str, row: dict, scored: dict, priority: str, why: list, target: int, texts: dict,
-          overruled: str = "") -> str:
+def notes(sid: str, row: dict, scored: dict, priority: str, why: list, target: int, texts: dict) -> str:
     out = [texts["priority"].format(priority=priority, why="; ".join(why), target=target)]
-    if overruled:
-        out.append(texts["floor_overruled"].format(impact=overruled, priority=priority))
     if scored["reasons"]:
         out.append(texts["lowered"].format(before=scored["claimed"], after=scored["level"],
                                            reasons=", ".join(texts["lowered_reasons"][r] for r in scored["reasons"])))
@@ -296,21 +374,20 @@ def load_run(run_dir: Path, book: Path) -> dict:
     wb = openpyxl.load_workbook(book)
     inventory = json.loads(SYSTEMS_SHEET.read_text())
     usages = read_usages(wb, inventory, json.loads(AREA_LABELS.read_text())["labels"])
-    ai_levels = None
-    if ai_intake.get("ai_in_use") in rules["priority"]["ai_systems_when"] and rows["ai"]:
-        subs = [x for r in rows["ai"].values() for x in r["subcategories"]]
-        ai_levels = ai_priority.subcategory_levels(subs, usages, intake.get("sector"), ai_intake.get("ai_areas", []),
-                                                   ai_priority.mapping_context())
+    ai = None
+    if ai_intake.get("ai_in_use") in rules["priority"]["ai_systems_when"] and rows["ai"] and usages:
+        ai = {"usages": usages, "ctx": ai_priority.mapping_context()}
     inputs = [book, *(run_file(run_dir, k) for k in (*ROWS.values(), "csf_scope", "ai_scope", "csf_intake",
                                                         "ai_intake", "soa_parsed", "prefill_cells")),
-              SCORING_RULES, REPORT_STYLE, SYSTEMS_SHEET, AREAS]
+              SCORING_RULES, REPORT_STYLE, SYSTEMS_SHEET, AREAS, DEPENDENCY_TREE]
     return {
         "rules": rules, "texts": rules["texts"], "intake": intake, "ai_intake": ai_intake, "rows": rows,
         "csf_scope": load(run_file(run_dir, "csf_scope")) or [], "ai_scope": load(run_file(run_dir, "ai_scope")) or {},
         "soa": {c["control_id"].removeprefix(ANNEX) for c in soa_doc["controls"] if c["control_id"].startswith(ANNEX)}
         if soa_doc else set(),
         "prefill": load(run_file(run_dir, "prefill_cells")) or {}, "crosswalk": crosswalk,
-        "answers": {k: read_sheet(wb, title) for k, title in SHEETS.items()}, "ai_levels": ai_levels,
+        "answers": {k: read_sheet(wb, title) for k, title in SHEETS.items()}, "ai": ai,
+        "links": D.load(DEPENDENCY_TREE),
         "usages": usages, "inventory": inventory, "area_names": inventory["areas"],
         "threats": {a["id"]: a.get("threat", "") for a in json.loads(AREAS.read_text())["ai_areas"]},
         "fills": {k: v.lstrip("#") for k, v in style["review_fills"].items()}, "inputs": inputs,
@@ -367,7 +444,7 @@ def external_answers(run: dict) -> dict:
         got = scored_row(run, "external", rid)
         if got:
             row, answer, scored = got
-            own, _ = impact_priority(answer, row.get("impact"), run["intake"], run["rules"])
+            own, _ = impact_priority(row_impacts(answer, row.get("impact")), run["intake"], run["rules"])
             for sid in row["subcategories"]:
                 out.setdefault(sid, []).append((row["label"], None if scored["na"] else scored["level"], own))
     return out
@@ -378,6 +455,7 @@ def fill_csf(run: dict) -> Profile:
     rules, texts, cw = run["rules"], run["texts"], run["crosswalk"]
     csf = Profile("csf", rules["profile_columns"]["csf"])
     external = external_answers(run)
+    planned = plan_priorities(run, "csf")
     row_of = {sid: rid for rid, row in run["rows"]["csf"].items() for sid in row["subcategories"]}
     done = set()
     for entry in run["csf_scope"]:
@@ -391,7 +469,7 @@ def fill_csf(run: dict) -> Profile:
         done.add(rid)
         row, answer, scored = got
         how = how_text(answer.get(HOW))
-        priority, why, _, _ = row_priority(row, answer, run["intake"], rules, None)
+        priority, why, _ = planned[rid]
         target = rules["targets"][priority]
         controls = iso_controls(row["subcategories"], cw["iso27001"])
         target_refs = []
@@ -453,7 +531,7 @@ def fill_ai_rmf(run: dict) -> Profile:
     has_ai = ai_intake.get("ai_in_use") in rules["priority"]["ai_systems_when"]
     reasons = {e["subcategory_id"]: e for bank in run["ai_scope"].get("banks", {}).values() for e in bank}
     layer = rules["applicability"].get(ai_intake.get("role") or "none", rules["applicability"]["none"])
-    asked = set()
+    asked, planned = set(), plan_priorities(run, "ai")
     for rid in run["rows"]["ai"]:
         got = scored_row(run, "ai", rid)
         if not got:
@@ -467,7 +545,7 @@ def fill_ai_rmf(run: dict) -> Profile:
             for sid in row["subcategories"]:
                 ai.put(sid, {"included": "No", "rationale": how})
             continue
-        priority, why, overruled, usages = row_priority(row, answer, run["intake"], rules, run["ai_levels"], "ai_rmf")
+        priority, why, usages = planned[rid]
         target = rules["targets"][priority]
         if has_ai and not run["usages"] and run["inventory"]["subcategory"] in row["subcategories"]:
             scored = no_inventory(scored)
@@ -492,7 +570,7 @@ def fill_ai_rmf(run: dict) -> Profile:
                 "included": "Yes", "rationale": rationale, "priority": priority, "layer": layer,
                 "status": scored["level"], "state": state, "target": target, "target_state": "\n".join(target_state),
                 "evidence": text(answer.get(EVIDENCE)),
-                "notes": notes(sid, row, scored, priority, why, target, texts, overruled),
+                "notes": notes(sid, row, scored, priority, why, target, texts),
             }, fill_of(run, scored))
             if not placed:
                 run["note"]["ai"]["missing"].append(sid)

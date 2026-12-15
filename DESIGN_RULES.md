@@ -120,16 +120,19 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
    a fallback: AI area rows, the impacts of the row's areas (`ai_areas.json`); organisation-wide rows, the whole
    organisation; CSF rows, the category default (`data/csf/category_impacts.json`); External AI rows, the impact in the
    bank. The client's answer always wins. The banks keep their impacts only as this fallback.
-9. **The AI usage sheet sets the AI RMF priorities** (decided by the user 2026-12-14). One row per AI usage and area
+9. **The AI usage sheet sets the AI RMF priorities** (decided by the user 2026-12-14 and 15). One row per AI usage and area
    (a usage in two areas takes two rows): its name, its Area (a drop-down of the six usage areas), its IP and data
    assets and where they are kept, and seven drop-downs: People, Data, Operations impact, Financial loss, Reputational
    damage, Systems and assets impact (what it can reach) and Legal or regulatory trouble (not an impact column on the
    question sheets; it is asked here, per usage). Each choice has a level (`scoring_rules.json`
-   `priority.ai_systems.band_levels`); a usage takes its highest, and the Notes name the answer that set it. Its Area,
+   `priority.ai_systems.band_levels`), and the Notes name the answers that set a level. Its Area,
    what goes in and its answers (always), its assets choice and what it can reach decide which AI RMF outcomes it
-   reaches; GOVERN and organisation-wide outcomes take the level most usages have (a usage counted once), not the worst one. The sector's key
-   impact raises CSF rows to Critical, never AI RMF rows (the sector floor sets their minimum). A blank impact
-   counts Medium; no usage listed leaves each row its own impact priority and lowers GOVERN 1.6 to 1, and the answer
+   reaches. Priority is impact x severity, with a measurable test per level (decided by the user 2026-12-15):
+   Critical, no return; High, it crosses a line outside the organisation; Medium, it stays inside; Low, nobody
+   notices. An outcome a usage reaches takes the worst usage on the outcome's own impacts (each answer counts on the
+   impacts in `counts_on`); others take the intake's severity. A blank row takes its sector's impacts, the sector's
+   only role. Governance (CSF GV, AI RMF GOVERN) borrows its level through the accepted dependency tree. A blank
+   answer counts Medium; no usage listed leaves each row its intake priority and lowers GOVERN 1.6 to 1, and the answer
    check lists the sheet's gaps without stopping scoring. A workbook with the older AI systems sheet is still read. A
    drop-down choice never contains a comma (Excel splits the list on it).
 10. **"Who does it (team)" is filled by people.** The prefill may put a starting value in a blank cell, light blue,

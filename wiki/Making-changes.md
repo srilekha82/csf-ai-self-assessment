@@ -27,8 +27,8 @@ wording live in data files, not code; each file's own `description` says what it
 | The AI usage sheet (columns, areas, assets and where they reach, impact drop-downs, example row) | `data/ai/ai_systems_sheet.json` | Update the template's AI usage sheet to match (data check); keep `scoring_rules.json` `priority.ai_systems.band_levels` in step |
 | Which CSF subcategories External AI covers | `data/ai/external_ai_subcategories.json` | Add the new one's threat and impact in `questions_external.xlsx`, then `/build-ai-bank` |
 | Which roles a client is asked as; which AI areas the intake answers give | `data/ai/scope_rules.json` | Nothing (data check: every AI area reachable) |
-| AI RMF priority from the AI usage sheet: band levels, blank, sector floor | `data/common/scoring_rules.json` (`priority.ai_systems`) | Rescore open runs (`/score`); the scoring tests read a frozen copy |
-| Scoring: lowering, impact priority, key impact, targets, profile wording | `data/common/scoring_rules.json` | Rescore open runs (`/score`); the scoring tests read a frozen copy ([Scoring](Scoring.md)) |
+| AI RMF priority from the AI usage sheet: band levels, what each answer counts on, blank, IP asset level | `data/common/scoring_rules.json` (`priority.ai_systems`) | Rescore open runs (`/score`); the scoring tests read a frozen copy |
+| Scoring: lowering, impact priority, sector blanks, governance, targets, profile wording | `data/common/scoring_rules.json` | Rescore open runs (`/score`); the scoring tests read a frozen copy ([Scoring](Scoring.md)) |
 | Reports: phases, top gaps, dependencies, heatmap bands, page wording | `data/common/roadmap_rules.json` | Rerun `/report`; the report tests read a frozen copy ([Reports](Reports.md)) |
 | Colours, fills and fonts of the profiles and reports | `data/common/report_style.json` | Rescore or rerun `/report` |
 | The AI RMF Playbook's file name; its expected subcategory count | `scripts/config.py` (`AI_PLAYBOOK`); its `record_count` in `data/metadata.json` | `parse_ai_rmf_sources.py --force` |

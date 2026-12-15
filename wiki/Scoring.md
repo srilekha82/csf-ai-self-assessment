@@ -24,33 +24,42 @@ Not applicable: Included No, How you do it as the Rationale, the rest blank. A j
 outcomes the same values, and each one's Notes name the other.
 
 ## Priority and target
-Four levels: Critical, High, Medium, Low (`scoring_rules.json` `priority`).
-- **Impacts:** the client's Yes marks if it marked any of the four impact columns Yes or No; all four blank, the row's
-  default impact.
-- **Each impact's level, from the intake:** data from the most sensitive data held (regulated High, confidential
-  Medium, else Low); operations and systems from the shortest recovery time (minutes or hours High, a day to 3 days
-  Medium, a week or more Low, none set Medium); people High in healthcare, manufacturing / OT and finance, else
-  Medium. The highest wins; a row with no impact is Medium.
-- **The sector's key impact, CSF rows only:** High there becomes Critical (healthcare and OT: people; finance and
-  SaaS: data). AI RMF rows are not raised this way: the sector floor sets their minimum, and Critical comes from an
-  AI usage (`priority.key_impact_frameworks`).
-- **AI RMF rows of a client using AI:** the higher of this and the AI usage priority (`ai_priority.py`, from the AI
-  usage sheet, a row whose name starts with "Example" skipped; [AI RMF model](AI-RMF-model.md), Priority). With no AI
-  usage listed, the rows keep this priority and GOVERN 1.6 is lowered to 1 ("no AI usage listed in the AI usage
-  sheet").
-- **External AI threats:** the higher of the CSF outcome's priority and the threat's own: its impacts (the client's
-  Yes marks on the External AI row, else the bank's) through the same intake rules. A threat can rank above its CSF
-  outcome; its target follows its own priority.
-  The higher level always wins; nothing lowers a level another rule gave.
-- **The AI sector floor** (`data/common/scoring_rules.json` `priority.ai_systems.floor`): in the sectors where
-  `priority.impacts.people` sets a level (healthcare, manufacturing / OT and finance), an AI RMF subcategory that one
-  of the client's AI areas reaches with a people impact (in the AI mapping),
-  and MEASURE 2.6, is at least High. It reads the mapping, not the row's impact marks, so it applies even when the
-  client marked People impact No: they may not know the AI can affect people. When it does, the Notes say so: "People
-  impact was marked No, but the AI areas behind this outcome can affect people, so in this sector it is kept at
-  High." (`texts` `floor_overruled`).
+Four levels, each with a test you can check (`scoring_rules.json` `priority`; decided by the user 2026-12-15):
+- **Critical: no return.** Loss of life or serious harm; IP lost; only a rebuild brings it back, or the business stops.
+- **High: it crosses a line outside the organisation.** Customers or the public harmed; confidential or regulated
+  data reaches outsiders and must be reported; down longer than the committed recovery time, or customers cannot be
+  served; a loss over 500k; it can change customer-facing or production systems; a regulator could act; public
+  reputational damage.
+- **Medium: it stays inside.** Staff affected; data seen by the wrong people inside; back within the committed
+  recovery time; a loss of 100k to 500k; it reads systems or changes only internal ones; a complaint or a contract
+  dispute; local reputational damage.
+- **Low:** nobody notices.
+
+There is no raise or escalation step: how many and how long are part of the tests above.
+
+Two kinds of outcome:
+- **Impact outcomes** (CSF outside GV; AI RMF MAP, MEASURE and MANAGE; External AI threats): impact x severity.
+  - **Which impacts:** the client's Yes marks if it marked any of the four impact columns Yes or No; all four blank,
+    its sector's impacts (`blank_impacts`: finance, SaaS, consulting and other: data and operations; healthcare:
+    people and operations; manufacturing / OT: operations and people). This is the sector's only role. An External AI
+    threat left blank takes the bank's impacts.
+  - **How severe, from the intake:** data from the most sensitive data held (IP Critical; regulated or confidential
+    High; internal Medium; public Low); operations from the committed recovery time (minutes or hours High, else
+    Medium); people and systems Medium. The highest of the outcome's impacts wins; no impact is Medium.
+  - **AI RMF outcomes an AI usage reaches:** severity comes from the usages instead: the worst usage that reaches it,
+    on the outcome's own impacts (`ai_priority.py`; [AI RMF model](AI-RMF-model.md), Priority). With no AI usage
+    listed, the outcomes keep the intake's severity, and GOVERN 1.6 is lowered to 1 ("no AI usage listed in the AI
+    usage sheet").
+  - **External AI threats:** the higher of the CSF outcome's priority and the threat's own (its impacts through the
+    same intake rules). A threat can rank above its CSF outcome; its target follows its own priority.
+- **Governance outcomes** (CSF GV, AI RMF GOVERN) are what the other work stands on, so they are not scored on
+  impacts: they borrow the level of the outcomes they support in the accepted dependency tree
+  (`data/common/dependencies.json`, its dependency links; [Roadmap dependencies](Roadmap-dependencies.md)). One it **blocks** (order or move):
+  the highest of those. One it runs **in parallel** with: the level most of those have (a tie: the higher). No link:
+  the level most outcomes outside governance in its framework have. Not applicable outcomes do not count. The Notes
+  say which: "Priority High (governance: supports PR.DS-11); target 3."
 - **Target:** Critical 4, High 3, Medium 3, Low 2 (`targets`). Target Policies (CSF) and the first line of Target
-  State (AI RMF) are what that level requires (`target_levels`).
+  State (AI RMF) are what that level requires (`target_levels`). The roadmap orders by priority, then by gap.
 
 The Notes start with the priority and why: "Priority High (data impact, regulated data); target 3."
 

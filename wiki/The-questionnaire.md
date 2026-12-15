@@ -16,7 +16,7 @@ Asked once, as numbered menus (`data/common/intake_options.json`); `intake.py` t
 | Organisation name | always | The run folder and file names |
 | Sector | always | Which CSF bank (finance and SaaS / cloud also get CSET sector questions); priority in Stage 2 |
 | Certifications held (None, ISO 27001, PCI DSS) | always | The hidden CSF question type and confidence; the client's rows are the same |
-| Most sensitive data held (public, internal, confidential, regulated) | always | Recorded; sets the priority of CSF and External AI findings in Stage 2 |
+| Most sensitive data held (public, internal, confidential, regulated, IP) | always | Recorded; sets the priority of CSF and External AI findings in Stage 2 |
 | Business criticality: the shortest recovery time committed to in an SLA or contract, or set in the business impact analysis, the worst case across services (minutes, hours, about a day, two to three days, a week or more, none set) | always | Recorded for the Stage 2 prefill and priority; changes no question |
 | AI in use (none, some, unsure) | always | Whether and how the AI RMF sheet is asked (below) |
 | Do you build AI, use AI, or both? | AI in use: some | Which version of a question is asked; builders also get the producer areas |
@@ -103,16 +103,16 @@ Ten columns (`ai_systems_sheet.json`), every one with a header note:
 |---|---|
 | AI usage (name and what it is used for) | Free text; the reports show the name, cut where the description starts |
 | Area | Internal decisions and workflows / Code generation / Customer-facing AI / AI inside products you buy / Building or tuning your own model / AI used without approval |
-| Your IP and data assets it uses or holds, and where they are kept | No / Yes - kept by the provider / Yes - in your cloud account / Yes - on your own servers |
-| People impact | None / Some people affected / Serious harm |
-| Data impact | Public / Internal / Confidential or IP / Regulated |
-| Operations impact | None / Hours of disruption / Days or more or customers or partners affected |
+| Your IP and data assets it holds, and where they are kept | No / Yes - kept by the provider / Yes - in your cloud account / Yes - on your own servers |
+| People impact | None / Staff affected / Customers or the public affected / Serious harm or loss of life |
+| Data impact | Public / Internal / Confidential or regulated - seen only inside / Confidential or regulated - reaches outsiders (must report) / IP (trade secrets, designs, source code, your models) |
+| Operations impact | None / Back within your committed recovery time / Longer than your committed recovery time or customers cannot be served / Only a rebuild brings it back (the business stops) |
 | Financial loss | None / Under 100k / 100k to 500k / Over 500k, in the client's own currency |
-| Reputational damage | None / Local / Public |
-| Systems and assets impact | Only answers / Reads your systems (tools, plugins, MCP, APIs) / Changes things or acts on its own |
+| Reputational damage | None / Local (staff, a few customers or partners) / Public (press, social media, the market) |
+| Systems and assets impact | Only answers (no access) / Reads your systems or changes internal ones / Changes customer-facing or production systems |
 | Legal or regulatory trouble | None / A complaint or a contract dispute / A regulator could act or fine us |
 
 Every column is shown, and the Area drop-down lists every usage area, since a client may find AI it did not tick in
 the intake. Legal or regulatory trouble is asked here, per usage, not as an impact column. How the answers set
-priority: [AI RMF model](AI-RMF-model.md#priority-scoring). A workbook sent before 2026-12-14 has the older AI systems
+priority: [AI RMF model](AI-RMF-model.md#priority-scoring); the choices follow the level tests of [Scoring](Scoring.md#priority-and-target). A workbook sent before 2026-12-14 has the older AI systems
 sheet (a Yes column per AI area and eight criticality drop-downs); scoring still reads it.

@@ -1,5 +1,5 @@
 {
-  "description": "The AI usage sheet of the questionnaire (GOVERN 1.6), the client's AI inventory: one row per AI usage and area (a usage in two areas takes two rows). usage_column: free text. area_column: a drop-down of the usage areas (areas: AI area id -> the choice shown). assets_column: a drop-down; assets: each choice -> the AI areas it reaches (vendor_ai for a provider, hosting for your own cloud or servers). always: the AI areas every usage reaches (what goes in, its answers). criticality: the impact drop-downs, values lowest first; each value's level is in data/common/scoring_rules.json priority.ai_systems.band_levels. reach: the AI areas a criticality value reaches besides setting a level (what the AI can reach: tools, agents). legacy: the 23-column AI systems sheet of workbooks written before 2026-12-14 (one Yes column per AI area), still read when a returned workbook has it. Read by write_questionnaire.py, score.py and ai_priority.py, check_answers.py.",
+  "description": "The AI usage sheet of the questionnaire (GOVERN 1.6), the client's AI inventory: one row per AI usage and area (a usage in two areas takes two rows). usage_column: free text. area_column: a drop-down of the usage areas (areas: AI area id -> the choice shown). assets_column: a drop-down of the IP and data assets the usage holds; assets: each choice -> the AI areas it reaches (vendor_ai for a provider, hosting for your own cloud or servers). always: the AI areas every usage reaches (what goes in, its answers). criticality: the impact drop-downs, values lowest first; each value's level is in data/common/scoring_rules.json priority.ai_systems.band_levels, and the impacts it counts on in counts_on. ip: the Data impact choice that makes an asset the usage holds Critical (the asset outcomes it reaches through its assets choice). reach: the AI areas a criticality value reaches besides setting a level (what the AI can reach: tools, agents). legacy: the 23-column AI systems sheet of workbooks written before 2026-12-14 (one Yes column per AI area), still read when a returned workbook has it. Read by write_questionnaire.py, score.py and ai_priority.py, check_answers.py.",
   "subcategory": "GOVERN 1.6",
   "sheet": "AI usage",
   "instructions": "One row per AI usage your organisation has: an AI tool, feature, assistant, agent or model, used or built. Name it and say what it is used for, pick its area (a usage in two areas, such as a chatbot a vendor built for your customers, takes one row per area), then answer the columns on the right for the worst realistic case if it gets things wrong. These answers set the priority of your AI RMF outcomes.",
@@ -13,7 +13,7 @@
     "model_building": "Building or tuning your own model",
     "invisible_usage": "AI used without approval"
   },
-  "assets_column": "Your IP and data assets it uses or holds, and where they are kept",
+  "assets_column": "Your IP and data assets it holds, and where they are kept",
   "assets": {
     "No": [],
     "Yes - kept by the provider": [
@@ -42,19 +42,22 @@
   "criticality": {
     "People impact": [
       "None",
-      "Some people affected (unfair treatment or harmful advice)",
-      "Serious harm (injury or loss of life)"
+      "Staff affected",
+      "Customers or the public affected",
+      "Serious harm or loss of life"
     ],
     "Data impact": [
       "Public",
       "Internal",
-      "Confidential or IP (trade secrets / designs / source code)",
-      "Regulated (personal / payment / health data)"
+      "Confidential or regulated - seen only inside",
+      "Confidential or regulated - reaches outsiders (must report)",
+      "IP (trade secrets / designs / source code / your models)"
     ],
     "Operations impact": [
       "None",
-      "Hours of disruption",
-      "Days or more / customers or partners affected"
+      "Back within your committed recovery time",
+      "Longer than your committed recovery time or customers cannot be served",
+      "Only a rebuild brings it back (the business stops)"
     ],
     "Financial loss": [
       "None",
@@ -64,13 +67,13 @@
     ],
     "Reputational damage": [
       "None",
-      "Local",
-      "Public"
+      "Local (staff / a few customers or partners)",
+      "Public (press / social media / the market)"
     ],
     "Systems and assets impact": [
       "Only answers (no access)",
-      "Reads your systems (tools / plugins / MCP / APIs)",
-      "Changes things in your systems or acts on its own"
+      "Reads your systems or changes internal ones",
+      "Changes customer-facing or production systems"
     ],
     "Legal or regulatory trouble": [
       "None",
@@ -80,10 +83,10 @@
   },
   "reach": {
     "Systems and assets impact": {
-      "Reads your systems (tools / plugins / MCP / APIs)": [
+      "Reads your systems or changes internal ones": [
         "mcp_tools"
       ],
-      "Changes things in your systems or acts on its own": [
+      "Changes customer-facing or production systems": [
         "mcp_tools",
         "agent"
       ]
@@ -94,26 +97,26 @@
     "usage": "Example (overwrite or delete this row): CV screening assistant inside your HR software",
     "values": {
       "Area": "AI inside products you buy",
-      "Your IP and data assets it uses or holds, and where they are kept": "Yes - kept by the provider",
-      "People impact": "Some people affected (unfair treatment or harmful advice)",
-      "Data impact": "Regulated (personal / payment / health data)",
+      "Your IP and data assets it holds, and where they are kept": "Yes - kept by the provider",
+      "People impact": "Customers or the public affected",
+      "Data impact": "Confidential or regulated - reaches outsiders (must report)",
       "Operations impact": "None",
       "Financial loss": "Under 100k",
-      "Reputational damage": "Local",
-      "Systems and assets impact": "Reads your systems (tools / plugins / MCP / APIs)",
+      "Reputational damage": "Local (staff / a few customers or partners)",
+      "Systems and assets impact": "Reads your systems or changes internal ones",
       "Legal or regulatory trouble": "A regulator could act or fine us"
     }
   },
   "help": {
     "AI usage (name and what it is used for)": "The name first, then what it is used for after a dash or in brackets, e.g. 'Ask ABCC chatbot - answers customers from the help centre'. The reports show the name.",
     "Area": "Where it is used. Internal decisions and workflows: HR, finance, approvals, operations. Customer-facing AI: your customers or the public talk to it or get answers from it. AI inside products you buy: e.g. Jira, Slack, ServiceNow, Microsoft 365. AI used without approval: tools, features and experiments nobody approved. A usage in two areas takes one row per area.",
-    "Your IP and data assets it uses or holds, and where they are kept": "Your stores the AI reads from or that hold your IP: a knowledge base or graph, documents, records, your own model and the data you train or tune it with. No: it holds none of yours (what people paste in is not an asset here). Then where they are kept: by the provider, in your cloud account or on your own servers.",
-    "People impact": "Harm to people if it gets things wrong: unfair treatment or harmful advice, or serious harm such as injury or loss of life.",
-    "Data impact": "The most sensitive data it uses, reads or is sent.",
-    "Operations impact": "How long work stops or is disrupted if it fails or gets things wrong, or whether customers or partners are affected.",
+    "Your IP and data assets it holds, and where they are kept": "Your stores that this AI usage holds or is built on: a knowledge base or graph, documents, records, your own model and the data you train or tune it with. No: it holds none of yours (what it only reads through access, or what people paste in, is not counted here: see Systems and assets impact). Then where they are kept: by the provider, in your cloud account or on your own servers. An asset that holds your IP (Data impact: IP) is Critical.",
+    "People impact": "Who is harmed if it gets things wrong. Staff affected: inconvenience or complaints inside, no lasting harm. Customers or the public affected: money lost, unfair treatment, harmful advice acted on. Serious harm or loss of life: there is no return from it.",
+    "Data impact": "Who would see the data if it gets things wrong. Seen only inside: the wrong people inside, nothing to report. Reaches outsiders: someone outside sees it and a regulator or the customers must be told. IP: your trade secrets, designs, source code or models are lost: there is no return from it.",
+    "Operations impact": "Compared with the recovery time you have committed to (in an SLA or your business impact analysis). Back within it: disruption stays inside. Longer, or customers cannot be served. Only a rebuild brings it back: the business stops.",
     "Financial loss": "In your own currency. Think of the worst realistic case.",
-    "Reputational damage": "Local: noticed by the customers, partners or staff involved. Public: in the press or on social media.",
-    "Systems and assets impact": "What it can reach. Only answers: no access to your systems. Reads your systems: through tools, plugins, MCP servers or APIs. Changes things: it writes, sends or acts with an account's rights, or carries out tasks on its own.",
+    "Reputational damage": "Local: the staff, customers or partners involved hear of it. Public: in the press, on social media or in the market.",
+    "Systems and assets impact": "What it can reach. Only answers: no access to your systems. Reads your systems or changes internal ones: through tools, plugins, MCP servers or APIs. Changes customer-facing or production systems: it writes, sends or acts there with an account's rights, or carries out tasks on its own.",
     "Legal or regulatory trouble": "Think of the worst realistic case. A regulator could act or fine us: choose it if the AI decides about people (hiring, credit, insurance, health), handles personal or payment data, or falls under data protection law, the EU AI Act or your sector's rules."
   },
   "legacy": {
@@ -162,5 +165,9 @@
         "Regulated (personal / payment / health data)"
       ]
     }
+  },
+  "ip": {
+    "column": "Data impact",
+    "value": "IP (trade secrets / designs / source code / your models)"
   }
 }
