@@ -13,11 +13,11 @@ compared with the questionnaire as sent (the run folder's, never changed), cell 
 (`questionnaire_text.json` `client_columns`), rows matched by sheet and Subcategory. A cell one copy changed is taken; a
 cell copies changed to different values keeps the original's and is listed in `merge_note.md` (row, column, files;
 never the answers) to settle in `questionnaire_<Org>_merged.xlsx`. A Status left blank by a conflict shows in the check
-as not answered. The AI systems sheet is not merged. A copy from another run (its hidden Run sheet) stops it, writing
+as not answered. The AI usage sheet is not merged. A copy from another run (its hidden Run sheet) stops it, writing
 nothing.
 
 ## What it checks
-The CSF, AI RMF and External AI sheets (the AI systems sheet is not checked), each row:
+The CSF, AI RMF and External AI sheets, each row:
 
 | Problem | When |
 |---|---|
@@ -30,6 +30,12 @@ The CSF, AI RMF and External AI sheets (the AI systems sheet is not checked), ea
 A How you do it cell that holds only a grey prompt ("In brief: ...", from a prefill before 2026-12-11) counts as blank; an answer written
 below the prompt counts. Which levels need a process or evidence, and each problem's text: `questionnaire_text.json`
 `follow_up`.
+
+The **AI usage sheet**, for a client with AI (`scoring_rules.json` `priority.ai_systems_when`), under its own heading
+in `follow_up.md`: no AI usage listed; areas ticked in the intake with no usage in them; a usage with no Area, an
+impact left blank (scored as Medium) or a typed value. These never stop scoring: the AI RMF priorities are only less
+exact until they are fixed (`follow_up` `usage`; decided by the user 2026-12-14). A workbook with the older AI systems
+sheet is checked only for being empty.
 
 `follow_up.md` in the run folder has a section per team (the first team in Suggested team), each row's id and its
 problems, never the answers. When every Status is filled and valid, the checked workbook (the merged one, after a

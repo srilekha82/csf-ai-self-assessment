@@ -6,7 +6,9 @@ The roadmap orders steps by priority, then gap. Priority says what matters most,
 dependency tree (`data/common/dependencies.json`) adds that path: each step shows what it builds on and what needs it, and
 the roadmap lists once the foundations to come back to. A link never delays a step and never adds work. The tree is drafted by agents from NIST's
 texts, checked by a script and accepted by you, like the AI mapping. Until a tree is accepted the file is empty and the
-roadmap uses priority and gap only.
+roadmap uses priority and gap only. Scoring reads the tree too: a governance outcome (GV, GOVERN) borrows its priority
+from the outcomes it blocks or runs in parallel with ([Scoring](Scoring.md#priority-and-target)), so accepting a new
+tree can change governance priorities: rescore open runs.
 
 ## What a link is
 `prerequisite -> dependant`, both of one framework. Each side is a function (`GV`, `MAP`), a category (`ID.AM`,

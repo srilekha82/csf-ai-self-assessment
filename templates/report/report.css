@@ -71,6 +71,7 @@ dialog#outcome .close button { font-size: 24px; line-height: 1; border: 0; backg
 dialog details { margin-top: 12px; }
 dialog details summary { cursor: pointer; color: var(--heading); font-weight: 600; }
 .pre { white-space: pre-line; }
+.warning { border-left: 4px solid #B7791F; background: #FEF3C7; padding: 6px 12px; }
 @media print {
   body { font-size: 11pt; }
   main { max-width: none; padding: 0; }

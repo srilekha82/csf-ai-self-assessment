@@ -43,9 +43,9 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    **Spreadsheet layouts live in `templates/`, not in code.** The questionnaire's sheets, headers, colours, widths and
    drop-downs are `templates/questionnaire_template.xlsx`, edited in Excel; `write_questionnaire.py` copies it into the
    run folder and only fills rows, writing each value under its header by name. Per client it only hides: the AI
-   systems sheet when the inventory question (GOVERN 1.6) is not asked (AI in use "none"), and the AI area columns the
-   client did not tick (all are shown for AI in use "unsure"). A test fails if the template no longer matches the data
-   it shows (AI area labels, criticality bands, question headers, drop-down lists).
+   usage sheet when the inventory question (GOVERN 1.6) is not asked (AI in use "none"). A test fails if the template
+   no longer matches the data it shows (AI area labels, the AI usage sheet's columns and drop-downs, question headers,
+   drop-down lists).
 7. **Every agent that writes is checked by another, in a fresh context** (a subagent with only the files it needs):
    questions, notes, mapping rows. The same loop everywhere: a verdict on every item, fail when unsure; one revision
    turn on the failures; round 2 judges only what changed (an unchanged item keeps its pass, and the recording script
@@ -120,9 +120,21 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
    a fallback: AI area rows, the impacts of the row's areas (`ai_areas.json`); organisation-wide rows, the whole
    organisation; CSF rows, the category default (`data/csf/category_impacts.json`); External AI rows, the impact in the
    bank. The client's answer always wins. The banks keep their impacts only as this fallback.
-9. **Legal or regulatory trouble is not an impact.** It is a column on the AI systems sheet, one answer per AI
-   system: None / A complaint or a contract dispute / A regulator could act or fine us. It sets a level in
-   `scoring_rules.json` `priority.ai_systems.band_levels`. A drop-down choice never contains a comma (Excel splits the list on it).
+9. **The AI usage sheet sets the AI RMF priorities** (decided by the user 2026-12-14 and 15). One row per AI usage and area
+   (a usage in two areas takes two rows): its name, its Area (a drop-down of the six usage areas), its IP and data
+   assets and where they are kept, and seven drop-downs: People, Data, Operations impact, Financial loss, Reputational
+   damage, Systems and assets impact (what it can reach) and Legal or regulatory trouble (not an impact column on the
+   question sheets; it is asked here, per usage). Each choice has a level (`scoring_rules.json`
+   `priority.ai_systems.band_levels`), and the Notes name the answers that set a level. Its Area,
+   what goes in and its answers (always), its assets choice and what it can reach decide which AI RMF outcomes it
+   reaches. Priority is impact x severity, with a measurable test per level (decided by the user 2026-12-15):
+   Critical, no return; High, it crosses a line outside the organisation; Medium, it stays inside; Low, nobody
+   notices. An outcome a usage reaches takes the worst usage on the outcome's own impacts (each answer counts on the
+   impacts in `counts_on`); others take the intake's severity. A blank row takes its own impacts plus its sector's (the
+   sector's weight, its only role). Governance (CSF GV, AI RMF GOVERN) borrows its level through the accepted dependency tree. A blank
+   answer counts Medium; no usage listed leaves each row its intake priority and lowers GOVERN 1.6 to 1, and the answer
+   check lists the sheet's gaps without stopping scoring. A workbook with the older AI systems sheet is still read. A
+   drop-down choice never contains a comma (Excel splits the list on it).
 10. **"Who does it (team)" is filled by people.** The prefill may put a starting value in a blank cell, light blue,
     taken from the client's own SoA, never from our data: on CSF rows, the owners its ISO 27001 SoA names. People keep, change or replace it like any cell. Beside it, **Suggested team** is filled by the run as a guide to
     split the work: who usually answers the row, by CSF or AI RMF category, decided by a person in
@@ -135,7 +147,7 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
     threat, impact, covered elsewhere; no separate AI areas sheet), what each External AI threat means and the terms
     used, and The columns: every column with its header note, so the definitions are in one visible place (decided by
     the user 2026-12-07). Every drop-down refuses a typed value. Every column, the joined rows and
-    a blank impact are explained in the column header notes; the AI systems sheet's headers carry their help. The
+    a blank impact are explained in the column header notes; the AI usage sheet's headers carry their help. The
     hidden Run sheet keeps only the run folder's name, so a returned workbook is matched to its run. `tests/check_data.py`
     fails if a column has no header note.
 12. **Covered elsewhere.** AI and External AI questions never repeat the CSF sheet. Where a client might look for a

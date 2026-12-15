@@ -1,6 +1,6 @@
 # /ai-questionnaire
 
-Picks one client's AI questions and writes the AI RMF, AI systems and External AI sheets of its questionnaire.
+Picks one client's AI questions and writes the AI RMF, AI usage and External AI sheets of its questionnaire.
 Argument: the run folder (`runs/<Org>_<date>`). Normally run by `/generate-questions`; alone only to redo the AI sheets.
 
 Tools: Bash, Read. Working directory: repo root. Say little: the script summary lines, and anything you need from the

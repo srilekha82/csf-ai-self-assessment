@@ -95,7 +95,7 @@ PROFILE_SHEETS = {"csf": "Current and Target Profile", "ai_rmf": "AI RMF Profile
 REPORT_TEMPLATES = REPO_ROOT / "templates" / "report"   # the report pages: HTML layouts, style, script
 
 # The roadmap's dependency tree (dependencies.py, record_dependencies.py, /dependencies)
-DEPENDENCIES = COMMON / "dependencies.json"   # the accepted tree, read by roadmap.py
+DEPENDENCIES = COMMON / "dependencies.json"   # the accepted tree, read by roadmap.py and score.py
 DEPENDENCY_AUTHORING = COMMON / "authoring"
 DEPENDENCIES_DRAFT = DEPENDENCY_AUTHORING / "dependencies_draft.json"   # the drafted tree under review
 DEPENDENCIES_XLSX = DEPENDENCY_AUTHORING / "dependencies.xlsx"         # the review sheet (sheet_io.py)

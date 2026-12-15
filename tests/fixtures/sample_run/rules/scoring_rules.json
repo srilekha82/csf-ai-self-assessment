@@ -1,5 +1,5 @@
 {
-  "description": "Rules and texts for scoring (score.py). target_levels: per target level 2-4, what it requires (Target Policies, Processes) and the kind of evidence that proves it (also the roadmap's 'What proves it'); a target is never 1. lowering: per check, the lowest Status it applies to (a level that fails a check drops to one below it); review_level: the self-rated level marked for review. priority: the levels (lowest first); per impact, the intake answer it reads and the level of each answer (default: any other answer); the level with no impact; the sector's key impact (High there becomes the top level); the AI in use answers for which an AI row also takes the AI system priority; ai_systems: that priority (scripts/ai_priority.py): band_levels, the level of each answer on the AI systems sheet (data/ai/ai_systems_sheet.json criticality, same order; a system takes its highest), blank (a blank answer, an AI area no system is marked with, or no sheet), floor (in a sector listed under that impact, a row reached through an AI area with this impact, and these subcategories, are at least that sector's level); the words for each intake answer in the Notes. targets: the target level per priority. applicability: the AI RMF Applicability Layer per role (none: no role asked, as when the client does not use AI; blank). profile_columns: each profile's header per value, as the templates have them; the one copy, read by score.py to write and by roadmap.py to read (headers compared without extra spaces). texts: the profile's fixed wording (Rationale, references, Notes, Considerations, the AI RMF state cells).",
+  "description": "Rules and texts for scoring (score.py). target_levels: per target level 2-4, what it requires (Target Policies, Processes) and the kind of evidence that proves it (also the roadmap's 'What proves it'); a target is never 1. lowering: per check, the lowest Status it applies to (a level that fails a check drops to one below it); review_level: the self-rated level marked for review. priority: the levels (lowest first); per impact, the intake answer it reads and the level of each answer (default: any other answer), for CSF rows, External AI threats and AI RMF rows no AI usage reaches; the level with no impact; blank_impacts: the impacts a row with no impact marked takes besides its own (the bank's, or an AI RMF row's areas'), per sector: the sector's weight, its only role; the AI in use answers for which an AI RMF row takes its AI usage priority; ai_systems: that priority (scripts/ai_priority.py): band_levels, the level of each answer on the AI usage sheet (data/ai/ai_systems_sheet.json criticality, and its legacy criticality for older workbooks, same order); counts_on, the impacts (people, data, process, assets) each column counts on; an outcome takes the worst usage that reaches it, over the impacts its row has; blank (an answer left blank on a listed usage); ip_asset_level (an asset a usage holds that holds IP); an outcome no usage reaches, or a run with no usage listed, keeps its own; governance: the functions whose outcomes take their priority from what they support in the accepted dependency tree (data/common/dependencies.json, links of these kinds): the highest of the outcomes a blocking link comes before, the level most of the outcomes a parallel link supports have, else the level most outcomes outside these functions have; the words for each intake answer in the Notes. targets: the target level per priority. applicability: the AI RMF Applicability Layer per role (none: no role asked, as when the client does not use AI; blank). profile_columns: each profile's header per value, as the templates have them; the one copy, read by score.py to write and by roadmap.py to read (headers compared without extra spaces). texts: the profile's fixed wording (Rationale, references, Notes, Considerations, the AI RMF state cells).",
   "target_levels": {
     "2": {
       "requires": "A policy, procedure or plan is written, approved and shared with the people who follow it",
@@ -31,18 +31,16 @@
     "impacts": {
       "people": {
         "from": "sector",
-        "levels": {
-          "healthcare": "High",
-          "manufacturing_ot": "High",
-          "finance": "High"
-        },
+        "levels": {},
         "default": "Medium"
       },
       "data": {
         "from": "data_sensitivity",
         "levels": {
+          "ip": "Critical",
           "regulated": "High",
-          "confidential": "Medium"
+          "confidential": "High",
+          "internal": "Medium"
         },
         "default": "Low"
       },
@@ -50,41 +48,92 @@
         "from": "business_criticality",
         "levels": {
           "minutes": "High",
-          "hours": "High",
-          "one_day": "Medium",
-          "days": "Medium",
-          "week_or_more": "Low",
-          "none_set": "Medium"
+          "hours": "High"
         },
         "default": "Medium"
       },
       "assets": {
         "from": "business_criticality",
-        "levels": {
-          "minutes": "High",
-          "hours": "High",
-          "one_day": "Medium",
-          "days": "Medium",
-          "week_or_more": "Low",
-          "none_set": "Medium"
-        },
+        "levels": {},
         "default": "Medium"
       }
     },
     "no_impact": "Medium",
-    "key_impact": {
-      "healthcare": "people",
-      "manufacturing_ot": "people",
-      "finance": "data",
-      "saas_cloud": "data"
+    "blank_impacts": {
+      "finance": [
+        "data",
+        "process"
+      ],
+      "healthcare": [
+        "people",
+        "process"
+      ],
+      "manufacturing_ot": [
+        "process",
+        "people"
+      ],
+      "saas_cloud": [
+        "data",
+        "process"
+      ],
+      "consulting": [
+        "data",
+        "process"
+      ],
+      "other": [
+        "data",
+        "process"
+      ]
     },
-    "key_from": "High",
-    "key_to": "Critical",
+    "blank_impacts_default": [
+      "data",
+      "process"
+    ],
     "ai_systems_when": [
       "some"
     ],
     "ai_systems": {
       "band_levels": {
+        "People impact": [
+          "Low",
+          "Medium",
+          "High",
+          "Critical"
+        ],
+        "Data impact": [
+          "Low",
+          "Medium",
+          "Medium",
+          "High",
+          "Critical"
+        ],
+        "Operations impact": [
+          "Low",
+          "Medium",
+          "High",
+          "Critical"
+        ],
+        "Financial loss": [
+          "Low",
+          "Low",
+          "Medium",
+          "High"
+        ],
+        "Reputational damage": [
+          "Low",
+          "Medium",
+          "High"
+        ],
+        "Systems and assets impact": [
+          "Low",
+          "Medium",
+          "High"
+        ],
+        "Legal or regulatory trouble": [
+          "Low",
+          "Medium",
+          "High"
+        ],
         "Financial loss if it gets things wrong": [
           "Low",
           "Low",
@@ -99,11 +148,11 @@
         "Legal or regulatory trouble if it gets things wrong": [
           "Low",
           "Medium",
-          "Critical"
+          "High"
         ],
         "Possible harm to people (injury or loss of life, unfair treatment, harmful advice)": [
           "Low",
-          "Critical"
+          "High"
         ],
         "Disruption to operations if it fails or gets things wrong": [
           "Low",
@@ -122,25 +171,73 @@
         ],
         "Most sensitive data it uses": [
           "Low",
-          "Low",
+          "Medium",
           "Medium",
           "High"
         ]
       },
-      "blank": "High",
-      "floor": {
-        "impact": "people",
-        "subcategories": [
-          "MEASURE 2.6"
+      "blank": "Medium",
+      "counts_on": {
+        "People impact": [
+          "people"
+        ],
+        "Data impact": [
+          "data"
+        ],
+        "Operations impact": [
+          "process"
+        ],
+        "Financial loss": [
+          "process"
+        ],
+        "Reputational damage": [
+          "people",
+          "process"
+        ],
+        "Systems and assets impact": [
+          "assets"
+        ],
+        "Legal or regulatory trouble": [
+          "data",
+          "people"
+        ],
+        "Financial loss if it gets things wrong": [
+          "process"
+        ],
+        "Reputational damage if it gets things wrong": [
+          "people",
+          "process"
+        ],
+        "Legal or regulatory trouble if it gets things wrong": [
+          "data",
+          "people"
+        ],
+        "Possible harm to people (injury or loss of life, unfair treatment, harmful advice)": [
+          "people"
+        ],
+        "Disruption to operations if it fails or gets things wrong": [
+          "process"
+        ],
+        "Effect on customers, partners or the supply chain if it gets things wrong": [
+          "people",
+          "process"
+        ],
+        "What it can act with": [
+          "assets"
+        ],
+        "Most sensitive data it uses": [
+          "data"
         ]
-      }
+      },
+      "ip_asset_level": "Critical"
     },
     "words": {
       "data_sensitivity": {
         "public": "public",
         "internal": "internal",
         "confidential": "confidential",
-        "regulated": "regulated"
+        "regulated": "regulated",
+        "ip": "IP"
       },
       "business_criticality": {
         "minutes": "minutes",
@@ -150,6 +247,23 @@
         "week_or_more": "a week or more",
         "none_set": "not set"
       }
+    },
+    "governance": {
+      "functions": {
+        "csf": [
+          "GV"
+        ],
+        "ai_rmf": [
+          "GOVERN"
+        ]
+      },
+      "blocking": [
+        "order",
+        "move"
+      ],
+      "kinds": [
+        "dependency"
+      ]
     }
   },
   "targets": {
@@ -211,23 +325,26 @@
     "references_pci": "PCI DSS: {controls}",
     "priority": "Priority {priority} ({why}); target {target}.",
     "why": {
-      "people": "people impact, {sector}",
+      "people": "people impact",
       "data": "data impact, {data} data",
       "process": "operations impact, recovery {criticality}",
-      "assets": "systems and assets impact, recovery {criticality}",
-      "ai_system": "AI system: {system}",
-      "ai_unknown": "no AI system listed for it, or a criticality left blank",
-      "ai_floor": "harm to people possible through AI, {sector}",
-      "none": "no impact"
+      "assets": "systems and assets impact",
+      "ai_system": "AI usage: {system} ({reason})",
+      "none": "no impact",
+      "ai_reason": "{column}: {value}",
+      "ai_blank": "{column} left blank",
+      "governance_blocking": "governance: comes before {ids}",
+      "governance_parallel": "governance: supports {ids}",
+      "governance_default": "governance: the level most outcomes have",
+      "more": "{ids} and {n} more"
     },
-    "key_impact": "{why}, the sector's key impact",
-    "floor_overruled": "{impact} impact was marked No, but the AI areas behind this outcome can affect people, so in this sector it is kept at {priority}.",
     "lowered": "Level lowered from {before} to {after}: {reasons}.",
     "lowered_reasons": {
       "no_how": "no process described",
       "no_evidence": "no evidence",
       "soa_only": "evidence is only the SoA's text",
-      "no_owner": "no owner named"
+      "no_owner": "no owner named",
+      "no_usage_listed": "no AI usage listed in the AI usage sheet"
     },
     "review": "Level 4 is self-rated: for review.",
     "joined": "Answered together with {other}.",
@@ -235,6 +352,7 @@
     "considerations_na": "External AI ({threat}): not applicable.",
     "current_state": "{how}\nWho does it: {who}",
     "target_state_bullet": "- {bullet}",
-    "target_state_evidence": "Evidence: {show}"
+    "target_state_evidence": "Evidence: {show}",
+    "usage_listed_note": "No AI usage was listed in the AI usage sheet: this outcome's priority comes from its own impacts, not from your AI usage."
   }
 }

@@ -97,19 +97,24 @@ class QuestionnaireTemplate(unittest.TestCase):
         self.assertEqual(wb[WQ.RUN_SHEET].sheet_state, "veryHidden")
         self.assertEqual(wb.sheetnames[0], WQ.README_SHEET)
         inv = json.loads(AI_SYSTEMS_SHEET.read_text())
-        labels = json.loads(AI_AREA_LABELS.read_text())["labels"]
-        areas = [labels[a["id"]] for a in json.loads(AI_AREAS.read_text())["ai_areas"]]
+        usage_areas = {a["id"] for a in json.loads(AI_AREAS.read_text())["ai_areas"] if a["kind"] == "usage"}
+        every_area = {a["id"] for a in json.loads(AI_AREAS.read_text())["ai_areas"]}
+        self.assertEqual(set(inv["areas"]), usage_areas)                 # the Area drop-down: every usage area
+        reached = {a for v in inv["assets"].values() for a in v} | set(inv["always"]) | \
+            {a for by in inv["reach"].values() for v in by.values() for a in v}
+        self.assertTrue(reached <= every_area, reached - every_area)
+        self.assertTrue(all(v in inv["criticality"][h] for h, by in inv["reach"].items() for v in by))
         ws = wb[inv["sheet"]]
         self.assertEqual(ws["A1"].value, inv["instructions"])
-        self.assertEqual([c.value for c in ws[2]], [inv["system_column"], *areas, *inv["criticality"]])
+        heads = [inv["usage_column"], inv["area_column"], inv["assets_column"], *inv["criticality"]]
+        self.assertEqual([c.value for c in ws[2]], heads)
         bounds = [(range_boundaries(str(dv.sqref)), dv) for dv in ws.data_validations.dataValidation]
         lists = {b[0]: dv.formula1.strip('"').split(",") for b, dv in bounds}
-        self.assertEqual([lists[c] for c in range(2, 2 + len(areas))], [["Yes"]] * len(areas))
-        self.assertEqual([lists[2 + len(areas) + i] for i in range(len(inv["criticality"]))],
-                         list(inv["criticality"].values()))
+        self.assertEqual([lists[c] for c in range(2, len(heads) + 1)],
+                         [list(inv["areas"].values()), list(inv["assets"]), *inv["criticality"].values()])
         self.assertEqual({b[3] for b, _ in bounds}, {2 + inv["rows"]})
         self.assertTrue(all(dv.showErrorMessage for _, dv in bounds))     # a drop-down refuses a typed value
-        choices = [v for vs in inv["criticality"].values() for v in vs] + text["status_values"]
+        choices = [v for vs in lists.values() for v in vs] + text["status_values"]
         self.assertEqual([v for v in choices if "," in v], [])          # Excel splits a drop-down list on commas
         notes = {c.value: c.comment.text for c in ws[2] if c.comment}
         self.assertEqual(notes, inv.get("help", {}))                     # each column's help is in the file

@@ -1,7 +1,7 @@
 {
   "filled_questionnaire": {
     "name": "filled_questionnaire_Sample.xlsx",
-    "sha": "f32f75924b917e07"
+    "sha": "95c7dd9502cd06c3"
   },
   "csf": {
     "GV.PO-01": {
@@ -12,9 +12,9 @@
       "proof": "",
       "references": "ISO 27001: A.5.1, A.5.37, A.6.1, A.6.2, A.6.4, A.6.5, A.6.7, A.6.8",
       "priority": {
-        "line": "Priority Critical (people impact, Healthcare, the sector's key impact); target 4.",
+        "line": "Priority High (governance: supports PR.AA-05, PR.DS-11); target 3.",
         "why": [
-          "people impact, Healthcare, the sector's key impact"
+          "governance: supports PR.AA-05, PR.DS-11"
         ],
         "systems": []
       }
@@ -27,9 +27,9 @@
       "proof": "",
       "references": "ISO 27001: A.5.19, A.5.20, A.5.21, A.5.22",
       "priority": {
-        "line": "Priority High (data impact, regulated data); target 3.",
+        "line": "Priority High (governance: supports PR.AA-05, PR.DS-11); target 3.",
         "why": [
-          "data impact, regulated data"
+          "governance: supports PR.AA-05, PR.DS-11"
         ],
         "systems": []
       }
@@ -57,9 +57,9 @@
       "proof": "",
       "references": "ISO 27001: A.5.1, A.5.3, A.5.14, A.5.15, A.5.16, A.5.17, A.5.18, A.8.2, A.8.3, A.8.4, A.8.5, A.8.18",
       "priority": {
-        "line": "Priority Critical (people impact, Healthcare, the sector's key impact); target 4.",
+        "line": "Priority High (data impact, regulated data); target 3.",
         "why": [
-          "people impact, Healthcare, the sector's key impact"
+          "data impact, regulated data"
         ],
         "systems": []
       }
@@ -87,10 +87,11 @@
       "proof": "",
       "references": "ISO 27001: A.5.26, A.5.29",
       "priority": {
-        "line": "Priority Low (operations impact, recovery a week or more; systems and assets impact, recovery a week or more); target 2.",
+        "line": "Priority Medium (people impact; operations impact, recovery a week or more; systems and assets impact); target 3.",
         "why": [
+          "people impact",
           "operations impact, recovery a week or more",
-          "systems and assets impact, recovery a week or more"
+          "systems and assets impact"
         ],
         "systems": []
       }
@@ -109,11 +110,11 @@
       "proof": "AI risk rating method; ratings and impact assessments per AI system with review dates",
       "references": "",
       "priority": {
-        "line": "Priority Critical (AI system: Patient triage chatbot (vendor): suggests urgency from symptoms); target 4.",
-        "why": [],
-        "systems": [
-          "Patient triage chatbot (vendor): suggests urgency from symptoms"
-        ]
+        "line": "Priority Medium (governance: supports MANAGE 3.1); target 3.",
+        "why": [
+          "governance: supports MANAGE 3.1"
+        ],
+        "systems": []
       }
     },
     "GOVERN 4.2": {
@@ -128,11 +129,11 @@
       "proof": "AI risk rating method; ratings and impact assessments per AI system with review dates",
       "references": "",
       "priority": {
-        "line": "Priority Critical (AI system: Patient triage chatbot (vendor): suggests urgency from symptoms); target 4.",
-        "why": [],
-        "systems": [
-          "Patient triage chatbot (vendor): suggests urgency from symptoms"
-        ]
+        "line": "Priority Medium (governance: supports MANAGE 3.1); target 3.",
+        "why": [
+          "governance: supports MANAGE 3.1"
+        ],
+        "systems": []
       }
     },
     "MANAGE 3.1": {
@@ -143,10 +144,15 @@
       "proof": "Re-assessment records; monitoring of providers and sources",
       "references": "",
       "priority": {
-        "line": "Priority Medium (AI system: Invoice scanning (vendor): reads supplier invoices); target 3.",
+        "line": "Priority Medium (AI usage: Invoice scanning (vendor): reads supplier invoices (What it can act with: Read only)); target 3.",
         "why": [],
         "systems": [
-          "Invoice scanning (vendor): reads supplier invoices"
+          {
+            "name": "Invoice scanning (vendor): reads supplier invoices",
+            "reason": "What it can act with: Read only",
+            "area": "AI inside products you buy",
+            "threat": ""
+          }
         ]
       }
     }
@@ -160,8 +166,11 @@
       "target": 3
     }
   ],
+  "ai_usage": {
+    "listed": 2
+  },
   "profiles": {
-    "csf_profile_Sample_self_rated.xlsx": "9e5de684ab992c48",
-    "ai_rmf_profile_Sample_self_rated.xlsx": "9f6313cd149093f1"
+    "csf_profile_Sample_self_rated.xlsx": "40d2cabd6a0c3662",
+    "ai_rmf_profile_Sample_self_rated.xlsx": "ed91c5d91e2803b0"
   }
 }

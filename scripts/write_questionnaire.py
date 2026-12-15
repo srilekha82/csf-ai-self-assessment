@@ -34,10 +34,10 @@ impact, where a related topic is asked instead), what each External AI threat me
 its header note. Run (hidden): the run
 folder's name, so merging, checking and scoring refuse a workbook from another run.
 
-The AI systems sheet (the client lists its AI systems for the GOVERN 1.6 inventory question) is shown only when that
-question is asked: AI in use "none" does not get it, so it is hidden. Its AI area columns show only the client's own AI
-areas (ai_intake_<org>.json); for AI in use "unsure" all of them, since the sheet is how such a client finds out what AI
-it has. Its first row is a worked example in grey (ai_systems_sheet.json example).
+The AI usage sheet (the client lists its AI usage for the GOVERN 1.6 inventory question; its answers set the AI RMF
+priorities, ai_priority.py) is shown only when that question is asked: AI in use "none" does not get it, so it is
+hidden. Every column is shown: the Area drop-down lists every usage area, since a client may find AI it did not tick in
+the intake. Its first row is a worked example in grey (ai_systems_sheet.json example).
 """
 import argparse
 import json
@@ -223,27 +223,19 @@ def fill_run(wb, run_dir: Path) -> None:
     ws.cell(row=2, column=2, value=run_dir.name)
 
 
-def show_inventory(wb, rows: list[dict], usage_path: Path) -> str:
-    """Show the AI systems sheet only when the inventory question is asked, with the client's AI area columns."""
+def show_inventory(wb, rows: list[dict]) -> str:
+    """Show the AI usage sheet only when the inventory question is asked, with its worked example row."""
     inv = json.loads(AI_SYSTEMS_SHEET.read_text())
     ws = wb[inv["sheet"]]
     if not any(inv["subcategory"] in r.get("subcategories", []) for r in rows):
         ws.sheet_state = "veryHidden"
         return f"{inv['sheet']} sheet hidden (the inventory question is not asked)"
     ws.sheet_state = "visible"
-    labels = json.loads(AI_AREA_LABELS.read_text())["labels"]
-    usage = load(usage_path) or {}
-    show_all = usage.get("ai_in_use", "unsure") == "unsure"
-    shown = set(labels.values()) if show_all else {labels[a] for a in usage.get("ai_areas", [])}
-    for cell in ws[2]:
-        if cell.value in labels.values():
-            ws.column_dimensions[cell.column_letter].hidden = cell.value not in shown
-    ex = inv["example"]
-    example = {inv["system_column"]: ex["system"], **{labels[a]: "Yes" for a in ex["areas"]}, **ex["values"]}
+    example = {inv["usage_column"]: inv["example"]["usage"], **inv["example"]["values"]}
     for cell in ws[2]:
         if cell.value in example:
             ws.cell(row=3, column=cell.column, value=example[cell.value]).font = Font(italic=True, color="808080")
-    return f"{inv['sheet']} sheet: {'all' if show_all else len(shown)} AI area columns shown"
+    return f"{inv['sheet']} sheet shown"
 
 
 def main():
@@ -268,7 +260,7 @@ def main():
     n = fill_questions(wb[sheet], args.framework, rows, no_ai, builds)
     line = f"{sheet}: {n} rows"
     if args.framework == "ai":
-        line += "; " + show_inventory(wb, rows, run_file(outpath.parent, "ai_intake"))
+        line += "; " + show_inventory(wb, rows)
     fill_readme(wb, outpath.parent, args.framework, rows)
     fill_run(wb, outpath.parent)
     wb.save(outpath)

@@ -21,14 +21,14 @@ wording live in data files, not code; each file's own `description` says what it
 | Intake menus, sectors, certifications | `data/common/intake_options.json` | A new sector also needs a bank (`/build-csf-bank`); a new certification its crosswalk (`parse_csf_source.py`) |
 | How old a bank may be | `data/metadata.json` (`question_banks`) | Nothing |
 | The AI areas (scope, AI threat, impact) | `data/ai/authoring/ai_areas.xlsx`, then `sheet_io.py import ai_areas` | `/ai-mapping <area>` (you review and accept), then `/build-ai-bank`. Keep `area_client_labels.json` and the template's AI systems sheet in step (data check) |
-| The label or short name a client sees for an AI area; where a topic is covered elsewhere | `data/ai/area_client_labels.json` | Update the template's AI systems sheet to match (data check) |
+| The label or short name a client sees for an AI area; where a topic is covered elsewhere | `data/ai/area_client_labels.json` | Update the template's AI usage sheet to match (data check) |
 | Required checks per area, foundation subcategories, drafter input | `data/ai/mapping_rules.json` | `record_bank.py ai-revalidate`; re-draft only the areas it names |
 | Question roles, producer details, impacts, the criticality frame (`definitions`); questions per row or subcategory, text limits (`limits`) | `data/ai/question_rules.json` | `record_bank.py ai-check` lists stored questions that break the new rules; regenerate those (`/build-ai-bank`). Rewording a definition changes what the agents are told: pilot it first |
-| The AI systems sheet (columns, criticality bands, example row) | `data/ai/ai_systems_sheet.json` | Update the template's AI systems sheet to match (data check); keep `scoring_rules.json` `priority.ai_systems.band_levels` in step |
+| The AI usage sheet (columns, areas, assets and where they reach, impact drop-downs, example row) | `data/ai/ai_systems_sheet.json` | Update the template's AI usage sheet to match (data check); keep `scoring_rules.json` `priority.ai_systems.band_levels` in step |
 | Which CSF subcategories External AI covers | `data/ai/external_ai_subcategories.json` | Add the new one's threat and impact in `questions_external.xlsx`, then `/build-ai-bank` |
 | Which roles a client is asked as; which AI areas the intake answers give | `data/ai/scope_rules.json` | Nothing (data check: every AI area reachable) |
-| AI RMF priority from the AI systems sheet: band levels, blank, sector floor | `data/common/scoring_rules.json` (`priority.ai_systems`) | Rescore open runs (`/score`); the scoring tests read a frozen copy |
-| Scoring: lowering, impact priority, key impact, targets, profile wording | `data/common/scoring_rules.json` | Rescore open runs (`/score`); the scoring tests read a frozen copy ([Scoring](Scoring.md)) |
+| AI RMF priority from the AI usage sheet: band levels, what each answer counts on, blank, IP asset level | `data/common/scoring_rules.json` (`priority.ai_systems`) | Rescore open runs (`/score`); the scoring tests read a frozen copy |
+| Scoring: lowering, impact priority, sector blanks, governance, targets, profile wording | `data/common/scoring_rules.json` | Rescore open runs (`/score`); the scoring tests read a frozen copy ([Scoring](Scoring.md)) |
 | Reports: phases, top gaps, dependencies, heatmap bands, page wording | `data/common/roadmap_rules.json` | Rerun `/report`; the report tests read a frozen copy ([Reports](Reports.md)) |
 | Colours, fills and fonts of the profiles and reports | `data/common/report_style.json` | Rescore or rerun `/report` |
 | The AI RMF Playbook's file name; its expected subcategory count | `scripts/config.py` (`AI_PLAYBOOK`); its `record_count` in `data/metadata.json` | `parse_ai_rmf_sources.py --force` |

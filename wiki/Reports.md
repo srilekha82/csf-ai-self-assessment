@@ -32,11 +32,15 @@ What to act on first, then the picture; each list is one line per outcome. Top t
 - **"Self-rated by <Org> on <date>; not an audit"** (the organisation and date from the run folder's name).
 - **At a glance:** per framework, the outcomes below target, how many are Critical or High, and the steps in the
   first phase.
-- **Key points,** CSF before AI RMF, the order of the assessment: the top gaps, one list per framework side by side
-  (`top_gaps` each, by priority, then gap), then the External AI threats below the row's target (CSF outcomes; from
-  `profile_data.json`, whatever the CSF row's own answer), each linked to its first roadmap step; **Check these
+- **Key points,** CSF before AI RMF, the order of the assessment. First, for a framework where more than 60% of
+  the included outcomes share one priority (`roadmap_rules.json` `dominance`), a warning that priority no longer
+  separates the work and the roadmap orders it by gap. Then the top gaps, one list per framework side by side
+  (`top_gaps` each, by priority, then gap), then the External AI threats below their target (CSF outcomes, each at its own priority: the higher of
+  the CSF outcome's and the threat's own impacts; from `profile_data.json`, whatever the CSF row's own answer), each linked to its first roadmap step; **Check these
   levels**, one list of the levels lowered and the level 4 claims for review (the Current Status fill,
-  `report_style.json` `review_fills`), CSF first, each opening the outcome's window. A list longer than
+  `report_style.json` `review_fills`), CSF first, each opening the outcome's window; below it, for a client with AI
+  who listed no AI usage, a warning that the AI RMF priorities come from each row's own impacts (`no_usage_listed`).
+  A list longer than
   `hub_list_max` folds the rest under "and n more".
 - **Roadmap summary:** steps per phase per framework, each number linked to that report's roadmap at the phase.
 - **Spider charts:** CSF by function, AI RMF by category; the average current and target level of each spoke, to one
@@ -48,7 +52,7 @@ What to act on first, then the picture; each list is one line per outcome. Top t
 - **Links** to both reports and both Excel profiles.
 
 ## The heatmap tab
-A circular heatmap: a slice per category, grouped by function in the NIST colours; rings are levels 1 (inside) to 4.
+A circular heatmap: a slice per category, grouped by function in its colour (CSF: NIST's; AI RMF: our own, as NIST publishes none, `report_style.json` `function_colours`); rings are levels 1 (inside) to 4.
 A cell is "x of y": y is the category's included outcomes whose target reaches that level, x those at it today. The
 colour is a shade of the function's colour (the slice's outer band): the larger x / y, the darker
 (`roadmap_rules.json` `heatmap.share_colours`); grey when y is 0. Clicking a cell
@@ -64,7 +68,7 @@ foundation once it reaches its level. Then one table per phase, **one line per o
 outcome, what it is, its levels in the phase ("2 → 3"), priority and owner. Clicking a line (or a link from the hub,
 `#outcome=<id>`) opens the outcome's **window**: priority with its reasons on one line ("High: data impact, regulated data"),
 owner, references, Notes (without the priority line, already shown), Needed by, Improves, and for a foundation the
-steps to check against it; the AI systems behind the priority, folded, by name only (cut where the client's
+steps to check against it; the AI usage behind the priority, folded: each usage by name only (cut where the client's
 description starts, `system_name_ends`; the full text stays in the profile's Notes); then each step ("Level 2 → 3 (0-3 months)") with what the level asks, what
 proves it and what it builds on; then NIST's text once, folded; then the profile columns, folded. Printing gives the
 lines; the window is for the screen.

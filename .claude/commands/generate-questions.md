@@ -39,7 +39,7 @@ means, answer from `data/ai/ai_areas.json` (each area's name, scope and AI threa
 ## Done
 Close in a friendly way, short, numbers from the summary lines:
 1. **What is ready:** `runs/<Org>_<date>/questionnaire_<org>.xlsx`, the rows on the CSF, AI RMF and External AI sheets,
-   and whether the AI systems sheet is included.
+   and whether the AI usage sheet is included.
 2. **Next steps,** numbered for the user to pick:
    1. Open and review the questionnaire (offer to explain any sheet, column or question).
    2. Prefill it before sending: `/prefill <run_dir>` (the ISO 27001 SoA, if held, fills the CSF rows it covers; it

@@ -62,7 +62,11 @@
         var sys = el("details");
         sys.appendChild(el("summary", {}, plan.systems.title));
         var ul = el("ul");
-        plan.systems.names.forEach(function (n) { ul.appendChild(el("li", {}, n)); });
+        plan.systems.items.forEach(function (u) {
+          var li = el("li", {}, u.title);
+          if (u.threat) { li.appendChild(el("div", {"class": "muted"}, u.threat)); }
+          ul.appendChild(li);
+        });
         sys.appendChild(ul);
         body.appendChild(sys);
       }

@@ -31,7 +31,7 @@ lines); this page says where to look.
 | `common/sheet_specs.json` | Columns and allowed values of every review sheet |
 | `common/scoring_rules.json` | Scoring: what each level needs, lowering, priority, targets, the profile columns and wording ([Scoring](Scoring.md)) |
 | `common/roadmap_rules.json` | Reports: phases, top gaps, dependency rules (sources, max listed), heatmap bands, the columns read, the page wording ([Reports](Reports.md)) |
-| `common/dependencies.json` | The accepted dependency tree the roadmap reads ([Roadmap dependencies](Roadmap-dependencies.md)) |
+| `common/dependencies.json` | The accepted dependency tree the roadmap and scoring read (governance priority) ([Roadmap dependencies](Roadmap-dependencies.md)) |
 | `common/authoring/dependencies.xlsx`, `dependencies_draft.json` | The drafted tree, only while a review is open (removed on accept) |
 | `common/dependency_build/` | `judgement_log/` (each draft as handed in, each accept; write-once) and `audit.jsonl`; `work/` (the drafter's input, built from the core JSON) is temporary |
 | `common/run_steps.json` | `run.py`: the client steps in order, the files each makes and reads, and its wording ([Running a client](Running-a-client.md#with-runpy)) |
@@ -62,7 +62,7 @@ lines); this page says where to look.
 | `mapping_rules.json` | Rules for the mapping |
 | `mapping.json` | The mapping (review copy `authoring/mapping.xlsx`) |
 | `question_rules.json` | Rules for the AI banks: definitions for the agents, limits |
-| `ai_systems_sheet.json` | The AI systems sheet: columns, criticality bands, example row |
+| `ai_systems_sheet.json` | The AI usage sheet: columns, areas, assets, impact drop-downs, what each reaches, example row; the older AI systems sheet's columns |
 | `external_ai_subcategories.json` | The CSF subcategories External AI covers |
 | `scope_rules.json` | Which areas and roles a client gets |
 | `questionnaire_rows.json` | How the AI RMF and External AI sheets lay out the bank questions |

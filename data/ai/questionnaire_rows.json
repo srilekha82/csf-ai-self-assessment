@@ -203,14 +203,14 @@
   "GOVERN 1.6": {
    "bank": "foundation",
    "question": {
-    "consumer": "Do you keep a list of the AI systems you use? (Fill in the AI systems sheet.)",
-    "producer": "Do you keep a list of the AI models you build or tune? (Fill in the AI systems sheet.)",
-    "both": "Do you keep a list of the AI systems you use and the models you build? (Fill in the AI systems sheet.)"
+    "consumer": "Do you keep a list of the AI you use? (Fill in the AI usage sheet.)",
+    "producer": "Do you keep a list of the AI models you build or tune? (Fill in the AI usage sheet.)",
+    "both": "Do you keep a list of the AI you use and the models you build? (Fill in the AI usage sheet.)"
    },
-   "show": "The AI systems sheet; the inventory it comes from with its last update",
+   "show": "The AI usage sheet; the inventory it comes from with its last update",
    "bullets": [
     {
-     "text": "list each AI system in the AI systems sheet, with the worst realistic outcome if it gets things wrong",
+     "text": "list each AI usage in the AI usage sheet, with the worst realistic outcome if it gets things wrong",
      "from": [1],
      "roles": ["consumer", "producer"]
     },

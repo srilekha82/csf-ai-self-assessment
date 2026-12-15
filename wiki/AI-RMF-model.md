@@ -135,13 +135,26 @@ answers from": the **customer-facing** area.
 
 ## Priority (scoring)
 Priority (Critical / High / Medium / Low) never changes which questions are asked. `ai_priority.py` with
-`scoring_rules.json` `priority.ai_systems` gives each AI RMF subcategory a priority from the AI systems sheet; `score.py` takes the higher of
-it and the row's impact priority ([Scoring](Scoring.md)), so the higher level always wins.
-- A system's **criticality** is the highest level among its AI systems sheet answers; a blank counts High. Possible
-  harm to people "Yes" and "A regulator could act or fine us" are Critical.
-- An **area subcategory** takes the highest criticality of the systems marked with an area that reaches it; a
-  **foundation** subcategory the highest system overall. An area no system is marked with, or no inventory, is High.
-- **Sector floor:** in healthcare, manufacturing / OT and finance, a subcategory reached through an AI area with a
-  people impact (in the AI mapping), and MEASURE 2.6 (safety), are at least High. The floor only raises a level, never
-  lowers one. It reads the mapping, not the client's impact marks, so it can overrule a People impact marked "No"; the
-  row's Notes then say so.
+`scoring_rules.json` `priority.ai_systems` gives an AI RMF outcome its priority from the AI usage sheet; the level
+tests are in [Scoring](Scoring.md) (decided by the user 2026-12-15).
+- **A usage's level on each impact:** each of its seven answers has a level (`band_levels`; a blank counts Medium)
+  and counts on impacts (`counts_on`): people, data, operations and systems and assets on their own; financial loss
+  on operations; reputational damage on people and operations; legal or regulatory trouble on data and people. Serious
+  harm or loss of life, IP, and "only a rebuild brings it back" are Critical; "a regulator could act" is High.
+- **What a usage reaches:** its Area's outcomes; what goes in and its answers (every usage); with IP and data assets it
+  holds, the source data, model and training data outcomes, plus the vendor outcomes (kept by the provider) or the
+  hosting outcomes (your cloud or servers); reading your systems, the tools outcomes, and changing customer-facing or
+  production systems, the agent outcomes too (`ai_systems_sheet.json` `always`, `assets`, `reach`). An
+  organisation-wide outcome outside GOVERN is reached by every usage.
+- **An outcome a usage reaches** takes the worst of those usages, each judged on the outcome's own impacts (the row's
+  marks; left blank, its areas' impacts plus its sector's). A usage on two rows (two areas) counts once. The Notes name the usages and the answers
+  that set the level: "AI usage: Chargeback agent (People impact: Customers or the public affected)".
+- **An asset that holds IP:** a usage that holds IP and data assets and answers IP for Data impact makes the systems
+  and assets impact Critical on the outcomes its assets reach. A usage that only reads IP is judged by its access
+  (Systems and assets impact); the IP itself is Critical on its data impact.
+- **GOVERN** is not scored here: it borrows the level of the outcomes it supports through the dependency tree
+  ([Scoring](Scoring.md)).
+- **No usage reaches it, or none is listed:** the outcome takes the intake's severity. With none listed, GOVERN 1.6
+  (the inventory) is lowered to 1, `follow_up.md` says so, and the hub warns.
+- The report's window lists the usages behind a priority with the answers that set each one's level and its area's AI
+  threat (`ai_areas.json`).
