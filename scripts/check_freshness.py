@@ -24,7 +24,9 @@ Usage: .venv/bin/python ./scripts/check_freshness.py --ai-bank
 
 Exit 0: everything checked is current. Exit 1: something needs work (listed).
 """
-import json, sys, argparse
+import json
+import sys
+import argparse
 from datetime import date
 from pathlib import Path
 
@@ -40,7 +42,7 @@ from ai_mapping import mapping_status  # noqa: E402
 from ai_questions import pilot_status  # noqa: E402
 
 def load(path: Path):
-    return json.loads(path.read_text()) if path.is_file() else None
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
 
 AI_QUESTIONS_XLSX = {"areas": (AI_QUESTIONS_AREAS_XLSX, "area_questions"),           # review sheet, sheet_io name
@@ -152,7 +154,7 @@ def reference_lines() -> list[tuple[str, bool, str]]:
     """(file, ok?, text) for NIST's CSF download (parsed into csf2_core.json and every crosswalk), by its age in
     metadata.json. It is downloaded by hand (NIST blocks automated downloads), so its age is a reminder to check NIST."""
     name = CSF_SOURCE.name
-    info = json.loads(METADATA.read_text()).get(CSF_SOURCE.relative_to(DATA).as_posix(), {})
+    info = json.loads(METADATA.read_text(encoding="utf-8")).get(CSF_SOURCE.relative_to(DATA).as_posix(), {})
     refreshed, limit = info.get("last_refreshed"), info.get("refresh_threshold_days")
     if info.get("is_placeholder") or refreshed is None:
         return [(name, False, "never refreshed: download it from NIST")]

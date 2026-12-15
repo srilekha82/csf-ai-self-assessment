@@ -28,7 +28,8 @@
     });
   });
   function followHash() {
-    var id = decodeURIComponent(location.hash.slice(1));
+    var id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }   // a malformed #... is ignored
     if (id.indexOf("outcome=") === 0) { openOutcome(id.slice(8)); return; }
     var target = id ? document.getElementById(id) : null;
     if (!target) { return; }

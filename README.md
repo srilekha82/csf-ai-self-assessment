@@ -12,7 +12,7 @@ Stage 1: questionnaire  →  Stage 2: answers → maturity profiles  →  Stage 
 
 ## Use it
 
-You need Python 3. There are two ways to run it, the same scripts both: Python steps, or commands in
+You need Python 3.10 or later. There are two ways to run it, the same scripts both: Python steps, or commands in
 [Claude Code](https://claude.com/claude-code). The scripts call no AI and no network service.
 
 ```bash

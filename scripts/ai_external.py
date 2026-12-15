@@ -30,7 +30,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from config import AI_BANK_EXTERNAL, AI_EXTERNAL_SUBCATEGORIES, AI_QUESTION_RULES, CSF_CORE, SHEET_SPECS  # noqa: E402
 from ai_bank_common import load_json  # noqa: E402
 
-SHEET_WORDS = json.loads(SHEET_SPECS.read_text())["review_words"]   # data/common/sheet_specs.json
+SHEET_WORDS = json.loads(SHEET_SPECS.read_text(encoding="utf-8"))["review_words"]   # data/common/sheet_specs.json
 WHOLE = SHEET_WORDS["whole_subcategory"]
 # The evaluator's checks (prompts/ai_external_question_evaluator.md); in round 2 an unchanged question that passed
 # round 1 may newly fail only check 6 (it now repeats a rewritten question).
@@ -143,7 +143,7 @@ def arrange(bank: dict) -> dict:
 
 
 def write_bank(bank: dict) -> None:
-    AI_BANK_EXTERNAL.write_text(json.dumps(arrange(bank), indent=2, ensure_ascii=False))
+    AI_BANK_EXTERNAL.write_text(json.dumps(arrange(bank), indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 # ── completeness and regression ─────────────────────────────────────────────

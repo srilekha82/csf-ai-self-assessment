@@ -113,7 +113,7 @@ def check_playbook(functions: list[dict], expected: dict) -> list[str]:
 def up_to_date(playbook: Path, out: Path) -> bool:
     """The output exists and records the Playbook's current hash."""
     core_path = out / AI_CORE.name
-    return core_path.is_file() and json.loads(core_path.read_text()).get("source_sha256_16") == audit.sha(playbook)
+    return core_path.is_file() and json.loads(core_path.read_text(encoding="utf-8")).get("source_sha256_16") == audit.sha(playbook)
 
 
 def main():
@@ -125,7 +125,7 @@ def main():
 
     src, out = Path(args.source_dir), Path(args.output_dir)
     expected = {"functions": list(AI_FUNCTION_ORDER),
-                "subcategories": json.loads(METADATA.read_text())[AI_PLAYBOOK.relative_to(DATA).as_posix()]["record_count"]}
+                "subcategories": json.loads(METADATA.read_text(encoding="utf-8"))[AI_PLAYBOOK.relative_to(DATA).as_posix()]["record_count"]}
     ev = audit.begin(AI_BUILD / "audit.jsonl", "parse_ai_rmf_sources", {"source_dir": str(src), "output_dir": str(out)})
 
     playbook = src / AI_PLAYBOOK.name
@@ -155,7 +155,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     core_path = out / AI_CORE.name
     core_path.write_text(json.dumps({"source": playbook.name, "source_sha256_16": audit.sha(playbook),
-                                     "functions": functions}, indent=2, ensure_ascii=False))
+                                     "functions": functions}, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"[parse_ai_rmf_sources] {len(functions)} functions, {len(subs)} subcategories → {core_path.name}")
     ev.finish(inputs=inputs, outputs=[core_path], detail=f"{len(subs)} subcategories")
 

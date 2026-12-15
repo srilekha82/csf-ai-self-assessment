@@ -5,7 +5,7 @@ Covers: `requirements.txt`, `.devcontainer/devcontainer.json`, `data/ai/source/R
 For anyone running the tool for the first time: what you need and your first questionnaire.
 
 ## What you need
-- **Python 3.** A client run is done either of two ways, the same scripts both: Python steps, or commands in
+- **Python 3.10 or later.** A client run is done either of two ways, the same scripts both: Python steps, or commands in
   **[Claude Code](https://claude.com/claude-code)**, run from the repo root. The scripts call no AI and no network
   service.
 - **To maintain it** (rebuild the banks, change rules, code or docs): Claude Code.

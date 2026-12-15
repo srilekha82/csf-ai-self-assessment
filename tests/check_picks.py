@@ -31,7 +31,7 @@ from config import (AI_BANK_AREAS, AI_QUESTION_BANKS, AI_QUESTIONNAIRE_ROWS, AI_
                     CSF_FUNCTION_ORDER, run_file)
 from pick_questions import ai_client_roles, ai_questions_for, ai_row_key  # noqa: E402
 
-SHADOW_LABEL = json.loads((REPO / "data/ai/area_client_labels.json").read_text())["short_labels"]["invisible_usage"]
+SHADOW_LABEL = json.loads((REPO / "data/ai/area_client_labels.json").read_text(encoding="utf-8"))["short_labels"]["invisible_usage"]
 # words about building AI a client who only uses it (or has none) must not see; a vendor training on your data, staff
 # training and an agent built from components are fine
 BUILD_WORDS = re.compile(r"\b(releases?|retrain\w*|fine-tun\w*|training data|models? you build|your own models?|"
@@ -40,7 +40,7 @@ DETAIL_WORDS = {"built_on_existing_model": "built on an existing model", "given_
 
 
 def load(path: Path):
-    return json.loads(path.read_text()) if path.is_file() else None
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
 
 def bank_question(bank: dict, ref: dict):
@@ -100,7 +100,7 @@ def check_rows(run_dir: Path) -> list[str]:
     """The AI RMF and External AI rows against the layout (questionnaire_rows.json)."""
     problems = []
     profile = load(run_file(run_dir, "ai_intake"))
-    layout = json.loads(AI_QUESTIONNAIRE_ROWS.read_text())
+    layout = json.loads(AI_QUESTIONNAIRE_ROWS.read_text(encoding="utf-8"))
     rows = load(run_dir / "ai_rows.json") or []
     in_rows = [s for r in rows for s in r["subcategories"]]
     problems += [f"AI RMF {sid}: in two rows" for sid in set(in_rows) if in_rows.count(sid) > 1]
@@ -163,8 +163,8 @@ def check_ai(run_dir: Path) -> list[str]:
     rows = load(run_dir / "ai_rows.json")
     if rows is None:
         return ["AI: ai_rows.json is missing (run /ai-questionnaire)"]
-    rules = json.loads(AI_SCOPE_RULES.read_text())
-    layout = json.loads(AI_QUESTIONNAIRE_ROWS.read_text())["ai_rmf"]
+    rules = json.loads(AI_SCOPE_RULES.read_text(encoding="utf-8"))
+    layout = json.loads(AI_QUESTIONNAIRE_ROWS.read_text(encoding="utf-8"))["ai_rmf"]
     flags = [f for f, v in (profile.get("producer") or {}).items() if v]
     areas = profile["ai_areas"]
     problems = []
@@ -264,7 +264,7 @@ class Picks(unittest.TestCase):
 
     def test_every_client_gets_shadow_ai_and_external_ai(self):
         # every organisation, AI in use or not, gets every shadow AI question and the External AI questions
-        bank = json.loads(AI_BANK_AREAS.read_text())["subcategories"]
+        bank = json.loads(AI_BANK_AREAS.read_text(encoding="utf-8"))["subcategories"]
         want = sorted((sid, n) for sid, e in bank.items() for n, q in enumerate(e["questions"], 1)
                       if any(r.startswith("invisible_usage|") for r in q.get("rows", [])))
         self.assertTrue(want, "the areas bank has no shadow AI (invisible_usage) questions")
@@ -272,7 +272,7 @@ class Picks(unittest.TestCase):
             with self.subTest(client=name):
                 picked = sorted((p["subcategory"], p["question"]) for r in load(run / "ai_rows.json")
                                 for p in r["picked"] if any(x.startswith("invisible_usage|") for x in p["rows"]))
-                merged = {(sid, int(n)) for sid, spec in json.loads(AI_QUESTIONNAIRE_ROWS.read_text())["ai_rmf"].items()
+                merged = {(sid, int(n)) for sid, spec in json.loads(AI_QUESTIONNAIRE_ROWS.read_text(encoding="utf-8"))["ai_rmf"].items()
                           for n in spec.get("not_bullets", {})}   # asked through another row's bullet
                 self.assertEqual([p for p in picked if p not in merged], [w for w in want if w not in merged])
                 ext = load(run / "external_rows.json")
@@ -283,7 +283,7 @@ class Picks(unittest.TestCase):
         sizes = {n: sum(len(row["picked"]) for row in load(r / "ai_rows.json")) for n, r in self.runs.items()}
         self.assertEqual(len(set(sizes.values())), len(sizes), sizes)
         types = {json.dumps(sorted((e["subcategory_id"], e["question_type"])
-                                   for e in json.loads((r / "csf_scope.json").read_text()))) for r in self.runs.values()}
+                                   for e in json.loads((r / "csf_scope.json").read_text(encoding="utf-8")))) for r in self.runs.values()}
         # CSF scope by certification only (no SoA in Stage 1): none, PCI DSS, ISO 27001; ISO + PCI gives PCI's types
         # (the most demanding type wins)
         self.assertGreaterEqual(len(types), 3)
@@ -296,7 +296,7 @@ class Picks(unittest.TestCase):
         csf.pop(0)
         gv = next(r for r in csf if r["row_id"].startswith("GV."))
         gv["question_type"] = "gap"
-        (run / "csf_rows.json").write_text(json.dumps(csf))
+        (run / "csf_rows.json").write_text(json.dumps(csf), encoding="utf-8")
         text = "\n".join(check_csf(run))
         self.assertIn("in scope", text)
         self.assertIn("GOVERN must be full_discovery", text)
@@ -305,14 +305,14 @@ class Picks(unittest.TestCase):
         foundation[0]["picked"].pop()
         foundation[1]["picked"][0]["question"] = 99
         ai[1]["bullets"].append(ai[1]["bullets"][0])
-        (run / "ai_rows.json").write_text(json.dumps(ai))
+        (run / "ai_rows.json").write_text(json.dumps(ai), encoding="utf-8")
         text = "\n".join(check_ai(run))
         self.assertIn("are missing", text)
         self.assertIn("not in the bank", text)
         self.assertIn("a bullet twice", "\n".join(check_rows(run)))
         ext = load(run / "external_rows.json")
         ext.append({**ext[0], "row_id": "GV.OC-01"})
-        (run / "external_rows.json").write_text(json.dumps(ext))
+        (run / "external_rows.json").write_text(json.dumps(ext), encoding="utf-8")
         self.assertIn("not a reviewed subcategory", "\n".join(check_external(run)))
 
 

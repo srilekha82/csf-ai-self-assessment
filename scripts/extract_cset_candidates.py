@@ -48,7 +48,7 @@ SUBCATEGORY_ID = re.compile(r"[A-Z]{2}\.[A-Z]{2}-\d{2}$")
 
 
 def git(cset_path: Path, *args) -> str:
-    result = subprocess.run(["git", "-C", str(cset_path), *args], capture_output=True, text=True)
+    result = subprocess.run(["git", "-C", str(cset_path), *args], capture_output=True, text=True, encoding="utf-8")
     if result.returncode != 0:
         raise RuntimeError(result.stderr.strip() or f"git {' '.join(args)} failed")
     return result.stdout.strip()
@@ -271,7 +271,7 @@ def practice_fields(row: dict) -> dict:
     return {k: v for k, v in out.items() if v}
 
 
-TRUNCATED = json.loads(CSF_BANK_RULES.read_text())["truncated"]   # data/csf/bank_rules.json
+TRUNCATED = json.loads(CSF_BANK_RULES.read_text(encoding="utf-8"))["truncated"]   # data/csf/bank_rules.json
 
 
 def question_flags(raw_text: str | None, is_answerable, practice: dict) -> list[str]:
@@ -318,7 +318,7 @@ def freshness(out_path: Path, cset_path: Path, cset_commit: str) -> str:
     """'extract' | 'current' | 'patched'."""
     if not out_path.exists():
         return "extract"
-    data = json.loads(out_path.read_text())
+    data = json.loads(out_path.read_text(encoding="utf-8"))
     stored = data.get("cset_commit")
     if stored == cset_commit:
         return "current"
@@ -329,7 +329,7 @@ def freshness(out_path: Path, cset_path: Path, cset_commit: str) -> str:
     if changed:
         return "extract"
     data["cset_commit"] = cset_commit
-    out_path.write_text(json.dumps(data, indent=2, ensure_ascii=False))
+    out_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
     return "patched"
 
 
@@ -369,7 +369,7 @@ def main():
         return
 
     data = build_candidates(read_sql_lines(cset_sql), cset_commit)
-    out_path.write_text(json.dumps(data, indent=2, ensure_ascii=False))
+    out_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
     flag_counts: dict[str, int] = {}
     for q in data["questions"].values():
         for f in q["flags"]:

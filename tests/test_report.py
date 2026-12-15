@@ -61,7 +61,7 @@ class SampleRoadmap(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rules = frozen_rules()
-        cls.data = json.loads((EXPECTED / "profile_data.json").read_text())
+        cls.data = json.loads((EXPECTED / "profile_data.json").read_text(encoding="utf-8"))
         cls.profiles = {f: roadmap.read_profile(EXPECTED / roadmap.profile_path("Sample_2026-12-09", f).name, f,
                                                 cls.rules, cls.data) for f in roadmap.FRAMEWORKS}
         cls.outcomes = [o for f in roadmap.FRAMEWORKS for o in cls.profiles[f]["outcomes"]]
@@ -151,7 +151,6 @@ class SampleRoadmap(unittest.TestCase):
 
     def test_key_points(self):
         p = report.key_points(self.outcomes, self.external, self.rules)
-        ids = {k: [o["id"] for o in v] for k, v in p.items() if k != "top_gaps"}
         self.assertEqual(sorted(p), ["check", "external_ai", "top_gaps"])
         self.assertEqual({f: [o["id"] for o in v] for f, v in p["top_gaps"].items()},   # per framework, CSF first
                          {"csf": ["PR.DS-11", "GV.PO-01", "PR.AA-05", "RC.RP-01"],
@@ -367,7 +366,7 @@ class Pages(unittest.TestCase):
         cls.run_dir = sample_run()
         cls.result = report.make_report(cls.run_dir, frozen_rules())
         cls.out = cls.run_dir / "report"
-        cls.pages = {p.name: p.read_text() for p in cls.out.glob("*.html")}
+        cls.pages = {p.name: p.read_text(encoding="utf-8") for p in cls.out.glob("*.html")}
 
     def test_the_files(self):
         self.assertEqual(sorted(p.name for p in self.out.iterdir()), [

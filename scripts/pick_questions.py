@@ -86,7 +86,7 @@ def row(row_id: str, subcategories: list, function: str, label: str, question: s
 
 
 def write_rows(out: Path, rows: list) -> Path:
-    out.write_text(json.dumps(rows, indent=2, ensure_ascii=False))
+    out.write_text(json.dumps(rows, indent=2, ensure_ascii=False), encoding="utf-8")
     return out
 
 
@@ -115,14 +115,14 @@ def pick_csf(run_dir: Path, ev) -> tuple[list, list, str]:
     bank_file = bank_path(intake["sector"])
     if not bank_file.is_file():
         ev.fail(f"[pick_questions] ERROR: {bank_file} not found. Run /build-csf-bank first.")
-    rules = json.loads(SCOPE_RULES.read_text())
-    impacts = json.loads(CSF_CATEGORY_IMPACTS.read_text())["categories"]
-    bank = json.loads(bank_file.read_text())["questions"]
-    core = {s["subcategory_id"]: s for s in json.loads(CSF_CORE.read_text())["subcategories"]}
+    rules = json.loads(SCOPE_RULES.read_text(encoding="utf-8"))
+    impacts = json.loads(CSF_CATEGORY_IMPACTS.read_text(encoding="utf-8"))["categories"]
+    bank = json.loads(bank_file.read_text(encoding="utf-8"))["questions"]
+    core = {s["subcategory_id"]: s for s in json.loads(CSF_CORE.read_text(encoding="utf-8"))["subcategories"]}
     outcomes = {sid: s["subcategory_text"] for sid, s in core.items()}
 
     rows, fallback, shown = [], 0, set()
-    for scope in sorted(json.loads((run_file(run_dir, "csf_scope")).read_text()),
+    for scope in sorted(json.loads((run_file(run_dir, "csf_scope")).read_text(encoding="utf-8")),
                         key=lambda x: (CSF_FUNCTION_ORDER.get(x["subcategory_id"].split(".")[0], 99), x["subcategory_id"])):
         sid, qtype = scope["subcategory_id"], scope["question_type"]
         selected = bank.get(sid, {}).get("candidates", [])
@@ -329,17 +329,17 @@ def pick_ai(run_dir: Path, ev) -> tuple[list, list, str]:
             ev.fail(f"[pick_questions] ERROR: {p} not found" + (
                 " (run the intake first)" if p == usage_path else
                 " (run parse_ai_rmf_sources.py)" if p == AI_CORE else ""), inputs)
-    rules = json.loads(AI_SCOPE_RULES.read_text())
-    qrules = json.loads(AI_QUESTION_RULES.read_text())
-    labels = json.loads(AI_AREA_LABELS.read_text())["short_labels"]
-    ai_areas = json.loads(AI_AREAS.read_text())["ai_areas"]
+    rules = json.loads(AI_SCOPE_RULES.read_text(encoding="utf-8"))
+    qrules = json.loads(AI_QUESTION_RULES.read_text(encoding="utf-8"))
+    labels = json.loads(AI_AREA_LABELS.read_text(encoding="utf-8"))["short_labels"]
+    ai_areas = json.loads(AI_AREAS.read_text(encoding="utf-8"))["ai_areas"]
     names = {a["id"]: labels.get(a["id"]) for a in ai_areas}
     area_impacts = {a["id"]: a["impact"] for a in ai_areas}
     if not all(names.values()):
         ev.fail(f"[pick_questions] ERROR: {AI_AREA_LABELS} has no label for "
                 f"{', '.join(a for a, n in names.items() if not n)}", inputs)
-    outcomes = {s["subcategory_id"]: s["outcome"] for s in core_subcategories(json.loads(AI_CORE.read_text()))}
-    profile = json.loads(usage_path.read_text())
+    outcomes = {s["subcategory_id"]: s["outcome"] for s in core_subcategories(json.loads(AI_CORE.read_text(encoding="utf-8")))}
+    profile = json.loads(usage_path.read_text(encoding="utf-8"))
     errors = ai_check_intake(profile, list(names), qrules)
     if errors:
         ev.reject(errors, usage_path.name, inputs)
@@ -353,7 +353,7 @@ def pick_ai(run_dir: Path, ev) -> tuple[list, list, str]:
             ev.fail(f"[pick_questions] ERROR: {bank_file} not found. Run /build-ai-bank first.", inputs)
         inputs.append(bank_file)
         scope[bank] = []
-        banks[bank] = json.loads(bank_file.read_text())["subcategories"]
+        banks[bank] = json.loads(bank_file.read_text(encoding="utf-8"))["subcategories"]
         for sid, rec in banks[bank].items():
             picked = ai_questions_for(bank, rec, ai_client_roles(profile, rules, bank), flags, profile["ai_areas"])
             covered = sorted({rec["rows"][r]["area"] for _, rows in picked for r in rows})
@@ -368,7 +368,7 @@ def pick_ai(run_dir: Path, ev) -> tuple[list, list, str]:
     if not AI_QUESTIONNAIRE_ROWS.is_file():
         ev.fail(f"[pick_questions] ERROR: {AI_QUESTIONNAIRE_ROWS} not found", inputs)
     inputs.append(AI_QUESTIONNAIRE_ROWS)
-    rows = ai_rows(profile, rules, banks, json.loads(AI_QUESTIONNAIRE_ROWS.read_text())["ai_rmf"], names, area_impacts,
+    rows = ai_rows(profile, rules, banks, json.loads(AI_QUESTIONNAIRE_ROWS.read_text(encoding="utf-8"))["ai_rmf"], names, area_impacts,
                    list(qrules["definitions"]["impacts"]), list(outcomes))
     outputs.append(write_rows(run_file(run_dir, "ai_rows"), rows))
     summary.append(f"{len(rows)} rows")
@@ -379,7 +379,7 @@ def pick_ai(run_dir: Path, ev) -> tuple[list, list, str]:
         "producer_flags": flags, "ai_areas": profile["ai_areas"],
         "usage_note": rules["usage_notes"][profile["ai_in_use"]].format(
             role=profile.get("role"), areas=", ".join(names[a] for a in profile["ai_areas"])),
-        "banks": scope}, indent=2, ensure_ascii=False))
+        "banks": scope}, indent=2, ensure_ascii=False), encoding="utf-8")
     detail = f"ai: ai_in_use={profile['ai_in_use']}; roles {', '.join(roles)}; " + "; ".join(summary)
     return inputs, [scope_path, *outputs], detail
 
@@ -390,11 +390,11 @@ def pick_external(run_dir: Path, ev) -> tuple[list, list, str]:
     inputs = [AI_BANK_EXTERNAL, AI_QUESTIONNAIRE_ROWS, SCOPE_RULES, CSF_CORE]
     if not AI_BANK_EXTERNAL.is_file():
         ev.fail(f"[pick_questions] ERROR: {AI_BANK_EXTERNAL} not found. Run /build-ai-bank first.", inputs)
-    layout = json.loads(AI_QUESTIONNAIRE_ROWS.read_text())["external"]
-    frames = json.loads(SCOPE_RULES.read_text())["frames"]
-    core = {s["subcategory_id"]: s for s in json.loads(CSF_CORE.read_text())["subcategories"]}
+    layout = json.loads(AI_QUESTIONNAIRE_ROWS.read_text(encoding="utf-8"))["external"]
+    frames = json.loads(SCOPE_RULES.read_text(encoding="utf-8"))["frames"]
+    core = {s["subcategory_id"]: s for s in json.loads(CSF_CORE.read_text(encoding="utf-8"))["subcategories"]}
     rows, not_asked = [], []
-    for sid, e in json.loads(AI_BANK_EXTERNAL.read_text())["subcategories"].items():
+    for sid, e in json.loads(AI_BANK_EXTERNAL.read_text(encoding="utf-8"))["subcategories"].items():
         if not e.get("questions") or e.get("status") != "pass":
             not_asked.append(sid)
             continue

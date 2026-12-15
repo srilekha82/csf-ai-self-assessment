@@ -35,11 +35,11 @@ class ExternalBank(unittest.TestCase):
                                                              "DE.AE-02": {"threat": THREAT + " Logs look routine.", "impact": ["data"]}}})
 
     def bank(self):
-        return json.loads(X.AI_BANK_EXTERNAL.read_text())["subcategories"]
+        return json.loads(X.AI_BANK_EXTERNAL.read_text(encoding="utf-8"))["subcategories"]
 
     def record(self, data, replace_human=False):
         f = self.tmp / "in.json"
-        f.write_text(json.dumps(data))
+        f.write_text(json.dumps(data), encoding="utf-8")
         a = argparse.Namespace(file=str(f), model="test-model", session=None, replace_human=replace_human)
         try:
             R.record_ai("external", a)
@@ -71,24 +71,24 @@ class ExternalBank(unittest.TestCase):
         bank = self.bank()
         self.assertEqual(len(bank["PR.AA-05"]["questions"]), 2)
         self.assertEqual(bank["DE.AE-02"]["review_reasons"], {"1": "check 2: not the threat"})
-        doc = json.loads(X.AI_BANK_EXTERNAL.read_text())
+        doc = json.loads(X.AI_BANK_EXTERNAL.read_text(encoding="utf-8"))
         self.assertTrue(doc["built_on"])
         self.assertEqual(X.bank_freshness(doc)[0], True)
         self.assertEqual(X.stored_bank_problems(), [])
 
     def test_a_persons_decision_is_kept(self):
         self.assertEqual(self.record({"PR.AA-05": self.entry(Q)}), 0)
-        doc = json.loads(X.AI_BANK_EXTERNAL.read_text())
+        doc = json.loads(X.AI_BANK_EXTERNAL.read_text(encoding="utf-8"))
         doc["subcategories"]["PR.AA-05"]["decided_by"] = "human"
-        X.AI_BANK_EXTERNAL.write_text(json.dumps(doc))
+        X.AI_BANK_EXTERNAL.write_text(json.dumps(doc), encoding="utf-8")
         self.assertEqual(self.record({"PR.AA-05": self.entry(Q)}), 1)
         self.assertEqual(self.record({"PR.AA-05": self.entry(Q)}, replace_human=True), 0)
         self.assertNotIn("decided_by", self.bank()["PR.AA-05"])
 
     def test_a_threat_needing_review_gets_questions_only_once_a_person_accepts_it(self):
-        doc = json.loads(X.AI_BANK_EXTERNAL.read_text())
+        doc = json.loads(X.AI_BANK_EXTERNAL.read_text(encoding="utf-8"))
         doc["subcategories"]["PR.AA-05"].update({"status": "needs_human_review", "review_reasons": {"0": "check it"}})
-        X.AI_BANK_EXTERNAL.write_text(json.dumps(doc))
+        X.AI_BANK_EXTERNAL.write_text(json.dumps(doc), encoding="utf-8")
         self.assertEqual(self.record({"PR.AA-05": self.entry(Q)}), 1)          # not accepted yet
         lines = X.sheet_rows(doc)
         line = next(ln for ln in lines if ln["subcategory"] == "PR.AA-05")
@@ -99,7 +99,7 @@ class ExternalBank(unittest.TestCase):
         self.assertEqual((problems, changed), ([], 1))
         self.assertEqual(new["subcategories"]["PR.AA-05"]["status"], "pass")
         self.assertNotIn("review_reasons", new["subcategories"]["PR.AA-05"])
-        X.AI_BANK_EXTERNAL.write_text(json.dumps(new))
+        X.AI_BANK_EXTERNAL.write_text(json.dumps(new), encoding="utf-8")
         self.assertEqual(self.record({"PR.AA-05": self.entry(Q)}), 0)          # accepted: questions may be written
 
     def test_the_review_sheet_round_trips_through_sheet_io(self):
@@ -107,12 +107,12 @@ class ExternalBank(unittest.TestCase):
         spec = S.load_spec("external_questions")
         xlsx = self.tmp / "external.xlsx"
         S.export_sheet(spec, xlsx, X.AI_BANK_EXTERNAL, self.tmp / "audit.jsonl")   # export, then import: 0 changed
-        doc = json.loads(X.AI_BANK_EXTERNAL.read_text())
+        doc = json.loads(X.AI_BANK_EXTERNAL.read_text(encoding="utf-8"))
         self.assertEqual(doc["source_sha"], S.audit.sha(xlsx))
         self.assertEqual(list(doc["subcategories"]), ["PR.AA-05", "DE.AE-02"])
 
     def test_impact_is_a_persons_decision_checked_on_import(self):
-        doc = json.loads(X.AI_BANK_EXTERNAL.read_text())
+        doc = json.loads(X.AI_BANK_EXTERNAL.read_text(encoding="utf-8"))
         lines = X.sheet_rows(doc)
         self.assertEqual(next(ln for ln in lines if ln["subcategory"] == "PR.AA-05")["impact"], ["process", "data"])
         for bad in ([], ["reputation"]):
@@ -127,7 +127,7 @@ class ExternalBank(unittest.TestCase):
         self.assertIn("PR.AA-05: impact", X.bank_freshness(doc)[1])
 
     def test_completeness(self):
-        doc = json.loads(X.AI_BANK_EXTERNAL.read_text())
+        doc = json.loads(X.AI_BANK_EXTERNAL.read_text(encoding="utf-8"))
         ok, text = X.bank_freshness(doc)
         self.assertFalse(ok)
         self.assertIn("2 of 2 subcategories without questions", text)
@@ -142,7 +142,7 @@ class ExternalBank(unittest.TestCase):
                      "checks": {c: "pass" for c in checks}, "reasons": {}},
                     {"subcategory_id": "PR.AA-05", "question_number": 0, "checks": {"complete": "pass"}, "reasons": {}}]
         def w(name, d):
-            (self.tmp / name).write_text(json.dumps(d))
+            (self.tmp / name).write_text(json.dumps(d), encoding="utf-8")
             return self.tmp / name
         out, gen1 = self.tmp / "record.json", w("g1.json", g1)
         with self.assertRaises(SystemExit):                                  # the AI RMF evaluator's nine checks
@@ -150,12 +150,12 @@ class ExternalBank(unittest.TestCase):
                        checks=X.EXTERNAL_CHECKS, rechecks=X.EXTERNAL_TURN_TWO_RECHECKS)
         R.assemble(gen1, w("e6.json", verdicts(X.EXTERNAL_CHECKS)), None, None, out,
                    checks=X.EXTERNAL_CHECKS, rechecks=X.EXTERNAL_TURN_TWO_RECHECKS)
-        self.assertEqual(json.loads(out.read_text())["PR.AA-05"]["status"], "pass")
-        self.assertEqual(self.record(json.loads(out.read_text())), 0)
+        self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["PR.AA-05"]["status"], "pass")
+        self.assertEqual(self.record(json.loads(out.read_text(encoding="utf-8"))), 0)
 
     def test_review_sheet(self):
         self.assertEqual(self.record({"PR.AA-05": self.entry(Q)}), 0)
-        doc = json.loads(X.AI_BANK_EXTERNAL.read_text())
+        doc = json.loads(X.AI_BANK_EXTERNAL.read_text(encoding="utf-8"))
         lines = X.sheet_rows(doc)
         self.assertEqual([(ln["subcategory"], ln["q"]) for ln in lines], [("PR.AA-05", "1"), ("DE.AE-02", "")])
         self.assertEqual(X.from_sheet(lines, doc)[1:], ([], 0))                # unchanged round trip
@@ -176,7 +176,7 @@ class ExternalBank(unittest.TestCase):
         self.assertEqual((problems, changed, list(new["subcategories"])), ([], 1, ["PR.AA-05"]))   # dropped
 
     def test_any_listed_subcategory_is_covered(self):
-        doc = json.loads(X.AI_BANK_EXTERNAL.read_text())
+        doc = json.loads(X.AI_BANK_EXTERNAL.read_text(encoding="utf-8"))
         lines = X.sheet_rows(doc)
         threat = "Customers reach the business through AI answers, which may leave it out or describe it wrongly."
         new, problems, changed = X.from_sheet(lines + [dict(lines[0], subcategory="GV.OC-04", threat=threat,
@@ -187,7 +187,7 @@ class ExternalBank(unittest.TestCase):
         self.assertEqual(self.record({"GV.OC-04": self.entry(Q)}), 0)
         self.assertEqual(X.stored_bank_problems(), [])
         P.AI_WORK = self.tmp / "work"
-        item = json.loads(P.prepare_external(self.inp, ["GV.OC-04"], False, False).read_text())["items"][0]
+        item = json.loads(P.prepare_external(self.inp, ["GV.OC-04"], False, False).read_text(encoding="utf-8"))["items"][0]
         self.assertEqual(item["threat"], threat)
         self.assertTrue(item["implementation_examples"])                     # NIST's evidence line
 
@@ -201,7 +201,7 @@ class ExternalBank(unittest.TestCase):
         ev = audit.begin(run / "audit.jsonl", "pick_questions", {})
         _, outputs, detail = PQ.pick_external(run, ev)
         self.assertIn("not asked (no questions yet, or needs human review): 1", detail)
-        (r,) = json.loads((run / "external_rows.json").read_text())
+        (r,) = json.loads((run / "external_rows.json").read_text(encoding="utf-8"))
         self.assertEqual((r["row_id"], r["threat"], r["impact"]), ("PR.AA-05", THREAT, ["process", "data"]))
         self.assertEqual(r["picked"], [{"subcategory": "PR.AA-05", "question": 1},
                                        {"subcategory": "PR.AA-05", "question": 2}])     # every question of the bank
@@ -214,7 +214,7 @@ class ExternalBank(unittest.TestCase):
         P.AI_WORK = self.tmp / "work"
         self.assertEqual(self.record({"PR.AA-05": self.entry(Q)}), 0)
         out = P.prepare_external(self.inp, [], missing_only=True, everything=False)
-        doc = json.loads(out.read_text())
+        doc = json.loads(out.read_text(encoding="utf-8"))
         self.assertEqual([i["subcategory_id"] for i in doc["items"]], ["DE.AE-02"])   # only the one without questions
         item = doc["items"][0]
         self.assertEqual(item["threat"], THREAT + " Logs look routine.")
