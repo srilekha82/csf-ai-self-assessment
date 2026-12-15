@@ -59,7 +59,7 @@ README_SHEET = "Read me"
 # ── the spec ────────────────────────────────────────────────────────────────
 
 def load_spec(name: str, specs_path: Path | None = None) -> dict:
-    specs = json.loads(Path(specs_path or config.SHEET_SPECS).read_text())["sheets"]
+    specs = json.loads(Path(specs_path or config.SHEET_SPECS).read_text(encoding="utf-8"))["sheets"]
     if name not in specs:
         sys.exit(f"[sheet_io] ERROR: no sheet {name!r} in sheet_specs.json (known: {sorted(specs)})")
     return dict(specs[name], name=name)
@@ -197,7 +197,7 @@ def import_sheet(spec: dict, xlsx: Path, json_path: Path, log: Path) -> str:
            "generated_by": f"scripts/sheet_io.py import {spec['name']}",
            spec["list_key"]: [{k: r[k] for k in keep} for r in rows]}
     json_path.parent.mkdir(parents=True, exist_ok=True)
-    json_path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+    json_path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     line = f"{len(rows)} {spec['list_key']} from {xlsx.name} -> {_rel(json_path)}"
     print(f"[sheet_io] {line}")
     ev.finish(inputs=[xlsx], outputs=[json_path], detail=line)
@@ -217,11 +217,11 @@ def import_mapping(spec: dict, xlsx: Path, json_path: Path, ev, rows: list[dict]
     if not json_path.is_file():
         ev.fail(f"[sheet_io] ERROR: {json_path} not found; draft an area first (/ai-mapping)")
     M, inp, m = mapping_context()
-    doc, problems, changed = M.mapping_from_sheet(rows, json.loads(json_path.read_text()), inp, m)
+    doc, problems, changed = M.mapping_from_sheet(rows, json.loads(json_path.read_text(encoding="utf-8")), inp, m)
     if problems:
         ev.reject(problems, xlsx.name, [xlsx], status="rejected")
     doc["source_sha"] = audit.sha(xlsx)
-    json_path.write_text(json.dumps(doc, indent=2, ensure_ascii=False))
+    json_path.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
     line = (f"{len(rows)} lines from {xlsx.name}, {changed} changed (decided_by human) -> {_rel(json_path)}; "
             f"{len(M.mapping_coverage(doc, inp, m['rules'])[1])} subcategories not reached yet")
     print(f"[sheet_io] {line}")
@@ -234,11 +234,11 @@ def import_questions(spec: dict, xlsx: Path, json_path: Path, ev, rows: list[dic
         ev.fail(f"[sheet_io] ERROR: {json_path} not found; record questions first (/build-ai-bank, Step 4)")
     from ai_bank_common import load_inputs
     from ai_questions import questions_from_sheet
-    doc, problems, changed = questions_from_sheet(spec["bank"], rows, json.loads(json_path.read_text()), load_inputs())
+    doc, problems, changed = questions_from_sheet(spec["bank"], rows, json.loads(json_path.read_text(encoding="utf-8")), load_inputs())
     if problems:
         ev.reject(problems, xlsx.name, [xlsx], status="rejected")
     doc["source_sha"] = audit.sha(xlsx)
-    json_path.write_text(json.dumps(doc, indent=2, ensure_ascii=False))
+    json_path.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
     line = (f"{len(rows)} questions from {xlsx.name}, {changed} subcategories changed (decided_by human) -> "
             f"{_rel(json_path)}; {sum(1 for e in doc['subcategories'].values() if e['status'] != 'pass')} subcategories need human "
             f"review")
@@ -251,11 +251,11 @@ def import_external(xlsx: Path, json_path: Path, ev, rows: list[dict]) -> str:
     if not json_path.is_file():
         ev.fail(f"[sheet_io] ERROR: {json_path} not found")
     from ai_external import from_sheet
-    doc, problems, changed = from_sheet(rows, json.loads(json_path.read_text()))
+    doc, problems, changed = from_sheet(rows, json.loads(json_path.read_text(encoding="utf-8")))
     if problems:
         ev.reject(problems, xlsx.name, [xlsx], status="rejected")
     doc["source_sha"] = audit.sha(xlsx)
-    json_path.write_text(json.dumps(doc, indent=2, ensure_ascii=False))
+    json_path.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
     subs = doc["subcategories"].values()
     line = (f"{len(rows)} lines from {xlsx.name}, {changed} subcategories changed (decided_by human) -> "
             f"{_rel(json_path)}; {sum(1 for e in subs if e.get('status') == 'needs_human_review')} need human review, "
@@ -336,7 +336,7 @@ def export_sheet(spec: dict, xlsx: Path, json_path: Path, log: Path, force: bool
     ev = audit.begin(log, f"sheet_io_export_{spec['name']}", {"xlsx": str(xlsx), "json": str(json_path), "force": force})
     if not json_path.is_file():
         ev.fail(f"[sheet_io] ERROR: {json_path} not found; nothing to export")
-    doc = json.loads(json_path.read_text())
+    doc = json.loads(json_path.read_text(encoding="utf-8"))
     if xlsx.is_file() and not force:
         if audit.sha(xlsx) != doc.get("source_sha"):
             ev.fail(f"[sheet_io] ERROR: {xlsx} has edits that were never imported (its hash differs from the JSON's). "
@@ -372,7 +372,7 @@ def sheet_status(name: str, xlsx: Path, json_path: Path) -> tuple[bool, str]:
         return False, f"missing (run sheet_io.py import {name})"
     if not xlsx.is_file():
         return False, "spreadsheet missing"
-    if json.loads(json_path.read_text()).get("source_sha") != audit.sha(xlsx):
+    if json.loads(json_path.read_text(encoding="utf-8")).get("source_sha") != audit.sha(xlsx):
         return False, f"stale (spreadsheet edited since the last import: run sheet_io.py import {name})"
     return True, "current"
 

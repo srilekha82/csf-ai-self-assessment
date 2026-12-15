@@ -36,7 +36,7 @@ from config import (BANK_BUILD, CSF_BANKS, CSF_BANK_RULES, CSF_CORE, CSF_FUNCTIO
                      bank_path)
 import audit  # noqa: E402
 
-BANK_RULES = json.loads(CSF_BANK_RULES.read_text())   # data/csf/bank_rules.json
+BANK_RULES = json.loads(CSF_BANK_RULES.read_text(encoding="utf-8"))   # data/csf/bank_rules.json
 REJECT_FLAGS = set(BANK_RULES["reject_flags"])
 STATEMENT_FIELD = BANK_RULES["statement_only_text"]["field"]
 SECTOR_BY_MODEL = {k: v for k, v in BANK_RULES["sector_by_model"].items() if k != "description"}
@@ -48,7 +48,7 @@ def norm(text: str) -> str:
 
 
 def load_json(path: Path, default=None):
-    return json.loads(path.read_text()) if path.is_file() else default
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else default
 
 
 def question_text(q: dict) -> str:
@@ -142,7 +142,7 @@ def main():
     for sector in SECTORS:
         bank = build_bank(sector, candidates, active)
         path = bank_path(sector, out_dir)
-        path.write_text(json.dumps(bank, indent=2, ensure_ascii=False))
+        path.write_text(json.dumps(bank, indent=2, ensure_ascii=False), encoding="utf-8")
         paths.append(path)
         n = sum(len(v["candidates"]) for v in bank["questions"].values())
         empty = sum(1 for v in bank["questions"].values() if not v["candidates"])

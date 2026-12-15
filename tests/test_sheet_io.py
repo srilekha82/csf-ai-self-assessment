@@ -22,7 +22,7 @@ from config import AI_AREAS, AI_AREAS_XLSX  # noqa: E402
 class DefaultPaths(unittest.TestCase):
     def test_every_sheet_names_real_config_paths(self):
         # the command line (sheet_io.py import / export NAME) finds its files through these; the other tests pass paths
-        specs = json.loads(S.config.SHEET_SPECS.read_text())["sheets"]
+        specs = json.loads(S.config.SHEET_SPECS.read_text(encoding="utf-8"))["sheets"]
         for name in specs:
             xlsx, js, log = S.default_paths(S.load_spec(name))
             self.assertTrue(xlsx.suffix == ".xlsx" and js.suffix == ".json" and log.name == "audit.jsonl", name)
@@ -56,7 +56,7 @@ class AiAreasSheet(unittest.TestCase):
 
 
     def test_spreadsheet_only_columns_stay_out_of_the_json(self):
-        first = json.loads(self.json.read_text())["ai_areas"][0]
+        first = json.loads(self.json.read_text(encoding="utf-8"))["ai_areas"][0]
         self.assertNotIn("example_question", first)
         self.assertEqual(sorted(first), ["applies_to", "id", "impact", "kind", "name", "scope", "threat"])
 
@@ -64,7 +64,7 @@ class AiAreasSheet(unittest.TestCase):
         self.edit(2, "AI area", "Internal business process")
         self.assertFalse(S.sheet_status("ai_areas", self.xlsx, self.json)[0])
         self.assertEqual(self.do_import(), 0)
-        self.assertEqual(json.loads(self.json.read_text())["ai_areas"][0]["name"], "Internal business process")
+        self.assertEqual(json.loads(self.json.read_text(encoding="utf-8"))["ai_areas"][0]["name"], "Internal business process")
         self.assertTrue(S.sheet_status("ai_areas", self.xlsx, self.json)[0])
 
     def test_bad_cells_are_rejected_and_nothing_is_written(self):
@@ -72,15 +72,15 @@ class AiAreasSheet(unittest.TestCase):
         for header, value in (("Applies to", "everyone"), ("Impact", "data, money"),
                               ("Impact", ""), ("ID", "Bad Id"), ("AI area", ""), ("ID", second_id)):
             self.setUp()
-            before = self.json.read_text()
+            before = self.json.read_text(encoding="utf-8")
             self.edit(2, header, value)
             self.assertEqual(self.do_import(), 1, (header, value))
-            self.assertEqual(self.json.read_text(), before, (header, value))
+            self.assertEqual(self.json.read_text(encoding="utf-8"), before, (header, value))
 
     def test_impact_is_a_list(self):
         self.edit(2, "Impact", "Process, data, process")
         self.assertEqual(self.do_import(), 0)
-        self.assertEqual(json.loads(self.json.read_text())["ai_areas"][0]["impact"], ["process", "data"])
+        self.assertEqual(json.loads(self.json.read_text(encoding="utf-8"))["ai_areas"][0]["impact"], ["process", "data"])
 
     def test_export_never_overwrites_the_decision(self):
         with self.assertRaises(SystemExit):   # in sync, but the spreadsheet holds a column the JSON does not keep
@@ -101,7 +101,7 @@ class AiAreasSheet(unittest.TestCase):
         wb = openpyxl.load_workbook(self.xlsx)
         self.assertEqual(wb.sheetnames, ["Usage", "Components", "Read me"])
         self.assertNotIn("Kind", [c.value for c in wb["Usage"][1]])
-        areas = json.loads(self.json.read_text())["ai_areas"]
+        areas = json.loads(self.json.read_text(encoding="utf-8"))["ai_areas"]
         kinds = {a["id"]: a["kind"] for a in areas}
         for tab, kind in (("Usage", "usage"), ("Components", "component")):
             ids = [r[0] for r in wb[tab].iter_rows(min_row=2, values_only=True) if r[0]]
@@ -115,7 +115,7 @@ class AiAreasSheet(unittest.TestCase):
         wb["Components"].append(row)
         wb.save(self.xlsx)
         self.assertEqual(self.do_import(), 0)
-        moved = next(a for a in json.loads(self.json.read_text())["ai_areas"] if a["id"] == row[0])
+        moved = next(a for a in json.loads(self.json.read_text(encoding="utf-8"))["ai_areas"] if a["id"] == row[0])
         self.assertEqual(moved["kind"], "component")
         wb = openpyxl.load_workbook(self.xlsx)
         wb["Usage"].append([c.value for c in wb["Components"][2]])
@@ -142,7 +142,7 @@ class MappingSheet(unittest.TestCase):
                 row("MEASURE 2.7", "needs_human_review"),
                 row("MEASURE 2.8"), row("MANAGE 2.4"), row("MANAGE 4.3")]
         self.json.write_text(json.dumps({"areas": {"mcp_tools": {"recorded_on": "2026-10-22", "inputs": {},
-                                                                 "rows": rows, "no_question": []}}}))
+                                                                 "rows": rows, "no_question": []}}}), encoding="utf-8")
         self.export()
 
     def export(self):
@@ -186,7 +186,7 @@ class MappingSheet(unittest.TestCase):
         return {ln[heads.index("Subcategory")]: dict(zip(heads, ln)) for ln in ws.iter_rows(min_row=2, values_only=True)}
 
     def rows(self):
-        return {r["subcategory"]: r for r in json.loads(self.json.read_text())["areas"]["mcp_tools"]["rows"]}
+        return {r["subcategory"]: r for r in json.loads(self.json.read_text(encoding="utf-8"))["areas"]["mcp_tools"]["rows"]}
 
     def test_export_has_a_line_per_row_and_a_coverage_grid(self):
         wb, _, heads = self.sheet()
@@ -198,7 +198,7 @@ class MappingSheet(unittest.TestCase):
         self.assertTrue(lines["MAP 2.2"]["What it means (Playbook outcome)"])
         cov = list(wb["Coverage"].iter_rows(values_only=True))
         self.assertEqual(len(cov) - 1, 72)                               # every subcategory, GOVERN as foundation
-        self.assertEqual(len(cov[0]) - 4, len(json.loads(AI_AREAS.read_text())["ai_areas"]))   # every AI area
+        self.assertEqual(len(cov[0]) - 4, len(json.loads(AI_AREAS.read_text(encoding="utf-8"))["ai_areas"]))   # every AI area
         self.assertIn("agent (not drafted)", cov[0])
         col = cov[0].index("mcp_tools")
         cov_by_sub = {r[1]: r for r in cov[1:]}
@@ -223,7 +223,7 @@ class MappingSheet(unittest.TestCase):
         self.assertEqual((rows["MEASURE 2.7"]["status"], rows["MEASURE 2.7"]["decided_by"]), ("pass", "human"))
         self.assertNotIn("review_reason", rows["MEASURE 2.7"])
         self.assertNotIn("MAP 2.2", rows)
-        self.assertEqual(json.loads(self.json.read_text())["areas"]["mcp_tools"]["removed_by_human"], ["MAP 2.2"])
+        self.assertEqual(json.loads(self.json.read_text(encoding="utf-8"))["areas"]["mcp_tools"]["removed_by_human"], ["MAP 2.2"])
         self.assertEqual(rows["MANAGE 2.4"]["decided_by"], "agent")      # untouched rows keep what was recorded
 
     def test_clearing_a_why_also_removes_the_row(self):
@@ -243,10 +243,10 @@ class MappingSheet(unittest.TestCase):
                  "also covers a row of the area, set to pass": lambda: self.edit("MAP 4.1", **{"Also covers": "MAP 2.2"})}
         for name, change in cases.items():
             self.setUp()
-            before = self.json.read_text()
+            before = self.json.read_text(encoding="utf-8")
             change()
             self.assertEqual(self.do_import(), 1, name)
-            self.assertEqual(self.json.read_text(), before, name)
+            self.assertEqual(self.json.read_text(encoding="utf-8"), before, name)
 
     def test_a_note_repeating_a_row_may_stay_only_while_flagged(self):
         self.edit("MAP 4.1", **{"Also covers": "MAP 2.2", "Status": "needs_human_review"})
@@ -273,13 +273,13 @@ class MappingSheet(unittest.TestCase):
         self.assertNotIn("MAP 2.2", self.rows())
 
     def test_a_missing_row_is_a_flagged_line_the_person_decides(self):
-        doc = json.loads(self.json.read_text())
+        doc = json.loads(self.json.read_text(encoding="utf-8"))
         doc["areas"]["mcp_tools"]["missing"] = [
             {"function": "MANAGE", "subcategory": "MANAGE 4.1", "reason": "Override and rollback of tool actions."},
             {"function": "MEASURE", "subcategory": "MEASURE 2.6", "reason": "A failed tool fails safely."},
             {"function": "MEASURE", "subcategory": "MEASURE 2.3", "reason": "Performance in real conditions."}]
         doc["areas"]["mcp_tools"]["notes"] = [{"function": "MAP", "subcategory": "MAP 2.2", "reason": "Covers too narrow."}]
-        self.json.write_text(json.dumps(doc))
+        self.json.write_text(json.dumps(doc), encoding="utf-8")
         self.export()
         line = self.lines()
         self.assertEqual((line["MANAGE 4.1"]["Why"], line["MANAGE 4.1"]["Status"]), (None, "needs_human_review"))
@@ -288,21 +288,21 @@ class MappingSheet(unittest.TestCase):
         self.edit("MANAGE 4.1", Status="pass", Why="A tool's actions can be overridden and rolled back in operation.")
         self.edit("MEASURE 2.6", Status="pass")                         # decided: not needed
         self.assertEqual(self.do_import(), 0)
-        entry = json.loads(self.json.read_text())["areas"]["mcp_tools"]
+        entry = json.loads(self.json.read_text(encoding="utf-8"))["areas"]["mcp_tools"]
         self.assertEqual([x["subcategory"] for x in entry["missing"]], ["MEASURE 2.3"])   # still to decide
         self.assertEqual(self.rows()["MANAGE 4.1"]["decided_by"], "human")
         self.assertEqual(len(entry["notes"]), 1)
         self.export()
         self.delete("MEASURE 2.3")                                      # deleting the line also decides it
         self.assertEqual(self.do_import(), 0)
-        self.assertNotIn("missing", json.loads(self.json.read_text())["areas"]["mcp_tools"])
+        self.assertNotIn("missing", json.loads(self.json.read_text(encoding="utf-8"))["areas"]["mcp_tools"])
 
     def test_a_redraft_keeps_what_the_person_decided(self):
         from ai_bank_modules import R  # noqa: E402
         self.add("MEASURE 2.10", Why="Personal data a tool can reach is checked.")
         self.delete("MAP 2.2")
         self.assertEqual(self.do_import(), 0)
-        self.assertEqual(json.loads(self.json.read_text())["areas"]["mcp_tools"]["removed_by_human"], ["MAP 2.2"])
+        self.assertEqual(json.loads(self.json.read_text(encoding="utf-8"))["areas"]["mcp_tools"]["removed_by_human"], ["MAP 2.2"])
         inp = R.load_inputs()
         m = R.mapping_inputs(inp)
         agent = [{"function": r["function"], "subcategory": r["subcategory"],
@@ -333,12 +333,12 @@ class MappingSheet(unittest.TestCase):
             self.assertFalse(ok)
             self.assertIn("incomplete (1 of", text)                                    # one area of the 14
             self.assertIn("1 rows need human review", text)
-            doc = json.loads(self.json.read_text())
+            doc = json.loads(self.json.read_text(encoding="utf-8"))
             doc["areas"]["mcp_tools"]["missing"] = [{"function": "MANAGE", "subcategory": "MANAGE 4.1", "reason": "x"}]
-            self.json.write_text(json.dumps(doc))
+            self.json.write_text(json.dumps(doc), encoding="utf-8")
             self.assertIn("1 missing rows to decide", PL.mapping_status()[1])
             del doc["areas"]["mcp_tools"]["missing"]
-            self.json.write_text(json.dumps(doc))
+            self.json.write_text(json.dumps(doc), encoding="utf-8")
             with self.assertRaises(SystemExit):
                 PL.accept_mapping(None)
             real = PL.mapping_problems
@@ -393,12 +393,12 @@ class QuestionSheets(unittest.TestCase):
         for bank, doc in (("areas", areas), ("foundation", foundation)):
             spec = S.load_spec({"areas": "area_questions", "foundation": "foundation_questions"}[bank])
             xlsx, js = self.tmp / f"{bank}.xlsx", self.tmp / f"{bank}.json"
-            js.write_text(json.dumps(doc))
+            js.write_text(json.dumps(doc), encoding="utf-8")
             S.export_sheet(spec, xlsx, js, self.tmp / "audit.jsonl", force=True)
             self.files[bank] = (spec, xlsx, js)
 
     def bank(self, bank):
-        return json.loads(self.files[bank][2].read_text())["subcategories"]
+        return json.loads(self.files[bank][2].read_text(encoding="utf-8"))["subcategories"]
 
     def do_import(self, bank):
         spec, xlsx, js = self.files[bank]
@@ -447,9 +447,9 @@ class QuestionSheets(unittest.TestCase):
 
     def test_each_line_shows_only_its_own_evaluator_reason(self):
         js = self.files["areas"][2]
-        doc = json.loads(js.read_text())
+        doc = json.loads(js.read_text(encoding="utf-8"))
         doc["subcategories"]["MEASURE 2.8"]["review_reasons"] = {"2": "chained", "0": "nothing asks retention", "3": "wrong action"}
-        js.write_text(json.dumps(doc))
+        js.write_text(json.dumps(doc), encoding="utf-8")
         S.export_sheet(self.files["areas"][0], self.files["areas"][1], js, self.tmp / "audit.jsonl", force=True)
         _, ws, heads = self.sheet("areas")
         cell = lambda line, h: ws.cell(row=line + 1, column=heads.index(h) + 1).value or ""   # noqa: E731
@@ -468,11 +468,11 @@ class QuestionSheets(unittest.TestCase):
 
     def test_changed_mapping_rows_flag_the_subcategory_until_it_is_set_pass(self):
         js = self.files["areas"][2]
-        doc = json.loads(js.read_text())
+        doc = json.loads(js.read_text(encoding="utf-8"))
         e = doc["subcategories"]["MEASURE 2.8"]
         e.update({"status": "pass", "rows_sha": "written-for-old-rows"})
         e.pop("review_reasons")
-        js.write_text(json.dumps(doc))
+        js.write_text(json.dumps(doc), encoding="utf-8")
         S.export_sheet(self.files["areas"][0], self.files["areas"][1], js, self.tmp / "audit.jsonl", force=True)
         _, ws, heads = self.sheet("areas")
         col = heads.index("Evaluator's reason") + 1
@@ -517,10 +517,10 @@ class QuestionSheets(unittest.TestCase):
             "unknown role": (1, {"Asked of": "vendor"}),
         }
         for name, (line, cells) in cases.items():
-            before = self.files["areas"][2].read_text()
+            before = self.files["areas"][2].read_text(encoding="utf-8")
             self.edit("areas", line, **cells)
             self.assertEqual(self.do_import("areas"), 1, name)
-            self.assertEqual(self.files["areas"][2].read_text(), before, name)
+            self.assertEqual(self.files["areas"][2].read_text(encoding="utf-8"), before, name)
             self.setUp()
 
     def test_deleting_every_line_of_a_subcategory_is_rejected(self):

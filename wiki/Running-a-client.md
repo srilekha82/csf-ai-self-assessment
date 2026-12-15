@@ -35,9 +35,12 @@ review). It asks the intake questions one at a time, then for the SoA; the step 
 .venv/bin/python ./scripts/run.py accept runs/<Org>_<date>
 ```
 
-- `new` takes the `intake.py write` options too (no questions then), and `--runs-dir`.
+- `new` takes the `intake.py write` options too (no questions then; `--org X` or `--org=X`), and `--runs-dir`.
 - `status` shows each step: done, next, waiting for you, out of date (an input changed after it: redo), skipped
-  (no SoA).
+  (no SoA). "Changed" is by hash, from the run's `audit.jsonl`, so copying a run folder does not mark its steps out of
+  date; a step with no audit line is compared by file time.
+- A step's script that fails stops `run.py` with the script's own message; `run.py`'s audit line records the stop as
+  an error.
 - `next` runs from the first open step: `--soa FILE` or `--no-soa`; `--answered` (the run folder's questionnaire is
   filled; copies combined into it by hand) lets it check the answers and score. It never accepts.
 - `accept` runs only once the drafts are the next step: it accepts them and writes the reports.

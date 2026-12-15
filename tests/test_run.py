@@ -28,7 +28,7 @@ def new_run() -> Path:
     run_dir = Path(tempfile.mkdtemp()) / "Acme_2026-12-10"
     run_dir.mkdir()
     touch(run_dir, "csf_intake", "ai_intake")
-    (run_dir / "ai_intake_Acme.json").write_text('{"ai_in_use": "none"}')
+    (run_dir / "ai_intake_Acme.json").write_text('{"ai_in_use": "none"}', encoding="utf-8")
     return run_dir
 
 
@@ -37,7 +37,7 @@ def touch(run_dir: Path, *kinds, later: float = 0) -> None:
         p = run_file(run_dir, k)
         p.parent.mkdir(parents=True, exist_ok=True)
         if not p.exists():
-            p.write_text("")
+            p.write_text("", encoding="utf-8")
         t = time.time() + later
         os.utime(p, (t, t))
 
@@ -89,6 +89,18 @@ class Status(unittest.TestCase):
         touch(run_dir, "filled_questionnaire", later=60)
         self.assertEqual(self.state(run_dir)["score"], "stale")
         self.assertEqual(run.first_open(run_dir)[1]["id"], "score")
+
+    def test_a_copied_run_folder_is_not_out_of_date(self):
+        run_dir = new_run()
+        touch(run_dir, "questionnaire", "prefill_note", "filled_questionnaire",
+              "csf_profile_draft", "ai_rmf_profile_draft")
+        ev = run.audit.begin(run.audit.run_log(run_dir), "score")       # the score step's audit line: its input's hash
+        ev.finish(inputs=[run_file(run_dir, "filled_questionnaire")],
+                  outputs=[run_file(run_dir, k) for k in ("csf_profile_draft", "ai_rmf_profile_draft")])
+        touch(run_dir, "filled_questionnaire", later=60)                 # a newer time, the same content (a copy)
+        self.assertEqual(self.state(run_dir)["score"], "done")
+        run_file(run_dir, "filled_questionnaire").write_text("changed", encoding="utf-8")
+        self.assertEqual(self.state(run_dir)["score"], "stale")          # the content changed: out of date
 
     def test_status_lines(self):
         run_dir = new_run()
@@ -167,6 +179,20 @@ class Intake(unittest.TestCase):
     def test_the_run_folder_from_the_intake_options(self):
         self.assertEqual(run.new_run_dir(["--org", "Acme Ltd", "--date", "2026-12-10", "--runs-dir", "/x"]),
                          Path("/x/Acme_Ltd_2026-12-10"))
+        self.assertEqual(run.new_run_dir(["--org=Acme Ltd", "--date=2026-12-10", "--runs-dir=/x"]),
+                         Path("/x/Acme_Ltd_2026-12-10"))
+
+    def test_a_failed_step_is_logged_as_an_error(self):
+        run_dir = new_run()
+
+        def fails(name, *args):
+            raise run.StepFailed(name)
+        with mock.patch.object(run, "script", fails), redirect_stdout(io.StringIO()), \
+                mock.patch("sys.stderr", io.StringIO()), self.assertRaises(SystemExit) as stop:
+            run.main(["next", str(run_dir), "--no-soa"])
+        self.assertNotEqual(stop.exception.code, 0)
+        last = run.json.loads(run.audit.run_log(run_dir).read_text(encoding="utf-8").splitlines()[-1])
+        self.assertEqual((last["step"], last["status"]), ("run", "error"))
 
 
 if __name__ == "__main__":

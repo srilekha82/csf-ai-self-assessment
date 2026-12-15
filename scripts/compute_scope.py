@@ -36,7 +36,7 @@ import audit  # noqa: E402
 
 def load_rules() -> dict:
     """scope_rules.json, checked: every state has a known question type, every function state exists."""
-    rules = json.loads(SCOPE_RULES.read_text())
+    rules = json.loads(SCOPE_RULES.read_text(encoding="utf-8"))
     states = rules["states"]
     bad = [n for n, s in states.items() if s["type"] not in SEVERITY_ORDER]
     bad += [s for s in rules["function_states"].values() if s not in states]
@@ -62,10 +62,10 @@ def main():
 
     rules = load_rules()
     rank = lambda state: SEVERITY_ORDER.index(rules["states"][state]["type"])  # noqa: E731
-    crosswalks = {c: json.loads((CROSSWALK_DIRS[CERT_FILES[c]] / CERT_FILES[c]).read_text()) for c in certs}
+    crosswalks = {c: json.loads((CROSSWALK_DIRS[CERT_FILES[c]] / CERT_FILES[c]).read_text(encoding="utf-8")) for c in certs}
 
     scope = []
-    for sub in json.loads(CSF_CORE.read_text())["subcategories"]:
+    for sub in json.loads(CSF_CORE.read_text(encoding="utf-8"))["subcategories"]:
         sid = sub["subcategory_id"]
         if sub["subcategory_text"].startswith("[Withdrawn"):
             continue
@@ -84,7 +84,7 @@ def main():
 
     scope.sort(key=lambda e: (CSF_FUNCTION_ORDER.get(e["subcategory_id"][:2], 99), e["subcategory_id"]))
     out = run_file(run_dir, "csf_scope")
-    out.write_text(json.dumps(scope, indent=2, ensure_ascii=False))
+    out.write_text(json.dumps(scope, indent=2, ensure_ascii=False), encoding="utf-8")
     counts = Counter(e["question_type"] for e in scope)
     summary = " | ".join(f"{t}: {counts.get(t, 0)}" for t in SEVERITY_ORDER)
     print(f"[compute_scope] {len(scope)} subcategories ({summary}) → {out}")

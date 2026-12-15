@@ -81,7 +81,7 @@ class Event:
             **extra,
         }
         base.mkdir(parents=True, exist_ok=True)
-        with open(self.log_path, "a") as f:
+        with open(self.log_path, "a", encoding="utf-8") as f:
             f.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
 
     def fail(self, message: str, inputs=(), outputs=()) -> None:
@@ -122,7 +122,7 @@ def write_once_record(log_dir, step: str, record: dict) -> Path:
     log_dir = Path(log_dir)
     log_dir.mkdir(parents=True, exist_ok=True)
     path = log_dir / f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')}_{step}.json"  # microseconds: no clash within a second
-    with open(path, "x") as f:  # "x": fails rather than overwrite
+    with open(path, "x", encoding="utf-8") as f:  # "x": fails rather than overwrite
         json.dump(record, f, indent=2, ensure_ascii=False)
     return path
 
@@ -142,7 +142,7 @@ def record_agent_output(*, log_path, log_dir, step: str, args: dict, file, valid
     ev = begin(log_path, step, {**args, "model": model, "session": session}, actor=decided_by)
     file = Path(file)
     try:
-        data = json.loads(file.read_text())
+        data = json.loads(file.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
         ev.fail(f"[{step}] ERROR: cannot read {file} as JSON: {e}")
 

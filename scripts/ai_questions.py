@@ -29,10 +29,10 @@ from ai_bank_common import area_roles, foundation_subcategories, load_json, row_
 import audit  # noqa: E402
 
 
-TEXT_LIMITS = json.loads(AI_QUESTION_RULES.read_text())["limits"]["text"]   # data/ai/question_rules.json
+TEXT_LIMITS = json.loads(AI_QUESTION_RULES.read_text(encoding="utf-8"))["limits"]["text"]   # data/ai/question_rules.json
 MIN_QUESTION_CHARS = TEXT_LIMITS["min_chars"]
 PLAYBOOK_REF = re.compile(rf"^((?:{'|'.join(AI_FUNCTION_ORDER)}) \d+\.\d+) [—–-] suggested action (\d+)$")
-SHEET_WORDS = json.loads(SHEET_SPECS.read_text())["review_words"]   # data/common/sheet_specs.json
+SHEET_WORDS = json.loads(SHEET_SPECS.read_text(encoding="utf-8"))["review_words"]   # data/common/sheet_specs.json
 WHOLE, STALE = SHEET_WORDS["whole_subcategory"], SHEET_WORDS["rows_changed"]
 
 
@@ -405,7 +405,7 @@ def assemble(gen1: Path, eval1: Path, gen2: Path | None, eval2: Path | None, out
         if sid in failing:
             entry["reasons"] = failing[sid]
         result[sid] = entry
-    out.write_text(json.dumps(result, indent=2, ensure_ascii=False))
+    out.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
     return f"{len(result)} subcategories: {len(result) - len(failing)} pass, {len(failing)} need human review → {out.name}"
 
 
@@ -434,7 +434,7 @@ def restamp_banks(stages: list[tuple[str, bool, str]]) -> tuple[str, bool]:
     for path in [ai_bank_path(b, AI_BANKS) for b in AI_QUESTION_BANKS] + [AI_BANK_EXTERNAL]:
         doc = load_json(path, path.name)
         doc["built_on"] = today
-        path.write_text(json.dumps(doc, indent=2, ensure_ascii=False))
+        path.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
     return f"all AI banks current: built_on set to {today}", False
 
 
@@ -462,7 +462,7 @@ def store_questions(data: dict, args, inp: dict) -> tuple[Path, str]:
     bank.update({"built_on": today,
                  "playbook_sha256_16": inp["core"]["source_sha256_16"]})
     bank.pop("summary", None)
-    path.write_text(json.dumps(bank, indent=2, ensure_ascii=False))
+    path.write_text(json.dumps(bank, indent=2, ensure_ascii=False), encoding="utf-8")
     review = sum(1 for e in bank["subcategories"].values() if e["status"] != "pass")
     questions = sum(len(e["questions"]) for e in bank["subcategories"].values())
     return path, (f"{args.bank} bank: recorded {len(data)} subcategories; bank has "
@@ -474,7 +474,7 @@ def store_questions(data: dict, args, inp: dict) -> tuple[Path, str]:
 def pilot_status(pilot_file: Path | None = None) -> tuple[bool, str]:
     """(current?, text) for the `pilot` stage: accepted, and the generator and evaluator prompts unchanged since."""
     pilot_file = pilot_file or AI_PILOT
-    pilot = json.loads(pilot_file.read_text()) if pilot_file.is_file() else None
+    pilot = json.loads(pilot_file.read_text(encoding="utf-8")) if pilot_file.is_file() else None
     if pilot is None:
         return False, "missing (run /build-ai-bank and review the pilot)"
     same = pilot["prompts"] == {p: audit.sha(REPO_ROOT / p) for p in AI_PROMPTS["questions"]}
@@ -493,5 +493,5 @@ def accept_pilot(note: str | None) -> str:
     prompts = AI_PROMPTS["questions"]
     AI_PILOT.write_text(json.dumps({
         "accepted_on": date.today().isoformat(), "note": note, "recorded": recorded,
-        "prompts": {p: audit.sha(REPO_ROOT / p) for p in prompts}}, indent=2, ensure_ascii=False))
+        "prompts": {p: audit.sha(REPO_ROOT / p) for p in prompts}}, indent=2, ensure_ascii=False), encoding="utf-8")
     return f"pilot accepted ({recorded}); the generator and evaluator prompts are now locked to this acceptance"

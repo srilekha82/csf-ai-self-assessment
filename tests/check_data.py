@@ -25,9 +25,9 @@ class Options(unittest.TestCase):
     def test_every_ai_area_is_reachable(self):
         # every AI area comes from a menu or ai_area_rules; automatic ones (always, any_ai) are never also on a menu.
         # A with-rule may add a menu item too (agents add MCP / tools, which can also be ticked).
-        areas = {a["id"] for a in json.loads(AI_AREAS.read_text())["ai_areas"]}
+        areas = {a["id"] for a in json.loads(AI_AREAS.read_text(encoding="utf-8"))["ai_areas"]}
         menu = {q["key"]: [o["value"] for o in q["options"]] for q in OPT.INTAKE_QUESTIONS}
-        r = json.loads(AI_SCOPE_RULES.read_text())["ai_area_rules"]
+        r = json.loads(AI_SCOPE_RULES.read_text(encoding="utf-8"))["ai_area_rules"]
         menus, auto = set(menu["ai_usage"]) | set(menu["ai_components"]), set(r["always"]) | set(r["any_ai"])
         added = {a for adds in list(r["with"].values()) + list(r["role"].values()) for a in adds}
         self.assertEqual(menus | auto | added, areas)
@@ -36,7 +36,7 @@ class Options(unittest.TestCase):
         self.assertTrue(set(r["with"]) <= areas)
 
     def test_client_roles_cover_every_answer_and_only_known_roles(self):
-        rules, qrules = json.loads(AI_SCOPE_RULES.read_text()), json.loads(OPT.AI_QUESTION_RULES.read_text())
+        rules, qrules = json.loads(AI_SCOPE_RULES.read_text(encoding="utf-8")), json.loads(OPT.AI_QUESTION_RULES.read_text(encoding="utf-8"))
         menu = {q["key"]: [o["value"] for o in q["options"]] for q in OPT.INTAKE_QUESTIONS}
         roles = {k: v for k, v in rules["client_roles"].items() if k != "description"}
         self.assertEqual(set(roles), set(menu["role"]) | {"none", "unsure"})
@@ -50,7 +50,7 @@ class Options(unittest.TestCase):
 class CommittedBanks(unittest.TestCase):
     def test_the_committed_banks_have_a_build_date_and_the_limits_exist(self):
         from config import METADATA, bank_path
-        limits = json.loads(METADATA.read_text())["question_banks"]
+        limits = json.loads(METADATA.read_text(encoding="utf-8"))["question_banks"]
         self.assertEqual(BA.bank_problems("finance", limits={"csf_max_age_days": 10**6, "ai_max_age_days": 10**6},
                                           csf_file=bank_path("finance")), [])
         self.assertTrue({"csf_max_age_days", "ai_max_age_days"} <= set(limits))
@@ -64,9 +64,9 @@ class AiAreasSpreadsheet(unittest.TestCase):
         S.import_sheet(S.load_spec("ai_areas"), xlsx, self.json, self.tmp / "audit.jsonl")
 
     def test_committed_json_is_the_import_of_the_committed_spreadsheet(self):
-        committed = json.loads(AI_AREAS.read_text())
+        committed = json.loads(AI_AREAS.read_text(encoding="utf-8"))
         self.assertEqual(committed["source_sha"], S.audit.sha(AI_AREAS_XLSX))
-        self.assertEqual(json.loads(self.json.read_text())["ai_areas"], committed["ai_areas"])
+        self.assertEqual(json.loads(self.json.read_text(encoding="utf-8"))["ai_areas"], committed["ai_areas"])
         ids = [a["id"] for a in committed["ai_areas"]]
         self.assertEqual(len(ids), len(set(ids)))
 
@@ -77,7 +77,7 @@ class QuestionnaireTemplate(unittest.TestCase):
     def test_the_template_matches_the_data(self):
         import openpyxl
         from openpyxl.utils.cell import range_boundaries
-        from config import AI_AREAS, AI_AREA_LABELS, AI_SYSTEMS_SHEET, QUESTIONNAIRE_TEMPLATE
+        from config import AI_AREAS, AI_SYSTEMS_SHEET, QUESTIONNAIRE_TEMPLATE
         wb = openpyxl.load_workbook(QUESTIONNAIRE_TEMPLATE)
         text = WQ.TEXT
         for framework, spec in WQ.FRAMEWORKS.items():
@@ -96,9 +96,9 @@ class QuestionnaireTemplate(unittest.TestCase):
             self.assertEqual(hidden, text["hidden_columns"], framework)
         self.assertEqual(wb[WQ.RUN_SHEET].sheet_state, "veryHidden")
         self.assertEqual(wb.sheetnames[0], WQ.README_SHEET)
-        inv = json.loads(AI_SYSTEMS_SHEET.read_text())
-        usage_areas = {a["id"] for a in json.loads(AI_AREAS.read_text())["ai_areas"] if a["kind"] == "usage"}
-        every_area = {a["id"] for a in json.loads(AI_AREAS.read_text())["ai_areas"]}
+        inv = json.loads(AI_SYSTEMS_SHEET.read_text(encoding="utf-8"))
+        usage_areas = {a["id"] for a in json.loads(AI_AREAS.read_text(encoding="utf-8"))["ai_areas"] if a["kind"] == "usage"}
+        every_area = {a["id"] for a in json.loads(AI_AREAS.read_text(encoding="utf-8"))["ai_areas"]}
         self.assertEqual(set(inv["areas"]), usage_areas)                 # the Area drop-down: every usage area
         reached = {a for v in inv["assets"].values() for a in v} | set(inv["always"]) | \
             {a for by in inv["reach"].values() for v in by.values() for a in v}
@@ -126,11 +126,11 @@ class QuestionnaireTemplate(unittest.TestCase):
         heads = {h for f in WQ.FRAMEWORKS for h in WQ.headers(f)} - set(text["hidden_columns"])
         self.assertEqual(sorted(heads - set(text["column_notes"])), [])
         self.assertTrue(all(v in text["column_notes"]["Status"] for v in text["status_values"]))
-        inv = json.loads(OPT.AI_SYSTEMS_SHEET.read_text())
+        inv = json.loads(OPT.AI_SYSTEMS_SHEET.read_text(encoding="utf-8"))
         self.assertEqual(set(text["readme"]["sheets"]), {s["sheet"] for s in WQ.FRAMEWORKS.values()} | {inv["sheet"]})
-        self.assertEqual(set(text["impact_columns"]), set(json.loads(OPT.AI_QUESTION_RULES.read_text())["definitions"]["impacts"]))
-        labels = json.loads(OPT.AI_AREA_LABELS.read_text())
-        self.assertEqual(set(labels["short_labels"]), {a["id"] for a in json.loads(AI_AREAS.read_text())["ai_areas"]})
+        self.assertEqual(set(text["impact_columns"]), set(json.loads(OPT.AI_QUESTION_RULES.read_text(encoding="utf-8"))["definitions"]["impacts"]))
+        labels = json.loads(OPT.AI_AREA_LABELS.read_text(encoding="utf-8"))
+        self.assertEqual(set(labels["short_labels"]), {a["id"] for a in json.loads(AI_AREAS.read_text(encoding="utf-8"))["ai_areas"]})
         self.assertTrue(set(labels.get("covered_elsewhere", {})) <= set(labels["short_labels"]))
         self.assertIn("Usage", text["readme"]["areas_intro"])
         self.assertIn("Component", text["readme"]["areas_intro"])
@@ -141,11 +141,11 @@ class SuggestedTeams(unittest.TestCase):
     from its own list of teams."""
 
     def test_every_category_has_known_teams(self):
-        st = json.loads(OPT.SUGGESTED_TEAMS.read_text())
+        st = json.loads(OPT.SUGGESTED_TEAMS.read_text(encoding="utf-8"))
         known = set(st["teams"])
-        csf = {sid.split("-")[0] for sec in OPT.SECTORS for sid in json.loads(OPT.bank_path(sec).read_text())["questions"]}
+        csf = {sid.split("-")[0] for sec in OPT.SECTORS for sid in json.loads(OPT.bank_path(sec).read_text(encoding="utf-8"))["questions"]}
         self.assertEqual(set(st["csf"]), csf)
-        ai = {s["subcategory_id"].rsplit(".", 1)[0] for f in json.loads(OPT.AI_CORE.read_text())["functions"] for s in f["subcategories"]}
+        ai = {s["subcategory_id"].rsplit(".", 1)[0] for f in json.loads(OPT.AI_CORE.read_text(encoding="utf-8"))["functions"] for s in f["subcategories"]}
         self.assertEqual(set(st["ai_rmf"]), ai)
         used = {t for v in [*st["csf"].values(), *st["ai_rmf"].values()] for t in v}
         self.assertTrue(used <= known, used - known)
@@ -160,13 +160,13 @@ class QuestionnaireRows(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.layout = json.loads(OPT.AI_QUESTIONNAIRE_ROWS.read_text())
-        cls.banks = {b: json.loads(OPT.ai_bank_path(b).read_text())["subcategories"] for b in OPT.AI_QUESTION_BANKS}
+        cls.layout = json.loads(OPT.AI_QUESTIONNAIRE_ROWS.read_text(encoding="utf-8"))
+        cls.banks = {b: json.loads(OPT.ai_bank_path(b).read_text(encoding="utf-8"))["subcategories"] for b in OPT.AI_QUESTION_BANKS}
 
     def test_every_ai_rmf_bank_question_is_accounted_for_once(self):
         layout, problems = self.layout["ai_rmf"], []
         self.assertEqual(set(layout), {s for b in self.banks.values() for s in b})
-        roles = set(json.loads(OPT.AI_QUESTION_RULES.read_text())["definitions"]["roles"]["kinds"])
+        roles = set(json.loads(OPT.AI_QUESTION_RULES.read_text(encoding="utf-8"))["definitions"]["roles"]["kinds"])
         for sid, spec in layout.items():
             qs = self.banks[spec["bank"]][sid]["questions"]
             used = [n for b in spec["bullets"] for n in b["from"]]
@@ -202,7 +202,7 @@ class QuestionnaireRows(unittest.TestCase):
         self.assertEqual(problems, [])
 
     def test_every_external_subcategory_has_a_row(self):
-        bank = json.loads(OPT.AI_BANK_EXTERNAL.read_text())["subcategories"]
+        bank = json.loads(OPT.AI_BANK_EXTERNAL.read_text(encoding="utf-8"))["subcategories"]
         layout = self.layout["external"]
         self.assertEqual(set(layout), set(bank))
         for sid, spec in layout.items():
@@ -211,10 +211,10 @@ class QuestionnaireRows(unittest.TestCase):
             self.assertTrue(spec["short_name"] and spec["question"] and spec["show"], sid)
 
     def test_every_csf_category_has_a_default_impact(self):
-        impacts = json.loads(OPT.CSF_CATEGORY_IMPACTS.read_text())["categories"]
-        known = set(json.loads(OPT.AI_QUESTION_RULES.read_text())["definitions"]["impacts"])
+        impacts = json.loads(OPT.CSF_CATEGORY_IMPACTS.read_text(encoding="utf-8"))["categories"]
+        known = set(json.loads(OPT.AI_QUESTION_RULES.read_text(encoding="utf-8"))["definitions"]["impacts"])
         cats = {sid.split("-")[0] for sec in OPT.SECTORS
-                for sid in json.loads(OPT.bank_path(sec).read_text())["questions"]}
+                for sid in json.loads(OPT.bank_path(sec).read_text(encoding="utf-8"))["questions"]}
         self.assertEqual(set(impacts), cats)
         self.assertTrue(all(v and set(v) <= known for v in impacts.values()))
 
@@ -233,7 +233,7 @@ class SoaTemplate(unittest.TestCase):
         import openpyxl
         from openpyxl.utils.cell import range_boundaries
         from read_soa import annex_a_ids
-        rules = json.loads(OPT.PREFILL_RULES.read_text())["soa"]
+        rules = json.loads(OPT.PREFILL_RULES.read_text(encoding="utf-8"))["soa"]
         ws = openpyxl.load_workbook(OPT.SOA_TEMPLATE)[rules["sheet"]]
         heads = [c.value for c in ws[rules["header_row"]]]
         self.assertEqual(heads, list(rules["columns"].values()))
@@ -253,13 +253,13 @@ class PrefillRules(unittest.TestCase):
     column a person picks), and the status whose controls share one line is one an SoA can give."""
 
     def setUp(self):
-        self.rules = json.loads(OPT.PREFILL_RULES.read_text())
+        self.rules = json.loads(OPT.PREFILL_RULES.read_text(encoding="utf-8"))
 
     def test_only_how_who_and_evidence_are_ever_written(self):
         self.assertEqual(self.rules["columns"], {"how": "How you do it (process)", "who": "Who does it (team)",
                                                  "evidence": "Evidence (document / record)"})
         self.assertNotIn("Status", self.rules["columns"].values())
-        client = json.loads(OPT.QUESTIONNAIRE_TEXT.read_text())["client_columns"]
+        client = json.loads(OPT.QUESTIONNAIRE_TEXT.read_text(encoding="utf-8"))["client_columns"]
         self.assertTrue(set(self.rules["columns"].values()) <= set(client))
 
     def test_the_collapsed_status_is_an_soa_status(self):
@@ -272,7 +272,7 @@ class DependencyTree(unittest.TestCase):
         (record_dependencies.py check)."""
         import dependencies
         from config import ROADMAP_RULES
-        rules = json.loads(ROADMAP_RULES.read_text())["dependency_rules"]
+        rules = json.loads(ROADMAP_RULES.read_text(encoding="utf-8"))["dependency_rules"]
         self.assertEqual(dependencies.check(dependencies.load(), rules), [])
 
 
@@ -284,8 +284,8 @@ class ProfileTemplateOutcomes(unittest.TestCase):
         import openpyxl
         core = {
             "csf": ({x["subcategory_id"]: x["subcategory_text"]
-                     for x in json.loads(OPT.CSF_CORE.read_text())["subcategories"]}, "CSF Outcome Description"),
-            "ai_rmf": ({x["subcategory_id"]: x["outcome"] for f in json.loads(OPT.AI_CORE.read_text())["functions"]
+                     for x in json.loads(OPT.CSF_CORE.read_text(encoding="utf-8"))["subcategories"]}, "CSF Outcome Description"),
+            "ai_rmf": ({x["subcategory_id"]: x["outcome"] for f in json.loads(OPT.AI_CORE.read_text(encoding="utf-8"))["functions"]
                         for x in f["subcategories"]}, "Outcome Description"),
         }
         for spec, (texts, header) in core.items():

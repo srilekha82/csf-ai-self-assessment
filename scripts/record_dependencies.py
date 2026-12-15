@@ -53,11 +53,11 @@ REVIEW = "needs_human_review"
 
 
 def rules() -> dict:
-    return json.loads(config.ROADMAP_RULES.read_text())["dependency_rules"]
+    return json.loads(config.ROADMAP_RULES.read_text(encoding="utf-8"))["dependency_rules"]
 
 
 def read_json(path) -> dict:
-    return json.loads(Path(path).read_text())
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def drafter_input(framework: str) -> dict:
@@ -129,7 +129,7 @@ def record(framework: str, links_file: Path, evaluation: Path | None, force: boo
         doc = {"description": spec["json_description"], "source": old.get("source"),
                "source_sha": old.get("source_sha"), "links": kept + out}
         config.DEPENDENCIES_DRAFT.parent.mkdir(parents=True, exist_ok=True)
-        config.DEPENDENCIES_DRAFT.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+        config.DEPENDENCIES_DRAFT.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         sheet_io.export_sheet(spec, config.DEPENDENCIES_XLSX, config.DEPENDENCIES_DRAFT, LOG, force)
         return config.DEPENDENCIES_DRAFT, line
 
@@ -212,7 +212,7 @@ def check(draft: bool) -> int:
 
 def accept() -> None:
     ev = audit.begin(LOG, "accept_dependencies", {}, actor="human")
-    spec = sheet_io.load_spec("dependencies")
+    sheet_io.load_spec("dependencies")   # exits if the sheet spec is missing
     current, why = sheet_io.sheet_status("dependencies", config.DEPENDENCIES_XLSX, config.DEPENDENCIES_DRAFT)
     if not current:
         ev.fail(f"[record_dependencies] ERROR: the review sheet is {why}")
@@ -230,7 +230,7 @@ def accept() -> None:
         out.append(link)
     doc = read_json(config.DEPENDENCIES)
     doc["links"] = out
-    config.DEPENDENCIES.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+    config.DEPENDENCIES.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     counts = {}
     for x in out:
         key = f"{x['framework']} {x['level']} {x['strength']} {x['basis']}"
@@ -268,7 +268,7 @@ def main(argv=None):
         config.DEPENDENCY_WORK.mkdir(parents=True, exist_ok=True)
         out = config.DEPENDENCY_WORK / f"input_{args.framework}.json"
         doc = drafter_input(args.framework)
-        out.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+        out.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         unheld = [n for n, s in doc["sources"].items() if not s["held"]]
         line = (f"{out.name}: {len(doc['subcategories'])} subcategories, sources {sorted(doc['sources'])}"
                 + (f"; not held: {unheld}" if unheld else ""))

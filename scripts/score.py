@@ -52,6 +52,7 @@ the drafts were made (score again). Every refusal is in the run's audit.jsonl.
 
 import argparse
 import json
+import os
 import re
 import shutil
 import sys
@@ -63,7 +64,8 @@ from openpyxl.styles import PatternFill
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (QUESTIONNAIRE_LAYOUT, AI_AREA_LABELS, AI_AREAS, AI_SYSTEMS_SHEET, CSF_CROSSWALKS, DEPENDENCIES,  # noqa: E402
                     PROFILE_SHEETS, PROFILE_TEMPLATES, REPORT_STYLE, SCORING_RULES, run_file)
-from check_answers import NA, PROMPTS, TEXT, text  # noqa: E402
+from cells import put_text, run_folder, text  # noqa: E402
+from check_answers import NA, PROMPTS, TEXT  # noqa: E402
 import ai_priority  # noqa: E402
 import audit  # noqa: E402
 import dependencies as D  # noqa: E402
@@ -83,7 +85,7 @@ AREAS_IN_REASON = re.compile(r"; areas (.+)$")       # pick_questions.py: "Picke
 
 
 def load(path: Path):
-    return json.loads(path.read_text()) if path.is_file() else None
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
 
 def numbered(control: str) -> tuple:
@@ -210,7 +212,7 @@ def row_priority(row: dict, answer: dict, intake: dict, rules: dict, ai: dict | 
     usages: the AI usages behind the priority ({name, reason, area}), for the report's window."""
     impacts = row_impacts(answer, blank_impacts(row.get("impact"), intake, rules))
     if ai:
-        level, why = ai_priority.outcome_level(row["subcategories"], impacts, ai["usages"], ai["ctx"])
+        level, why = ai_priority.outcome_level(row["subcategories"], impacts, ai["usages"], ai["ctx"], ai.get("rules"))
         if level:
             reasons = ai_why(why, rules["texts"])
             return level, [t for t, _ in reasons], [u for _, u in reasons]
@@ -287,7 +289,7 @@ def plan_priorities(run: dict, kind: str) -> dict:
     framework = "csf" if kind == "csf" else "ai_rmf"
     gov_functions = rules["priority"]["governance"]["functions"][framework]
     ai = run["ai"] if kind == "ai" else None
-    out, levels, governed, na = {}, {}, {}, set()
+    out, levels, governed = {}, {}, {}
     for rid in run["rows"][kind]:
         got = scored_row(run, kind, rid)
         if not got:
@@ -356,7 +358,7 @@ class Profile:
         if n is None:
             return False
         for key, value in values.items():
-            self.ws.cell(n, self.cols[key]).value = value if value not in ("", None) else None
+            put_text(self.ws.cell(n, self.cols[key]), value)
         if fill:
             self.ws.cell(n, self.cols["status"]).fill = PatternFill("solid", start_color=fill, end_color=fill)
         return True
@@ -364,20 +366,20 @@ class Profile:
 
 def load_run(run_dir: Path, book: Path) -> dict:
     """Everything one scoring run reads: the rules, the run's files, the answers and the AI systems' levels."""
-    rules, style = json.loads(SCORING_RULES.read_text()), json.loads(REPORT_STYLE.read_text())
+    rules, style = json.loads(SCORING_RULES.read_text(encoding="utf-8")), json.loads(REPORT_STYLE.read_text(encoding="utf-8"))
     intake = load(run_file(run_dir, "csf_intake")) or {}
     ai_intake = load(run_file(run_dir, "ai_intake")) or {}
     rows = {k: {r["row_id"]: r for r in (load(run_file(run_dir, f)) or [])} for k, f in ROWS.items()}
     soa_doc = load(run_file(run_dir, "soa_parsed"))
-    crosswalk = {"iso27001": json.loads((CROSSWALKS / "olir_iso27001.json").read_text())["csf_to_controls"]}
-    crosswalk["pci"] = json.loads((CROSSWALKS / "olir_pcidss.json").read_text())["csf_to_controls"] \
+    crosswalk = {"iso27001": json.loads((CROSSWALKS / "olir_iso27001.json").read_text(encoding="utf-8"))["csf_to_controls"]}
+    crosswalk["pci"] = json.loads((CROSSWALKS / "olir_pcidss.json").read_text(encoding="utf-8"))["csf_to_controls"] \
         if "pci_dss" in intake.get("certs", []) else None
     wb = openpyxl.load_workbook(book)
-    inventory = json.loads(SYSTEMS_SHEET.read_text())
-    usages = read_usages(wb, inventory, json.loads(AREA_LABELS.read_text())["labels"])
+    inventory = json.loads(SYSTEMS_SHEET.read_text(encoding="utf-8"))
+    usages = read_usages(wb, inventory, json.loads(AREA_LABELS.read_text(encoding="utf-8"))["labels"])
     ai = None
     if ai_intake.get("ai_in_use") in rules["priority"]["ai_systems_when"] and rows["ai"] and usages:
-        ai = {"usages": usages, "ctx": ai_priority.mapping_context()}
+        ai = {"usages": usages, "ctx": ai_priority.mapping_context(), "rules": ai_priority.load_rules()}
     inputs = [book, *(run_file(run_dir, k) for k in (*ROWS.values(), "csf_scope", "ai_scope", "csf_intake",
                                                         "ai_intake", "soa_parsed", "prefill_cells")),
               SCORING_RULES, REPORT_STYLE, SYSTEMS_SHEET, AREAS, DEPENDENCY_TREE]
@@ -390,7 +392,7 @@ def load_run(run_dir: Path, book: Path) -> dict:
         "answers": {k: read_sheet(wb, title) for k, title in SHEETS.items()}, "ai": ai,
         "links": D.load(DEPENDENCY_TREE),
         "usages": usages, "inventory": inventory, "area_names": inventory["areas"],
-        "threats": {a["id"]: a.get("threat", "") for a in json.loads(AREAS.read_text())["ai_areas"]},
+        "threats": {a["id"]: a.get("threat", "") for a in json.loads(AREAS.read_text(encoding="utf-8"))["ai_areas"]},
         "fills": {k: v.lstrip("#") for k, v in style["review_fills"].items()}, "inputs": inputs,
         "note": {"csf": {"scored": 0, "na": 0, "lowered": [], "review": [], "missing": [], "priority": {}},
                  "ai": {"scored": 0, "na": 0, "lowered": [], "review": [], "missing": [], "priority": {},
@@ -594,10 +596,10 @@ def score(run_dir: Path, book: Path) -> tuple[dict, list[Path], list[Path]]:
     has_ai = run["ai_intake"].get("ai_in_use") in run["rules"]["priority"]["ai_systems_when"]
     usage = {"ai_usage": {"listed": len({u["name"] for u in run["usages"]})}} if has_ai else {}
     data_path.write_text(json.dumps({"filled_questionnaire": {"name": book.name, "sha": audit.sha(book)},
-                                     **run["data"], **usage}, indent=2, ensure_ascii=False) + "\n")
+                                     **run["data"], **usage}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     note_path = run_file(run_dir, "score_note")
     note_path.write_text(score_note(run["note"], outputs, run["rules"]["priority"]["levels"],
-                                    run["texts"]["usage_listed_note"] if usage and not usage["ai_usage"]["listed"] else ""))
+                                    run["texts"]["usage_listed_note"] if usage and not usage["ai_usage"]["listed"] else ""), encoding="utf-8")
     return run["note"], [x for x in run["inputs"] if x.is_file()], [*outputs, data_path, note_path]
 
 
@@ -632,15 +634,23 @@ def accept(run_dir: Path) -> None:
     missing = [d.name for d in (*(d for d, _ in pairs), data_draft) if not d.is_file()]
     if missing:
         ev.fail(f"[score] ERROR: {', '.join(missing)} not found. Run score.py {run_dir} first.")
-    data = json.loads(data_draft.read_text())
+    data = json.loads(data_draft.read_text(encoding="utf-8"))
     book = run_file(run_dir, "filled_questionnaire")
     if audit.sha(book) != data["filled_questionnaire"]["sha"]:
         ev.fail(f"[score] ERROR: {book.name} changed after the drafts were made. Run score.py {run_dir} again and "
                 "review the new drafts before accepting.")
+    # Every final file is written under a temporary name first, then all are renamed into place, profile_data.json
+    # last: a failure part-way leaves no half-written file, and the reports refuse profiles it does not match.
+    temps = []
     for draft, final in pairs:
-        shutil.copy(draft, final)
-    data["profiles"] = {final.name: audit.sha(final) for _, final in pairs}
-    data_final.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+        tmp = final.with_name(final.name + ".tmp")
+        shutil.copy(draft, tmp)
+        temps.append((tmp, final))
+    data["profiles"] = {final.name: audit.sha(tmp) for tmp, final in temps}
+    tmp_data = data_final.with_name(data_final.name + ".tmp")
+    tmp_data.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    for tmp, final in [*temps, (tmp_data, data_final)]:
+        os.replace(tmp, final)
     outputs = [*(f for _, f in pairs), data_final]
     ev.finish(inputs=[*(d for d, _ in pairs), data_draft, book], outputs=outputs, detail="drafts accepted")
     print(f"[score] accepted: {', '.join(f.name for f in outputs)} in {run_dir}")
@@ -664,10 +674,10 @@ def main(argv=None):
     if not book.is_file():
         ev.fail(f"[score] ERROR: {book} not found: check the answers first (check_answers.py; /score runs it).")
     wb = openpyxl.load_workbook(book)
-    run = dict(r[:2] for r in wb[RUN_SHEET].iter_rows(values_only=True)) if RUN_SHEET in wb.sheetnames else {}
-    if run.get("run_folder") != run_dir.name:
+    named = run_folder(wb, RUN_SHEET)
+    if named != run_dir.name:
         ev.fail(f"[score] ERROR: {book.name} is not this run's questionnaire (its Run sheet names "
-                f"{run.get('run_folder')!r}, not {run_dir.name!r}). Nothing written.")
+                f"{named!r}, not {run_dir.name!r}). Nothing written.")
     bad = sum(text(r.get(STATUS)) not in TEXT["status_values"]
               for t in SHEETS.values() for r in read_sheet(wb, t).values())
     if bad:

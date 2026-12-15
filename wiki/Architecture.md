@@ -1,6 +1,6 @@
 # Architecture
 
-Covers: `DESIGN_RULES.md` (principles), `scripts/config.py`
+Covers: `DESIGN_RULES.md` (principles), `scripts/config.py`, `scripts/cells.py`
 
 The big picture: how bank building and client runs fit, and the principles every part follows. The rules themselves
 are in [`DESIGN_RULES.md`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/DESIGN_RULES.md); this page
@@ -75,7 +75,9 @@ Each is a rule in `DESIGN_RULES.md`; this is the one-line why.
 6. **Everything is audited** through one helper, `scripts/audit.py` ([Audit and traceability](Audit-and-traceability.md)).
 7. **Policy lives in data files,** not code: changing a rule is a JSON edit; paths and shared lists come from
    `scripts/config.py`, once. Spreadsheet layouts live in `templates/`.
-8. **Few scripts, one job each;** shared logic is imported, not copied.
+8. **Few scripts, one job each;** shared logic is imported, not copied. The client's workbooks are read and written
+   through `scripts/cells.py`: a cell as text, the run a workbook belongs to, and text written so Excel never runs it
+   as a formula. Every text file is read and written as UTF-8.
 9. **Handoff by files:** each step reads and writes a validated file and passes paths; temporary files go in a
    gitignored `work/` folder.
 10. **Prompts stand alone;** shared definitions reach agents through the files scripts prepare.

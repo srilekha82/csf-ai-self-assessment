@@ -59,7 +59,7 @@ import audit  # noqa: E402
 FRAMEWORKS = {k: {"sheet": QUESTIONNAIRE_LAYOUT["sheets"][k], "order": order}
               for k, order in (("csf", CSF_FUNCTION_ORDER), ("ai", AI_FUNCTION_ORDER), ("external", CSF_FUNCTION_ORDER))}
 HEADER_ROW = QUESTIONNAIRE_LAYOUT["header_row"]   # row 1 of a question sheet is the instructions, one bullet a line (questionnaire_text.json), row 2 the headers
-TEXT = json.loads(QUESTIONNAIRE_TEXT.read_text())
+TEXT = json.loads(QUESTIONNAIRE_TEXT.read_text(encoding="utf-8"))
 README_SHEET, RUN_SHEET = QUESTIONNAIRE_LAYOUT["readme_sheet"], QUESTIONNAIRE_LAYOUT["run_sheet"]
 WRAP = Alignment(wrap_text=True, vertical="top")
 
@@ -82,7 +82,7 @@ def suggested_team(framework: str, row: dict, builds: bool) -> str:
     """The Suggested team for a row (suggested_teams.json): by CSF category on the CSF and External AI sheets, by AI
     RMF category (of its first subcategory) on the AI RMF sheet; for a client that does not build AI, a team it is
     unlikely to have is replaced (not_building). Blank if the category has no entry."""
-    teams = json.loads(SUGGESTED_TEAMS.read_text())
+    teams = json.loads(SUGGESTED_TEAMS.read_text(encoding="utf-8"))
     sid = (row.get("subcategories") or [row.get("row_id", "")])[0]
     found = teams["ai_rmf"].get(sid.rsplit(".", 1)[0], []) if framework == "ai" else teams["csf"].get(sid.split("-")[0], [])
     if not builds:
@@ -139,7 +139,7 @@ def guide(ws, columns: dict, no_ai: bool = False) -> None:
 
 
 def load(path: Path):
-    return json.loads(path.read_text()) if path.is_file() else None
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
 
 def built_for(run_dir: Path) -> str:
@@ -147,7 +147,7 @@ def built_for(run_dir: Path) -> str:
     csf, ai = load(run_file(run_dir, "csf_intake")), load(run_file(run_dir, "ai_intake"))
     if not csf and not ai:
         return ""
-    t, labels = TEXT["readme"], json.loads(AI_AREA_LABELS.read_text())["short_labels"]
+    t, labels = TEXT["readme"], json.loads(AI_AREA_LABELS.read_text(encoding="utf-8"))["short_labels"]
     ai = ai or {}
     use = ai.get("ai_in_use", "unsure")
     ai_text = t["ai_in_use"][use].format(role=t["roles"].get(ai.get("role"), ""),
@@ -185,11 +185,11 @@ def fill_readme(wb, run_dir: Path, framework: str, rows: list[dict]) -> None:
                     if spec["sheet"] in wb.sheetnames and wb[spec["sheet"]].sheet_state == "visible"]
     columns = [h for c in TEXT["visible_columns"] for h in ([*labels_shown] if c == "{label}" else [c])]
     lines += [(), (t["columns_heading"],), *[(h, TEXT["column_notes"][h]) for h in columns if h in TEXT["column_notes"]]]
-    areas = json.loads(AI_AREAS.read_text())["ai_areas"]
+    areas = json.loads(AI_AREAS.read_text(encoding="utf-8"))["ai_areas"]
     mine = set() if usage is None else ({a["id"] for a in areas} if usage.get("ai_in_use") == "unsure"
                                         else set(usage.get("ai_areas") or []))
     if mine:
-        labels = json.loads(AI_AREA_LABELS.read_text())
+        labels = json.loads(AI_AREA_LABELS.read_text(encoding="utf-8"))
         elsewhere = labels.get("covered_elsewhere", {})
         lines += [(), (t["areas_heading"],), (t["areas_intro"],), tuple(t["areas_columns"])]
         impact, org = TEXT["impact_columns"], labels["organisation_legend"]
@@ -225,7 +225,7 @@ def fill_run(wb, run_dir: Path) -> None:
 
 def show_inventory(wb, rows: list[dict]) -> str:
     """Show the AI usage sheet only when the inventory question is asked, with its worked example row."""
-    inv = json.loads(AI_SYSTEMS_SHEET.read_text())
+    inv = json.loads(AI_SYSTEMS_SHEET.read_text(encoding="utf-8"))
     ws = wb[inv["sheet"]]
     if not any(inv["subcategory"] in r.get("subcategories", []) for r in rows):
         ws.sheet_state = "veryHidden"
@@ -244,7 +244,7 @@ def main():
     parser.add_argument("output", help="the questionnaire xlsx")
     parser.add_argument("--framework", choices=list(FRAMEWORKS), default="csf")
     args = parser.parse_args()
-    rows = json.loads(Path(args.rows).read_text())
+    rows = json.loads(Path(args.rows).read_text(encoding="utf-8"))
     for n, r in enumerate(rows):
         r["_order"] = n                      # the picker's order within a function
     outpath = Path(args.output)

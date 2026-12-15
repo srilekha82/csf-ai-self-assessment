@@ -38,18 +38,15 @@ sys.path.insert(0, str(Path(__file__).parent))
 from config import (AI_SYSTEMS_SHEET, QUESTIONNAIRE_LAYOUT, PREFILL_RULES, QUESTIONNAIRE_TEXT, SCORING_RULES,  # noqa: E402
                     run_file)
 import audit  # noqa: E402
+from cells import run_folder, text  # noqa: E402,F401  (score.py imports text from here)
 
-TEXT = json.loads(QUESTIONNAIRE_TEXT.read_text())
+TEXT = json.loads(QUESTIONNAIRE_TEXT.read_text(encoding="utf-8"))
 RULES, PROBLEMS = TEXT["follow_up"], TEXT["follow_up"]["problems"]
-PROMPTS = tuple(json.loads(PREFILL_RULES.read_text())["shading"]["prompt_starts"])
+PROMPTS = tuple(json.loads(PREFILL_RULES.read_text(encoding="utf-8"))["shading"]["prompt_starts"])
 SHEETS = tuple(QUESTIONNAIRE_LAYOUT["sheets"].values())
 HEADER_ROW, RUN_SHEET, NA = QUESTIONNAIRE_LAYOUT["header_row"], QUESTIONNAIRE_LAYOUT["run_sheet"], QUESTIONNAIRE_LAYOUT["not_applicable"]
 STATUS, HOW, TEAM, EVIDENCE = (QUESTIONNAIRE_LAYOUT["columns"][k] for k in ("status", "how", "team", "evidence"))
 IMPACTS = [f"{name} impact (Yes/No)" for name in TEXT["impact_columns"].values()]
-
-
-def text(value) -> str:
-    return str(value).strip() if value is not None else ""
 
 
 def answered(how) -> bool:
@@ -98,9 +95,9 @@ def check(wb) -> tuple[int, int, dict]:
 
 def check_usage(wb, ai_intake: dict) -> list[str]:
     """The AI usage sheet's problems (the module header), as lines for follow_up.md; [] when it is not asked."""
-    if ai_intake.get("ai_in_use") not in json.loads(SCORING_RULES.read_text())["priority"]["ai_systems_when"]:
+    if ai_intake.get("ai_in_use") not in json.loads(SCORING_RULES.read_text(encoding="utf-8"))["priority"]["ai_systems_when"]:
         return []
-    inv, texts = json.loads(AI_SYSTEMS_SHEET.read_text()), TEXT["follow_up"]["usage"]
+    inv, texts = json.loads(AI_SYSTEMS_SHEET.read_text(encoding="utf-8")), TEXT["follow_up"]["usage"]
     legacy = inv.get("legacy", {})
     title = inv["sheet"] if inv["sheet"] in wb.sheetnames else legacy.get("sheet")
     if title not in wb.sheetnames or wb[title].sheet_state != "visible":
@@ -162,12 +159,12 @@ def main():
     if not book.is_file():
         ev.fail(f"[check_answers] ERROR: {book} not found.")
     wb = openpyxl.load_workbook(book, read_only=True)
-    run = dict(r[:2] for r in wb[RUN_SHEET].iter_rows(values_only=True)) if RUN_SHEET in wb.sheetnames else {}
-    if run.get("run_folder") != run_dir.name:
+    named = run_folder(wb, RUN_SHEET)
+    if named != run_dir.name:
         ev.fail(f"[check_answers] ERROR: {book.name} is not this run's questionnaire (its Run sheet names "
-                f"{run.get('run_folder')!r}, not {run_dir.name!r}). Nothing written.")
+                f"{named!r}, not {run_dir.name!r}). Nothing written.")
     total, unscorable, follow = check(wb)
-    usage = check_usage(wb, json.loads(run_file(run_dir, "ai_intake").read_text())
+    usage = check_usage(wb, json.loads(run_file(run_dir, "ai_intake").read_text(encoding="utf-8"))
                         if run_file(run_dir, "ai_intake").is_file() else {})
     counts = {}
     for rows in follow.values():
@@ -176,7 +173,7 @@ def main():
                 key = f.split(":")[0]
                 counts[key] = counts.get(key, 0) + 1
     out = run_file(run_dir, "follow_up")
-    out.write_text(note(book, total, follow, usage))
+    out.write_text(note(book, total, follow, usage), encoding="utf-8")
     todo = sum(map(len, follow.values()))
     detail = f"{total} rows: {total - todo} complete, {todo} to follow up" + \
         (f" ({', '.join(f'{n} {k.lower()}' for k, n in counts.items())})" if counts else "") + \

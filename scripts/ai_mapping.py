@@ -29,7 +29,7 @@ import audit  # noqa: E402
 
 
 DRAFT_FIELDS = ("function", "subcategory", "why", "also_covers")   # a row as the drafter writes it
-SHEET_WORDS = json.loads(SHEET_SPECS.read_text())["review_words"]   # data/common/sheet_specs.json
+SHEET_WORDS = json.loads(SHEET_SPECS.read_text(encoding="utf-8"))["review_words"]   # data/common/sheet_specs.json
 
 
 def draft_of(area_id: str, rows: list, no_question: list) -> dict:
@@ -244,7 +244,7 @@ def store_mapping(data, inp, m: dict, review) -> tuple[Path, str]:
         "rows": rows, "no_question": no_question, **({"missing": missing} if missing else {}),
         **({"notes": notes} if notes else {}), **({"removed_by_human": removed} if removed else {})}
     doc["areas"] = {a: doc["areas"][a] for a in m["areas"] if a in doc["areas"]}   # ai_areas.json order
-    AI_MAPPING.write_text(json.dumps(doc, indent=2, ensure_ascii=False))
+    AI_MAPPING.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
     review_n = sum(1 for r in rows if r["status"] != "pass")
     reached, unreached = mapping_coverage(doc, inp, m["rules"])
     return AI_MAPPING, (f"{data['area']}: {len(rows)} rows ({review_n} need human review"
@@ -340,7 +340,7 @@ def revalidate(inp: dict, m: dict) -> tuple[dict, list[str], int]:
         entry["inputs"] = mapping_input_hashes(inp, area_id)
         cleared += 1
     if cleared:
-        AI_MAPPING.write_text(json.dumps(doc, indent=2, ensure_ascii=False))
+        AI_MAPPING.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
     return doc, lines, cleared
 
 
@@ -512,12 +512,12 @@ def mapping_problems(doc: dict | None) -> tuple[list[str], list[str]]:
 def mapping_status(mapping_file: Path | None = None, accepted_file: Path | None = None) -> tuple[bool, str]:
     """(current?, text) for the `mapping` stage: complete, current, reviewed and accepted as it is now."""
     mapping_file, accepted_file = mapping_file or AI_MAPPING, accepted_file or AI_MAPPING_ACCEPTED
-    doc = json.loads(mapping_file.read_text()) if mapping_file.is_file() else None
+    doc = json.loads(mapping_file.read_text(encoding="utf-8")) if mapping_file.is_file() else None
     problems, unreached = mapping_problems(doc)
     tail = f"; {len(unreached)} subcategories reached by no area" if doc else ""
     if problems:
         return False, "; ".join(problems) + tail
-    accepted = json.loads(accepted_file.read_text()) if accepted_file.is_file() else None
+    accepted = json.loads(accepted_file.read_text(encoding="utf-8")) if accepted_file.is_file() else None
     if accepted is None:
         return False, f"not accepted (review {AI_MAPPING_XLSX.name}, then record_bank.py ai-accept-mapping){tail}"
     if accepted["mapping_sha"] != mapping_hash(doc):
@@ -527,13 +527,13 @@ def mapping_status(mapping_file: Path | None = None, accepted_file: Path | None 
 
 def accept_mapping(note: str | None) -> str:
     """Record that the user accepted the mapping as it is now."""
-    doc = json.loads(AI_MAPPING.read_text()) if AI_MAPPING.is_file() else None
+    doc = json.loads(AI_MAPPING.read_text(encoding="utf-8")) if AI_MAPPING.is_file() else None
     problems, unreached = mapping_problems(doc)
     if problems:
         sys.exit("[record_bank] ERROR: the mapping cannot be accepted yet:\n  - " + "\n  - ".join(problems))
     rows = sum(len(e["rows"]) for e in doc["areas"].values())
     AI_MAPPING_ACCEPTED.write_text(json.dumps({
         "accepted_on": date.today().isoformat(), "note": note, "areas": len(doc["areas"]), "rows": rows,
-        "unreached": unreached, "mapping_sha": mapping_hash(doc)}, indent=2, ensure_ascii=False))
+        "unreached": unreached, "mapping_sha": mapping_hash(doc)}, indent=2, ensure_ascii=False), encoding="utf-8")
     return (f"mapping accepted ({len(doc['areas'])} areas, {rows} rows"
             + (f"; reached by no area: {', '.join(unreached)}" if unreached else "") + ")")

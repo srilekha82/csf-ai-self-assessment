@@ -46,9 +46,9 @@ from ai_questions import question_context  # noqa: E402
 def load_rules() -> dict:
     """The AI usage priority rules (scoring_rules.json priority.ai_systems), checked against the AI usage sheet's
     bands, the current layout's and the legacy one's, so the two files cannot drift apart."""
-    p = json.loads(SCORING_RULES.read_text())["priority"]
+    p = json.loads(SCORING_RULES.read_text(encoding="utf-8"))["priority"]
     ai = p["ai_systems"]
-    sheet = json.loads(AI_SYSTEMS_SHEET.read_text())
+    sheet = json.loads(AI_SYSTEMS_SHEET.read_text(encoding="utf-8"))
     bands = {"current": sheet["criticality"], "legacy": sheet.get("legacy", {}).get("criticality", {})}
     every = {h: b for layout in bands.values() for h, b in layout.items()}
     if set(ai["band_levels"]) != set(every) or any(len(ai["band_levels"][h]) != len(b) for h, b in every.items()):

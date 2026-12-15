@@ -18,7 +18,7 @@ from config import AI_CORE, REPO_ROOT  # noqa: E402
 
 def load_json(path: Path, what: str):
     try:
-        return json.loads(Path(path).read_text())
+        return json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
         sys.exit(f"[ai_bank] ERROR: cannot read {what} ({path}): {e}")
 

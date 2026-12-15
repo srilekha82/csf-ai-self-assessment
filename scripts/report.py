@@ -155,7 +155,7 @@ def spider_svg(values: list, empty: list, colours: dict, legend: str, rules: dic
     style, texts = rules["style"], rules["roadmap"]["texts"]
     sc, tc = style["spider_colours"], style["text_colours"]
     R, n = 150, len(values)
-    parts = [f'<svg viewBox="-320 -215 640 430" role="img" aria-label="spider chart" xmlns="http://www.w3.org/2000/svg">']
+    parts = ['<svg viewBox="-320 -215 640 430" role="img" aria-label="spider chart" xmlns="http://www.w3.org/2000/svg">']
     angles = [-math.pi / 2 + 2 * math.pi * i / max(n, 1) for i in range(n)]
     for lvl in range(1, 5):
         r = R * lvl / 4
@@ -476,7 +476,7 @@ def summary_table(counts: dict, names: dict, rules: dict) -> str:
         for p in rm["phases"]["order"]:
             n = counts[f][p["id"]]
             tds.append(f'<td class="num"><a href="{esc(names[f])}#{anchor("phase", p["id"])}">{n}</a></td>' if n
-                       else f'<td class="num muted">0</td>')
+                       else '<td class="num muted">0</td>')
         rows.append(f'<tr><td>{esc(rm["texts"]["framework"][f])}</td>{"".join(tds)}</tr>')
     return f'<table><tr><th>{esc(rm["texts"]["summary_columns"][0])}</th>{head}</tr>{"".join(rows)}</table>'
 
@@ -495,7 +495,7 @@ def style_block(rules: dict) -> str:
     tc, lc = s["text_colours"], s["level_colours"]
     root = (f':root {{ --font: {s["fonts"]["html"]}; --heading: {tc["heading"]}; --body: {tc["body"]}; '
             f'--muted: {tc["muted"]}; --level3: {lc["3"]}; }}\n')
-    return root + (TEMPLATES / "report.css").read_text()
+    return root + (TEMPLATES / "report.css").read_text(encoding="utf-8")
 
 
 # ── The run ─────────────────────────────────────────────────────────────────
@@ -543,16 +543,16 @@ def make_report(run_dir, rules: dict) -> dict:
         shutil.copy2(paths[f], out_dir / paths[f].name)
         written.append(out_dir / paths[f].name)
         cells = heatmap_cells(profiles[f])
-        page = fill((TEMPLATES / "framework.html").read_text(), **common,
+        page = fill((TEMPLATES / "framework.html").read_text(encoding="utf-8"), **common,
                     framework=esc(rm["texts"]["framework"][f]), hub=esc(names["hub"]), profile=esc(paths[f].name),
                     heatmap=heatmap_svg(profiles[f], cells, rules), function_legend=function_legend(profiles[f]),
                     share_legend=share_legend(profiles[f], rules), roadmap=roadmap_html(f, steps, rules),
-                    data=page_data(profiles[f], cells, plan_data(f, steps, rules), rules), script=(TEMPLATES / "report.js").read_text())
-        (out_dir / names[f]).write_text(page)
+                    data=page_data(profiles[f], cells, plan_data(f, steps, rules), rules), script=(TEMPLATES / "report.js").read_text(encoding="utf-8"))
+        (out_dir / names[f]).write_text(page, encoding="utf-8")
         written.append(out_dir / names[f])
 
     texts = rm["texts"]
-    hub = fill((TEMPLATES / "hub.html").read_text(), **common,
+    hub = fill((TEMPLATES / "hub.html").read_text(encoding="utf-8"), **common,
                spider_csf=spider_svg(*spider_values(profiles["csf"], "function"), spoke_colours(profiles["csf"], "function"),
                                      function_legend(profiles["csf"]), rules),
                spider_ai_rmf=spider_svg(*spider_values(profiles["ai_rmf"], "category"),
@@ -570,7 +570,7 @@ def make_report(run_dir, rules: dict) -> dict:
                roadmap_summary=summary_table(counts, names, rules),
                csf_report=esc(names["csf"]), ai_rmf_report=esc(names["ai_rmf"]),
                csf_profile=esc(paths["csf"].name), ai_rmf_profile=esc(paths["ai_rmf"].name))
-    (out_dir / names["hub"]).write_text(hub)
+    (out_dir / names["hub"]).write_text(hub, encoding="utf-8")
     written.append(out_dir / names["hub"])
     layouts = [TEMPLATES / n for n in ("hub.html", "framework.html", "report.js", "report.css")]
     return {"inputs": [*paths.values(), run_file(run_dir, "profile_data"), *layouts], "outputs": written, "hub": out_dir / names["hub"],

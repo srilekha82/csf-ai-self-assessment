@@ -131,7 +131,7 @@ def bank_path(sector: str, banks_dir: Path = CSF_BANKS) -> Path:
 
 # ── Shared lists (from the data files) ──────────────────────────────────────
 
-_common = json.loads(INTAKE_OPTIONS.read_text())
+_common = json.loads(INTAKE_OPTIONS.read_text(encoding="utf-8"))
 
 SECTORS = [d["value"] for d in _common["sectors"]]
 SECTOR_LABELS = {d["value"]: d["label"] for d in _common["sectors"]}
@@ -150,7 +150,7 @@ def org_slug(org: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "_", org.strip()).strip("_")
 
 
-QUESTIONNAIRE_LAYOUT = json.loads(QUESTIONNAIRE_TEXT.read_text())["layout"]   # sheet names, header row, columns
+QUESTIONNAIRE_LAYOUT = json.loads(QUESTIONNAIRE_TEXT.read_text(encoding="utf-8"))["layout"]   # sheet names, header row, columns
 
 RUN_FILES = {"csf_intake": "csf_intake_{org}.json", "ai_intake": "ai_intake_{org}.json",
              "questionnaire": "questionnaire_{org}.xlsx",
@@ -189,14 +189,14 @@ def load_csf_intake(run_dir) -> dict:
     path = run_file(run_dir, "csf_intake")
     if not path.is_file():
         raise SystemExit(f"ERROR: {path} not found. Run scripts/intake.py first (it records org, sector and certifications).")
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def _rank(order: list) -> dict:
     return {f: i for i, f in enumerate(order)}
 
 
-CSF_FUNCTION_ORDER = _rank(json.loads(SCOPE_RULES.read_text())["function_order"])          # GV, ID, ...
-_ai_rules = json.loads(AI_SCOPE_RULES.read_text())
+CSF_FUNCTION_ORDER = _rank(json.loads(SCOPE_RULES.read_text(encoding="utf-8"))["function_order"])          # GV, ID, ...
+_ai_rules = json.loads(AI_SCOPE_RULES.read_text(encoding="utf-8"))
 AI_FUNCTION_ORDER = _rank(_ai_rules["function_order"])        # GOVERN, MAP, ...
-AI_QUESTION_BANKS = tuple(json.loads(AI_QUESTION_RULES.read_text())["banks"])   # foundation, areas
+AI_QUESTION_BANKS = tuple(json.loads(AI_QUESTION_RULES.read_text(encoding="utf-8"))["banks"])   # foundation, areas
