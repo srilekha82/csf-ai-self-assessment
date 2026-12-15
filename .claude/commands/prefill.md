@@ -23,4 +23,5 @@ With a file:
 ## Done
 Tell the user the summary lines and where the questionnaire and `prefill_note.md` are: they check the light blue
 cells on the CSF sheet, then send the workbook to the teams (each can filter on Suggested team, or get its own copy).
-Once the teams have filled it, they run `/score <run_dir>`: it merges the copies, checks the answers and scores them.
+Once the teams have filled it (copies combined into one workbook by hand), they run `/score <run_dir>`: it checks the
+answers and scores them.

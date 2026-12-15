@@ -61,7 +61,7 @@ class Stand_in:
 
 
 def opts(**kw):
-    base = {"soa": None, "no_soa": True, "copies": [], "answered": False}
+    base = {"soa": None, "no_soa": True, "answered": False}
     return type("Opts", (), {**base, **kw})()
 
 
@@ -115,10 +115,10 @@ class Next(unittest.TestCase):
         self.assertEqual([c[0] for c in s.calls], [
             "check_bank_age.py", "compute_scope.py", "pick_questions.py", "write_questionnaire.py", "pick_questions.py",
             "write_questionnaire.py", "pick_questions.py", "write_questionnaire.py", "prefill.py"])
-        self.assertIn("Stopped at step 5, Teams fill the questionnaire", out)       # no copies: waits for the teams
+        self.assertIn("Stopped at step 5, Teams fill the questionnaire", out)       # not answered yet: waits for the teams
         s.calls.clear()
-        out = self.go(run_dir, s, copies=["a.xlsx", "b.xlsx"])
-        self.assertEqual(s.calls[0], ("check_answers.py", str(run_dir), "a.xlsx", "b.xlsx"))
+        out = self.go(run_dir, s, answered=True)
+        self.assertEqual(s.calls[0], ("check_answers.py", str(run_dir)))
         self.assertEqual([c[0] for c in s.calls], ["check_answers.py", "score.py"])
         self.assertIn("Stopped at step 8, Review the drafts, then accept", out)       # never accepts on its own
 

@@ -1,8 +1,8 @@
 # /score
 
-After people filled the questionnaire: merges the copies teams sent (if any), checks the answers, and when they are
-ready scores them into the self-rated CSF and AI RMF profiles (drafts to review, then the final files), then offers
-the reports. The merge and the check are steps of this command, never a command the user runs.
+After people filled the questionnaire: checks the answers, and when they are ready scores them into the self-rated
+CSF and AI RMF profiles (drafts to review, then the final files), then offers the reports. The check is a step of this
+command, never a command the user runs.
 Argument: the run folder (`runs/<Org>_<date>`).
 
 Tools: Bash, Skill. Working directory: repo root. Say little: the script summary lines, and anything you need from the
@@ -12,15 +12,13 @@ user. Do not read the client's answers, the drafts or the notes yourself unless 
 No folder given: `ls runs/` and ask which.
 
 ## 2 — Which workbook
-Ask, in one message: did the teams fill separate copies of the questionnaire (then the paths of the copies), or one
-workbook (then its path, unless it is the run folder's own `questionnaire_<Org>.xlsx`)?
+Ask, in one message, for the filled workbook's path, unless it is the run folder's own `questionnaire_<Org>.xlsx`.
+If the teams filled separate copies, the user combines them into one workbook by hand first; nothing here merges
+copies.
 
-## 3 — Merge and check
-Copies: `.venv/bin/python ./scripts/check_answers.py <run_dir> <copy> [<copy> ...]` (it merges them first)
-One workbook: `.venv/bin/python ./scripts/check_answers.py <run_dir> [--xlsx <path>]`
+## 3 — Check
+`.venv/bin/python ./scripts/check_answers.py <run_dir> [--xlsx <path>]`
 - Exit 1: say the error line and stop.
-- After a merge, tell the user `merge_note.md` lists the cells where copies disagreed (settled in the merged
-  workbook).
 - **Not ready to score** (some rows without a valid Status): tell the user the summary line and that `follow_up.md`
   lists, per team, the rows to complete; they send each team its section, and run `/score <run_dir>` again when the
   answers are back. Stop.

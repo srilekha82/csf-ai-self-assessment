@@ -214,8 +214,8 @@ def fill_readme(wb, run_dir: Path, framework: str, rows: list[dict]) -> None:
 
 
 def fill_run(wb, run_dir: Path) -> None:
-    """The hidden Run sheet: the run folder's name, so a returned workbook is matched to its run (merge_answers.py,
-    check_answers.py, score.py). What was asked stays in the run folder (*_rows.json, *_bank_used*.json)."""
+    """The hidden Run sheet: the run folder's name, so a returned workbook is matched to its run (check_answers.py,
+    score.py). What was asked stays in the run folder (*_rows.json, *_bank_used*.json)."""
     ws = wb[RUN_SHEET]
     if ws.max_row > 1:
         ws.delete_rows(2, ws.max_row - 1)

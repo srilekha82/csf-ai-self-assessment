@@ -11,7 +11,7 @@ Output:    nothing of its own: each step's script writes its files and its audit
 
 Usage: .venv/bin/python ./scripts/run.py new [--runs-dir DIR | intake.py write options]
        .venv/bin/python ./scripts/run.py status <run_dir>
-       .venv/bin/python ./scripts/run.py next <run_dir> [--soa FILE | --no-soa] [--copies FILE ...] [--answered]
+       .venv/bin/python ./scripts/run.py next <run_dir> [--soa FILE | --no-soa] [--answered]
        .venv/bin/python ./scripts/run.py accept <run_dir>
 
   new     asks the intake one numbered question at a time (or takes intake.py write's options as they are), then
@@ -20,7 +20,7 @@ Usage: .venv/bin/python ./scripts/run.py new [--runs-dir DIR | intake.py write o
           wrote; redo it with next)
   next    runs the steps from the first one not done until one needs a person. It asks for the SoA (--soa FILE or
           --no-soa answer it without asking). At "Teams fill the questionnaire" it needs
-          --copies (the copies teams sent) or --answered (they filled the run's own workbook).
+          --answered (the run's own workbook is filled; if teams filled separate copies, combine them into it first).
   accept  after you reviewed the drafts: accepts them (score.py --accept), then writes the reports
 
 A step's script that refuses stops run.py with the script's own message (exit 1). run.py never reads the client's
@@ -151,7 +151,7 @@ def run_soa(run_dir: Path, opts) -> None:
 
 
 def run_check(run_dir: Path, opts) -> None:
-    script("check_answers.py", run_dir, *opts.copies)
+    script("check_answers.py", run_dir)
 
 
 def advance(run_dir: Path, opts) -> None:
@@ -164,9 +164,9 @@ def advance(run_dir: Path, opts) -> None:
         n, step = nxt
         sid = step["id"]
         if sid in ("fill", "check"):
-            if opts.copies or opts.answered:
+            if opts.answered:
                 run_check(run_dir, opts)
-                opts.copies, opts.answered = [], False
+                opts.answered = False
                 if run_file(run_dir, "filled_questionnaire").exists():
                     continue
             if run_file(run_dir, "follow_up").exists():      # checked once, not ready: the follow-up round
@@ -224,8 +224,8 @@ def main(argv=None):
         p.add_argument("run_dir", type=Path)
     nx.add_argument("--soa", help="the client's ISO 27001 SoA file")
     nx.add_argument("--no-soa", action="store_true", help="no SoA: do not ask")
-    nx.add_argument("--copies", nargs="+", default=[], help="the copies teams filled and sent back")
-    nx.add_argument("--answered", action="store_true", help="the teams filled the run's own questionnaire")
+    nx.add_argument("--answered", action="store_true", help="the run's own questionnaire is filled (copies combined "
+                                                           "into it by hand)")
     argv = sys.argv[1:] if argv is None else list(argv)
     if argv[:1] == ["new"]:                    # intake.py write's options pass through as they are
         a = argparse.Namespace(mode="new", intake_args=argv[1:])
@@ -239,7 +239,7 @@ def main(argv=None):
         script("intake.py", "write", *args)
         run_dir = new_run_dir(args)
         ev = audit.begin(audit.run_log(run_dir), "run", {"mode": "new"})
-        a.soa, a.no_soa, a.copies, a.answered = None, False, [], False
+        a.soa, a.no_soa, a.answered = None, False, False
         advance(run_dir, a)
         ev.finish(detail=f"new run, now at: {(first_open(run_dir) or [0, {'label': 'done'}])[1]['label']}")
         return
