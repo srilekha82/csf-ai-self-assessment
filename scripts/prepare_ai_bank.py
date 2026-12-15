@@ -133,7 +133,7 @@ def prepare_batch(inp: dict, bank: str, ids: list[str], function: str | None, ev
     name = tag or (function if function else "ids" if ids else "all")
     out = AI_WORK / f"batch_{bank}_{name}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(doc, indent=2, ensure_ascii=False))
+    out.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
     return out
 
 
@@ -162,7 +162,7 @@ def prepare_mapping(inp: dict, area_id: str) -> Path:
         "foundation": rules["foundation"]["functions"] + rules["foundation"]["subcategories"],
         "rules": {"min_why_chars": rules["min_why_chars"], "required_checks": area_checks(rules, area_id)},
         "subcategories": subs,
-    }, indent=2, ensure_ascii=False))
+    }, indent=2, ensure_ascii=False), encoding="utf-8")
     return out
 
 
@@ -187,7 +187,7 @@ def prepare_external(inp: dict, ids: list[str], missing_only: bool, everything: 
     out = AI_WORK / "batch_external.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"bank": "external", "questions_per_subcategory": r["questions"], "items": items},
-                              indent=2, ensure_ascii=False))
+                              indent=2, ensure_ascii=False), encoding="utf-8")
     return out
 
 
@@ -210,7 +210,7 @@ def main():
     inp = load_inputs()
     if args.what == "external":
         out = prepare_external(inp, args.ids, args.missing, args.all)
-        n = len(json.loads(out.read_text())["items"])
+        n = len(json.loads(out.read_text(encoding="utf-8"))["items"])
         ev.finish(inputs=[AI_BANK_EXTERNAL, CSF_CORE, AI_EXTERNAL_SUBCATEGORIES, AI_QUESTION_RULES], outputs=[out], detail=f"prepared {out.name}: {n}")
         print(f"[prepare_ai_bank] wrote {rel(out)}: {n} CSF subcategories")
         return

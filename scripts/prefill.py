@@ -43,8 +43,9 @@ from openpyxl.styles import PatternFill
 sys.path.insert(0, str(Path(__file__).parent))
 from config import CSF_CROSSWALKS, PREFILL_RULES, QUESTIONNAIRE_LAYOUT, QUESTIONNAIRE_TEXT, run_file  # noqa: E402
 import audit  # noqa: E402
+from cells import put_text  # noqa: E402
 
-RULES = json.loads(PREFILL_RULES.read_text())
+RULES = json.loads(PREFILL_RULES.read_text(encoding="utf-8"))
 COLUMNS, CSF, SHADING = RULES["columns"], RULES["csf"], RULES["shading"]
 ORDER = RULES["soa"]["status_order"]
 SHEET = QUESTIONNAIRE_LAYOUT["sheets"]["csf"]   # the only sheet an SoA fills
@@ -117,7 +118,7 @@ def cell_text(key: str, texts: list[str]) -> str:
 
 def readme_line(wb) -> None:
     """Adds the shading note to the Read me's 'how to fill' line, once."""
-    how = json.loads(QUESTIONNAIRE_TEXT.read_text())["readme"]["how"]
+    how = json.loads(QUESTIONNAIRE_TEXT.read_text(encoding="utf-8"))["readme"]["how"]
     for row in wb[README].iter_rows():
         for cell in row:
             if isinstance(cell.value, str) and cell.value.startswith(how):
@@ -127,7 +128,7 @@ def readme_line(wb) -> None:
 
 
 def load(path: Path):
-    return json.loads(path.read_text()) if path.is_file() else None
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
 
 def note(source: str, filled: list, left: list, unmapped: list) -> str:
@@ -175,7 +176,7 @@ def main():
     rows = load(rows_path) if soa else None
     wb = openpyxl.load_workbook(book)
     if rows and SHEET in wb.sheetnames and wb[SHEET].sheet_state == "visible":
-        crosswalk = json.loads((CSF_CROSSWALKS / "olir_iso27001.json").read_text())["csf_to_controls"]
+        crosswalk = json.loads((CSF_CROSSWALKS / "olir_iso27001.json").read_text(encoding="utf-8"))["csf_to_controls"]
         shade = PatternFill("solid", start_color=SHADING["color"], end_color=SHADING["color"])
         subs = {r["row_id"]: r["subcategories"] for r in rows}
         ws = wb[SHEET]
@@ -194,7 +195,7 @@ def main():
                 if cell.value not in (None, ""):
                     left.append((rid, key))
                     continue
-                cell.value = cell_text(key, texts)
+                put_text(cell, cell_text(key, texts))   # SoA text is never stored as a formula
                 cell.fill = shade
                 cells_written.setdefault(SHEET, {}).setdefault(rid, {})[COLUMNS[key]] = cell.value
                 wrote.append(key)
@@ -203,11 +204,11 @@ def main():
     if filled:
         readme_line(wb)
         wb.save(book)
-        cells_path.write_text(json.dumps(cells_written, indent=1, ensure_ascii=False))
+        cells_path.write_text(json.dumps(cells_written, indent=1, ensure_ascii=False), encoding="utf-8")
     source = f"the SoA `{soa_doc.get('source', parsed.name)}` (see soa_read_note.md)" if soa_doc else ""
     unmapped = [short(c) for c in sorted((c for c in soa if c.startswith(ANNEX)), key=number) if short(c) not in seen]
     note_path = run_file(run_dir, "prefill_note")
-    note_path.write_text(note(source, filled, left, unmapped))
+    note_path.write_text(note(source, filled, left, unmapped), encoding="utf-8")
     cells = sum(len(w) for _, w, _ in filled)
     detail = (f"CSF rows prefilled from the SoA: {len(filled)}; {cells} cells" if filled else
               "nothing prefilled" + ("" if soa else " (no SoA read)")) + \

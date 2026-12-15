@@ -48,13 +48,13 @@ class Prefill(unittest.TestCase):
         self.book = self.run_dir / "questionnaire_Mini.xlsx"
         rows = [{"row_id": r, "subcategories": [r], "function": r[:2], "label": "x", "question": "Q?", "bullets": [],
                  "show": ""} for r in ROWS]
-        (self.run_dir / "csf_rows.json").write_text(json.dumps(rows))
+        (self.run_dir / "csf_rows.json").write_text(json.dumps(rows), encoding="utf-8")
         p = script("write_questionnaire.py", self.run_dir / "csf_rows.json", self.book)
         self.assertEqual(p.returncode, 0, p.stderr)
 
     def soa(self, controls=SOA):
         (self.run_dir / "soa_parsed.json").write_text(json.dumps({"source": "soa.xlsx", "layout": "test",
-                                                                  "controls": controls}))
+                                                                  "controls": controls}), encoding="utf-8")
 
     def cells(self) -> dict:
         wb = openpyxl.load_workbook(self.book)
@@ -99,7 +99,7 @@ class Prefill(unittest.TestCase):
         self.assertIsNone(rows["PR.AA-06"][WHO].value)
         self.assertIn("clauses 4 to 10", rows["GV.OC-01"][HOW].value)
         self.assertTrue(all(c.value is None for c in rows["DE.AE-02"].values()))
-        note = (self.run_dir / "prefill_note.md").read_text()
+        note = (self.run_dir / "prefill_note.md").read_text(encoding="utf-8")
         self.assertIn("- PR.AA-05: How, Who, Evidence (from SoA A.5.18, A.5.15, A.5.1)", note)
         self.assertIn("- GV.OC-01: How (from SoA: clauses 4 to 10 only)", note)
 
@@ -114,7 +114,7 @@ class Prefill(unittest.TestCase):
         script("prefill.py", self.run_dir)
         row = self.cells()["PR.AA-05"]
         self.assertEqual(row[WHO].value, "Our own words")
-        self.assertIn("PR.AA-05: Who", (self.run_dir / "prefill_note.md").read_text())
+        self.assertIn("PR.AA-05: Who", (self.run_dir / "prefill_note.md").read_text(encoding="utf-8"))
         p = script("prefill.py", self.run_dir)
         self.assertIn("nothing prefilled; 5 cells already had text", p.stdout)
         self.assertEqual(self.readme().count("Light blue cells"), 1)
@@ -124,7 +124,7 @@ class Prefill(unittest.TestCase):
         p = script("prefill.py", self.run_dir)
         self.assertEqual(p.returncode, 0)
         self.assertIn("nothing prefilled (no SoA read)", p.stdout)
-        self.assertIn("No SoA was read", (self.run_dir / "prefill_note.md").read_text())
+        self.assertIn("No SoA was read", (self.run_dir / "prefill_note.md").read_text(encoding="utf-8"))
         self.assertEqual(self.book.read_bytes(), before)
         self.assertNotIn("Light blue cells", self.readme())
 

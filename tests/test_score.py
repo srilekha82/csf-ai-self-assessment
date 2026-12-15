@@ -88,11 +88,12 @@ class SampleRun(unittest.TestCase):
             diff = [(k, got.get(k), want.get(k)) for k in sorted(set(got) | set(want))
                     if got.get(k, (None, None)) != want.get(k, (None, None))]
             self.assertEqual(diff, [], name)
-        got = json.loads((self.run_dir / "profile_data.json").read_text())
-        want = json.loads((SAMPLE / "expected" / "profile_data.json").read_text())
+        got = json.loads((self.run_dir / "profile_data.json").read_text(encoding="utf-8"))
+        want = json.loads((SAMPLE / "expected" / "profile_data.json").read_text(encoding="utf-8"))
         self.assertEqual(set(got.pop("profiles")), set(want.pop("profiles")))   # their hashes change with every save
         self.assertEqual(got, want)
-        note = (self.run_dir / "score_note.md").read_text()
+        self.assertEqual(list(self.run_dir.glob("*.tmp")), [])          # accepted through temporary names, none left
+        note = (self.run_dir / "score_note.md").read_text(encoding="utf-8")
         self.assertIn("PR.DS-11: 2 to 1 (no process described)", note)
         self.assertIn("  - ID.RA-03", note)
 
@@ -153,7 +154,7 @@ class SampleRun(unittest.TestCase):
 
     def intake(self, **changes):
         path = self.run_dir / "csf_intake_Sample.json"
-        path.write_text(json.dumps({**json.loads(path.read_text()), **changes}))
+        path.write_text(json.dumps({**json.loads(path.read_text()), **changes}), encoding="utf-8")
 
     def test_a_level_4_with_no_evidence_is_lowered_not_marked_for_review(self):
         self.edit("CSF Questionnaire", "ID.RA-03", {EVIDENCE: None, WHO: None})
@@ -198,7 +199,7 @@ class SampleRun(unittest.TestCase):
 
     def test_no_role_asked_leaves_the_applicability_layer_blank(self):
         path = self.run_dir / "ai_intake_Sample.json"
-        path.write_text(json.dumps({**json.loads(path.read_text()), "ai_in_use": "unsure", "role": None}))
+        path.write_text(json.dumps({**json.loads(path.read_text()), "ai_in_use": "unsure", "role": None}), encoding="utf-8")
         self.assertEqual(run_score(self.run_dir)[0], 0)
         self.assertIsNone(self.profile(AI_DRAFT, AI_SHEET, "MANAGE 3.1", 6))
 
@@ -213,7 +214,7 @@ class AIUsageSheet(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.run_dir = Path(tmp.name) / RUN
         shutil.copytree(SAMPLE / RUN, self.run_dir)
-        self.inv = json.loads((AI / "ai_systems_sheet.json").read_text())
+        self.inv = json.loads((AI / "ai_systems_sheet.json").read_text(encoding="utf-8"))
 
     def usages(self, *rows):
         """Replace the workbook's legacy AI systems sheet with an AI usage sheet holding these rows ({column: value})."""
@@ -251,7 +252,7 @@ class AIUsageSheet(unittest.TestCase):
         self.assertEqual(priority, "High")
         self.assertIn(f"AI usage: Copilot (Systems and assets impact: {changes})", notes)
         self.assertNotIn("Chargeback", notes)
-        data = json.loads((self.run_dir / "profile_data_draft.json").read_text())
+        data = json.loads((self.run_dir / "profile_data_draft.json").read_text(encoding="utf-8"))
         usage = data["ai_rmf"]["MANAGE 3.1"]["priority"]["systems"][0]
         self.assertEqual((usage["name"], usage["area"]), ("Copilot", "AI inside products you buy"))
         self.assertIn("threat", usage)                   # the area's AI threat, for the report's window
@@ -273,8 +274,8 @@ class AIUsageSheet(unittest.TestCase):
         self.assertEqual(run_score(self.run_dir)[0], 0)
         notes, priority = self.notes("GOVERN 1.3")
         self.assertNotIn("AI usage", notes)              # its own impacts (systems and assets) only
-        self.assertEqual(json.loads((self.run_dir / "profile_data_draft.json").read_text())["ai_usage"], {"listed": 0})
-        self.assertIn("No AI usage was listed", (self.run_dir / "score_note.md").read_text())
+        self.assertEqual(json.loads((self.run_dir / "profile_data_draft.json").read_text(encoding="utf-8"))["ai_usage"], {"listed": 0})
+        self.assertIn("No AI usage was listed", (self.run_dir / "score_note.md").read_text(encoding="utf-8"))
 
     def test_the_inventory_row_is_lowered_to_1_when_no_usage_is_listed(self):
         scored = {"na": False, "claimed": 3, "level": 3, "reasons": [], "review": False}
@@ -305,7 +306,7 @@ class PriorityRules(unittest.TestCase):
 
     def setUp(self):
         frozen()
-        self.rules = json.loads(score.SCORING_RULES.read_text())
+        self.rules = json.loads(score.SCORING_RULES.read_text(encoding="utf-8"))
         self.row = {"row_id": "PR.DS-11", "subcategories": ["PR.DS-11"], "impact": ["data"]}
 
     def priority(self, answer, **intake):
@@ -352,18 +353,18 @@ class PrefillCells(unittest.TestCase):
             run_dir = Path(tmp) / "Mini_2026-12-08"
             rows = [{"row_id": r, "subcategories": [r], "function": r[:2], "label": "x", "question": "Q?",
                      "bullets": [], "show": ""} for r in ("PR.AA-05", "GV.OC-01")]
-            (run_dir / "csf_rows.json").write_text(json.dumps(rows))
+            (run_dir / "csf_rows.json").write_text(json.dumps(rows), encoding="utf-8")
             script("write_questionnaire.py", run_dir / "csf_rows.json", run_dir / "questionnaire_Mini.xlsx")
             (run_dir / "soa_parsed.json").write_text(json.dumps({"source": "soa.xlsx", "layout": "test", "controls": [
                 {"control_id": "Annex A Controls: 5.15", "where": "test", "control_raw": "A.5.15", "applicable": True,
                  "applicable_raw": "Yes", "status": "Implemented", "status_raw": "Implemented", "reason": None,
-                 "how": "Role-based access", "owner": "IT", "evidence": "Access standard"}]}))
+                 "how": "Role-based access", "owner": "IT", "evidence": "Access standard"}]}), encoding="utf-8")
             script("prefill.py", run_dir)
-            saved = json.loads((run_dir / "prefill_cells.json").read_text())
+            saved = json.loads((run_dir / "prefill_cells.json").read_text(encoding="utf-8"))
             self.assertEqual(saved["CSF Questionnaire"]["PR.AA-05"], {
                 HOW: "A.5.15 (Implemented)", WHO: "IT", EVIDENCE: "Access standard"})
             script("prefill.py", run_dir)                     # nothing new to write: what was saved stays
-            self.assertEqual(json.loads((run_dir / "prefill_cells.json").read_text()), saved)
+            self.assertEqual(json.loads((run_dir / "prefill_cells.json").read_text(encoding="utf-8")), saved)
 
 
 if __name__ == "__main__":

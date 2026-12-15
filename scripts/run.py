@@ -40,7 +40,7 @@ import audit  # noqa: E402
 import intake  # noqa: E402
 
 SCRIPTS = Path(__file__).parent
-STEPS = json.loads(RUN_STEPS.read_text())
+STEPS = json.loads(RUN_STEPS.read_text(encoding="utf-8"))
 TEXTS = STEPS["texts"]
 STEP = {s["id"]: s for s in STEPS["steps"]}
 ORDER = {s["id"]: n for n, s in enumerate(STEPS["steps"], 1)}
@@ -52,15 +52,53 @@ def files(run_dir: Path, kinds: list) -> list:
     return [run_file(run_dir, k) for k in kinds]
 
 
+def recorded_inputs(run_dir: Path) -> dict:
+    """{output path: {input path: its hash then}} from the run's audit.jsonl: for each file a step wrote, the hashes of
+    the files it read, as of the last time it was written (paths relative to the run folder)."""
+    log = audit.run_log(run_dir)
+    found = {}
+    if not log.is_file():
+        return found
+    for line in log.read_text(encoding="utf-8").splitlines():
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue
+        if entry.get("status") != "ok":
+            continue
+        ins = {Path(i["path"]): i.get("sha") for i in entry.get("inputs", []) if i.get("path")}
+        for o in entry.get("outputs", []):
+            if o.get("path"):
+                found[Path(o["path"])] = ins
+    return found
+
+
+def is_stale(run_dir: Path, ins: list, outs: list, recorded: dict) -> bool:
+    """An input changed after the outputs were made. By hash, where the run's audit.jsonl recorded the input when the
+    output was written (copying a run folder does not change a hash); else by modification time."""
+    oldest_out = min(p.stat().st_mtime for p in outs)
+    for p in (p for p in ins if p.exists()):
+        key = p.relative_to(run_dir)
+        then = [recorded[o][key] for o in (o.relative_to(run_dir) for o in outs) if key in recorded.get(o, {})]
+        if then:
+            if any(sha != audit.sha(p) for sha in then):
+                return True
+        elif p.stat().st_mtime > oldest_out:
+            return True
+    return False
+
+
 def states(run_dir: Path) -> list:
-    """[(step, state)] in order. done: its outputs exist (stale: an input is newer than one of them); a step with no
-    outputs of its own (a person's) is done once the next step is; an optional step left out is skipped."""
+    """[(step, state)] in order. done: its outputs exist (stale: an input changed after they were made, is_stale); a
+    step with no outputs of its own (a person's) is done once the next step is; an optional step left out is
+    skipped."""
     out = []
+    recorded = recorded_inputs(run_dir)
     for step in STEPS["steps"]:
         outs = files(run_dir, step["outputs"])
         if outs and all(p.exists() for p in outs):
-            newest_in = max((p.stat().st_mtime for p in files(run_dir, step.get("inputs", [])) if p.exists()), default=0)
-            out.append([step, "stale" if newest_in > min(p.stat().st_mtime for p in outs) else "done"])
+            stale = is_stale(run_dir, files(run_dir, step.get("inputs", [])), outs, recorded)
+            out.append([step, "stale" if stale else "done"])
         else:
             out.append([step, "todo"])
     for i in range(len(out) - 2, -1, -1):        # a step is behind one that is done: skipped or done
@@ -95,11 +133,19 @@ def show_status(run_dir: Path) -> None:
 
 # ── Running the steps' scripts ──────────────────────────────────────────────
 
+class StepFailed(SystemExit):
+    """A step's script refused or failed: run.py stops with exit 1 (main logs it as an error)."""
+
+    def __init__(self, name: str):
+        super().__init__(1)
+        self.name = name
+
+
 def script(name: str, *args) -> None:
     """Runs one step's script; its summary line goes straight to you. A refusal stops run.py (exit 1)."""
     r = subprocess.run([sys.executable, str(SCRIPTS / name), *map(str, args)])
     if r.returncode != 0:
-        raise SystemExit(1)
+        raise StepFailed(name)
 
 
 def ask(q: dict) -> str:
@@ -194,9 +240,16 @@ def stop(n: int, step: dict, run_dir: Path) -> None:
 
 # ── Commands ────────────────────────────────────────────────────────────────
 
+def split_options(args: list) -> list:
+    """"--org=X" as "--org", "X", so both spellings argparse takes are read the same way."""
+    return [part for a in args for part in (a.split("=", 1) if a.startswith("--") and "=" in a else [a])]
+
+
 def new_run_dir(args: list) -> Path:
-    """The run folder intake.py write made from these options (its --org, --date and --runs-dir)."""
+    """The run folder intake.py write made from these options (its --org, --date and --runs-dir, as "--org X" or
+    "--org=X")."""
     opt = {}
+    args = split_options(args)
     i = 0
     while i < len(args):
         if args[i] in ("--org", "--date", "--runs-dir") and i + 1 < len(args):
@@ -233,30 +286,36 @@ def main(argv=None):
         a = ap.parse_args(argv)
 
     if a.mode == "new":
-        args = a.intake_args
+        args = split_options(a.intake_args)
         if not args or args[0] == "--runs-dir" and len(args) == 2:      # asked, one question at a time
             args = ask_intake() + args
         script("intake.py", "write", *args)
         run_dir = new_run_dir(args)
         ev = audit.begin(audit.run_log(run_dir), "run", {"mode": "new"})
         a.soa, a.no_soa, a.answered = None, False, False
-        advance(run_dir, a)
+        try:
+            advance(run_dir, a)
+        except StepFailed as e:
+            ev.fail(f"[run] stopped: {e.name} failed (its own message is above)")
         ev.finish(detail=f"new run, now at: {(first_open(run_dir) or [0, {'label': 'done'}])[1]['label']}")
         return
 
     run_dir = a.run_dir
     check_run(run_dir)
     ev = audit.begin(audit.run_log(run_dir), "run", {"mode": a.mode})
-    if a.mode == "status":
-        show_status(run_dir)
-    elif a.mode == "next":
-        advance(run_dir, a)
-    else:
-        nxt = first_open(run_dir)
-        if not nxt or nxt[1]["id"] != "accept":
-            ev.fail(f"[run] ERROR: {TEXTS['not_ready_to_accept'].format(label=nxt[1]['label'] if nxt else 'none', run=run_dir)}")
-        script("score.py", run_dir, "--accept")
-        script("report.py", run_dir)
+    try:
+        if a.mode == "status":
+            show_status(run_dir)
+        elif a.mode == "next":
+            advance(run_dir, a)
+        else:
+            nxt = first_open(run_dir)
+            if not nxt or nxt[1]["id"] != "accept":
+                ev.fail(f"[run] ERROR: {TEXTS['not_ready_to_accept'].format(label=nxt[1]['label'] if nxt else 'none', run=run_dir)}")
+            script("score.py", run_dir, "--accept")
+            script("report.py", run_dir)
+    except StepFailed as e:
+        ev.fail(f"[run] stopped: {e.name} failed (its own message is above)")
     nxt = first_open(run_dir)
     ev.finish(detail=f"{a.mode}; now at: {nxt[1]['label'] if nxt else 'done'}")
 

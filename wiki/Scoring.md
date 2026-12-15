@@ -108,7 +108,8 @@ usages behind it (the answer that set each one's level, its area and the area's 
 window; for a client with AI, how many AI usages were listed; and the External AI answers, kept even when the CSF row is Not
 applicable) and `score_note.md` (counts, the rows lowered and the level 4 claims for review; row ids, never the answers). A rerun
 replaces only these. `--accept` copies the drafts to `csf_profile_<Org>_self_rated.xlsx`,
-`ai_rmf_profile_<Org>_self_rated.xlsx` and `profile_data.json`; it refuses if the filled workbook changed after the
+`ai_rmf_profile_<Org>_self_rated.xlsx` and `profile_data.json` (each written under a temporary name, then all
+renamed into place, so a failure part-way leaves no half-written file); it refuses if the filled workbook changed after the
 drafts were made (score again and review the new drafts). The script stops, writing nothing, without the filled workbook ("check
 the answers first"), with one from another run, or with a row without a valid Status.
 The file names, the profile templates and their sheets are in `scripts/config.py` (`RUN_FILES`, `PROFILE_TEMPLATES`,

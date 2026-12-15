@@ -20,7 +20,7 @@ import dependencies as D  # noqa: E402
 import record_dependencies as R  # noqa: E402
 import sheet_io  # noqa: E402
 
-RULES = json.loads((ROOT / "tests/fixtures/sample_run/rules/roadmap_rules.json").read_text())["dependency_rules"]
+RULES = json.loads((ROOT / "tests/fixtures/sample_run/rules/roadmap_rules.json").read_text(encoding="utf-8"))["dependency_rules"]
 
 
 def link(pre, dep, framework="csf", kind="dependency", strength="order", basis="own_judgement", **extra):
@@ -89,7 +89,7 @@ class RecordAndAccept(unittest.TestCase):
         old_log = R.LOG
         R.LOG = t / "build" / "audit.jsonl"
         self.addCleanup(lambda: setattr(R, "LOG", old_log))
-        config.DEPENDENCIES.write_text(json.dumps({"description": "test", "links": []}))
+        config.DEPENDENCIES.write_text(json.dumps({"description": "test", "links": []}), encoding="utf-8")
         self.t = t
 
     def run_mode(self, *args) -> tuple[int, str]:
@@ -103,7 +103,7 @@ class RecordAndAccept(unittest.TestCase):
 
     def write(self, name, doc) -> Path:
         path = self.t / name
-        path.write_text(json.dumps(doc))
+        path.write_text(json.dumps(doc), encoding="utf-8")
         return path
 
     def sheet_rows(self):
@@ -128,11 +128,11 @@ class RecordAndAccept(unittest.TestCase):
         self.assertIn("csf: 3 links drafted, 1 added as missing, 3 for your review", out)
         records = list(config.DEPENDENCY_LOG.glob("*_dependencies_csf.json"))  # write-once: as handed in
         self.assertEqual(len(records), 1)
-        record = json.loads(records[0].read_text())
+        record = json.loads(records[0].read_text(encoding="utf-8"))
         self.assertEqual(record["model"], "test-model")
         self.assertEqual(len(record["output_snapshot"]["links"]), 3)
         self.assertEqual(record["evaluation"]["missing"][0]["prerequisite"], "RS.MA")
-        draft = {(x["prerequisite"], x["dependant"]): x for x in json.loads(config.DEPENDENCIES_DRAFT.read_text())["links"]}
+        draft = {(x["prerequisite"], x["dependant"]): x for x in json.loads(config.DEPENDENCIES_DRAFT.read_text(encoding="utf-8"))["links"]}
         self.assertEqual(draft[("ID.AM", "PR")]["status"], "pass")
         self.assertIn("Evaluator: too broad", draft[("ID.RA", "DE.AE")]["review_reason"])
         self.assertIn("GOVERN link that is not parallel", draft[("GV", "PR")]["review_reason"])
@@ -162,7 +162,7 @@ class RecordAndAccept(unittest.TestCase):
                               R.LOG)
         code, out = self.run_mode("accept")
         self.assertEqual(code, 0, out)
-        accepted = {(x["prerequisite"], x["dependant"]): x for x in json.loads(config.DEPENDENCIES.read_text())["links"]}
+        accepted = {(x["prerequisite"], x["dependant"]): x for x in json.loads(config.DEPENDENCIES.read_text(encoding="utf-8"))["links"]}
         self.assertEqual(set(accepted), {("ID.AM", "PR"), ("ID.RA", "DE.AE"), ("RS.MA", "RC.RP")})
         self.assertEqual(accepted[("ID.AM", "PR")]["decided_by"], "drafter")
         self.assertEqual(accepted[("ID.RA", "DE.AE")]["decided_by"], "maintainer")
@@ -172,7 +172,7 @@ class RecordAndAccept(unittest.TestCase):
         self.assertNotIn("status", accepted[("ID.AM", "PR")])
         records = list(config.DEPENDENCY_LOG.glob("*_dependencies_accepted.json"))
         self.assertEqual(len(records), 1)
-        self.assertEqual(len(json.loads(records[0].read_text())["accepted_snapshot"]), 3)
+        self.assertEqual(len(json.loads(records[0].read_text(encoding="utf-8"))["accepted_snapshot"]), 3)
 
     def test_a_broken_draft_is_rejected_whole_and_judgement_is_left_for_review(self):
         links = self.write("links.json", {"links": [link("ID.AM", "PR"), link("ID.ZZ", "PR"),
@@ -190,7 +190,7 @@ class RecordAndAccept(unittest.TestCase):
     def test_input_lists_every_outcome_and_the_sources(self):
         code, out = self.run_mode("input", "ai_rmf")
         self.assertEqual(code, 0, out)
-        doc = json.loads((config.DEPENDENCY_WORK / "input_ai_rmf.json").read_text())
+        doc = json.loads((config.DEPENDENCY_WORK / "input_ai_rmf.json").read_text(encoding="utf-8"))
         self.assertEqual(len(doc["subcategories"]), 72)
         self.assertEqual(doc["govern"], "GOVERN")
         self.assertEqual(set(doc["sources"]), {"ai_rmf_outcome", "ai_rmf_suggested_actions",

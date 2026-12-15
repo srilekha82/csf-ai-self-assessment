@@ -1,5 +1,5 @@
-# Runs the unit tests (tests/test_*.py) and the data checks (tests/check_*.py: the committed banks and data files)
-# on every pull request and every push to main.
+# Runs the unit tests (tests/test_*.py), the data checks (tests/check_*.py: the committed banks and data files) and
+# the lint (ruff.toml) on every pull request and every push to main.
 name: Unit tests
 
 on:
@@ -18,6 +18,16 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - run: python -m unittest discover -s tests
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install ruff
+      - run: ruff check scripts tests
 
   data-checks:
     runs-on: ubuntu-latest

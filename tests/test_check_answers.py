@@ -39,7 +39,7 @@ class CheckAnswers(unittest.TestCase):
         self.book = self.run_dir / "questionnaire_Mini.xlsx"
         rows = [{"row_id": r, "subcategories": [r], "function": r[:2], "label": "x", "question": "Q?", "bullets": [],
                  "show": ""} for r in FILL]
-        (self.run_dir / "csf_rows.json").write_text(json.dumps(rows))
+        (self.run_dir / "csf_rows.json").write_text(json.dumps(rows), encoding="utf-8")
         p = script("write_questionnaire.py", self.run_dir / "csf_rows.json", self.book)
         self.assertEqual(p.returncode, 0, p.stderr)
         wb = openpyxl.load_workbook(self.book)
@@ -58,7 +58,7 @@ class CheckAnswers(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertIn("6 rows: 1 complete, 5 to follow up", p.stdout)
         self.assertEqual(self.book.read_bytes(), before)            # the workbook is not changed
-        note = (self.run_dir / "follow_up.md").read_text()
+        note = (self.run_dir / "follow_up.md").read_text(encoding="utf-8")
         lines = {line.split(": ", 1)[0].split()[-1]: line for line in note.splitlines() if line.startswith("- ")}
         self.assertNotIn("GV.OC-01", lines)
         self.assertIn("Not answered", lines["GV.PO-01"])
@@ -74,7 +74,7 @@ class CheckAnswers(unittest.TestCase):
 
     def test_ready_to_score(self):
         filled = self.run_dir / "filled_questionnaire_Mini.xlsx"
-        filled.write_text("an old copy")                            # removed when a Status is blank again
+        filled.write_text("an old copy", encoding="utf-8")                            # removed when a Status is blank again
         script("check_answers.py", self.run_dir)
         self.assertFalse(filled.exists())
         wb = openpyxl.load_workbook(self.book)
@@ -97,7 +97,7 @@ class CheckAnswers(unittest.TestCase):
                 ws.cell(n, cols[HOW], value="In brief: how access is reviewed.\nQuarterly review by IT")
         wb.save(self.book)
         script("check_answers.py", self.run_dir)
-        self.assertNotIn("PR.AA-05", (self.run_dir / "follow_up.md").read_text())
+        self.assertNotIn("PR.AA-05", (self.run_dir / "follow_up.md").read_text(encoding="utf-8"))
 
     def test_other_run_or_missing(self):
         other = self.run_dir.parent / "Other_2026-12-09"

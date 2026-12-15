@@ -118,10 +118,10 @@ def record_refresh(metadata_path: Path, counts: dict) -> str:
     it was parsed into. counts: {filename: record_count}."""
     if not metadata_path.is_file():
         return f"{metadata_path} not found: refresh not recorded"
-    metadata = json.loads(metadata_path.read_text())
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
     metadata.setdefault(SOURCE_KEY, {}).update(
         {"last_refreshed": date.today().isoformat(), "is_placeholder": False, "outputs": counts})
-    metadata_path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n")
+    metadata_path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return f"refresh recorded in {metadata_path.name} for {SOURCE_KEY} ({', '.join(counts)})"
 
 
@@ -142,7 +142,7 @@ def main():
                "csf_to_controls": mapping}
         out = crosswalk_path(filename, base=output_dir)
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(json.dumps(doc, indent=2))
+        out.write_text(json.dumps(doc, indent=2), encoding="utf-8")
         written.append(out)
         counts[filename] = len(mapping)
         controls = {c for ids in mapping.values() for c in ids}
@@ -156,7 +156,7 @@ def main():
     core = {"meta": {"source_file": input_path.name, **SOURCE,
                      "description": "CSF 2.0 subcategories and implementation examples."},
             "subcategories": [{k: r[k] for k in keys} for r in records]}
-    core_path.write_text(json.dumps(core, indent=2))
+    core_path.write_text(json.dumps(core, indent=2), encoding="utf-8")
     counts["csf2_core.json"] = sum(1 for r in records if not r["subcategory_text"].startswith("[Withdrawn"))
     print(f"[parse_csf_source] {core_path}: {len(records)} subcategories ({counts['csf2_core.json']} active)")
 

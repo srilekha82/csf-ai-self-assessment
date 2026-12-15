@@ -12,7 +12,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-import compute_scope as CS  # noqa: E402
 import extract_cset_candidates as EX  # noqa: E402
 
 
@@ -42,7 +41,7 @@ class CsetReplay(unittest.TestCase):
 
     def test_an_unknown_stored_commit_means_extract_again(self):
         out = Path(tempfile.mkdtemp()) / "cset_candidates.json"
-        out.write_text(json.dumps({"cset_commit": "0" * 40}))
+        out.write_text(json.dumps({"cset_commit": "0" * 40}), encoding="utf-8")
         old = EX.sql_changed
         EX.sql_changed = lambda *a: (_ for _ in ()).throw(RuntimeError("bad object"))
         try:

@@ -33,7 +33,7 @@ def bank_problems(sector: str, today: date | None = None, limits: dict | None = 
     """One message per bank the run uses that is missing or older than its limit, naming the command to rebuild it.
     An empty list means every bank is fine."""
     today = today or date.today()
-    limits = limits or json.loads(METADATA.read_text())["question_banks"]
+    limits = limits or json.loads(METADATA.read_text(encoding="utf-8"))["question_banks"]
     ai_dir = ai_dir or AI_BANKS
     banks = [(f"CSF bank {sector}", csf_file or bank_path(sector), limits["csf_max_age_days"], "/build-csf-bank")]
     banks += [(f"AI bank {b}", ai_bank_path(b, ai_dir), limits["ai_max_age_days"], "/build-ai-bank")
@@ -41,7 +41,7 @@ def bank_problems(sector: str, today: date | None = None, limits: dict | None = 
     banks.append(("External AI bank", ai_dir / AI_BANK_EXTERNAL.name, limits["ai_max_age_days"], "/build-ai-bank"))
     problems = []
     for name, path, limit, command in banks:
-        built = json.loads(path.read_text()).get("built_on") if path.is_file() else None
+        built = json.loads(path.read_text(encoding="utf-8")).get("built_on") if path.is_file() else None
         if built is None:
             problems.append(f"{name} is missing: run {command}")
         elif (today - date.fromisoformat(built)).days > limit:

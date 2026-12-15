@@ -42,6 +42,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import dependencies as D  # noqa: E402
 from config import DEPENDENCIES, PROFILE_SHEETS, REPORT_STYLE, ROADMAP_RULES, SCORING_RULES, run_file
 import audit  # noqa: E402
+from cells import text  # noqa: E402
 
 FRAMEWORKS = ("csf", "ai_rmf")
 
@@ -54,18 +55,14 @@ def load_rules(roadmap=None, style=None, scoring=None, dependencies=None) -> dic
     (tests pass frozen copies)."""
     files = [Path(f) for f in (roadmap or ROADMAP_RULES, style or REPORT_STYLE, scoring or SCORING_RULES,
                                 dependencies or DEPENDENCIES)]
-    rules = {"files": files, "roadmap": json.loads(Path(roadmap or ROADMAP_RULES).read_text()),
-             "style": json.loads(Path(style or REPORT_STYLE).read_text()),
-             "scoring": json.loads(Path(scoring or SCORING_RULES).read_text()),
+    rules = {"files": files, "roadmap": json.loads(Path(roadmap or ROADMAP_RULES).read_text(encoding="utf-8")),
+             "style": json.loads(Path(style or REPORT_STYLE).read_text(encoding="utf-8")),
+             "scoring": json.loads(Path(scoring or SCORING_RULES).read_text(encoding="utf-8")),
              "dependencies": D.load(dependencies or DEPENDENCIES)}
     cycle = D.cycle(rules["dependencies"])
     if cycle:
         raise ValueError(f"dependencies.json: the dependency links form a cycle: {' -> '.join(cycle)}")
     return rules
-
-
-def text(value) -> str:
-    return str(value).strip() if value is not None else ""
 
 
 def header_key(value) -> str:
@@ -121,7 +118,7 @@ def profile_data(run_dir, rules: dict) -> dict:
     path = run_file(run_dir, "profile_data")
     if not path.is_file():
         raise FileNotFoundError(texts["missing_profile_data"].format(file=path.name))
-    data = json.loads(path.read_text())
+    data = json.loads(path.read_text(encoding="utf-8"))
     changed = [name for name, sha in data.get("profiles", {}).items() if audit.sha(Path(run_dir) / name) != sha]
     if changed:
         raise ValueError(texts["profiles_changed"].format(files=", ".join(changed)))

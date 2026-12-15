@@ -44,7 +44,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from config import CSF_CROSSWALKS, PREFILL_RULES, REPO_ROOT, SCOPE_RULES, SOA_TEMPLATE, run_file  # noqa: E402
 import audit  # noqa: E402
 
-RULES = json.loads(PREFILL_RULES.read_text())["soa"]
+RULES = json.loads(PREFILL_RULES.read_text(encoding="utf-8"))["soa"]
 FIELDS = list(RULES["columns"])          # control, applicable, reason, status, how, owner, evidence
 HEADER_ROWS = 10                         # where a header row is looked for
 ANNEX_A = re.compile(r"^(?:A\.?\s*)?([5-8])\.(\d{1,2})$", re.IGNORECASE)
@@ -56,13 +56,13 @@ ID_IN_TEXT = re.compile(r"^\s*(?:annex\s*a\s*[:\-]?\s*)?((?:A\.?\s*)?\d{1,2}(?:\
 
 def annex_a_ids() -> list[str]:
     """Every ISO 27001:2022 Annex A control, from the number of controls per theme (scope_rules.json soa)."""
-    themes = json.loads(SCOPE_RULES.read_text())["soa"]["annex_a_controls_per_theme"]
+    themes = json.loads(SCOPE_RULES.read_text(encoding="utf-8"))["soa"]["annex_a_controls_per_theme"]
     return [f"Annex A Controls: {t}.{n}" for t, count in themes.items() for n in range(1, count + 1)]
 
 
 def clause_ids() -> set[str]:
     """The mandatory clauses NIST's ISO 27001 references use (an SoA rarely lists them, but may)."""
-    doc = json.loads((CSF_CROSSWALKS / "olir_iso27001.json").read_text())
+    doc = json.loads((CSF_CROSSWALKS / "olir_iso27001.json").read_text(encoding="utf-8"))
     return {c for cs in doc["csf_to_controls"].values() for c in cs if c.startswith("Mandatory Clause: ")}
 
 
@@ -105,7 +105,10 @@ def excel_tables(path: Path) -> list[tuple[str, list[list]]]:
 
 def csv_tables(path: Path) -> list[tuple[str, list[list]]]:
     text = path.read_text(encoding="utf-8-sig", errors="replace")
-    dialect = csv.Sniffer().sniff(text[:4096], delimiters=",;\t") if text.strip() else csv.excel
+    try:
+        dialect = csv.Sniffer().sniff(text[:4096], delimiters=",;\t") if text.strip() else csv.excel
+    except csv.Error:                                   # no clear delimiter: read it as a plain comma-separated file
+        dialect = csv.excel
     return [("the CSV file", list(csv.reader(text.splitlines(), dialect)))]
 
 
@@ -274,7 +277,7 @@ without the SoA.""")
     ev = audit.begin(audit.run_log(run_dir), "read_soa", {"run_dir": str(run_dir), "soa": soa.name})
     entries, skipped, layout = read(soa)
     note_path = run_file(run_dir, "soa_read_note")
-    note_path.write_text(note(soa, entries, skipped, layout))
+    note_path.write_text(note(soa, entries, skipped, layout), encoding="utf-8")
     parsed = run_file(run_dir, "soa_parsed")
     if not entries:
         parsed.unlink(missing_ok=True)          # an old read must not prefill this run
@@ -284,7 +287,7 @@ without the SoA.""")
     (run_dir / "inputs").mkdir(exist_ok=True)
     shutil.copy2(soa, run_dir / "inputs" / f"soa_original{soa.suffix.lower()}")
     parsed.write_text(json.dumps({"source": soa.name, "layout": layout, "controls": entries}, indent=2,
-                                 ensure_ascii=False))
+                                 ensure_ascii=False), encoding="utf-8")
     ev.finish(inputs=[soa], outputs=[parsed, note_path],
               detail=f"{len(entries)} controls, {len(skipped)} rows skipped")
     kind = layout if layout == "our SoA template" else "another layout"

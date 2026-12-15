@@ -46,8 +46,8 @@ AREA_RULES = {"always": ["invisible_usage"], "any_ai": ["input", "output"],
 
 def use_fixture_menus(test: unittest.TestCase, tmp: Path) -> None:
     """Point intake.py at the menus, areas and area rules above for this test."""
-    (tmp / "areas.json").write_text(json.dumps({"ai_areas": [{"id": a} for a in AREA_ORDER]}))
-    (tmp / "rules.json").write_text(json.dumps({"ai_area_rules": AREA_RULES}))
+    (tmp / "areas.json").write_text(json.dumps({"ai_areas": [{"id": a} for a in AREA_ORDER]}), encoding="utf-8")
+    (tmp / "rules.json").write_text(json.dumps({"ai_area_rules": AREA_RULES}), encoding="utf-8")
     for name, value in (("INTAKE_QUESTIONS", MENUS), ("BY_KEY", {q["key"]: q for q in MENUS}),
                         ("AI_AREAS", tmp / "areas.json"), ("AI_SCOPE_RULES", tmp / "rules.json")):
         test.addCleanup(setattr, IN, name, getattr(IN, name))
@@ -80,11 +80,11 @@ class Intake(unittest.TestCase):
         return self.tmp / "Acme_Corp_2026-10-14"
 
     def usage(self):
-        return json.loads(run_file(self.run_dir(), "ai_intake").read_text())
+        return json.loads(run_file(self.run_dir(), "ai_intake").read_text(encoding="utf-8"))
 
     def test_numbers_become_the_csf_and_ai_answers(self):
         self.assertEqual(self.go(), 0)
-        intake = json.loads(run_file(self.run_dir(), "csf_intake").read_text())
+        intake = json.loads(run_file(self.run_dir(), "csf_intake").read_text(encoding="utf-8"))
         self.assertEqual((intake["sector"], intake["certs"]), ("finance", ["iso27001", "pci_dss"]))
         usage = self.usage()
         self.assertEqual(usage["ai_areas"], ["internal_process", "customer_facing", "invisible_usage", "input", "output",
@@ -134,17 +134,17 @@ class Intake(unittest.TestCase):
     def test_an_existing_intake_is_not_overwritten_without_replace(self):
         self.assertEqual(self.go(), 0)
         self.assertEqual(self.go(sector="2"), 1)
-        self.assertEqual(json.loads(run_file(self.run_dir(), "csf_intake").read_text())["sector"], "finance")
+        self.assertEqual(json.loads(run_file(self.run_dir(), "csf_intake").read_text(encoding="utf-8"))["sector"], "finance")
         self.assertEqual(self.go(sector="2", replace=True), 0)
-        self.assertEqual(json.loads(run_file(self.run_dir(), "csf_intake").read_text())["sector"], "healthcare")
+        self.assertEqual(json.loads(run_file(self.run_dir(), "csf_intake").read_text(encoding="utf-8"))["sector"], "healthcare")
 
     def test_replace_moves_every_later_file_aside(self):
         self.assertEqual(self.go(), 0)
         run_dir = self.run_dir()
         for kind in ("csf_scope", "csf_rows", "filled_questionnaire", "csf_profile"):
-            run_file(run_dir, kind).write_text("old")
-        run_file(run_dir, "ai_question_bank_used", bank="areas").write_text("old")
-        (run_dir / "client_soa.xlsx").write_text("the client's own file")
+            run_file(run_dir, kind).write_text("old", encoding="utf-8")
+        run_file(run_dir, "ai_question_bank_used", bank="areas").write_text("old", encoding="utf-8")
+        (run_dir / "client_soa.xlsx").write_text("the client's own file", encoding="utf-8")
         self.assertEqual(self.go(sector="2", replace=True), 0)
         moved = list(run_dir.glob("superseded_*"))
         self.assertEqual(len(moved), 1)
@@ -167,12 +167,12 @@ class ScopeFromCertifications(unittest.TestCase):
         run = Path(tempfile.mkdtemp()) / "Acme_Corp_2026-10-14"
         run.mkdir()
         run_file(run, "csf_intake").write_text(json.dumps({"org": "Acme Corp", "date": "2026-10-14", "sector": "finance",
-                                                         "certs": ["iso27001"]}))
+                                                         "certs": ["iso27001"]}), encoding="utf-8")
         compute = lambda: __import__("subprocess").run(  # noqa: E731
             [sys.executable, str(ROOT / "scripts" / "compute_scope.py"), str(run)], capture_output=True, text=True)
         p = compute()
         self.assertEqual(p.returncode, 0, p.stderr)
-        before = (run / "csf_scope.json").read_text()
+        before = (run / "csf_scope.json").read_text(encoding="utf-8")
         scope = {e["subcategory_id"]: e for e in json.loads(before)}
         self.assertEqual({e["state"] for e in scope.values()}, {"govern", "mapped"})       # ISO relates to every ID..RC
         self.assertEqual((scope["GV.OC-01"]["question_type"], scope["GV.OC-01"]["confidence"]), ("full_discovery", "high"))
@@ -183,9 +183,9 @@ class ScopeFromCertifications(unittest.TestCase):
         # an SoA left in the run folder is not read
         (run / "soa_parsed.json").write_text(json.dumps([
             {"control_id": "Annex A Controls: 5.9", "control_id_raw": "5.9", "applicable": False,
-             "applicable_raw": "No", "exclusion_reason": "x", "implemented": None}]))
+             "applicable_raw": "No", "exclusion_reason": "x", "implemented": None}]), encoding="utf-8")
         self.assertEqual(compute().returncode, 0)
-        self.assertEqual((run / "csf_scope.json").read_text(), before)
+        self.assertEqual((run / "csf_scope.json").read_text(encoding="utf-8"), before)
 
 
 class Metadata(unittest.TestCase):
@@ -194,9 +194,9 @@ class Metadata(unittest.TestCase):
         from datetime import date
         path = Path(tempfile.mkdtemp()) / "metadata.json"
         old = {"last_refreshed": "2020-01-01", "is_placeholder": True, "outputs": {"csf2_core.json": None}, "notes": "n"}
-        path.write_text(json.dumps({"csf/source/csf2.xlsx": dict(old), "other.json": dict(old)}))
+        path.write_text(json.dumps({"csf/source/csf2.xlsx": dict(old), "other.json": dict(old)}), encoding="utf-8")
         PC.record_refresh(path, {"csf2_core.json": 106, "olir_iso27001.json": 106})
-        doc = json.loads(path.read_text())
+        doc = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(doc["csf/source/csf2.xlsx"], {"last_refreshed": date.today().isoformat(), "is_placeholder": False,
                                                        "outputs": {"csf2_core.json": 106, "olir_iso27001.json": 106},
                                                        "notes": "n"})
@@ -304,8 +304,8 @@ class Workbook(unittest.TestCase):
         import openpyxl
         tmp = Path(tempfile.mkdtemp())
         csf, ai, out = tmp / "csf.json", tmp / "ai.json", run_file(tmp, "questionnaire")
-        csf.write_text(json.dumps(self.rows("GV", "GV.RM-01", "Is risk managed?")))
-        ai.write_text(json.dumps(self.rows("GOVERN", "GOVERN 1.1", "Is AI governed?")))
+        csf.write_text(json.dumps(self.rows("GV", "GV.RM-01", "Is risk managed?")), encoding="utf-8")
+        ai.write_text(json.dumps(self.rows("GOVERN", "GOVERN 1.1", "Is AI governed?")), encoding="utf-8")
         self.write("ai", ai, out)        # AI first
         self.write("csf", csf, out)      # then CSF: used to wipe the AI sheet
         self.write("csf", csf, out)      # and a CSF re-run must keep it
@@ -322,7 +322,7 @@ class Workbook(unittest.TestCase):
         ext, out = tmp / "external.json", run_file(tmp, "questionnaire")
         rows = [*self.rows("DE", "DE.AE-02", "Are agents told apart?", label="Agents", threat="t DE"),
                 *self.rows("PR", "PR.AA-05", "Are agent sign-ins limited?", label="Sign-ins", threat="t PR")]
-        ext.write_text(json.dumps(rows))
+        ext.write_text(json.dumps(rows), encoding="utf-8")
         self.write("external", ext, out)
         wb = openpyxl.load_workbook(out)
         ws = wb["External AI Questionnaire"]
@@ -355,13 +355,13 @@ class Workbook(unittest.TestCase):
         from config import AI_SYSTEMS_SHEET
         tmp = Path(tempfile.mkdtemp())
         ai, out = tmp / "ai.json", run_file(tmp, "questionnaire")
-        ai.write_text(json.dumps(self.rows("GOVERN", "GOVERN 1.1", "Is AI governed?")))
+        ai.write_text(json.dumps(self.rows("GOVERN", "GOVERN 1.1", "Is AI governed?")), encoding="utf-8")
         self.write("ai", ai, out)
-        inv = json.loads(AI_SYSTEMS_SHEET.read_text())
+        inv = json.loads(AI_SYSTEMS_SHEET.read_text(encoding="utf-8"))
         self.assertEqual(self.visible(openpyxl.load_workbook(out)), ["Read me", "CSF Questionnaire",
                                                                      "AI RMF Questionnaire",
                                                                      "External AI Questionnaire"])
-        ai.write_text(json.dumps(self.rows("GOVERN", inv["subcategory"], "Do you keep a list of ...")))
+        ai.write_text(json.dumps(self.rows("GOVERN", inv["subcategory"], "Do you keep a list of ...")), encoding="utf-8")
         self.write("ai", ai, out)                                         # a re-run that asks it shows the sheet again
         wb = openpyxl.load_workbook(out)
         self.assertEqual(self.visible(wb), ["Read me", "CSF Questionnaire", "AI RMF Questionnaire",
@@ -378,10 +378,10 @@ class Workbook(unittest.TestCase):
         import openpyxl
         from config import AI_SYSTEMS_SHEET
         tmp = Path(tempfile.mkdtemp())
-        run_file(tmp, "ai_intake").write_text(json.dumps({"ai_in_use": "some", "ai_areas": ["customer_facing"]}))
-        inv = json.loads(AI_SYSTEMS_SHEET.read_text())
+        run_file(tmp, "ai_intake").write_text(json.dumps({"ai_in_use": "some", "ai_areas": ["customer_facing"]}), encoding="utf-8")
+        inv = json.loads(AI_SYSTEMS_SHEET.read_text(encoding="utf-8"))
         ai, out = tmp / "ai.json", run_file(tmp, "questionnaire")
-        ai.write_text(json.dumps(self.rows("GOVERN", inv["subcategory"], "Do you keep a list of ...")))
+        ai.write_text(json.dumps(self.rows("GOVERN", inv["subcategory"], "Do you keep a list of ...")), encoding="utf-8")
         self.write("ai", ai, out)
         ws = openpyxl.load_workbook(out)[inv["sheet"]]
         self.assertEqual([c.value for c in ws[2] if ws.column_dimensions[c.column_letter].hidden], [])

@@ -1,7 +1,7 @@
 # Making changes
 
 Covers: `DESIGN_RULES.md`, `tests/`, `.github/workflows/unit-tests.yml`, `.github/workflows/wiki.yml`,
-`.claude/settings.json`, `.claude/commands/docs-check.md`, `data/metadata.json`, `.github/copilot-instructions.md`,
+`.claude/settings.json`, `ruff.toml`, `.claude/commands/docs-check.md`, `data/metadata.json`, `.github/copilot-instructions.md`,
 `.github/instructions/`
 
 For anyone changing a rule, a wording, a script or the design. Read
@@ -62,11 +62,13 @@ rules are in `data/common/prefill_rules.json`, so a maintainer can fit them to t
 - **Data checks** (`tests/check_*.py`) check the committed data: `check_picks.py` picks five typical clients from the
   committed banks (nothing missing, right roles and areas, no building words for a client who only uses AI, the rows
   per client pinned); `check_data.py` checks that the data files, the layout and the template agree.
-- CI (`.github/workflows/unit-tests.yml`) runs both on every pull request and push to main.
+- **Lint** (`ruff.toml`: ruff's default rules, Python 3.10 and later): `.venv/bin/pip install ruff`, then
+  `.venv/bin/ruff check scripts tests`.
+- CI (`.github/workflows/unit-tests.yml`) runs all three on every pull request and push to main.
 
 ## Reviews against the design rules
 - Every PR runs the unit tests and data checks (`.github/workflows/unit-tests.yml`). To make them a merge gate, require
-  the `unit-tests` and `data-checks` checks in the repo's branch protection (Settings → Branches).
+  the `unit-tests`, `data-checks` and `lint` checks in the repo's branch protection (Settings → Branches).
 - GitHub Copilot reviews a PR against a short checklist of `DESIGN_RULES.md`: `.github/copilot-instructions.md` for the
   whole repo, `.github/instructions/*.instructions.md` per folder. Turn on automatic review in Settings → Rules →
   Rulesets ("Automatically request Copilot code review"). Its comments never block a merge.

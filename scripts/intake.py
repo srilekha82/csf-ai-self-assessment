@@ -128,9 +128,9 @@ def write(args) -> None:
 
     certs = [c for c in values["certs"] if c != "none"]
     gate, role = values["ai_in_use"], values.get("role")
-    order = [a["id"] for a in json.loads(AI_AREAS.read_text())["ai_areas"]]
+    order = [a["id"] for a in json.loads(AI_AREAS.read_text(encoding="utf-8"))["ai_areas"]]
     areas = ai_areas(gate, role, values.get("ai_usage", []), values.get("ai_components", []),
-                     json.loads(AI_SCOPE_RULES.read_text()), order)
+                     json.loads(AI_SCOPE_RULES.read_text(encoding="utf-8")), order)
     csf = {"org": args.org.strip(), "date": args.date, "sector": values["sector"], "certs": certs,
            "data_sensitivity": values.get("data_sensitivity"),
            "business_criticality": values.get("business_criticality")}
@@ -144,7 +144,7 @@ def write(args) -> None:
     moved = supersede(run_dir) if args.replace else None
     outputs = []
     for kind, doc in (("csf_intake", csf), ("ai_intake", ai)):
-        run_file(run_dir, kind).write_text(json.dumps(doc, indent=2, ensure_ascii=False))
+        run_file(run_dir, kind).write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
         outputs.append(run_file(run_dir, kind))
     detail = f"{values['sector']}; certs {', '.join(certs) or 'none'}; AI {gate}: {', '.join(areas)}"
     if moved:

@@ -26,8 +26,8 @@ def run(soa: Path) -> tuple[int, dict | None, str, str]:
                        capture_output=True, text=True)
     parsed = run_dir / "soa_parsed.json"
     note = run_dir / "soa_read_note.md"
-    return (p.returncode, json.loads(parsed.read_text()) if parsed.is_file() else None,
-            note.read_text() if note.is_file() else "", p.stdout + p.stderr)
+    return (p.returncode, json.loads(parsed.read_text(encoding="utf-8")) if parsed.is_file() else None,
+            note.read_text(encoding="utf-8") if note.is_file() else "", p.stdout + p.stderr)
 
 
 def other_layout(tmp: Path, header: list, rows: list, header_at: int = 1) -> Path:
@@ -96,11 +96,11 @@ class ReadSoa(unittest.TestCase):
         tmp = Path(tempfile.mkdtemp())
         soa = other_layout(tmp, ["Item", "Comment"], [["5.1", "fine"]])
         (tmp / "run").mkdir()
-        (tmp / "run" / "soa_parsed.json").write_text("{}")             # an earlier read must not prefill this run
+        (tmp / "run" / "soa_parsed.json").write_text("{}", encoding="utf-8")             # an earlier read must not prefill this run
         code, parsed, note, _ = run(soa)
         self.assertEqual((code, parsed), (0, None))
         self.assertIn("Not read: no SoA prefill", note)
-        (tmp / "soa.pdf").write_text("x")
+        (tmp / "soa.pdf").write_text("x", encoding="utf-8")
         code, parsed, note, _ = run(tmp / "soa.pdf")
         self.assertEqual((code, parsed), (0, None))
         self.assertIn(".pdf is not read", note)
@@ -152,7 +152,7 @@ class ReadSoa(unittest.TestCase):
     def test_a_csv_soa(self):
         tmp = Path(tempfile.mkdtemp())
         (tmp / "soa.csv").write_text("Control ID;Applicable;Justification;Status;Owner\n"
-                                     "A.5.15;Yes;Access risk;Partially implemented;IT\n8.1;No;No endpoints;;\n")
+                                     "A.5.15;Yes;Access risk;Partially implemented;IT\n8.1;No;No endpoints;;\n", encoding="utf-8")
         code, parsed, _, out = run(tmp / "soa.csv")
         self.assertEqual(code, 0, out)
         got = {e["control_id"].split(": ")[1]: e for e in parsed["controls"]}

@@ -68,16 +68,16 @@ def link_level(link: dict) -> str | None:
 @lru_cache(maxsize=None)
 def subcategories() -> dict:
     """{framework: [subcategory ids]} of NIST's own lists (CSF 1.1 items withdrawn in 2.0 left out)."""
-    csf = [s["subcategory_id"] for s in json.loads(config.CSF_CORE.read_text())["subcategories"]
+    csf = [s["subcategory_id"] for s in json.loads(config.CSF_CORE.read_text(encoding="utf-8"))["subcategories"]
            if not s["subcategory_text"].startswith("[Withdrawn")]
-    ai = [s["subcategory_id"] for f in json.loads(config.AI_CORE.read_text())["functions"]
+    ai = [s["subcategory_id"] for f in json.loads(config.AI_CORE.read_text(encoding="utf-8"))["functions"]
           for s in f["subcategories"]]
     return {"csf": csf, "ai_rmf": ai}
 
 
 def load(path=None) -> list:
     """The links of the accepted tree (empty if the file holds none)."""
-    return json.loads(Path(path or config.DEPENDENCIES).read_text())["links"]
+    return json.loads(Path(path or config.DEPENDENCIES).read_text(encoding="utf-8"))["links"]
 
 
 def expand(links: list, subs: dict) -> list:
@@ -131,7 +131,7 @@ def normalise(text: str) -> str:
 def _core_texts(field: str) -> dict:
     """{subcategory id: text of `field`} of the AI RMF core (outcome, or the suggested actions joined)."""
     out = {}
-    for f in json.loads(config.AI_CORE.read_text())["functions"]:
+    for f in json.loads(config.AI_CORE.read_text(encoding="utf-8"))["functions"]:
         for s in f["subcategories"]:
             value = s.get(field, "")
             out[s["subcategory_id"]] = normalise(" ".join(value) if isinstance(value, list) else value)
