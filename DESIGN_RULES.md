@@ -130,8 +130,8 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
    reaches. Priority is impact x severity, with a measurable test per level (decided by the user 2026-12-15):
    Critical, no return; High, it crosses a line outside the organisation; Medium, it stays inside; Low, nobody
    notices. An outcome a usage reaches takes the worst usage on the outcome's own impacts (each answer counts on the
-   impacts in `counts_on`); others take the intake's severity. A blank row takes its sector's impacts, the sector's
-   only role. Governance (CSF GV, AI RMF GOVERN) borrows its level through the accepted dependency tree. A blank
+   impacts in `counts_on`); others take the intake's severity. A blank row takes its own impacts plus its sector's (the
+   sector's weight, its only role). Governance (CSF GV, AI RMF GOVERN) borrows its level through the accepted dependency tree. A blank
    answer counts Medium; no usage listed leaves each row its intake priority and lowers GOVERN 1.6 to 1, and the answer
    check lists the sheet's gaps without stopping scoring. A workbook with the older AI systems sheet is still read. A
    drop-down choice never contains a comma (Excel splits the list on it).

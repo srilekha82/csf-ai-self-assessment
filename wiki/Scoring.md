@@ -40,9 +40,10 @@ There is no raise or escalation step: how many and how long are part of the test
 Two kinds of outcome:
 - **Impact outcomes** (CSF outside GV; AI RMF MAP, MEASURE and MANAGE; External AI threats): impact x severity.
   - **Which impacts:** the client's Yes marks if it marked any of the four impact columns Yes or No; all four blank,
-    its sector's impacts (`blank_impacts`: finance, SaaS, consulting and other: data and operations; healthcare:
-    people and operations; manufacturing / OT: operations and people). This is the sector's only role. An External AI
-    threat left blank takes the bank's impacts.
+    its own impacts (what the outcome is about: the bank's; an AI RMF row's, its AI areas') plus its sector's
+    (`blank_impacts`: finance, SaaS, consulting and other: data and operations; healthcare: people and operations;
+    manufacturing / OT: operations and people). This is the sector's weight, and its only role: it adds impacts to a
+    blank row, never replaces what the outcome is about, and never changes a level by itself.
   - **How severe, from the intake:** data from the most sensitive data held (IP Critical; regulated or confidential
     High; internal Medium; public Low); operations from the committed recovery time (minutes or hours High, else
     Medium); people and systems Medium. The highest of the outcome's impacts wins; no impact is Medium.

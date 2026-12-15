@@ -32,7 +32,7 @@ Not applicable: Included No, How you do it as the Rationale, the rest blank. A j
 values.
 
 Priority (scoring_rules.json priority): an outcome has the impacts its row marks Yes (if it marked any impact Yes or
-No), else its sector's (blank_impacts; an External AI threat, the bank's). Each impact gets a level from the intake
+No), else its own (the bank's; an AI RMF row's, its areas') and its sector's (blank_impacts: the sector's weight). Each impact gets a level from the intake
 (data held, committed recovery time), or, on an AI RMF outcome an AI usage reaches, from the worst of those usages
 (ai_priority.py: each usage's answers on the outcome's impacts; a usage whose name starts with "Example" is skipped;
 the Notes name each usage and the answers that set its level). The outcome takes the highest. Governance (CSF GV,
@@ -168,10 +168,11 @@ def row_impacts(answer: dict, default: list) -> list[str]:
     return [k for k, v in marks.items() if v == "yes"] if any(marks.values()) else list(default or [])
 
 
-def sector_impacts(intake: dict, rules: dict) -> list[str]:
-    """The impacts a row the client left blank takes: its sector's (scoring_rules.json priority.blank_impacts)."""
+def blank_impacts(own: list, intake: dict, rules: dict) -> list[str]:
+    """The impacts a row the client left blank takes: its own (what the outcome is about: the bank's, or for an AI RMF
+    row its areas') and its sector's (scoring_rules.json priority.blank_impacts): the sector's weight."""
     p = rules["priority"]
-    return p["blank_impacts"].get(intake.get("sector"), p["blank_impacts_default"])
+    return list(dict.fromkeys([*(own or []), *p["blank_impacts"].get(intake.get("sector"), p["blank_impacts_default"])]))
 
 
 def impact_priority(impacts: list, intake: dict, rules: dict) -> tuple[str, list[str]]:
@@ -204,10 +205,10 @@ def ai_why(why: list, texts: dict) -> list[tuple[str, dict | None]]:
 
 
 def row_priority(row: dict, answer: dict, intake: dict, rules: dict, ai: dict | None = None) -> tuple[str, list, list]:
-    """(priority, why, usages) of an impact outcome: its impacts (the row's marks, else its sector's) through the
+    """(priority, why, usages) of an impact outcome: its impacts (the row's marks, else its own and its sector's) through the
     intake; on an AI RMF row an AI usage reaches (ai: {"usages", "ctx"}), through the worst of those usages instead.
     usages: the AI usages behind the priority ({name, reason, area}), for the report's window."""
-    impacts = row_impacts(answer, sector_impacts(intake, rules))
+    impacts = row_impacts(answer, blank_impacts(row.get("impact"), intake, rules))
     if ai:
         level, why = ai_priority.outcome_level(row["subcategories"], impacts, ai["usages"], ai["ctx"])
         if level:
@@ -444,7 +445,8 @@ def external_answers(run: dict) -> dict:
         got = scored_row(run, "external", rid)
         if got:
             row, answer, scored = got
-            own, _ = impact_priority(row_impacts(answer, row.get("impact")), run["intake"], run["rules"])
+            own, _ = impact_priority(row_impacts(answer, blank_impacts(row.get("impact"), run["intake"], run["rules"])),
+                                     run["intake"], run["rules"])
             for sid in row["subcategories"]:
                 out.setdefault(sid, []).append((row["label"], None if scored["na"] else scored["level"], own))
     return out

@@ -300,7 +300,7 @@ class AIUsageSheet(unittest.TestCase):
 
 
 class PriorityRules(unittest.TestCase):
-    """Impact x severity (decided by the user 2026-12-15): a blank row takes its sector's impacts; no sector raise;
+    """Impact x severity (decided by the user 2026-12-15): a blank row takes its own impacts and its sector's; no sector raise;
     governance borrows through the dependency tree."""
 
     def setUp(self):
@@ -312,9 +312,11 @@ class PriorityRules(unittest.TestCase):
         base = {"sector": "finance", "data_sensitivity": "regulated", "business_criticality": "week_or_more"}
         return score.row_priority(self.row, answer, {**base, **intake}, self.rules)[:2]
 
-    def test_a_blank_row_takes_its_sectors_impacts(self):
-        self.assertEqual(self.priority({}), ("High", ["data impact, regulated data"]))   # finance: data, operations
-        self.assertEqual(self.priority({}, sector="healthcare")[0], "Medium")           # people, operations
+    def test_a_blank_row_takes_its_own_impacts_and_its_sectors(self):
+        self.assertEqual(self.priority({}), ("High", ["data impact, regulated data"]))   # its own: data
+        self.assertEqual(self.priority({}, sector="healthcare")[0], "High")             # still its data impact
+        self.row["impact"] = ["assets"]                                                 # + healthcare's people, ops
+        self.assertEqual(self.priority({}, sector="healthcare")[0], "Medium")
         self.assertEqual(self.priority({}, sector="healthcare", business_criticality="hours"),
                          ("High", ["operations impact, recovery hours"]))
 

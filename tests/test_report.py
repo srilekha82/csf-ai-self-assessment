@@ -89,7 +89,7 @@ class SampleRoadmap(unittest.TestCase):
                 (s["from"], s["to"], self.labels[s["phase"]]))
         self.assertEqual(got, {
             ("csf", "GV.PO-01", "High"): [(2, 3, "0-3 months")],          # governance: borrowed from PR.DS-11
-            ("csf", "PR.AA-05", "Medium"): [(2, 3, "3-6 months")],        # blank: healthcare's people, operations
+            ("csf", "PR.AA-05", "High"): [(2, 3, "0-3 months")],          # blank: its own data impact counts
             ("csf", "PR.DS-11", "High"): [(1, 2, "0-3 months"), (2, 3, "3-6 months")],
             ("csf", "ID.RA-03 (External AI)", "High"): [(1, 2, "0-3 months"), (2, 3, "3-6 months")],
             ("csf", "RC.RP-01", "Medium"): [(1, 2, "3-6 months"), (2, 3, "6-12 months")],
@@ -104,11 +104,11 @@ class SampleRoadmap(unittest.TestCase):
 
     def test_order_within_a_phase(self):
         first = [s["id"] for s in self.steps if s["phase"] == "0-3"]
-        self.assertEqual(first, ["ID.RA-03 (External AI)", "PR.DS-11", "GV.PO-01"])   # the largest gap first
+        self.assertEqual(first, ["ID.RA-03 (External AI)", "PR.DS-11", "GV.PO-01", "PR.AA-05"])   # largest gap first
 
     def test_summary(self):
         counts = roadmap.phase_counts(self.steps, self.rules)
-        self.assertEqual(counts["csf"], {"0-3": 3, "3-6": 4, "6-12": 1, "later": 0})
+        self.assertEqual(counts["csf"], {"0-3": 4, "3-6": 3, "6-12": 1, "later": 0})
         self.assertEqual(counts["ai_rmf"], {"0-3": 0, "3-6": 3, "6-12": 0, "later": 0})
 
     def test_an_external_ai_answer_below_target_gets_its_own_steps(self):
@@ -154,13 +154,13 @@ class SampleRoadmap(unittest.TestCase):
         ids = {k: [o["id"] for o in v] for k, v in p.items() if k != "top_gaps"}
         self.assertEqual(sorted(p), ["check", "external_ai", "top_gaps"])
         self.assertEqual({f: [o["id"] for o in v] for f, v in p["top_gaps"].items()},   # per framework, CSF first
-                         {"csf": ["PR.DS-11", "GV.PO-01", "RC.RP-01", "PR.AA-05"],
+                         {"csf": ["PR.DS-11", "GV.PO-01", "PR.AA-05", "RC.RP-01"],
                           "ai_rmf": ["GOVERN 1.3", "GOVERN 4.2", "MANAGE 3.1"]})
         self.assertEqual(list(p["top_gaps"]), ["csf", "ai_rmf"])
         self.assertEqual([(o["id"], o["ext_level"], o["target"]) for o in p["external_ai"]], [("ID.RA-03", 1, 3)])
         self.assertEqual([(o["id"], o["review"]) for o in p["check"]],      # lowered and level 4 claims, one list
-                         [("GV.PO-01", "lowered"), ("ID.RA-03", "level_4_review"), ("PR.DS-11", "lowered"),
-                          ("PR.AA-05", "lowered")])
+                         [("GV.PO-01", "lowered"), ("ID.RA-03", "level_4_review"), ("PR.AA-05", "lowered"),
+                          ("PR.DS-11", "lowered")])
 
     def test_heatmap_x_of_y_and_grey_cells(self):
         csf = report.heatmap_cells(self.profiles["csf"])
@@ -382,7 +382,7 @@ class Pages(unittest.TestCase):
                 self.assertIn(f'"{unquote(anchor[8:])}": {{', self.pages[page], anchor)
             else:
                 self.assertIn(f'id="{anchor}"', self.pages[page], anchor)
-        self.assertIn('href="csf_report_Sample_self_rated.html#phase-0-3">3</a>', hub)
+        self.assertIn('href="csf_report_Sample_self_rated.html#phase-0-3">4</a>', hub)
         self.assertIn('href="ai_rmf_report_Sample_self_rated.html#phase-3-6">3</a>', hub)
         self.assertIn('href="csf_report_Sample_self_rated.html#step-GV.PO-01-3"', hub)
         for word in ("Critical gaps", "Critical and High outcomes at level 1", "Levels lowered"):          # folded into Check these levels

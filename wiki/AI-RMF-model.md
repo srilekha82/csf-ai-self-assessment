@@ -147,7 +147,7 @@ tests are in [Scoring](Scoring.md) (decided by the user 2026-12-15).
   production systems, the agent outcomes too (`ai_systems_sheet.json` `always`, `assets`, `reach`). An
   organisation-wide outcome outside GOVERN is reached by every usage.
 - **An outcome a usage reaches** takes the worst of those usages, each judged on the outcome's own impacts (the row's
-  marks, else its sector's). A usage on two rows (two areas) counts once. The Notes name the usages and the answers
+  marks; left blank, its areas' impacts plus its sector's). A usage on two rows (two areas) counts once. The Notes name the usages and the answers
   that set the level: "AI usage: Chargeback agent (People impact: Customers or the public affected)".
 - **An asset that holds IP:** a usage that holds IP and data assets and answers IP for Data impact makes the systems
   and assets impact Critical on the outcomes its assets reach. A usage that only reads IP is judged by its access

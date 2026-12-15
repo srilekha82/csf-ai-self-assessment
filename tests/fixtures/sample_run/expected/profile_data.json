@@ -1,7 +1,7 @@
 {
   "filled_questionnaire": {
     "name": "filled_questionnaire_Sample.xlsx",
-    "sha": "7c249cad1d3af1d6"
+    "sha": "95c7dd9502cd06c3"
   },
   "csf": {
     "GV.PO-01": {
@@ -12,9 +12,9 @@
       "proof": "",
       "references": "ISO 27001: A.5.1, A.5.37, A.6.1, A.6.2, A.6.4, A.6.5, A.6.7, A.6.8",
       "priority": {
-        "line": "Priority High (governance: supports PR.DS-11); target 3.",
+        "line": "Priority High (governance: supports PR.AA-05, PR.DS-11); target 3.",
         "why": [
-          "governance: supports PR.DS-11"
+          "governance: supports PR.AA-05, PR.DS-11"
         ],
         "systems": []
       }
@@ -27,9 +27,9 @@
       "proof": "",
       "references": "ISO 27001: A.5.19, A.5.20, A.5.21, A.5.22",
       "priority": {
-        "line": "Priority High (governance: supports PR.DS-11); target 3.",
+        "line": "Priority High (governance: supports PR.AA-05, PR.DS-11); target 3.",
         "why": [
-          "governance: supports PR.DS-11"
+          "governance: supports PR.AA-05, PR.DS-11"
         ],
         "systems": []
       }
@@ -57,10 +57,9 @@
       "proof": "",
       "references": "ISO 27001: A.5.1, A.5.3, A.5.14, A.5.15, A.5.16, A.5.17, A.5.18, A.8.2, A.8.3, A.8.4, A.8.5, A.8.18",
       "priority": {
-        "line": "Priority Medium (people impact; operations impact, recovery a week or more); target 3.",
+        "line": "Priority High (data impact, regulated data); target 3.",
         "why": [
-          "people impact",
-          "operations impact, recovery a week or more"
+          "data impact, regulated data"
         ],
         "systems": []
       }
@@ -88,10 +87,11 @@
       "proof": "",
       "references": "ISO 27001: A.5.26, A.5.29",
       "priority": {
-        "line": "Priority Medium (people impact; operations impact, recovery a week or more); target 3.",
+        "line": "Priority Medium (people impact; operations impact, recovery a week or more; systems and assets impact); target 3.",
         "why": [
           "people impact",
-          "operations impact, recovery a week or more"
+          "operations impact, recovery a week or more",
+          "systems and assets impact"
         ],
         "systems": []
       }
@@ -170,7 +170,7 @@
     "listed": 2
   },
   "profiles": {
-    "csf_profile_Sample_self_rated.xlsx": "f226156e55a0b742",
-    "ai_rmf_profile_Sample_self_rated.xlsx": "a6b1ae33a11b8503"
+    "csf_profile_Sample_self_rated.xlsx": "40d2cabd6a0c3662",
+    "ai_rmf_profile_Sample_self_rated.xlsx": "ed91c5d91e2803b0"
   }
 }
