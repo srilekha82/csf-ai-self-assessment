@@ -1,300 +1,66 @@
 {
-  "description": "Rules and texts for scoring (score.py). target_levels: per target level 1-4, what it requires (Target Policies, Processes) and the kind of evidence that proves it (also the roadmap's 'What proves it'); a target is never 0. lowering: per check, the lowest Status it applies to (a level that fails a check drops to one below it); review_level: the self-rated level marked for review. priority (scoring redesign, sections 2-6 and 9): levels, the severity levels 1-4, lowest first, which are also the priorities; worst_case: per impact, in this order, the intake answers that set the client's worst case (1-4), applied in turn: from (the level of an answer; for a pick-all answer the highest picked), at_least (raise to this level if the answer is picked), add (add this if the answer is picked), same_as (start from an impact already worked out); the result is kept within 1-4; words: each answer's words in the reason; directness_steps and reach_caps: severity = max(1, min(worst case - directness step, reach cap)) per impact the protection protects (data/csf/category_profiles.json, data/ai/category_profiles.json), and the priority is the highest; governance: the functions whose rows count as with another failure, not through other controls, when the condition holds (data/common/exposure_rules.json other_conditions), and the words for each answer that makes it hold; ai_usage: for AI RMF rows, when the AI in use answer is one of when, each usage on the AI usage sheet (data/ai/ai_systems_sheet.json) gives a level per impact (columns: the impact it sets and the level of each value, lowest first; at_least: never below that column's level); the worst case per impact is the intake's, limited to the highest across the usages; a blank answer on a listed usage sets no limit on its impact; with no usage listed the intake's worst case is used. placeholders: the client's words filled into a category's simple line, per placeholder the first entry whose if holds (an answer equal to, or a pick-all answer including, one of the values; no if: always). targets: the target level per priority. applicability: the AI RMF Applicability Layer per role (none: no role asked, as when the client does not use AI; blank). profile_columns: each profile's header per value, as the templates have them; the one copy, read by score.py to write and by roadmap.py to read (headers compared without extra spaces). texts: the profile's fixed wording (Rationale, references, Notes, Considerations, the AI RMF state cells); detail: the lines of the priority's reason, one item a line, after the simple line.",
-  "target_levels": {
-    "1": {
-      "requires": "Done, even if informally or only now and then",
-      "evidence": "Whoever does it can say when it was last done"
-    },
-    "2": {
-      "requires": "A policy, procedure or plan is written, approved and shared with the people who follow it",
-      "evidence": "The approved document, with its owner and date"
-    },
-    "3": {
-      "requires": "Done as written, every time, by a named owner",
-      "evidence": "Records that show it is done: logs, tickets, sign-offs, review minutes"
-    },
-    "4": {
-      "requires": "As level 3, and measured or tested on a schedule, with changes made from what is found",
-      "evidence": "Measures or test results over time, and records of the changes made from them"
-    }
-  },
-  "lowering": {
-    "no_how": 2,
-    "no_evidence": 3,
-    "soa_only": 3,
-    "no_owner": 3
-  },
-  "review_level": 4,
+  "description": "Rules and texts for scoring (score.py). priority: how a row's priority is worked out (scoring redesign, sections 2-6). levels: the priorities, lowest first, levels 1-4. answers: what each intake answer does (intake_options.json), one line each: for an impact (data, operations, people, assets), a number sets the client's worst case, 'at least n' raises it to n, '+n' adds n; per impact the highest number picked counts, then 'at least', then '+n', kept within 1-4; assets_starts_from: the impact assets starts from. says: the answer's words in the reason ('Worst case: regulated data (3)'). <impact>_text: the words that fill {<impact>} in a category's simple line, taken from the answer that set the impact's level (on a tie, the earlier question; an answer with no text leaves it to the next). directness_steps and reach_caps: severity = max(1, min(worst case - directness step, reach cap)) for each impact a row protects (data/csf/category_profiles.json, data/ai/category_profiles.json), and the priority is the highest. governance: the rows of these functions count as 'becomes' when the condition holds (data/common/exposure_rules.json other_conditions); the reason names the answers that met it, by their intake labels. ai_usage: for AI RMF rows, when the AI in use answer is when_ai_in_use, each row of the AI usage sheet (data/ai/ai_systems_sheet.json) gives a level per impact (columns: the impact and the level of each value, lowest first; never_below: another column's level); the worst case per impact is the intake's, limited to the highest across the usages; a blank answer sets no limit; with no usage listed, the intake's worst case is used. targets: the target level per priority. target_levels: per target level 1-4, what it requires and the evidence that proves it (also the roadmap's 'What proves it'). lowering: per evidence check, the lowest Status it applies to (a level that fails it drops by one); review_level: the self-rated level marked for review. applicability: the AI RMF Applicability Layer per role. profile_columns: each profile's headers, as the templates have them (the one copy; read by score.py and roadmap.py). texts: the profile's fixed wording; detail: the lines of a priority's reason, after its simple line.",
   "priority": {
-    "levels": [
-      "Low",
-      "Medium",
-      "High",
-      "Critical"
-    ],
-    "worst_case": {
-      "data": [
-        {
-          "from": "data_sensitivity",
-          "levels": {
-            "public": 1,
-            "internal": 2,
-            "confidential": 3,
-            "regulated": 3,
-            "ip": 4
-          }
-        },
-        {
-          "add": 1,
-          "if": {
-            "supplier_reliance": "hold_their_data"
-          }
-        }
-      ],
-      "operations": [
-        {
-          "from": "business_criticality",
-          "levels": {
-            "minutes": 4,
-            "hours": 3,
-            "one_day": 3,
-            "days": 2,
-            "week_or_more": 2,
-            "none_set": 2
-          }
-        },
-        {
-          "at_least": 3,
-          "if": {
-            "supplier_reliance": "work_held_up"
-          }
-        },
-        {
-          "at_least": 4,
-          "if": {
-            "supplier_reliance": "essential_stops"
-          }
-        }
-      ],
-      "people": [
-        {
-          "from": "people_harm",
-          "levels": {
-            "injury": 4,
-            "customers_harmed": 3,
-            "staff_only": 2
-          }
-        }
-      ],
-      "assets": [
-        {
-          "same_as": "operations"
-        },
-        {
-          "add": 1,
-          "if": {
-            "supplier_reliance": "access_their_systems"
-          }
-        },
-        {
-          "add": 1,
-          "if": {
-            "physical_equipment": true
-          }
-        }
-      ]
-    },
-    "words": {
+    "levels": ["Low", "Medium", "High", "Critical"],
+    "answers": {
       "data_sensitivity": {
-        "ip": "IP",
-        "regulated": "regulated data",
-        "confidential": "confidential data",
-        "internal": "internal data",
-        "public": "public data only"
+        "ip":           {"data": 4, "says": "IP",                "data_text": "your IP (trade secrets, designs, source code, models)"},
+        "regulated":    {"data": 3, "says": "regulated data",    "data_text": "the personal, payment or health data you hold"},
+        "confidential": {"data": 3, "says": "confidential data", "data_text": "your confidential business data"},
+        "internal":     {"data": 2, "says": "internal data",     "data_text": "your internal business data"},
+        "public":       {"data": 1, "says": "public data only",  "data_text": "your published information"}
       },
       "business_criticality": {
-        "minutes": "recovery in minutes",
-        "hours": "recovery in hours",
-        "one_day": "recovery in about a day",
-        "days": "recovery in two to three days",
-        "week_or_more": "recovery in a week or more",
-        "none_set": "no recovery time set"
+        "minutes":      {"operations": 4, "says": "recovery in minutes",           "operations_text": "services that lives or safety depend on"},
+        "hours":        {"operations": 3, "says": "recovery in hours",             "operations_text": "your customer service"},
+        "one_day":      {"operations": 3, "says": "recovery in about a day",       "operations_text": "your customer service"},
+        "days":         {"operations": 2, "says": "recovery in two to three days", "operations_text": "your day-to-day work"},
+        "week_or_more": {"operations": 2, "says": "recovery in a week or more",    "operations_text": "your day-to-day work"},
+        "none_set":     {"operations": 2, "says": "no recovery time set",          "operations_text": "your day-to-day work"}
       },
       "people_harm": {
-        "injury": "injury or loss of life is possible",
-        "customers_harmed": "customers could be harmed",
-        "staff_only": "only staff could be harmed"
+        "injury":           {"people": 4, "says": "injury or loss of life is possible", "people_text": "people's safety"},
+        "customers_harmed": {"people": 3, "says": "customers could be harmed",          "people_text": "your customers"},
+        "staff_only":       {"people": 2, "says": "only staff could be harmed",         "people_text": "your staff"}
       },
       "supplier_reliance": {
-        "work_held_up": "other organisations' work depends on you",
-        "essential_stops": "other organisations' essential services depend on you",
-        "hold_their_data": "you hold other organisations' data",
-        "access_their_systems": "you have access into other organisations' systems"
+        "work_held_up":         {"operations": "at least 3", "says": "other organisations' work depends on you"},
+        "essential_stops":      {"operations": "at least 4", "says": "other organisations' essential services depend on you", "operations_text": "services other organisations depend on"},
+        "hold_their_data":      {"data": "+1",   "says": "you hold other organisations' data"},
+        "access_their_systems": {"assets": "+1", "says": "you have access into other organisations' systems"}
       },
       "physical_equipment": {
-        "true": "your systems control physical equipment"
-      },
-      "same_as": "the same as operations"
-    },
-    "directness_steps": {
-      "by_itself": 0,
-      "with_another": 1,
-      "through_others": 2
-    },
-    "reach_caps": {
-      "inside": 2,
-      "outside": 3,
-      "irreversible": 4
-    },
-    "governance": {
-      "functions": {
-        "csf": [
-          "GV"
-        ],
-        "ai_rmf": [
-          "GOVERN"
-        ]
-      },
-      "when": "governance",
-      "directness": "with_another",
-      "words": {
-        "sector": "your sector is regulated",
-        "data_sensitivity": "you hold regulated data",
-        "certs": "you hold a certification",
-        "supplier_reliance": "other organisations' essential services depend on you"
+        "true": {"assets": "+1", "says": "your systems control physical equipment"}
       }
     },
+    "assets_starts_from": "operations",
+    "directness_steps": {"by_itself": 0, "with_another": 1, "through_others": 2},
+    "reach_caps": {"inside": 2, "outside": 3, "irreversible": 4},
+    "governance": {"functions": {"csf": "GV", "ai_rmf": "GOVERN"}, "when": "governance", "becomes": "with_another"},
     "ai_usage": {
-      "when": [
-        "some"
-      ],
+      "when_ai_in_use": "some",
       "columns": {
-        "People impact": {
-          "impact": "people",
-          "levels": [
-            1,
-            2,
-            3,
-            4
-          ]
-        },
-        "Data impact": {
-          "impact": "data",
-          "levels": [
-            1,
-            2,
-            2,
-            3,
-            4
-          ]
-        },
-        "Operations impact": {
-          "impact": "operations",
-          "levels": [
-            1,
-            2,
-            3,
-            4
-          ]
-        },
-        "Systems and assets impact": {
-          "impact": "assets",
-          "levels": [
-            1,
-            2,
-            3
-          ],
-          "at_least": "Operations impact"
-        }
+        "People impact":             {"impact": "people",     "levels": [1, 2, 3, 4]},
+        "Data impact":               {"impact": "data",       "levels": [1, 2, 2, 3, 4]},
+        "Operations impact":         {"impact": "operations", "levels": [1, 2, 3, 4]},
+        "Systems and assets impact": {"impact": "assets",     "levels": [1, 2, 3], "never_below": "Operations impact"}
       }
-    },
-    "placeholders": {
-      "data": [
-        {
-          "if": {
-            "data_sensitivity": "ip"
-          },
-          "text": "your IP (trade secrets, designs, source code, models)"
-        },
-        {
-          "if": {
-            "data_sensitivity": "regulated"
-          },
-          "text": "the personal, payment or health data you hold"
-        },
-        {
-          "if": {
-            "data_sensitivity": "confidential"
-          },
-          "text": "your confidential business data"
-        },
-        {
-          "if": {
-            "data_sensitivity": "internal"
-          },
-          "text": "your internal business data"
-        },
-        {
-          "text": "your published information"
-        }
-      ],
-      "operations": [
-        {
-          "if": {
-            "business_criticality": "minutes"
-          },
-          "text": "services that lives or safety depend on"
-        },
-        {
-          "if": {
-            "supplier_reliance": "essential_stops"
-          },
-          "text": "services other organisations depend on"
-        },
-        {
-          "if": {
-            "business_criticality": [
-              "hours",
-              "one_day"
-            ]
-          },
-          "text": "your customer service"
-        },
-        {
-          "text": "your day-to-day work"
-        }
-      ],
-      "people": [
-        {
-          "if": {
-            "people_harm": "injury"
-          },
-          "text": "people's safety"
-        },
-        {
-          "if": {
-            "people_harm": "customers_harmed"
-          },
-          "text": "your customers"
-        },
-        {
-          "text": "your staff"
-        }
-      ]
     }
   },
-  "targets": {
-    "Critical": 4,
-    "High": 3,
-    "Medium": 2,
-    "Low": 1
+  "targets": {"Critical": 4, "High": 3, "Medium": 2, "Low": 1},
+  "target_levels": {
+    "1": {"requires": "Done, even if informally or only now and then",
+          "evidence": "Whoever does it can say when it was last done"},
+    "2": {"requires": "A policy, procedure or plan is written, approved and shared with the people who follow it",
+          "evidence": "The approved document, with its owner and date"},
+    "3": {"requires": "Done as written, every time, by a named owner",
+          "evidence": "Records that show it is done: logs, tickets, sign-offs, review minutes"},
+    "4": {"requires": "As level 3, and measured or tested on a schedule, with changes made from what is found",
+          "evidence": "Measures or test results over time, and records of the changes made from them"}
   },
-  "applicability": {
-    "consumer": "User",
-    "producer": "Developer",
-    "both": "Shared",
-    "none": ""
-  },
+  "lowering": {"no_how": 2, "no_evidence": 3, "soa_only": 3, "no_owner": 3},
+  "review_level": 4,
+  "applicability": {"consumer": "User", "producer": "Developer", "both": "Shared", "none": ""},
   "profile_columns": {
     "csf": {
       "id": "CSF Outcome (Function, Category, or Subcategory)",
@@ -359,15 +125,13 @@
     "priority": "{priority}, target {target}",
     "detail": {
       "worst_case": "Worst case: {facts}",
-      "fact": "{words} ({level})",
+      "fact": "{says} ({level})",
       "ai_limit": "Your AI usage: {impact} at most {level}, from {usages}",
       "protection": "This protection: {directness}; {reach}",
       "directness": {
-        "by_itself": {
-          "lets_in": "lets harm in by itself, so counts as harm by itself",
-          "continues": "lets harm continue, so counts as harm by itself",
-          "continues_unseen": "lets harm continue unseen, so counts as harm by itself"
-        },
+        "lets_in": "lets harm in by itself, so counts as harm by itself",
+        "continues": "lets harm continue, so counts as harm by itself",
+        "continues_unseen": "lets harm continue unseen, so counts as harm by itself",
         "with_another": "harm needs one other failure too, so one level down",
         "through_others": "works only through other controls, so two levels down"
       },
@@ -377,11 +141,13 @@
         "irreversible": "the harm can be irreversible"
       },
       "exception": "Unlike the rest of {category}: {reason}",
-      "governance": "Also: {why}, so this governance outcome counts as with another failure",
-      "rule": "Also: {name}: {reason}",
-      "rule_raised": "{line} (this raises it to {priority})",
-      "rule_at_top": "{line} (already at your worst case, so this keeps it at the top)",
-      "rule_no_change": "{line} (this does not change the priority here)",
+      "governance": "Also: {answers}, so this governance outcome counts as with another failure",
+      "rule": "Also: {name}: {reason} ({effect})",
+      "rule_effect": {
+        "raised": "this raises it to {priority}",
+        "at_top": "already at your worst case, so this keeps it at the top",
+        "no_change": "this does not change the priority here"
+      },
       "governance_needed_for": "Needed first for {ids}",
       "more": "{ids} and {n} more"
     }
