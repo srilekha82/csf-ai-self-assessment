@@ -168,13 +168,21 @@ class Accept(unittest.TestCase):
 
 class Intake(unittest.TestCase):
     def test_asked_one_question_at_a_time_skipping_what_does_not_apply_and_asking_again(self):
-        answers = iter(["Acme", "9", "1", "1", "2", "4", "1", "3"])    # 9: not on the menu, asked again
+        # 9: not on the menu, asked again; a finance firm without regulated data is checked: "2" answers again
+        answers = iter(["Acme", "9", "1", "1", "2", "4", "3", "1", "2", "1", "3", "2", "2 4"])
         out = io.StringIO()
         with mock.patch("builtins.input", side_effect=lambda _: next(answers)), redirect_stdout(out):
             args = run.ask_intake()
-        self.assertEqual(args, ["--org", "Acme", "--sector", "1", "--certs", "1", "--data-sensitivity", "2",
-                                "--business-criticality", "4", "--ai-in-use", "1", "--ai-energy", "3"])
+        self.assertEqual(args, ["--org", "Acme", "--sector", "1", "--certs", "1", "--data-sensitivity", "2 4",
+                                "--business-criticality", "4", "--people-harm", "3", "--supplier-reliance", "1",
+                                "--physical-equipment", "2", "--ai-in-use", "1", "--ai-energy", "3"])
         self.assertIn("Not valid", out.getvalue())                         # no AI: role and areas never asked
+
+    def test_an_unlikely_answer_can_be_confirmed(self):
+        answers = iter(["Acme", "1", "1", "2", "4", "3", "1", "2", "1", "3", "1"])
+        with mock.patch("builtins.input", side_effect=lambda _: next(answers)), redirect_stdout(io.StringIO()):
+            args = run.ask_intake()
+        self.assertEqual(args[-2:], ["--regulated-check", "1"])
 
     def test_the_run_folder_from_the_intake_options(self):
         self.assertEqual(run.new_run_dir(["--org", "Acme Ltd", "--date", "2026-12-10", "--runs-dir", "/x"]),

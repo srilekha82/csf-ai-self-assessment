@@ -12,13 +12,13 @@ import openpyxl
 
 ROOT = Path(__file__).resolve().parent.parent
 HOW, EVIDENCE = "How you do it (process)", "Evidence (document / record)"
-FILL = {  # row: (Status, How, Evidence, People impact)
-    "GV.OC-01": ("3 Done with records", "Board reviews yearly", "Minutes 2026", "Yes"),   # complete
-    "GV.PO-01": (None, None, None, None),                                                # not answered
-    "PR.AA-05": ("2 Written down", "In brief: how access is reviewed.", None, None),     # prompt only
-    "PR.AA-06": ("4 Measured and improved", "Badges, logged", None, "maybe"),            # no evidence, bad impact
-    "DE.AE-02": ("Not applicable", None, None, None),                                    # no reason
-    "RC.RP-01": ("done", "x", None, None),                                               # invalid Status
+FILL = {  # row: (Status, How, Evidence)
+    "GV.OC-01": ("3 Done with records", "Board reviews yearly", "Minutes 2026"),         # complete
+    "GV.PO-01": (None, None, None),                                                      # not answered
+    "PR.AA-05": ("2 Written down", "In brief: how access is reviewed.", None),           # prompt only
+    "PR.AA-06": ("4 Measured and improved", "Badges, logged", None),                     # no evidence
+    "DE.AE-02": ("Not applicable", None, None),                                          # no reason
+    "RC.RP-01": ("done", "x", None),                                                     # invalid Status
 }
 
 
@@ -32,7 +32,7 @@ class CheckAnswers(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         p = script("intake.py", "write", "--org", "Mini", "--sector", "1", "--certs", "2", "--data-sensitivity", "2",
-                   "--business-criticality", "3", "--ai-in-use", "1", "--ai-energy", "3", "--date", "2026-12-09",
+                   "--business-criticality", "3", "--people-harm", "3", "--supplier-reliance", "1", "--physical-equipment", "2", "--regulated-check", "1", "--ai-in-use", "1", "--ai-energy", "3", "--date", "2026-12-09",
                    "--runs-dir", tmp.name)
         self.assertEqual(p.returncode, 0, p.stderr)
         self.run_dir = Path(tmp.name) / "Mini_2026-12-09"
@@ -48,7 +48,7 @@ class CheckAnswers(unittest.TestCase):
         for n in range(3, ws.max_row + 1):
             values = FILL.get(ws.cell(n, cols["Subcategory"]).value)
             if values:
-                for header, v in zip(("Status", HOW, EVIDENCE, "People impact (Yes/No)"), values):
+                for header, v in zip(("Status", HOW, EVIDENCE), values):
                     ws.cell(n, cols[header], value=v)
         wb.save(self.book)
 
@@ -64,7 +64,6 @@ class CheckAnswers(unittest.TestCase):
         self.assertIn("Not answered", lines["GV.PO-01"])
         self.assertIn("No process", lines["PR.AA-05"])
         self.assertIn("No evidence", lines["PR.AA-06"])
-        self.assertIn("(People impact: Yes or No)", lines["PR.AA-06"])
         self.assertIn("No reason", lines["DE.AE-02"])
         self.assertIn("(Status)", lines["RC.RP-01"])
         self.assertIn("## Security", note)                          # PR.AA: IT first; GV.PO: Security first
@@ -82,7 +81,7 @@ class CheckAnswers(unittest.TestCase):
         cols = {c.value: c.column for c in ws[2] if c.value}
         for n in range(3, ws.max_row + 1):
             if ws.cell(n, cols["Subcategory"]).value in ("GV.PO-01", "RC.RP-01"):
-                ws.cell(n, cols["Status"], value="1 Not done or ad hoc")
+                ws.cell(n, cols["Status"], value="1 Done informally")
         wb.save(self.book)
         p = script("check_answers.py", self.run_dir)
         self.assertIn("Ready to score: filled_questionnaire_Mini.xlsx", p.stdout)   # other problems do not stop it

@@ -5,8 +5,8 @@ Why:       Status is the level Stage 2 scores; a row with no Status, a level wit
            past the drop-down cannot be scored. Listing them per team lets the coordinator send each its rows.
 Called by: /score (its first step), or from the shell
 Input:     the filled workbook (default <run_dir>/questionnaire_<Org>.xlsx; if teams filled separate copies, a person
-           combines them into one workbook first); its CSF, AI RMF and External AI sheets that are shown; the rules and texts (data/common/questionnaire_text.json follow_up, status_values,
-           impact_columns; the prompt marker, data/common/prefill_rules.json shading.prompt_starts)
+           combines them into one workbook first); its CSF, AI RMF and External AI sheets that are shown; the rules and texts (data/common/questionnaire_text.json follow_up, status_values;
+           the prompt marker, data/common/prefill_rules.json shading.prompt_starts)
 Output:    <run_dir>/follow_up.md: per team (the first in Suggested team), each row's id and its problems. Never the
            answers. The workbook is not changed. When every Status is filled and valid, a copy of it as
            <run_dir>/filled_questionnaire_<Org>.xlsx, the only workbook scoring reads; otherwise that copy is removed.
@@ -14,14 +14,14 @@ Output:    <run_dir>/follow_up.md: per team (the first in Suggested team), each 
 Usage: .venv/bin/python ./scripts/check_answers.py <run_dir>
        .venv/bin/python ./scripts/check_answers.py <run_dir> --xlsx PATH             (the workbook elsewhere)
 
-Problems: Status blank; Status or an impact cell not a drop-down value; Status in follow_up.needs_how with no How you
+Problems: Status blank; Status not a drop-down value; Status in follow_up.needs_how with no How you
 do it; Status in follow_up.needs_evidence with no Evidence; Not applicable with no reason in How you do it. A How cell
 holding only prefill prompts (lines starting with a prompt marker) counts as blank.
 
 The AI usage sheet (shown when the inventory question is asked), for a client with AI (scoring_rules.json
-priority.ai_systems_when): no usage listed; areas ticked in the intake with no usage in them; a usage with no Area, an
-impact left blank (scored as Medium) or a typed value. Listed in follow_up.md under the sheet's own heading; they never
-stop scoring (decided by the user 2026-12-14). A workbook with the legacy AI systems sheet is checked only for being empty.
+ai_usage_limits when_ai_in_use): no usage listed; areas ticked in the intake with no usage in them; a usage with no
+Area, an impact left blank (it sets no limit on that impact) or a typed value. Listed in follow_up.md under the sheet's
+own heading; they never stop scoring (decided by the user 2026-12-14).
 
 Exit 1, writing nothing, if the workbook is missing or its hidden Run sheet names another run folder.
 """
@@ -46,7 +46,6 @@ PROMPTS = tuple(json.loads(PREFILL_RULES.read_text(encoding="utf-8"))["shading"]
 SHEETS = tuple(QUESTIONNAIRE_LAYOUT["sheets"].values())
 HEADER_ROW, RUN_SHEET, NA = QUESTIONNAIRE_LAYOUT["header_row"], QUESTIONNAIRE_LAYOUT["run_sheet"], QUESTIONNAIRE_LAYOUT["not_applicable"]
 STATUS, HOW, TEAM, EVIDENCE = (QUESTIONNAIRE_LAYOUT["columns"][k] for k in ("status", "how", "team", "evidence"))
-IMPACTS = [f"{name} impact (Yes/No)" for name in TEXT["impact_columns"].values()]
 
 
 def answered(how) -> bool:
@@ -61,9 +60,6 @@ def problems(row: dict) -> list[str]:
         found.append(PROBLEMS["not_answered"])
     elif status not in TEXT["status_values"]:
         found.append(f"{PROBLEMS['invalid']} (Status).")
-    bad = [c.split(" impact")[0] for c in IMPACTS if text(row.get(c)).lower() not in ("", "yes", "no")]
-    if bad:
-        found.append(f"{PROBLEMS['invalid']} ({', '.join(bad)} impact: Yes or No).")
     if status in RULES["needs_how"] and not answered(row.get(HOW)):
         found.append(PROBLEMS["no_how"])
     if status in RULES["needs_evidence"] and not text(row.get(EVIDENCE)):
@@ -95,22 +91,20 @@ def check(wb) -> tuple[int, int, dict]:
 
 def check_usage(wb, ai_intake: dict) -> list[str]:
     """The AI usage sheet's problems (the module header), as lines for follow_up.md; [] when it is not asked."""
-    if ai_intake.get("ai_in_use") not in json.loads(SCORING_RULES.read_text(encoding="utf-8"))["priority"]["ai_systems_when"]:
+    when = json.loads(SCORING_RULES.read_text(encoding="utf-8"))["ai_usage_limits"]["when_ai_in_use"]
+    if ai_intake.get("ai_in_use") != when:
         return []
     inv, texts = json.loads(AI_SYSTEMS_SHEET.read_text(encoding="utf-8")), TEXT["follow_up"]["usage"]
-    legacy = inv.get("legacy", {})
-    title = inv["sheet"] if inv["sheet"] in wb.sheetnames else legacy.get("sheet")
+    title = inv["sheet"]
     if title not in wb.sheetnames or wb[title].sheet_state != "visible":
         return []
     ws = wb[title]
     cols = [c.value for c in next(ws.iter_rows(min_row=HEADER_ROW, max_row=HEADER_ROW))]
-    name_col = inv["usage_column"] if title == inv["sheet"] else legacy["system_column"]
+    name_col = inv["usage_column"]
     rows = [dict(zip(cols, values)) for values in ws.iter_rows(min_row=HEADER_ROW + 1, values_only=True)]
     rows = [r for r in rows if text(r.get(name_col)) and not text(r.get(name_col)).startswith("Example")]
     if not rows:
         return [texts["empty"]]
-    if title != inv["sheet"]:
-        return []
     out, seen = [], set()
     lists = {inv["area_column"]: list(inv["areas"].values()), inv["assets_column"]: list(inv["assets"]),
              **inv["criticality"]}

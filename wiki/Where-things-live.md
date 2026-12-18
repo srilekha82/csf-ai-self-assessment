@@ -29,9 +29,12 @@ lines); this page says where to look.
 | `common/questionnaire_text.json` | All client text in the workbook, and its layout (sheet names, header row, the columns scripts read) |
 | `common/suggested_teams.json` | The Suggested team column: teams per CSF and AI RMF category |
 | `common/sheet_specs.json` | Columns and allowed values of every review sheet |
-| `common/scoring_rules.json` | Scoring: what each level needs, lowering, priority, targets, the profile columns and wording ([Scoring](Scoring.md)) |
-| `common/roadmap_rules.json` | Reports: phases, top gaps, dependency rules (sources, max listed), heatmap bands, the columns read, the page wording ([Reports](Reports.md)) |
-| `common/dependencies.json` | The accepted dependency tree the roadmap and scoring read (governance priority) ([Roadmap dependencies](Roadmap-dependencies.md)) |
+| `common/scoring_rules.json` | Scoring rules: the worst case per intake answer, directness steps, reach caps, governance, AI usage limits, targets, lowering ([Scoring](Scoring.md)) |
+| `common/exposure_rules.json` | Answers that raise a protection's priority or explain it |
+| `common/profile_sheets.json` | The words written into the profiles: columns, cells, words for intake answers, reason lines |
+| `common/roadmap_rules.json` | Roadmap rules: phases and the first phase per priority, dependency rules (sources) ([Reports](Reports.md)) |
+| `common/report_pages.json` | Report pages: phase labels, top gaps, dominance, list lengths, detail columns, the page wording |
+| `common/dependencies.json` | The accepted dependency tree the roadmap reads ([Roadmap dependencies](Roadmap-dependencies.md)) |
 | `common/authoring/dependencies.xlsx`, `dependencies_draft.json` | The drafted tree, only while a review is open (removed on accept) |
 | `common/dependency_build/` | `judgement_log/` (each draft as handed in, each accept; write-once) and `audit.jsonl`; `work/` (the drafter's input, built from the core JSON) is temporary |
 | `common/run_steps.json` | `run.py`: the client steps in order, the files each makes and reads, and its wording ([Running a client](Running-a-client.md#with-runpy)) |
@@ -47,7 +50,7 @@ lines); this page says where to look.
 | `crosswalks/` | NIST's mappings to ISO 27001 and PCI DSS (parsed) |
 | `scope_rules.json` | Question type per state, the fallback question, the ISO 27001 controls an SoA may list |
 | `bank_rules.json` | How CSET questions are picked into the sector banks |
-| `category_impacts.json` | Default impact per CSF category |
+| `category_profiles.json` | How a gap in each CSF category leads to harm, and subcategory exceptions (scoring) |
 | `banks/` | `question_bank_<sector>.json`, six |
 | `bank_build/` | `cset_candidates.json` (built) |
 
@@ -62,7 +65,8 @@ lines); this page says where to look.
 | `mapping_rules.json` | Rules for the mapping |
 | `mapping.json` | The mapping (review copy `authoring/mapping.xlsx`) |
 | `question_rules.json` | Rules for the AI banks: definitions for the agents, limits |
-| `ai_systems_sheet.json` | The AI usage sheet: columns, areas, assets, impact drop-downs, what each reaches, example row; the older AI systems sheet's columns |
+| `ai_systems_sheet.json` | The AI usage sheet: columns, areas, assets, impact drop-downs, what each reaches, example row |
+| `category_profiles.json` | How a gap in each AI RMF category leads to harm, and subcategory exceptions (scoring) |
 | `external_ai_subcategories.json` | The CSF subcategories External AI covers |
 | `scope_rules.json` | Which areas and roles a client gets |
 | `questionnaire_rows.json` | How the AI RMF and External AI sheets lay out the bank questions |

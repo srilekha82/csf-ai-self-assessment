@@ -82,13 +82,17 @@ AI_BANK_EXTERNAL = AI_BANKS / "question_bank_external.json"   # External AI: per
 AI_EXTERNAL_XLSX = AI_AUTHORING / "questions_external.xlsx"   # the External AI bank for review (sheet_io.py)
 AI_QUESTIONNAIRE_ROWS = AI / "questionnaire_rows.json"   # how the AI RMF and External AI sheets show the bank questions:
                                                         # one row per subcategory, core question, bullets, themes
-CSF_CATEGORY_IMPACTS = CSF / "category_impacts.json"   # default impact per CSF category (client left it blank)
 SHEET_SPECS = COMMON / "sheet_specs.json"   # columns and allowed values of every spreadsheet sheet_io.py converts
 
 # Scoring and reports (Stage 2: score.py; Stage 3: roadmap.py, report.py)
-SCORING_RULES = COMMON / "scoring_rules.json"   # levels, lowering, priority, targets, profile columns, profile texts
+SCORING_RULES = COMMON / "scoring_rules.json"   # the numbers: worst case per answer, steps, caps, targets, lowering
+CATEGORY_PROFILES = {"csf": CSF / "category_profiles.json",      # how a gap in each category leads to harm
+                     "ai_rmf": AI / "category_profiles.json"}
+EXPOSURE_RULES = COMMON / "exposure_rules.json"   # answers that raise a protection's priority or explain it
+PROFILE_WORDING = COMMON / "profile_sheets.json"  # the profiles' column names and all their wording, reasons included
 REPORT_STYLE = COMMON / "report_style.json"     # colours, fills and fonts of the profiles and the report pages
-ROADMAP_RULES = COMMON / "roadmap_rules.json"   # roadmap phases, top gaps, dependencies, report columns and texts
+ROADMAP_RULES = COMMON / "roadmap_rules.json"   # roadmap phases and dependency rules
+REPORT_PAGES = COMMON / "report_pages.json"     # what the report pages show and their texts
 PROFILE_TEMPLATES = {"csf": REPO_ROOT / "templates" / "csf_org_profile_template.xlsx",   # the profile layouts
                      "ai_rmf": REPO_ROOT / "templates" / "ai_rmf_profile_template.xlsx"}
 PROFILE_SHEETS = {"csf": "Current and Target Profile", "ai_rmf": "AI RMF Profile"}   # each template's sheet
@@ -143,6 +147,7 @@ SEVERITY_ORDER = _common["severity_order"]       # question types, least to most
 _menus = {"sectors": _common["sectors"], "certs": _common["certs"]}
 INTAKE_QUESTIONS = [{**q, "options": _menus[q["options"]] if isinstance(q["options"], str) else q["options"]}
                     for q in _common["questions"]]     # menus with their options spelled out
+INTAKE_CHECKS = _common["checks"]   # questions asked when an answer looks unlikely (intake.py)
 
 
 def org_slug(org: str) -> str:

@@ -6,37 +6,34 @@
                 "who": "Who does it (team)", "evidence": "Evidence (document / record)"},
     "not_applicable": "Not applicable"
   },
-  "description": "The questionnaire's layout and client-facing text. layout: the sheet names, the header row and the columns every script reads by name (write_questionnaire, prefill, check_answers, score; config.QUESTIONNAIRE_LAYOUT). The text is written into the template (templates/questionnaire_template.xlsx) by write_questionnaire.py. instructions, instructions_no_ai: the lines above each question sheet's headers (no_ai: the AI RMF sheet's first line for an organisation with no AI). label_header: the second column's header per sheet. visible_columns, hidden_columns: each question sheet's columns; client_columns: those people fill. status_values: the Status drop-down. impact_columns: the impact names ('<name> impact (Yes/No)'). show_label: the word before the evidence line. confirmatory_mark: the first line of 'Cover in your answer' on a CSF row a held certification relates to. column_notes: the note on each header. question_type_labels: the hidden Question type column. readme: the Read me sheet. follow_up (read by check_answers.py): the Status values that need How you do it or Evidence, and each problem's text in follow_up.md.",
+  "description": "The questionnaire's layout and client-facing text. layout: the sheet names, the header row and the columns every script reads by name (write_questionnaire, prefill, check_answers, score; config.QUESTIONNAIRE_LAYOUT). The text is written into the template (templates/questionnaire_template.xlsx) by write_questionnaire.py. instructions, instructions_no_ai: the lines above each question sheet's headers (no_ai: the AI RMF sheet's first line for an organisation with no AI). label_header: the second column's header per sheet. visible_columns, hidden_columns: each question sheet's columns; client_columns: those people fill. status_values: the Status drop-down. impact_columns: the impact names, for the Read me's table of AI areas. show_label: the word before the evidence line. confirmatory_mark: the first line of 'Cover in your answer' on a CSF row a held certification relates to. column_notes: the note on each header. question_type_labels: the hidden Question type column. readme: the Read me sheet. follow_up (read by check_answers.py): the Status values that need How you do it or Evidence, and each problem's text in follow_up.md.",
   "instructions": {
     "CSF Questionnaire": [
       "One row per CSF outcome.",
-      "Status: pick the level, 1 to 4, that is true across the whole row, or Not applicable.",
+      "Status: pick the level, 0 to 4, that is true across the whole row, or Not applicable.",
       "How you do it (process): what is done and how often. Use 'Cover in your answer' as a guide.",
       "Suggested team: who usually answers the row; filter on it to give each team its rows.",
       "Who does it (team): the teams that do it, the lead team first, e.g. IT, Security, Risk, Legal and compliance, HR, Procurement, Facilities (physical security), Communications, Management.",
-      "People, Data, Operations, Systems and assets impact: Yes or No (blank if not sure).",
       "Evidence: name the document or record that shows it.",
       "The Read me explains every column (also in each header's note)."
     ],
     "AI RMF Questionnaire": [
       "One row per AI RMF outcome, for the AI your organisation uses or builds.",
       "Area: which of your AI areas the row covers. The Read me lists them.",
-      "Status: pick the level, 1 to 4, that is true across the whole row, or Not applicable.",
+      "Status: pick the level, 0 to 4, that is true across the whole row, or Not applicable.",
       "How you do it (process): what is done and how often. Use 'Cover in your answer' as a guide.",
       "Suggested team: who usually answers the row; filter on it to give each team its rows.",
       "Who does it (team): the teams that do it, the lead team first, e.g. IT, Security, Risk, Legal and compliance, HR, Procurement, Data science, Product, Management.",
-      "People, Data, Operations, Systems and assets impact: Yes or No (blank if not sure).",
       "Evidence: name the document or record that shows it."
     ],
     "External AI Questionnaire": [
       "About AI outside your organisation: other people's AI agents, scrapers, AI-made phishing and deepfakes.",
       "Asked of every organisation, whether it uses AI or not.",
       "AI threat: the Read me sheet explains each one.",
-      "Status: pick the level, 1 to 4, that is true across the whole row, or Not applicable.",
+      "Status: pick the level, 0 to 4, that is true across the whole row, or Not applicable.",
       "How you do it (process): what you do and how often.",
       "Suggested team: who usually answers the row; filter on it to give each team its rows.",
       "Who does it (team): the teams that do it, the lead team first, e.g. Security, IT, Legal and compliance, HR, Communications.",
-      "People, Data, Operations, Systems and assets impact: Yes or No (blank if not sure).",
       "Evidence: name the document or record that shows it."
     ]
   },
@@ -63,14 +60,9 @@
     "How you do it (process)",
     "Suggested team",
     "Who does it (team)",
-    "People impact (Yes/No)",
-    "Data impact (Yes/No)",
-    "Operations impact (Yes/No)",
-    "Systems and assets impact (Yes/No)",
     "Evidence (document / record)"
   ],
   "hidden_columns": [
-    "Default impact",
     "Question type",
     "Confidence",
     "Source"
@@ -79,14 +71,11 @@
     "Status",
     "How you do it (process)",
     "Who does it (team)",
-    "People impact (Yes/No)",
-    "Data impact (Yes/No)",
-    "Operations impact (Yes/No)",
-    "Systems and assets impact (Yes/No)",
     "Evidence (document / record)"
   ],
   "status_values": [
-    "1 Not done or ad hoc",
+    "0 Not done",
+    "1 Done informally",
     "2 Written down",
     "3 Done with records",
     "4 Measured and improved",
@@ -111,10 +100,10 @@
     "usage": {
       "title": "AI usage sheet",
       "intro": "It sets the priority of your AI RMF outcomes. These do not stop scoring, but the priorities will be less exact until they are fixed.",
-      "empty": "No AI usage listed: list each AI usage, its area and what could go wrong. Without it, the AI RMF priorities come from each row's own impacts, and GOVERN 1.6 (the AI inventory) is lowered to level 1.",
+      "empty": "No AI usage listed: list each AI usage, its area and what could go wrong. Without it, the AI RMF priorities come from the organisation as a whole, and GOVERN 1.6 (the AI inventory) is lowered to level 1.",
       "no_usage_in_area": "Areas you ticked in the intake with no AI usage listed: {areas}. List the usage in each, or check the intake.",
       "no_area": "{name}: no Area picked.",
-      "blank": "{name}: {columns} left blank (counted as Medium).",
+      "blank": "{name}: {columns} left blank (it sets no limit on those impacts).",
       "invalid": "{name}: invalid value in {columns}: pick from the drop-down."
     }
   },
@@ -125,14 +114,10 @@
     "AI threat": "The threat from AI outside your organisation. The Read me sheet explains each one.",
     "Question": "One question about the practice. Answer it for your organisation as it is today.",
     "Cover in your answer": "The points a full answer covers. A guide, not a checklist: you do not need to answer each point separately; skip points that do not apply. 'Show:' says what evidence we will ask for. On the CSF sheet, 'Examples:' lists NIST's examples of the practice, and a row starting with ✓ relates to a certification you hold.",
-    "Status": "The level reached today. 1 Not done or ad hoc: not done, or done only now and then, nothing written down. 2 Written down: a policy, procedure or plan exists, but no records show it is followed. 3 Done with records: done as written, and records show it (e.g. logs, tickets, sign-offs, review minutes). 4 Measured and improved: level 3, and it is also measured or tested and improved from what is found. If some systems, areas or teams are at a lower level, pick the lower level and say which in How you do it. Not applicable: does not apply to you (say why in How you do it).",
+    "Status": "The level reached today. 0 Not done: not done at all. 1 Done informally: done informally or only now and then, nothing written down. 2 Written down: a policy, procedure or plan exists, but no records show it is followed. 3 Done with records: done as written, and records show it (e.g. logs, tickets, sign-offs, review minutes). 4 Measured and improved: level 3, and it is also measured or tested and improved from what is found. If some systems, areas or teams are at a lower level, pick the lower level and say which in How you do it. Not applicable: does not apply to you (say why in How you do it).",
     "How you do it (process)": "What is done in practice, covering the points in 'Cover in your answer', and how often where that matters. Below level 4, say what is missing, and which systems, areas or teams are at a lower level.",
     "Suggested team": "Who usually answers this row, the lead team first. A guide to split the work: filter on it to give each team its rows. Write who actually does it in Who does it (team).",
     "Who does it (team)": "The teams that do it, in your own words, the lead team first. Teams usually involved: IT, Security, Risk, Legal and compliance, HR, Procurement, Facilities (physical security), Communications, Management; for AI also Data science and Product; and any outside provider (e.g. a managed security service).",
-    "People impact (Yes/No)": "Yes if a failure here could harm people: injury, unfair treatment, harmful advice, loss for customers or staff. Leave all four impact columns blank if not sure: we fill them from the row's topic.",
-    "Data impact (Yes/No)": "Yes if a failure here could leak, lose or corrupt data, or misuse personal data (including breaking personal-data rules).",
-    "Operations impact (Yes/No)": "Yes if a failure here could stop or disrupt a business process or service (business continuity).",
-    "Systems and assets impact (Yes/No)": "Yes if a failure here could damage, expose or misuse your systems, models, code or other assets.",
     "Evidence (document / record)": "The document, record, setting or system that shows it: its title, where it is kept, its owner and date."
   },
   "question_type_labels": {
@@ -153,7 +138,7 @@
       "producer": "you build or tune your own AI",
       "both": "you use AI and build your own"
     },
-    "how": "On each question sheet: pick a Status, say how you do it and who does it, mark the impacts (blank if not sure) and name the evidence. \"The columns\" below says what to write in each (also in each header's note).",
+    "how": "On each question sheet: pick a Status, say how you do it and who does it, and name the evidence. \"The columns\" below says what to write in each (also in each header's note).",
     "sheets_heading": "The sheets",
     "columns_heading": "The columns (the same on every question sheet; each header's note says the same)",
     "sheets": {

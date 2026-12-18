@@ -35,7 +35,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import INTAKE_QUESTIONS, RUN_STEPS, RUNS, run_file  # noqa: E402
+from config import INTAKE_CHECKS, INTAKE_QUESTIONS, RUN_STEPS, RUNS, run_file  # noqa: E402
 import audit  # noqa: E402
 import intake  # noqa: E402
 
@@ -174,6 +174,18 @@ def ask_intake() -> list:
         values[q["key"]] = chosen if q["multi"] else (chosen[0] if chosen else None)
         if typed:
             args += [f"--{q['key'].replace('_', '-')}", typed]
+    for c in INTAKE_CHECKS:            # an unlikely answer: confirm it, or answer that question again
+        while intake.check_applies(c, values):
+            print()
+            intake.print_check(c)
+            if input(TEXTS["answer_prompt"]).strip() == "1":
+                args += [f"--{c['key'].replace('_', '-')}", "1"]
+                break
+            q = next(q for q in INTAKE_QUESTIONS if q["key"] in c["unless"])
+            typed = ask(q)
+            values[q["key"]] = intake.pick(q, typed)[0]
+            i = args.index(f"--{q['key'].replace('_', '-')}")
+            args[i + 1] = typed
     return args
 
 

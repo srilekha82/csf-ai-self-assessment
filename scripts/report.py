@@ -7,8 +7,9 @@ Why:       the profiles are long spreadsheets. The pages show where the organisa
            open offline in any browser.
 Called by: /report, or from the shell
 Input:     <run_dir>/csf_profile_<Org>_self_rated.xlsx, ai_rmf_profile_<Org>_self_rated.xlsx and profile_data.json
-           (score.py --accept), nothing else of the run; data/common/roadmap_rules.json, report_style.json,
-           scoring_rules.json (target_levels, profile_columns), dependencies.json; templates/report/ (the page
+           (score.py --accept), nothing else of the run; data/common/roadmap_rules.json, report_pages.json,
+           report_style.json, scoring_rules.json (priority levels, target_levels), profile_sheets.json (the
+           profiles' columns), dependencies.json; templates/report/ (the page
            layouts, style and script). The audit line lists every one of them, the dependency tree included.
 Output:    <run_dir>/report/: hub_<Org>_self_rated.html, csf_report_<Org>_self_rated.html,
            ai_rmf_report_<Org>_self_rated.html, and copies of the two profiles the pages link to. A rerun replaces them.
@@ -99,10 +100,10 @@ def share_colour(x: int, y: int, base: str, rules: dict) -> str:
     if not y:
         return rules["style"]["level_colours"]["none"]
     share, amount = x / y, None
-    for band in rules["roadmap"]["heatmap"]["share_colours"]:
+    for band in rules["style"]["heatmap_shades"]:
         if share >= band["from"]:
             amount = band["shade"]
-    return shade(base, amount if amount is not None else rules["roadmap"]["heatmap"]["share_colours"][0]["shade"])
+    return shade(base, amount if amount is not None else rules["style"]["heatmap_shades"][0]["shade"])
 
 
 def ink(background: str) -> str:
@@ -115,8 +116,8 @@ def key_points(outcomes: list, external: list, rules: dict) -> dict:
     """The hub's key points, CSF before AI RMF (the order of the assessment): top_gaps ({framework: its top gaps}),
     external_ai (with threat and level) and check (the levels to check: lowered, and level 4 claims for review, each
     with its review kind)."""
-    rm = rules["roadmap"]
-    prio = {p: i for i, p in enumerate(rm["priority_order"])}
+    rm = rules["pages"]
+    prio = {p: i for i, p in enumerate(rules["priority_order"])}
     fw = {f: i for i, f in enumerate(FRAMEWORKS)}
     gaps = {f: sorted((o for o in outcomes if o["gap"] > 0 and o["framework"] == f),
                       key=lambda o: (prio.get(o["priority"], len(prio)), -o["gap"], o["row"]))[:rm["top_gaps"]]
@@ -130,10 +131,10 @@ def key_points(outcomes: list, external: list, rules: dict) -> dict:
 def glance(outcomes: list, counts: dict, framework: str, rules: dict) -> str:
     """One line per framework for the top of the hub: outcomes below target, how many Critical or High, steps in the
     first phase."""
-    rm = rules["roadmap"]
+    rm = rules["pages"]
     mine = [o for o in outcomes if o["framework"] == framework and o["gap"] > 0]
-    first = rm["phases"]["order"][0]
-    return rm["texts"]["glance"].format(below=len(mine), urgent=sum(o["priority"] in rm["priority_order"][:2] for o in mine),
+    first = rules["phases"][0]
+    return rm["texts"]["glance"].format(below=len(mine), urgent=sum(o["priority"] in rules["priority_order"][:2] for o in mine),
                                         first=counts[framework][first["id"]], phase=first["label"])
 
 
@@ -152,7 +153,7 @@ def spoke_colours(profile: dict, by: str) -> dict:
 def spider_svg(values: list, empty: list, colours: dict, legend: str, rules: dict) -> str:
     """The spider chart, in the function colours as the heatmap: a band in the function's colour outside each spoke,
     the spoke's point in it; the current shape neutral, the target a dashed line. legend: the function legend."""
-    style, texts = rules["style"], rules["roadmap"]["texts"]
+    style, texts = rules["style"], rules["pages"]["texts"]
     sc, tc = style["spider_colours"], style["text_colours"]
     R, n = 150, len(values)
     parts = ['<svg viewBox="-320 -215 640 430" role="img" aria-label="spider chart" xmlns="http://www.w3.org/2000/svg">']
@@ -205,7 +206,7 @@ def sector_path(r0: float, r1: float, a0: float, a1: float) -> str:
 
 
 def heatmap_svg(profile: dict, cells: dict, rules: dict) -> str:
-    texts, tc = rules["roadmap"]["texts"], rules["style"]["text_colours"]
+    texts, tc = rules["pages"]["texts"], rules["style"]["text_colours"]
     cats = profile["categories"]
     colours = {f["id"]: f["colour"] for f in profile["functions"]}
     groups = len({c["function"] for c in cats})
@@ -261,11 +262,11 @@ def function_legend(profile: dict) -> str:
 
 def share_legend(profile: dict, rules: dict) -> str:
     """One swatch per share band, split into the band's shade of every function's colour."""
-    texts, lc = rules["roadmap"]["texts"], rules["style"]["level_colours"]
+    texts, lc = rules["pages"]["texts"], rules["style"]["level_colours"]
     colours = [f["colour"] for f in profile["functions"]] or ["#888888"]
     step = 100 / len(colours)
     items = [f'<span><span class="swatch" style="background:{lc["none"]}"></span>{esc(texts["no_share"])}</span>']
-    for band in rules["roadmap"]["heatmap"]["share_colours"]:
+    for band in rules["style"]["heatmap_shades"]:
         stops = ", ".join(f"{shade(c, band['shade'])} {i * step:.0f}% {(i + 1) * step:.0f}%" for i, c in enumerate(colours))
         items.append(f'<span><span class="swatch" style="background:linear-gradient(90deg, {stops})"></span>'
                      f'{esc(texts["share"].format(**{"from": round(band["from"] * 100)}))}</span>')
@@ -302,7 +303,7 @@ def outcome_row(oid: str, o: dict, cells: list, rules: dict, anchor_id: str = ""
 def roadmap_html(framework: str, steps: list, rules: dict) -> str:
     """The foundations, then one table per phase: a line per outcome with steps in the phase (its levels there,
     priority, owner). The detail opens in a window on click (plan_data, report.js)."""
-    rm, texts = rules["roadmap"], rules["roadmap"]["texts"]
+    texts = rules["pages"]["texts"]
     found = roadmap.foundations(steps, framework)
     out = [f'<section class="foundations" id="foundations"><h2>{esc(texts["foundations_title"])}</h2>'
            f'<p class="muted">{esc(texts["foundations_intro"])}</p>']
@@ -320,7 +321,7 @@ def roadmap_html(framework: str, steps: list, rules: dict) -> str:
         out.append(f'<p class="muted">{esc(texts["no_foundations"])}</p>')
     out.append("</section>")
     head = "".join(f"<th>{esc(h)}</th>" for h in texts["row_columns"])
-    for phase in rm["phases"]["order"]:
+    for phase in rules["phases"]:
         rows = roadmap.phase_rows(steps, framework, phase["id"])
         out.append(f'<section class="phase" id="{anchor("phase", phase["id"])}"><h2>{esc(phase["label"])} '
                    f'<span class="muted count">{len(rows)}</span></h2>')
@@ -337,7 +338,7 @@ def roadmap_html(framework: str, steps: list, rules: dict) -> str:
 
 
 def short_name(name: str, ends: list) -> str:
-    """An AI system's name without the description written after it: up to the first of `ends` (roadmap_rules.json
+    """An AI system's name without the description written after it: up to the first of `ends` (report_pages.json
     system_name_ends), the whole name if none is found."""
     cut = min((i for i in (name.find(e) for e in ends) if i > 0), default=len(name))
     return name[:cut].strip()
@@ -355,10 +356,11 @@ def usage_line(u, rm: dict) -> dict:
 
 
 def window_notes(notes: str, why: dict) -> str:
-    """The profile's Notes without the priority line, which the window shows as the Priority fact (score.py
-    profile_data priority.line); the Notes as they are when the line is not there (edited, or an older run)."""
-    line = why.get("line")
-    return "\n".join(x for x in notes.splitlines() if x != line).strip() if line else notes
+    """The profile's Notes without the priority and its reason, which the window shows as the Priority and Why this
+    priority facts (score.py profile_data priority); what is left: a lowered level, a level 4 claim, a joined row,
+    and anything a reviewer added."""
+    shown = {why.get("line"), *why.get("why", [])}
+    return "\n".join(x for x in notes.splitlines() if x not in shown).strip()
 
 
 def plan_data(framework: str, steps: list, rules: dict) -> dict:
@@ -367,9 +369,9 @@ def plan_data(framework: str, steps: list, rules: dict) -> dict:
     AI threat, folded), the
     steps (levels and phase, what the level asks, what proves it, builds on), NIST's text once, and for a foundation
     the steps to check against it."""
-    rm, texts = rules["roadmap"], rules["roadmap"]["texts"]
+    rm, texts = rules["pages"], rules["pages"]["texts"]
     labels = texts["step_labels"]
-    phase_label = {p["id"]: p["label"] for p in rm["phases"]["order"]}
+    phase_label = rm["phase_labels"]
     revisit = {f["id"]: f for f in roadmap.foundations(steps, framework)}
     out = {}
     for s in steps:
@@ -380,15 +382,15 @@ def plan_data(framework: str, steps: list, rules: dict) -> dict:
         if entry is None:
             path = s.get("path", {})
             why = o.get("priority_detail") or {}
-            facts = [(labels["priority"], texts["modal_priority"].format(priority=o["priority"], why="; ".join(why["why"]))
-                      if why.get("why") else o["priority"]),
+            facts = [(labels["priority"], "\n".join(x for x in (why.get("line") or o["priority"], why.get("simple")) if x)),
+                     (labels["why"], "\n".join(why.get("why", []))),
                      (labels["owner"], c["owner"] or texts["not_named"]),
                      (labels["references"], c["references"]), (labels["notes"], window_notes(o["notes"], why)),
                      (labels["needed_by"], path.get("needed_by", "")), (labels["improves"], path.get("improves", ""))]
             if s["id"] in revisit:
                 f = revisit[s["id"]]
                 ids = list(dict.fromkeys(f["revisited_by"]))
-                limit = rm["dependency_rules"]["max_listed"]
+                limit = rm["max_listed"]
                 more = [texts["and_more"].format(n=len(ids) - limit)] if len(ids) > limit else []
                 facts.append((labels["foundation_for"], texts["modal_revisit"].format(
                     level=f["level"], n=len(ids), ids="; ".join(ids[:limit] + more))))
@@ -405,7 +407,7 @@ def plan_data(framework: str, steps: list, rules: dict) -> dict:
 
 
 def page_data(profile: dict, cells: dict, plan: dict, rules: dict) -> str:
-    texts = rules["roadmap"]["texts"]
+    texts = rules["pages"]["texts"]
     data = {
         "labels": {"columns": texts["cell_columns"], "none": texts["none"], "steps": texts["modal_steps"],
                    "nist": texts["modal_nist"], "profile": texts["modal_profile"]},
@@ -427,19 +429,19 @@ def no_usage_note(data: dict, rules: dict) -> str:
     from each row's own impacts. Empty otherwise."""
     if data.get("ai_usage", {}).get("listed", 1):
         return ""
-    return f'<p class="warning">{esc(rules["roadmap"]["texts"]["no_usage_listed"])}</p>'
+    return f'<p class="warning">{esc(rules["pages"]["texts"]["no_usage_listed"])}</p>'
 
 
 def dominance(outcomes: list, rules: dict) -> list[str]:
-    """The hub's warning lines, CSF first: a framework where more than roadmap_rules.json dominance of the included
+    """The hub's warning lines, CSF first: a framework where more than report_pages.json dominance of the included
     outcomes share one priority (priority then no longer orders the work; the gap does)."""
-    rm = rules["roadmap"]
+    rm = rules["pages"]
     out = []
     for f in FRAMEWORKS:
         mine = [o["priority"] for o in outcomes if o["framework"] == f]
         if not mine:
             continue
-        top = max(rm["priority_order"], key=mine.count)
+        top = max(rules["priority_order"], key=mine.count)
         n = mine.count(top)
         if n / len(mine) > rm["dominance"]:
             out.append(rm["texts"]["dominance"].format(framework=rm["texts"]["framework"][f], n=n, total=len(mine),
@@ -449,7 +451,7 @@ def dominance(outcomes: list, rules: dict) -> list[str]:
 
 def point_list(items: list, fmt: str, rules: dict, link=None) -> str:
     """A hub list, one line each; after hub_list_max lines the rest folds away under "and n more"."""
-    rm = rules["roadmap"]
+    rm = rules["pages"]
     texts = rm["texts"]
     if not items:
         return f'<p class="muted">{esc(texts["none"])}</p>'
@@ -468,12 +470,12 @@ def point_list(items: list, fmt: str, rules: dict, link=None) -> str:
 
 
 def summary_table(counts: dict, names: dict, rules: dict) -> str:
-    rm = rules["roadmap"]
-    head = "".join(f'<th class="num">{esc(p["label"])}</th>' for p in rm["phases"]["order"])
+    rm = rules["pages"]
+    head = "".join(f'<th class="num">{esc(p["label"])}</th>' for p in rules["phases"])
     rows = []
     for f in FRAMEWORKS:
         tds = []
-        for p in rm["phases"]["order"]:
+        for p in rules["phases"]:
             n = counts[f][p["id"]]
             tds.append(f'<td class="num"><a href="{esc(names[f])}#{anchor("phase", p["id"])}">{n}</a></td>' if n
                        else '<td class="num muted">0</td>')
@@ -504,7 +506,7 @@ def make_report(run_dir, rules: dict) -> dict:
     """Writes the pages and the profile copies to <run_dir>/report/. Returns counts and paths. Raises
     FileNotFoundError naming the missing final profiles."""
     run_dir = Path(run_dir)
-    rm = rules["roadmap"]
+    rm = rules["pages"]
     org, iso = run_identity(run_dir)
     paths = {f: roadmap.profile_path(run_dir, f) for f in FRAMEWORKS}
     missing = [p.name for p in paths.values() if not p.is_file()]

@@ -6,30 +6,38 @@ Why:       every later step needs the same facts about the organisation. Asked o
            before anything is built.
 Called by: /generate-questions (step 1)
 Input:     your answers, typed as menu numbers
-Output:    runs/<Org>_<date>/csf_intake_<Org>.json (organisation, date, sector, certifications, most sensitive data held,
-           business criticality) and
+Output:    runs/<Org>_<date>/csf_intake_<Org>.json (organisation, date, sector, certifications, the kinds of data held,
+           business criticality, harm to people, what others rely on it for, physical equipment) and
            ai_intake_<Org>.json (how it uses AI, and whether it accounts for AI's energy use)
 
 Usage: .venv/bin/python ./scripts/intake.py menu [KEY]
-       .venv/bin/python ./scripts/intake.py write --org NAME --sector N --certs "N N" --data-sensitivity N
-              --business-criticality N
-              --ai-in-use N [--role N [--built-on-existing-model N --given-to-others N] --ai-usage "N N"
+       .venv/bin/python ./scripts/intake.py write --org NAME --sector N --certs "N N" --data-sensitivity "N N"
+              --business-criticality N --people-harm N --supplier-reliance "N N" --physical-equipment N
+              [--regulated-check 1] --ai-in-use N [--role N [--built-on-existing-model N --given-to-others N] --ai-usage "N N"
               --ai-components "N N"] --ai-energy N [--date YYYY-MM-DD] [--runs-dir DIR] [--replace]
 
   menu    prints the menus (from data/common/intake_options.json), or one of them. Ask one question at a time.
   write   turns the typed numbers into values and writes runs/<Org>_<date>/:
             csf_intake_<Org>.json  organisation, date, sector, certifications (the CSF sheet is picked from these), the
-                             most sensitive data held and the shortest recovery time committed to (both for the
-                             Stage 2 prefill and the priority of findings; they change no question)
-            ai_intake_<Org>.json   how the organisation uses AI: AI in use, role, producer details, AI areas (the AI RMF
-                             sheet is picked from these), and whether it accounts for AI's energy use (recorded only)
+                             kinds of data held, the shortest recovery time committed to, whether a failure can harm
+                             people outside, what other organisations rely on it for, and whether its systems control
+                             physical equipment (for the Stage 2 prefill and the priority of findings, score.py and
+                             priority.py; they change no question)
+            ai_intake_<Org>.json   how the organisation uses AI: AI in use, role, producer details, the usage and
+                             component answers, AI areas (the AI RMF sheet is picked from these; the answers also meet
+                             the exposure rules' conditions), and whether it accounts for AI's energy use (recorded only)
 
 Asked only when AI is in use (option 2): build / use / both; for builders the two producer details; then "How do you
 use AI?" and "What does your AI include?" (these give the AI areas; some areas are added automatically). Answers given
 when not asked are refused.
 
-Exit 1, writing nothing, if the date or a number is not valid, a one-choice question gets several, "None" is combined
-with a certification, or the run folder already has an intake (--replace overwrites it; the folder's later files are
+Checks (intake_options.json checks): a question asked only when an answer looks unlikely (a finance or healthcare
+organisation that did not pick regulated data); its one answer, 1, confirms the answers; otherwise the user answers the
+named question again.
+
+Exit 1, writing nothing, if the date or a number is not valid, a one-choice question gets several, an option marked
+alone is combined with another, two options of a one_of group are picked, a check that applies is not confirmed (or one
+that does not apply is answered), or the run folder already has an intake (--replace overwrites it; the folder's later files are
 then out of date).
 """
 
@@ -42,7 +50,8 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import AI_AREAS, AI_SCOPE_RULES, INTAKE_QUESTIONS, RUN_FILES, RUNS, org_slug, run_file  # noqa: E402
+from config import (AI_AREAS, AI_SCOPE_RULES, INTAKE_CHECKS, INTAKE_QUESTIONS, RUN_FILES, RUNS, org_slug,  # noqa: E402
+                    run_file)
 import audit  # noqa: E402
 
 BY_KEY = {q["key"]: q for q in INTAKE_QUESTIONS}
@@ -81,7 +90,27 @@ def pick(q: dict, text: str) -> tuple[list, list[str]]:
     alone = [o["label"] for o in q["options"] if o.get("alone") and o["value"] in chosen]
     if alone and len(chosen) > 1:
         errors.append(f"{q['key']}: '{alone[0]}' cannot be combined with another option")
+    labels = {o["value"]: o["label"] for o in q["options"]}
+    for group in q.get("one_of", []):
+        both = [labels[v] for v in group if v in chosen]
+        if len(both) > 1:
+            errors.append(f"{q['key']}: pick at most one of " + " / ".join(f"'{x}'" for x in both))
     return chosen, errors
+
+
+def check_applies(c: dict, values: dict) -> bool:
+    """A check is asked when every answer in its `when` is given (a list: any of those) and its `unless` is not (a
+    pick-all answer: not among those picked)."""
+    def given(k, v):
+        have = values.get(k)
+        wanted = v if isinstance(v, list) else [v]
+        return any(x in have for x in wanted) if isinstance(have, list) else have in wanted
+    return all(given(k, v) for k, v in c["when"].items()) and not any(given(k, v) for k, v in c["unless"].items())
+
+
+def print_check(c: dict) -> None:
+    print(f"{c['key']}: {c['prompt']}  (ask only if: {c['when']}, unless {c['unless']})")
+    print(f"  1. {c['confirm']}   (otherwise: {c['otherwise']})")
 
 
 def run_folder_name(org: str, day: str) -> str:
@@ -118,6 +147,13 @@ def write(args) -> None:
         chosen, errs = pick(q, given)
         errors += errs
         values[q["key"]] = chosen if q["multi"] else (chosen[0] if chosen else None)
+    for c in INTAKE_CHECKS:
+        given = (getattr(args, c["key"], None) or "").strip()
+        if not check_applies(c, values):
+            if given:
+                errors.append(f"{c['key']}: not asked for these answers; leave it out")
+        elif given != "1":
+            errors.append(f"{c['key']}: {c['prompt']} Answer 1 ({c['confirm']}), or: {c['otherwise']}.")
     if errors:
         fail(errors)
 
@@ -132,11 +168,12 @@ def write(args) -> None:
     areas = ai_areas(gate, role, values.get("ai_usage", []), values.get("ai_components", []),
                      json.loads(AI_SCOPE_RULES.read_text(encoding="utf-8")), order)
     csf = {"org": args.org.strip(), "date": args.date, "sector": values["sector"], "certs": certs,
-           "data_sensitivity": values.get("data_sensitivity"),
-           "business_criticality": values.get("business_criticality")}
+           **{k: values.get(k) for k in ("data_sensitivity", "business_criticality", "people_harm",
+                                         "supplier_reliance", "physical_equipment")}}
     ai = {"ai_in_use": gate, "role": role,
           "producer": ({k: values[k] for k in ("built_on_existing_model", "given_to_others")}
                        if role in ("producer", "both") else None),
+          "ai_usage": values.get("ai_usage", []), "ai_components": values.get("ai_components", []),
           "ai_areas": areas, "ai_energy": values.get("ai_energy")}
 
     ev = audit.begin(audit.run_log(run_dir), "intake", {"org": args.org, "date": args.date})
@@ -179,19 +216,24 @@ def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="mode", required=True)
     m = sub.add_parser("menu")
-    m.add_argument("key", nargs="?", choices=list(BY_KEY))
+    m.add_argument("key", nargs="?", choices=[*BY_KEY, *(c["key"] for c in INTAKE_CHECKS)])
     w = sub.add_parser("write")
     w.add_argument("--org", required=True, help="organisation name (free text)")
     for q in INTAKE_QUESTIONS:
         w.add_argument(f"--{q['key'].replace('_', '-')}", dest=q["key"], help=q["prompt"])
+    for c in INTAKE_CHECKS:
+        w.add_argument(f"--{c['key'].replace('_', '-')}", dest=c["key"], help=c["prompt"])
     w.add_argument("--date", default=date.today().isoformat(), help="run date (default: today)")
     w.add_argument("--runs-dir", default=str(RUNS))
     w.add_argument("--replace", action="store_true", help="overwrite the intake of an existing run folder")
     args = parser.parse_args()
 
     if args.mode == "menu":
-        for q in ([BY_KEY[args.key]] if args.key else INTAKE_QUESTIONS):
+        for q in ([BY_KEY[args.key]] if args.key in BY_KEY else [] if args.key else INTAKE_QUESTIONS):
             print_menu(q)
+        for c in INTAKE_CHECKS:
+            if not args.key or args.key == c["key"]:
+                print_check(c)
     else:
         write(args)
 

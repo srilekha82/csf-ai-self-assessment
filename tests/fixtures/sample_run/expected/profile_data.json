@@ -1,7 +1,7 @@
 {
   "filled_questionnaire": {
     "name": "filled_questionnaire_Sample.xlsx",
-    "sha": "95c7dd9502cd06c3"
+    "sha": "f221a17bf700bd07"
   },
   "csf": {
     "GV.PO-01": {
@@ -12,9 +12,12 @@
       "proof": "",
       "references": "ISO 27001: A.5.1, A.5.37, A.6.1, A.6.2, A.6.4, A.6.5, A.6.7, A.6.8",
       "priority": {
-        "line": "Priority High (governance: supports PR.AA-05, PR.DS-11); target 3.",
+        "line": "Medium, target 2",
+        "simple": "If there is no agreed security policy, staff decide for themselves what they put into AI tools and what AI may do with the personal, payment or health data you hold.",
         "why": [
-          "governance: supports PR.AA-05, PR.DS-11"
+          "Worst case: regulated data (3), customers could be harmed (3)",
+          "This protection: harm needs one other failure too, so one level down; the harm stays inside",
+          "Also: Healthcare, regulated data, ISO 27001, so this governance outcome counts as with another failure"
         ],
         "systems": []
       }
@@ -27,9 +30,12 @@
       "proof": "",
       "references": "ISO 27001: A.5.19, A.5.20, A.5.21, A.5.22",
       "priority": {
-        "line": "Priority High (governance: supports PR.AA-05, PR.DS-11); target 3.",
+        "line": "Medium, target 2",
+        "simple": "If suppliers are not checked for security, their AI features and the AI tools you connect can reach the personal, payment or health data you hold and your day-to-day work unchecked.",
         "why": [
-          "governance: supports PR.AA-05, PR.DS-11"
+          "Worst case: regulated data (3)",
+          "This protection: harm needs one other failure too, so one level down; the harm stays inside",
+          "Also: Healthcare, regulated data, ISO 27001, so this governance outcome counts as with another failure"
         ],
         "systems": []
       }
@@ -42,9 +48,11 @@
       "proof": "",
       "references": "ISO 27001: A.5.7, A.5.22, A.8.16",
       "priority": {
-        "line": "Priority High (data impact, regulated data); target 3.",
+        "line": "Medium, target 2",
+        "simple": "If risks are not reassessed for AI, cheap AI-made phishing, deepfakes and automated probing are still rated as the rare threats they used to be.",
         "why": [
-          "data impact, regulated data"
+          "Worst case: regulated data (3), customers could be harmed (3)",
+          "This protection: harm needs one other failure too, so one level down; the harm stays inside"
         ],
         "systems": []
       }
@@ -57,9 +65,12 @@
       "proof": "",
       "references": "ISO 27001: A.5.1, A.5.3, A.5.14, A.5.15, A.5.16, A.5.17, A.5.18, A.8.2, A.8.3, A.8.4, A.8.5, A.8.18",
       "priority": {
-        "line": "Priority High (data impact, regulated data); target 3.",
+        "line": "High, target 3",
+        "simple": "If access is not controlled and reviewed, a stolen account, a faked identity or an AI agent with too much access can reach the personal, payment or health data you hold and your systems directly.",
         "why": [
-          "data impact, regulated data"
+          "Worst case: regulated data (3), customers could be harmed (3)",
+          "This protection: lets harm in by itself, so counts as harm by itself; the harm can be irreversible",
+          "Also: Your AI uses agents or MCP tools: Agents and MCP tools act with these identities, tokens and permissions (already at your worst case, so this keeps it at the top)"
         ],
         "systems": []
       }
@@ -72,9 +83,12 @@
       "proof": "",
       "references": "ISO 27001: A.8.13",
       "priority": {
-        "line": "Priority High (data impact, regulated data); target 3.",
+        "line": "High, target 3",
+        "simple": "If the personal, payment or health data you hold is not protected where it is stored, sent and used, it can be leaked to attackers or pasted into AI tools, and a leak cannot be undone.",
         "why": [
-          "data impact, regulated data"
+          "Worst case: regulated data (3)",
+          "This protection: lets harm in by itself, so counts as harm by itself; the harm can be irreversible",
+          "Unlike the rest of PR.DS: Without backups, systems cannot be brought back either"
         ],
         "systems": []
       }
@@ -87,11 +101,11 @@
       "proof": "",
       "references": "ISO 27001: A.5.26, A.5.29",
       "priority": {
-        "line": "Priority Medium (people impact; operations impact, recovery a week or more; systems and assets impact); target 3.",
+        "line": "High, target 3",
+        "simple": "If recovery is not carried out to a plan, your day-to-day work stays down longer and data may not come back, for example after ransomware.",
         "why": [
-          "people impact",
-          "operations impact, recovery a week or more",
-          "systems and assets impact"
+          "Worst case: regulated data (3)",
+          "This protection: lets harm continue, so counts as harm by itself; the harm reaches outside"
         ],
         "systems": []
       }
@@ -110,11 +124,29 @@
       "proof": "AI risk rating method; ratings and impact assessments per AI system with review dates",
       "references": "",
       "priority": {
-        "line": "Priority Medium (governance: supports MANAGE 3.1); target 3.",
+        "line": "Medium, target 2",
+        "simple": "If there are no agreed AI policies, legal checks and inventory of AI in use, AI is used without the rules that keep it safe.",
         "why": [
-          "governance: supports MANAGE 3.1"
+          "Worst case: regulated data (3), customers could be harmed (3)",
+          "Your AI usage: data at most 3, from Patient triage chatbot (vendor) - suggests urgency from patients' answers",
+          "Your AI usage: people at most 3, from Patient triage chatbot (vendor) - suggests urgency from patients' answers",
+          "This protection: harm needs one other failure too, so one level down; the harm stays inside",
+          "Also: Healthcare, regulated data, ISO 27001, so this governance outcome counts as with another failure"
         ],
-        "systems": []
+        "systems": [
+          {
+            "name": "Patient triage chatbot (vendor) - suggests urgency from patients' answers",
+            "reason": "Data impact: Confidential or regulated - reaches outsiders (must report)",
+            "area": "AI inside products you buy",
+            "threat": ""
+          },
+          {
+            "name": "Patient triage chatbot (vendor) - suggests urgency from patients' answers",
+            "reason": "People impact: Customers or the public affected",
+            "area": "AI inside products you buy",
+            "threat": ""
+          }
+        ]
       }
     },
     "GOVERN 4.2": {
@@ -129,11 +161,29 @@
       "proof": "AI risk rating method; ratings and impact assessments per AI system with review dates",
       "references": "",
       "priority": {
-        "line": "Priority Medium (governance: supports MANAGE 3.1); target 3.",
+        "line": "Medium, target 2",
+        "simple": "If there are no agreed AI policies, legal checks and inventory of AI in use, AI is used without the rules that keep it safe.",
         "why": [
-          "governance: supports MANAGE 3.1"
+          "Worst case: regulated data (3), customers could be harmed (3)",
+          "Your AI usage: data at most 3, from Patient triage chatbot (vendor) - suggests urgency from patients' answers",
+          "Your AI usage: people at most 3, from Patient triage chatbot (vendor) - suggests urgency from patients' answers",
+          "This protection: harm needs one other failure too, so one level down; the harm stays inside",
+          "Also: Healthcare, regulated data, ISO 27001, so this governance outcome counts as with another failure"
         ],
-        "systems": []
+        "systems": [
+          {
+            "name": "Patient triage chatbot (vendor) - suggests urgency from patients' answers",
+            "reason": "Data impact: Confidential or regulated - reaches outsiders (must report)",
+            "area": "AI inside products you buy",
+            "threat": ""
+          },
+          {
+            "name": "Patient triage chatbot (vendor) - suggests urgency from patients' answers",
+            "reason": "People impact: Customers or the public affected",
+            "area": "AI inside products you buy",
+            "threat": ""
+          }
+        ]
       }
     },
     "MANAGE 3.1": {
@@ -144,12 +194,25 @@
       "proof": "Re-assessment records; monitoring of providers and sources",
       "references": "",
       "priority": {
-        "line": "Priority Medium (AI usage: Invoice scanning (vendor): reads supplier invoices (What it can act with: Read only)); target 3.",
-        "why": [],
+        "line": "High, target 3",
+        "simple": "If third-party AI and pre-trained models are not watched after you adopt them, their changes and failures reach the personal, payment or health data you hold and your customers unnoticed.",
+        "why": [
+          "Worst case: regulated data (3), customers could be harmed (3)",
+          "Your AI usage: data at most 3, from Patient triage chatbot (vendor) - suggests urgency from patients' answers",
+          "Your AI usage: people at most 3, from Patient triage chatbot (vendor) - suggests urgency from patients' answers",
+          "This protection: lets harm continue unseen, so counts as harm by itself; the harm reaches outside",
+          "Also: Your AI uses agents or MCP tools: Watching what third-party MCP tools do after they are connected (already at your worst case, so this keeps it at the top)"
+        ],
         "systems": [
           {
-            "name": "Invoice scanning (vendor): reads supplier invoices",
-            "reason": "What it can act with: Read only",
+            "name": "Patient triage chatbot (vendor) - suggests urgency from patients' answers",
+            "reason": "Data impact: Confidential or regulated - reaches outsiders (must report)",
+            "area": "AI inside products you buy",
+            "threat": ""
+          },
+          {
+            "name": "Patient triage chatbot (vendor) - suggests urgency from patients' answers",
+            "reason": "People impact: Customers or the public affected",
             "area": "AI inside products you buy",
             "threat": ""
           }
@@ -161,16 +224,16 @@
     {
       "subcategory": "ID.RA-03",
       "threat": "New AI threats not assessed",
-      "level": 1,
-      "priority": "High",
-      "target": 3
+      "level": 0,
+      "priority": "Medium",
+      "target": 2
     }
   ],
   "ai_usage": {
     "listed": 2
   },
   "profiles": {
-    "csf_profile_Sample_self_rated.xlsx": "40d2cabd6a0c3662",
-    "ai_rmf_profile_Sample_self_rated.xlsx": "ed91c5d91e2803b0"
+    "csf_profile_Sample_self_rated.xlsx": "ca56aa15b33bccb2",
+    "ai_rmf_profile_Sample_self_rated.xlsx": "3928bec0b49fdd64"
   }
 }

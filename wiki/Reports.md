@@ -1,7 +1,7 @@
 # Reports
 
 Covers: `.claude/commands/report.md`, `scripts/report.py`, `scripts/roadmap.py`, `templates/report/`,
-`data/common/roadmap_rules.json`
+`data/common/roadmap_rules.json`, `data/common/report_pages.json`
 
 Stage 3, after the profiles are accepted (`score.py <run_dir> --accept`): three pages that show where the
 organisation stands and what to do next, read from the two final profiles only. Run on the run folder
@@ -33,13 +33,13 @@ What to act on first, then the picture; each list is one line per outcome. Top t
 - **At a glance:** per framework, the outcomes below target, how many are Critical or High, and the steps in the
   first phase.
 - **Key points,** CSF before AI RMF, the order of the assessment. First, for a framework where more than 60% of
-  the included outcomes share one priority (`roadmap_rules.json` `dominance`), a warning that priority no longer
+  the included outcomes share one priority (`report_pages.json` `dominance`), a warning that priority no longer
   separates the work and the roadmap orders it by gap. Then the top gaps, one list per framework side by side
-  (`top_gaps` each, by priority, then gap), then the External AI threats below their target (CSF outcomes, each at its own priority: the higher of
-  the CSF outcome's and the threat's own impacts; from `profile_data.json`, whatever the CSF row's own answer), each linked to its first roadmap step; **Check these
+  (`top_gaps` each, by priority, then gap), then the External AI threats below their target (CSF outcomes, at the CSF outcome's priority; from
+  `profile_data.json`, whatever the CSF row's own answer), each linked to its first roadmap step; **Check these
   levels**, one list of the levels lowered and the level 4 claims for review (the Current Status fill,
   `report_style.json` `review_fills`), CSF first, each opening the outcome's window; below it, for a client with AI
-  who listed no AI usage, a warning that the AI RMF priorities come from each row's own impacts (`no_usage_listed`).
+  who listed no AI usage, a warning that the AI RMF priorities use the intake's worst case only (`no_usage_listed`).
   A list longer than
   `hub_list_max` folds the rest under "and n more".
 - **Roadmap summary:** steps per phase per framework, each number linked to that report's roadmap at the phase.
@@ -55,10 +55,10 @@ What to act on first, then the picture; each list is one line per outcome. Top t
 A circular heatmap: a slice per category, grouped by function in its colour (CSF: NIST's; AI RMF: our own, as NIST publishes none, `report_style.json` `function_colours`); rings are levels 1 (inside) to 4.
 A cell is "x of y": y is the category's included outcomes whose target reaches that level, x those at it today. The
 colour is a shade of the function's colour (the slice's outer band): the larger x / y, the darker
-(`roadmap_rules.json` `heatmap.share_colours`); grey when y is 0. Clicking a cell
+(`report_style.json` `heatmap_shades`); grey when y is 0. Clicking a cell
 lists its outcomes (current, target, gap, priority; a tick marks those there today); clicking one opens the outcome's
-window: its roadmap steps, if any, and the profile columns in `detail_columns` (keys of `scoring_rules.json`
-`profile_columns`).
+window: its roadmap steps, if any, and the profile columns in `detail_columns` (`report_pages.json`; keys of `profile_sheets.json`
+`columns`).
 
 ## The roadmap tab
 The tab is short lines; the detail opens in a window. First **Foundations**: the outcomes other steps build on in
@@ -66,8 +66,9 @@ parallel (`parallel` links, mostly GOVERN), listed once, folded behind one line 
 build on them in parallel"): start that work now from the outcome as NIST describes it, and check it against each
 foundation once it reaches its level. Then one table per phase, **one line per outcome with steps in the phase**: the
 outcome, what it is, its levels in the phase ("2 → 3"), priority and owner. Clicking a line (or a link from the hub,
-`#outcome=<id>`) opens the outcome's **window**: priority with its reasons on one line ("High: data impact, regulated data"),
-owner, references, Notes (without the priority line, already shown), Needed by, Improves, and for a foundation the
+`#outcome=<id>`) opens the outcome's **window**: Priority (the priority and target, with the simple
+line), Why this priority (the worst case, the AI usages, how the protection leads to harm, the exposure rules),
+owner, references, Notes (without the priority lines, already shown), Needed by, Improves, and for a foundation the
 steps to check against it; the AI usage behind the priority, folded: each usage by name only (cut where the client's
 description starts, `system_name_ends`; the full text stays in the profile's Notes); then each step ("Level 2 → 3 (0-3 months)") with what the level asks, what
 proves it and what it builds on; then NIST's text once, folded; then the profile columns, folded. Printing gives the
@@ -80,11 +81,11 @@ Notes say "Answered together"). The first step goes in its priority's phase (`ph
 **External AI:** a CSF outcome whose External AI answer is below the outcome's target gets its own steps, even when
 the outcome itself is Not applicable (a threat with no control in place is still a gap), from that level to the target, as "<id> (External AI)", with the outcome's priority, phases, owner and
 references, counted with CSF. What to do names the threat ("Cover this outcome against AI used by others: ..."). So an
-outcome at its target for CSF can still have External AI steps: in the sample, ID.RA-03 is at 4 for CSF but 1 for
-External AI, so it gets 1 to 2 (0-3 months) and 2 to 3 (3-6 months). The hub's External AI key point links to the first
+outcome at its target for CSF can still have External AI steps: in the sample, ID.RA-03 (Medium, target 2) is at 4
+for CSF but 0 for External AI, so it gets 0 to 1 (3-6 months) and 1 to 2 (6-12 months). The hub's External AI key point links to the first
 step. When the outcome is Not applicable, the first step's Builds on says so: check which control counters the
 threat, and build it if none does (`texts` `external_control_missing`). A step without references leaves the line out.
-The wording is in `roadmap_rules.json` `texts` (`external_step_*`).
+The wording is in `report_pages.json` `texts` (`external_step_*`).
 
 **Dependencies** come from the accepted dependency tree, `data/common/dependencies.json`
 ([Roadmap dependencies](Roadmap-dependencies.md); empty until the first tree is accepted, and then steps are ordered by
@@ -106,13 +107,13 @@ wording; levels, priority, Included and Notes come from the profiles themselves,
 The report refuses a run without `profile_data.json`, or whose profiles changed after they were accepted. Then its path, from the tree:
 "Builds on" (the prerequisite steps it uses, with their level and phase), and for the outcome "Needed by" (the
 outcomes that build on it) and "Improves" (feedback); the `parallel` prerequisites are the Foundations, shown once.
-Each lists up to `dependency_rules.max_listed` ids, then "and n more".
+Each lists up to `max_listed` (`report_pages.json`) ids, then "and n more".
 
 ## Changing the rules
-Phases, the first phase per priority, the number of top gaps, the dependency rules, the heatmap colour bands, the
-detail columns and every wording on the pages are in `data/common/roadmap_rules.json`; the profile columns in
-`data/common/scoring_rules.json` `profile_columns` (one copy, for scoring and the reports); colours and fonts in
-`data/common/report_style.json`; the page layouts in `templates/report/`. The tests read a frozen copy of the rules
+Phases, the first phase per priority and the dependency rules are in `data/common/roadmap_rules.json`; the phase
+labels, the number of top gaps, the dominance warning, the detail columns and every wording on the pages in
+`data/common/report_pages.json`; the profile columns in `data/common/profile_sheets.json` `columns` (one copy, for
+scoring and the reports); colours, fonts and the heatmap shades in `data/common/report_style.json`; the page layouts in `templates/report/`. The tests read a frozen copy of the rules
 (`tests/fixtures/sample_run/rules/`, with a small dependency tree), so tuning the real files does not break them.
 The tree itself is changed only through review ([Roadmap dependencies](Roadmap-dependencies.md)).
 

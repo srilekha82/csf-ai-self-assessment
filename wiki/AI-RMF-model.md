@@ -1,8 +1,7 @@
 # AI RMF model
 
 Covers: `data/ai/authoring/ai_areas.xlsx`, `data/ai/ai_areas.json`, `data/ai/mapping_rules.json`, `data/ai/mapping.json`,
-`data/ai/question_rules.json`, `data/ai/scope_rules.json`,
-`scripts/ai_priority.py`
+`data/ai/question_rules.json`, `data/ai/scope_rules.json`, `data/ai/category_profiles.json`
 
 The model the AI RMF sheet is built on: **how AI is used and what it is made of (AI areas) → what a failure there
 harms (impact) → questions per AI RMF function → maturity per AI RMF subcategory**. Start every AI design discussion
@@ -134,27 +133,18 @@ answers from": the **customer-facing** area.
 | Sources | AI RMF Playbook, MEASURE 2.4 suggested actions. |
 
 ## Priority (scoring)
-Priority (Critical / High / Medium / Low) never changes which questions are asked. `ai_priority.py` with
-`scoring_rules.json` `priority.ai_systems` gives an AI RMF outcome its priority from the AI usage sheet; the level
-tests are in [Scoring](Scoring.md) (decided by the user 2026-12-15).
-- **A usage's level on each impact:** each of its seven answers has a level (`band_levels`; a blank counts Medium)
-  and counts on impacts (`counts_on`): people, data, operations and systems and assets on their own; financial loss
-  on operations; reputational damage on people and operations; legal or regulatory trouble on data and people. Serious
-  harm or loss of life, IP, and "only a rebuild brings it back" are Critical; "a regulator could act" is High.
-- **What a usage reaches:** its Area's outcomes; what goes in and its answers (every usage); with IP and data assets it
-  holds, the source data, model and training data outcomes, plus the vendor outcomes (kept by the provider) or the
-  hosting outcomes (your cloud or servers); reading your systems, the tools outcomes, and changing customer-facing or
-  production systems, the agent outcomes too (`ai_systems_sheet.json` `always`, `assets`, `reach`). An
-  organisation-wide outcome outside GOVERN is reached by every usage.
-- **An outcome a usage reaches** takes the worst of those usages, each judged on the outcome's own impacts (the row's
-  marks; left blank, its areas' impacts plus its sector's). A usage on two rows (two areas) counts once. The Notes name the usages and the answers
-  that set the level: "AI usage: Chargeback agent (People impact: Customers or the public affected)".
-- **An asset that holds IP:** a usage that holds IP and data assets and answers IP for Data impact makes the systems
-  and assets impact Critical on the outcomes its assets reach. A usage that only reads IP is judged by its access
-  (Systems and assets impact); the IP itself is Critical on its data impact.
-- **GOVERN** is not scored here: it borrows the level of the outcomes it supports through the dependency tree
-  ([Scoring](Scoring.md)).
-- **No usage reaches it, or none is listed:** the outcome takes the intake's severity. With none listed, GOVERN 1.6
-  (the inventory) is lowered to 1, `follow_up.md` says so, and the hub warns.
+Priority (Critical / High / Medium / Low) never changes which questions are asked. An AI RMF row takes its priority by
+the same method as a CSF row ([Scoring](Scoring.md), Priority and target): the intake's worst case per impact, its
+category's profile in `data/ai/category_profiles.json` (one per AI RMF category, with exceptions for subcategories
+whose own text says otherwise), and the exposure rules. Two things are AI RMF only:
+- **The AI usage sheet limits the worst case:** when AI is in use, each usage's People, Data, Operations and Systems
+  and assets answers give a level (`scoring_rules.json` `ai_usage_limits`; assets never below operations), and the
+  row's worst case per impact is the intake's, limited to the highest across the usages. A blank answer sets no
+  limit. The Notes name the usage that gives the level: "Your AI usage: data at most 3, from Patient triage chatbot".
+- **The usages meet exposure rules** (`exposure_rules.json` `ai_usages`): agents or MCP tools (or a usage that reads or
+  changes your systems), RAG, a model you host or build, vendor AI, AI used without approval, and AI that holds your
+  IP or data, which sets the data worst case to 4 on its protections only.
+- **No usage listed:** the rows keep the intake's worst case, GOVERN 1.6 (the inventory) is lowered to 1,
+  `follow_up.md` says so, and the hub warns.
 - The report's window lists the usages behind a priority with the answers that set each one's level and its area's AI
   threat (`ai_areas.json`).

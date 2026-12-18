@@ -17,11 +17,12 @@ Usage: .venv/bin/python ./scripts/write_questionnaire.py <rows_json> <output_xls
 Every question sheet has the columns of questionnaire_text.json visible_columns: Subcategory | Category (CSF), Area
 (AI RMF) or AI threat (External AI) | Question | Cover in your answer (the bullets, then "Show: ..."; on the CSF
 sheet "Examples: ...", NIST's implementation examples, after a confirmatory mark on a row a held certification relates
-to) | Status | How you do it (process) | Suggested team | Who does it (team) | the four impact columns | Evidence
+to) | Status (0-4 or Not applicable) | How you do it (process) | Suggested team | Who does it (team) | Evidence
 (document / record). The run fills Suggested team (data/common/suggested_teams.json: who usually answers the row, by
 CSF or AI RMF category, so a coordinator can filter and split the work); the client fills Status, How you do it, Who
-does it (free text; prefill.py may put a starting value from the SoA or the client's answers), the impacts and Evidence. Hidden, for the assessor: the default
-impact (used when the client leaves the four impact columns blank), the question type, the confidence, and the source.
+does it (free text; prefill.py may put a starting value from the SoA or the client's answers) and Evidence. The client
+marks no impacts: priority comes from the intake and the AI usage sheet (score.py, priority.py). Hidden, for the
+assessor: the question type, the confidence, and the source.
 
 The layout (sheets, headers, colours, widths, drop-downs) lives in the template, not here: change it in Excel. The first
 run copies the template into the run folder; each mode then clears and refills only its own sheet, writing each value
@@ -35,7 +36,7 @@ its header note. Run (hidden): the run
 folder's name, so merging, checking and scoring refuse a workbook from another run.
 
 The AI usage sheet (the client lists its AI usage for the GOVERN 1.6 inventory question; its answers set the AI RMF
-priorities, ai_priority.py) is shown only when that question is asked: AI in use "none" does not get it, so it is
+priorities, priority.py) is shown only when that question is asked: AI in use "none" does not get it, so it is
 hidden. Every column is shown: the Area drop-down lists every usage area, since a client may find AI it did not tick in
 the intake. Its first row is a worked example in grey (ai_systems_sheet.json example).
 """
@@ -92,11 +93,9 @@ def suggested_team(framework: str, row: dict, builds: bool) -> str:
 
 def row_values(framework: str, row: dict, builds: bool = False) -> dict:
     """{header: value} for one row. The client's columns stay blank."""
-    impact = TEXT["impact_columns"]
     return {"Subcategory": row.get("row_id", ""), TEXT["label_header"][framework]: row.get("label", ""),
             "Question": row.get("question", ""), "Cover in your answer": cover(framework, row),
             "Suggested team": suggested_team(framework, row, builds),
-            "Default impact": ", ".join(impact[i] for i in impact if i in row.get("impact", [])),
             "Question type": TEXT["question_type_labels"].get(row.get("question_type", ""), row.get("question_type", "")),
             "Confidence": row.get("confidence", ""), "Source": row.get("source", "")}
 

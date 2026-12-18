@@ -386,10 +386,7 @@ class Scope(unittest.TestCase):
         self.assertEqual(single, ["invisible_usage|MEASURE 2.8"])
         r = self.rows()["MEASURE 2.8"]
         self.assertEqual(r["question_type"], "full_discovery")
-        impacts = {i for a in json.loads(BQ.AI_AREAS.read_text(encoding="utf-8"))["ai_areas"]
-                   if a["id"] in ("agent", "mcp_tools", "invisible_usage") for i in a["impact"]}
-        order = list(json.loads(BQ.AI_QUESTION_RULES.read_text(encoding="utf-8"))["definitions"]["impacts"])
-        self.assertEqual(r["impact"], [i for i in order if i in impacts])          # what its areas' failures hit
+        self.assertNotIn("impact", r)                                    # priority comes from the intake, not the row
         self.assertTrue(all(p["rows"] == [] for p in json.loads((self.run / "ai_rows.json").read_text(encoding="utf-8"))[0]["picked"]))
 
     def test_a_row_the_layout_lacks_asks_its_bank_questions_with_no_show_line(self):
@@ -448,7 +445,7 @@ class Scope(unittest.TestCase):
         import openpyxl
         import write_questionnaire as WQ
         csf = [BQ.row("GV.RM-01", ["GV.RM-01"], "GV", "Govern › Risk Management Strategy", "Is risk managed?",
-                      ["a bullet"], "a risk strategy", ["process"], "full_discovery", "", "CSET: 1")]
+                      ["a bullet"], "a risk strategy", "full_discovery", "", "CSET: 1")]
         (self.run / "csf_rows.json").write_text(json.dumps(csf), encoding="utf-8")
         out = run_file(self.run, "questionnaire")
         rows = str(self.run / "ai_rows.json")
@@ -468,7 +465,7 @@ class Scope(unittest.TestCase):
         got = {r[0].value: {h: r[i].value for i, h in enumerate(header)} for r in ws.iter_rows(min_row=3)}
         self.assertEqual(list(got)[:2], ["GOVERN 1.1", "GOVERN 6.1"])      # GOVERN first, one row per subcategory
         self.assertEqual(got["GOVERN 1.1"]["Area"], "Organisation-wide")
-        self.assertEqual(got["GOVERN 1.1"]["Default impact"], "People, Data, Operations, Systems and assets")
+        self.assertNotIn("Default impact", got["GOVERN 1.1"])                  # priority comes from the intake
         self.assertEqual({r["Question type"] for r in got.values()}, {"Describe in full"})
         self.assertIsNone(got["GOVERN 1.1"]["Who does it (team)"])        # never pre-filled
         m28 = got["MEASURE 2.8"]

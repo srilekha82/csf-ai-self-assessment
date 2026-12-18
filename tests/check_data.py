@@ -90,8 +90,7 @@ class QuestionnaireTemplate(unittest.TestCase):
             self.assertEqual(lists[heads.index("Status") + 1], text["status_values"], framework)
             self.assertNotIn(heads.index("Who does it (team)") + 1, lists, framework)    # free text
             self.assertTrue(all(dv.showErrorMessage for dv in ws.data_validations.dataValidation), framework)
-            for name in text["impact_columns"].values():          # the column: '<name> impact (Yes/No)'
-                self.assertEqual(lists[heads.index(f"{name} impact (Yes/No)") + 1], ["Yes", "No"], framework)
+            self.assertEqual([h for h in heads if "impact" in h.lower()], [], framework)   # priority is from the intake
             hidden = [h for h in heads if ws.column_dimensions[ws.cell(WQ.HEADER_ROW, heads.index(h) + 1).column_letter].hidden]
             self.assertEqual(hidden, text["hidden_columns"], framework)
         self.assertEqual(wb[WQ.RUN_SHEET].sheet_state, "veryHidden")
@@ -210,19 +209,104 @@ class QuestionnaireRows(unittest.TestCase):
             self.assertEqual(used, list(range(1, len(bank[sid]["questions"]) + 1)), sid)
             self.assertTrue(spec["short_name"] and spec["question"] and spec["show"], sid)
 
-    def test_every_csf_category_has_a_default_impact(self):
-        impacts = json.loads(OPT.CSF_CATEGORY_IMPACTS.read_text(encoding="utf-8"))["categories"]
-        known = set(json.loads(OPT.AI_QUESTION_RULES.read_text(encoding="utf-8"))["definitions"]["impacts"])
-        cats = {sid.split("-")[0] for sec in OPT.SECTORS
-                for sid in json.loads(OPT.bank_path(sec).read_text(encoding="utf-8"))["questions"]}
-        self.assertEqual(set(impacts), cats)
-        self.assertTrue(all(v and set(v) <= known for v in impacts.values()))
 
 
+class PriorityData(unittest.TestCase):
+    """The priority method's data (scoring redesign): category profiles, exposure rules, answer levels."""
 
+    @classmethod
+    def setUpClass(cls):
+        cls.rules = json.loads(OPT.SCORING_RULES.read_text(encoding="utf-8"))
+        cls.exposure = json.loads(OPT.EXPOSURE_RULES.read_text(encoding="utf-8"))
+        cls.profiles = {fw: json.loads(p.read_text(encoding="utf-8")) for fw, p in OPT.CATEGORY_PROFILES.items()}
+        csf = [s["subcategory_id"] for s in json.loads(OPT.CSF_CORE.read_text(encoding="utf-8"))["subcategories"]
+               if not s["subcategory_text"].startswith("[Withdrawn")]
+        ai = [s["subcategory_id"] for f in json.loads(OPT.AI_CORE.read_text(encoding="utf-8"))["functions"]
+              for s in f["subcategories"]]
+        cls.core = {"csf": csf, "ai_rmf": ai}
+        cls.menus = {q["key"]: {o["value"] for o in q["options"]} for q in OPT.INTAKE_QUESTIONS}
+        cls.menus.update({c["key"]: {"1"} for c in OPT.INTAKE_CHECKS})
 
-if __name__ == "__main__":
-    unittest.main()
+    def valid_profile(self, prof: dict, where: str):
+        self.assertTrue(prof["impacts"] and set(prof["impacts"]) <= {"data", "operations", "people", "assets"}, where)
+        self.assertIn(prof["directness"], self.rules["directness_steps"], where)
+        self.assertIn(prof["reach"], self.rules["reach_caps"], where)
+        # harm says how a gap acts on its own: only, and always, for a row that leads to harm by itself
+        self.assertEqual("harm" in prof, prof["directness"] == "by_itself", where)
+        if "harm" in prof:
+            self.assertIn(prof["harm"], {"lets_in", "continues", "continues_unseen"}, where)
+
+    def test_every_category_has_one_valid_profile(self):
+        import re
+        import priority as P
+        for fw, doc in self.profiles.items():
+            cats = {P.category_of(sid) for sid in self.core[fw]}
+            self.assertEqual(set(doc["categories"]), cats, fw)
+            for cat, prof in doc["categories"].items():
+                self.valid_profile(prof, cat)
+                used = set(re.findall(r"\{(\w+)\}", prof["line"]))
+                self.assertTrue(used <= set(prof["impacts"]), f"{cat}: {used - set(prof['impacts'])}")
+
+    def test_every_exception_is_a_subcategory_with_a_reason(self):
+        import priority as P
+        for fw, doc in self.profiles.items():
+            for sid, ex in doc["exceptions"].items():
+                self.assertIn(sid, self.core[fw], sid)
+                self.assertTrue(ex.get("reason", "").strip(), sid)
+                self.assertTrue(set(ex) - {"reason"} <= {"directness", "harm", "reach", "impacts", "add_impacts"}, sid)
+                prof = {**doc["categories"][P.category_of(sid)], **{k: v for k, v in ex.items() if k != "reason"}}
+                prof["impacts"] = list(dict.fromkeys(prof["impacts"] + prof.pop("add_impacts", [])))
+                if prof["directness"] != "by_itself":
+                    prof.pop("harm", None)                    # the category's harm only applies by itself
+                self.valid_profile(prof, sid)
+
+    def clause_ok(self, clause: dict, where: str):
+        if "all" in clause or "any" in clause:
+            for c in clause.get("all", clause.get("any")):
+                self.clause_ok(c, where)
+        elif "intake" in clause:
+            values = clause["includes"] if "includes" in clause else [clause["is"]]
+            self.assertTrue(set(values) <= self.menus[clause["intake"]], where)
+        elif "usage" in clause:
+            inv = json.loads(OPT.AI_SYSTEMS_SHEET.read_text(encoding="utf-8"))
+            options = inv["assets"] if clause["usage"] == inv["assets_column"] else inv["criticality"][clause["usage"]]
+            self.assertTrue(set(clause["in"]) <= set(options), where)
+        elif "usage_area" in clause:
+            self.assertIn(clause["usage_area"], json.loads(OPT.AI_SYSTEMS_SHEET.read_text(encoding="utf-8"))["areas"],
+                          where)
+        else:
+            self.assertEqual(clause, {"usage_rows": "none"}, where)
+
+    def test_every_exposure_rule_has_a_condition_and_reasons_on_real_protections(self):
+        core = set(self.core["csf"]) | set(self.core["ai_rmf"])
+        entries = {**self.exposure["ai_usages"], **self.exposure["other_conditions"]}
+        self.assertIn(self.rules["governance"]["condition"], entries)
+        for key, e in entries.items():
+            self.assertTrue(e["name"] and e["when"]["any"], key)
+            self.clause_ok(e["when"], key)
+            for eff in e["effects"]:
+                self.assertTrue(eff["protections"] and set(eff["protections"]) <= core, key)
+                self.assertTrue(eff.get("reason", "").strip(), key)   # it only raises or explains: always says why
+                for fact, value in eff.get("change", {}).items():
+                    self.assertIn(fact, {"directness", "harm", "reach", "worst_case"}, key)
+                    if fact == "harm":
+                        self.assertIn(value, {"lets_in", "continues", "continues_unseen"}, key)
+                    if fact == "directness":
+                        self.assertIn(value, self.rules["directness_steps"], key)
+                    if fact == "reach":
+                        self.assertIn(value, self.rules["reach_caps"], key)
+
+    def test_answer_levels_cover_every_answer_of_the_questions_that_set_a_worst_case(self):
+        for key, by in self.rules["answer_levels"].items():
+            menu = self.menus[key] if self.menus[key] != {True, False} else {"true", "false"}
+            menu = {str(v).lower() if isinstance(v, bool) else v for v in menu}
+            self.assertTrue(set(by) <= menu, key)
+            if key in ("data_sensitivity", "business_criticality", "people_harm"):   # each sets its impact's level
+                self.assertEqual(set(by), menu, key)
+            for value, levels in by.items():
+                for impact, level in levels.items():
+                    self.assertIn(impact, {"data", "operations", "people", "assets"}, (key, value))
+                    self.assertTrue(level in (1, 2, 3, 4) or level in ("at least 3", "at least 4", "+1"), (key, value))
 
 
 class SoaTemplate(unittest.TestCase):
