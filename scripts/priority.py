@@ -30,8 +30,8 @@ The method, per outcome:
 5. severity = max(1, min(worst case - directness step, reach cap)) for each impact protected; the priority is the
    highest, and the target follows from it (target_by_priority).
 6. The minimum target: when its condition holds (regulated, certified, essential services), an outcome of
-   from_priority or above aims for at least its level (scoring_rules.json minimum_target). It changes the target,
-   never the priority.
+   from_priority or above, on the frameworks it lists (CSF), aims for at least its level (scoring_rules.json
+   minimum_target). It changes the target, never the priority.
 
 The reason comes twice: detail, in the reviewer's words (the Notes column), and plain, the same in plain words for the
 report (reason_texts plain), which also says when the reach cap set the priority.
@@ -289,7 +289,8 @@ class Client:
         target = s["target_by_priority"][priority]
         floor = s["minimum_target"]
         floor_line = ""
-        if (self.held[floor["condition"]] and level > s["priority_levels"].index(floor["from_priority"])
+        if (framework in floor["frameworks"] and self.held[floor["condition"]]
+                and level > s["priority_levels"].index(floor["from_priority"])
                 and target < floor["target"]):
             target = floor["target"]
             floor_line = texts["minimum_target"].format(target=target, answers=self._named(floor["condition"]))
