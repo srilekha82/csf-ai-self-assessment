@@ -1,73 +1,134 @@
 {
-  "description": "Exposure rules (scoring redesign, section 7): when an answer the client gave means that a missing or weak protection does more harm for this client than its category profile says, the rule raises that protection's priority (it counts the gap as closer to the harm, or the harm as reaching further); when the answer only shows why the protection matters to this client, the rule adds that reason without changing the priority. conditions: each named condition is true when any of its clauses holds; a clause is one of {intake, is} (a single-choice intake answer equals the value), {intake, includes} (a pick-all intake answer includes any of the values), {usage_area} (a row of the AI usage sheet has this area, an id of data/ai/ai_systems_sheet.json areas), {usage, in} (a row of the AI usage sheet has one of these values in that column), {usage_rows: \"none\"} (no AI usage row filled), or {all: [clauses]}. rules: when (a condition), protections (CSF subcategories or AI RMF subcategories), change (directness or reach, set to that value only where it raises the row: a change never lowers a row and never takes it past the client's worst case; no change: the rule only gives its reason), reason (the line added to the detail of each protection whenever the condition holds, raised or not). Rules set values, so their order does not matter. Read by score.py. A data check fails if a rule has no condition (a change that always applies belongs in the category profiles), names a protection not in the core, a value not in the intake or the AI usage sheet, or a condition not defined here. The scoring eval reports per rule how many rows it raised and how many it only explained.",
-  "conditions": {
-    "shadow_ai": {"any": [
-      {"intake": "ai_in_use", "is": "unsure"},
-      {"usage_area": "invisible_usage"},
-      {"all": [{"intake": "ai_in_use", "is": "some"}, {"usage_rows": "none"}]}
-    ]},
-    "ai_reaches_systems": {"any": [
-      {"intake": "ai_components", "includes": ["mcp_tools", "agent", "source_data"]},
-      {"usage": "Systems and assets impact", "in": ["Reads your systems or changes internal ones", "Changes customer-facing or production systems"]}
-    ]},
-    "mcp_tools": {"any": [
-      {"intake": "ai_components", "includes": ["mcp_tools", "agent"]},
-      {"usage": "Systems and assets impact", "in": ["Reads your systems or changes internal ones", "Changes customer-facing or production systems"]}
-    ]},
-    "data_to_outside_ai": {"any": [
-      {"intake": "ai_usage", "includes": ["vendor_ai"]},
-      {"usage_area": "vendor_ai"},
-      {"usage": "Your IP and data assets it holds, and where they are kept", "in": ["Yes - kept by the provider"]}
-    ]},
-    "regulated": {"any": [
-      {"intake": "data_sensitivity", "includes": ["regulated"]},
-      {"intake": "sector", "is": "finance"},
-      {"intake": "sector", "is": "healthcare"}
-    ]},
-    "governance": {"any": [
-      {"intake": "sector", "is": "finance"},
-      {"intake": "sector", "is": "healthcare"},
-      {"intake": "sector", "is": "manufacturing_ot"},
-      {"intake": "data_sensitivity", "includes": ["regulated"]},
-      {"intake": "certs", "includes": ["iso27001", "pci_dss"]},
-      {"intake": "supplier_reliance", "includes": ["essential_stops"]}
-    ]}
+  "description": "Exposure rules (scoring redesign, section 7): when an answer the client gave means that a missing or weak protection does more harm for this client than its category profile says, the rule raises that protection's priority (it counts the gap as closer to the harm, or the harm as reaching further); when the answer only shows why the protection matters to this client, the rule adds that reason without changing the priority. Exposure comes from what AI the client uses, not from the category, so there is one entry per AI usage (ai_usages), plus the conditions that are not AI usages (other_conditions). Each entry: name, the words in the reason; when, true when any of its clauses holds; effects, what it does to which protections. A clause is one of {intake, is} (a single-choice intake answer equals the value), {intake, includes} (a pick-all intake answer includes any of the values), {usage_area} (a row of the AI usage sheet has this area, an id of data/ai/ai_systems_sheet.json areas), {usage, in} (a row of the AI usage sheet has one of these values in that column), {usage_rows: \"none\"} (no AI usage row filled), or {all: [clauses]}. An effect: protections (CSF or AI RMF subcategories); change (directness, with harm when it becomes by_itself, or reach), set only where it raises the row, never past the client's worst case; no change: reason only; reason, the line added to the detail of each protection whenever the entry holds, raised or not. Entries set values, so their order does not matter. The governance condition has no effects: data/common/scoring_rules.json priority.governance uses it. Read by score.py. A data check fails if an entry has no when (a change that always applies belongs in the category profiles), names a protection not in the core, a value not in the intake or the AI usage sheet, or an effect without a reason. The scoring eval reports per entry how many rows it raised and how many it only explained.",
+  "ai_usages": {
+    "shadow_ai": {
+      "name": "AI is used without approval",
+      "when": {"any": [
+        {"intake": "ai_in_use", "is": "unsure"},
+        {"usage_area": "invisible_usage"},
+        {"all": [{"intake": "ai_in_use", "is": "some"}, {"usage_rows": "none"}]}
+      ]},
+      "effects": [
+        {"protections": ["DE.CM-01", "DE.CM-03", "DE.CM-06", "DE.CM-09"], "change": {"reach": "irreversible"},
+          "reason": "Data pasted into unapproved AI services or apps leaves unseen and cannot be recalled; nobody watches those services (DE.CM-06) or the AI apps and extensions installed on devices (DE.CM-09)"},
+        {"protections": ["ID.AM-02", "ID.AM-03", "PR.AT-01", "GOVERN 1.6"],
+          "reason": "Unapproved AI tools are services nobody listed, used by staff nobody trained for them"}
+      ]
+    },
+    "agents_mcp": {
+      "name": "Your AI uses agents or MCP tools",
+      "when": {"any": [
+        {"intake": "ai_components", "includes": ["mcp_tools", "agent"]},
+        {"usage": "Systems and assets impact", "in": ["Reads your systems or changes internal ones", "Changes customer-facing or production systems"]}
+      ]},
+      "effects": [
+        {"protections": ["GV.SC-06", "GV.SC-07", "GOVERN 6.1"], "change": {"directness": "with_another"},
+          "reason": "A third-party MCP server is a supplier nobody checks before it is connected, and its tools can change after approval"},
+        {"protections": ["PR.AA-01", "PR.AA-03", "PR.AA-04", "PR.AA-05"],
+          "reason": "Agents and MCP tools act with these identities, tokens and permissions"},
+        {"protections": ["PR.DS-01", "PR.DS-02", "PR.DS-10"],
+          "reason": "The AI can read, change or send out the data it can reach, for example after a prompt injection"},
+        {"protections": ["PR.PS-02"],
+          "reason": "MCP servers are third-party software running with access to your systems; an unpatched bug can be used to run commands"},
+        {"protections": ["ID.RA-09"],
+          "reason": "A malicious or tampered MCP server looks like a normal one when installed"},
+        {"protections": ["MAP 4.1"],
+          "reason": "MCP servers are components of your AI system"},
+        {"protections": ["MANAGE 3.1"],
+          "reason": "Watching what third-party MCP tools do after they are connected"}
+      ]
+    },
+    "rag": {
+      "name": "Your AI reads your data to answer (RAG or a knowledge graph)",
+      "when": {"any": [
+        {"intake": "ai_components", "includes": ["source_data"]}
+      ]},
+      "effects": [
+        {"protections": ["PR.AA-01", "PR.AA-03", "PR.AA-04", "PR.AA-05"],
+          "reason": "A RAG index often reads far more than any one person asking may see"},
+        {"protections": ["PR.DS-01", "PR.DS-02", "PR.DS-10"],
+          "reason": "The AI can hand out documents the person asking may not open, or be steered by hidden instructions in what it reads"}
+      ]
+    },
+    "vendor_ai": {
+      "name": "Your data goes to an outside AI service",
+      "when": {"any": [
+        {"intake": "ai_usage", "includes": ["vendor_ai"]},
+        {"usage_area": "vendor_ai"},
+        {"usage": "Your IP and data assets it holds, and where they are kept", "in": ["Yes - kept by the provider"]}
+      ]},
+      "effects": [
+        {"protections": ["ID.AM-03", "ID.AM-07", "PR.DS-01"],
+          "reason": "Where data goes and what is held must be known; data at a provider cannot be recalled"}
+      ]
+    },
+    "model_hosting": {
+      "name": "You host a model yourself",
+      "when": {"any": [
+        {"intake": "ai_components", "includes": ["hosting"]},
+        {"usage": "Your IP and data assets it holds, and where they are kept", "in": ["Yes - in your cloud account", "Yes - on your own servers"]}
+      ]},
+      "effects": [
+        {"protections": ["PR.PS-01"], "change": {"directness": "by_itself", "harm": "lets_in"},
+          "reason": "An exposed model endpoint or an open store of model files lets harm in directly, with no other control failing"},
+        {"protections": ["PR.AA-05"],
+          "reason": "Who can reach the model files, registry and serving setup decides who can copy or change the model"},
+        {"protections": ["PR.DS-01"],
+          "reason": "Model files and training data are stored data; a copy taken cannot be recalled"},
+        {"protections": ["MEASURE 2.7"],
+          "reason": "A hosted model needs its own security and resilience tests: theft, tampering, being overloaded"}
+      ]
+    },
+    "own_model": {
+      "name": "You build your own model",
+      "when": {"any": [
+        {"intake": "role", "is": "producer"},
+        {"intake": "role", "is": "both"}
+      ]},
+      "effects": [
+        {"protections": ["MEASURE 2.7"],
+          "reason": "A model you build can be poisoned through its training data or tampered with before release"},
+        {"protections": ["MAP 4.1"],
+          "reason": "Training data, libraries and tools are components whose risks come into the model"}
+      ]
+    },
+    "base_model": {
+      "name": "Your model is built on an existing model",
+      "when": {"any": [
+        {"intake": "built_on_existing_model", "is": true}
+      ]},
+      "effects": [
+        {"protections": ["MAP 4.1"],
+          "reason": "The base model is a third-party component; its weaknesses and licence terms come with it"},
+        {"protections": ["MANAGE 3.2"],
+          "reason": "The base model can change or be found flawed after you build on it"}
+      ]
+    }
   },
-  "rules": [
-    {"when": "shadow_ai",
-      "protections": ["DE.CM-01", "DE.CM-03", "DE.CM-06", "DE.CM-09"],
-      "change": {"reach": "irreversible"},
-      "reason": "AI is used without approval: data pasted into unapproved AI services or apps leaves unseen and cannot be recalled; nobody watches those services (DE.CM-06) or the AI apps and extensions installed on devices (DE.CM-09)"},
-    {"when": "mcp_tools",
-      "protections": ["GV.SC-06", "GV.SC-07", "GOVERN 6.1"],
-      "change": {"directness": "with_another"},
-      "reason": "Your AI uses MCP servers or tools: a third-party MCP server is a supplier nobody checks before it is connected, and its tools can change after approval"},
-    {"when": "regulated",
-      "protections": ["PR.AA-02"],
-      "reason": "Deepfakes can defeat identity checks by sight or voice, leading to fraud or data exposure"},
-    {"when": "ai_reaches_systems",
-      "protections": ["PR.AA-01", "PR.AA-03", "PR.AA-04", "PR.AA-05"],
-      "reason": "Agents, MCP tools and RAG act with these identities, tokens and permissions; a RAG index often reads far more than any one person asking may see"},
-    {"when": "ai_reaches_systems",
-      "protections": ["PR.DS-01", "PR.DS-02", "PR.DS-10"],
-      "reason": "The AI can read, change or send out the data it can reach, for example after a prompt injection, or hand out documents the person asking may not open"},
-    {"when": "shadow_ai",
-      "protections": ["ID.AM-02", "ID.AM-03", "PR.AT-01", "GOVERN 1.6"],
-      "reason": "Unapproved AI tools are services nobody listed, used by staff nobody trained for them"},
-    {"when": "data_to_outside_ai",
-      "protections": ["ID.AM-03", "ID.AM-07", "PR.DS-01"],
-      "reason": "Your data goes to an outside AI service: where data goes and what is held must be known; data at a provider cannot be recalled"},
-    {"when": "mcp_tools",
-      "protections": ["PR.PS-02"],
-      "reason": "MCP servers are third-party software running with access to your systems; an unpatched bug can be used to run commands"},
-    {"when": "mcp_tools",
-      "protections": ["ID.RA-09"],
-      "reason": "A malicious or tampered MCP server looks like a normal one when installed"},
-    {"when": "mcp_tools",
-      "protections": ["MAP 4.1"],
-      "reason": "MCP servers are components of your AI system"},
-    {"when": "mcp_tools",
-      "protections": ["MANAGE 3.1"],
-      "reason": "Watching what third-party MCP tools do after they are connected"}
-  ]
+  "other_conditions": {
+    "regulated": {
+      "name": "You hold regulated data, or are in finance or healthcare",
+      "when": {"any": [
+        {"intake": "data_sensitivity", "includes": ["regulated"]},
+        {"intake": "sector", "is": "finance"},
+        {"intake": "sector", "is": "healthcare"}
+      ]},
+      "effects": [
+        {"protections": ["PR.AA-02"],
+          "reason": "Deepfakes can defeat identity checks by sight or voice, leading to fraud or data exposure"}
+      ]
+    },
+    "governance": {
+      "name": "Governance rule",
+      "when": {"any": [
+        {"intake": "sector", "is": "finance"},
+        {"intake": "sector", "is": "healthcare"},
+        {"intake": "sector", "is": "manufacturing_ot"},
+        {"intake": "data_sensitivity", "includes": ["regulated"]},
+        {"intake": "certs", "includes": ["iso27001", "pci_dss"]},
+        {"intake": "supplier_reliance", "includes": ["essential_stops"]}
+      ]},
+      "effects": []
+    }
+  }
 }
