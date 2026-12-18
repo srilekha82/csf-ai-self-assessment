@@ -359,7 +359,7 @@ def window_notes(notes: str, why: dict) -> str:
     """The profile's Notes without the priority and its reason, which the window shows as the Priority and Why this
     priority facts (score.py profile_data priority); what is left: a lowered level, a level 4 claim, a joined row,
     and anything a reviewer added."""
-    shown = {why.get("line"), *why.get("why", [])}
+    shown = {why.get("line"), *why.get("why", []), *why.get("detail", [])}   # the reason in plain and reviewer's words
     return "\n".join(x for x in notes.splitlines() if x not in shown).strip()
 
 
@@ -434,18 +434,20 @@ def no_usage_note(data: dict, rules: dict) -> str:
 
 def dominance(outcomes: list, rules: dict) -> list[str]:
     """The hub's warning lines, CSF first: a framework where more than report_pages.json dominance of the included
-    outcomes share one priority (priority then no longer orders the work; the gap does)."""
+    outcomes are at the dominance_priorities, Critical or High (priority then no longer orders the work; the gap does).
+    A large Medium group is expected and never warned about."""
     rm = rules["pages"]
+    top = rm["dominance_priorities"]
     out = []
     for f in FRAMEWORKS:
         mine = [o["priority"] for o in outcomes if o["framework"] == f]
         if not mine:
             continue
-        top = max(rules["priority_order"], key=mine.count)
-        n = mine.count(top)
+        n = sum(p in top for p in mine)
         if n / len(mine) > rm["dominance"]:
             out.append(rm["texts"]["dominance"].format(framework=rm["texts"]["framework"][f], n=n, total=len(mine),
-                                                       share=round(100 * n / len(mine)), priority=top))
+                                                       share=round(100 * n / len(mine)),
+                                                       priorities=" or ".join(top)))
     return out
 
 

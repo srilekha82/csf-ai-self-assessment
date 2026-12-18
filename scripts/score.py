@@ -29,13 +29,15 @@ Usage: .venv/bin/python ./scripts/score.py <run_dir>
        .venv/bin/python ./scripts/score.py <run_dir> --accept
 
 Current level: Status (0-4) as a number, lowered where the answer does not support it (scoring_rules.json
-evidence_lowering): 2 and up needs How you do it (the prefill's grey prompts do not count), else 1; 3 and up needs
-Evidence that is not only the text the prefill took from the SoA (prefill_cells.json), and Who does it, else 2. Level
+evidence_lowering): 2 and up needs How you do it (the prefill's grey prompts do not count) and Evidence (the written
+policy, procedure or plan), else 1; 3 and up needs Evidence that is not only the text the prefill took from the SoA
+(prefill_cells.json), and Who does it, else 2. Level
 4 stands, marked for review. Not applicable: Included No, How you do it as the Rationale, the rest blank. A joined row
 gives both outcomes the same values.
 
 Priority and target: priority.py, one method for CSF and AI RMF, from the intake and, on AI RMF outcomes, the AI usage
-sheet (a usage whose name starts with "Example" is skipped). A joined row takes the higher of its outcomes. The
+sheet (a usage whose name starts with "Example" is skipped); a regulated, certified or essential-services client aims
+for at least level 3 on its Medium and higher outcomes (scoring_rules.json minimum_target). A joined row takes the higher of its outcomes. The
 Rationale is the category's simple line; the Notes give the priority and target and the reason, one item per line.
 With AI in use and no AI usage listed, the inventory row (GOVERN 1.6) is lowered to 1. An External AI threat takes the
 priority and target of its CSF outcome.
@@ -156,10 +158,11 @@ def plan_priorities(run: dict, kind: str) -> dict:
 
 def priority_of(o: dict, run: dict) -> dict:
     """What the report's outcome window shows of the priority (profile_data.json): line, the priority and target;
-    simple, the simple line; why, the reason's other lines; systems, the AI usages behind it ({name, reason, area,
+    simple, the simple line; why, the reason's other lines in plain words; detail, the same in the reviewer's words, as
+    in the Notes column (so the window can leave them out of the notes it shows); systems, the AI usages behind it ({name, reason, area,
     threat}: the answer that set its level, and its area's name and AI threat, ai_areas.json)."""
     return {"line": run["texts"]["priority"].format(priority=o["priority"], target=o["target"]),
-            "simple": o["line"], "why": o["detail"],
+            "simple": o["line"], "why": o["plain"], "detail": o["detail"],
             "systems": [{**u, "area": run["area_names"].get(u["area"], ""), "threat": run["threats"].get(u["area"], "")}
                         for u in o["usages"]]}
 

@@ -29,6 +29,12 @@ The method, per outcome:
    their order does not matter; a rule counts as raising the outcome when, applied alone, it gives a higher level.
 5. severity = max(1, min(worst case - directness step, reach cap)) for each impact protected; the priority is the
    highest, and the target follows from it (target_by_priority).
+6. The minimum target: when its condition holds (regulated, certified, essential services), an outcome of
+   from_priority or above aims for at least its level (scoring_rules.json minimum_target). It changes the target,
+   never the priority.
+
+The reason comes twice: detail, in the reviewer's words (the Notes column), and plain, the same in plain words for the
+report (reason_texts plain), which also says when the reach cap set the priority.
 
 A usage is {"name": ..., "area": its AI area id or None, "answers": {column header: the value as written}}.
 """
@@ -239,7 +245,7 @@ class Client:
 
     def outcome(self, sid: str) -> dict:
         """The outcome's priority and why: {level, priority, target, line (the simple line), detail (the reason's
-        lines), usages (the AI usages behind it), entries ([(entry id, raised)]), sources (where its directness,
+        lines, for the reviewer), plain (the same in plain words, for the report), usages (the AI usages behind it), entries ([(entry id, raised)]), sources (where its directness,
         reach and worst case come from: profile, exception, governance or an exposure entry; answers)}."""
         s, texts = self.rules["scoring"], self.rules["wording"]["reason_texts"]
         framework = framework_of(sid)
@@ -248,16 +254,18 @@ class Client:
         src = {"directness": "exception" if exc and "directness" in exc else "profile",
                "reach": "exception" if exc and "reach" in exc else "profile",
                "worst_case": {i: "answers" for i in prof["impacts"]}}
-        detail_extra = []
+        plain_texts = texts["plain"]
+        detail_extra = []   # (reviewer's line, plain line)
         if exc:
-            detail_extra.append(texts["exception"].format(category=category_of(sid), reason=exc["reason"]))
+            line = texts["exception"].format(category=category_of(sid), reason=exc["reason"])
+            detail_extra.append((line, line))
         g = s["governance"]
         if (sid.startswith(g["functions"][framework] + (" " if framework == "ai_rmf" else "."))
                 and self.held[g["condition"]]
                 and DIRECTNESS.index(g["directness"]) < DIRECTNESS.index(prof["directness"])):
             prof["directness"], src["directness"] = g["directness"], "governance"
-            named = ", ".join(dict.fromkeys(_words(q, v, self.rules) for q, v in self.held[g["condition"]]))
-            detail_extra.append(texts["governance"].format(answers=named))
+            named = self._named(g["condition"])
+            detail_extra.append((texts["governance"].format(answers=named), plain_texts["governance"].format(answers=named)))
         base_level = _severity(prof, worst, self.rules)
         final_prof, final_worst, entries, exposure_lines = prof, worst, [], []
         for k, effect in self.effects.get(sid, []):
@@ -278,22 +286,47 @@ class Client:
         level = _severity(final_prof, final_worst, self.rules)
         priority = s["priority_levels"][level - 1]
         top = max(final_worst[i] for i in final_prof["impacts"])
-        detail = [x for x in (self._worst_line(final_prof, final_worst, level, src),) if x]
+        target = s["target_by_priority"][priority]
+        floor = s["minimum_target"]
+        floor_line = ""
+        if (self.held[floor["condition"]] and level > s["priority_levels"].index(floor["from_priority"])
+                and target < floor["target"]):
+            target = floor["target"]
+            floor_line = texts["minimum_target"].format(target=target, answers=self._named(floor["condition"]))
+        both = [(x, x) for x in (self._worst_line(final_prof, final_worst, level, src),) if x]
         limit_lines, usages = self._limit_lines(final_prof, final_worst, level) if framework == "ai_rmf" else ([], [])
-        detail += limit_lines
+        both += [(x, x) for x in limit_lines]
         how = final_prof["harm"] if final_prof["directness"] == "by_itself" else final_prof["directness"]
-        detail.append(texts["protection"].format(directness=texts["directness"][how],
-                                                 reach=texts["reach"][final_prof["reach"]]))
-        detail += detail_extra
+        reach = final_prof["reach"]
+        both.append((texts["protection"].format(directness=texts["directness"][how], reach=texts["reach"][reach]),
+                     plain_texts["protection"].format(directness=plain_texts["directness"][how],
+                                                      reach=plain_texts["reach"][reach])))
+        if self._capped(final_prof, final_worst, level) and reach in plain_texts["capped"]:
+            both.append(("", plain_texts["capped"][reach]))
+        both += detail_extra
         effects = texts["exposure_effect"]
         for k, reason, raised in exposure_lines:
             effect = (effects["raised"].format(priority=priority) if raised
                       else effects["at_top"] if level >= top else effects["no_change"])
-            detail.append(texts["exposure"].format(name=self.rules["entries"][k]["name"], reason=reason, effect=effect))
+            x = texts["exposure"].format(name=self.rules["entries"][k]["name"], reason=reason, effect=effect)
+            both.append((x, x))
+        if floor_line:
+            both.append((floor_line, floor_line))
         line = self.rules["profiles"][framework]["categories"][category_of(sid)]["line"].format(**{
             i: self.lines[i] for i in IMPACTS})
-        return {"level": level, "priority": priority, "target": s["target_by_priority"][priority], "line": line,
-                "detail": detail, "usages": usages, "entries": entries, "sources": src}
+        return {"level": level, "priority": priority, "target": target, "line": line,
+                "detail": [a for a, _ in both if a], "plain": [b for _, b in both if b], "usages": usages,
+                "entries": entries, "sources": src}
+
+    def _named(self, condition: str) -> str:
+        """The answers that met a condition, by their words, for a reason line."""
+        return ", ".join(dict.fromkeys(_words(q, v, self.rules) for q, v in self.held[condition]))
+
+    def _capped(self, prof: dict, worst: dict, level: int) -> bool:
+        """True when the reach cap, not the worst case, set the level: some impact would go higher without it."""
+        s = self.rules["scoring"]
+        step, cap = s["directness_steps"][prof["directness"]], s["reach_caps"][prof["reach"]]
+        return level == cap and any(worst[i] - step > cap for i in prof["impacts"])
 
     def _top(self, prof: dict, worst: dict, level: int) -> list[str]:
         """The impacts the outcome protects that give it its level."""

@@ -19,7 +19,8 @@ do it; Status in follow_up.needs_evidence with no Evidence; Not applicable with 
 holding only prefill prompts (lines starting with a prompt marker) counts as blank.
 
 The AI usage sheet (shown when the inventory question is asked), for a client with AI (scoring_rules.json
-ai_usage_limits when_ai_in_use): no usage listed; areas ticked in the intake with no usage in them; a usage with no
+ai_usage_limits when_ai_in_use): no usage listed; areas ticked in the intake with no usage in them (for AI used
+without approval, questionnaire_text.json unapproved_areas, only a request to list any known: it often cannot be); a usage with no
 Area, an impact left blank (it sets no limit on that impact) or a typed value. Listed in follow_up.md under the sheet's
 own heading; they never stop scoring (decided by the user 2026-12-14).
 
@@ -120,7 +121,10 @@ def check_usage(wb, ai_intake: dict) -> list[str]:
         bad = [h for h, values in lists.items() if text(r.get(h)) and text(r.get(h)) not in values]
         if bad:
             out.append(texts["invalid"].format(name=name, columns=", ".join(bad)))
-    missing = [inv["areas"][a] for a in inv["areas"] if a in ai_intake.get("ai_areas", []) and a not in seen]
+    gaps = [a for a in inv["areas"] if a in ai_intake.get("ai_areas", []) and a not in seen]
+    missing = [inv["areas"][a] for a in gaps if a not in texts["unapproved_areas"]]
+    if any(a in texts["unapproved_areas"] for a in gaps):   # by its nature often unknown: asked, not a gap to fix
+        out.insert(0, texts["no_usage_unapproved"])
     if missing:
         out.insert(0, texts["no_usage_in_area"].format(areas=", ".join(missing)))
     return out
