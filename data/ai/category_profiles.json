@@ -57,9 +57,5 @@
     "MANAGE 2.3": {"directness": "by_itself", "harm": "continues", "reach": "outside", "reason": "Like RS.MI: without a response the harm continues"},
     "MANAGE 2.4": {"directness": "by_itself", "harm": "continues", "reach": "outside", "reason": "If nobody can stop it, the harm continues"},
     "MANAGE 4.2": {"directness": "through_others", "reach": "inside", "reason": "Like ID.IM"}
-  },
-  "watch": [
-    {"ids": ["MEASURE 2.6"], "could_move_to": {"reach": "irreversible"}, "note": "Safety, for a client whose people worst case is 4 (failing unsafely)"},
-    {"ids": ["MANAGE 2.4"], "could_move_to": {"reach": "irreversible"}, "note": "Switching AI off, for a client whose people worst case is 4 (AI acting on physical systems)"}
-  ]
+  }
 }
