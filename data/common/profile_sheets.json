@@ -1,5 +1,5 @@
 {
-  "description": "The two NIST profile workbooks that score.py writes (templates/csf_org_profile_template.xlsx, templates/ai_rmf_profile_template.xlsx), read back by roadmap.py and report.py. columns: each profile's header per value, as the templates have them (the one copy; headers compared without extra spaces). applicability: the AI RMF Applicability Layer cell per role (none: no role asked, as when the client does not use AI). target_levels: per target level 1-4, what the Target Policies cell says it requires and the evidence that proves it (also the roadmap's 'What proves it'). cells: the fixed wording of the other cells (Rationale for rows that are not scored, references, Considerations, the AI RMF state cells, the note on a joined row). Priority, target and their reasons come from data/common/scoring_rules.json.",
+  "description": "What score.py writes into the two NIST profile workbooks (templates/csf_org_profile_template.xlsx, templates/ai_rmf_profile_template.xlsx) from the client's answers and scores, and what roadmap.py and report.py read back. The layout is the templates'; this file holds the short names of their columns and all the wording. columns: each profile's header per short name, as the templates have them (headers compared without extra spaces). applicability: the AI RMF Applicability Layer cell per role (none: no role asked, as when the client does not use AI). target_levels: per target level 1-4, what the Target Policies cell says it requires and the evidence that proves it (also the roadmap's 'What proves it'). cells: the fixed wording of the other cells (Rationale for rows that are not scored, references, Considerations, the AI RMF state cells, the note on a joined row). answer_words: per intake answer (data/common/scoring_rules.json answer_levels), reason: its words in the reason ('Worst case: regulated data (3)'); line: what fills the placeholder of the impact it scores ({data}, {operations}, {people}) in a category's simple line (data/csf/category_profiles.json, data/ai/category_profiles.json), from the answer that set the impact's level (on a tie, the earlier question; an answer with no line leaves it to the next). reason_texts: the lines of a row's priority reason, after its simple line, in the Notes column (the governance line names the answers that met the condition, by their intake labels). lowered_reasons: the words for each evidence check (scoring_rules.json evidence_lowering) in the lowered line.",
   "columns": {
     "csf": {
       "id": "CSF Outcome (Function, Category, or Subcategory)",
@@ -58,5 +58,61 @@
     "current_state": "{how}\nWho does it: {who}",
     "target_state_bullet": "- {bullet}",
     "target_state_evidence": "Evidence: {show}"
+  },
+  "answer_words": {
+    "data_sensitivity": {
+      "ip": {"reason": "IP", "line": "your IP (trade secrets, designs, source code, models)"},
+      "regulated": {"reason": "regulated data", "line": "the personal, payment or health data you hold"},
+      "confidential": {"reason": "confidential data", "line": "your confidential business data"},
+      "internal": {"reason": "internal data", "line": "your internal business data"},
+      "public": {"reason": "public data only", "line": "your published information"}
+    },
+    "business_criticality": {
+      "minutes": {"reason": "recovery in minutes", "line": "services that lives or safety depend on"},
+      "hours": {"reason": "recovery in hours", "line": "your customer service"},
+      "one_day": {"reason": "recovery in about a day", "line": "your customer service"},
+      "days": {"reason": "recovery in two to three days", "line": "your day-to-day work"},
+      "week_or_more": {"reason": "recovery in a week or more", "line": "your day-to-day work"},
+      "none_set": {"reason": "no recovery time set", "line": "your day-to-day work"}
+    },
+    "people_harm": {
+      "injury": {"reason": "injury or loss of life is possible", "line": "people's safety"},
+      "customers_harmed": {"reason": "customers could be harmed", "line": "your customers"},
+      "staff_only": {"reason": "only staff could be harmed", "line": "your staff"}
+    },
+    "supplier_reliance": {
+      "work_held_up": {"reason": "other organisations' work depends on you"},
+      "essential_stops": {"reason": "other organisations' essential services depend on you", "line": "services other organisations depend on"},
+      "hold_their_data": {"reason": "you hold other organisations' data"},
+      "access_their_systems": {"reason": "you have access into other organisations' systems"}
+    },
+    "physical_equipment": {
+      "true": {"reason": "your systems control physical equipment"}
+    }
+  },
+  "reason_texts": {
+    "priority": "{priority}, target {target}",
+    "worst_case": "Worst case: {facts}",
+    "fact": "{reason} ({level})",
+    "ai_limit": "Your AI usage: {impact} at most {level}, from {usages}",
+    "no_usage_listed": "No AI usage was listed in the AI usage sheet: the AI RMF priorities come from the organisation as a whole. Listing your AI usage gives sharper ones.",
+    "protection": "This protection: {directness}; {reach}",
+    "directness": {"lets_in": "lets harm in by itself, so counts as harm by itself", "continues": "lets harm continue, so counts as harm by itself", "continues_unseen": "lets harm continue unseen, so counts as harm by itself", "with_another": "harm needs one other failure too, so one level down", "through_others": "works only through other controls, so two levels down"},
+    "reach": {"inside": "the harm stays inside", "outside": "the harm reaches outside", "irreversible": "the harm can be irreversible"},
+    "exception": "Unlike the rest of {category}: {reason}",
+    "governance": "Also: {answers}, so this governance outcome counts as with another failure",
+    "exposure": "Also: {name}: {reason} ({effect})",
+    "exposure_effect": {"raised": "this raises it to {priority}", "at_top": "already at your worst case, so this keeps it at the top", "no_change": "this does not change the priority here"},
+    "governance_needed_for": "Needed first for {ids}",
+    "more": "{ids} and {n} more",
+    "lowered": "Level lowered from {before} to {after}: {reasons}.",
+    "review": "Level 4 is self-rated: for review."
+  },
+  "lowered_reasons": {
+    "no_process": "no process described",
+    "no_evidence": "no evidence",
+    "soa_only": "evidence is only the SoA's text",
+    "no_owner": "no owner named",
+    "no_usage_listed": "no AI usage listed in the AI usage sheet"
   }
 }

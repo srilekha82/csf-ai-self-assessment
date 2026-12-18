@@ -1,34 +1,34 @@
 {
-  "description": "The rules that give each CSF and AI RMF row its current level, priority and target (score.py; scoring redesign, sections 2-6), and the wording of their reasons. answer_levels: the level (1-4) each intake answer (intake_options.json) gives one impact (data, operations, people, assets): a number sets it, 'at least n' raises it to n, '+n' adds n; per impact the highest number picked counts, then 'at least', then '+n', kept within 1-4; assets_starts_from: the impact whose level assets starts from. reason_words: the answer in the reason ('Worst case: regulated data (3)'); line_words: what fills that impact's placeholder ({data}, {operations}, {people}) in a category's simple line, from the answer that set the impact's level (on a tie, the earlier question; an answer with no line_words leaves it to the next). directness_steps and reach_caps: severity = max(1, min(worst case - directness step, reach cap)) for each impact a row protects (data/csf/category_profiles.json, data/ai/category_profiles.json); the row's priority is the highest. governance: the rows of these functions get this directness when the condition holds (data/common/exposure_rules.json other_conditions); the reason names the answers that met it, by their intake labels. ai_usage_limits: for AI RMF rows, when the AI in use answer is when_ai_in_use, each row of the AI usage sheet (data/ai/ai_systems_sheet.json) gives a level per impact (columns: the impact a column sets and the level of each of its values, lowest first; never_below: another column's level); the worst case per impact is the intake's, limited to the highest across the usages; a blank answer sets no limit; with no usage listed the intake's worst case is used. priority_levels: the priority names for levels 1-4. target_by_priority: the target level of each priority. evidence_lowering: a self-rated level that fails a check drops by one; from_level: the lowest level the check applies to; no_usage_listed: GOVERN 1.6 is set to that level when AI is in use and no usage is listed. review_from_level: a self-rated level at or above it is marked for review. reason_texts: the wording of a row's reason, after its simple line, and of the lowering and review notes.",
+  "description": "The rules that give each CSF and AI RMF row its current level, priority and target (score.py; scoring redesign, sections 2-6). Numbers and rules only: their wording, and everything written into the profile workbooks, is in data/common/profile_sheets.json. answer_levels: the level (1-4) each intake answer (intake_options.json) gives one impact (data, operations, people, assets): a number sets it, 'at least n' raises it to n, '+n' adds n; per impact the highest number picked counts, then 'at least', then '+n', kept within 1-4. assets_starts_from: the impact whose level assets starts from. directness_steps and reach_caps: severity = max(1, min(worst case - directness step, reach cap)) for each impact a row protects (data/csf/category_profiles.json, data/ai/category_profiles.json); the row's priority is the highest. governance: the rows of these functions get this directness when the condition holds (data/common/exposure_rules.json other_conditions). ai_usage_limits: for AI RMF rows, when the AI in use answer is when_ai_in_use, each row of the AI usage sheet (data/ai/ai_systems_sheet.json) gives a level per impact (columns: the impact a column sets and the level of each of its values, lowest first; never_below: another column's level); the worst case per impact is the intake's, limited to the highest across the usages; a blank answer sets no limit; with no usage listed the intake's worst case is used. priority_levels: the priorities for levels 1-4. target_by_priority: the target level of each priority. evidence_lowering: a self-rated level that fails a check drops by one; from_level: the lowest level the check applies to; no_usage_listed: the row is set to that level when AI is in use and no usage is listed. review_from_level: a self-rated level at or above it is marked for review.",
   "answer_levels": {
     "data_sensitivity": {
-      "ip":           {"data": 4, "reason_words": "IP",                "line_words": "your IP (trade secrets, designs, source code, models)"},
-      "regulated":    {"data": 3, "reason_words": "regulated data",    "line_words": "the personal, payment or health data you hold"},
-      "confidential": {"data": 3, "reason_words": "confidential data", "line_words": "your confidential business data"},
-      "internal":     {"data": 2, "reason_words": "internal data",     "line_words": "your internal business data"},
-      "public":       {"data": 1, "reason_words": "public data only",  "line_words": "your published information"}
+      "ip":           {"data": 4},
+      "regulated":    {"data": 3},
+      "confidential": {"data": 3},
+      "internal":     {"data": 2},
+      "public":       {"data": 1}
     },
     "business_criticality": {
-      "minutes":      {"operations": 4, "reason_words": "recovery in minutes",           "line_words": "services that lives or safety depend on"},
-      "hours":        {"operations": 3, "reason_words": "recovery in hours",             "line_words": "your customer service"},
-      "one_day":      {"operations": 3, "reason_words": "recovery in about a day",       "line_words": "your customer service"},
-      "days":         {"operations": 2, "reason_words": "recovery in two to three days", "line_words": "your day-to-day work"},
-      "week_or_more": {"operations": 2, "reason_words": "recovery in a week or more",    "line_words": "your day-to-day work"},
-      "none_set":     {"operations": 2, "reason_words": "no recovery time set",          "line_words": "your day-to-day work"}
+      "minutes":      {"operations": 4},
+      "hours":        {"operations": 3},
+      "one_day":      {"operations": 3},
+      "days":         {"operations": 2},
+      "week_or_more": {"operations": 2},
+      "none_set":     {"operations": 2}
     },
     "people_harm": {
-      "injury":           {"people": 4, "reason_words": "injury or loss of life is possible", "line_words": "people's safety"},
-      "customers_harmed": {"people": 3, "reason_words": "customers could be harmed",          "line_words": "your customers"},
-      "staff_only":       {"people": 2, "reason_words": "only staff could be harmed",         "line_words": "your staff"}
+      "injury":           {"people": 4},
+      "customers_harmed": {"people": 3},
+      "staff_only":       {"people": 2}
     },
     "supplier_reliance": {
-      "work_held_up":         {"operations": "at least 3", "reason_words": "other organisations' work depends on you"},
-      "essential_stops":      {"operations": "at least 4", "reason_words": "other organisations' essential services depend on you", "line_words": "services other organisations depend on"},
-      "hold_their_data":      {"data": "+1",   "reason_words": "you hold other organisations' data"},
-      "access_their_systems": {"assets": "+1", "reason_words": "you have access into other organisations' systems"}
+      "work_held_up":         {"operations": "at least 3"},
+      "essential_stops":      {"operations": "at least 4"},
+      "hold_their_data":      {"data": "+1"},
+      "access_their_systems": {"assets": "+1"}
     },
     "physical_equipment": {
-      "true": {"assets": "+1", "reason_words": "your systems control physical equipment"}
+      "true": {"assets": "+1"}
     }
   },
   "assets_starts_from": "operations",
@@ -38,52 +38,20 @@
   "ai_usage_limits": {
     "when_ai_in_use": "some",
     "columns": {
-      "People impact":             {"impact": "people",     "levels": [1, 2, 3, 4]},
-      "Data impact":               {"impact": "data",       "levels": [1, 2, 2, 3, 4]},
-      "Operations impact":         {"impact": "operations", "levels": [1, 2, 3, 4]},
-      "Systems and assets impact": {"impact": "assets",     "levels": [1, 2, 3], "never_below": "Operations impact"}
+      "People impact":              {"impact": "people", "levels": [1, 2, 3, 4]},
+      "Data impact":                {"impact": "data", "levels": [1, 2, 2, 3, 4]},
+      "Operations impact":          {"impact": "operations", "levels": [1, 2, 3, 4]},
+      "Systems and assets impact":  {"impact": "assets", "levels": [1, 2, 3], "never_below": "Operations impact"}
     }
   },
   "priority_levels": ["Low", "Medium", "High", "Critical"],
   "target_by_priority": {"Critical": 4, "High": 3, "Medium": 2, "Low": 1},
   "evidence_lowering": {
-    "no_process":      {"from_level": 2, "reason": "no process described"},
-    "no_evidence":     {"from_level": 3, "reason": "no evidence"},
-    "soa_only":        {"from_level": 3, "reason": "evidence is only the SoA's text"},
-    "no_owner":        {"from_level": 3, "reason": "no owner named"},
-    "no_usage_listed": {"row": "GOVERN 1.6", "set_to": 1, "reason": "no AI usage listed in the AI usage sheet"}
+    "no_process":      {"from_level": 2},
+    "no_evidence":     {"from_level": 3},
+    "soa_only":        {"from_level": 3},
+    "no_owner":        {"from_level": 3},
+    "no_usage_listed": {"row": "GOVERN 1.6", "set_to": 1}
   },
-  "review_from_level": 4,
-  "reason_texts": {
-    "priority": "{priority}, target {target}",
-    "worst_case": "Worst case: {facts}",
-    "fact": "{reason_words} ({level})",
-    "ai_limit": "Your AI usage: {impact} at most {level}, from {usages}",
-    "no_usage_listed": "No AI usage was listed in the AI usage sheet: the AI RMF priorities come from the organisation as a whole. Listing your AI usage gives sharper ones.",
-    "protection": "This protection: {directness}; {reach}",
-    "directness": {
-      "lets_in": "lets harm in by itself, so counts as harm by itself",
-      "continues": "lets harm continue, so counts as harm by itself",
-      "continues_unseen": "lets harm continue unseen, so counts as harm by itself",
-      "with_another": "harm needs one other failure too, so one level down",
-      "through_others": "works only through other controls, so two levels down"
-    },
-    "reach": {
-      "inside": "the harm stays inside",
-      "outside": "the harm reaches outside",
-      "irreversible": "the harm can be irreversible"
-    },
-    "exception": "Unlike the rest of {category}: {reason}",
-    "governance": "Also: {answers}, so this governance outcome counts as with another failure",
-    "exposure": "Also: {name}: {reason} ({effect})",
-    "exposure_effect": {
-      "raised": "this raises it to {priority}",
-      "at_top": "already at your worst case, so this keeps it at the top",
-      "no_change": "this does not change the priority here"
-    },
-    "governance_needed_for": "Needed first for {ids}",
-    "more": "{ids} and {n} more",
-    "lowered": "Level lowered from {before} to {after}: {reasons}.",
-    "review": "Level 4 is self-rated: for review."
-  }
+  "review_from_level": 4
 }
