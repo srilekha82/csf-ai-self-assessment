@@ -93,11 +93,6 @@
      "when": {"sector": ["finance", "healthcare"]}, "unless": {"data_sensitivity": "regulated"},
      "prompt": "Financial and healthcare organisations usually hold regulated data (customer financial or patient data), but you did not pick it. Is that right?",
      "confirm": "Yes, that is right",
-     "otherwise": "Pick the data kinds again, with Regulated"},
-    {"key": "ip_check",
-     "when": {"role": ["producer", "both"]}, "unless": {"data_sensitivity": "ip"},
-     "prompt": "You build your own AI model. Models and their training data are usually IP the business depends on, but you did not pick IP. Is that right?",
-     "confirm": "Yes, that is right",
-     "otherwise": "Pick the data kinds again, with IP"}
+     "otherwise": "Pick the data kinds again, with Regulated"}
   ]
 }

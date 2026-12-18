@@ -1,5 +1,5 @@
 {
-  "description": "Exposure rules (scoring redesign, section 7): when an answer the client gave means that a missing or weak protection does more harm for this client than its category profile says, the rule raises that protection's priority (it counts the gap as closer to the harm, or the harm as reaching further); when the answer only shows why the protection matters to this client, the rule adds that reason without changing the priority. Exposure comes from what AI the client uses, not from the category, so there is one entry per AI usage (ai_usages), plus the conditions that are not AI usages (other_conditions). Each entry: name, the words in the reason; when, true when any of its clauses holds; effects, what it does to which protections. A clause is one of {intake, is} (a single-choice intake answer equals the value), {intake, includes} (a pick-all intake answer includes any of the values), {usage_area} (a row of the AI usage sheet has this area, an id of data/ai/ai_systems_sheet.json areas), {usage, in} (a row of the AI usage sheet has one of these values in that column), {usage_rows: \"none\"} (no AI usage row filled), or {all: [clauses]}. An effect: protections (CSF or AI RMF subcategories); change (directness, with harm when it becomes by_itself, or reach), set only where it raises the row, never past the client's worst case; no change: reason only; reason, the line added to the detail of each protection whenever the entry holds, raised or not. Entries set values, so their order does not matter. The governance condition has no effects: data/common/scoring_rules.json priority.governance uses it. Read by score.py. A data check fails if an entry has no when (a change that always applies belongs in the category profiles), names a protection not in the core, a value not in the intake or the AI usage sheet, or an effect without a reason. The scoring eval reports per entry how many rows it raised and how many it only explained.",
+  "description": "Exposure rules (scoring redesign, section 7): when an answer the client gave means that a missing or weak protection does more harm for this client than its category profile says, the rule raises that protection's priority (it counts the gap as closer to the harm, or the harm as reaching further); when the answer only shows why the protection matters to this client, the rule adds that reason without changing the priority. Exposure comes from what AI the client uses, not from the category, so there is one entry per AI usage (ai_usages), plus the conditions that are not AI usages (other_conditions). Each entry: name, the words in the reason; when, true when any of its clauses holds; effects, what it does to which protections. A clause is one of {intake, is} (a single-choice intake answer equals the value), {intake, includes} (a pick-all intake answer includes any of the values), {usage_area} (a row of the AI usage sheet has this area, an id of data/ai/ai_systems_sheet.json areas), {usage, in} (a row of the AI usage sheet has one of these values in that column), {usage_rows: \"none\"} (no AI usage row filled), or {all: [clauses]}. An effect: protections (CSF or AI RMF subcategories); change (directness, with harm when it becomes by_itself, or reach), set only where it raises the row, never past the client's worst case; the one exception is worst_case (ai_holds_ip): it sets the client's worst case for that impact on those protections only, because a knowledge graph, RAG index or model gathers the client's data in one place; no change: reason only; reason, the line added to the detail of each protection whenever the entry holds, raised or not. Entries set values, so their order does not matter. The governance condition has no effects: data/common/scoring_rules.json priority.governance uses it. Read by score.py. A data check fails if an entry has no when (a change that always applies belongs in the category profiles), names a protection not in the core, a value not in the intake or the AI usage sheet, or an effect without a reason. The scoring eval reports per entry how many rows it raised and how many it only explained.",
   "ai_usages": {
     "shadow_ai": {
       "name": "AI is used without approval",
@@ -50,6 +50,19 @@
           "reason": "The AI can hand out documents the person asking may not open, or be steered by hidden instructions in what it reads"}
       ]
     },
+    "ai_holds_ip": {
+      "name": "Your AI holds your data as IP (a knowledge graph, RAG index or model)",
+      "when": {"any": [
+        {"intake": "ai_components", "includes": ["source_data"]},
+        {"intake": "role", "is": "producer"},
+        {"intake": "role", "is": "both"},
+        {"usage": "Your IP and data assets it holds, and where they are kept", "in": ["Yes - kept by the provider", "Yes - in your cloud account", "Yes - on your own servers"]}
+      ]},
+      "effects": [
+        {"protections": ["PR.AA-05", "PR.DS-01", "PR.DS-02", "PR.DS-10"], "change": {"worst_case": {"data": 4}},
+          "reason": "A knowledge graph, RAG index or model gathers your data in one place and is your IP; whoever reaches it can copy or change it, and a copy taken cannot be recalled"}
+      ]
+    },
     "vendor_ai": {
       "name": "Your data goes to an outside AI service",
       "when": {"any": [
@@ -69,12 +82,8 @@
         {"usage": "Your IP and data assets it holds, and where they are kept", "in": ["Yes - in your cloud account", "Yes - on your own servers"]}
       ]},
       "effects": [
-        {"protections": ["PR.PS-01"], "change": {"directness": "by_itself", "harm": "lets_in"},
-          "reason": "An exposed model endpoint or an open store of model files lets harm in directly, with no other control failing"},
-        {"protections": ["PR.AA-05"],
-          "reason": "Who can reach the model files, registry and serving setup decides who can copy or change the model"},
-        {"protections": ["PR.DS-01"],
-          "reason": "Model files and training data are stored data; a copy taken cannot be recalled"},
+        {"protections": ["PR.PS-01"], "change": {"directness": "by_itself", "harm": "lets_in", "reach": "irreversible"},
+          "reason": "An exposed model endpoint or an open store of model files gives the IP away directly, with no other control failing"},
         {"protections": ["MEASURE 2.7"],
           "reason": "A hosted model needs its own security and resilience tests: theft, tampering, being overloaded"}
       ]
