@@ -89,7 +89,7 @@
   },
   "follow_up": {
     "needs_how": ["2 Written down", "3 Done with records", "4 Measured and improved"],
-    "needs_evidence": ["3 Done with records", "4 Measured and improved"],
+    "needs_evidence": ["2 Written down", "3 Done with records", "4 Measured and improved"],
     "problems": {
       "not_answered": "Not answered: pick a Status.",
       "invalid": "Invalid value: pick from the drop-down",
@@ -102,6 +102,8 @@
       "intro": "It sets the priority of your AI RMF outcomes. These do not stop scoring, but the priorities will be less exact until they are fixed.",
       "empty": "No AI usage listed: list each AI usage, its area and what could go wrong. Without it, the AI RMF priorities come from the organisation as a whole, and GOVERN 1.6 (the AI inventory) is lowered to level 1.",
       "no_usage_in_area": "Areas you ticked in the intake with no AI usage listed: {areas}. List the usage in each, or check the intake.",
+      "unapproved_areas": ["invisible_usage"],
+      "no_usage_unapproved": "AI used without approval: list any you know of. It often cannot be listed, so an empty list here needs no fixing.",
       "no_area": "{name}: no Area picked.",
       "blank": "{name}: {columns} left blank (it sets no limit on those impacts).",
       "invalid": "{name}: invalid value in {columns}: pick from the drop-down."

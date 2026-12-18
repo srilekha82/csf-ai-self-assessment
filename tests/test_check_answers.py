@@ -94,6 +94,7 @@ class CheckAnswers(unittest.TestCase):
         for n in range(3, ws.max_row + 1):
             if ws.cell(n, cols["Subcategory"]).value == "PR.AA-05":
                 ws.cell(n, cols[HOW], value="In brief: how access is reviewed.\nQuarterly review by IT")
+                ws.cell(n, cols[EVIDENCE], value="Access review procedure v2")   # level 2 needs it too
         wb.save(self.book)
         script("check_answers.py", self.run_dir)
         self.assertNotIn("PR.AA-05", (self.run_dir / "follow_up.md").read_text(encoding="utf-8"))

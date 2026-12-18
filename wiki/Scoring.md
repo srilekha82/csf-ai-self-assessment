@@ -18,7 +18,7 @@ records, 4 Measured and improved), lowered where the answer does not support it 
 
 | Status | Needs | Else |
 |---|---|---|
-| 2 and up | How you do it (a grey prompt from a prefill before 2026-12-11 does not count) | 1 |
+| 2 and up | How you do it (a grey prompt from a prefill before 2026-12-11 does not count), and Evidence: the written policy, procedure or plan | 1 |
 | 3 and up | Evidence that is not only the text the prefill took from the SoA (`prefill_cells.json`), and Who does it | 2 |
 
 A level 4 that passes stands, marked for review (`review_from_level`). In the profile, the Current Status cell of a
@@ -56,13 +56,35 @@ asks no impact: the priority comes from the intake, the AI usage sheet and fixed
    and GOVERN 1.6 is lowered to 1 ("no AI usage listed in the AI usage sheet").
 7. **External AI rows** take their CSF outcome's priority and target.
 
-**Target:** Critical 4, High 3, Medium 2, Low 1 (`target_by_priority`). Target Policies (CSF) and the first line of
-Target State (AI RMF) are what that level requires (`target_levels`). The roadmap orders by priority, then by gap.
+**Level, target and priority.** The level is a condition: what is in place (3 means done with records). The target
+is the level to aim for, from the threats the client is exposed to, its answers and its obligations. The priority is
+how soon to get there.
+
+**Target:** Critical 4, High 3, Medium 2, Low 1 (`target_by_priority`). **Minimum target**
+(`minimum_target`): when the governance condition holds (regulated; finance, healthcare or OT; ISO 27001 or PCI DSS;
+others' essential services rely on it), every Medium or higher outcome aims for at least 3, done with records; its
+priority does not change, and the Notes say why ("Aims for at least level 3 (done with records) because: ...").
+Target Policies (CSF) and the first line of Target State (AI RMF) are what that level requires (`target_levels`).
+The roadmap orders by priority, then by gap.
+
+**Ceilings, decided on purpose.** A row whose harm stays inside the organisation is at most Medium (the reach cap).
+AI RMF rows are at most High, the watch items MEASURE 2.6 and MANAGE 2.4 included. The third-party raise on GOVERN 6.1
+changes the result only at worst case 3. The AI usage sheet only lowers the worst case. The data check
+`tests/check_data.py` (`test_each_category_can_reach_only_its_decided_ceiling`) works out each category's highest
+possible priority, every answer at its worst and every exposure rule holding, and fails when a change moves one:
+update its list only when the new ceiling is meant.
 
 The Rationale of an included row is its category's simple line, filled from the intake ("If the personal, payment
 or health data you hold is not protected ..."). The Notes start with the priority and target, then why: the worst
 case and the answers behind it, the AI usages that limit it, how the protection leads to harm, an exception's reason
-and each exposure rule that holds (raised, already at the top, or no change).
+and each exposure rule that holds (raised, already at the top, or no change). The Notes are for the reviewer; the
+report shows the same reason in plain words (`profile_sheets.json` `reason_texts.plain`), with a line saying when
+the reach cap decided the priority ("The harm stays inside your organisation, so at most Medium").
+
+**Known limitations.** The checks look at whether an answer is there, not at how good it is: vague evidence passes,
+a level 4 claim is only marked for review, and evidence counts as SoA text only when it matches the prefill exactly.
+Judging answer quality needs a model, and a client run is scripts only; the reviewer is trusted to read the rows.
+A future checker that runs a model offline could take this on.
 
 **Justified Critical.** A row is Critical only when one of its impacts is at 4 for this client, the gap leads to harm
 by itself, and the harm can be irreversible. `score_note.md` lists every Critical row with where each of those three

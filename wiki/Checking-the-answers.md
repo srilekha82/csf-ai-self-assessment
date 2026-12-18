@@ -15,7 +15,7 @@ The CSF, AI RMF and External AI sheets, each row:
 | Not answered | Status blank |
 | Invalid value | Status not a drop-down value |
 | No process | Status 2, 3 or 4 and How you do it blank |
-| No evidence | Status 3 or 4 and Evidence blank |
+| No evidence | Status 2, 3 or 4 and Evidence blank (for 2, the written policy, procedure or plan) |
 | No reason | Not applicable and How you do it blank |
 
 A How you do it cell that holds only a grey prompt ("In brief: ...", from a prefill before 2026-12-11) counts as blank; an answer written
@@ -23,7 +23,9 @@ below the prompt counts. Which levels need a process or evidence, and each probl
 `follow_up`.
 
 The **AI usage sheet**, for a client with AI (`scoring_rules.json` `ai_usage_limits.when_ai_in_use`), under its own heading
-in `follow_up.md`: no AI usage listed; areas ticked in the intake with no usage in them; a usage with no Area, an
+in `follow_up.md`: no AI usage listed; areas ticked in the intake with no usage in them (AI used without approval
+reads "list any you know of": it often cannot be listed, so an empty list there needs no fixing,
+`questionnaire_text.json` `usage.unapproved_areas`); a usage with no Area, an
 impact left blank (it sets no limit) or a typed value. These never stop scoring: the AI RMF priorities are only less
 exact until they are fixed (`follow_up` `usage`; decided by the user 2026-12-14).
 

@@ -40,16 +40,17 @@ HOW, WHO, EVIDENCE = "How you do it (process)", "Who does it (team)", "Evidence 
 
 # The sample (healthcare, regulated data, recovery a week or more, customers could be harmed, ISO 27001; two vendor AI
 # usages): worst case data 3, operations 2, people 3, assets 2; the governance rule holds (healthcare); on AI RMF rows
-# the usages limit people to 3, data to 3, operations to 2, assets to 2. Worked out by hand from the design:
+# the usages limit people to 3, data to 3, operations to 2, assets to 2. The same condition sets the minimum target:
+# Medium and higher outcomes aim for at least 3. Worked out by hand from the design:
 SAMPLE_PRIORITIES = {
-    "GV.PO-01": ("Medium", 2),    # through other controls, governance rule: with another failure; inside: at most 2
-    "GV.SC-10": ("Medium", 2),    # the same (not applicable, still scored)
-    "ID.RA-03": ("Medium", 2),    # with another failure; inside
+    "GV.PO-01": ("Medium", 3),    # through other controls, governance rule: with another failure; inside: at most 2
+    "GV.SC-10": ("Medium", 3),    # the same (not applicable, still scored)
+    "ID.RA-03": ("Medium", 3),    # with another failure; inside
     "PR.AA-05": ("High", 3),      # harm by itself; irreversible; data 3
     "PR.DS-11": ("High", 3),      # harm by itself; irreversible; data 3 (operations 2)
     "RC.RP-01": ("High", 3),      # harm by itself; outside; data 3
-    "GOVERN 1.3": ("Medium", 2),  # governance rule: with another failure; inside
-    "GOVERN 4.2": ("Medium", 2),
+    "GOVERN 1.3": ("Medium", 3),  # governance rule: with another failure; inside
+    "GOVERN 4.2": ("Medium", 3),
     "MANAGE 3.1": ("High", 3),    # harm by itself (continues unseen); outside; data and people 3
 }
 
@@ -113,7 +114,7 @@ class SampleRun(unittest.TestCase):
         self.assertEqual(got, want)
         self.assertEqual(list(self.run_dir.glob("*.tmp")), [])          # accepted through temporary names, none left
         note = (self.run_dir / "score_note.md").read_text(encoding="utf-8")
-        self.assertIn("PR.DS-11: 2 to 1 (no process described)", note)
+        self.assertIn("PR.DS-11: 2 to 1 (no process described, no evidence)", note)
         self.assertIn("  - ID.RA-03", note)
         self.assertIn("- Your AI uses agents or MCP tools: raised 0, reason only 2", note)
         lines = {sid: d["priority"]["line"] for f in ("csf", "ai_rmf") for sid, d in got[f].items()}
@@ -144,7 +145,8 @@ class SampleRun(unittest.TestCase):
         self.assertEqual(run_score(self.run_dir)[0], 0)
         self.assertEqual(run_score(self.run_dir, "--accept")[0], 0)
         final = (self.run_dir / CSF_FINAL).read_bytes()
-        self.edit("CSF Questionnaire", "RC.RP-01", {"Status": "2 Written down", HOW: "Recovery plan v1"})
+        self.edit("CSF Questionnaire", "RC.RP-01", {"Status": "2 Written down", HOW: "Recovery plan v1",
+                                                    EVIDENCE: "Recovery plan v1, approved"})
         self.assertEqual(run_score(self.run_dir)[0], 0)
         self.assertEqual((self.run_dir / CSF_FINAL).read_bytes(), final)
         self.assertEqual(self.profile(CSF_DRAFT, CSF_SHEET, "RC.RP-01", 6), 2)
@@ -193,13 +195,14 @@ class SampleRun(unittest.TestCase):
     def test_a_level_4_with_no_evidence_is_lowered_not_marked_for_review(self):
         self.edit("CSF Questionnaire", "ID.RA-03", {EVIDENCE: None, WHO: None})
         self.assertEqual(run_score(self.run_dir)[0], 0)
-        self.assertEqual(self.profile(CSF_DRAFT, CSF_SHEET, "ID.RA-03", 6, fill=True), (2, "00FBD38D"))
-        self.assertIn("Level lowered from 4 to 2: no evidence, no owner named.",
+        self.assertEqual(self.profile(CSF_DRAFT, CSF_SHEET, "ID.RA-03", 6, fill=True), (1, "00FBD38D"))
+        self.assertIn("Level lowered from 4 to 1: no evidence, no owner named.",
                       self.profile(CSF_DRAFT, CSF_SHEET, "ID.RA-03", 18))
 
     def test_a_prompt_above_an_answer_is_dropped_and_the_rationale_is_the_simple_line(self):
         self.edit("CSF Questionnaire", "RC.RP-01", {
-            "Status": "2 Written down", HOW: "In brief: how this supports your recovery.\nPlaybook followed"})
+            "Status": "2 Written down", HOW: "In brief: how this supports your recovery.\nPlaybook followed",
+            EVIDENCE: "Recovery playbook, approved"})
         self.assertEqual(run_score(self.run_dir)[0], 0)
         get = lambda col: self.profile(CSF_DRAFT, CSF_SHEET, "RC.RP-01", col)  # noqa: E731
         self.assertEqual((get(5), get(6), get(7), get(13)), ("High", 2, "Playbook followed", 3))
@@ -323,9 +326,13 @@ class AIUsageSheet(unittest.TestCase):
         self.usages(self.usage("Copilot", "vendor_ai", **{"People impact": None}),
                     {self.inv["usage_column"]: "Mystery tool"})
         wb = openpyxl.load_workbook(self.run_dir / "filled_questionnaire_Sample.xlsx")
-        got = check_answers.check_usage(wb, {"ai_in_use": "some", "ai_areas": ["vendor_ai", "invisible_usage"]})
-        self.assertEqual(got[0], "Areas you ticked in the intake with no AI usage listed: AI used without approval. "
+        got = check_answers.check_usage(wb, {"ai_in_use": "some",
+                                             "ai_areas": ["vendor_ai", "invisible_usage", "customer_facing"]})
+        self.assertEqual(got[0], "Areas you ticked in the intake with no AI usage listed: Customer-facing AI. "
                                  "List the usage in each, or check the intake.")
+        # AI used without approval often cannot be listed: asked for, not a gap to fix
+        self.assertEqual(got[1], "AI used without approval: list any you know of. It often cannot be listed, so an "
+                                 "empty list here needs no fixing.")
         self.assertIn("Copilot: People impact left blank (it sets no limit on those impacts).", got)
         self.assertIn("Mystery tool: no Area picked.", got)
         self.assertEqual(check_answers.check_usage(wb, {"ai_in_use": "none"}), [])
@@ -390,6 +397,33 @@ class PriorityRules(unittest.TestCase):
         o = self.client(supplier_reliance=["essential_stops"]).outcome("GOVERN 1.1")
         self.assertEqual(o["sources"]["directness"], "governance")
         self.assertEqual(self.client(sector="healthcare").outcome("ID.RA-01")["sources"]["directness"], "profile")
+
+    def test_the_minimum_target_when_regulated_certified_or_essential(self):
+        o = self.client().outcome("ID.RA-01")                        # with another failure, inside: Medium
+        self.assertEqual((o["priority"], o["target"]), ("Medium", 2))
+        self.assertFalse(any(x.startswith("Aims for") for x in o["detail"]))
+        for answers in ({"sector": "healthcare"}, {"certs": ["iso27001"]}, {"supplier_reliance": ["essential_stops"]}):
+            o = self.client(**answers).outcome("ID.RA-01")
+            self.assertEqual((o["priority"], o["target"]), ("Medium", 3), answers)   # the priority does not move
+            self.assertTrue(o["detail"][-1].startswith("Aims for at least level 3 (done with records) because: "))
+            self.assertEqual(o["detail"][-1], o["plain"][-1])
+        o = self.client(sector="healthcare", data_sensitivity=["public"]).outcome("ID.IM-01")
+        self.assertEqual((o["priority"], o["target"]), ("Low", 1))      # Low keeps its target
+        o = self.client(sector="healthcare").outcome("PR.DS-01")
+        self.assertEqual((o["priority"], o["target"]), ("High", 3))     # already 3 or more: no line
+        self.assertFalse(any(x.startswith("Aims for") for x in o["detail"]))
+
+    def test_the_reason_in_plain_words_says_when_the_cap_decided(self):
+        o = self.client(data_sensitivity=["ip"]).outcome("ID.RA-01")   # 4 - 1 = 3, but inside: at most Medium
+        self.assertEqual(o["priority"], "Medium")
+        self.assertIn("This protection: harm needs one other failure too, so one level down; the harm stays inside",
+                      o["detail"])
+        self.assertIn("This protection: harm needs one other control to fail too, and the harm stays inside your "
+                      "organisation", o["plain"])
+        self.assertIn("The harm stays inside your organisation, so at most Medium", o["plain"])
+        self.assertNotIn("The harm stays inside your organisation, so at most Medium", o["detail"])
+        o = self.client().outcome("ID.RA-01")                           # 3 - 1 = 2: the worst case decided
+        self.assertFalse(any("so at most" in x for x in o["plain"]))
 
     def test_exposure_rules_raise_or_only_explain(self):
         c = self.client(data_sensitivity=["ip"], ai_in_use="unsure")    # shadow AI: monitoring irreversible

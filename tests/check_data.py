@@ -309,6 +309,43 @@ class PriorityData(unittest.TestCase):
                     self.assertTrue(level in (1, 2, 3, 4) or level in ("at least 3", "at least 4", "+1"), (key, value))
 
 
+    # The highest priority each category can reach, with every answer at its worst and every exposure entry holding.
+    # These ceilings are decided on purpose (scoring redesign, "Ceilings, decided on purpose"): inside rows at most
+    # Medium; AI RMF at most High (the MEASURE 2.6 and MANAGE 2.4 watch items included). A change to a profile or an
+    # exposure rule that moves one fails here: update this list only when the new ceiling is meant.
+    CEILINGS = {
+        "Medium": ["GV.OC", "GV.RM", "GV.RR", "GV.PO", "GV.OV", "GV.SC", "ID.AM", "ID.RA", "ID.IM", "RS.MA", "RS.AN",
+                   "GOVERN 1", "GOVERN 2", "GOVERN 3", "GOVERN 4", "GOVERN 5", "GOVERN 6",
+                   "MAP 1", "MAP 2", "MAP 3", "MAP 4", "MAP 5", "MEASURE 1", "MEASURE 4"],
+        "High": ["PR.AT", "DE.AE", "RS.CO", "RS.MI", "RC.RP", "RC.CO",
+                 "MEASURE 2", "MEASURE 3", "MANAGE 1", "MANAGE 2", "MANAGE 3", "MANAGE 4"],
+        "Critical": ["PR.AA", "PR.DS", "PR.PS", "PR.IR", "DE.CM"],
+    }
+
+    def test_each_category_can_reach_only_its_decided_ceiling(self):
+        import priority as P
+        rules = P.load()
+        client = P.Client.__new__(P.Client)   # only profile() is used: it reads the rules alone
+        client.rules = rules
+        effects = {}
+        for entry in rules["entries"].values():
+            for eff in entry["effects"]:
+                for sid in eff["protections"]:
+                    effects.setdefault(sid, []).append(eff.get("change", {}))
+        levels = self.rules["priority_levels"]
+        reached = {}
+        for sid in self.core["csf"] + self.core["ai_rmf"]:
+            prof, _ = client.profile(sid)
+            worst = {i: 4 for i in ("data", "operations", "people", "assets")}
+            for change in effects.get(sid, []):
+                prof, worst = P._apply(prof, worst, change)
+            cat = P.category_of(sid)
+            reached[cat] = max(reached.get(cat, 1), P._severity(prof, worst, rules))
+        expected = {cat: levels.index(name) + 1 for name, cats in self.CEILINGS.items() for cat in cats}
+        self.assertEqual({c: levels[v - 1] for c, v in reached.items()},
+                         {c: levels[v - 1] for c, v in expected.items()})
+
+
 class SoaTemplate(unittest.TestCase):
     """templates/soa_template.xlsx matches prefill_rules.json soa: its sheet, columns with their notes, every ISO
     27001:2022 Annex A control written as text, and its drop-down lists."""

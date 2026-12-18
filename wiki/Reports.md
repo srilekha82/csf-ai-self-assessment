@@ -33,8 +33,8 @@ What to act on first, then the picture; each list is one line per outcome. Top t
 - **At a glance:** per framework, the outcomes below target, how many are Critical or High, and the steps in the
   first phase.
 - **Key points,** CSF before AI RMF, the order of the assessment. First, for a framework where more than 60% of
-  the included outcomes share one priority (`report_pages.json` `dominance`), a warning that priority no longer
-  separates the work and the roadmap orders it by gap. Then the top gaps, one list per framework side by side
+  the included outcomes are Critical or High (`report_pages.json` `dominance`, `dominance_priorities`), a warning
+  that priority no longer separates the work and the roadmap orders it by gap. Then the top gaps, one list per framework side by side
   (`top_gaps` each, by priority, then gap), then the External AI threats below their target (CSF outcomes, at the CSF outcome's priority; from
   `profile_data.json`, whatever the CSF row's own answer), each linked to its first roadmap step; **Check these
   levels**, one list of the levels lowered and the level 4 claims for review (the Current Status fill,
@@ -67,8 +67,9 @@ build on them in parallel"): start that work now from the outcome as NIST descri
 foundation once it reaches its level. Then one table per phase, **one line per outcome with steps in the phase**: the
 outcome, what it is, its levels in the phase ("2 → 3"), priority and owner. Clicking a line (or a link from the hub,
 `#outcome=<id>`) opens the outcome's **window**: Priority (the priority and target, with the simple
-line), Why this priority (the worst case, the AI usages, how the protection leads to harm, the exposure rules),
-owner, references, Notes (without the priority lines, already shown), Needed by, Improves, and for a foundation the
+line), Why this priority in plain words (the worst case, the AI usages, how the protection leads to harm, when the
+reach cap decided it, the exposure rules; `profile_data.json` `why`, the Notes' wording kept as `detail`),
+owner, references, Notes (without the priority and reason lines, already shown), Needed by, Improves, and for a foundation the
 steps to check against it; the AI usage behind the priority, folded: each usage by name only (cut where the client's
 description starts, `system_name_ends`; the full text stays in the profile's Notes); then each step ("Level 2 → 3 (0-3 months)") with what the level asks, what
 proves it and what it builds on; then NIST's text once, folded; then the profile columns, folded. Printing gives the
