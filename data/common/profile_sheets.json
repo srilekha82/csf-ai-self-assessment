@@ -1,5 +1,5 @@
 {
-  "description": "What score.py writes into the two NIST profile workbooks (templates/csf_org_profile_template.xlsx, templates/ai_rmf_profile_template.xlsx) from the client's answers and scores, and what roadmap.py and report.py read back. The layout is the templates'; this file holds the short names of their columns and all the wording. columns: each profile's header per short name, as the templates have them (headers compared without extra spaces). applicability: the AI RMF Applicability Layer cell per role (none: no role asked, as when the client does not use AI). target_levels: per target level 1-4, what the Target Policies cell says it requires and the evidence that proves it (also the roadmap's 'What proves it'). cells: the fixed wording of the other cells (Rationale for rows that are not scored, references, Considerations, the AI RMF state cells, the note on a joined row). answer_words: per intake answer (data/common/scoring_rules.json answer_levels), reason: its words in the reason ('Worst case: regulated data (3)'); line: what fills the placeholder of the impact it scores ({data}, {operations}, {people}) in a category's simple line (data/csf/category_profiles.json, data/ai/category_profiles.json), from the answer that set the impact's level (on a tie, the earlier question; an answer with no line leaves it to the next). reason_texts: the lines of a row's priority reason, after its simple line, in the Notes column (the governance line names the answers that met the condition, by their intake labels). lowered_reasons: the words for each evidence check (scoring_rules.json evidence_lowering) in the lowered line.",
+  "description": "What score.py writes into the two NIST profile workbooks (templates/csf_org_profile_template.xlsx, templates/ai_rmf_profile_template.xlsx) from the client's answers and scores, and what roadmap.py and report.py read back. The layout is the templates'; this file holds the short names of their columns and all the wording; the values in the cells come from data/common/scoring_rules.json. columns: each profile's header per short name, as the templates have them (headers compared without extra spaces). cells: the fixed wording of the other cells (Rationale for rows that are not scored, references, Considerations, the AI RMF state cells, the note on a joined row). answer_words: per intake answer (data/common/scoring_rules.json answer_levels), reason: its words in the reason ('Worst case: regulated data (3)'); line: what fills the placeholder of the impact it scores ({data}, {operations}, {people}) in a category's simple line (data/csf/category_profiles.json, data/ai/category_profiles.json), from the answer that set the impact's level (on a tie, the earlier question; an answer with no line leaves it to the next). reason_texts: the lines of a row's priority reason, after its simple line, in the Notes column (the governance line names the answers that met the condition, by their intake labels). lowered_reasons: the words for each evidence check (scoring_rules.json evidence_lowering) in the lowered line.",
   "columns": {
     "csf": {
       "id": "CSF Outcome (Function, Category, or Subcategory)",
@@ -36,13 +36,6 @@
       "evidence": "Current Evidence / Controls in Place",
       "notes": "Notes"
     }
-  },
-  "applicability": {"consumer": "User", "producer": "Developer", "both": "Shared", "none": ""},
-  "target_levels": {
-    "1": {"requires": "Done, even if informally or only now and then", "evidence": "Whoever does it can say when it was last done"},
-    "2": {"requires": "A policy, procedure or plan is written, approved and shared with the people who follow it", "evidence": "The approved document, with its owner and date"},
-    "3": {"requires": "Done as written, every time, by a named owner", "evidence": "Records that show it is done: logs, tickets, sign-offs, review minutes"},
-    "4": {"requires": "As level 3, and measured or tested on a schedule, with changes made from what is found", "evidence": "Measures or test results over time, and records of the changes made from them"}
   },
   "cells": {
     "rationale_csf": "Assessed for every organisation",
