@@ -64,10 +64,12 @@ The same run as the Claude commands above, as Python steps (`run.py new` asks th
 P=.venv/bin/python
 $P ./scripts/intake.py menu
 ```
-It prints every numbered menu; a line marked "ask only if…" is left out unless that holds. Then, with your numbers:
+It prints every numbered menu; a line marked "ask only if…" is left out unless that holds (`--regulated-check 1`
+confirms a finance or healthcare organisation without regulated data; otherwise pick the data kinds again). Then, with your numbers:
 
 ```bash
-$P ./scripts/intake.py write --org "<name>" --sector N --certs "N N" --data-sensitivity N --business-criticality N --ai-in-use N \
+$P ./scripts/intake.py write --org "<name>" --sector N --certs "N N" --data-sensitivity "N N" --business-criticality N \
+    --people-harm N --supplier-reliance "N N" --physical-equipment N [--regulated-check 1] --ai-in-use N \
     [--role N [--built-on-existing-model N --given-to-others N] --ai-usage "N N" --ai-components "N N"] --ai-energy N
 ```
 It prints the run folder, `runs/<Org>_<date>` (`<org>` below is the folder name without the date). Then:

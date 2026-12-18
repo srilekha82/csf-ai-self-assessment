@@ -49,7 +49,8 @@ def use_fixture_menus(test: unittest.TestCase, tmp: Path) -> None:
     (tmp / "areas.json").write_text(json.dumps({"ai_areas": [{"id": a} for a in AREA_ORDER]}), encoding="utf-8")
     (tmp / "rules.json").write_text(json.dumps({"ai_area_rules": AREA_RULES}), encoding="utf-8")
     for name, value in (("INTAKE_QUESTIONS", MENUS), ("BY_KEY", {q["key"]: q for q in MENUS}),
-                        ("AI_AREAS", tmp / "areas.json"), ("AI_SCOPE_RULES", tmp / "rules.json")):
+                        ("AI_AREAS", tmp / "areas.json"), ("AI_SCOPE_RULES", tmp / "rules.json"),
+                        ("INTAKE_CHECKS", [])):   # the checks are tested on the real menus
         test.addCleanup(setattr, IN, name, getattr(IN, name))
         setattr(IN, name, value)
 
@@ -90,7 +91,8 @@ class Intake(unittest.TestCase):
         self.assertEqual(usage["ai_areas"], ["internal_process", "customer_facing", "invisible_usage", "input", "output",
                                              "agent", "mcp_tools"])
         self.assertEqual((usage["role"], usage["producer"]), ("consumer", None))
-        self.assertEqual(set(usage), {"ai_in_use", "role", "producer", "ai_areas", "ai_energy"})
+        self.assertEqual(set(usage), {"ai_in_use", "role", "producer", "ai_areas", "ai_energy", "ai_usage",
+                                      "ai_components"})   # usage and components: the exposure rules read them
 
     def test_no_ai_keeps_only_invisible_usage(self):
         self.assertEqual(self.go(ai_in_use="1", role=None, ai_usage=None, ai_components=None, certs="3"), 0)
@@ -290,7 +292,7 @@ class CsfEvidencePrompts(unittest.TestCase):
 class Workbook(unittest.TestCase):
     def rows(self, function, sid, question, **extra):
         return [{"row_id": sid, "subcategories": [sid], "function": function, "label": "l", "question": question,
-                 "bullets": ["b1", "b2"], "show": "ev", "impact": ["process"], "question_type": "full_discovery",
+                 "bullets": ["b1", "b2"], "show": "ev", "question_type": "full_discovery",
                  "confidence": "", "source": "s", **extra}]
 
     def visible(self, wb):
@@ -329,21 +331,19 @@ class Workbook(unittest.TestCase):
         head = [c.value for c in ws[2]]                                   # row 1: the instruction line
         csf = [c.value for c in wb["CSF Questionnaire"][2]]
         self.assertEqual(head, [("AI threat" if h == "Category" else h) for h in csf])   # the CSF sheet's columns
-        self.assertEqual(head[:13], ["Subcategory", "AI threat", "Question", "Cover in your answer", "Status",
-                                     "How you do it (process)", "Suggested team", "Who does it (team)",
-                                     "People impact (Yes/No)",
-                                     "Data impact (Yes/No)", "Operations impact (Yes/No)",
-                                     "Systems and assets impact (Yes/No)", "Evidence (document / record)"])
-        self.assertTrue(all(ws.column_dimensions[c.column_letter].hidden for c in ws[2][13:]))   # the assessor's
+        self.assertEqual(head[:9], ["Subcategory", "AI threat", "Question", "Cover in your answer", "Status",
+                                    "How you do it (process)", "Suggested team", "Who does it (team)",
+                                    "Evidence (document / record)"])   # no impact columns: priority is from the intake
+        self.assertTrue(all(ws.column_dimensions[c.column_letter].hidden for c in ws[2][9:]))   # the assessor's
         got = [{h: c.value for h, c in zip(head, r)} for r in ws.iter_rows(min_row=3)]
         self.assertEqual([r["Subcategory"] for r in got], ["PR.AA-05", "DE.AE-02"])   # CSF order
-        self.assertEqual({k: got[0][k] for k in ("AI threat", "Cover in your answer", "Default impact", "Source",
+        self.assertEqual({k: got[0][k] for k in ("AI threat", "Cover in your answer", "Source",
                                                  "Status", "Who does it (team)", "Suggested team")},
                          {"AI threat": "Sign-ins", "Cover in your answer": "• b1\n• b2\nShow: ev",
-                          "Default impact": "Operations", "Source": "s", "Status": None,
+                          "Source": "s", "Status": None,
                           "Who does it (team)": None, "Suggested team": "IT, Security"})   # by CSF category (PR.AA)
         notes = {c.value for c in ws[2] if c.comment}
-        self.assertTrue(set(head[:13]) <= notes)                          # every column explained in its header note
+        self.assertTrue(set(head[:9]) <= notes)                          # every column explained in its header note
         readme = [r[0].value for r in wb["Read me"].iter_rows()]
         self.assertIn("External AI Questionnaire", readme)                # the Read me explains the sheets
         self.assertIn("Sign-ins", readme)                                 # and what each threat means

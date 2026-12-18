@@ -10,12 +10,14 @@ from the user.
 `.venv/bin/python ./scripts/intake.py menu` prints every numbered menu. Ask the organisation name (free text), then
 each menu one at a time, in order, and take the number(s) typed. Ask "Do you build AI, use AI, or both?", "How do you
 use AI?" and "What does your AI include?" only if AI in use is option 2, and the two producer follow-ups only if the
-role is Build or Both (the menu says so); the two "How / What" menus may be left blank. If the user asks what an option
+role is Build or Both (the menu says so); the two "How / What" menus may be left blank. The menu's last entry,
+`regulated_check`, is asked only when it says so: answer 1 to confirm, otherwise ask the data question again. If the user asks what an option
 means, answer from `data/ai/ai_areas.json` (each area's name, scope and AI threat) and `data/ai/question_rules.json`
 (roles, and `producer_flags` for the producer details). Then:
 
 ```bash
-.venv/bin/python ./scripts/intake.py write --org "<name>" --sector N --certs "N N" --data-sensitivity N --business-criticality N --ai-in-use N \
+.venv/bin/python ./scripts/intake.py write --org "<name>" --sector N --certs "N N" --data-sensitivity "N N" --business-criticality N \
+    --people-harm N --supplier-reliance "N N" --physical-equipment N [--regulated-check 1] --ai-in-use N \
     [--role N [--built-on-existing-model N --given-to-others N] --ai-usage "N N" --ai-components "N N"] --ai-energy N
 ```
 

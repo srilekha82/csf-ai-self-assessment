@@ -1,358 +1,63 @@
 {
-  "description": "Rules and texts for scoring (score.py). target_levels: per target level 2-4, what it requires (Target Policies, Processes) and the kind of evidence that proves it (also the roadmap's 'What proves it'); a target is never 1. lowering: per check, the lowest Status it applies to (a level that fails a check drops to one below it); review_level: the self-rated level marked for review. priority: the levels (lowest first); per impact, the intake answer it reads and the level of each answer (default: any other answer), for CSF rows, External AI threats and AI RMF rows no AI usage reaches; the level with no impact; blank_impacts: the impacts a row with no impact marked takes besides its own (the bank's, or an AI RMF row's areas'), per sector: the sector's weight, its only role; the AI in use answers for which an AI RMF row takes its AI usage priority; ai_systems: that priority (scripts/ai_priority.py): band_levels, the level of each answer on the AI usage sheet (data/ai/ai_systems_sheet.json criticality, and its legacy criticality for older workbooks, same order); counts_on, the impacts (people, data, process, assets) each column counts on; an outcome takes the worst usage that reaches it, over the impacts its row has; blank (an answer left blank on a listed usage); ip_asset_level (an asset a usage holds that holds IP); an outcome no usage reaches, or a run with no usage listed, keeps its own; governance: the functions whose outcomes take their priority from what they support in the accepted dependency tree (data/common/dependencies.json, links of these kinds): the highest of the outcomes a blocking link comes before, the level most of the outcomes a parallel link supports have, else the level most outcomes outside these functions have; the words for each intake answer in the Notes. targets: the target level per priority. applicability: the AI RMF Applicability Layer per role (none: no role asked, as when the client does not use AI; blank). profile_columns: each profile's header per value, as the templates have them; the one copy, read by score.py to write and by roadmap.py to read (headers compared without extra spaces). texts: the profile's fixed wording (Rationale, references, Notes, Considerations, the AI RMF state cells).",
+  "description": "The rules that give each CSF and AI RMF row its current level, priority and target (score.py; scoring redesign, sections 2-6). Rules only: the wording written into the profile workbooks is in data/common/profile_sheets.json. answer_levels: the level (1-4) each intake answer (intake_options.json) gives one impact (data, operations, people, assets): a number sets it, 'at least n' raises it to n, '+n' adds n; per impact the highest number picked counts, then 'at least', then '+n', kept within 1-4. assets_starts_from: the impact whose level assets starts from. directness_steps and reach_caps: severity = max(1, min(worst case - directness step, reach cap)) for each impact a row protects (data/csf/category_profiles.json, data/ai/category_profiles.json); the row's priority is the highest. governance: the rows of these functions get this directness when the condition holds (data/common/exposure_rules.json other_conditions). ai_usage_limits: for AI RMF rows, when the AI in use answer is when_ai_in_use, each row of the AI usage sheet (data/ai/ai_systems_sheet.json) gives a level per impact (columns: the impact a column sets and the level of each of its values, lowest first; never_below: another column's level); the worst case per impact is the intake's, limited to the highest across the usages; a blank answer sets no limit; with no usage listed the intake's worst case is used. priority_levels: the priorities for levels 1-4. target_by_priority: the target level of each priority. evidence_lowering: a self-rated level that fails a check drops by one; from_level: the lowest level the check applies to; no_usage_listed: the row is set to that level when AI is in use and no usage is listed. review_from_level: a self-rated level at or above it is marked for review. target_levels: what reaching each target level 1-4 requires, and the evidence that proves it (written into the profile's Target cells and the roadmap's 'What proves it'). applicability: the AI RMF Applicability Layer of the client's rows, per role (none: no role asked, as when the client does not use AI).",
+  "answer_levels": {
+    "data_sensitivity": {
+      "ip":           {"data": 4},
+      "regulated":    {"data": 3},
+      "confidential": {"data": 3},
+      "internal":     {"data": 2},
+      "public":       {"data": 1}
+    },
+    "business_criticality": {
+      "minutes":      {"operations": 4},
+      "hours":        {"operations": 3},
+      "one_day":      {"operations": 3},
+      "days":         {"operations": 2},
+      "week_or_more": {"operations": 2},
+      "none_set":     {"operations": 2}
+    },
+    "people_harm": {
+      "injury":           {"people": 4},
+      "customers_harmed": {"people": 3},
+      "staff_only":       {"people": 2}
+    },
+    "supplier_reliance": {
+      "work_held_up":         {"operations": "at least 3"},
+      "essential_stops":      {"operations": "at least 4"},
+      "access_their_systems": {"assets": "+1"}
+    },
+    "physical_equipment": {
+      "true": {"assets": "+1"}
+    }
+  },
+  "assets_starts_from": "operations",
+  "directness_steps": {"by_itself": 0, "with_another": 1, "through_others": 2},
+  "reach_caps": {"inside": 2, "outside": 3, "irreversible": 4},
+  "governance": {"functions": {"csf": "GV", "ai_rmf": "GOVERN"}, "condition": "governance", "directness": "with_another"},
+  "ai_usage_limits": {
+    "when_ai_in_use": "some",
+    "columns": {
+      "People impact":              {"impact": "people", "levels": [1, 2, 3, 4]},
+      "Data impact":                {"impact": "data", "levels": [1, 2, 2, 3, 4]},
+      "Operations impact":          {"impact": "operations", "levels": [1, 2, 3, 4]},
+      "Systems and assets impact":  {"impact": "assets", "levels": [1, 2, 3], "never_below": "Operations impact"}
+    }
+  },
+  "priority_levels": ["Low", "Medium", "High", "Critical"],
+  "target_by_priority": {"Critical": 4, "High": 3, "Medium": 2, "Low": 1},
+  "evidence_lowering": {
+    "no_process":      {"from_level": 2},
+    "no_evidence":     {"from_level": 3},
+    "soa_only":        {"from_level": 3},
+    "no_owner":        {"from_level": 3},
+    "no_usage_listed": {"row": "GOVERN 1.6", "set_to": 1}
+  },
+  "review_from_level": 4,
   "target_levels": {
-    "2": {
-      "requires": "A policy, procedure or plan is written, approved and shared with the people who follow it",
-      "evidence": "The approved document, with its owner and date"
-    },
-    "3": {
-      "requires": "Done as written, every time, by a named owner",
-      "evidence": "Records that show it is done: logs, tickets, sign-offs, review minutes"
-    },
-    "4": {
-      "requires": "As level 3, and measured or tested on a schedule, with changes made from what is found",
-      "evidence": "Measures or test results over time, and records of the changes made from them"
-    }
+    "1": {"requires": "Done, even if informally or only now and then", "evidence": "Whoever does it can say when it was last done"},
+    "2": {"requires": "A policy, procedure or plan is written, approved and shared with the people who follow it", "evidence": "The approved document, with its owner and date"},
+    "3": {"requires": "Done as written, every time, by a named owner", "evidence": "Records that show it is done: logs, tickets, sign-offs, review minutes"},
+    "4": {"requires": "As level 3, and measured or tested on a schedule, with changes made from what is found", "evidence": "Measures or test results over time, and records of the changes made from them"}
   },
-  "lowering": {
-    "no_how": 2,
-    "no_evidence": 3,
-    "soa_only": 3,
-    "no_owner": 3
-  },
-  "review_level": 4,
-  "priority": {
-    "levels": [
-      "Low",
-      "Medium",
-      "High",
-      "Critical"
-    ],
-    "impacts": {
-      "people": {
-        "from": "sector",
-        "levels": {},
-        "default": "Medium"
-      },
-      "data": {
-        "from": "data_sensitivity",
-        "levels": {
-          "ip": "Critical",
-          "regulated": "High",
-          "confidential": "High",
-          "internal": "Medium"
-        },
-        "default": "Low"
-      },
-      "process": {
-        "from": "business_criticality",
-        "levels": {
-          "minutes": "High",
-          "hours": "High"
-        },
-        "default": "Medium"
-      },
-      "assets": {
-        "from": "business_criticality",
-        "levels": {},
-        "default": "Medium"
-      }
-    },
-    "no_impact": "Medium",
-    "blank_impacts": {
-      "finance": [
-        "data",
-        "process"
-      ],
-      "healthcare": [
-        "people",
-        "process"
-      ],
-      "manufacturing_ot": [
-        "process",
-        "people"
-      ],
-      "saas_cloud": [
-        "data",
-        "process"
-      ],
-      "consulting": [
-        "data",
-        "process"
-      ],
-      "other": [
-        "data",
-        "process"
-      ]
-    },
-    "blank_impacts_default": [
-      "data",
-      "process"
-    ],
-    "ai_systems_when": [
-      "some"
-    ],
-    "ai_systems": {
-      "band_levels": {
-        "People impact": [
-          "Low",
-          "Medium",
-          "High",
-          "Critical"
-        ],
-        "Data impact": [
-          "Low",
-          "Medium",
-          "Medium",
-          "High",
-          "Critical"
-        ],
-        "Operations impact": [
-          "Low",
-          "Medium",
-          "High",
-          "Critical"
-        ],
-        "Financial loss": [
-          "Low",
-          "Low",
-          "Medium",
-          "High"
-        ],
-        "Reputational damage": [
-          "Low",
-          "Medium",
-          "High"
-        ],
-        "Systems and assets impact": [
-          "Low",
-          "Medium",
-          "High"
-        ],
-        "Legal or regulatory trouble": [
-          "Low",
-          "Medium",
-          "High"
-        ],
-        "Financial loss if it gets things wrong": [
-          "Low",
-          "Low",
-          "Medium",
-          "High"
-        ],
-        "Reputational damage if it gets things wrong": [
-          "Low",
-          "Medium",
-          "High"
-        ],
-        "Legal or regulatory trouble if it gets things wrong": [
-          "Low",
-          "Medium",
-          "High"
-        ],
-        "Possible harm to people (injury or loss of life, unfair treatment, harmful advice)": [
-          "Low",
-          "High"
-        ],
-        "Disruption to operations if it fails or gets things wrong": [
-          "Low",
-          "Medium",
-          "High"
-        ],
-        "Effect on customers, partners or the supply chain if it gets things wrong": [
-          "Low",
-          "Medium",
-          "High"
-        ],
-        "What it can act with": [
-          "Low",
-          "Medium",
-          "High"
-        ],
-        "Most sensitive data it uses": [
-          "Low",
-          "Medium",
-          "Medium",
-          "High"
-        ]
-      },
-      "blank": "Medium",
-      "counts_on": {
-        "People impact": [
-          "people"
-        ],
-        "Data impact": [
-          "data"
-        ],
-        "Operations impact": [
-          "process"
-        ],
-        "Financial loss": [
-          "process"
-        ],
-        "Reputational damage": [
-          "people",
-          "process"
-        ],
-        "Systems and assets impact": [
-          "assets"
-        ],
-        "Legal or regulatory trouble": [
-          "data",
-          "people"
-        ],
-        "Financial loss if it gets things wrong": [
-          "process"
-        ],
-        "Reputational damage if it gets things wrong": [
-          "people",
-          "process"
-        ],
-        "Legal or regulatory trouble if it gets things wrong": [
-          "data",
-          "people"
-        ],
-        "Possible harm to people (injury or loss of life, unfair treatment, harmful advice)": [
-          "people"
-        ],
-        "Disruption to operations if it fails or gets things wrong": [
-          "process"
-        ],
-        "Effect on customers, partners or the supply chain if it gets things wrong": [
-          "people",
-          "process"
-        ],
-        "What it can act with": [
-          "assets"
-        ],
-        "Most sensitive data it uses": [
-          "data"
-        ]
-      },
-      "ip_asset_level": "Critical"
-    },
-    "words": {
-      "data_sensitivity": {
-        "public": "public",
-        "internal": "internal",
-        "confidential": "confidential",
-        "regulated": "regulated",
-        "ip": "IP"
-      },
-      "business_criticality": {
-        "minutes": "minutes",
-        "hours": "hours",
-        "one_day": "about a day",
-        "days": "two to three days",
-        "week_or_more": "a week or more",
-        "none_set": "not set"
-      }
-    },
-    "governance": {
-      "functions": {
-        "csf": [
-          "GV"
-        ],
-        "ai_rmf": [
-          "GOVERN"
-        ]
-      },
-      "blocking": [
-        "order",
-        "move"
-      ],
-      "kinds": [
-        "dependency"
-      ]
-    }
-  },
-  "targets": {
-    "Critical": 4,
-    "High": 3,
-    "Medium": 3,
-    "Low": 2
-  },
-  "applicability": {
-    "consumer": "User",
-    "producer": "Developer",
-    "both": "Shared",
-    "none": ""
-  },
-  "profile_columns": {
-    "csf": {
-      "id": "CSF Outcome (Function, Category, or Subcategory)",
-      "description": "CSF Outcome Description",
-      "included": "Included in Profile?",
-      "rationale": "Rationale",
-      "priority": "Current Priority",
-      "status": "Current Status",
-      "policies": "Current Policies, Processes, and Procedures",
-      "practices": "Current Internal Practices",
-      "roles": "Current Roles and Responsibilities",
-      "references": "Current Selected Informative References",
-      "evidence": "Current Artifacts and Evidence",
-      "target_priority": "Target Priority",
-      "target": "Target CSF Tier",
-      "target_policies": "Target Policies, Processes, and Procedures",
-      "target_practices": "Target Internal Practices",
-      "target_roles": "Target Roles and Responsibilities",
-      "target_references": "Target Selected Informative References",
-      "notes": "Notes",
-      "considerations": "Considerations"
-    },
-    "ai_rmf": {
-      "id": "AI RMF (Function, Category,SubCategory)",
-      "description": "Outcome Description",
-      "included": "Included in \nProfile",
-      "rationale": "Rationale",
-      "priority": " Priority",
-      "layer": "Applicability Layer (Developer / User / Shared)",
-      "status": "Current Maturity (1-4)",
-      "state": "Current State",
-      "target": "Target Maturity (1-4)",
-      "target_state": "Target State",
-      "evidence": "Current Evidence / Controls in Place",
-      "notes": "Notes"
-    }
-  },
-  "texts": {
-    "rationale_csf": "Assessed for every organisation",
-    "rationale_ai": "Asked because you use AI",
-    "rationale_ai_areas": "Asked because you use AI; your AI areas: {areas}",
-    "rationale_ai_no_ai": "Asked because AI may be in use without approval",
-    "references_none": "Not available",
-    "references_iso": "ISO 27001: {controls}",
-    "references_pci": "PCI DSS: {controls}",
-    "priority": "Priority {priority} ({why}); target {target}.",
-    "why": {
-      "people": "people impact",
-      "data": "data impact, {data} data",
-      "process": "operations impact, recovery {criticality}",
-      "assets": "systems and assets impact",
-      "ai_system": "AI usage: {system} ({reason})",
-      "none": "no impact",
-      "ai_reason": "{column}: {value}",
-      "ai_blank": "{column} left blank",
-      "governance_blocking": "governance: comes before {ids}",
-      "governance_parallel": "governance: supports {ids}",
-      "governance_default": "governance: the level most outcomes have",
-      "more": "{ids} and {n} more"
-    },
-    "lowered": "Level lowered from {before} to {after}: {reasons}.",
-    "lowered_reasons": {
-      "no_how": "no process described",
-      "no_evidence": "no evidence",
-      "soa_only": "evidence is only the SoA's text",
-      "no_owner": "no owner named",
-      "no_usage_listed": "no AI usage listed in the AI usage sheet"
-    },
-    "review": "Level 4 is self-rated: for review.",
-    "joined": "Answered together with {other}.",
-    "considerations": "External AI ({threat}): level {level}.",
-    "considerations_na": "External AI ({threat}): not applicable.",
-    "current_state": "{how}\nWho does it: {who}",
-    "target_state_bullet": "- {bullet}",
-    "target_state_evidence": "Evidence: {show}",
-    "usage_listed_note": "No AI usage was listed in the AI usage sheet: this outcome's priority comes from its own impacts, not from your AI usage."
-  }
+  "applicability": {"consumer": "User", "producer": "Developer", "both": "Shared", "none": ""}
 }

@@ -5,6 +5,13 @@
   "certs": [
     "iso27001"
   ],
-  "data_sensitivity": "regulated",
-  "business_criticality": "week_or_more"
+  "data_sensitivity": [
+    "regulated"
+  ],
+  "business_criticality": "week_or_more",
+  "people_harm": "customers_harmed",
+  "supplier_reliance": [
+    "none"
+  ],
+  "physical_equipment": false
 }

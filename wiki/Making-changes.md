@@ -13,7 +13,8 @@ wording live in data files, not code; each file's own `description` says what it
 |---|---|---|
 | Which CSET question sets go to which sector; which questions are left out | `data/csf/bank_rules.json` | `/build-csf-bank`, then the data checks |
 | CSF question type per state, the fallback question, the ISO 27001 controls an SoA may list | `data/csf/scope_rules.json` | Nothing: the next client run uses it |
-| The default impact of a CSF category | `data/csf/category_impacts.json` | Nothing |
+| How a gap in a CSF or AI RMF category leads to harm (impacts, directness, harm, reach, the simple line); a subcategory exception | `data/csf/category_profiles.json`, `data/ai/category_profiles.json` | Rescore open runs (`/score`); the data checks (every category has a profile, every exception a reason) |
+| An answer that raises or explains a protection's priority (exposure rules) | `data/common/exposure_rules.json` | Rescore open runs; the data checks |
 | The suggested team per CSF or AI RMF category, or the teams list | `data/common/suggested_teams.json` | Nothing (data check: every category has known teams) |
 | How the AI RMF and External AI sheets show the bank questions (core question per role, bullets, themes, joined rows, short threat names) | `data/ai/questionnaire_rows.json` | The data checks: they fail until every bank question is a bullet's source or in `not_bullets` |
 | The client text: column header notes, Read me, drop-down lists, instructions | `data/common/questionnaire_text.json` | Update `templates/questionnaire_template.xlsx` to match (data check) |
@@ -24,13 +25,15 @@ wording live in data files, not code; each file's own `description` says what it
 | The label or short name a client sees for an AI area; where a topic is covered elsewhere | `data/ai/area_client_labels.json` | Update the template's AI usage sheet to match (data check) |
 | Required checks per area, foundation subcategories, drafter input | `data/ai/mapping_rules.json` | `record_bank.py ai-revalidate`; re-draft only the areas it names |
 | Question roles, producer details, impacts, the criticality frame (`definitions`); questions per row or subcategory, text limits (`limits`) | `data/ai/question_rules.json` | `record_bank.py ai-check` lists stored questions that break the new rules; regenerate those (`/build-ai-bank`). Rewording a definition changes what the agents are told: pilot it first |
-| The AI usage sheet (columns, areas, assets and where they reach, impact drop-downs, example row) | `data/ai/ai_systems_sheet.json` | Update the template's AI usage sheet to match (data check); keep `scoring_rules.json` `priority.ai_systems.band_levels` in step |
+| The AI usage sheet (columns, areas, assets and where they reach, impact drop-downs, example row) | `data/ai/ai_systems_sheet.json` | Update the template's AI usage sheet to match (data check); keep `scoring_rules.json` `ai_usage_limits` and `exposure_rules.json` in step |
 | Which CSF subcategories External AI covers | `data/ai/external_ai_subcategories.json` | Add the new one's threat and impact in `questions_external.xlsx`, then `/build-ai-bank` |
 | Which roles a client is asked as; which AI areas the intake answers give | `data/ai/scope_rules.json` | Nothing (data check: every AI area reachable) |
-| AI RMF priority from the AI usage sheet: band levels, what each answer counts on, blank, IP asset level | `data/common/scoring_rules.json` (`priority.ai_systems`) | Rescore open runs (`/score`); the scoring tests read a frozen copy |
-| Scoring: lowering, impact priority, sector blanks, governance, targets, profile wording | `data/common/scoring_rules.json` | Rescore open runs (`/score`); the scoring tests read a frozen copy ([Scoring](Scoring.md)) |
-| Reports: phases, top gaps, dependencies, heatmap bands, page wording | `data/common/roadmap_rules.json` | Rerun `/report`; the report tests read a frozen copy ([Reports](Reports.md)) |
-| Colours, fills and fonts of the profiles and reports | `data/common/report_style.json` | Rescore or rerun `/report` |
+| AI RMF priority from the AI usage sheet: the level each answer gives | `data/common/scoring_rules.json` (`ai_usage_limits`) | Rescore open runs (`/score`); the scoring tests read a frozen copy |
+| Scoring: the worst case per intake answer, directness steps, reach caps, governance, targets, lowering | `data/common/scoring_rules.json` | Rescore open runs (`/score`); the scoring tests read a frozen copy ([Scoring](Scoring.md)) |
+| The words written into the profiles: columns, cells, the words for intake answers, reason lines | `data/common/profile_sheets.json` | Rescore open runs |
+| Reports: phases and the first phase per priority, dependency rules | `data/common/roadmap_rules.json` | Rerun `/report`; the report tests read a frozen copy ([Reports](Reports.md)) |
+| Reports: phase labels, top gaps, the dominance warning, list lengths, detail columns, page wording | `data/common/report_pages.json` | Rerun `/report` |
+| Colours, fills, fonts and heatmap shades of the profiles and reports | `data/common/report_style.json` | Rescore or rerun `/report` |
 | The AI RMF Playbook's file name; its expected subcategory count | `scripts/config.py` (`AI_PLAYBOOK`); its `record_count` in `data/metadata.json` | `parse_ai_rmf_sources.py --force` |
 | Review sheet columns, allowed values and words | `data/common/sheet_specs.json` | `sheet_io.py export <sheet>` again |
 | How the question generator or evaluator judges | `prompts/ai_rmf_question_generator.md`, `ai_rmf_question_evaluator.md` | A new pilot before the next question build (the acceptance goes stale) |

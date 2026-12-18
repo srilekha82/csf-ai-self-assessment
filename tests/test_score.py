@@ -1,12 +1,13 @@
 """Run: .venv/bin/python -m unittest discover -s tests -v
 
 score.py on the sample run (tests/fixtures/sample_run/): drafts, then --accept, must equal expected/*.xlsx cell for
-cell (values and fills). Then small cases the sample does not cover, on a copy of it changed in the test: a level 4
-lowered, all impacts No, a finance client's key impact, PCI DSS held, an AI RMF row and an External AI row not
-applicable, a prompt above an answer, an example AI system, a workbook from another run or with a blank Status, the
-refusal without the filled workbook, a rerun that replaces only the drafts; and prefill.py saving what it wrote
-(prefill_cells.json). score.py reads the frozen rules of tests/fixtures/sample_run/rules/ and the frozen AI mapping
-(tests/fixtures/ai/); run folders are copied to a temp dir."""
+cell (values and fills), and each row's priority and target must equal the ones worked out by hand from the scoring
+design (SAMPLE_PRIORITIES). Then small cases the sample does not cover, on a copy of it changed in the test: a level 4
+lowered, a finance client with PCI DSS, an AI RMF row and an External AI row not applicable, a prompt above an answer,
+an example AI usage, a workbook from another run or with a blank Status, an intake from an older version, the refusal
+without the filled workbook, a rerun that replaces only the drafts; the AI usage sheet; priority.py's rules one by one;
+and prefill.py saving what it wrote (prefill_cells.json). score.py and priority.py read the frozen rules of
+tests/fixtures/sample_run/rules/ and the frozen AI files (tests/fixtures/ai/); run folders are copied to a temp dir."""
 
 import contextlib
 import io
@@ -24,7 +25,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 import ai_fixture  # noqa: E402,F401  (the frozen AI mapping: tests/fixtures/ai/)
-import ai_priority  # noqa: E402
+import priority  # noqa: E402
 import score  # noqa: E402
 
 SAMPLE = ROOT / "tests" / "fixtures" / "sample_run"
@@ -37,13 +38,31 @@ CSF_SHEET, AI_SHEET = "Current and Target Profile", "AI RMF Profile"
 HOW, WHO, EVIDENCE = "How you do it (process)", "Who does it (team)", "Evidence (document / record)"
 
 
+# The sample (healthcare, regulated data, recovery a week or more, customers could be harmed, ISO 27001; two vendor AI
+# usages): worst case data 3, operations 2, people 3, assets 2; the governance rule holds (healthcare); on AI RMF rows
+# the usages limit people to 3, data to 3, operations to 2, assets to 2. Worked out by hand from the design:
+SAMPLE_PRIORITIES = {
+    "GV.PO-01": ("Medium", 2),    # through other controls, governance rule: with another failure; inside: at most 2
+    "GV.SC-10": ("Medium", 2),    # the same (not applicable, still scored)
+    "ID.RA-03": ("Medium", 2),    # with another failure; inside
+    "PR.AA-05": ("High", 3),      # harm by itself; irreversible; data 3
+    "PR.DS-11": ("High", 3),      # harm by itself; irreversible; data 3 (operations 2)
+    "RC.RP-01": ("High", 3),      # harm by itself; outside; data 3
+    "GOVERN 1.3": ("Medium", 2),  # governance rule: with another failure; inside
+    "GOVERN 4.2": ("Medium", 2),
+    "MANAGE 3.1": ("High", 3),    # harm by itself (continues unseen); outside; data and people 3
+}
+
+
 def frozen():
-    """Point score.py and ai_priority.py at the frozen rules."""
+    """Point score.py and priority.py at the frozen rules."""
     score.SCORING_RULES, score.REPORT_STYLE = RULES / "scoring_rules.json", RULES / "report_style.json"
-    score.AREA_LABELS, score.SYSTEMS_SHEET = AI / "area_client_labels.json", AI / "ai_systems_sheet.json"
-    ai_priority.SCORING_RULES = RULES / "scoring_rules.json"
-    ai_priority.AI_SYSTEMS_SHEET = AI / "ai_systems_sheet.json"
-    score.DEPENDENCY_TREE = RULES / "dependencies.json"
+    score.SYSTEMS_SHEET = AI / "ai_systems_sheet.json"
+    score.PROFILE_WORDING, score.EXPOSURE_RULES = RULES / "profile_sheets.json", RULES / "exposure_rules.json"
+    priority.SCORING_RULES, priority.PROFILE_WORDING = RULES / "scoring_rules.json", RULES / "profile_sheets.json"
+    priority.EXPOSURE_RULES, priority.AI_SYSTEMS_SHEET = RULES / "exposure_rules.json", AI / "ai_systems_sheet.json"
+    priority.CATEGORY_PROFILES = score.CATEGORY_PROFILES = {"csf": RULES / "csf_category_profiles.json",
+                                                            "ai_rmf": RULES / "ai_category_profiles.json"}
 
 
 def cells(path: Path) -> dict:
@@ -96,6 +115,11 @@ class SampleRun(unittest.TestCase):
         note = (self.run_dir / "score_note.md").read_text(encoding="utf-8")
         self.assertIn("PR.DS-11: 2 to 1 (no process described)", note)
         self.assertIn("  - ID.RA-03", note)
+        self.assertIn("- Your AI uses agents or MCP tools: raised 0, reason only 2", note)
+        lines = {sid: d["priority"]["line"] for f in ("csf", "ai_rmf") for sid, d in got[f].items()}
+        self.assertEqual(lines, {sid: f"{p}, target {t}" for sid, (p, t) in SAMPLE_PRIORITIES.items()})
+        self.assertEqual(got["external"][0]["level"], 0)          # level 0: not done at all
+        self.assertEqual((got["external"][0]["priority"], got["external"][0]["target"]), SAMPLE_PRIORITIES["ID.RA-03"])
 
     def test_accept_refused_once_the_answers_changed(self):
         self.assertEqual(run_score(self.run_dir)[0], 0)
@@ -135,6 +159,16 @@ class SampleRun(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("not this run's questionnaire", out)
 
+    def test_an_intake_from_an_older_version_is_refused(self):
+        path = self.run_dir / "csf_intake_Sample.json"
+        old = json.loads(path.read_text())
+        del old["people_harm"], old["physical_equipment"]
+        path.write_text(json.dumps(old), encoding="utf-8")
+        code, out = run_score(self.run_dir)
+        self.assertEqual(code, 1)
+        self.assertIn("no answer to people_harm, physical_equipment", out)
+        self.assertFalse(list(self.run_dir.glob("*profile*")))
+
     # Small cases on a changed copy of the sample.
     def edit(self, sheet: str, rid: str, values: dict, book="filled_questionnaire_Sample.xlsx"):
         path = self.run_dir / book
@@ -163,37 +197,39 @@ class SampleRun(unittest.TestCase):
         self.assertIn("Level lowered from 4 to 2: no evidence, no owner named.",
                       self.profile(CSF_DRAFT, CSF_SHEET, "ID.RA-03", 18))
 
-    def test_impacts_all_no_give_medium_and_a_prompt_above_an_answer_is_dropped(self):
+    def test_a_prompt_above_an_answer_is_dropped_and_the_rationale_is_the_simple_line(self):
         self.edit("CSF Questionnaire", "RC.RP-01", {
-            "Status": "2 Written down", HOW: "In brief: how this supports your recovery.\nPlaybook followed",
-            **{f"{n} impact (Yes/No)": "No" for n in ("People", "Data", "Operations", "Systems and assets")}})
+            "Status": "2 Written down", HOW: "In brief: how this supports your recovery.\nPlaybook followed"})
         self.assertEqual(run_score(self.run_dir)[0], 0)
         get = lambda col: self.profile(CSF_DRAFT, CSF_SHEET, "RC.RP-01", col)  # noqa: E731
-        self.assertEqual((get(5), get(6), get(7), get(13)), ("Medium", 2, "Playbook followed", 3))
-        self.assertEqual(get(18), "Priority Medium (no impact); target 3.")
+        self.assertEqual((get(5), get(6), get(7), get(13)), ("High", 2, "Playbook followed", 3))
+        self.assertTrue(get(4).startswith("If recovery is not carried out to a plan, your day-to-day work stays down"))
+        self.assertEqual(get(18).splitlines()[:3], [
+            "High, target 3", "Worst case: regulated data (3)",
+            "This protection: lets harm continue, so counts as harm by itself; the harm reaches outside"])
 
     def test_finance_regulated_data_and_pci_dss_held(self):
         self.intake(sector="finance", certs=["iso27001", "pci_dss"])
         self.assertEqual(run_score(self.run_dir)[0], 0)
         get = lambda sid, col: self.profile(CSF_DRAFT, CSF_SHEET, sid, col)  # noqa: E731
-        self.assertEqual(get("PR.DS-11", 5), "High")             # no sector raise: a fine is bearable
-        self.assertEqual(get("PR.DS-11", 18).splitlines()[0],
-                         "Priority High (data impact, regulated data); target 3.")
+        self.assertEqual(get("PR.DS-11", 5), "High")             # no sector weighting: the answers decide
+        self.assertIn("Also: Financial, regulated data, ISO 27001, PCI DSS, so this governance outcome counts as with "
+                      "another failure", get("GV.PO-01", 18))
         self.assertEqual(get("PR.DS-11", 17).splitlines(),
                          ["ISO 27001: A.8.13", "PCI DSS: 9.3.1.1, 9.4.1.1, 9.4.1.2, 9.4.7, 12.10.1"])
 
-    def test_not_applicable_ai_and_external_rows_and_an_example_system(self):
+    def test_not_applicable_ai_and_external_rows_and_an_example_usage(self):
         self.edit("AI RMF Questionnaire", "MANAGE 3.1", {"Status": "Not applicable", HOW: "No vendor AI any more"})
         self.edit("External AI Questionnaire", "ID.RA-03", {"Status": "Not applicable", HOW: "Covered by group"})
-        self.edit("AI systems", "Patient triage chatbot (vendor): suggests urgency from symptoms",
-                  {"AI system (name and what it is used for)": "Example: triage chatbot"})
+        self.edit("AI usage", "Patient triage chatbot (vendor) - suggests urgency from patients' answers",
+                  {"AI usage (name and what it is used for)": "Example: triage chatbot"})
         self.assertEqual(run_score(self.run_dir)[0], 0)
         get = lambda sid, col: self.profile(AI_DRAFT, AI_SHEET, sid, col)  # noqa: E731
         self.assertEqual([get("MANAGE 3.1", c) for c in range(3, 13)],
                          ["No", "No vendor AI any more"] + [None] * 8)
-        # Without the triage chatbot, the organisation's highest system is invoice scanning (Medium); the row's
-        # own impacts (systems and assets, recovery a week or more) are Low.
-        self.assertEqual(get("GOVERN 1.3", 5), "Medium")
+        # Without the triage chatbot, invoice scanning alone limits the AI RMF worst case: people 1, data 2,
+        # operations 2, assets 2; GOVERN (with another failure, governance rule) drops to Low.
+        self.assertEqual(get("GOVERN 1.3", 5), "Low")
         self.assertEqual(self.profile(CSF_DRAFT, CSF_SHEET, "ID.RA-03", 19),
                          "External AI (New AI threats not assessed): not applicable.")
 
@@ -205,8 +241,8 @@ class SampleRun(unittest.TestCase):
 
 
 class AIUsageSheet(unittest.TestCase):
-    """The AI usage sheet (decided by the user 2026-12-14 and 15): a usage's level and the answers that set it in the
-    Notes and profile data, GOVERN borrowed through the dependency tree, and no usage listed."""
+    """The AI usage sheet: it limits the AI RMF worst case per impact to the highest across the usages (never above
+    the intake's), the Notes and profile data name the usages that set the limit, and no usage listed."""
 
     def setUp(self):
         frozen()
@@ -217,19 +253,17 @@ class AIUsageSheet(unittest.TestCase):
         self.inv = json.loads((AI / "ai_systems_sheet.json").read_text(encoding="utf-8"))
 
     def usages(self, *rows):
-        """Replace the workbook's legacy AI systems sheet with an AI usage sheet holding these rows ({column: value})."""
+        """Replace the AI usage sheet's rows with these ({column: value})."""
         book = self.run_dir / "filled_questionnaire_Sample.xlsx"
         wb = openpyxl.load_workbook(book)
-        for old in (self.inv["legacy"]["sheet"], self.inv["sheet"]):
-            if old in wb.sheetnames:
-                del wb[old]
-        ws = wb.create_sheet(self.inv["sheet"])
-        heads = [self.inv["usage_column"], self.inv["area_column"], self.inv["assets_column"], *self.inv["criticality"]]
-        for i, h in enumerate(heads, start=1):
-            ws.cell(2, i, h)
+        ws = wb[self.inv["sheet"]]
+        heads = {c.value: c.column for c in ws[2] if c.value}
+        for n in range(3, ws.max_row + 1):
+            for c in heads.values():
+                ws.cell(n, c).value = None
         for n, row in enumerate(rows, start=3):
-            for i, h in enumerate(heads, start=1):
-                ws.cell(n, i, row.get(h))
+            for h, v in row.items():
+                ws.cell(n, heads[h]).value = v
         wb.save(book)
 
     def usage(self, name, area, **answers):
@@ -242,57 +276,57 @@ class AIUsageSheet(unittest.TestCase):
         n = next(n for n in range(2, ws.max_row + 1) if ws.cell(n, 1).value == sid)
         return ws.cell(n, 12).value, ws.cell(n, 5).value
 
-    def test_the_notes_name_the_usage_and_the_answer_that_set_its_level(self):
-        changes = "Changes customer-facing or production systems"
+    def test_the_notes_name_the_usages_that_set_the_limit(self):
+        regulated = "Confidential or regulated - reaches outsiders (must report)"
         self.usages(self.usage("Chargeback agent - drafts responses", "internal_process",
-                               **{"Legal or regulatory trouble": "A regulator could act or fine us"}),
-                    self.usage("Copilot", "vendor_ai", **{"Systems and assets impact": changes}))
+                               **{"People impact": "Customers or the public affected"}),
+                    self.usage("Copilot", "vendor_ai", **{"Data impact": regulated}))
         self.assertEqual(run_score(self.run_dir)[0], 0)
-        notes, priority = self.notes("MANAGE 3.1")      # third-party AI, systems impact: Copilot, not the agent
-        self.assertEqual(priority, "High")
-        self.assertIn(f"AI usage: Copilot (Systems and assets impact: {changes})", notes)
-        self.assertNotIn("Chargeback", notes)
+        notes, prio = self.notes("MANAGE 3.1")
+        self.assertEqual(prio, "High")
+        self.assertIn("Your AI usage: data at most 3, from Copilot", notes)
+        self.assertIn("Your AI usage: people at most 3, from Chargeback agent - drafts responses", notes)
         data = json.loads((self.run_dir / "profile_data_draft.json").read_text(encoding="utf-8"))
-        usage = data["ai_rmf"]["MANAGE 3.1"]["priority"]["systems"][0]
-        self.assertEqual((usage["name"], usage["area"]), ("Copilot", "AI inside products you buy"))
+        usage = next(u for u in data["ai_rmf"]["MANAGE 3.1"]["priority"]["systems"] if u["name"] == "Copilot")
+        self.assertEqual((usage["area"], usage["reason"]), ("AI inside products you buy", f"Data impact: {regulated}"))
         self.assertIn("threat", usage)                   # the area's AI threat, for the report's window
         self.assertEqual(data["ai_usage"], {"listed": 2})
 
-    def test_govern_borrows_the_level_of_the_outcomes_it_supports(self):
-        self.usages(self.usage("Copilot", "vendor_ai",
-                               **{"Systems and assets impact": "Reads your systems or changes internal ones"}),
-                    self.usage("Chargeback agent", "internal_process",
-                               **{"People impact": "Serious harm or loss of life"}))
+    def test_a_usage_lowers_the_worst_case_and_never_raises_it(self):
+        self.usages(self.usage("Spell checker", "internal_process"))
         self.assertEqual(run_score(self.run_dir)[0], 0)
-        self.assertEqual(self.notes("MANAGE 3.1")[1], "Medium")
-        notes, priority = self.notes("GOVERN 1.3")       # GOVERN runs in parallel with MANAGE in the frozen tree
-        self.assertEqual(priority, "Medium")             # not the Critical usage
-        self.assertEqual(notes.splitlines()[0], "Priority Medium (governance: supports MANAGE 3.1); target 3.")
+        notes, prio = self.notes("MANAGE 3.1")
+        self.assertEqual(prio, "Low")                    # every answer at its lowest: 1
+        self.assertIn("Your AI usage: data at most 1, from Spell checker", notes)
+        self.usages(self.usage("Dosing assistant", "customer_facing", **{"People impact": "Serious harm or loss of life"}))
+        self.assertEqual(run_score(self.run_dir)[0], 0)
+        self.assertEqual(self.notes("MANAGE 3.1")[1], "High")   # people 4 from the usage, but 3 from the intake
 
-    def test_no_usage_listed_keeps_each_rows_own_priority(self):
+    def test_no_usage_listed_keeps_the_intakes_worst_case(self):
         self.usages()
         self.assertEqual(run_score(self.run_dir)[0], 0)
-        notes, priority = self.notes("GOVERN 1.3")
-        self.assertNotIn("AI usage", notes)              # its own impacts (systems and assets) only
+        notes, prio = self.notes("MANAGE 3.1")
+        self.assertEqual(prio, "High")
+        self.assertNotIn("Your AI usage", notes)
         self.assertEqual(json.loads((self.run_dir / "profile_data_draft.json").read_text(encoding="utf-8"))["ai_usage"], {"listed": 0})
         self.assertIn("No AI usage was listed", (self.run_dir / "score_note.md").read_text(encoding="utf-8"))
 
     def test_the_inventory_row_is_lowered_to_1_when_no_usage_is_listed(self):
         scored = {"na": False, "claimed": 3, "level": 3, "reasons": [], "review": False}
-        self.assertEqual(score.no_inventory(scored),
+        self.assertEqual(score.no_inventory(scored, 1),
                          {"na": False, "claimed": 3, "level": 1, "reasons": ["no_usage_listed"], "review": False})
         at_one = {**scored, "claimed": 1, "level": 1}
-        self.assertEqual(score.no_inventory(at_one), at_one)
+        self.assertEqual(score.no_inventory(at_one, 1), at_one)
 
     def test_follow_up_lists_the_usage_sheets_gaps_without_stopping_scoring(self):
         import check_answers
-        self.usages(self.usage("Copilot", "vendor_ai", **{"Financial loss": None}),
+        self.usages(self.usage("Copilot", "vendor_ai", **{"People impact": None}),
                     {self.inv["usage_column"]: "Mystery tool"})
         wb = openpyxl.load_workbook(self.run_dir / "filled_questionnaire_Sample.xlsx")
         got = check_answers.check_usage(wb, {"ai_in_use": "some", "ai_areas": ["vendor_ai", "invisible_usage"]})
         self.assertEqual(got[0], "Areas you ticked in the intake with no AI usage listed: AI used without approval. "
                                  "List the usage in each, or check the intake.")
-        self.assertIn("Copilot: Financial loss left blank (counted as Medium).", got)
+        self.assertIn("Copilot: People impact left blank (it sets no limit on those impacts).", got)
         self.assertIn("Mystery tool: no Area picked.", got)
         self.assertEqual(check_answers.check_usage(wb, {"ai_in_use": "none"}), [])
         self.usages()
@@ -301,41 +335,97 @@ class AIUsageSheet(unittest.TestCase):
 
 
 class PriorityRules(unittest.TestCase):
-    """Impact x severity (decided by the user 2026-12-15): a blank row takes its own impacts and its sector's; no sector raise;
-    governance borrows through the dependency tree."""
+    """priority.py, rule by rule, on made-up intakes (the frozen rules)."""
+
+    BASE = {"sector": "consulting", "certs": [], "data_sensitivity": ["confidential"], "business_criticality": "days",
+            "people_harm": "staff_only", "supplier_reliance": ["none"], "physical_equipment": False,
+            "ai_in_use": "none"}
 
     def setUp(self):
         frozen()
-        self.rules = json.loads(score.SCORING_RULES.read_text(encoding="utf-8"))
-        self.row = {"row_id": "PR.DS-11", "subcategories": ["PR.DS-11"], "impact": ["data"]}
+        self.rules = priority.load()
 
-    def priority(self, answer, **intake):
-        base = {"sector": "finance", "data_sensitivity": "regulated", "business_criticality": "week_or_more"}
-        return score.row_priority(self.row, answer, {**base, **intake}, self.rules)[:2]
+    def client(self, usages=(), **answers):
+        return priority.Client({**self.BASE, **answers}, list(usages), self.rules)
 
-    def test_a_blank_row_takes_its_own_impacts_and_its_sectors(self):
-        self.assertEqual(self.priority({}), ("High", ["data impact, regulated data"]))   # its own: data
-        self.assertEqual(self.priority({}, sector="healthcare")[0], "High")             # still its data impact
-        self.row["impact"] = ["assets"]                                                 # + healthcare's people, ops
-        self.assertEqual(self.priority({}, sector="healthcare")[0], "Medium")
-        self.assertEqual(self.priority({}, sector="healthcare", business_criticality="hours"),
-                         ("High", ["operations impact, recovery hours"]))
+    def test_worst_case_per_impact_from_the_answers(self):
+        c = self.client()
+        self.assertEqual(c.worst, {"data": 3, "operations": 2, "people": 2, "assets": 2})
+        c = self.client(data_sensitivity=["internal", "ip"], business_criticality="hours",
+                        supplier_reliance=["essential_stops", "access_their_systems"], physical_equipment=True)
+        self.assertEqual(c.worst, {"data": 4, "operations": 4, "people": 2, "assets": 4})   # 4 +1 +1, kept at 4
+        c = self.client(supplier_reliance=["work_held_up", "access_their_systems"])
+        self.assertEqual((c.worst["operations"], c.worst["assets"]), (3, 4))      # at least 3; operations' 3 +1
 
-    def test_no_sector_raise_and_ip_is_critical(self):
-        marked = {"Data impact (Yes/No)": "Yes", "People impact (Yes/No)": "No"}
-        self.assertEqual(self.priority(marked)[0], "High")                 # regulated data: bearable
-        self.assertEqual(self.priority(marked, data_sensitivity="ip"), ("Critical", ["data impact, IP data"]))
+    def test_the_placeholder_comes_from_the_answer_that_set_the_level(self):
+        self.assertEqual(self.client(business_criticality="hours").lines["operations"], "your customer service")
+        c = self.client(business_criticality="hours", supplier_reliance=["essential_stops"])
+        self.assertEqual(c.lines["operations"], "services other organisations depend on")
+        c = self.client(business_criticality="minutes", supplier_reliance=["essential_stops"])
+        self.assertEqual(c.lines["operations"], "services that lives or safety depend on")   # the earlier question
+        c = self.client(business_criticality="days", supplier_reliance=["work_held_up"])      # no line: the next
+        self.assertEqual(c.lines["operations"], "your day-to-day work")
 
-    def test_governance_blocks_at_the_highest_runs_in_parallel_at_the_most_common(self):
-        link = lambda pre, dep, strength: {"framework": "csf", "prerequisite": pre, "dependant": dep,  # noqa: E731
-                                           "kind": "dependency", "strength": strength}
-        levels = {"PR.DS-01": "Medium", "PR.DS-02": "Medium", "RC.RP-01": "High", "DE.CM-01": "Low"}
-        got = score.governance(levels, ["GV.RM-01", "GV.PO-01", "GV.OC-01"], "csf", self.rules,
-                               [link("GV.RM", "RC.RP", "order"), link("GV.PO", "PR", "parallel"),
-                                {**link("GV.OC", "RC", "order"), "kind": "feedback"}])
-        self.assertEqual(got["GV.RM-01"], ("High", ["governance: comes before RC.RP-01"]))
-        self.assertEqual(got["GV.PO-01"], ("Medium", ["governance: supports PR.DS-01, PR.DS-02"]))
-        self.assertEqual(got["GV.OC-01"], ("Medium", ["governance: the level most outcomes have"]))   # feedback: no
+    def test_directness_and_reach(self):
+        c = self.client()
+        self.assertEqual(c.outcome("PR.DS-01")["priority"], "High")       # harm by itself, data 3
+        self.assertEqual(c.outcome("ID.AM-01")["priority"], "Medium")     # with another failure: 3 - 1
+        self.assertEqual(c.outcome("GV.PO-01")["priority"], "Low")        # through other controls: 3 - 2
+        c = self.client(data_sensitivity=["ip"])
+        self.assertEqual(c.outcome("PR.DS-01")["priority"], "Critical")   # irreversible: no cap
+        self.assertEqual(c.outcome("DE.CM-01")["priority"], "High")       # outside: at most 3
+        self.assertEqual(c.outcome("ID.RA-01")["priority"], "Medium")     # inside: at most 2
+
+    def test_an_exception_overrides_one_fact_and_says_why(self):
+        o = self.client(business_criticality="minutes").outcome("PR.DS-11")   # backups add operations
+        self.assertEqual(o["priority"], "Critical")
+        self.assertIn("Unlike the rest of PR.DS: Without backups, systems cannot be brought back either", o["detail"])
+        self.assertEqual(o["sources"]["directness"], "profile")
+
+    def test_the_governance_rule_only_when_its_condition_holds(self):
+        self.assertEqual(self.client().outcome("GV.PO-01")["priority"], "Low")
+        o = self.client(sector="healthcare").outcome("GV.PO-01")
+        self.assertEqual((o["priority"], o["sources"]["directness"]), ("Medium", "governance"))
+        self.assertIn("Also: Healthcare, so this governance outcome counts as with another failure", o["detail"])
+        o = self.client(supplier_reliance=["essential_stops"]).outcome("GOVERN 1.1")
+        self.assertEqual(o["sources"]["directness"], "governance")
+        self.assertEqual(self.client(sector="healthcare").outcome("ID.RA-01")["sources"]["directness"], "profile")
+
+    def test_exposure_rules_raise_or_only_explain(self):
+        c = self.client(data_sensitivity=["ip"], ai_in_use="unsure")    # shadow AI: monitoring irreversible
+        o = c.outcome("DE.CM-01")
+        self.assertEqual((o["priority"], o["sources"]["reach"]), ("Critical", "shadow_ai"))
+        self.assertIn(("shadow_ai", True), o["entries"])
+        self.assertTrue(o["detail"][-1].endswith("(this raises it to Critical)"))
+        o = c.outcome("ID.AM-02")                                        # reason only
+        self.assertEqual(o["entries"], [("shadow_ai", False)])
+        self.assertTrue(o["detail"][-1].endswith("(this does not change the priority here)"))
+        o = self.client(ai_in_use="unsure").outcome("PR.AT-01")          # reason only, already at its worst case
+        self.assertTrue(o["detail"][-1].endswith("(already at your worst case, so this keeps it at the top)"))
+
+    def test_ai_that_holds_data_is_ip_on_its_protections_only(self):
+        c = self.client(ai_in_use="some", ai_components=["source_data"])
+        o = c.outcome("PR.DS-01")
+        self.assertEqual((o["priority"], o["sources"]["worst_case"]), ("Critical", {"data": "ai_holds_ip"}))
+        self.assertEqual(c.outcome("PR.DS-11")["priority"], "High")      # not one of its protections
+        self.assertEqual(c.outcome("PR.PS-01")["priority"], "High")      # data 4, but outside caps it at 3
+        o = self.client(ai_in_use="some", ai_components=["hosting"]).outcome("PR.PS-01")
+        self.assertEqual((o["priority"], o["sources"]["directness"], o["sources"]["reach"]),
+                         ("Critical", "model_hosting", "model_hosting"))
+
+    def test_usage_limits_take_the_highest_usage_and_assets_never_below_operations(self):
+        inv = self.rules["sheet"]
+        lowest = {h: v[0] for h, v in inv["criticality"].items()}
+        u = lambda name, **a: {"name": name, "area": "internal_process", "answers": {**lowest, **a}}  # noqa: E731
+        got = priority.usage_limits([u("A", **{"Operations impact": "Only a rebuild brings it back (the business stops)"}),
+                                     u("B", **{"Data impact": "IP (trade secrets / designs / source code / your models)"})],
+                                    self.rules)
+        self.assertEqual({k: v[0] for k, v in got.items()}, {"people": 1, "data": 4, "operations": 4, "assets": 4})
+        self.assertEqual([n for n, *_ in got["assets"][1]], ["A"])
+        c = self.client([u("A")], ai_in_use="some", data_sensitivity=["ip"])
+        self.assertEqual(c.ai_worst["data"], 1)
+        self.assertEqual(c.outcome("PR.DS-01")["priority"], "Critical")  # CSF rows keep the intake's worst case
+        self.assertEqual(c.outcome("MEASURE 2.4")["priority"], "Low")
 
 
 class PrefillCells(unittest.TestCase):
@@ -348,7 +438,7 @@ class PrefillCells(unittest.TestCase):
             self.assertEqual(p.returncode, 0, p.stderr)
         with tempfile.TemporaryDirectory() as tmp:
             script("intake.py", "write", "--org", "Mini", "--sector", "1", "--certs", "2", "--data-sensitivity", "2",
-                   "--business-criticality", "3", "--ai-in-use", "1", "--ai-energy", "3", "--date", "2026-12-08",
+                   "--business-criticality", "3", "--people-harm", "3", "--supplier-reliance", "1", "--physical-equipment", "2", "--regulated-check", "1", "--ai-in-use", "1", "--ai-energy", "3", "--date", "2026-12-08",
                    "--runs-dir", tmp)
             run_dir = Path(tmp) / "Mini_2026-12-08"
             rows = [{"row_id": r, "subcategories": [r], "function": r[:2], "label": "x", "question": "Q?",

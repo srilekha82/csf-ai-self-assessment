@@ -53,7 +53,10 @@ REVIEW = "needs_human_review"
 
 
 def rules() -> dict:
-    return json.loads(config.ROADMAP_RULES.read_text(encoding="utf-8"))["dependency_rules"]
+    """roadmap_rules.json dependency_rules, with govern: each framework's governance function (scoring_rules.json
+    governance.functions)."""
+    govern = json.loads(config.SCORING_RULES.read_text(encoding="utf-8"))["governance"]["functions"]
+    return {**json.loads(config.ROADMAP_RULES.read_text(encoding="utf-8"))["dependency_rules"], "govern": govern}
 
 
 def read_json(path) -> dict:

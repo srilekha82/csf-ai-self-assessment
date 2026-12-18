@@ -93,9 +93,10 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
    exception is a fixed list of joined rows (`joined_into`): GOVERN 1.3 + 4.2, GOVERN 5.1 + 5.2, MAP 1.5 + 1.3,
    MAP 5.1 + 3.2. The Subcategory column shows both ids, and its header note says one answer covers both.
 2. **The same columns on every sheet:** Subcategory | Category (CSF) / Area (AI RMF) / AI threat (External AI) |
-   Question | Cover in your answer | Status | How you do it (process) | Suggested team | Who does it (team) | People impact | Data
-   impact | Operations impact | Systems and assets impact (each headed "(Yes/No)") | Evidence (document / record). Status is the maturity level: 1 Not done or ad hoc / 2 Written down / 3 Done with records / 4 Measured and improved, or Not applicable. Hidden,
-   for the assessor: default impact, question type, confidence, source.
+   Question | Cover in your answer | Status | How you do it (process) | Suggested team | Who does it (team) | Evidence
+   (document / record). Status is the maturity level: 0 Not done / 1 Done informally / 2 Written down / 3 Done with
+   records / 4 Measured and improved, or Not applicable. No impact columns: the priority comes from the intake and the
+   AI usage sheet (rule 8). Hidden, for the assessor: question type, confidence, source.
 3. **Repeated details are columns, not questions.** Who, how, how often and evidence are answered in their columns.
    No question asks only "who owns this" or "where is it documented".
 4. **"Cover in your answer" is a guide, not a checklist.** The bullets list what a full answer covers, and they end
@@ -116,24 +117,20 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
    decided by the user 2026-12-07); `tests/check_picks.py` fails if building words reach a client who does not build
    AI. Role tags are never shown to the client. General bullets go to users
    and builders. A bullet is user-only only when it is about AI the client uses or buys.
-8. **Impact.** The client marks Yes or No in each impact column. Blank means "not sure", and the run fills it from
-   a fallback: AI area rows, the impacts of the row's areas (`ai_areas.json`); organisation-wide rows, the whole
-   organisation; CSF rows, the category default (`data/csf/category_impacts.json`); External AI rows, the impact in the
-   bank. The client's answer always wins. The banks keep their impacts only as this fallback.
-9. **The AI usage sheet sets the AI RMF priorities** (decided by the user 2026-12-14 and 15). One row per AI usage and area
-   (a usage in two areas takes two rows): its name, its Area (a drop-down of the six usage areas), its IP and data
-   assets and where they are kept, and seven drop-downs: People, Data, Operations impact, Financial loss, Reputational
-   damage, Systems and assets impact (what it can reach) and Legal or regulatory trouble (not an impact column on the
-   question sheets; it is asked here, per usage). Each choice has a level (`scoring_rules.json`
-   `priority.ai_systems.band_levels`), and the Notes name the answers that set a level. Its Area,
-   what goes in and its answers (always), its assets choice and what it can reach decide which AI RMF outcomes it
-   reaches. Priority is impact x severity, with a measurable test per level (decided by the user 2026-12-15):
-   Critical, no return; High, it crosses a line outside the organisation; Medium, it stays inside; Low, nobody
-   notices. An outcome a usage reaches takes the worst usage on the outcome's own impacts (each answer counts on the
-   impacts in `counts_on`); others take the intake's severity. A blank row takes its own impacts plus its sector's (the
-   sector's weight, its only role). Governance (CSF GV, AI RMF GOVERN) borrows its level through the accepted dependency tree. A blank
-   answer counts Medium; no usage listed leaves each row its intake priority and lowers GOVERN 1.6 to 1, and the answer
-   check lists the sheet's gaps without stopping scoring. A workbook with the older AI systems sheet is still read. A
+8. **Priority is not asked per row** (decided by the user 2026-12-16 to 18). The client answers the intake once (the
+   data it holds, counting data held for others by its own kind; its committed recovery time; who a failure can
+   harm; what others rely on it for; physical equipment) and, with AI in use, the AI usage sheet. Every row's priority
+   follows from those answers, its category's profile (`category_profiles.json`) and the exposure rules
+   (`exposure_rules.json`), by one method for CSF and AI RMF (`scripts/priority.py`; [Scoring](wiki/Scoring.md)). An
+   unlikely intake answer is confirmed (`intake_options.json` `checks`: a finance or healthcare organisation without
+   regulated data). A Critical row must be justified: an impact at 4, harm by itself, harm that can be irreversible.
+9. **The AI usage sheet limits the AI RMF priorities** (decided by the user 2026-12-14 to 18). One row per AI usage
+   and area (a usage in two areas takes two rows): its name, its Area (a drop-down of the six usage areas), its IP and
+   data assets and where they are kept, and four drop-downs: People, Data, Operations, and Systems and assets impact
+   (what it can reach). When AI is in use, each answer gives a level (`scoring_rules.json` `ai_usage_limits`), and an
+   AI RMF row's worst case is the intake's, limited to the highest across the usages; a blank answer sets no limit.
+   Its answers also meet exposure rules (agents or MCP tools, IP held by the AI). No usage listed keeps the intake's
+   worst case and lowers GOVERN 1.6 to 1, and the answer check lists the sheet's gaps without stopping scoring. A
    drop-down choice never contains a comma (Excel splits the list on it).
 10. **"Who does it (team)" is filled by people.** The prefill may put a starting value in a blank cell, light blue,
     taken from the client's own SoA, never from our data: on CSF rows, the owners its ISO 27001 SoA names. People keep, change or replace it like any cell. Beside it, **Suggested team** is filled by the run as a guide to
@@ -146,8 +143,8 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
     means, one line per sheet, the client's AI areas as a small table (area, Usage or Component, what it covers, AI
     threat, impact, covered elsewhere; no separate AI areas sheet), what each External AI threat means and the terms
     used, and The columns: every column with its header note, so the definitions are in one visible place (decided by
-    the user 2026-12-07). Every drop-down refuses a typed value. Every column, the joined rows and
-    a blank impact are explained in the column header notes; the AI usage sheet's headers carry their help. The
+    the user 2026-12-07). Every drop-down refuses a typed value. Every column and the joined rows
+    are explained in the column header notes; the AI usage sheet's headers carry their help. The
     hidden Run sheet keeps only the run folder's name, so a returned workbook is matched to its run. `tests/check_data.py`
     fails if a column has no header note.
 12. **Covered elsewhere.** AI and External AI questions never repeat the CSF sheet. Where a client might look for a

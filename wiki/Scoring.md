@@ -1,68 +1,73 @@
 # Scoring
 
-Covers: `.claude/commands/score.md`, `scripts/score.py`, `data/common/scoring_rules.json`,
-`data/common/report_style.json` (`review_fills`), `templates/csf_org_profile_template.xlsx`,
-`templates/ai_rmf_profile_template.xlsx`
+Covers: `.claude/commands/score.md`, `scripts/score.py`, `scripts/priority.py`, `data/common/scoring_rules.json`,
+`data/common/exposure_rules.json`, `data/csf/category_profiles.json`, `data/ai/category_profiles.json`,
+`data/common/profile_sheets.json`, `data/common/report_style.json` (`review_fills`),
+`templates/csf_org_profile_template.xlsx`, `templates/ai_rmf_profile_template.xlsx`
 
 Stage 2, once the check of the answers (the first step of `/score`, [Checking the answers](Checking-the-answers.md)) saved `filled_questionnaire_<Org>.xlsx`: a script turns the answers into the two
 self-rated profiles, NIST's CSF 2.0 Organizational Profile and the AI RMF profile, as drafts. A person reviews them;
 on their OK the script copies them to their final names, the only files the reports (Stage 3) read. Fixed rules, no
-agent: every rule and text is in `scoring_rules.json`, and changing one changes the results.
+agent: the rules are in `scoring_rules.json`, the category profiles and `exposure_rules.json`; the words written into
+the profiles in `profile_sheets.json`. Changing one changes the results.
 
 ## The level
-Each row's level is its Status as a number (1 to 4), lowered where the answer does not support it
-(`scoring_rules.json` `lowering`):
+Each row's level is its Status as a number (0 to 4: 0 Not done, 1 Done informally, 2 Written down, 3 Done with
+records, 4 Measured and improved), lowered where the answer does not support it (`scoring_rules.json`
+`evidence_lowering`):
 
 | Status | Needs | Else |
 |---|---|---|
 | 2 and up | How you do it (a grey prompt from a prefill before 2026-12-11 does not count) | 1 |
 | 3 and up | Evidence that is not only the text the prefill took from the SoA (`prefill_cells.json`), and Who does it | 2 |
 
-A level 4 that passes stands, marked for review. In the profile, the Current Status cell of a lowered level is filled
-`lowered` and of a level 4 claim `level_4_review` (`report_style.json` `review_fills`); the row's Notes say why.
-Not applicable: Included No, How you do it as the Rationale, the rest blank. A joined row (GOVERN 1.3 + 4.2) gives both
-outcomes the same values, and each one's Notes name the other.
+A level 4 that passes stands, marked for review (`review_from_level`). In the profile, the Current Status cell of a
+lowered level is filled `lowered` and of a level 4 claim `level_4_review` (`report_style.json` `review_fills`); the
+row's Notes say why. Not applicable: Included No, How you do it as the Rationale, the rest blank. A joined row
+(GOVERN 1.3 + 4.2) gives both outcomes the same values, and each one's Notes name the other.
 
 ## Priority and target
-Four levels, each with a test you can check (`scoring_rules.json` `priority`; decided by the user 2026-12-15):
-- **Critical: no return.** Loss of life or serious harm; IP lost; only a rebuild brings it back, or the business stops.
-- **High: it crosses a line outside the organisation.** Customers or the public harmed; confidential or regulated
-  data reaches outsiders and must be reported; down longer than the committed recovery time, or customers cannot be
-  served; a loss over 500k; it can change customer-facing or production systems; a regulator could act; public
-  reputational damage.
-- **Medium: it stays inside.** Staff affected; data seen by the wrong people inside; back within the committed
-  recovery time; a loss of 100k to 500k; it reads systems or changes only internal ones; a complaint or a contract
-  dispute; local reputational damage.
-- **Low:** nobody notices.
+One method for CSF and AI RMF rows (`scripts/priority.py`; decided by the user 2026-12-16 to 18). The questionnaire
+asks no impact: the priority comes from the intake, the AI usage sheet and fixed data about each category.
 
-There is no raise or escalation step: how many and how long are part of the tests above.
+1. **The worst case**, per impact (data, operations, people, assets), 1 to 4, from the intake answers
+   (`scoring_rules.json` `answer_levels`): data from the most sensitive data held, counting data held for others by
+   its own kind (IP 4; regulated or confidential 3; internal 2; public 1); operations from the shortest committed
+   recovery time (minutes 4; hours or a day 3; longer or none set 2), raised to at least 3 or 4 when others' work or
+   essential services stop if yours does; people from who can be harmed (injury or loss of life 4; customers 3;
+   staff only 2); assets starts from operations, plus 1 for access into others' systems and plus 1 for physical
+   equipment. All kept within 1 to 4.
+2. **The category profile** (`category_profiles.json`, one per CSF 2.0 and AI RMF category, the same for every
+   client): which impacts a gap harms; how directly (`by_itself`; `with_another`, one other control failing too;
+   `through_others`, it only shapes other controls), which lowers the worst case by 0, 1 or 2 (`directness_steps`);
+   and how far the harm reaches (`inside` 2, `outside` 3, `irreversible` 4: the cap, `reach_caps`). A subcategory
+   whose own NIST text says otherwise is an exception, with its reason.
+3. **Severity** per impact = max(1, min(worst case - directness step, reach cap)); the row's priority is the highest
+   (1 Low, 2 Medium, 3 High, 4 Critical).
+4. **Governance**: GV (CSF) and GOVERN (AI RMF) rows count as `with_another` when the client is regulated, in
+   finance, healthcare or OT, holds ISO 27001 or PCI DSS, or others' essential services rely on it (`governance`).
+5. **Exposure rules** (`exposure_rules.json`): an answer that makes a gap do more harm for this client (agents or
+   MCP tools, RAG, a model, AI used without approval ...) raises the protections it names (closer to harm, or
+   reaching further), never past the worst case; one that only shows why a protection matters adds that reason and
+   changes nothing. AI that holds the client's IP or data (`ai_holds_ip`) sets the data worst case to 4 on its
+   protections only.
+6. **AI RMF rows and the AI usage sheet**: when AI is in use, the worst case is limited to the highest each usage
+   gives (`ai_usage_limits`; assets never below operations). With no usage listed, the intake's worst case is used
+   and GOVERN 1.6 is lowered to 1 ("no AI usage listed in the AI usage sheet").
+7. **External AI rows** take their CSF outcome's priority and target.
 
-Two kinds of outcome:
-- **Impact outcomes** (CSF outside GV; AI RMF MAP, MEASURE and MANAGE; External AI threats): impact x severity.
-  - **Which impacts:** the client's Yes marks if it marked any of the four impact columns Yes or No; all four blank,
-    its own impacts (what the outcome is about: the bank's; an AI RMF row's, its AI areas') plus its sector's
-    (`blank_impacts`: finance, SaaS, consulting and other: data and operations; healthcare: people and operations;
-    manufacturing / OT: operations and people). This is the sector's weight, and its only role: it adds impacts to a
-    blank row, never replaces what the outcome is about, and never changes a level by itself.
-  - **How severe, from the intake:** data from the most sensitive data held (IP Critical; regulated or confidential
-    High; internal Medium; public Low); operations from the committed recovery time (minutes or hours High, else
-    Medium); people and systems Medium. The highest of the outcome's impacts wins; no impact is Medium.
-  - **AI RMF outcomes an AI usage reaches:** severity comes from the usages instead: the worst usage that reaches it,
-    on the outcome's own impacts (`ai_priority.py`; [AI RMF model](AI-RMF-model.md), Priority). With no AI usage
-    listed, the outcomes keep the intake's severity, and GOVERN 1.6 is lowered to 1 ("no AI usage listed in the AI
-    usage sheet").
-  - **External AI threats:** the higher of the CSF outcome's priority and the threat's own (its impacts through the
-    same intake rules). A threat can rank above its CSF outcome; its target follows its own priority.
-- **Governance outcomes** (CSF GV, AI RMF GOVERN) are what the other work stands on, so they are not scored on
-  impacts: they borrow the level of the outcomes they support in the accepted dependency tree
-  (`data/common/dependencies.json`, its dependency links; [Roadmap dependencies](Roadmap-dependencies.md)). One it **blocks** (order or move):
-  the highest of those. One it runs **in parallel** with: the level most of those have (a tie: the higher). No link:
-  the level most outcomes outside governance in its framework have. Not applicable outcomes do not count. The Notes
-  say which: "Priority High (governance: supports PR.DS-11); target 3."
-- **Target:** Critical 4, High 3, Medium 3, Low 2 (`targets`). Target Policies (CSF) and the first line of Target
-  State (AI RMF) are what that level requires (`target_levels`). The roadmap orders by priority, then by gap.
+**Target:** Critical 4, High 3, Medium 2, Low 1 (`target_by_priority`). Target Policies (CSF) and the first line of
+Target State (AI RMF) are what that level requires (`target_levels`). The roadmap orders by priority, then by gap.
 
-The Notes start with the priority and why: "Priority High (data impact, regulated data); target 3."
+The Rationale of an included row is its category's simple line, filled from the intake ("If the personal, payment
+or health data you hold is not protected ..."). The Notes start with the priority and target, then why: the worst
+case and the answers behind it, the AI usages that limit it, how the protection leads to harm, an exception's reason
+and each exposure rule that holds (raised, already at the top, or no change).
+
+**Justified Critical.** A row is Critical only when one of its impacts is at 4 for this client, the gap leads to harm
+by itself, and the harm can be irreversible. `score_note.md` lists every Critical row with where each of those three
+came from, flags those made Critical by an exception or an exposure rule for review, and reports how many rows each
+exposure rule raised. There is no cap on how many rows are Critical.
 
 ## What goes where
 Function and category rows stay headings, as the templates have them; there is no roll-up. Rows outside the client's
@@ -75,7 +80,7 @@ to the core JSON, and a data check keeps them in step.
 
 | CSF profile | From |
 |---|---|
-| Included, Rationale | Yes, "Assessed for every organisation" (`csf_scope.json`) |
+| Included, Rationale | Yes, the category's simple line |
 | Current and Target Priority | the priority |
 | Current Status | the level |
 | Current Policies, Current Internal Practices | How you do it (without the prompts) |
@@ -86,12 +91,12 @@ to the core JSON, and a data check keeps them in step.
 | Target Practices | the row's bullets, else NIST's examples |
 | Target Roles | Suggested team |
 | Target References | ISO 27001 Annex A controls of the crosswalk; PCI DSS if held |
-| Notes | priority and why, the level lowered or for review, the joined row |
+| Notes | priority, target and why, the level lowered or for review, the joined row |
 | Considerations | the External AI answer for the same outcome: "External AI (threat): level n." |
 
 | AI RMF profile | From |
 |---|---|
-| Included, Rationale | from `ai_scope.json`: asked, Yes, "Asked because you use AI" (with the AI areas the stored reason names); not asked, No, the stored reason; the template's own Included values are cleared first, so a row scoring does not fill stays blank |
+| Included, Rationale | from `ai_scope.json`: asked, Yes, the category's simple line; not asked, No, the stored reason; the template's own Included values are cleared first, so a row scoring does not fill stays blank |
 | Priority | the priority |
 | Applicability Layer | from the role: User, Developer, or Shared for both; blank when no role was asked (no AI in use, or not sure) (`applicability`) |
 | Current and Target Maturity | the level and the target |
@@ -103,10 +108,11 @@ to the core JSON, and a data check keeps them in step.
 ## Files
 In the run folder: `csf_profile_<Org>_self_rated_draft.xlsx`, `ai_rmf_profile_<Org>_self_rated_draft.xlsx`,
 `profile_data_draft.json` (for each outcome what the reports show: the owner, the client's Who does it or else the
-Suggested team; what to do; the proof; the references; the priority as its Notes line, its reasons and the AI
+Suggested team; what to do; the proof; the references; the priority and target line, the simple line, the reasons and the AI
 usages behind it (the answer that set each one's level, its area and the area's AI threat), for the report's
 window; for a client with AI, how many AI usages were listed; and the External AI answers, kept even when the CSF row is Not
-applicable) and `score_note.md` (counts, the rows lowered and the level 4 claims for review; row ids, never the answers). A rerun
+applicable) and `score_note.md` (counts, the rows lowered and the level 4 claims for review, the Critical rows and the
+exposure rules met; row ids, never the answers). A rerun
 replaces only these. `--accept` copies the drafts to `csf_profile_<Org>_self_rated.xlsx`,
 `ai_rmf_profile_<Org>_self_rated.xlsx` and `profile_data.json` (each written under a temporary name, then all
 renamed into place, so a failure part-way leaves no half-written file); it refuses if the filled workbook changed after the
@@ -117,7 +123,10 @@ The file names, the profile templates and their sheets are in `scripts/config.py
 
 ## Tests
 `tests/test_score.py` runs the script on the sample run (`tests/fixtures/sample_run/`), accepts it and compares both
-profiles with `expected/` cell for cell, values and fills, against the frozen rules in `rules/`.
+profiles with `expected/` cell for cell, values and fills, against the frozen rules in `rules/`. The sample's
+priorities and targets are worked out by hand in the test (`SAMPLE_PRIORITIES`), and the priority method is tested
+fact by fact (`PriorityRules`). `tests/check_data.py` checks the category profiles, exceptions, exposure rules and
+answer levels.
 
 ## Run it
 With Claude: `/score runs/<Org>_<date>` (it scores, asks you to review the drafts, then accepts them).

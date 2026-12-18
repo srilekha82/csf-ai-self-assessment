@@ -202,7 +202,8 @@ class ExternalBank(unittest.TestCase):
         _, outputs, detail = PQ.pick_external(run, ev)
         self.assertIn("not asked (no questions yet, or needs human review): 1", detail)
         (r,) = json.loads((run / "external_rows.json").read_text(encoding="utf-8"))
-        self.assertEqual((r["row_id"], r["threat"], r["impact"]), ("PR.AA-05", THREAT, ["process", "data"]))
+        self.assertEqual((r["row_id"], r["threat"]), ("PR.AA-05", THREAT))
+        self.assertNotIn("impact", r)                                    # its CSF outcome's priority counts
         self.assertEqual(r["picked"], [{"subcategory": "PR.AA-05", "question": 1},
                                        {"subcategory": "PR.AA-05", "question": 2}])     # every question of the bank
         # not in the layout yet: the bank's first question, the others as bullets

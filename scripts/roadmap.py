@@ -5,10 +5,11 @@ Why:       the reports show where each outcome stands and what to do next. The s
            crossed, phased by priority, prerequisites first), so the same profiles always give the same roadmap.
 Called by: report.py (imported, never run)
 Input:     <run_dir>/csf_profile_<Org>_self_rated.xlsx, ai_rmf_profile_<Org>_self_rated.xlsx and profile_data.json
-           (written by score.py --accept); data/common/roadmap_rules.json (phases, priorities, the detail columns,
-           the texts); data/common/dependencies.json (the accepted dependency tree, through dependencies.py);
-           data/common/report_style.json (function colours, the review fills); data/common/scoring_rules.json
-           (target_levels, profile_columns)
+           (written by score.py --accept); data/common/roadmap_rules.json (phases, dependency rules),
+           report_pages.json (phase names, the detail columns, the texts); data/common/dependencies.json (the
+           accepted dependency tree, through dependencies.py); data/common/report_style.json (function colours, the
+           review fills); data/common/scoring_rules.json (priority levels, target_levels), profile_sheets.json (the
+           profiles' columns)
 Output:    - (data for report.py)
 
 A profile row is a function, a category or a subcategory, told apart by its id. A subcategory counts only when it is
@@ -27,7 +28,7 @@ the strength in roadmap_rules.json dependency_rules external_ai (so a missing co
 every prerequisite step to level L or below moves to that step's phase if it was later. `move` and `order` links put
 the prerequisite's steps first within a phase. `parallel` links change nothing: the prerequisites they name are listed once, as the roadmap's foundations
 (foundations()). Feedback links order nothing; they are shown as "Improves". Each step carries its path: Builds on,
-and on an outcome's first step Needed by and Improves (roadmap_rules.json texts).
+and on an outcome's first step Needed by and Improves (report_pages.json texts).
 """
 
 import heapq
@@ -40,7 +41,8 @@ import openpyxl
 
 sys.path.insert(0, str(Path(__file__).parent))
 import dependencies as D  # noqa: E402
-from config import DEPENDENCIES, PROFILE_SHEETS, REPORT_STYLE, ROADMAP_RULES, SCORING_RULES, run_file
+from config import (DEPENDENCIES, PROFILE_SHEETS, PROFILE_WORDING, REPORT_PAGES, REPORT_STYLE, ROADMAP_RULES,  # noqa: E402
+                    SCORING_RULES, run_file)
 import audit  # noqa: E402
 from cells import text  # noqa: E402
 
@@ -50,15 +52,17 @@ CSF_SUB, CSF_CAT, CSF_FN = (D.PATTERNS["csf"][k] for k in ("subcategory", "categ
 AI_SUB, AI_CAT = re.compile(r"^([A-Z]+) (\d+)\.(\d+)$"), re.compile(r"^([A-Za-z]+)\s*(\d+)$")
 
 
-def load_rules(roadmap=None, style=None, scoring=None, dependencies=None) -> dict:
-    """The rule files as one dict: roadmap, style, scoring, and the dependency links. Paths default to the real files
-    (tests pass frozen copies)."""
-    files = [Path(f) for f in (roadmap or ROADMAP_RULES, style or REPORT_STYLE, scoring or SCORING_RULES,
-                                dependencies or DEPENDENCIES)]
-    rules = {"files": files, "roadmap": json.loads(Path(roadmap or ROADMAP_RULES).read_text(encoding="utf-8")),
-             "style": json.loads(Path(style or REPORT_STYLE).read_text(encoding="utf-8")),
-             "scoring": json.loads(Path(scoring or SCORING_RULES).read_text(encoding="utf-8")),
-             "dependencies": D.load(dependencies or DEPENDENCIES)}
+def load_rules(roadmap=None, style=None, scoring=None, dependencies=None, pages=None, wording=None) -> dict:
+    """The rule files as one dict: roadmap (roadmap_rules.json), pages (report_pages.json), style, scoring, wording
+    (profile_sheets.json) and the dependency links; with phases ([{id, label}] in order) and priority_order (Critical
+    first, from scoring_rules.json priority_levels). Paths default to the real files (tests pass frozen copies)."""
+    files = [Path(f) for f in (roadmap or ROADMAP_RULES, pages or REPORT_PAGES, style or REPORT_STYLE,
+                                scoring or SCORING_RULES, wording or PROFILE_WORDING, dependencies or DEPENDENCIES)]
+    read = [json.loads(f.read_text(encoding="utf-8")) for f in files[:-1]]
+    rules = {"files": files, **dict(zip(("roadmap", "pages", "style", "scoring", "wording"), read)),
+             "dependencies": D.load(files[-1])}
+    rules["phases"] = [{"id": p, "label": rules["pages"]["phase_labels"][p]} for p in rules["roadmap"]["phases"]["order"]]
+    rules["priority_order"] = list(reversed(rules["scoring"]["priority_levels"]))
     cycle = D.cycle(rules["dependencies"])
     if cycle:
         raise ValueError(f"dependencies.json: the dependency links form a cycle: {' -> '.join(cycle)}")
@@ -114,7 +118,7 @@ def profile_data(run_dir, rules: dict) -> dict:
     """The run's profile_data.json (score.py --accept): the values the reports read for each outcome (owner, what to do,
     proof, references) and the External AI answers. Raises FileNotFoundError if it is missing, ValueError if a final
     profile changed after it was accepted."""
-    texts = rules["roadmap"]["texts"]
+    texts = rules["pages"]["texts"]
     path = run_file(run_dir, "profile_data")
     if not path.is_file():
         raise FileNotFoundError(texts["missing_profile_data"].format(file=path.name))
@@ -129,19 +133,19 @@ def read_profile(path, framework: str, rules: dict, data: dict | None = None) ->
     """{functions, categories, outcomes, rows, left_out} of one final profile, in profile order. outcomes: the
     subcategories counted (Included Yes, with a current and a target level), each with the values profile_data.json
     holds for it. rows: every subcategory's description and notes, counted or not."""
-    columns = rules["scoring"]["profile_columns"][framework]
+    columns = rules["wording"]["columns"][framework]
     data = (data or {}).get(framework, {})
     fills = {v.lstrip("#").upper(): k for k, v in rules["style"]["review_fills"].items()}
     colours = rules["style"]["function_colours"][framework]
     ws = openpyxl.load_workbook(path)[PROFILE_SHEETS[framework]]
     header = {header_key(c.value): c.column - 1 for c in ws[1] if c.value is not None}
     wanted = ["id", "description", "included", "priority", "status", "target", "notes",
-              *rules["roadmap"]["detail_columns"][framework]]
+              *rules["pages"]["detail_columns"][framework]]
     missing = [columns[k] for k in dict.fromkeys(wanted) if header_key(columns[k]) not in header]
     if missing:
         raise ValueError(f"{Path(path).name}: columns not found: {missing}")
     col = {k: header[header_key(columns[k])] for k in dict.fromkeys(wanted)}
-    detail_cols = [(columns[k], col[k]) for k in rules["roadmap"]["detail_columns"][framework]]
+    detail_cols = [(columns[k], col[k]) for k in rules["pages"]["detail_columns"][framework]]
 
     functions, categories, outcomes, rows, left_out = [], [], [], {}, 0
     for cells in ws.iter_rows(min_row=2):
@@ -190,10 +194,10 @@ def step_content(outcome: dict, to: int, rules: dict) -> dict:
 def external_outcomes(csf: dict, data: dict, rules: dict) -> list:
     """One entry per External AI answer below its CSF outcome's target (profile_data.json external), whether or not
     the CSF outcome itself is counted: a threat with no control in place is still a gap. The entry is the outcome with
-    id "<id> (External AI)" (roadmap_rules.json texts external_step_id), its current level the External AI level, and
+    id "<id> (External AI)" (report_pages.json texts external_step_id), its current level the External AI level, and
     outcome_id, threat and ext_level. control_missing: the CSF outcome itself is not counted (marked Not applicable),
     so no control is known to counter the threat."""
-    texts = rules["roadmap"]["texts"]
+    texts = rules["pages"]["texts"]
     counted = {o["id"] for o in csf["outcomes"]}
     out = []
     for e in data.get("external", []):
@@ -218,8 +222,8 @@ def build_roadmap(outcomes: list, rules: dict) -> list:
     both frameworks together, so a prerequisite in one framework can move a step in the other. Each step: framework,
     id, from, to, phase (id), outcome."""
     rm = rules["roadmap"]
-    phases = [p["id"] for p in rm["phases"]["order"]]
-    prio = {p: i for i, p in enumerate(rm["priority_order"])}
+    phases = rm["phases"]["order"]
+    prio = {p: i for i, p in enumerate(rules["priority_order"])}
     fw_rank = {f: i for i, f in enumerate(FRAMEWORKS)}
     steps = []
     for o in outcomes:
@@ -283,11 +287,11 @@ def step_links(outcomes: list, links: list, with_steps: set, external: dict) -> 
 
 def add_paths(steps: list, pairs: list, rules: dict) -> None:
     """s["path"]: the step's Builds on (per step), and on an outcome's first step its Needed by and Improves
-    (roadmap_rules.json texts). s["revisit"], on an outcome's first step: [(GOVERN outcome, its target)] of its
+    (report_pages.json texts). s["revisit"], on an outcome's first step: [(GOVERN outcome, its target)] of its
     parallel links, shown once for the whole roadmap (foundations), not per step."""
-    texts = rules["roadmap"]["texts"]
-    limit = rules["roadmap"]["dependency_rules"]["max_listed"]
-    phase_label = {p["id"]: p["label"] for p in rules["roadmap"]["phases"]["order"]}
+    texts = rules["pages"]["texts"]
+    limit = rules["pages"]["max_listed"]
+    phase_label = rules["pages"]["phase_labels"]
     by_id = {}
     for s in steps:
         by_id.setdefault(s["id"], []).append(s)
@@ -378,7 +382,7 @@ def phase_rows(steps: list, framework: str, phase: str) -> list:
 
 def phase_counts(steps: list, rules: dict) -> dict:
     """{framework: {phase id: steps}} for every phase."""
-    phases = [p["id"] for p in rules["roadmap"]["phases"]["order"]]
+    phases = rules["roadmap"]["phases"]["order"]
     counts = {f: {p: 0 for p in phases} for f in FRAMEWORKS}
     for s in steps:
         counts[s["framework"]][s["phase"]] += 1
