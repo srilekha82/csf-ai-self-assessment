@@ -76,7 +76,6 @@
     "supplier_reliance": {
       "work_held_up": {"reason": "other organisations' work depends on you"},
       "essential_stops": {"reason": "other organisations' essential services depend on you", "line": "services other organisations depend on"},
-      "hold_their_data": {"reason": "you hold other organisations' data"},
       "access_their_systems": {"reason": "you have access into other organisations' systems"}
     },
     "physical_equipment": {

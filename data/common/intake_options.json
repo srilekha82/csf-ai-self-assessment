@@ -19,7 +19,7 @@
   "questions": [
     {"key": "sector", "prompt": "Sector", "multi": false, "options": "sectors"},
     {"key": "certs", "prompt": "Certifications held (pick all that apply, e.g. \"2 3\")", "multi": true, "options": "certs"},
-    {"key": "data_sensitivity", "prompt": "The kinds of data your organisation holds, including data you hold or process for others (pick all that apply, e.g. \"3 4\")", "multi": true,
+    {"key": "data_sensitivity", "prompt": "The kinds of data your organisation holds, including data you hold or process for others, which counts by its own kind (pick all that apply, e.g. \"3 4\")", "multi": true,
      "options": [
        {"value": "public", "label": "Public - only data you would publish anyway"},
        {"value": "internal", "label": "Internal - business data, not for outside eyes"},
@@ -45,7 +45,6 @@
        {"value": "none", "label": "None - nobody depends on us beyond buying from us", "alone": true},
        {"value": "work_held_up", "label": "Their work would be held up if ours stopped"},
        {"value": "essential_stops", "label": "Their essential services or production would stop if ours stopped"},
-       {"value": "hold_their_data", "label": "We hold their regulated or confidential data, or IP (store, host, back up or process it)"},
        {"value": "access_their_systems", "label": "We have access into their systems (run their IT, administer remotely, push software or updates)"}]},
     {"key": "physical_equipment", "prompt": "Do your systems control physical equipment or processes (production lines, medical devices, building or energy systems, vehicles, automated warehouses)?", "multi": false,
      "options": [

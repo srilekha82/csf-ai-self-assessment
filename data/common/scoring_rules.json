@@ -24,7 +24,6 @@
     "supplier_reliance": {
       "work_held_up":         {"operations": "at least 3"},
       "essential_stops":      {"operations": "at least 4"},
-      "hold_their_data":      {"data": "+1"},
       "access_their_systems": {"assets": "+1"}
     },
     "physical_equipment": {
