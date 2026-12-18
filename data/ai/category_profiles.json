@@ -1,5 +1,5 @@
 {
-  "description": "How a gap in each AI RMF 1.0 category leads to harm, the same for every client; the same fields and tests as data/csf/category_profiles.json (whose description defines them). AI RMF rows are scored by the same method as CSF rows; with an AI usage sheet the worst case per impact is limited by what the client's AI touches (data/common/scoring_rules.json priority.ai_usage). Read by score.py; the same data checks as the CSF file.",
+  "description": "How a gap in each AI RMF 1.0 category leads to harm, the same for every client; the same fields and tests as data/csf/category_profiles.json (whose description defines them). AI RMF rows are scored by the same method as CSF rows; with an AI usage sheet the worst case per impact is limited by what the client's AI touches (data/common/scoring_rules.json ai_usage_limits). Read by score.py; the same data checks as the CSF file.",
   "categories": {
     "GOVERN 1": {"impacts": ["data", "operations", "people", "assets"], "directness": "through_others", "reach": "inside",
       "line": "If there are no agreed AI policies, legal checks and inventory of AI in use, AI is used without the rules that keep it safe."},

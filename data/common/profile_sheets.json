@@ -1,0 +1,62 @@
+{
+  "description": "The two NIST profile workbooks that score.py writes (templates/csf_org_profile_template.xlsx, templates/ai_rmf_profile_template.xlsx), read back by roadmap.py and report.py. columns: each profile's header per value, as the templates have them (the one copy; headers compared without extra spaces). applicability: the AI RMF Applicability Layer cell per role (none: no role asked, as when the client does not use AI). target_levels: per target level 1-4, what the Target Policies cell says it requires and the evidence that proves it (also the roadmap's 'What proves it'). cells: the fixed wording of the other cells (Rationale for rows that are not scored, references, Considerations, the AI RMF state cells, the note on a joined row). Priority, target and their reasons come from data/common/scoring_rules.json.",
+  "columns": {
+    "csf": {
+      "id": "CSF Outcome (Function, Category, or Subcategory)",
+      "description": "CSF Outcome Description",
+      "included": "Included in Profile?",
+      "rationale": "Rationale",
+      "priority": "Current Priority",
+      "status": "Current Status",
+      "policies": "Current Policies, Processes, and Procedures",
+      "practices": "Current Internal Practices",
+      "roles": "Current Roles and Responsibilities",
+      "references": "Current Selected Informative References",
+      "evidence": "Current Artifacts and Evidence",
+      "target_priority": "Target Priority",
+      "target": "Target CSF Tier",
+      "target_policies": "Target Policies, Processes, and Procedures",
+      "target_practices": "Target Internal Practices",
+      "target_roles": "Target Roles and Responsibilities",
+      "target_references": "Target Selected Informative References",
+      "notes": "Notes",
+      "considerations": "Considerations"
+    },
+    "ai_rmf": {
+      "id": "AI RMF (Function, Category,SubCategory)",
+      "description": "Outcome Description",
+      "included": "Included in \nProfile",
+      "rationale": "Rationale",
+      "priority": " Priority",
+      "layer": "Applicability Layer (Developer / User / Shared)",
+      "status": "Current Maturity (1-4)",
+      "state": "Current State",
+      "target": "Target Maturity (1-4)",
+      "target_state": "Target State",
+      "evidence": "Current Evidence / Controls in Place",
+      "notes": "Notes"
+    }
+  },
+  "applicability": {"consumer": "User", "producer": "Developer", "both": "Shared", "none": ""},
+  "target_levels": {
+    "1": {"requires": "Done, even if informally or only now and then", "evidence": "Whoever does it can say when it was last done"},
+    "2": {"requires": "A policy, procedure or plan is written, approved and shared with the people who follow it", "evidence": "The approved document, with its owner and date"},
+    "3": {"requires": "Done as written, every time, by a named owner", "evidence": "Records that show it is done: logs, tickets, sign-offs, review minutes"},
+    "4": {"requires": "As level 3, and measured or tested on a schedule, with changes made from what is found", "evidence": "Measures or test results over time, and records of the changes made from them"}
+  },
+  "cells": {
+    "rationale_csf": "Assessed for every organisation",
+    "rationale_ai": "Asked because you use AI",
+    "rationale_ai_areas": "Asked because you use AI; your AI areas: {areas}",
+    "rationale_ai_no_ai": "Asked because AI may be in use without approval",
+    "references_none": "Not available",
+    "references_iso": "ISO 27001: {controls}",
+    "references_pci": "PCI DSS: {controls}",
+    "joined": "Answered together with {other}.",
+    "considerations": "External AI ({threat}): level {level}.",
+    "considerations_na": "External AI ({threat}): not applicable.",
+    "current_state": "{how}\nWho does it: {who}",
+    "target_state_bullet": "- {bullet}",
+    "target_state_evidence": "Evidence: {show}"
+  }
+}
