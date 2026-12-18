@@ -15,7 +15,7 @@ The CSF, AI RMF and External AI sheets, each row:
 | Not answered | Status blank |
 | Invalid value | Status not a drop-down value |
 | No process | Status 2, 3 or 4 and How you do it blank |
-| No evidence | Status 2, 3 or 4 and Evidence blank (for 2, the written policy, procedure or plan) |
+| No evidence | Status 2, 3 or 4 and Evidence blank (for 2, the written policy, procedure or plan, named by its title; the Status note and the sheet's instructions say so) |
 | No reason | Not applicable and How you do it blank |
 
 A How you do it cell that holds only a grey prompt ("In brief: ...", from a prefill before 2026-12-11) counts as blank; an answer written

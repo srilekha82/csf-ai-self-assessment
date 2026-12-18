@@ -158,23 +158,21 @@
       "proof": "AI risk rating method; ratings and impact assessments per AI system with review dates",
       "references": "",
       "priority": {
-        "line": "Medium, target 3",
+        "line": "Medium, target 2",
         "simple": "If there are no agreed AI policies, legal checks and inventory of AI in use, AI is used without the rules that keep it safe.",
         "why": [
           "Worst case: regulated data (3), customers could be harmed (3)",
           "Your AI usage: data at most 3, from Patient triage chatbot (vendor) - suggests urgency from patients' answers",
           "Your AI usage: people at most 3, from Patient triage chatbot (vendor) - suggests urgency from patients' answers",
           "This protection: harm needs one other control to fail too, and the harm stays inside your organisation",
-          "Also: Healthcare, regulated data, ISO 27001, so this governance outcome matters more for you",
-          "Aims for at least level 3 (done with records) because: Healthcare, regulated data, ISO 27001"
+          "Also: Healthcare, regulated data, ISO 27001, so this governance outcome matters more for you"
         ],
         "detail": [
           "Worst case: regulated data (3), customers could be harmed (3)",
           "Your AI usage: data at most 3, from Patient triage chatbot (vendor) - suggests urgency from patients' answers",
           "Your AI usage: people at most 3, from Patient triage chatbot (vendor) - suggests urgency from patients' answers",
           "This protection: harm needs one other failure too, so one level down; the harm stays inside",
-          "Also: Healthcare, regulated data, ISO 27001, so this governance outcome counts as with another failure",
-          "Aims for at least level 3 (done with records) because: Healthcare, regulated data, ISO 27001"
+          "Also: Healthcare, regulated data, ISO 27001, so this governance outcome counts as with another failure"
         ],
         "systems": [
           {
@@ -204,23 +202,21 @@
       "proof": "AI risk rating method; ratings and impact assessments per AI system with review dates",
       "references": "",
       "priority": {
-        "line": "Medium, target 3",
+        "line": "Medium, target 2",
         "simple": "If there are no agreed AI policies, legal checks and inventory of AI in use, AI is used without the rules that keep it safe.",
         "why": [
           "Worst case: regulated data (3), customers could be harmed (3)",
           "Your AI usage: data at most 3, from Patient triage chatbot (vendor) - suggests urgency from patients' answers",
           "Your AI usage: people at most 3, from Patient triage chatbot (vendor) - suggests urgency from patients' answers",
           "This protection: harm needs one other control to fail too, and the harm stays inside your organisation",
-          "Also: Healthcare, regulated data, ISO 27001, so this governance outcome matters more for you",
-          "Aims for at least level 3 (done with records) because: Healthcare, regulated data, ISO 27001"
+          "Also: Healthcare, regulated data, ISO 27001, so this governance outcome matters more for you"
         ],
         "detail": [
           "Worst case: regulated data (3), customers could be harmed (3)",
           "Your AI usage: data at most 3, from Patient triage chatbot (vendor) - suggests urgency from patients' answers",
           "Your AI usage: people at most 3, from Patient triage chatbot (vendor) - suggests urgency from patients' answers",
           "This protection: harm needs one other failure too, so one level down; the harm stays inside",
-          "Also: Healthcare, regulated data, ISO 27001, so this governance outcome counts as with another failure",
-          "Aims for at least level 3 (done with records) because: Healthcare, regulated data, ISO 27001"
+          "Also: Healthcare, regulated data, ISO 27001, so this governance outcome counts as with another failure"
         ],
         "systems": [
           {
@@ -292,7 +288,7 @@
     "listed": 2
   },
   "profiles": {
-    "csf_profile_Sample_self_rated.xlsx": "3d7ced6752699a79",
-    "ai_rmf_profile_Sample_self_rated.xlsx": "37aeed3787d38925"
+    "csf_profile_Sample_self_rated.xlsx": "eb686e69d45b5b6b",
+    "ai_rmf_profile_Sample_self_rated.xlsx": "d3f2fcf2632748fa"
   }
 }

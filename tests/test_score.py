@@ -41,7 +41,8 @@ HOW, WHO, EVIDENCE = "How you do it (process)", "Who does it (team)", "Evidence 
 # The sample (healthcare, regulated data, recovery a week or more, customers could be harmed, ISO 27001; two vendor AI
 # usages): worst case data 3, operations 2, people 3, assets 2; the governance rule holds (healthcare); on AI RMF rows
 # the usages limit people to 3, data to 3, operations to 2, assets to 2. The same condition sets the minimum target:
-# Medium and higher outcomes aim for at least 3. Worked out by hand from the design:
+# Medium and higher CSF outcomes aim for at least 3 (AI RMF rows keep their target from priority). Worked out by
+# hand from the design:
 SAMPLE_PRIORITIES = {
     "GV.PO-01": ("Medium", 3),    # through other controls, governance rule: with another failure; inside: at most 2
     "GV.SC-10": ("Medium", 3),    # the same (not applicable, still scored)
@@ -49,8 +50,8 @@ SAMPLE_PRIORITIES = {
     "PR.AA-05": ("High", 3),      # harm by itself; irreversible; data 3
     "PR.DS-11": ("High", 3),      # harm by itself; irreversible; data 3 (operations 2)
     "RC.RP-01": ("High", 3),      # harm by itself; outside; data 3
-    "GOVERN 1.3": ("Medium", 3),  # governance rule: with another failure; inside
-    "GOVERN 4.2": ("Medium", 3),
+    "GOVERN 1.3": ("Medium", 2),  # governance rule: with another failure; inside; no minimum target on AI RMF
+    "GOVERN 4.2": ("Medium", 2),
     "MANAGE 3.1": ("High", 3),    # harm by itself (continues unseen); outside; data and people 3
 }
 
@@ -409,6 +410,9 @@ class PriorityRules(unittest.TestCase):
             self.assertEqual(o["detail"][-1], o["plain"][-1])
         o = self.client(sector="healthcare", data_sensitivity=["public"]).outcome("ID.IM-01")
         self.assertEqual((o["priority"], o["target"]), ("Low", 1))      # Low keeps its target
+        o = self.client(sector="healthcare").outcome("GOVERN 1.3")
+        self.assertEqual((o["priority"], o["target"]), ("Medium", 2))   # AI RMF: no minimum target
+        self.assertFalse(any(x.startswith("Aims for") for x in o["detail"]))
         o = self.client(sector="healthcare").outcome("PR.DS-01")
         self.assertEqual((o["priority"], o["target"]), ("High", 3))     # already 3 or more: no line
         self.assertFalse(any(x.startswith("Aims for") for x in o["detail"]))

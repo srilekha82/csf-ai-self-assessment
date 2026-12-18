@@ -37,7 +37,7 @@ gives both outcomes the same values.
 
 Priority and target: priority.py, one method for CSF and AI RMF, from the intake and, on AI RMF outcomes, the AI usage
 sheet (a usage whose name starts with "Example" is skipped); a regulated, certified or essential-services client aims
-for at least level 3 on its Medium and higher outcomes (scoring_rules.json minimum_target). A joined row takes the higher of its outcomes. The
+for at least level 3 on its Medium and higher CSF outcomes (scoring_rules.json minimum_target). A joined row takes the higher of its outcomes. The
 Rationale is the category's simple line; the Notes give the priority and target and the reason, one item per line.
 With AI in use and no AI usage listed, the inventory row (GOVERN 1.6) is lowered to 1. An External AI threat takes the
 priority and target of its CSF outcome.

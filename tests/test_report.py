@@ -77,8 +77,8 @@ class SampleRoadmap(unittest.TestCase):
         self.assertEqual(path[("RC.RP-01", 2)]["improves"], "GV.PO-01")
         self.assertEqual(path[("RC.RP-01", 3)]["builds_on"], "PR.DS-11 (level 2 to 3, 3-6 months)")
         self.assertTrue(all("revisit_when" not in s.get("path", {}) for s in self.steps))
-        # GV.PO-01, GOVERN 1.3 and 4.2 are Medium with the minimum target 3 (healthcare): they get steps, and as
-        # governance outcomes they are the foundations
+        # GV.PO-01 is Medium with the minimum target 3 (healthcare, CSF only); GOVERN 1.3 and 4.2 are Medium at level 1
+        # (no evidence), target 2. All get steps, and as governance outcomes they are the foundations
         self.assertEqual([[x["id"] for x in roadmap.foundations(self.steps, f)] for f in ("csf", "ai_rmf")],
                          [["GV.PO-01"], ["GOVERN 1.3", "GOVERN 4.2"]])
 
@@ -95,10 +95,10 @@ class SampleRoadmap(unittest.TestCase):
                                                            (2, 3, "Later (12+ months)")],
             ("csf", "GV.PO-01", "Medium"): [(2, 3, "3-6 months")],
             ("ai_rmf", "MANAGE 3.1", "High"): [(1, 2, "0-3 months"), (2, 3, "3-6 months")],
-            ("ai_rmf", "GOVERN 1.3", "Medium"): [(1, 2, "3-6 months"), (2, 3, "6-12 months")],
-            ("ai_rmf", "GOVERN 4.2", "Medium"): [(1, 2, "3-6 months"), (2, 3, "6-12 months")],
-            # Medium outcomes aim for 3 (healthcare: the minimum target); MANAGE 3.1 and GOVERN 1.3 + 4.2 have no
-            # evidence, so they count as level 1
+            ("ai_rmf", "GOVERN 1.3", "Medium"): [(1, 2, "3-6 months")],
+            ("ai_rmf", "GOVERN 4.2", "Medium"): [(1, 2, "3-6 months")],
+            # Medium CSF outcomes aim for 3 (healthcare: the minimum target); AI RMF Medium outcomes keep target 2.
+            # MANAGE 3.1 and GOVERN 1.3 + 4.2 have no evidence, so they count as level 1
         })
 
     def test_no_steps_for_a_level_above_target_or_not_applicable(self):
@@ -112,7 +112,7 @@ class SampleRoadmap(unittest.TestCase):
     def test_summary(self):
         counts = roadmap.phase_counts(self.steps, self.rules)
         self.assertEqual(counts["csf"], {"0-3": 3, "3-6": 4, "6-12": 1, "later": 1})
-        self.assertEqual(counts["ai_rmf"], {"0-3": 1, "3-6": 3, "6-12": 2, "later": 0})
+        self.assertEqual(counts["ai_rmf"], {"0-3": 1, "3-6": 3, "6-12": 0, "later": 0})
 
     def test_an_external_ai_answer_below_target_gets_its_own_steps(self):
         # ID.RA-03 is at 4 for CSF (no steps) but at 0 for External AI, below its target 3
@@ -176,7 +176,7 @@ class SampleRoadmap(unittest.TestCase):
         ai = report.heatmap_cells(self.profiles["ai_rmf"])
         self.assertEqual([(ai[("MANAGE 3", lvl)]["x"], ai[("MANAGE 3", lvl)]["y"]) for lvl in range(1, 5)],
                          [(1, 1), (0, 1), (0, 1), (0, 0)])
-        self.assertEqual(sum(c["y"] > 0 for c in ai.values()), 9)
+        self.assertEqual(sum(c["y"] > 0 for c in ai.values()), 7)
         grey = self.rules["style"]["level_colours"]["none"]
         bands = self.rules["style"]["heatmap_shades"]
         self.assertEqual(report.share_colour(0, 0, "#4BB2E0", self.rules), grey)
@@ -199,7 +199,7 @@ class SampleRoadmap(unittest.TestCase):
         # ID.RA-03 is at 4 with target 3: it counts at its current level, so the target line never falls inside
         self.assertEqual(empty, ["DE", "RS"])
         values, _ = report.spider_values(self.profiles["ai_rmf"], "category")
-        self.assertEqual(values, [("GOVERN 1", 1.0, 3.0), ("GOVERN 4", 1.0, 3.0), ("MANAGE 3", 1.0, 3.0)])
+        self.assertEqual(values, [("GOVERN 1", 1.0, 2.0), ("GOVERN 4", 1.0, 2.0), ("MANAGE 3", 1.0, 3.0)])
 
     def test_spider_in_the_function_colours(self):
         values, empty = report.spider_values(self.profiles["ai_rmf"], "category")
@@ -410,7 +410,7 @@ class Pages(unittest.TestCase):
         csf = self.pages["csf_report_Sample_self_rated.html"]
         self.assertEqual(len(re.findall(r'<tr class="pick"[^>]*id="step-', csf)), 9)     # a line per outcome and phase
         self.assertEqual(len(re.findall(r'<tr class="pick"[^>]*id="step-',
-                                        self.pages["ai_rmf_report_Sample_self_rated.html"])), 6)
+                                        self.pages["ai_rmf_report_Sample_self_rated.html"])), 4)
         self.assertIn('<dialog id="outcome"', csf)
         data = json.loads(re.search(r'id="report-data">(.*?)</script>', csf, re.S).group(1).replace("<\\/", "</"))
         self.assertEqual(data["cells"]["PR.AA|3"]["label"], "0 of 1")

@@ -62,8 +62,10 @@ how soon to get there.
 
 **Target:** Critical 4, High 3, Medium 2, Low 1 (`target_by_priority`). **Minimum target**
 (`minimum_target`): when the governance condition holds (regulated; finance, healthcare or OT; ISO 27001 or PCI DSS;
-others' essential services rely on it), every Medium or higher outcome aims for at least 3, done with records; its
+others' essential services rely on it), every Medium or higher CSF outcome aims for at least 3, done with records; its
 priority does not change, and the Notes say why ("Aims for at least level 3 (done with records) because: ...").
+CSF only (`frameworks`): the obligations behind it are mature for security, not yet for AI governance, so AI RMF rows
+keep their target from priority (a High AI RMF row still aims for 3; decided by the user 2026-12-18).
 Target Policies (CSF) and the first line of Target State (AI RMF) are what that level requires (`target_levels`).
 The roadmap orders by priority, then by gap.
 
