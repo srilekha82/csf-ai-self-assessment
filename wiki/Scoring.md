@@ -1,6 +1,7 @@
 # Scoring
 
-Covers: `.claude/commands/score.md`, `scripts/score.py`, `scripts/priority.py`, `data/common/scoring_rules.json`,
+Covers: `.claude/commands/score.md`, `scripts/score.py`, `scripts/answers.py`, `scripts/priority.py`,
+`data/common/scoring_rules.json`, `data/common/document_catalogue.json`,
 `data/common/exposure_rules.json`, `data/csf/category_profiles.json`, `data/ai/category_profiles.json`,
 `data/common/profile_sheets.json`, `data/common/report_style.json` (`review_fills`),
 `templates/csf_org_profile_template.xlsx`, `templates/ai_rmf_profile_template.xlsx`
@@ -12,18 +13,25 @@ agent: the rules are in `scoring_rules.json`, the category profiles and `exposur
 the profiles in `profile_sheets.json`. Changing one changes the results.
 
 ## The level
-Each row's level is its Status as a number (0 to 4: 0 Not done, 1 Done informally, 2 Written down, 3 Done with
-records, 4 Measured and improved), lowered where the answer does not support it (`scoring_rules.json`
-`evidence_lowering`):
+Every outcome gets a level, quick lines included. A line is rated on its **effective cells** (`answers.py`, shared
+with the answer check; `scoring_rules.json` `effective_cells`): a quick line left blank takes its category row's
+Status, Done by, How often, Who, Evidence and Note ("Rated with its category (PR.PS)" in its Notes); one set the same
+or lower fills its blanks from the category row; one set higher takes none ("Rated on its own"); under a Not
+applicable category row, a blank quick line is Not applicable. The level is the Status as a number (0 to 4: 0 Not
+done, also when not known; 1 Done informally, 2 Written down, 3 Done with records, 4 Measured and improved), lowered
+where the answer does not support it (`scoring_rules.json` `evidence_lowering`):
 
 | Status | Needs | Else |
 |---|---|---|
-| 2 and up | How you do it (a grey prompt from a prefill before 2026-12-11 does not count), and Evidence: the written policy, procedure or plan | 1 |
-| 3 and up | Evidence that is not only the text the prefill took from the SoA (`prefill_cells.json`), and Who does it | 2 |
+| 2 and up | Done by and How often (and What you do on a row with numbered points), and a written document in Evidence: an ID of a policy, procedure or plan (from our catalogue, D…, or the client's own, Y…, whatever its Kind), or free text | 1 |
+| 3 and up | A record in Evidence (an R… ID, or a Y… document of Kind Record, or free text), not only what the prefill put there (`prefill_cells.json`); Who does it; and How often not "No set schedule" | 2 |
 
-A level 4 that passes stands, marked for review (`review_from_level`). In the profile, the Current Status cell of a
-lowered level is filled `lowered` and of a level 4 claim `level_4_review` (`report_style.json` `review_fills`); the
-row's Notes say why. Not applicable: Included No, How you do it as the Rationale, the rest blank. A joined row
+An ID marked No in Have it? does not count; Partly or blank does. Free text counts as a document and as a record:
+how good it is cannot be judged by fixed rules. A level 4 that passes stands, marked for review
+(`review_from_level`). In the profile, the Current Status cell of a lowered level is filled `lowered` and of a level 4
+claim `level_4_review` (`report_style.json` `review_fills`); the row's Notes say why ("Level lowered from 3 to 2: no
+set schedule."). Not applicable: Included No, the Note as the Rationale, the rest blank. Scoring also writes
+`priority_scored.json`, the priorities with the AI usage sheet. A joined row
 (GOVERN 1.3 + 4.2) gives both outcomes the same values, and each one's Notes name the other.
 
 ## Priority and target
@@ -107,15 +115,16 @@ to the core JSON, and a data check keeps them in step.
 | Included, Rationale | Yes, the category's simple line |
 | Current and Target Priority | the priority |
 | Current Status | the level |
-| Current Policies, Current Internal Practices | How you do it (without the prompts) |
+| Current Policies | the written documents in Evidence, by title ("D05 Access control policy") |
+| Current Internal Practices | Done by, How often and the points done in words ("Staff by hand, quarterly. Done: …"; "(rated with its category)" when so) |
 | Current Roles | Who does it |
 | Current References | the ISO 27001 controls the crosswalk maps to the row that the SoA lists, else "Not available" |
-| Current Evidence | Evidence |
+| Current Evidence | the records in Evidence, by title, and any free text |
 | Target CSF Tier, Target Policies | the target and what it requires |
 | Target Practices | the row's bullets, else NIST's examples |
 | Target Roles | Suggested team |
 | Target References | ISO 27001 Annex A controls of the crosswalk; PCI DSS if held |
-| Notes | priority, target and why, the level lowered or for review, the joined row |
+| Notes | priority, target and why, rated with its category or on its own, the level lowered or for review, the joined row |
 | Considerations | the External AI answer for the same outcome: "External AI (threat): level n." |
 
 | AI RMF profile | From |
@@ -124,9 +133,9 @@ to the core JSON, and a data check keeps them in step.
 | Priority | the priority |
 | Applicability Layer | from the role: User, Developer, or Shared for both; blank when no role was asked (no AI in use, or not sure) (`applicability`) |
 | Current and Target Maturity | the level and the target |
-| Current State | How you do it, and "Who does it: ..." |
+| Current State | the practices in words (as Current Internal Practices), and "Who does it: ..." |
 | Target State | what the target requires, the bullets, "Evidence: ..." (the row's Show line) |
-| Current Evidence | Evidence |
+| Current Evidence | the documents in Evidence, by title, and any free text |
 | Notes | as on the CSF profile |
 
 ## Files
@@ -134,7 +143,7 @@ In the run folder: `csf_profile_<Org>_self_rated_draft.xlsx`, `ai_rmf_profile_<O
 `profile_data_draft.json` (for each outcome what the reports show: the owner, the client's Who does it or else the
 Suggested team; what to do; the proof; the references; the priority and target line, the simple line, the reasons and the AI
 usages behind it (the answer that set each one's level, its area and the area's AI threat), for the report's
-window; for a client with AI, how many AI usages were listed; and the External AI answers, kept even when the CSF row is Not
+window; whether it was rated with its category, and which; for a client with AI, how many AI usages were listed; and the External AI answers, kept even when the CSF row is Not
 applicable) and `score_note.md` (counts, the rows lowered and the level 4 claims for review, the Critical rows and the
 exposure rules met; row ids, never the answers). A rerun
 replaces only these. `--accept` copies the drafts to `csf_profile_<Org>_self_rated.xlsx`,
@@ -146,7 +155,8 @@ The file names, the profile templates and their sheets are in `scripts/config.py
 `PROFILE_SHEETS`), like every other path.
 
 ## Tests
-`tests/test_score.py` runs the script on the sample run (`tests/fixtures/sample_run/`), accepts it and compares both
+`tests/test_answers.py` tests the effective cells and the checks line by line. `tests/test_score.py` runs the script
+on the sample run (it has a category row with a blank quick line and a raised one) (`tests/fixtures/sample_run/`), accepts it and compares both
 profiles with `expected/` cell for cell, values and fills, against the frozen rules in `rules/`. The sample's
 priorities and targets are worked out by hand in the test (`SAMPLE_PRIORITIES`), and the priority method is tested
 fact by fact (`PriorityRules`). `tests/check_data.py` checks the category profiles, exceptions, exposure rules and

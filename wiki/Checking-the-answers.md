@@ -1,38 +1,47 @@
 # Checking the answers
 
-Covers: `.claude/commands/score.md` (steps 2 and 3), `scripts/check_answers.py`,
-`data/common/questionnaire_text.json` (`follow_up`)
+Covers: `.claude/commands/score.md` (steps 2 and 3), `scripts/check_answers.py`, `scripts/answers.py`,
+`data/common/answer_check.json`
 
 Stage 2, after people fill the workbook: a script lists the rows that cannot be scored yet, per team, for one more
 round. It never changes the workbook. People fill one shared workbook (Excel online). If teams filled separate
 copies, a person combines them into one workbook by hand before the check, the AI usage sheet included; no script merges copies.
 
 ## What it checks
-The CSF, AI RMF and External AI sheets, each row:
+The CSF, AI RMF and External AI sheets. Every line is checked on the cells it is rated on (`answers.py`, shared with
+scoring): a quick line left blank is valid and takes its category row's answer; one set the same or lower borrows the
+category row's cells for its blanks; one set higher is checked on its own cells only.
 
 | Problem | When |
 |---|---|
-| Not answered | Status blank |
-| Invalid value | Status not a drop-down value |
-| No process | Status 2, 3 or 4 and How you do it blank |
-| No evidence | Status 2, 3 or 4 and Evidence blank (for 2, the written policy, procedure or plan, named by its title; the Status note and the sheet's instructions say so) |
-| No reason | Not applicable and How you do it blank |
+| Not answered | Status blank on a required line (full, category, short or External AI row) |
+| Invalid value | Status, Done by or How often not a drop-down value |
+| No process | From 2: Done by or How often blank, or, on a row with numbered points, What you do blank |
+| What you do | A number that is not one of the row's points |
+| No document | From 2: no written document in Evidence (an ID of a policy, procedure or plan; free text also counts) |
+| No record | From 3: no record in Evidence |
+| No team | From 3: Who does it blank |
+| No set schedule | At 3 or 4 with How often "No set schedule": scored as 2 |
+| Unknown document | An ID in Evidence that is not on the Documents sheet |
+| Document not held | An ID marked No in Have it? (it does not count; Partly and blank do) |
+| No reason | Not applicable and the Note blank |
+| Marked higher than its category | A quick line set above its category row without its own cells |
+| Rose to High or Critical | A quick line whose priority with the AI usage sheet (as scoring will set it) is High or Critical, though it was asked with its category: answer it on its own line. Comparing `priority_intake.json` with the priority worked out now, in memory |
 
-A How you do it cell that holds only a grey prompt ("In brief: ...", from a prefill before 2026-12-11) counts as blank; an answer written
-below the prompt counts. Which levels need a process or evidence, and each problem's text: `questionnaire_text.json`
-`follow_up`.
+Each problem's text: `answer_check.json` `problems`; which levels need what: `scoring_rules.json` `evidence_lowering`.
+Quick lines go to follow-up only when they were raised, rose, or hold an invalid value.
 
 The **AI usage sheet**, for a client with AI (`scoring_rules.json` `ai_usage_limits.when_ai_in_use`), under its own heading
 in `follow_up.md`: no AI usage listed; areas ticked in the intake with no usage in them (AI used without approval
 reads "list any you know of": it often cannot be listed, so an empty list there needs no fixing,
 `questionnaire_text.json` `usage.unapproved_areas`); a usage with no Area, an
 impact left blank (it sets no limit) or a typed value. These never stop scoring: the AI RMF priorities are only less
-exact until they are fixed (`follow_up` `usage`; decided by the user 2026-12-14).
+exact until they are fixed (`answer_check.json` `usage`; decided by the user 2026-12-14).
 
 `follow_up.md` in the run folder has a section per team (the first team in Suggested team), each row's id and its
 problems, never the answers. When every Status is filled and valid, the checked workbook is saved as
-`filled_questionnaire_<Org>.xlsx`, the only workbook scoring reads; while any Status is blank or invalid, that file is not written, and an earlier one is removed. Other problems (no evidence, no reason) do not stop
-it. The script stops, writing nothing, if the workbook's hidden Run sheet names another run.
+`filled_questionnaire_<Org>.xlsx`, the only workbook scoring reads; while any Status is blank or invalid, that file is not written, and an earlier one is removed. Other problems (no document, no reason, …) do not
+stop it: scoring lowers the level instead ([Scoring](Scoring.md#the-level)). The script stops, writing nothing, if the workbook's hidden Run sheet names another run.
 
 ## Run it
 With Claude: part of `/score runs/<Org>_<date>`: it asks for the filled workbook, checks it, and scores only when every

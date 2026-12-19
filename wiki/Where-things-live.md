@@ -26,7 +26,10 @@ lines); this page says where to look.
 |---|---|
 | `metadata.json` | Sources, last refresh, and the banks' age limits |
 | `common/intake_options.json` | Intake menus, sectors, certifications, question types |
-| `common/questionnaire_text.json` | All client text in the workbook, and its layout (sheet names, header row, the columns scripts read) |
+| `common/questionnaire_layout.json` | Every sheet's shape: sheet and column names, drop-down values, row kinds, the limit of 100 required items |
+| `common/questionnaire_text.json` | All client text in the workbook: instructions, header notes, the Read me |
+| `common/document_catalogue.json` | The usual documents (D01…, R01…), their ISO 27001 controls and AI RMF outcomes |
+| `common/answer_check.json` | The answer check's problem texts |
 | `common/suggested_teams.json` | The Suggested team column: teams per CSF and AI RMF category |
 | `common/sheet_specs.json` | Columns and allowed values of every review sheet |
 | `common/scoring_rules.json` | Scoring rules: the worst case per intake answer, directness steps, reach caps, governance, AI usage limits, targets, lowering ([Scoring](Scoring.md)) |
@@ -59,13 +62,13 @@ lines); this page says where to look.
 | File | What |
 |---|---|
 | `source/` | The AI RMF Playbook and the AI RMF 1.0 (committed) |
-| `ai_rmf_core.json` | The 4 functions and 72 subcategories with the Playbook's suggested actions (parsed) |
+| `ai_rmf_core.json` | The 4 functions, their 19 categories (from AI 100-1) and 72 subcategories with the Playbook's suggested actions (parsed) |
 | `authoring/ai_areas.xlsx` → `ai_areas.json` | The AI areas, decided in the spreadsheet |
 | `area_client_labels.json` | What the client sees for each area |
 | `mapping_rules.json` | Rules for the mapping |
 | `mapping.json` | The mapping (review copy `authoring/mapping.xlsx`) |
 | `question_rules.json` | Rules for the AI banks: definitions for the agents, limits |
-| `ai_systems_sheet.json` | The AI usage sheet: columns, areas, assets, impact drop-downs, what each reaches, example row |
+| `ai_usage_rules.json` | The AI usage sheet's rules: the outcome it answers (GOVERN 1.6), what each answer reaches, the starter rows |
 | `category_profiles.json` | How a gap in each AI RMF category leads to harm, and subcategory exceptions (scoring) |
 | `external_ai_subcategories.json` | The CSF subcategories External AI covers |
 | `scope_rules.json` | Which areas and roles a client gets |

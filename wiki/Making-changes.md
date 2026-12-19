@@ -17,7 +17,10 @@ wording live in data files, not code; each file's own `description` says what it
 | An answer that raises or explains a protection's priority (exposure rules) | `data/common/exposure_rules.json` | Rescore open runs; the data checks |
 | The suggested team per CSF or AI RMF category, or the teams list | `data/common/suggested_teams.json` | Nothing (data check: every category has known teams) |
 | How the AI RMF and External AI sheets show the bank questions (core question per role, bullets, themes, joined rows, short threat names) | `data/ai/questionnaire_rows.json` | The data checks: they fail until every bank question is a bullet's source or in `not_bullets` |
-| The client text: column header notes, Read me, drop-down lists, instructions | `data/common/questionnaire_text.json` | Update `templates/questionnaire_template.xlsx` to match (data check) |
+| The client text: column header notes, Read me, instructions | `data/common/questionnaire_text.json` | Update `templates/questionnaire_template.xlsx` to match (data check) |
+| Every sheet's shape: sheet and column names, drop-down values, the row kinds (which priorities are grouped, the minimum group size) and the limit of 100 required items | `data/common/questionnaire_layout.json` | Update the template to match (data check); `tests/check_picks.py` pins the kinds and the limit per typical client: review the change |
+| The usual documents: catalogue entries, their ISO 27001 controls and AI RMF outcomes | `data/common/document_catalogue.json` | The data checks (ids and mappings valid) |
+| The answer check's problem texts (`follow_up.md`) | `data/common/answer_check.json` | Nothing |
 | The workbook's look: sheets, headers, colours, widths | `templates/questionnaire_template.xlsx`, in Excel | The data checks |
 | Intake menus, sectors, certifications | `data/common/intake_options.json` | A new sector also needs a bank (`/build-csf-bank`); a new certification its crosswalk (`parse_csf_source.py`) |
 | How old a bank may be | `data/metadata.json` (`question_banks`) | Nothing |
@@ -25,7 +28,7 @@ wording live in data files, not code; each file's own `description` says what it
 | The label or short name a client sees for an AI area; where a topic is covered elsewhere | `data/ai/area_client_labels.json` | Update the template's AI usage sheet to match (data check) |
 | Required checks per area, foundation subcategories, drafter input | `data/ai/mapping_rules.json` | `record_bank.py ai-revalidate`; re-draft only the areas it names |
 | Question roles, producer details, impacts, the criticality frame (`definitions`); questions per row or subcategory, text limits (`limits`) | `data/ai/question_rules.json` | `record_bank.py ai-check` lists stored questions that break the new rules; regenerate those (`/build-ai-bank`). Rewording a definition changes what the agents are told: pilot it first |
-| The AI usage sheet (columns, areas, assets and where they reach, impact drop-downs, example row) | `data/ai/ai_systems_sheet.json` | Update the template's AI usage sheet to match (data check); keep `scoring_rules.json` `ai_usage_limits` and `exposure_rules.json` in step |
+| The AI usage sheet: its columns and drop-downs (`questionnaire_layout.json` `ai_usage`), its text and example row (`questionnaire_text.json` `ai_usage`), what each answer reaches and the starter rows (`data/ai/ai_usage_rules.json`) | those three files | Update the template's AI usage sheet to match (data check); keep `scoring_rules.json` `ai_usage_limits` and `exposure_rules.json` in step |
 | Which CSF subcategories External AI covers | `data/ai/external_ai_subcategories.json` | Add the new one's threat and impact in `questions_external.xlsx`, then `/build-ai-bank` |
 | Which roles a client is asked as; which AI areas the intake answers give | `data/ai/scope_rules.json` | Nothing (data check: every AI area reachable) |
 | AI RMF priority from the AI usage sheet: the level each answer gives | `data/common/scoring_rules.json` (`ai_usage_limits`) | Rescore open runs (`/score`); the scoring tests read a frozen copy |

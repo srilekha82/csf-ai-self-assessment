@@ -30,8 +30,9 @@ applicable) is left out of every chart, count and step. Function and category ro
 ## The hub
 What to act on first, then the picture; each list is one line per outcome. Top to bottom:
 - **"Self-rated by <Org> on <date>; not an audit"** (the organisation and date from the run folder's name).
-- **At a glance:** per framework, the outcomes below target, how many are Critical or High, and the steps in the
-  first phase.
+- **At a glance:** per framework, the outcomes below target, how many are Critical or High, the steps in the
+  first phase, and, when any was, how many outcomes were rated with their category ("12 of 106 outcomes rated with
+  their category"; `texts` `rated_with`).
 - **Key points,** CSF before AI RMF, the order of the assessment. First, for a framework where more than 60% of
   the included outcomes are Critical or High (`report_pages.json` `dominance`, `dominance_priorities`), a warning
   that priority no longer separates the work and the roadmap orders it by gap. Then the top gaps, one list per framework side by side
@@ -56,7 +57,8 @@ A circular heatmap: a slice per category, grouped by function in its colour (CSF
 A cell is "x of y": y is the category's included outcomes whose target reaches that level, x those at it today. The
 colour is a shade of the function's colour (the slice's outer band): the larger x / y, the darker
 (`report_style.json` `heatmap_shades`); grey when y is 0. Clicking a cell
-lists its outcomes (current, target, gap, priority; a tick marks those there today); clicking one opens the outcome's
+lists its outcomes (current, target, gap, priority; a tick marks those there today), with how many of the category's
+outcomes were rated with it, when any was (`texts` `rated_with_category`); clicking one opens the outcome's
 window: its roadmap steps, if any, and the profile columns in `detail_columns` (`report_pages.json`; keys of `profile_sheets.json`
 `columns`).
 
@@ -74,6 +76,15 @@ steps to check against it; the AI usage behind the priority, folded: each usage 
 description starts, `system_name_ends`; the full text stays in the profile's Notes); then each step ("Level 2 → 3 (0-3 months)") with what the level asks, what
 proves it and what it builds on; then NIST's text once, folded; then the profile columns, folded. Printing gives the
 lines; the window is for the screen.
+
+**Group lines** (display only; the profiles keep one row per outcome): outcomes of one category that were all rated
+with the category (blank quick lines, `profile_data.json` `rated`) and share current level, target and priority, two
+or more of them, are one line: "PR.PS (3 outcomes)", the category's name, "2 → 3" (`texts` `group_id`; two groups in
+one category add their levels to the id). Its window has the priority and why, the owner and the steps, then the
+outcomes it covers, each opening its own window (`group_outcomes`), and "Also in PR.PS, on their own: PR.PS-01,
+PR.PS-05" (`group_others`). An outcome of that category with its own line adds "Category: PR.PS; the others rated
+with the category are one step in 3-6 months" (`in_group`). The outcomes of a group move together: a `move` link on
+one moves them all. Ordering and phases are otherwise unchanged.
 
 The steps behind the lines: one per level crossed, for every counted subcategory below its target; joined rows each get their own steps (their
 Notes say "Answered together"). The first step goes in its priority's phase (`phases.first_phase`: Critical and High
