@@ -1,6 +1,7 @@
 """answers.py on hand-made lines: the cells a quick line is rated on (blank, lower, same, raised, under Not
 applicable), the level checks and their lowering, evidence by Document ID, What you do, and the rows whose priority
 rose. No workbook: the lines are dicts of the shape read_lines() gives."""
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -9,7 +10,18 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import answers as A  # noqa: E402
 
-L = A.LAYOUT
+L = json.loads((ROOT / "tests" / "fixtures" / "questionnaire_layout.json").read_text(encoding="utf-8"))   # frozen copy
+
+
+def setUpModule():
+    A.use_layout(L)
+
+
+def tearDownModule():
+    from config import QUESTIONNAIRE_LAYOUT
+    A.use_layout(QUESTIONNAIRE_LAYOUT)
+
+
 S = {int(v[0]) if v[0].isdigit() else v: v for v in L["status_values"]}
 STAFF, MONTHLY, NONE = L["done_by"]["staff"], L["how_often"]["monthly"], L["how_often"]["none"]
 RULES = {"effective_cells": {"cells": ["status", "done_by", "how_often", "who", "evidence", "note"],

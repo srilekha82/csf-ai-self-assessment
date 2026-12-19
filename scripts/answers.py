@@ -38,17 +38,25 @@ from cells import text  # noqa: E402
 import documents  # noqa: E402
 from priority import category_of  # noqa: E402
 
-LAYOUT = QUESTIONNAIRE_LAYOUT
-COL = LAYOUT["columns"]
-HEADER_ROW = LAYOUT["header_row"]
-NA = LAYOUT["not_applicable"]
-KIND_OF = {label: k for k, label in LAYOUT["row_kinds"]["labels"].items()}
-REQUIRED = {*LAYOUT["row_kinds"]["required"], "external"}
-DOC = LAYOUT["documents"]
-CELL_HEADERS = {"status": COL["status"], "done_by": COL["done_by"], "how_often": COL["how_often"], "who": COL["who"],
-                "evidence": COL["evidence"], "note": COL["note"], "what_you_do": COL["what_you_do"]}
 POINT = re.compile(r"^(?:Ex(\d+):|(\d+)\. )")
-HEADER_ID = re.compile(re.escape(LAYOUT["row_kinds"]["header_id"]).replace(re.escape("{category}"), "(.+)"))
+
+
+def use_layout(layout: dict) -> None:
+    """Reads every name this module takes from questionnaire_layout.json (done once, with config's copy; the unit
+    tests call it with their frozen copy)."""
+    global LAYOUT, COL, HEADER_ROW, NA, KIND_OF, REQUIRED, DOC, CELL_HEADERS, HEADER_ID
+    LAYOUT = layout
+    COL = LAYOUT["columns"]
+    HEADER_ROW = LAYOUT["header_row"]
+    NA = LAYOUT["not_applicable"]
+    KIND_OF = {label: k for k, label in LAYOUT["row_kinds"]["labels"].items()}
+    REQUIRED = {*LAYOUT["row_kinds"]["required"], "external"}
+    DOC = LAYOUT["documents"]
+    CELL_HEADERS = {k: COL[k] for k in ("status", "done_by", "how_often", "who", "evidence", "note", "what_you_do")}
+    HEADER_ID = re.compile(re.escape(LAYOUT["row_kinds"]["header_id"]).replace(re.escape("{category}"), "(.+)"))
+
+
+use_layout(QUESTIONNAIRE_LAYOUT)
 
 
 def header_of(ws) -> list:

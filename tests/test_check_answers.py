@@ -13,8 +13,9 @@ import openpyxl
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from config import QUESTIONNAIRE_LAYOUT as L  # noqa: E402
 import answers as A  # noqa: E402
+
+L = json.loads((ROOT / "tests" / "fixtures" / "questionnaire_layout.json").read_text(encoding="utf-8"))   # frozen copy
 
 S = {int(v[0]) if v[0].isdigit() else v: v for v in L["status_values"]}   # 0..4 and Not applicable
 HEADS = ("Status", "What you do", "Done by", "How often", "Who does it (team)", "Evidence (document IDs)", "Note")

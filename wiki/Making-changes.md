@@ -63,8 +63,10 @@ rules are in `data/common/prefill_rules.json`, so a maintainer can fit them to t
 .venv/bin/python -m unittest discover -s tests -p "check_*.py"   # data checks: after a rebuild or a data edit
 ```
 - **Unit tests** (`tests/test_*.py`) use their own inputs and redirect every store to a temp folder, so they never
-  change `data/`. The AI tests read a frozen copy of the AI rules, areas and mapping (`tests/fixtures/ai/`), so
-  changing the real data does not break them.
+  change `data/`. The AI tests read a frozen copy of the AI rules, areas and mapping (`tests/fixtures/ai/`), the
+  scoring and report tests one of the scoring rules (`tests/fixtures/sample_run/rules/`), and the answer tests one of
+  the questionnaire layout (`tests/fixtures/questionnaire_layout.json`), so changing the real data does not break
+  them: a change of structure either refreshes the copy on purpose or fails the tests.
 - **Data checks** (`tests/check_*.py`) check the committed data: `check_picks.py` picks five typical clients from the
   committed banks (nothing missing, right roles and areas, no building words for a client who only uses AI, the rows
   per client pinned); `check_data.py` checks that the data files, the layout and the template agree.
