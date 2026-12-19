@@ -52,8 +52,8 @@
   },
   "evidence_lowering": {
     "no_process":      {"from_level": 2, "needs": ["done_by", "how_often"], "points_on": ["full", "external"]},
-    "no_evidence":     {"from_level": 2, "kinds": "written", "held": ["yes", "partly"], "free_text_counts": true},
-    "no_record":       {"from_level": 3, "kinds": "record", "held": ["yes", "partly"], "free_text_counts": true},
+    "no_evidence":     {"from_level": 2, "kinds": "written", "held": ["yes", "partly"]},
+    "no_record":       {"from_level": 3, "kinds": "record", "held": ["yes", "partly"]},
     "soa_only":        {"from_level": 3},
     "no_owner":        {"from_level": 3},
     "no_schedule":     {"from_level": 3, "how_often": "none"},

@@ -18,12 +18,14 @@ category row's cells for its blanks; one set higher is checked on its own cells 
 | Invalid value | Status, Done by or How often not a drop-down value |
 | No process | From 2: Done by or How often blank, or, on a row with numbered points, What you do blank |
 | What you do | A number that is not one of the row's points |
-| No document | From 2: no written document in Evidence (an ID of a policy, procedure or plan; free text also counts) |
+| No document | From 2: no written document in Evidence (an ID of a policy, procedure or plan, held on the Documents sheet; text does not count) |
 | No record | From 3: no record in Evidence |
 | No team | From 3: Who does it blank |
 | No set schedule | At 3 or 4 with How often "No set schedule": scored as 2 |
 | Unknown document | An ID in Evidence that is not on the Documents sheet |
 | Document not held | An ID marked No, or left blank, in Have it? (it does not count; Yes and Partly do) |
+| No Kind | A level lacks a document or record and a cited Y… document has no Kind on the Documents sheet |
+| Text does not count | A level lacks a document or record and Evidence has text besides IDs: add it to the Documents sheet as the client's own (Y…) and cite its ID |
 | No reason | Not applicable and the Note blank |
 | Marked higher than its category | A quick line set above its category row without its own cells |
 | Rose to High or Critical | A quick line whose priority with the AI usage sheet (as scoring will set it) is High or Critical, though it was asked with its category: answer it on its own line. Comparing `priority_intake.json` with the priority worked out now, in memory |

@@ -71,7 +71,7 @@ Every question sheet has the same columns. The first row is short instructions; 
 | Done by (A tool automatically / Staff by hand / A supplier / A mix) · How often (Continuously / At every change or event / Monthly / Quarterly / Yearly / No set schedule) | the client, from 2, drop-downs. No set schedule keeps a row at 2 |
 | Note | the client: anything to add, and the reason for Not applicable; may start with light blue lines from the ISO 27001 SoA (CSF rows; [Prefilling](Prefilling.md)) |
 | Who does it (team) | the client, from 3, free text, lead team first; may start with a light blue value from the SoA's owners (CSF rows), which the client keeps, changes or replaces |
-| Evidence (document IDs) | the client, from 2: IDs from the Documents sheet (a written document from 2, a record from 3); free text also counts. May start with light blue IDs of the SoA's documents (Y01…) |
+| Evidence (document IDs) | the client, from 2: IDs from the Documents sheet (a written document from 2, a record from 3); only IDs count, not text. May start with light blue IDs of the SoA's documents (Y01…) |
 
 Hidden, for the assessor: Row kind, Suggested team (who usually answers the row, by CSF or AI RMF category,
 `suggested_teams.json`; Data science shows as IT for a client that does not build AI; the follow-up list and the

@@ -73,12 +73,22 @@ class Levels(unittest.TestCase):
         self.assertEqual(self.check("short", points=0, **full)["level"], 3)
         self.assertEqual(self.check(**{**full, "status": S[1], "done_by": ""})["level"], 1)   # 1 needs nothing
 
-    def test_free_text_and_unknown_kinds_count_as_before(self):
-        full = dict(status=S[3], done_by=STAFF, how_often=MONTHLY, who="IT")
-        self.assertEqual(self.check(**full, evidence="Quarterly access review sheet")["level"], 3)
-        self.assertEqual(self.check(**full, evidence="Y01")["level"], 3)                 # its own, Kind blank
+    def test_only_held_document_ids_count_never_text(self):
+        docs = {**DOCS, "D05": {"kind": "policy", "have": "yes", "title": ""},
+                "D07": {"kind": "procedure", "have": "partly", "title": ""}}
+        shown = lambda value: (lambda ev: (ev["written"], ev["record"]))(A.evidence(value, docs))   # noqa: E731
+        for value in ("D05", "D05, D07", "D05 and D07", "see D05", "D05 (2025)"):
+            self.assertEqual(shown(value), (True, False), value)
+        self.assertEqual(shown("D02 policy"), (False, False))                  # D02 marked No: the text adds nothing
+        self.assertEqual(shown("the wiki"), (False, False))
+        self.assertEqual(shown("R01"), (False, True))                          # a held record
+        self.assertEqual(shown("Y01"), (False, False))                         # its own, Kind blank
+        self.assertEqual(A.evidence("Y01", docs)["no_kind"], ["Y01"])
         ev = A.evidence("D01, D77 and the wiki", DOCS)
         self.assertEqual((ev["unknown"], ev["ids"], ev["free_text"]), (["D77"], ["D01"], True))
+        full = dict(status=S[3], done_by=STAFF, how_often=MONTHLY, who="IT")
+        self.assertEqual(self.check(**full, evidence="Quarterly access review sheet")["level"], 1)
+        self.assertEqual(self.check(**full, evidence="D01 and our access review log")["level"], 2)
 
     def test_a_blank_have_it_does_not_count(self):
         docs = {**DOCS, "D03": {"kind": "policy", "have": None, "title": ""}}

@@ -11,6 +11,8 @@
     "no_schedule": "How often is No set schedule: level 3 needs a set schedule, so this row counts as 2 Written down.",
     "unknown_document": "Evidence: {ids} not on the Documents sheet: add it there, or correct the ID.",
     "document_not_held": "Evidence: {ids} marked No, or left blank, in Have it? on the Documents sheet, so it does not count: pick Yes or Partly in Have it?, or name another document.",
+    "document_no_kind": "Evidence: {ids} has no Kind on the Documents sheet, so it does not count yet: pick its Kind.",
+    "free_text_not_counted": "Evidence: only Document IDs count, not text. If what you wrote is a document or record you have, add it to the Documents sheet as your own (an ID starting with {own_prefix}, with its Kind and Have it?) and put that ID here.",
     "no_reason": "No reason: say in the Note why it does not apply.",
     "raised_line": "Marked higher than its category: give it its own Done by, How often and Evidence (and Who from 3); it does not take its category's.",
     "rose": "{id} was rated with its category, but is now {priority} {because}: answer it on its own line, with its own Status, Done by, How often and Evidence.",

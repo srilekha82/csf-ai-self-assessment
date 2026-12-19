@@ -25,6 +25,8 @@ Problems, on the cells a line is rated on (answers.py: a blank quick line takes 
     listed as counting as 2;
   - What you do naming a number that is not a point of the row; an ID in Evidence not on the Documents sheet, or
     marked No in Have it?; Not applicable with no reason in the Note;
+  - where the level lacks a document or a record: a cited ID of the client's own with no Kind, and text in Evidence
+    besides IDs (only IDs count: add it to the Documents sheet as the client's own document and cite its ID);
   - a quick line rated higher than its category without its own cells (raised_line);
   - a quick line whose priority, with the AI usage sheet, is now High or Critical when it was not from the intake
     (rose; the same method as score.py, which writes priority_scored.json).
@@ -89,6 +91,11 @@ def problems(line: dict, docs: dict, scoring: dict) -> list[str]:
         found.append(PROBLEMS["unknown_document"].format(ids=", ".join(ev["unknown"])))
     if ev and ev["not_held"]:
         found.append(PROBLEMS["document_not_held"].format(ids=", ".join(ev["not_held"])))
+    short = {"no_evidence", "no_record"} & set(result["missing"])
+    if ev and short and ev["no_kind"]:
+        found.append(PROBLEMS["document_no_kind"].format(ids=", ".join(ev["no_kind"])))
+    if ev and short and ev["free_text"]:
+        found.append(PROBLEMS["free_text_not_counted"].format(own_prefix=QUESTIONNAIRE_LAYOUT["documents"]["own_prefix"]))
     if A.raised(line) and result["missing"]:
         found.insert(0, PROBLEMS["raised_line"])
     return found

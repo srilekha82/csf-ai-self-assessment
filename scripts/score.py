@@ -34,8 +34,8 @@ Current level (answers.py, on the cells each line is rated on): a quick line lef
 Status, Done by, How often, Who, Evidence and Note ("Rated with its category (PR.PS)" in the Notes); one rated the
 same or lower fills its blanks from the category row; one rated higher takes none ("Rated on its own"). Then
 scoring_rules.json evidence_lowering: 2 and up needs Done by, How often (and What you do on a row with numbered points)
-and a written document in Evidence (by its Document ID, not marked No on the Documents sheet; text besides IDs counts
-as before), else 1; 3 and up needs a record, Evidence that is not only what the prefill took from the SoA
+and a written document in Evidence (by its Document ID, held on the Documents sheet; only IDs count, text besides
+them never does), else 1; 3 and up needs a record, Evidence that is not only what the prefill took from the SoA
 (prefill_cells.json), Who does it and a set schedule, else 2. Level 4 stands, marked for review. Not applicable:
 Included No, the Note as the Rationale, the rest blank. A joined row gives both outcomes the same values.
 
@@ -159,7 +159,8 @@ def practices(framework: str, row: dict, scored: dict, texts: dict) -> tuple[str
 
 def named_documents(scored: dict, docs: dict, texts: dict) -> tuple[str, str]:
     """(the written documents, the records and any other evidence) named in Evidence, one a line: "D04 Access control
-    policy" (the client's own title if given). Text besides IDs goes with the records, as written."""
+    policy" (the client's own title if given). Text besides IDs goes with the records, as written (it never counts
+    towards a level)."""
     ev = scored.get("evidence")
     if not ev:
         return "", ""

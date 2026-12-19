@@ -18,10 +18,10 @@ A quick line under a Not applicable category row is Not applicable unless it say
 
 Level checks (evidence_lowering), each from its from_level, a failing one keeping the level below it:
   no_process   Done by and How often, and on a full or External AI row (points_on) What you do;
-  no_evidence  a written document (policy, procedure or plan) by ID, held (Have it? one of evidence_lowering held:
-               Yes or Partly; an ID marked No or left blank does not count), or any text
-               besides IDs (free_text_counts: a statement, as before IDs; a document of the client's own whose Kind
-               is blank counts the same way);
+  no_evidence  a written document (policy, procedure or plan) cited by its Document ID and held (Have it? one of
+               evidence_lowering held: Yes or Partly). Only IDs count: an ID not on the Documents sheet, marked No or
+               left blank, or with no Kind does not, and text besides the IDs never does (a script cannot judge it;
+               score.py keeps it as written in the profile);
   no_record    the same for a record;
   soa_only     Evidence not only what the prefill took from the SoA (score.py passes it);
   no_owner     Who does it;
@@ -147,19 +147,21 @@ def documents_sheet(wb) -> dict:
 
 
 def evidence(value: str, docs: dict, held=("yes", "partly")) -> dict:
-    """What an Evidence cell shows: {written, record (bool: one counts), free_text, unknown (IDs not on the Documents
-    sheet), not_held (IDs whose Have it? is not one of held: No, or left blank), ids (the ones that count)}."""
+    """What an Evidence cell shows: {written, record (bool: a held ID of that kind is cited), free_text (text besides
+    the IDs: kept as written, never counted), unknown (IDs not on the Documents sheet), not_held (IDs whose Have it?
+    is not one of held: No, or left blank), no_kind (held IDs with no Kind), ids (the held IDs)}. Only the kinds of
+    the held IDs make written or record true."""
     ids = documents.ids_in(value)
     rest = documents.ID_IN_TEXT.sub("", text(value).upper())
-    free = bool(re.search(r"[A-Z0-9]", rest))
-    unknown = [i for i in ids if i not in docs]
-    not_held = [i for i in ids if i in docs and docs[i]["have"] not in held]
     counted = [i for i in ids if i in docs and docs[i]["have"] in held]
     kinds = [docs[i]["kind"] for i in counted]
-    unsure = any(k is None for k in kinds)        # a document of the client's own with no Kind: as free text
-    return {"written": any(documents.is_written(k) for k in kinds) or free or unsure,
-            "record": any(documents.is_record(k) for k in kinds) or free or unsure,
-            "free_text": free, "unknown": unknown, "not_held": not_held, "ids": counted}
+    return {"written": any(documents.is_written(k) for k in kinds),
+            "record": any(documents.is_record(k) for k in kinds),
+            "free_text": bool(re.search(r"[A-Z0-9]", rest)),
+            "unknown": [i for i in ids if i not in docs],
+            "not_held": [i for i in ids if i in docs and docs[i]["have"] not in held],
+            "no_kind": [i for i in counted if docs[i]["kind"] is None],
+            "ids": counted}
 
 
 def bad_points(value: str, points: int) -> bool:

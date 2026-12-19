@@ -1,6 +1,6 @@
 """check_answers.py on a small workbook of its own (intake.py, hand-written rows, write_questionnaire.py), filled in
-the test: each problem, a category row with its quick lines (blank, lower, raised), a complete row, free-text
-evidence, the per-team note, and a workbook from another run."""
+the test: each problem, a category row with its quick lines (blank, lower, raised), a complete row, text in
+Evidence that does not count, the per-team note, and a workbook from another run."""
 
 import json
 import subprocess
@@ -103,13 +103,20 @@ class CheckAnswers(unittest.TestCase):
         self.assertIn("Not ready to score: 2 rows without a valid Status", p.stdout)
         self.assertFalse((self.run_dir / "filled_questionnaire_Mini.xlsx").exists())
 
-    def test_a_quick_line_under_a_category_is_fine_and_free_text_counts(self):
-        self.fill({"PR.DS overall": (S[3], None, STAFF, "Monthly", "IT", "Our backup log", None),   # free text
+    def test_a_quick_line_under_a_category_is_fine(self):
+        self.fill({"PR.DS overall": (S[3], None, STAFF, "Monthly", "IT", "D01, R12", None),
                    "PR.DS-02": (S[3], None, None, None, None, None, None)})                          # same: inherits
         script("check_answers.py", self.run_dir)
         lines = self.lines()
         self.assertNotIn("PR.DS overall", lines)
         self.assertNotIn("PR.DS-02", lines)
+
+    def test_text_in_evidence_does_not_count_and_says_to_add_a_document(self):
+        self.fill({"PR.DS overall": (S[3], None, STAFF, "Monthly", "IT", "Our backup log", None)})   # text only
+        script("check_answers.py", self.run_dir)
+        line = self.lines()["PR.DS overall"]
+        self.assertIn("No document", line)
+        self.assertIn("only Document IDs count", line)
 
     def test_ready_to_score(self):
         filled = self.run_dir / "filled_questionnaire_Mini.xlsx"

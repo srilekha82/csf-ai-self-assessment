@@ -157,7 +157,7 @@ class SampleRun(unittest.TestCase):
         self.assertEqual(run_score(self.run_dir, "--accept")[0], 0)
         final = (self.run_dir / CSF_FINAL).read_bytes()
         self.edit("CSF Questionnaire", "RC.RP-01", {"Status": S[2], DONE_BY: "Staff by hand", HOW_OFTEN: "Yearly",
-                                                    WHAT: "1", EVIDENCE: "Recovery plan v1, approved"})
+                                                    WHAT: "1", EVIDENCE: "D01, recovery plan v1"})   # a held policy
         self.assertEqual(run_score(self.run_dir)[0], 0)
         self.assertEqual((self.run_dir / CSF_FINAL).read_bytes(), final)
         self.assertEqual(self.profile(CSF_DRAFT, CSF_SHEET, "RC.RP-01", 6), 2)
