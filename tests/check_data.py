@@ -224,7 +224,7 @@ class QuestionnaireRows(unittest.TestCase):
 
 
 class PriorityData(unittest.TestCase):
-    """The priority method's data (scoring redesign): category profiles, exposure rules, answer levels."""
+    """The priority method's data (wiki: Scoring): category profiles, exposure rules, answer levels."""
 
     @classmethod
     def setUpClass(cls):
@@ -331,7 +331,7 @@ class PriorityData(unittest.TestCase):
 
 
     # The highest priority each category can reach, with every answer at its worst and every exposure entry holding.
-    # These ceilings are decided on purpose (scoring redesign, "Ceilings, decided on purpose"): inside rows at most
+    # These ceilings are decided on purpose (wiki Scoring, "Ceilings, decided on purpose"): inside rows at most
     # Medium; AI RMF at most High (the MEASURE 2.6 and MANAGE 2.4 watch items included). A change to a profile or an
     # exposure rule that moves one fails here: update this list only when the new ceiling is meant.
     CEILINGS = {

@@ -1,6 +1,6 @@
 """
 Works out the priority (Critical / High / Medium / Low) and target of every CSF and AI RMF outcome, and the reason
-for it, by one method for both frameworks (scoring redesign, sections 2-7).
+for it, by one method for both frameworks (explained on the wiki's Scoring page).
 
 Why:       findings need an order of importance that traces back to what the client said. Every number in a priority
            comes from an intake answer, the AI usage sheet, or a fixed fact about the outcome (its category profile),
