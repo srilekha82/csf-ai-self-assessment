@@ -488,3 +488,25 @@ class ProfileTemplateOutcomes(unittest.TestCase):
             rows = {str(ws.cell(r, 1).value or "").strip(): ws.cell(r, col).value for r in range(2, ws.max_row + 1)}
             wrong = [sid for sid, text in rows.items() if sid in texts and text != texts[sid]]
             self.assertEqual(wrong, [], f"{spec}: outcome text differs from the core JSON")
+
+
+class EvaluatorChecks(unittest.TestCase):
+    """The checks a question evaluator's verdicts are read against (ai_questions.py, ai_external.py) are the numbered
+    checks its prompt lists, and the round 2 rechecks are among them."""
+
+    @staticmethod
+    def numbered(prompt: str) -> list[str]:
+        """The numbers of the checks under the prompt's "## Fail a question" heading."""
+        import re
+        text = (ROOT / prompt).read_text(encoding="utf-8")
+        section = text.split("## Fail a question", 1)[1].split("\n## ", 1)[0]
+        return re.findall(r"^(\d+)\. \*\*", section, re.M)
+
+    def test_the_scripts_read_the_checks_the_prompts_list(self):
+        import ai_external
+        import ai_questions
+        for script_checks, rechecks, prompt in (
+                (ai_questions.QUESTION_CHECKS, ai_questions.TURN_TWO_RECHECKS, OPT.AI_PROMPTS["questions"][1]),
+                (ai_external.EXTERNAL_CHECKS, ai_external.EXTERNAL_TURN_TWO_RECHECKS, OPT.AI_PROMPTS["external"][1])):
+            self.assertEqual(script_checks, self.numbered(prompt), prompt)
+            self.assertLessEqual(set(rechecks), set(script_checks), prompt)
