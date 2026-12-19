@@ -19,7 +19,7 @@ import roadmap  # noqa: E402
 
 FIXTURE = ROOT / "tests" / "fixtures" / "sample_run"
 EXPECTED, FROZEN = FIXTURE / "expected", FIXTURE / "rules"
-SAMPLE = {"GV.PO-01", "PR.AA-05", "PR.DS-11", "RC.RP-01", "ID.RA-03", "GV.SC-10",
+SAMPLE = {"GV.PO-01", "PR.AA-05", "PR.DS-11", "RC.RP-01", "ID.RA-03", "GV.SC-01", "GV.SC-02", "GV.SC-10",
           "GOVERN 1.3", "GOVERN 4.2", "MANAGE 3.1", "MANAGE 3.2"}
 
 
@@ -80,7 +80,7 @@ class SampleRoadmap(unittest.TestCase):
         # GV.PO-01 is Medium with the minimum target 3 (healthcare, CSF only); GOVERN 1.3 and 4.2 are Medium at level 1
         # (no evidence), target 2. All get steps, and as governance outcomes they are the foundations
         self.assertEqual([[x["id"] for x in roadmap.foundations(self.steps, f)] for f in ("csf", "ai_rmf")],
-                         [["GV.PO-01"], ["GOVERN 1.3", "GOVERN 4.2"]])
+                         [["GV.PO-01", "GV.SC-01"], ["GOVERN 1.3", "GOVERN 4.2"]])
 
     def test_the_roadmap_the_sample_must_give(self):
         got = {}
@@ -94,11 +94,13 @@ class SampleRoadmap(unittest.TestCase):
             ("csf", "ID.RA-03 (External AI)", "Medium"): [(0, 1, "3-6 months"), (1, 2, "6-12 months"),
                                                            (2, 3, "Later (12+ months)")],
             ("csf", "GV.PO-01", "Medium"): [(2, 3, "3-6 months")],
-            ("ai_rmf", "MANAGE 3.1", "High"): [(1, 2, "0-3 months"), (2, 3, "3-6 months")],
+            ("csf", "GV.SC-01", "Medium"): [(2, 3, "3-6 months")],     # rated with its category (GV.SC at 2)
+            ("ai_rmf", "MANAGE 3.1", "High"): [(2, 3, "0-3 months")],
             ("ai_rmf", "GOVERN 1.3", "Medium"): [(1, 2, "3-6 months")],
             ("ai_rmf", "GOVERN 4.2", "Medium"): [(1, 2, "3-6 months")],
             # Medium CSF outcomes aim for 3 (healthcare: the minimum target); AI RMF Medium outcomes keep target 2.
-            # MANAGE 3.1 and GOVERN 1.3 + 4.2 have no evidence, so they count as level 1
+            # GOVERN 1.3 + 4.2 have no evidence, so they count as level 1. GV.SC-02, raised to 3 on its own evidence,
+            # is at its target
         })
 
     def test_no_steps_for_a_level_above_target_or_not_applicable(self):
@@ -107,12 +109,12 @@ class SampleRoadmap(unittest.TestCase):
 
     def test_order_within_a_phase(self):
         first = [s["id"] for s in self.steps if s["phase"] == "0-3"]
-        self.assertEqual(first, ["PR.DS-11", "RC.RP-01", "MANAGE 3.1", "PR.AA-05"])   # largest gap first
+        self.assertEqual(first, ["PR.DS-11", "RC.RP-01", "PR.AA-05", "MANAGE 3.1"])   # largest gap first, then CSF
 
     def test_summary(self):
         counts = roadmap.phase_counts(self.steps, self.rules)
-        self.assertEqual(counts["csf"], {"0-3": 3, "3-6": 4, "6-12": 1, "later": 1})
-        self.assertEqual(counts["ai_rmf"], {"0-3": 1, "3-6": 3, "6-12": 0, "later": 0})
+        self.assertEqual(counts["csf"], {"0-3": 3, "3-6": 5, "6-12": 1, "later": 1})
+        self.assertEqual(counts["ai_rmf"], {"0-3": 1, "3-6": 2, "6-12": 0, "later": 0})
 
     def test_an_external_ai_answer_below_target_gets_its_own_steps(self):
         # ID.RA-03 is at 4 for CSF (no steps) but at 0 for External AI, below its target 3
@@ -155,13 +157,13 @@ class SampleRoadmap(unittest.TestCase):
         p = report.key_points(self.outcomes, self.external, self.rules)
         self.assertEqual(sorted(p), ["check", "external_ai", "top_gaps"])
         self.assertEqual({f: [o["id"] for o in v] for f, v in p["top_gaps"].items()},   # per framework, CSF first
-                         {"csf": ["PR.DS-11", "RC.RP-01", "PR.AA-05", "GV.PO-01"],
+                         {"csf": ["PR.DS-11", "RC.RP-01", "PR.AA-05", "GV.PO-01", "GV.SC-01"],
                           "ai_rmf": ["MANAGE 3.1", "GOVERN 1.3", "GOVERN 4.2"]})
         self.assertEqual(list(p["top_gaps"]), ["csf", "ai_rmf"])
         self.assertEqual([(o["id"], o["ext_level"], o["target"]) for o in p["external_ai"]], [("ID.RA-03", 0, 3)])
         self.assertEqual([(o["id"], o["review"]) for o in p["check"]],      # lowered and level 4 claims, one list
                          [("PR.AA-05", "lowered"), ("PR.DS-11", "lowered"), ("GV.PO-01", "lowered"),
-                          ("ID.RA-03", "level_4_review"), ("MANAGE 3.1", "lowered"), ("GOVERN 1.3", "lowered"),
+                          ("ID.RA-03", "level_4_review"), ("GOVERN 1.3", "lowered"),
                           ("GOVERN 4.2", "lowered")])                       # per framework, High first
 
     def test_heatmap_x_of_y_and_grey_cells(self):
@@ -171,11 +173,12 @@ class SampleRoadmap(unittest.TestCase):
         self.assertEqual([xy[("PR.DS", lvl)] for lvl in range(1, 5)], [(1, 1), (0, 1), (0, 1), (0, 0)])
         self.assertEqual([xy[("ID.RA", lvl)] for lvl in range(1, 5)], [(1, 1), (1, 1), (1, 1), (0, 0)])   # target 3
         self.assertEqual([xy[("RC.RP", lvl)] for lvl in range(1, 5)], [(1, 1), (0, 1), (0, 1), (0, 0)])
-        self.assertEqual([xy[("GV.SC", lvl)] for lvl in range(1, 5)], [(0, 0)] * 4)   # GV.SC-10: Included No
-        self.assertEqual(sum(c["y"] > 0 for c in csf.values()), 15)
+        # GV.SC-01 at 2 (with its category) and GV.SC-02 at 3, both target 3; GV.SC-10: Included No
+        self.assertEqual([xy[("GV.SC", lvl)] for lvl in range(1, 5)], [(2, 2), (2, 2), (1, 2), (0, 0)])
+        self.assertEqual(sum(c["y"] > 0 for c in csf.values()), 18)
         ai = report.heatmap_cells(self.profiles["ai_rmf"])
         self.assertEqual([(ai[("MANAGE 3", lvl)]["x"], ai[("MANAGE 3", lvl)]["y"]) for lvl in range(1, 5)],
-                         [(1, 1), (0, 1), (0, 1), (0, 0)])
+                         [(1, 1), (1, 1), (0, 1), (0, 0)])
         self.assertEqual(sum(c["y"] > 0 for c in ai.values()), 7)
         grey = self.rules["style"]["level_colours"]["none"]
         bands = self.rules["style"]["heatmap_shades"]
@@ -190,16 +193,16 @@ class SampleRoadmap(unittest.TestCase):
         self.assertIn(report.share_colour(*[(c["x"], c["y"]) for k, c in csf.items() if k == ("PR.AA", 1)][0],
                                           csf_colour, self.rules), report.heatmap_svg(self.profiles["csf"], csf, self.rules))
         svg = report.heatmap_svg(self.profiles["csf"], csf, self.rules)
-        self.assertEqual(svg.count('class="cell" '), 15)
-        self.assertEqual(svg.count('class="cell empty"'), 4 * len(self.profiles["csf"]["categories"]) - 15)
+        self.assertEqual(svg.count('class="cell" '), 18)
+        self.assertEqual(svg.count('class="cell empty"'), 4 * len(self.profiles["csf"]["categories"]) - 18)
 
     def test_spider_averages(self):
         values, empty = report.spider_values(self.profiles["csf"], "function")
-        self.assertEqual(values, [("GV", 2.0, 3.0), ("ID", 4.0, 4.0), ("PR", 1.5, 3.0), ("RC", 1.0, 3.0)])
+        self.assertEqual(values, [("GV", 2.3, 3.0), ("ID", 4.0, 4.0), ("PR", 1.5, 3.0), ("RC", 1.0, 3.0)])
         # ID.RA-03 is at 4 with target 3: it counts at its current level, so the target line never falls inside
         self.assertEqual(empty, ["DE", "RS"])
         values, _ = report.spider_values(self.profiles["ai_rmf"], "category")
-        self.assertEqual(values, [("GOVERN 1", 1.0, 2.0), ("GOVERN 4", 1.0, 2.0), ("MANAGE 3", 1.0, 3.0)])
+        self.assertEqual(values, [("GOVERN 1", 1.0, 2.0), ("GOVERN 4", 1.0, 2.0), ("MANAGE 3", 2.0, 3.0)])
 
     def test_spider_in_the_function_colours(self):
         values, empty = report.spider_values(self.profiles["ai_rmf"], "category")
@@ -365,6 +368,70 @@ class Phases(unittest.TestCase):
                                                          "PR.AA-03; PR.AA-04; PR.AA-05; and 2 more"))
 
 
+class Groups(unittest.TestCase):
+    """A roadmap line for the outcomes of one category all rated with it (design section 6b)."""
+    def setUp(self):
+        self.rules = frozen_rules()
+        self.rules["dependencies"] = []
+
+    def quick(self, oid, current=2, target=3, priority="Medium", rated="with_category", row=0):
+        return {**outcome(oid, priority, current, target, row=row), "category": "PR.PS", "rated": rated}
+
+    def sample(self):
+        return [self.quick("PR.PS-02", row=1), self.quick("PR.PS-03", row=2), self.quick("PR.PS-06", row=3),
+                self.quick("PR.PS-01", rated="own", row=0), self.quick("PR.PS-05", current=1, row=4)]
+
+    def test_one_line_for_the_matching_outcomes(self):
+        steps = roadmap.build_roadmap(self.sample(), self.rules, {"PR.PS": "Platform Security"})
+        rows = roadmap.phase_rows(steps, "csf", "3-6")
+        self.assertEqual([r["id"] for r in rows], ["PR.PS-05", "PR.PS-01", "PR.PS (3 outcomes)"])   # gap, then row
+        group = rows[2]["group"]
+        self.assertEqual((group["description"], group["members"]), ("Platform Security",
+                                                                    ["PR.PS-02", "PR.PS-03", "PR.PS-06"]))
+        self.assertEqual(len(rows[2]["steps"]), 1)                     # the shared step, once
+        # PR.PS-05 is rated with the category too but starts lower: its own line
+        self.assertIsNone(next(s for s in steps if s["id"] == "PR.PS-05")["group"])
+
+    def test_two_groups_in_one_category_are_told_apart_by_their_levels(self):
+        steps = roadmap.build_roadmap(self.sample() + [self.quick("PR.PS-04", current=1, row=5)], self.rules)
+        self.assertEqual({s["group"]["id"] for s in steps if s["group"]}, {"PR.PS (3 outcomes) 2 → 3",
+                                                                            "PR.PS (2 outcomes) 1 → 3"})
+
+    def test_one_outcome_alone_is_no_group(self):
+        steps = roadmap.build_roadmap([self.quick("PR.PS-02"), self.quick("PR.PS-03", rated="own", row=1)], self.rules)
+        self.assertEqual([r["id"] for r in roadmap.phase_rows(steps, "csf", "3-6")], ["PR.PS-02", "PR.PS-03"])
+
+    def test_a_group_moves_together(self):
+        self.rules["dependencies"] = [link("PR.PS-03", "PR.AA-01")]
+        steps = roadmap.build_roadmap([self.quick("PR.PS-02", row=1), self.quick("PR.PS-03", row=2),
+                                       outcome("PR.AA-01", "High", 2, 3, row=3)], self.rules)
+        self.assertEqual({s["id"]: s["phase"] for s in steps}, {"PR.PS-02": "0-3", "PR.PS-03": "0-3", "PR.AA-01": "0-3"})
+
+    def test_the_windows(self):
+        steps = roadmap.build_roadmap(self.sample(), self.rules, {"PR.PS": "Platform Security"})
+        plan = report.plan_data("csf", steps, self.rules)
+        g = plan["PR.PS (3 outcomes)"]
+        self.assertEqual(g["outcomes"]["ids"], ["PR.PS-02", "PR.PS-03", "PR.PS-06"])
+        self.assertIn(["", "Also in PR.PS, on their own: PR.PS-01, PR.PS-05"], g["facts"])
+        self.assertEqual([s["title"] for s in g["steps"]], ["Level 2 → 3 (3-6 months)"])
+        self.assertIn("PR.PS-02", plan)                                 # each member keeps its own window
+        own = dict(map(tuple, plan["PR.PS-01"]["facts"]))
+        self.assertEqual(own[""], "Category: PR.PS; the others rated with the category are one step in 3-6 months")
+        html = report.roadmap_html("csf", steps, self.rules)
+        self.assertIn('data-outcome="PR.PS (3 outcomes)"', html)
+        self.assertIn("Platform Security", html)
+        self.assertNotIn('data-outcome="PR.PS-02"', html)
+
+    def test_the_counts(self):
+        outcomes = self.sample()
+        self.assertEqual(roadmap.rated_with(outcomes), (4, 5))
+        self.assertEqual(roadmap.rated_with(outcomes, "PR.AA"), (0, 0))
+        line = report.glance(outcomes, {"csf": {"0-3": 1}}, "csf", self.rules)
+        self.assertTrue(line.endswith("; 4 of 5 outcomes rated with their category"), line)
+        profile = {"outcomes": outcomes}
+        self.assertEqual(report.rated_line(profile, "PR.PS", self.rules), "4 of 5 PR.PS outcomes rated with their category")
+
+
 class Pages(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -408,17 +475,19 @@ class Pages(unittest.TestCase):
 
     def test_framework_pages(self):
         csf = self.pages["csf_report_Sample_self_rated.html"]
-        self.assertEqual(len(re.findall(r'<tr class="pick"[^>]*id="step-', csf)), 9)     # a line per outcome and phase
+        self.assertEqual(len(re.findall(r'<tr class="pick"[^>]*id="step-', csf)), 10)     # a line per outcome and phase
         self.assertEqual(len(re.findall(r'<tr class="pick"[^>]*id="step-',
-                                        self.pages["ai_rmf_report_Sample_self_rated.html"])), 4)
+                                        self.pages["ai_rmf_report_Sample_self_rated.html"])), 3)
         self.assertIn('<dialog id="outcome"', csf)
         data = json.loads(re.search(r'id="report-data">(.*?)</script>', csf, re.S).group(1).replace("<\\/", "</"))
         self.assertEqual(data["cells"]["PR.AA|3"]["label"], "0 of 1")
         self.assertNotIn("GV.SC-10", data["outcomes"])
-        self.assertNotIn("GV.SC|1", data["cells"])
+        self.assertEqual(data["cells"]["GV.SC|1"]["rated"], "1 of 2 GV.SC outcomes rated with their category")
+        self.assertEqual(data["cells"]["PR.AA|1"]["rated"], "")
         plan = data["plan"]["PR.AA-05"]                                         # the window's roadmap part
         self.assertEqual([s["title"] for s in plan["steps"]], ["Level 2 → 3 (0-3 months)"])
-        self.assertEqual(csf.count(plan["nist"][:40]), 1)                       # NIST's text once, in the data
+        self.assertEqual(csf.count(f'"nist": "{plan["nist"][:40]}'), 1)          # NIST's text once in the window data
+        # (the profile's practices may also quote a picked point: "Done: Review logical ...")
 
     def test_refused_without_the_final_profiles(self):
         run_dir = sample_run()

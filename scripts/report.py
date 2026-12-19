@@ -17,13 +17,16 @@ Output:    <run_dir>/report/: hub_<Org>_self_rated.html, csf_report_<Org>_self_r
 Usage: .venv/bin/python ./scripts/report.py <run_dir>
 
 Each page is one self-contained HTML file: the charts are SVG drawn here, the tabs and clicks plain JavaScript, no
-outside library or web font. The hub, what to act on first: the self-rated line, a line per framework at a glance, key points
+outside library or web font. The hub, what to act on first: the self-rated line, a line per framework at a glance (with how many
+outcomes were rated with their category, when any was), key points
 (CSF before AI RMF: top gaps per framework, External AI threats, the levels to check), the roadmap summary, then spider charts (CSF by function, AI RMF
 by category; the average current and target level per spoke, to one decimal, an outcome above its target counted at its
 current level; a spoke with no included outcome is left off and named; in the function colours) and the links. A framework report: the heatmap
-tab (a slice per category, a ring per level, "x of y" per cell) and the roadmap tab (the foundations once, then a line
-per outcome per phase). A line opens the outcome's window (report.js): its steps, what proves them, its path, NIST's
-text and the profile columns. Included No is left out of every chart, count and
+tab (a slice per category, a ring per level, "x of y" per cell; a cell's window also counts the category's outcomes rated
+with it) and the roadmap tab (the foundations once, then a line per outcome per phase; the outcomes of one category
+all rated with it at the same levels and priority share one group line, roadmap.groups). A line opens the outcome's
+window (report.js): its steps, what proves them, its path, NIST's text and the profile columns; a group line's window
+lists its outcomes, each opening its own, and the category's others with their own line. Included No is left out of every chart, count and
 step. Prints counts and paths, never the answers.
 
 Exit 1, writing nothing, if a final profile or profile_data.json is missing ("accept the profiles first"), or a
@@ -130,12 +133,14 @@ def key_points(outcomes: list, external: list, rules: dict) -> dict:
 
 def glance(outcomes: list, counts: dict, framework: str, rules: dict) -> str:
     """One line per framework for the top of the hub: outcomes below target, how many Critical or High, steps in the
-    first phase."""
+    first phase, and how many outcomes were rated with their category (when any was)."""
     rm = rules["pages"]
     mine = [o for o in outcomes if o["framework"] == framework and o["gap"] > 0]
     first = rules["phases"][0]
-    return rm["texts"]["glance"].format(below=len(mine), urgent=sum(o["priority"] in rules["priority_order"][:2] for o in mine),
+    line = rm["texts"]["glance"].format(below=len(mine), urgent=sum(o["priority"] in rules["priority_order"][:2] for o in mine),
                                         first=counts[framework][first["id"]], phase=first["label"])
+    n, total = roadmap.rated_with([o for o in outcomes if o["framework"] == framework])
+    return f'{line}; {rm["texts"]["rated_with"].format(n=n, total=total)}' if n else line
 
 
 # ── SVG ─────────────────────────────────────────────────────────────────────
@@ -328,7 +333,7 @@ def roadmap_html(framework: str, steps: list, rules: dict) -> str:
         if not rows:
             out.append(f'<p class="muted">{esc(texts["no_steps"])}</p>')
         else:
-            lines = [outcome_row(r["id"], r["outcome"], [
+            lines = [outcome_row(r["id"], r["group"] or r["outcome"], [
                 ("", esc(levels(r["steps"], texts))), ("", badge(r["outcome"]["priority"], rules)),
                 ("", esc(r["steps"][0]["content"]["owner"] or texts["not_named"]))], rules, step_anchor(r["steps"][0]))
                 for r in rows]
@@ -373,11 +378,20 @@ def plan_data(framework: str, steps: list, rules: dict) -> dict:
     labels = texts["step_labels"]
     phase_label = rm["phase_labels"]
     revisit = {f["id"]: f for f in roadmap.foundations(steps, framework)}
+    grouped = roadmap.in_group(steps, framework)
     out = {}
     for s in steps:
         if s["framework"] != framework:
             continue
         o, c = s["outcome"], s["content"]
+        g = s.get("group")
+        if g and s["id"] == g["members"][0]:
+            group_entry(out, s, steps, rules)
+        elif not g and o["category"] in grouped and s["id"] not in out and "outcome_id" not in o:
+            first = grouped[o["category"]]
+            extra = texts["in_group"].format(category=o["category"], phase=phase_label[first["phase"]])
+        else:
+            extra = ""
         entry = out.get(s["id"])
         if entry is None:
             path = s.get("path", {})
@@ -386,7 +400,8 @@ def plan_data(framework: str, steps: list, rules: dict) -> dict:
                      (labels["why"], "\n".join(why.get("why", []))),
                      (labels["owner"], c["owner"] or texts["not_named"]),
                      (labels["references"], c["references"]), (labels["notes"], window_notes(o["notes"], why)),
-                     (labels["needed_by"], path.get("needed_by", "")), (labels["improves"], path.get("improves", ""))]
+                     (labels["needed_by"], path.get("needed_by", "")), (labels["improves"], path.get("improves", "")),
+                     (labels["category"], extra)]
             if s["id"] in revisit:
                 f = revisit[s["id"]]
                 ids = list(dict.fromkeys(f["revisited_by"]))
@@ -406,6 +421,32 @@ def plan_data(framework: str, steps: list, rules: dict) -> dict:
     return out
 
 
+def group_entry(out: dict, s: dict, steps: list, rules: dict) -> None:
+    """The window of a group line (roadmap.groups), built once from its first member's steps: the category's
+    priority and why, owner, its steps, the outcomes it covers (each opens its own window) and the category's
+    outcomes with their own line ("Also in ..., on their own")."""
+    rm, texts = rules["pages"], rules["pages"]["texts"]
+    labels, g, o = texts["step_labels"], s["group"], s["outcome"]
+    why = o.get("priority_detail") or {}
+    alone = {t["id"]: t["outcome"]["row"] for t in steps if t["framework"] == s["framework"] and not t.get("group")
+             and t["outcome"]["category"] == g["category"] and "outcome_id" not in t["outcome"]}
+    alone = sorted(alone, key=alone.get)                     # profile order
+    facts = [(labels["priority"], "\n".join(x for x in (why.get("line") or o["priority"], why.get("simple")) if x)),
+             (labels["why"], "\n".join(why.get("why", []))),
+             (labels["owner"], s["content"]["owner"] or texts["not_named"]),
+             (labels["category"], texts["group_others"].format(category=g["category"], ids=", ".join(alone)) if alone else "")]
+    mine = sorted((t for t in steps if t["id"] == s["id"]), key=lambda t: t["to"])
+    out[g["id"]] = {"title": g["id"], "description": g["description"], "priority": o["priority"],
+                    "facts": [list(x) for x in facts if x[1]], "nist": "", "systems": None,
+                    "outcomes": {"title": texts["group_outcomes"], "ids": g["members"]},
+                    "steps": [{"title": texts["modal_step"].format(**{"from": t["from"], "to": t["to"],
+                                                                     "phase": rm["phase_labels"][t["phase"]]}),
+                               "lines": [list(x) for x in ((labels["todo"], t["content"]["requires"]),
+                                                           (labels["proves"], t["content"]["proves"]),
+                                                           (labels["builds_on"], t.get("path", {}).get("builds_on", "")))
+                                         if x[1]]} for t in mine]}
+
+
 def page_data(profile: dict, cells: dict, plan: dict, rules: dict) -> str:
     texts = rules["pages"]["texts"]
     data = {
@@ -414,6 +455,7 @@ def page_data(profile: dict, cells: dict, plan: dict, rules: dict) -> str:
         "cells": {f"{cat}|{lvl}": {
             "title": texts["cell_title"].format(category=cat, level=lvl),
             "label": texts["cell"].format(x=c["x"], y=c["y"]),
+            "rated": rated_line(profile, cat, rules),
             "subs": [{"id": o["id"], "current": o["current"], "target": o["target"], "gap": o["gap"],
                       "priority": o["priority"], "there": o["current"] >= lvl} for o in c["subs"]],
         } for (cat, lvl), c in cells.items() if c["y"]},
@@ -422,6 +464,12 @@ def page_data(profile: dict, cells: dict, plan: dict, rules: dict) -> str:
         "plan": plan,
     }
     return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+
+
+def rated_line(profile: dict, category: str, rules: dict) -> str:
+    """The heatmap cell window's count of the category's outcomes rated with their category; empty when none was."""
+    n, total = roadmap.rated_with(profile["outcomes"], category)
+    return rules["pages"]["texts"]["rated_with_category"].format(n=n, total=total, category=category) if n else ""
 
 
 def no_usage_note(data: dict, rules: dict) -> str:
@@ -518,7 +566,8 @@ def make_report(run_dir, rules: dict) -> dict:
     profiles = {f: roadmap.read_profile(paths[f], f, rules, data) for f in FRAMEWORKS}
     outcomes = [o for f in FRAMEWORKS for o in profiles[f]["outcomes"]]
     external = roadmap.external_outcomes(profiles["csf"], data, rules)
-    steps = roadmap.build_roadmap(outcomes + external, rules)
+    categories = {c["id"]: c["description"] for f in FRAMEWORKS for c in profiles[f]["categories"]}
+    steps = roadmap.build_roadmap(outcomes + external, rules, categories)
     counts = roadmap.phase_counts(steps, rules)
     points = key_points(outcomes, external, rules)
 

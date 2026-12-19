@@ -61,7 +61,7 @@
     "spider_columns": ["Spoke", "Current", "Target"],
     "summary_columns": ["Framework", "Steps"],
     "no_steps": "No steps in this phase.",
-    "step_labels": {"priority": "Priority", "why": "Why this priority", "owner": "Owner", "todo": "What to do", "proves": "What proves it", "references": "References", "notes": "Notes", "builds_on": "Builds on", "needed_by": "Needed by", "improves": "Improves", "foundation_for": "Foundation for"},
+    "step_labels": {"priority": "Priority", "why": "Why this priority", "owner": "Owner", "todo": "What to do", "proves": "What proves it", "references": "References", "notes": "Notes", "builds_on": "Builds on", "needed_by": "Needed by", "improves": "Improves", "foundation_for": "Foundation for", "category": ""},
     "builds_on_item": "{id} (level {from} to {to}, {phase})",
     "and_more": "and {n} more"
   }
