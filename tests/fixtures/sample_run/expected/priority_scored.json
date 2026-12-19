@@ -1,0 +1,83 @@
+{
+ "usages": [
+  "Invoice scanning (vendor) - reads supplier invoices into finance",
+  "Patient triage chatbot (vendor) - suggests urgency from patients' answers"
+ ],
+ "outcomes": {
+  "GV.PO-01": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If there is no agreed security policy, staff decide for themselves what they put into AI tools and what AI may do with the personal, payment or health data you hold.",
+   "usages": []
+  },
+  "GV.SC-01": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If suppliers are not checked for security, their AI features and the AI tools you connect can reach the personal, payment or health data you hold and your day-to-day work unchecked.",
+   "usages": []
+  },
+  "GV.SC-02": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If suppliers are not checked for security, their AI features and the AI tools you connect can reach the personal, payment or health data you hold and your day-to-day work unchecked.",
+   "usages": []
+  },
+  "GV.SC-10": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If suppliers are not checked for security, their AI features and the AI tools you connect can reach the personal, payment or health data you hold and your day-to-day work unchecked.",
+   "usages": []
+  },
+  "ID.RA-03": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If risks are not reassessed for AI, cheap AI-made phishing, deepfakes and automated probing are still rated as the rare threats they used to be.",
+   "usages": []
+  },
+  "PR.AA-05": {
+   "priority": "High",
+   "target": 3,
+   "line": "If access is not controlled and reviewed, a stolen account, a faked identity or an AI agent with too much access can reach the personal, payment or health data you hold and your systems directly.",
+   "usages": []
+  },
+  "PR.DS-11": {
+   "priority": "High",
+   "target": 3,
+   "line": "If the personal, payment or health data you hold is not protected where it is stored, sent and used, it can be leaked to attackers or pasted into AI tools, and a leak cannot be undone.",
+   "usages": []
+  },
+  "RC.RP-01": {
+   "priority": "High",
+   "target": 3,
+   "line": "If recovery is not carried out to a plan, your day-to-day work stays down longer and data may not come back, for example after ransomware.",
+   "usages": []
+  },
+  "GOVERN 1.3": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If there are no agreed AI policies, legal checks and inventory of AI in use, AI is used without the rules that keep it safe.",
+   "usages": [
+    "Patient triage chatbot (vendor) - suggests urgency from patients' answers",
+    "Patient triage chatbot (vendor) - suggests urgency from patients' answers"
+   ]
+  },
+  "GOVERN 4.2": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If teams are not encouraged to test, question and report AI problems, risks stay hidden until they cause harm.",
+   "usages": [
+    "Patient triage chatbot (vendor) - suggests urgency from patients' answers",
+    "Patient triage chatbot (vendor) - suggests urgency from patients' answers"
+   ]
+  },
+  "MANAGE 3.1": {
+   "priority": "High",
+   "target": 3,
+   "line": "If third-party AI and pre-trained models are not watched after you adopt them, their changes and failures reach the personal, payment or health data you hold and your customers unnoticed.",
+   "usages": [
+    "Patient triage chatbot (vendor) - suggests urgency from patients' answers",
+    "Patient triage chatbot (vendor) - suggests urgency from patients' answers"
+   ]
+  }
+ }
+}

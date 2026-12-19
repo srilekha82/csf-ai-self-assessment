@@ -91,4 +91,4 @@ both reports and copies of the profiles). File by file: [Making a questionnaire]
 - `templates/report/`: the report pages' HTML layouts, style and script.
 - `tests/fixtures/`: inputs for the unit tests, including a frozen copy of the AI rules (`fixtures/ai/`), a sample
   SoA, and a sample run (`fixtures/sample_run/`: its run folder, the frozen scoring and report rules, and the expected
-  profiles).
+  profiles, profile data, score note and `priority_scored.json`).
