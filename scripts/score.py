@@ -14,7 +14,7 @@ Input:     <run_dir>/filled_questionnaire_<Org>.xlsx (check_answers.py; its CSF,
            (prefill.py); the ISO 27001 crosswalk, and PCI DSS if the client holds it (data/csf/crosswalks/); the
            profile templates (templates/); data/common/scoring_rules.json, profile_sheets.json, exposure_rules.json,
            data/csf/category_profiles.json, data/ai/category_profiles.json (priority.py), data/common/report_style.json
-           (review_fills), data/ai/ai_systems_sheet.json, data/ai/ai_areas.json (each area's AI threat, for the
+           (review_fills), data/ai/ai_usage_rules.json, data/ai/ai_areas.json (each area's AI threat, for the
            report's window)
 Output:    <run_dir>/csf_profile_<Org>_self_rated_draft.xlsx, ai_rmf_profile_<Org>_self_rated_draft.xlsx,
            profile_data_draft.json (for each outcome the values the reports read: owner, what to do, proof,
@@ -62,7 +62,7 @@ import openpyxl
 from openpyxl.styles import PatternFill
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (QUESTIONNAIRE_LAYOUT, AI_AREAS, AI_SYSTEMS_SHEET, CATEGORY_PROFILES, CSF_CROSSWALKS,  # noqa: E402
+from config import (QUESTIONNAIRE_LAYOUT, AI_AREAS, AI_USAGE_RULES, CATEGORY_PROFILES, CSF_CROSSWALKS,  # noqa: E402
                     EXPOSURE_RULES, PROFILE_SHEETS, PROFILE_TEMPLATES, PROFILE_WORDING, REPORT_STYLE, SCORING_RULES,
                     run_file)
 from cells import put_text, run_folder, text  # noqa: E402
@@ -71,7 +71,7 @@ import audit  # noqa: E402
 import priority as P  # noqa: E402
 
 AREAS = AI_AREAS
-SYSTEMS_SHEET = AI_SYSTEMS_SHEET
+SYSTEMS_SHEET = AI_USAGE_RULES
 CROSSWALKS = CSF_CROSSWALKS
 PROFILES = {"csf": "csf_profile", "ai": "ai_rmf_profile"}   # score.py's profile keys -> config.py's (RUN_FILES)
 SHEETS = QUESTIONNAIRE_LAYOUT["sheets"]
@@ -535,7 +535,7 @@ def main(argv=None):
     if named != run_dir.name:
         ev.fail(f"[score] ERROR: {book.name} is not this run's questionnaire (its Run sheet names "
                 f"{named!r}, not {run_dir.name!r}). Nothing written.")
-    bad = sum(text(r.get(STATUS)) not in TEXT["status_values"]
+    bad = sum(text(r.get(STATUS)) not in QUESTIONNAIRE_LAYOUT["status_values"]
               for t in SHEETS.values() for r in read_sheet(wb, t).values())
     if bad:
         ev.fail(f"[score] ERROR: {bad} rows of {book.name} have no valid Status: check the answers first (check_answers.py; /score runs it). "

@@ -59,10 +59,10 @@ SAMPLE_PRIORITIES = {
 def frozen():
     """Point score.py and priority.py at the frozen rules."""
     score.SCORING_RULES, score.REPORT_STYLE = RULES / "scoring_rules.json", RULES / "report_style.json"
-    score.SYSTEMS_SHEET = AI / "ai_systems_sheet.json"
+    score.SYSTEMS_SHEET = AI / "ai_usage_rules.json"
     score.PROFILE_WORDING, score.EXPOSURE_RULES = RULES / "profile_sheets.json", RULES / "exposure_rules.json"
     priority.SCORING_RULES, priority.PROFILE_WORDING = RULES / "scoring_rules.json", RULES / "profile_sheets.json"
-    priority.EXPOSURE_RULES, priority.AI_SYSTEMS_SHEET = RULES / "exposure_rules.json", AI / "ai_systems_sheet.json"
+    priority.EXPOSURE_RULES, priority.AI_USAGE_RULES = RULES / "exposure_rules.json", AI / "ai_usage_rules.json"
     priority.CATEGORY_PROFILES = score.CATEGORY_PROFILES = {"csf": RULES / "csf_category_profiles.json",
                                                             "ai_rmf": RULES / "ai_category_profiles.json"}
 

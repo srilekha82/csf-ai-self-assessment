@@ -192,6 +192,7 @@ def ask_intake() -> list:
 def run_questionnaire(run_dir: Path) -> None:
     q = run_file(run_dir, "questionnaire")
     script("check_bank_age.py", "--run", run_dir)
+    script("priority_intake.py", run_dir)
     script("compute_scope.py", run_dir)
     for fw, rows in (("csf", "csf_rows"), ("ai", "ai_rows"), ("external", "external_rows")):
         script("pick_questions.py", run_dir, "--framework", fw)
