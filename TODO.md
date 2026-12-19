@@ -28,3 +28,5 @@ official assessment); the stages; a worked example (kept in the wiki's AI RMF mo
   across reruns.
 - Unit tests for each `compute_scope.py` state (today tested end to end through `tests/check_picks.py`).
 - Store review reasons in the AI banks as a list per question instead of one joined text.
+- A small local model that reads free-text Evidence, advisory only: it flags a line for a person (for example "sounds
+  like a record: add it to the Documents sheet") and never changes a level. Scoring counts only Document IDs.
