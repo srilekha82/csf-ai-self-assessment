@@ -214,6 +214,7 @@ class SampleRun(unittest.TestCase):
         self.edit("CSF Questionnaire", "RC.RP-01", {
             "Status": S[2], DONE_BY: "A tool automatically", HOW_OFTEN: "At every change or event", WHAT: "All",
             EVIDENCE: "D09, playbook on the wiki"})
+        self.edit("Documents", "D09", {"Have it?": "Yes"})             # a blank Have it? would not count
         self.assertEqual(run_score(self.run_dir)[0], 0)
         get = lambda col: self.profile(CSF_DRAFT, CSF_SHEET, "RC.RP-01", col)  # noqa: E731
         self.assertEqual((get(5), get(6), get(13)), ("High", 2, 3))

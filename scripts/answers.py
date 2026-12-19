@@ -18,8 +18,8 @@ A quick line under a Not applicable category row is Not applicable unless it say
 
 Level checks (evidence_lowering), each from its from_level, a failing one keeping the level below it:
   no_process   Done by and How often, and on a full or External AI row (points_on) What you do;
-  no_evidence  a written document (policy, procedure or plan) by ID, held (Have it? Yes or Partly: an ID marked No
-               does not count; a blank Have it? counts, since naming it in Evidence says it is held), or any text
+  no_evidence  a written document (policy, procedure or plan) by ID, held (Have it? one of evidence_lowering held:
+               Yes or Partly; an ID marked No or left blank does not count), or any text
                besides IDs (free_text_counts: a statement, as before IDs; a document of the client's own whose Kind
                is blank counts the same way);
   no_record    the same for a record;
@@ -146,20 +146,20 @@ def documents_sheet(wb) -> dict:
     return out
 
 
-def evidence(value: str, docs: dict) -> dict:
+def evidence(value: str, docs: dict, held=("yes", "partly")) -> dict:
     """What an Evidence cell shows: {written, record (bool: one counts), free_text, unknown (IDs not on the Documents
-    sheet), not_held (IDs marked No), ids (the ones that count)}."""
+    sheet), not_held (IDs whose Have it? is not one of held: No, or left blank), ids (the ones that count)}."""
     ids = documents.ids_in(value)
     rest = documents.ID_IN_TEXT.sub("", text(value).upper())
     free = bool(re.search(r"[A-Z0-9]", rest))
     unknown = [i for i in ids if i not in docs]
-    not_held = [i for i in ids if i in docs and docs[i]["have"] == "no"]
-    held = [i for i in ids if i in docs and docs[i]["have"] != "no"]
-    kinds = [docs[i]["kind"] for i in held]
+    not_held = [i for i in ids if i in docs and docs[i]["have"] not in held]
+    counted = [i for i in ids if i in docs and docs[i]["have"] in held]
+    kinds = [docs[i]["kind"] for i in counted]
     unsure = any(k is None for k in kinds)        # a document of the client's own with no Kind: as free text
     return {"written": any(documents.is_written(k) for k in kinds) or free or unsure,
             "record": any(documents.is_record(k) for k in kinds) or free or unsure,
-            "free_text": free, "unknown": unknown, "not_held": not_held, "ids": held}
+            "free_text": free, "unknown": unknown, "not_held": not_held, "ids": counted}
 
 
 def bad_points(value: str, points: int) -> bool:
@@ -180,8 +180,8 @@ def check(line: dict, cells: dict, docs: dict, scoring: dict | None = None, soa_
     if status == NA:
         return {"na": True, "claimed": None, "level": None, "fails": [], "missing": [], "evidence": None}
     claimed = level(status) if status in LAYOUT["status_values"] else None
-    ev = evidence(cells["evidence"], docs)
     checks = scoring["evidence_lowering"]
+    ev = evidence(cells["evidence"], docs, checks["no_evidence"].get("held", ("yes", "partly")))
     points_on = line["kind"] in checks["no_process"]["points_on"] and line["points"] > 0
     failed = {
         "no_process": any(not cells[k] for k in checks["no_process"]["needs"]) or (points_on and not cells["what_you_do"]),

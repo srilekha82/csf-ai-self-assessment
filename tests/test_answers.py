@@ -80,6 +80,12 @@ class Levels(unittest.TestCase):
         ev = A.evidence("D01, D77 and the wiki", DOCS)
         self.assertEqual((ev["unknown"], ev["ids"], ev["free_text"]), (["D77"], ["D01"], True))
 
+    def test_a_blank_have_it_does_not_count(self):
+        docs = {**DOCS, "D03": {"kind": "policy", "have": None, "title": ""}}
+        ev = A.evidence("D03", docs)
+        self.assertEqual((ev["written"], ev["not_held"], ev["ids"]), (False, ["D03"], []))
+        self.assertEqual(A.evidence("R01", DOCS)["ids"], ["R01"])                    # Partly counts
+
     def test_what_you_do(self):
         self.assertFalse(A.bad_points("1, 3", 3))
         self.assertFalse(A.bad_points("all", 3))

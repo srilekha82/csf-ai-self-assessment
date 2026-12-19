@@ -23,7 +23,7 @@ category row's cells for its blanks; one set higher is checked on its own cells 
 | No team | From 3: Who does it blank |
 | No set schedule | At 3 or 4 with How often "No set schedule": scored as 2 |
 | Unknown document | An ID in Evidence that is not on the Documents sheet |
-| Document not held | An ID marked No in Have it? (it does not count; Partly and blank do) |
+| Document not held | An ID marked No, or left blank, in Have it? (it does not count; Yes and Partly do) |
 | No reason | Not applicable and the Note blank |
 | Marked higher than its category | A quick line set above its category row without its own cells |
 | Rose to High or Critical | A quick line whose priority with the AI usage sheet (as scoring will set it) is High or Critical, though it was asked with its category: answer it on its own line. Comparing `priority_intake.json` with the priority worked out now, in memory |
