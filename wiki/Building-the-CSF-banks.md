@@ -1,7 +1,8 @@
 # Building the CSF banks
 
 Covers: `.claude/commands/build-csf-bank.md`, `scripts/parse_csf_source.py`, `scripts/extract_cset_candidates.py`,
-`scripts/build_csf_bank.py`, `scripts/check_freshness.py` (`--csf`), `data/csf/source/csf2.xlsx`
+`scripts/build_csf_bank.py`, `scripts/check_freshness.py` (`--csf`), `data/csf/source/csf2.xlsx`, `data/csf/banks/`,
+`data/csf/bank_build/`
 
 For the maintainer: rebuilding the six CSF banks from NIST's file and CSET. Scripts only, no agent. Run
 `/build-csf-bank`. Where the questions come from and why: [CSF track](CSF-track.md).
