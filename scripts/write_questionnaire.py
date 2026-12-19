@@ -3,7 +3,8 @@ Writes the picked rows into the questionnaire workbook, laid out by row kind, th
 
 Why:       the client answers in Excel, in one session. Filling a fixed template (its layout edited in Excel, not in
            code) gives every client the same workbook. Low and Medium outcomes are asked once per category, so the
-           required part stays within the limit of questionnaire_layout.json row_kinds (100 items).
+           required part stays within the limit of questionnaire_layout.json row_kinds max_required_items (100); a
+           workbook over it is refused, not written (the limit is pinned per typical client by tests/check_picks.py).
 Called by: /csf-questionnaire and /ai-questionnaire (last steps), or from the shell
 Input:     <run_dir>/csf_rows.json, ai_rows.json or external_rows.json (pick_questions.py); <run_dir>/priority_intake.json
            (priority_intake.py: each outcome's priority and Why it matters line, from the intake only); the run
@@ -43,7 +44,8 @@ folder's name, so checking and scoring refuse a workbook from another run.
 The AI usage sheet is shown only when the inventory question (GOVERN 1.6) is asked. Its first row is a worked example
 in grey; then one starter row per AI usage area the intake ticked, with only Area filled, in light blue.
 
-Exit 1, writing nothing, if the run folder has no priority_intake.json (logged in its audit.jsonl).
+Exit 1, writing nothing, if the run folder has no priority_intake.json, or if the workbook's required items (every
+question sheet so far) would be over the limit; both logged in its audit.jsonl.
 """
 import argparse
 import json
@@ -448,7 +450,8 @@ def main():
     if priorities is None:
         ev.fail(f"[write_questionnaire] ERROR: no {run_file(outpath.parent, 'priority_intake').name} in the run "
                 f"folder: run priority_intake.py first. Nothing written.")
-    if not outpath.is_file():
+    new_book = not outpath.is_file()
+    if new_book:
         shutil.copyfile(QUESTIONNAIRE_TEMPLATE, outpath)
     wb = openpyxl.load_workbook(outpath)
     sheet = FRAMEWORKS[args.framework]["sheet"]
@@ -463,13 +466,16 @@ def main():
     line += f"; {fill_documents(wb)} usual documents"
     fill_readme(wb, outpath.parent, args.framework, rows)
     fill_run(wb, outpath.parent)
-    total = required_items(wb)
+    total, limit = required_items(wb), KINDS["max_required_items"]
+    if total > limit:
+        if new_book:
+            outpath.unlink()
+        ev.fail(f"[write_questionnaire] ERROR: the workbook would hold {total} required items, over the limit of "
+                f"{limit} (questionnaire_layout.json row_kinds max_required_items). The row-kind rules or the banks "
+                f"need a change for this client; nothing written.")
+    line += f"; the workbook {total} of {limit} required items"
     wb.save(outpath)
     print(f"[write_questionnaire] {line} → {outpath}")
-    print(f"[write_questionnaire] Required items in the workbook: {total} (limit {KINDS['max_required_items']})")
-    if total > KINDS["max_required_items"]:
-        print(f"[write_questionnaire] WARNING: over the limit of {KINDS['max_required_items']} required items "
-              f"(questionnaire_layout.json row_kinds).")
     ev.finish(inputs=[args.rows, QUESTIONNAIRE_TEMPLATE, run_file(outpath.parent, "priority_intake")],
               outputs=[outpath], detail=line)
 

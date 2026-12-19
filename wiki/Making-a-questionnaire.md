@@ -54,7 +54,7 @@ Each step's detail is in the file it links to.
 | CSF rows | One row per CSF subcategory from the sector's bank | [`pick_questions.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/pick_questions.py) `--framework csf` |
 | AI RMF rows | One row per AI RMF subcategory the client's role and AI areas call for | `pick_questions.py --framework ai` |
 | External AI rows | Every reviewed External AI subcategory, one row each | `pick_questions.py --framework external` |
-| Write | Each sheet into the workbook: lines laid out by kind (full, category, quick, short), the Priority column, the usual documents (`documents.py`) and the Documents sheet; the AI usage sheet's starter rows; the Read me and hidden Run sheet every time. Prints the required items and the limit (100), with a warning above it. Stops if `priority_intake.json` is missing | [`write_questionnaire.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/write_questionnaire.py) |
+| Write | Each sheet into the workbook: lines laid out by kind (full, category, quick, short), the Priority column, the usual documents (`documents.py`) and the Documents sheet; the AI usage sheet's starter rows; the Read me and hidden Run sheet every time. Its summary line gives the workbook's required items and the limit (100). Stops, writing nothing and logging it, if `priority_intake.json` is missing or the workbook would be over the limit | [`write_questionnaire.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/write_questionnaire.py) |
 
 The command files hold the exact calls:
 [`/generate-questions`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/.claude/commands/generate-questions.md),

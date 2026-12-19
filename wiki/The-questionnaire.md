@@ -94,8 +94,8 @@ intake and the AI usage sheet ([Scoring](Scoring.md#priority-and-target)).
   ("going up must be shown"). A quick line belongs to the category row of its category id
   (`questionnaire_layout.json` `row_kinds` `category_of`: PR.DS-01 to "PR.DS overall", GOVERN 1.2 to "GOVERN 1
   overall"), not to the row above it, so sorting the sheet changes nothing. Required items are the full, category, short and External AI rows: at most 100
-  (`max_required_items`); `write_questionnaire.py` prints the count, and `tests/check_picks.py` pins the kinds per
-  typical client.
+  (`max_required_items`); `write_questionnaire.py` gives the count and refuses a workbook over it (nothing written),
+  and `tests/check_picks.py` pins the kinds per typical client.
 - **One line per subcategory, one answer.** Four fixed pairs are joined into one row (GOVERN 1.3 + 4.2, GOVERN 5.1 +
   5.2, MAP 1.5 + 1.3, MAP 5.1 + 3.2); the Subcategory column shows both ids.
 - **Question:** CSF, CSET's own CSF 2.0 question; AI RMF, one core question per role (uses, builds, both; GOVERN

@@ -355,6 +355,19 @@ class Workbook(unittest.TestCase):
         self.assertEqual(wb["CSF Questionnaire"].max_row, 3)
         self.assertEqual(wb["Run"].sheet_state, "veryHidden")             # the run and banks used, for Stage 2
 
+    def test_over_the_required_items_limit_writes_nothing_and_is_audited(self):
+        csf, out = self.tmp / "csf.json", run_file(self.tmp, "questionnaire")
+        csf.write_text(json.dumps(self.rows("GV", "GV.RM-01", "Is risk managed?")
+                                  + self.rows("PR", "PR.AA-05", "Are sign-ins limited?")), encoding="utf-8")
+        self.addCleanup(WQ.KINDS.__setitem__, "max_required_items", WQ.KINDS["max_required_items"])
+        WQ.KINDS["max_required_items"] = 1                                  # two full rows: one too many
+        with self.assertRaises(SystemExit):
+            self.write("csf", csf, out)
+        self.assertFalse(out.exists())                                     # the template copy is removed too
+        log = [json.loads(line) for line in (self.tmp / "audit.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual((log[-1]["step"], log[-1]["status"]), ("write_questionnaire", "error"))
+        self.assertIn("over the limit of 1", log[-1]["detail"])
+
     def test_no_priority_file_writes_nothing_and_is_audited(self):
         tmp = Path(tempfile.mkdtemp())
         csf, out = tmp / "csf.json", run_file(tmp, "questionnaire")
