@@ -1,5 +1,6 @@
 {
-  "description": "How much to ask per CSF subcategory, read by compute_scope.py. function_order: the order of the CSF functions. function_states and states: each subcategory's state (GOVERN, no certification, no related control, related controls of a certification held) and the hidden question type and confidence it gets. frames: the fallback question and evidence line for a subcategory the bank has no question for. soa: the ISO 27001 controls an SoA may list.",
+  "description": "How much to ask per CSF subcategory, read by compute_scope.py (and confidence_labels by pick_questions.py: the hidden Confidence column's words for each confidence). function_order: the order of the CSF functions. function_states and states: each subcategory's state (GOVERN, no certification, no related control, related controls of a certification held) and the hidden question type and confidence it gets. frames: the fallback question and evidence line for a subcategory the bank has no question for. soa: the ISO 27001 controls an SoA may list.",
+  "confidence_labels": {"low": "LOW — assessor verification required", "high": "High"},
   "function_order": ["GV", "ID", "PR", "DE", "RS", "RC"],
   "frames": {
     "fallback_question": "How does your organisation address: {outcome}? Who owns this?",

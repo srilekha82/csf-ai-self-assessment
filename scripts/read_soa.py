@@ -45,7 +45,8 @@ from config import PREFILL_RULES, REPO_ROOT, SCOPE_RULES, SOA_TEMPLATE, run_file
 import audit  # noqa: E402
 import documents  # noqa: E402
 
-RULES = json.loads(PREFILL_RULES.read_text(encoding="utf-8"))["soa"]
+_PREFILL = json.loads(PREFILL_RULES.read_text(encoding="utf-8"))
+RULES, T = _PREFILL["soa"], _PREFILL["soa_texts"]
 FIELDS = list(RULES["columns"])          # control, applicable, reason, status, how, owner, evidence
 HEADER_ROWS = 10                         # where a header row is looked for
 ANNEX_A = re.compile(r"^(?:A\.?\s*)?([5-8])\.(\d{1,2})$", re.IGNORECASE)
@@ -88,11 +89,11 @@ def read_id(value, annex: set, clauses: set) -> tuple[str | None, str]:
         cid = control_id(text, annex, clauses)
         alt = control_id(text + "0", annex, clauses) if re.fullmatch(r"\d\.\d", text) else None
         if cid and alt:
-            return None, f"{value} is a number in Excel: it could be {text} or {text}0"
-        return (cid, "") if cid else (None, f"{value}: not an ISO 27001:2022 control")
+            return None, T["number_two_controls"].format(value=value, text=text)
+        return (cid, "") if cid else (None, T["not_a_control"].format(value=value))
     m = ID_IN_TEXT.match(str(value))
     cid = control_id(m.group(1), annex, clauses) if m else None
-    return (cid, "") if cid else (None, f"{str(value)[:40]!r}: not an ISO 27001:2022 control")
+    return (cid, "") if cid else (None, T["not_a_control"].format(value=repr(str(value)[:40])))
 
 
 # --- step 1: every format becomes tables (name, rows of cells) -------------------------------------------------------
@@ -100,7 +101,7 @@ def read_id(value, annex: set, clauses: set) -> tuple[str | None, str]:
 def excel_tables(path: Path) -> list[tuple[str, list[list]]]:
     wb = openpyxl.load_workbook(path, data_only=True)
     sheets = sorted(wb.worksheets, key=lambda ws: ws.title != RULES["sheet"])     # our template's sheet first
-    return [(f"sheet '{ws.title}'", [list(r) for r in ws.iter_rows(values_only=True)]) for ws in sheets]
+    return [(T["tables"]["sheet"].format(title=ws.title), [list(r) for r in ws.iter_rows(values_only=True)]) for ws in sheets]
 
 
 def csv_tables(path: Path) -> list[tuple[str, list[list]]]:
@@ -109,12 +110,12 @@ def csv_tables(path: Path) -> list[tuple[str, list[list]]]:
         dialect = csv.Sniffer().sniff(text[:4096], delimiters=",;\t") if text.strip() else csv.excel
     except csv.Error:                                   # no clear delimiter: read it as a plain comma-separated file
         dialect = csv.excel
-    return [("the CSV file", list(csv.reader(text.splitlines(), dialect)))]
+    return [(T["tables"]["csv"], list(csv.reader(text.splitlines(), dialect)))]
 
 
 def word_tables(path: Path) -> list[tuple[str, list[list]]]:
     import docx                                          # python-docx, only needed for Word files
-    return [(f"Word table {n}", [[cell.text for cell in row.cells] for row in table.rows])
+    return [(T["tables"]["word"].format(n=n), [[cell.text for cell in row.cells] for row in table.rows])
             for n, table in enumerate(docx.Document(str(path)).tables, 1)]
 
 
@@ -158,11 +159,12 @@ def table_controls(name: str, rows: list[list], annex: set, clauses: set) -> tup
         return None
     header, cols, ticks = found
     heads = [str(h).strip() if h is not None else "" for h in rows[header]]
-    if name == f"sheet '{RULES['sheet']}'" and heads[:len(FIELDS)] == list(RULES["columns"].values()):
-        how = "our SoA template"
+    if name == T["tables"]["sheet"].format(title=RULES["sheet"]) and heads[:len(FIELDS)] == list(RULES["columns"].values()):
+        how = T["our_template"]
     else:
-        how = f"{name}, header row {header + 1}, columns: " + ", ".join(
-            [f"{f} = '{heads[c]}'" for f, c in cols.items()] + [f"tick '{heads[c]}'" for c in ticks])
+        how = T["layout"].format(table=name, row=header + 1, columns=", ".join(
+            [T["layout_column"].format(field=f, header=heads[c]) for f, c in cols.items()]
+            + [T["layout_tick"].format(header=heads[c]) for c in ticks]))
     yes_no = {True: RULES["yes_words"], False: RULES["no_words"]}
     tick_words = set(map(norm, RULES["tick_words"]))
     controls, skipped = [], []
@@ -174,7 +176,7 @@ def table_controls(name: str, rows: list[list], annex: set, clauses: set) -> tup
             continue                        # nothing filled in (the template lists every control): not read
         cid, problem = read_id(cell(cols["control"]), annex, clauses)
         if problem:
-            skipped.append(f"{name} row {i}: {problem}")
+            skipped.append(T["skipped"].format(where=T["row"].format(table=name, row=i), problem=problem))
         if not cid:
             continue
         applicable = read_value(text["applicable"], yes_no) if text["applicable"] else None
@@ -183,7 +185,7 @@ def table_controls(name: str, rows: list[list], annex: set, clauses: set) -> tup
             applicable, text["applicable"] = ticked["applicable"] == "Yes", ticked["applicable"]
         if "status" in ticked and text["status"] is None:
             status = text["status"] = ticked["status"]
-        controls.append({"control_id": cid, "where": f"{name} row {i}", "control_raw": text["control"],
+        controls.append({"control_id": cid, "where": T["row"].format(table=name, row=i), "control_raw": text["control"],
                          "applicable": applicable, "applicable_raw": text["applicable"],
                          "status": status, "status_raw": text["status"],
                          "reason": text["reason"], "how": text["how"], "owner": text["owner"],
@@ -196,12 +198,11 @@ def read(path: Path) -> tuple[list[dict], list[str], str]:
     says why."""
     reader = TABLE_READERS.get(path.suffix.lower())
     if not reader:
-        return [], [], (f"{path.suffix or 'no extension'} is not read: only "
-                        f"{', '.join(TABLE_READERS)} (a PDF: copy its table into our SoA template)")
+        return [], [], T["format_not_read"].format(suffix=path.suffix or T["no_extension"], formats=", ".join(TABLE_READERS))
     try:
         tables = reader(path)
     except Exception as e:  # noqa: BLE001 - a file that cannot be opened means no prefill, never a crash
-        return [], [], f"could not open it ({type(e).__name__})"
+        return [], [], T["cannot_open"].format(error=type(e).__name__)
     annex, clauses = set(annex_a_ids()), clause_ids()
     controls, skipped, used, seen = [], [], [], set()
     for name, rows in tables:
@@ -213,45 +214,45 @@ def read(path: Path) -> tuple[list[dict], list[str], str]:
         skipped += skip
         for c in found:
             if c["control_id"] in seen:
-                skipped.append(f"{c['where']}: {c['control_id'].split(': ')[1]} listed twice; the first is kept")
+                skipped.append(T["listed_twice"].format(where=c["where"], control=c["control_id"].split(": ")[1]))
             else:
                 seen.add(c["control_id"])
                 controls.append(c)
     if not used:
-        return [], [], ("no table has a header row with a control column and an applicability, status or tick column "
-                        "(the names are in data/common/prefill_rules.json header_synonyms and tick_columns)")
+        return [], [], T["no_header"]
     if not controls:
-        return [], skipped, f"{'; '.join(used)}: no row had an ISO 27001:2022 control filled in"
+        return [], skipped, T["no_control"].format(layouts="; ".join(used))
     return controls, skipped, "; ".join(used)
 
 
 def note(path: Path, entries: list[dict], skipped: list[str], layout: str) -> str:
-    """The note for a person to check: what was read, what was not."""
-    lines = [f"# SoA read: {path.name}", ""]
+    """The note for a person to check: what was read, what was not (prefill_rules.json soa_texts note)."""
+    n = T["note"]
+    items = lambda xs: [n["item"].format(text=x) for x in xs]  # noqa: E731
+    lines = [n["title"].format(file=path.name), ""]
     if not entries:
-        return "\n".join(lines + ["**Not read: no SoA prefill.** " + layout, *[f"- {s}" for s in skipped], ""])
+        return "\n".join(lines + [n["not_read"].format(layout=layout), *items(skipped), ""])
     count = lambda k, v: sum(1 for e in entries if e[k] == v)  # noqa: E731
     listed = {e["control_id"] for e in entries}
     missing = [c.split(": ")[1] for c in annex_a_ids() if c not in listed]
     unclear = [e for e in entries if (e["applicable_raw"] and e["applicable"] is None) or
                (e["status_raw"] and e["status"] is None)]
-    lines += [f"Read as: {layout}.", "",
-              f"- Controls read: {len(entries)}",
-              f"- Applicable: yes {count('applicable', True)}, no {count('applicable', False)}, "
-              f"not given or unclear {count('applicable', None)}",
-              "- Status: " + ", ".join(f"{s} {count('status', s)}" for s in RULES["status_values"]) +
-              f", not given or unclear {count('status', None)}",
-              f"- With how it is implemented: {sum(1 for e in entries if e['how'])}; with an owner: "
-              f"{sum(1 for e in entries if e['owner'])}; with evidence: {sum(1 for e in entries if e['evidence'])}",
-              f"- Annex A controls not in the SoA or not filled in ({len(missing)}): "
-              f"{', '.join(missing) if missing else 'none'}"]
+    lines += [n["read_as"].format(layout=layout), "",
+              n["controls"].format(count=len(entries)),
+              n["applicable"].format(yes=count("applicable", True), no=count("applicable", False),
+                                     unclear=count("applicable", None)),
+              n["status"].format(counts=", ".join(n["status_count"].format(status=s, count=count("status", s))
+                                                  for s in RULES["status_values"]), unclear=count("status", None)),
+              n["details"].format(how=sum(1 for e in entries if e["how"]), owner=sum(1 for e in entries if e["owner"]),
+                                  evidence=sum(1 for e in entries if e["evidence"])),
+              n["missing"].format(count=len(missing), controls=", ".join(missing) if missing else n["none"])]
     if unclear:
-        lines += ["", "Values not understood (stored as unknown, with the SoA's words):",
-                  *[f"- {e['where']} {e['control_id'].split(': ')[1]}: "
-                    + "; ".join(f"{k} '{e[k + '_raw']}'" for k in ("applicable", "status")
-                                if e[k + "_raw"] and e[k] is None) for e in unclear]]
+        lines += ["", n["unclear"],
+                  *[n["unclear_row"].format(where=e["where"], control=e["control_id"].split(": ")[1], values="; ".join(
+                      n["unclear_value"].format(field=k, raw=e[k + "_raw"]) for k in ("applicable", "status")
+                      if e[k + "_raw"] and e[k] is None)) for e in unclear]]
     if skipped:
-        lines += ["", "Rows skipped:", *[f"- {s}" for s in skipped]]
+        lines += ["", n["skipped"], *items(skipped)]
     return "\n".join(lines + [""])
 
 
@@ -290,7 +291,7 @@ without the SoA.""")
                                  ensure_ascii=False), encoding="utf-8")
     ev.finish(inputs=[soa], outputs=[parsed, note_path],
               detail=f"{len(entries)} controls, {len(skipped)} rows skipped")
-    kind = layout if layout == "our SoA template" else "another layout"
+    kind = layout if layout == T["our_template"] else T["another_layout"]
     print(f"[read_soa] {len(entries)} controls read ({kind}), {len(skipped)} rows skipped "
           f"→ {parsed}. Check: {note_path}")
 

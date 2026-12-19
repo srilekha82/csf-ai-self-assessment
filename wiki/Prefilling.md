@@ -1,7 +1,7 @@
 # Prefilling the questionnaire
 
 Covers: `.claude/commands/prefill.md`, `scripts/prefill.py`, `data/common/prefill_rules.json` (`columns`, `documents`,
-`shading`, `csf`)
+`shading`, `csf`, `prefill_note`)
 
 After people fill the workbook: [Checking the answers](Checking-the-answers.md).
 

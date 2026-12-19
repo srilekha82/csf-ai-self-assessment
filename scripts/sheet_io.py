@@ -53,7 +53,7 @@ import audit  # noqa: E402
 
 ID_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 YES, NO = {"yes", "y", "true"}, {"no", "n", "false"}
-README_SHEET = "Read me"
+WORKBOOK = json.loads(config.SHEET_SPECS.read_text(encoding="utf-8"))["workbook"]   # Read me, header colours, widths
 
 
 # ── the spec ────────────────────────────────────────────────────────────────
@@ -294,7 +294,7 @@ def write_xlsx(spec: dict, rows: list[dict], xlsx: Path, extra: dict[str, list[l
     """Write the spreadsheet: one row per record (missing columns blank), dropdowns, a Read me sheet, and any extra
     read-only sheets ({title: rows of cells, header first}). A sheet split into tabs gets one tab per value."""
     wb = openpyxl.Workbook()
-    fill, font = PatternFill("solid", fgColor="1A56DB"), Font(bold=True, color="FFFFFF")
+    fill, font = PatternFill("solid", fgColor=WORKBOOK["header_fill"]), Font(bold=True, color=WORKBOOK["header_font"])
     by, columns = (spec.get("tabs") or {}).get("column"), sheet_columns(spec)
     for n, (value, title) in enumerate(tabs(spec)):
         ws = wb.active if n == 0 else wb.create_sheet(title)
@@ -310,11 +310,12 @@ def write_xlsx(spec: dict, rows: list[dict], xlsx: Path, extra: dict[str, list[l
                 if r == 1:
                     cell.fill, cell.font = fill, font
         for i in range(1, len(cells[0]) + 1 if cells else 1):
-            xs.column_dimensions[get_column_letter(i)].width = 60 if i == 3 else 14
+            xs.column_dimensions[get_column_letter(i)].width = WORKBOOK["extra_sheet_wide_columns"].get(
+                str(i), WORKBOOK["extra_sheet_width"])
         xs.freeze_panes = "D2"
         xs.auto_filter.ref = f"A1:{get_column_letter(len(cells[0]) if cells else 1)}{max(len(cells), 2)}"
 
-    rd = wb.create_sheet(README_SHEET)
+    rd = wb.create_sheet(WORKBOOK["readme_sheet"])
     for n, line in enumerate(spec.get("readme", []), 1):
         rd.cell(row=n, column=1, value=line)
     start = len(spec.get("readme", [])) + 2

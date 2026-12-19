@@ -190,21 +190,22 @@ def readme_line(wb) -> None:
 
 
 def note(source: str, filled: list, left: list, unmapped: list) -> str:
-    out = ["# Prefill note\n"]
+    """prefill_note.md: the cells prefilled and from what, the cells left as they were, the SoA controls on no row
+    (prefill_rules.json prefill_note)."""
+    n = RULES["prefill_note"]
+    out = [n["title"] + "\n"]
     if not source:
-        return "\n".join(out + ["No SoA was read (read_soa.py), so nothing was prefilled. The Suggested team column is "
-                                "on every row of the questionnaire.\n"])
-    out += ["Each cell listed below was blank and now holds text from " + source + ", shaded light blue: check it. "
-            "Status was not touched. Note, Who and Evidence are the columns Note, Who does it and Evidence; the "
-            "documents the SoA names are on the Documents sheet, with IDs starting Y, and Evidence names them.\n",
-            f"## {SHEET}: {len(filled)} rows prefilled\n"]
-    out += [f"- {rid}: {', '.join(c[0].upper() + c[1:] for c in cols)} (from {'; '.join(src)})" for rid, cols, src in filled]
+        return "\n".join(out + [n["no_soa"] + "\n"])
+    out += [n["intro"].format(source=source, own_prefix=QUESTIONNAIRE_LAYOUT["documents"]["own_prefix"]) + "\n",
+            n["filled"].format(sheet=SHEET, count=len(filled)) + "\n"]
+    out += [n["filled_row"].format(row=rid, columns=", ".join(c[0].upper() + c[1:] for c in cols), sources="; ".join(src))
+            for rid, cols, src in filled]
     out += [""]
     if left:
-        out += [f"## Cells left as they were (they already had text): {len(left)}\n",
-                *[f"- {rid}: {col.capitalize()}" for rid, col in left], ""]
+        out += [n["left"].format(count=len(left)) + "\n",
+                *[n["left_row"].format(row=rid, column=col.capitalize()) for rid, col in left], ""]
     if unmapped:
-        out += [f"## SoA controls on no row of this questionnaire: {len(unmapped)}\n", ", ".join(unmapped)]
+        out += [n["unmapped"].format(count=len(unmapped)) + "\n", ", ".join(unmapped)]
     return "\n".join(out).rstrip() + "\n"
 
 

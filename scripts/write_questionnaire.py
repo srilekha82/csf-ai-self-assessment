@@ -259,7 +259,7 @@ def guide(ws, columns: dict, no_ai: bool = False) -> None:
     ws["A1"].value = "\n".join(f"• {line}" for line in bullets)
     ws.row_dimensions[1].height = 15 * len(bullets) + 6
     ws["A1"].alignment = WRAP
-    ws["A1"].font = Font(italic=True)
+    ws["A1"].font = Font(**LAYOUT["fonts"]["instructions"])
     for header, note in TEXT["column_notes"].items():
         if header in columns:
             ws.cell(row=HEADER_ROW, column=columns[header]).comment = Comment(note, "Questionnaire")
@@ -419,7 +419,7 @@ def show_inventory(wb, rows: list[dict], ai_intake: dict) -> str:
                **inv["example"]["values"]}
     first = HEADER_ROW + 1
     for h, v in example.items():
-        ws.cell(row=first, column=heads[h], value=v).font = Font(italic=True, color="808080")
+        ws.cell(row=first, column=heads[h], value=v).font = Font(**LAYOUT["fonts"]["example"])
     shade = json.loads(PREFILL_RULES.read_text(encoding="utf-8"))["shading"]["color"]
     areas = starter_areas(ai_intake)
     for n, label in enumerate(areas, first + 1):
