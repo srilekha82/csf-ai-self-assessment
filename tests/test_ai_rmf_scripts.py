@@ -1081,6 +1081,22 @@ class RegressionCheck(unittest.TestCase):
         self.assertTrue(problems and problems[0].startswith(f"mapping {area}: ") and "why" in problems[0])
 
 
+class ParseCategories(unittest.TestCase):
+    """The category statements come from AI 100-1 and sit before each function's subcategories."""
+
+    def test_add_categories(self):
+        import parse_ai_rmf_sources as PS
+        functions = [{"id": "MAP", "name": "Map", "description": "d", "subcategories": [
+            {"subcategory_id": "MAP 1.1"}, {"subcategory_id": "MAP 2.1"}]}]
+        cats = {"MAP 2": "Categorization of the AI system is performed.", "MAP 1": "Context is established and understood."}
+        self.assertEqual(PS.add_categories(functions, cats), [])
+        self.assertEqual(list(functions[0]), ["id", "name", "description", "categories", "subcategories"])
+        self.assertEqual([c["category_id"] for c in functions[0]["categories"]], ["MAP 1", "MAP 2"])
+        problems = PS.add_categories(functions, {"MAP 1": cats["MAP 1"], "MAP 9": "A category nobody names here."})
+        self.assertEqual(problems, ["AI 100-1: no statement for MAP 2", "AI 100-1: MAP 9 is not a category of the "
+                                                                        "Playbook's subcategories"])
+
+
 class ParseUpToDate(unittest.TestCase):
     """parse_ai_rmf_sources.py reads the PDF only when the output is missing or the Playbook changed."""
 
@@ -1092,6 +1108,9 @@ class ParseUpToDate(unittest.TestCase):
         playbook.write_text("content of the Playbook", encoding="utf-8")
         self.assertFalse(PS.up_to_date(playbook, tmp))                  # no output yet
         (tmp / PS.AI_CORE.name).write_text(json.dumps({"source_sha256_16": audit.sha(playbook)}), encoding="utf-8")
+        self.assertFalse(PS.up_to_date(playbook, tmp))                  # no categories yet (AI 100-1)
+        (tmp / PS.AI_CORE.name).write_text(json.dumps({"source_sha256_16": audit.sha(playbook),
+                                                       "categories_source": "NIST.AI.100-1.pdf"}), encoding="utf-8")
         self.assertTrue(PS.up_to_date(playbook, tmp))
         playbook.write_text("a new edition", encoding="utf-8")
         self.assertFalse(PS.up_to_date(playbook, tmp))                  # the source changed
