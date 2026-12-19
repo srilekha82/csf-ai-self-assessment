@@ -144,8 +144,9 @@ In the run folder: `csf_profile_<Org>_self_rated_draft.xlsx`, `ai_rmf_profile_<O
 Suggested team; what to do; the proof; the references; the priority and target line, the simple line, the reasons and the AI
 usages behind it (the answer that set each one's level, its area and the area's AI threat), for the report's
 window; whether it was rated with its category, and which; for a client with AI, how many AI usages were listed; and the External AI answers, kept even when the CSF row is Not
-applicable) and `score_note.md` (counts, the rows lowered and the level 4 claims for review, the Critical rows and the
-exposure rules met; row ids, never the answers). A rerun
+applicable, as is that CSF row's owner and references, which the External AI step in the roadmap shows) and
+`score_note.md` (counts, the rows lowered and the level 4 claims for review, the Critical rows, the outcomes left
+out, by subcategory id, and the exposure rules met; row ids, never the answers). A rerun
 replaces only these. `--accept` copies the drafts to `csf_profile_<Org>_self_rated.xlsx`,
 `ai_rmf_profile_<Org>_self_rated.xlsx` and `profile_data.json` (each written under a temporary name, then all
 renamed into place, so a failure part-way leaves no half-written file); it refuses if the filled workbook changed after the

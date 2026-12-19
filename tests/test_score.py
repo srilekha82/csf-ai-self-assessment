@@ -266,6 +266,17 @@ class SampleRun(unittest.TestCase):
         self.assertEqual(self.profile(CSF_DRAFT, CSF_SHEET, "ID.RA-03", 19),
                          "External AI (New AI threats not assessed): not applicable.")
 
+    def test_a_row_left_off_the_sheet_is_named_by_its_outcomes(self):
+        path = self.run_dir / "filled_questionnaire_Sample.xlsx"
+        wb = openpyxl.load_workbook(path)
+        ws = wb["AI RMF Questionnaire"]
+        ws.delete_rows(next(n for n in range(3, ws.max_row + 1) if ws.cell(n, 1).value == "GOVERN 1.3 + 4.2"))
+        wb.save(path)
+        self.assertEqual(run_score(self.run_dir)[0], 0)
+        note = (self.run_dir / "score_note.md").read_text(encoding="utf-8")
+        self.assertIn("- Left out (not on the filled sheet, the rows file or the profile template): GOVERN 1.3, "
+                      "GOVERN 4.2", note)
+
     def test_no_role_asked_leaves_the_applicability_layer_blank(self):
         path = self.run_dir / "ai_intake_Sample.json"
         path.write_text(json.dumps({**json.loads(path.read_text()), "ai_in_use": "unsure", "role": None}), encoding="utf-8")

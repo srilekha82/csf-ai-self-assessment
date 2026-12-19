@@ -23,7 +23,8 @@ Output:    <run_dir>/priority_scored.json (each asked outcome's priority with th
            references, the priority with its simple line, its reason and the AI usages behind it; the External AI
            answers; for a client with AI, how many AI usages were listed; the filled questionnaire's hash) and
            score_note.md (counts, the rows lowered, the level 4 claims for review, each Critical row with where its
-           facts come from, and how many rows each exposure rule raised or only explained). A rerun replaces only
+           facts come from, the outcomes left out (by subcategory id) and how many rows each exposure rule raised or
+           only explained). A rerun replaces only
            these. With --accept: the drafts copied to their final names (no _draft) and profile_data.json (with the
            final profiles' hashes), the only files Stage 3 reads.
 
@@ -434,7 +435,9 @@ def fill_outcome(inputs: ScoringInputs, profile: Profile, tally: Tally, out: Out
 def fill_csf(inputs: ScoringInputs) -> tuple[Profile, dict, Tally]:
     """(the CSF profile; the values the reports read: {"csf": {outcome: values}, "external": [threat answers]}; its
     tally). Beyond what fill_outcome writes: the ISO 27001 controls the SoA lists and the ISO 27001 and PCI DSS
-    references for the target, and the External AI answers (an External AI threat takes its CSF outcome's priority)."""
+    references for the target, and the External AI answers (an External AI threat takes its CSF outcome's priority).
+    A row not applicable keeps its report values: the roadmap's External AI step for a threat on it takes its owner
+    and references from them (roadmap.external_outcomes). An AI RMF row not applicable has none (nothing reads them)."""
     rules, texts, cw = inputs.rules, inputs.texts, inputs.crosswalk
     csf, data, tally = Profile("csf", inputs.columns["csf"]), {"csf": {}, "external": []}, Tally()
     external = external_answers(inputs)
@@ -509,7 +512,7 @@ def fill_ai_rmf(inputs: ScoringInputs) -> tuple[Profile, dict, Tally]:
     for rid in inputs.rows["ai"]:
         out = outcome_of(inputs, "ai", rid, planned)
         if not out:
-            tally.missing.append(rid)
+            tally.missing.extend(inputs.rows["ai"][rid]["subcategories"])
             continue
         row = out.row
         asked |= set(row["subcategories"])
@@ -595,7 +598,7 @@ def score_note(tallies: dict, drafts: list[Path], levels: list[str], names: dict
         out += [f"- Lowered: {len(n.lowered)}", *[f"  - {x}" for x in n.lowered],
                 f"- Level 4 for review: {len(n.review)}", *[f"  - {x}" for x in n.review],
                 f"- Critical: {len(n.critical)}", *[f"  - {x}" for x in n.critical]]
-        if n.missing:
+        if n.missing:   # subcategory ids, for both frameworks
             out.append("- Left out (not on the filled sheet, the rows file or the profile template): "
                        + ", ".join(n.missing))
         out.append("")
