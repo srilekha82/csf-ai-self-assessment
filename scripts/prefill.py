@@ -1,8 +1,8 @@
 """
-Prefills the CSF sheet of the client's questionnaire from its ISO 27001 SoA, before people fill it: on each CSF row,
-the Annex A controls of the row in How you do it (gaps first), their owners in Who does it and their evidence in
-Evidence, shaded light blue (check it). Status never. Without an SoA it fills nothing. (The Suggested team column is
-written with the questionnaire, on every row, by write_questionnaire.py.)
+Prefills the CSF sheet of the client's questionnaire from its ISO 27001 SoA, before people fill it: on each CSF full
+row and category row, the Annex A controls of the row in the Note (gaps first), their owners in Who does it, and in
+Evidence the IDs of the SoA's documents, which are added to the Documents sheet; all shaded light blue (check it).
+Status never. Without an SoA it fills nothing.
 
 Why:       a client with an ISO 27001 SoA has already written part of the answer. Putting it on the row saves retyping
            and shows where the SoA has gaps. Every line comes from the SoA, placed by fixed rules
@@ -11,20 +11,26 @@ Why:       a client with an ISO 27001 SoA has already written part of the answer
 Called by: /prefill, or from the shell
 Input:     <run_dir>/questionnaire_<Org>.xlsx and its CSF rows (csf_rows.json; pick_questions.py); soa_parsed.json
            (read_soa.py), if an SoA was read; the ISO 27001 crosswalk (data/csf/crosswalks/olir_iso27001.json); the
-           rules, wording and colour (data/common/prefill_rules.json columns, csf, shading)
-Output:    the questionnaire, its blank cells filled and shaded, and a line on its Read me; <run_dir>/prefill_note.md
-           (what was filled on each row and from what, for a person to check); <run_dir>/prefill_cells.json (what it
-           wrote, {sheet: {row id: {column header: text}}}, added to on a rerun; score.py reads it)
+           rules, wording and colour (data/common/prefill_rules.json columns, documents, csf, shading); the Documents
+           sheet's layout (data/common/questionnaire_layout.json documents)
+Output:    the questionnaire, its blank cells filled and shaded, the SoA's documents on its Documents sheet, and a line
+           on its Read me; <run_dir>/prefill_note.md (what was filled on each row and from what, for a person to
+           check); <run_dir>/prefill_cells.json (what it wrote, {sheet: {row id: {column header: text}}}, added to on a
+           rerun; score.py reads it)
 
 Usage: .venv/bin/python ./scripts/prefill.py <run_dir>
 
-CSF rows: the Annex A controls the crosswalk maps to the row's subcategories and the SoA lists, gaps first (soa
-status_order), one line each in How you do it: "A.5.15 (Partial): how it is implemented", or "(not applicable): the
-SoA's reason", or the SoA's own words when its status is unclear. The controls with status csf.collapse_status
-(Implemented) share one line: "A.5.15, A.8.2 (Implemented)". Their owners go in Who does it and their evidence in
-Evidence. A row mapped only to clauses 4 to 10 gets the clause_only line.
+Rows (prefill_rules.json documents.rows): full rows, and category rows with the controls of all their quick lines;
+quick lines and short rows get nothing. The Note: one line per Annex A control the crosswalk maps to the row's
+subcategories and the SoA lists, gaps first (soa status_order): "A.5.15 (Partial): how it is implemented", or "(not
+applicable): the SoA's reason", or the SoA's own words when its status is unclear. The controls with status
+csf.collapse_status (Implemented) share one line: "A.5.15, A.8.2 (Implemented)". A row mapped only to clauses 4 to 10
+gets the clause_only line. Who does it: the owners, each once. Evidence: the Document IDs of the documents the SoA names
+as evidence; each is a line of its own on the Documents sheet, with the next own ID (Y01, Y02...), the SoA's words as
+its title, Have it? Yes and Kind blank (the SoA does not say what kind it is). A document the SoA names twice, or one
+already on the sheet with the same title (a rerun), keeps its one ID.
 
-Only blank cells are written: a cell with text, and every column but How you do it, Who does it and Evidence (Status
+Only blank cells are written: a cell with text, and every column but the Note, Who does it and Evidence (Status
 included), are never changed. To prefill again (a new SoA), rewrite the sheets first (write_questionnaire.py), then
 run this.
 
@@ -46,7 +52,7 @@ import audit  # noqa: E402
 from cells import put_text  # noqa: E402
 
 RULES = json.loads(PREFILL_RULES.read_text(encoding="utf-8"))
-COLUMNS, CSF, SHADING = RULES["columns"], RULES["csf"], RULES["shading"]
+COLUMNS, CSF, SHADING, DOCS = RULES["columns"], RULES["csf"], RULES["shading"], RULES["documents"]
 ORDER = RULES["soa"]["status_order"]
 SHEET = QUESTIONNAIRE_LAYOUT["sheets"]["csf"]   # the only sheet an SoA fills
 HEADER_ROW, README = QUESTIONNAIRE_LAYOUT["header_row"], QUESTIONNAIRE_LAYOUT["readme_sheet"]
@@ -64,7 +70,7 @@ def number(control_id: str) -> tuple:
 
 
 def line(c: dict) -> str:
-    """One How you do it line for a control the SoA lists."""
+    """One Note line for a control the SoA lists."""
     if c["applicable"] is False:
         status, how = CSF["not_applicable"], c.get("reason")
     else:
@@ -91,7 +97,7 @@ def soa_lines(subcategories: list[str], crosswalk: dict, soa: dict) -> tuple[dic
     used = sorted({r for r in refs if r in soa and r.startswith(ANNEX)}, key=lambda r: (rank(soa[r]), number(r)))
     if not used:
         if refs and all(r.startswith(CLAUSE) for r in refs):
-            return {"how": [CSF["clause_only"]]}, [], ["SoA: clauses 4 to 10 only"]
+            return {"note": [CSF["clause_only"]]}, [], ["SoA: clauses 4 to 10 only"]
         return {}, [], []
     controls = [soa[r] for r in used]
     applying = [c for c in controls if c["applicable"] is not False]
@@ -107,13 +113,63 @@ def soa_lines(subcategories: list[str], crosswalk: dict, soa: dict) -> tuple[dic
         parts = [p.strip() for c in applying for p in re.split(r"[;,\n]", c.get(key) or "")]
         return list(dict.fromkeys(p for p in parts if p))
     ids = [short(r) for r in used]
-    return {"how": how, "who": each("owner"), "evidence": each("evidence")}, ids, \
+    return {"note": how, "who": each("owner"), "evidence": each("evidence")}, ids, \
         [f"SoA {', '.join(ids)}"]
 
 
 def cell_text(key: str, texts: list[str]) -> str:
-    """How you do it: one line each; Who does it and Evidence: each once, on one line."""
-    return "\n".join(texts) if key == "how" else (", " if key == "who" else "; ").join(dict.fromkeys(texts))
+    """The Note: one line each; Who does it and Evidence: each once, on one line."""
+    return "\n".join(texts) if key == "note" else ", ".join(dict.fromkeys(texts))
+
+
+def seed_documents(wb, titles: list[str], shade) -> dict[str, str]:
+    """Put each SoA document on the Documents sheet once, with the next own ID: {title: id}. A line already there with
+    the same title (a rerun, or the client's own) keeps its ID."""
+    layout = QUESTIONNAIRE_LAYOUT["documents"]
+    ws = wb[QUESTIONNAIRE_LAYOUT["sheets"]["documents"]]
+    cols = {c.value: c.column for c in ws[HEADER_ROW] if c.value}
+    id_col, title_col, have_col = (cols[h] for h in (layout["columns"][0], layout["columns"][4], layout["columns"][3]))
+    known, last, own = {}, HEADER_ROW, 0
+    for n in range(HEADER_ROW + 1, ws.max_row + 1):
+        doc_id, title = ws.cell(n, id_col).value, ws.cell(n, title_col).value
+        if doc_id or title:
+            last = n
+        if doc_id and str(doc_id).startswith(layout["own_prefix"]):
+            own = max(own, int(re.sub(r"\D", "", str(doc_id)) or 0))
+        if title and doc_id:
+            known.setdefault(str(title).strip().lower(), str(doc_id))
+    ids = {}
+    for title in titles:
+        key = title.strip().lower()
+        if key not in known:
+            own += 1
+            last += 1
+            known[key] = f"{layout['own_prefix']}{own:02}"
+            values = {id_col: known[key], title_col: title, have_col: layout["have_it"][DOCS["have_it"]]}
+            for col, value in values.items():
+                cell = ws.cell(last, col)
+                put_text(cell, value)
+                cell.fill = shade
+        ids[title] = known[key]
+    return ids
+
+
+def sheet_rows(ws, cols: dict, subs: dict) -> list[tuple[int, str, list[str]]]:
+    """(row number, row id, subcategories) of the rows the prefill fills (prefill_rules.json documents.rows): full rows
+    by their own subcategories, a category row by those of the quick lines under it."""
+    kinds = {QUESTIONNAIRE_LAYOUT["row_kinds"]["labels"][k]: k for k in QUESTIONNAIRE_LAYOUT["row_kinds"]["labels"]}
+    kind_col = cols[QUESTIONNAIRE_LAYOUT["columns"]["kind"]]
+    out, header = [], None
+    for n in range(HEADER_ROW + 1, ws.max_row + 1):
+        rid, kind = ws.cell(n, cols["Subcategory"]).value, kinds.get(ws.cell(n, kind_col).value)
+        if kind == "header":
+            header = (n, rid, [])
+            out.append(header)
+        elif kind == "quick" and header and rid in subs:
+            header[2].extend(subs[rid])
+        elif rid in subs and kind in DOCS["rows"]:
+            out.append((n, rid, subs[rid]))
+    return [r for r in out if r[2]]
 
 
 def readme_line(wb) -> None:
@@ -137,7 +193,8 @@ def note(source: str, filled: list, left: list, unmapped: list) -> str:
         return "\n".join(out + ["No SoA was read (read_soa.py), so nothing was prefilled. The Suggested team column is "
                                 "on every row of the questionnaire.\n"])
     out += ["Each cell listed below was blank and now holds text from " + source + ", shaded light blue: check it. "
-            "Status was not touched. How, Who and Evidence are the columns How you do it, Who does it and Evidence.\n",
+            "Status was not touched. Note, Who and Evidence are the columns Note, Who does it and Evidence; the "
+            "documents the SoA names are on the Documents sheet, with IDs starting Y, and Evidence names them.\n",
             f"## {SHEET}: {len(filled)} rows prefilled\n"]
     out += [f"- {rid}: {', '.join(c[0].upper() + c[1:] for c in cols)} (from {'; '.join(src)})" for rid, cols, src in filled]
     out += [""]
@@ -152,8 +209,9 @@ def note(source: str, filled: list, left: list, unmapped: list) -> str:
 def main():
     ap = argparse.ArgumentParser(
         description="Prefill the CSF sheet from the client's ISO 27001 SoA, if one was read (read_soa.py): each row's "
-                    "Annex A controls in How you do it (gaps first, the implemented ones on one line), their owners "
-                    "in Who does it and their evidence in Evidence, shaded light blue. Only blank cells; Status never. "
+                    "Annex A controls in the Note (gaps first, the implemented ones on one line), their owners "
+                    "in Who does it and their documents in Evidence (by ID, added to the Documents sheet), shaded "
+                    "light blue. Full rows and category rows only. Only blank cells; Status never. "
                     "Without an SoA it fills nothing.",
         epilog="What was filled, on which row and from what, is listed in <run_dir>/prefill_note.md. The wording is in "
                "data/common/prefill_rules.json (csf).")
@@ -181,12 +239,12 @@ def main():
         subs = {r["row_id"]: r["subcategories"] for r in rows}
         ws = wb[SHEET]
         cols = {c.value: c.column for c in ws[HEADER_ROW] if c.value}
-        for n in range(HEADER_ROW + 1, ws.max_row + 1):
-            rid = ws.cell(n, cols["Subcategory"]).value
-            if rid not in subs:
-                continue
-            lines, controls, source = soa_lines(subs[rid], crosswalk, soa)
+        for n, rid, row_subs in sheet_rows(ws, cols, subs):
+            lines, controls, source = soa_lines(row_subs, crosswalk, soa)
             seen |= set(controls)
+            if lines.get("evidence"):          # the SoA's documents, by their ID on the Documents sheet
+                ids = seed_documents(wb, lines["evidence"], shade)
+                lines["evidence"] = [ids[t] for t in lines["evidence"]]
             wrote = []
             for key, texts in lines.items():
                 if not texts:
