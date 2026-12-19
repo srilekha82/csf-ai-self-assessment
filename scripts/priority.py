@@ -46,7 +46,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (AI_USAGE_RULES, CATEGORY_PROFILES, ai_usage_sheet, EXPOSURE_RULES, INTAKE_QUESTIONS, PROFILE_WORDING,  # noqa: E402
-                    SCORING_RULES)
+                    QUESTIONNAIRE_LAYOUT, SCORING_RULES)
 
 IMPACTS = ("data", "operations", "people", "assets")
 DIRECTNESS = ("by_itself", "with_another", "through_others")   # most direct first
@@ -65,13 +65,20 @@ def load() -> dict:
             "entries": {**exposure["ai_usages"], **exposure["other_conditions"]}}
 
 
+CATEGORY_OF = {fw: re.compile(p) for fw, p in QUESTIONNAIRE_LAYOUT["row_kinds"]["category_of"].items()}
+
+
 def framework_of(sid: str) -> str:
-    return "csf" if re.match(r"^[A-Z]{2}\.", sid) else "ai_rmf"
+    """'csf' or 'ai_rmf': the framework whose category pattern (questionnaire_layout.json row_kinds category_of) the
+    id matches; ai_rmf if neither."""
+    return next((fw for fw, pattern in CATEGORY_OF.items() if pattern.match(sid)), "ai_rmf")
 
 
 def category_of(sid: str) -> str:
-    """'PR.AA-01' -> 'PR.AA'; 'GOVERN 1.6' -> 'GOVERN 1'."""
-    return sid.split("-")[0] if framework_of(sid) == "csf" else sid.split(".")[0]
+    """'PR.AA-01' -> 'PR.AA'; 'GOVERN 1.6' -> 'GOVERN 1'; a joined row by its first id. '' if the id matches no
+    framework's pattern."""
+    m = CATEGORY_OF[framework_of(sid)].match(sid)
+    return m.group(1) if m else ""
 
 
 def answers_of(csf_intake: dict, ai_intake: dict) -> dict:

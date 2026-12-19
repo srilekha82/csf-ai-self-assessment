@@ -195,7 +195,7 @@ def line_values(framework: str, line: dict, builds: bool) -> dict:
         members = line["rows"]
         subs = [s for r in members for s in r.get("subcategories", [])]
         team = suggested_team(framework, members[0], builds)
-        return {"Subcategory": TEXT["header"]["id"].format(category=line["category"]),
+        return {"Subcategory": KINDS["header_id"].format(category=line["category"]),
                 label: ", ".join(dict.fromkeys(r.get("label", "") for r in members if r.get("label"))),
                 COL["priority"]: line["priority"],
                 "Question": f"{TEXT['header']['lead_in']}\n{category_text(framework, line['category'])}",

@@ -10,10 +10,13 @@ copies, a person combines them into one workbook by hand before the check, the A
 ## What it checks
 The CSF, AI RMF and External AI sheets. Every line is checked on the cells it is rated on (`answers.py`, shared with
 scoring): a quick line left blank is valid and takes its category row's answer; one set the same or lower borrows the
-category row's cells for its blanks; one set higher is checked on its own cells only.
+category row's cells for its blanks; one set higher is checked on its own cells only. A quick line's category row is the one with
+its category id (`questionnaire_layout.json` `row_kinds` `category_of`), wherever it is: sorting the sheet changes nothing.
 
 | Problem | When |
 |---|---|
+| Row kind | The hidden Row kind blank or not one of the labels: stops scoring |
+| No category row | A quick line whose category row is not on the sheet: stops scoring |
 | Not answered | Status blank on a required line (full, category, short or External AI row) |
 | Invalid value | Status, Done by or How often not a drop-down value |
 | No process | From 2: Done by or How often blank, or, on a row with numbered points, What you do blank |
@@ -32,6 +35,8 @@ category row's cells for its blanks; one set higher is checked on its own cells 
 
 Each problem's text: `answer_check.json` `problems`; which levels need what: `scoring_rules.json` `evidence_lowering`.
 Quick lines go to follow-up only when they were raised, rose, or hold an invalid value.
+Scoring waits only for a blank or invalid Status on a required line, an invalid one on a quick line, a blank or
+changed Row kind, or a quick line with no category row.
 
 The **AI usage sheet**, for a client with AI (`scoring_rules.json` `ai_usage_limits.when_ai_in_use`), under its own heading
 in `follow_up.md`: no AI usage listed; areas ticked in the intake with no usage in them (AI used without approval

@@ -30,7 +30,9 @@ Problems, on the cells a line is rated on (answers.py: a blank quick line takes 
   - a quick line rated higher than its category without its own cells (raised_line);
   - a quick line whose priority, with the AI usage sheet, is now High or Critical when it was not from the intake
     (rose; the same method as score.py, which writes priority_scored.json).
-Only a blank or invalid Status on a required line (or an invalid one on a quick line) stops scoring.
+  - a Row kind (hidden column) blank or not one of questionnaire_layout.json row_kinds labels, or a quick line whose
+    category row (found by category id, wherever it is on the sheet) is missing.
+Only these last two, a blank or invalid Status on a required line, or an invalid one on a quick line, stop scoring.
 
 The AI usage sheet (shown when the inventory question is asked), for a client with AI (scoring_rules.json
 ai_usage_limits when_ai_in_use): no usage listed; areas ticked in the intake with no usage in them (for AI used
@@ -71,6 +73,10 @@ MESSAGE = {"no_process": "no_how", "no_evidence": "no_evidence", "no_record": "n
 def problems(line: dict, docs: dict, scoring: dict) -> list[str]:
     """One line's problems, as follow_up.md lines (answer_check.json problems)."""
     found = []
+    if line["kind"] is None:
+        return [PROBLEMS["unknown_kind"]]
+    if line["kind"] == "quick" and line["header"] is None:
+        return [PROBLEMS["no_category_row"]]
     status = line["cells"]["status"]
     if not status:
         return [PROBLEMS["not_answered"]] if line["kind"] in A.REQUIRED else []
@@ -102,7 +108,10 @@ def problems(line: dict, docs: dict, scoring: dict) -> list[str]:
 
 
 def scorable(line: dict) -> bool:
-    """A required line needs a valid Status; a quick line may be blank, but not invalid."""
+    """A required line needs a valid Status; a quick line may be blank, but not invalid. A line with a blank or
+    unknown Row kind, or a quick line whose category row is not on the sheet, cannot be scored."""
+    if line["kind"] is None or (line["kind"] == "quick" and line["header"] is None):
+        return False
     status = line["cells"]["status"]
     if not status:
         return line["kind"] not in A.REQUIRED

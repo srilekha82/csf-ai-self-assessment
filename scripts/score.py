@@ -120,7 +120,7 @@ def level_of(line: dict, prefilled: dict, rules: dict, docs: dict) -> dict:
     Evidence came from)."""
     cells, rated = A.effective(line, rules)
     source = line["header"] if rated == "with_category" else line
-    category = text(line["header"]["id"]).removesuffix(" overall") if line.get("header") else ""
+    category = line["header"]["category"] if line.get("header") else ""
     base = {"cells": cells, "rated": rated if line["kind"] == "quick" else "", "category": category}
     if cells["status"] == NA:
         return {"na": True, **base}

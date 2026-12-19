@@ -36,6 +36,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from config import QUESTIONNAIRE_LAYOUT, SCORING_RULES  # noqa: E402
 from cells import text  # noqa: E402
 import documents  # noqa: E402
+from priority import category_of  # noqa: E402
 
 LAYOUT = QUESTIONNAIRE_LAYOUT
 COL = LAYOUT["columns"]
@@ -47,6 +48,7 @@ DOC = LAYOUT["documents"]
 CELL_HEADERS = {"status": COL["status"], "done_by": COL["done_by"], "how_often": COL["how_often"], "who": COL["who"],
                 "evidence": COL["evidence"], "note": COL["note"], "what_you_do": COL["what_you_do"]}
 POINT = re.compile(r"^(?:Ex(\d+):|(\d+)\. )")
+HEADER_ID = re.compile(re.escape(LAYOUT["row_kinds"]["header_id"]).replace(re.escape("{category}"), "(.+)"))
 
 
 def header_of(ws) -> list:
@@ -69,29 +71,35 @@ def point_count(cover) -> int:
     return sum(1 for line in text(cover).splitlines() if POINT.match(line.strip()))
 
 
+def category_of_header(rid: str) -> str:
+    """A category row's category id from its Subcategory cell (row_kinds header_id: 'PR.DS overall' -> 'PR.DS')."""
+    m = HEADER_ID.fullmatch(rid)
+    return m.group(1) if m else ""
+
+
 def read_lines(wb, title: str) -> list[dict]:
-    """The lines of a shown question sheet, in order: {id, kind (full, header, quick, short, external), values (the
-    row by header), cells (the client's cells by key), points (how many), header (a quick line's category row)}."""
+    """The lines of a shown question sheet, in sheet order: {id, kind (full, header, quick, short, external, or None
+    for a blank or unknown Row kind), values (the row by header), cells (the client's cells by key), points (how
+    many), category (its category id), header (a quick line's category row, by category id wherever it is on the
+    sheet: None if the sheet has none)}. Sorting the sheet changes nothing."""
     if title not in wb.sheetnames or wb[title].sheet_state != "visible":
         return []
     ws = wb[title]
     cols = header_of(ws)
-    out, header = [], None
+    out = []
     for values in ws.iter_rows(min_row=HEADER_ROW + 1, values_only=True):
         row = dict(zip(cols, values))
         rid = text(row.get("Subcategory"))
         if not rid:
             continue
-        kind = KIND_OF.get(text(row.get(COL["kind"])), "full")
-        line = {"id": rid, "kind": kind, "values": row, "points": point_count(row.get("Cover in your answer")),
-                "cells": {k: text(row.get(h)) for k, h in CELL_HEADERS.items()}, "header": None}
-        if kind == "header":
-            header = line
-        elif kind == "quick":
-            line["header"] = header
-        else:
-            header = None
-        out.append(line)
+        kind = KIND_OF.get(text(row.get(COL["kind"])))
+        out.append({"id": rid, "kind": kind, "values": row, "points": point_count(row.get("Cover in your answer")),
+                    "cells": {k: text(row.get(h)) for k, h in CELL_HEADERS.items()}, "header": None,
+                    "category": category_of_header(rid) if kind == "header" else category_of(rid)})
+    headers = {line["category"]: line for line in out if line["kind"] == "header"}
+    for line in out:
+        if line["kind"] == "quick":
+            line["header"] = headers.get(line["category"])
     return out
 
 

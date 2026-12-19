@@ -14,6 +14,7 @@ import openpyxl
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from config import QUESTIONNAIRE_LAYOUT as L  # noqa: E402
+import answers as A  # noqa: E402
 
 S = {int(v[0]) if v[0].isdigit() else v: v for v in L["status_values"]}   # 0..4 and Not applicable
 HEADS = ("Status", "What you do", "Done by", "How often", "Who does it (team)", "Evidence (document IDs)", "Note")
@@ -117,6 +118,34 @@ class CheckAnswers(unittest.TestCase):
         line = self.lines()["PR.DS overall"]
         self.assertIn("No document", line)
         self.assertIn("only Document IDs count", line)
+
+    def effective_cells(self) -> dict:
+        wb = openpyxl.load_workbook(self.book)
+        return {line["id"]: A.effective(line, A.rules()) for line in A.read_lines(wb, "CSF Questionnaire")}
+
+    def test_sorting_the_sheet_keeps_each_quick_line_with_its_category(self):
+        before = self.effective_cells()
+        wb = openpyxl.load_workbook(self.book)
+        ws = wb["CSF Questionnaire"]
+        rows = [[c.value for c in r] for r in ws.iter_rows(min_row=3)]
+        for n, values in enumerate(reversed(rows), 3):                  # every row upside down
+            for c, v in enumerate(values, 1):
+                ws.cell(n, c).value = v                                 # (value=None would leave the cell as it was)
+        wb.save(self.book)
+        self.assertEqual(self.effective_cells(), before)
+        self.assertEqual(before["PR.DS-01"][1], "with_category")       # a blank quick line still takes PR.DS overall's
+
+    def test_a_blank_row_kind_is_reported_and_stops_scoring(self):
+        wb = openpyxl.load_workbook(self.book)
+        ws = wb["CSF Questionnaire"]
+        cols = {c.value: c.column for c in ws[2] if c.value}
+        for n in range(3, ws.max_row + 1):
+            if ws.cell(n, cols["Subcategory"]).value == "GV.OC-01":
+                ws.cell(n, cols[L["columns"]["kind"]]).value = None
+        wb.save(self.book)
+        p = script("check_answers.py", self.run_dir)
+        self.assertIn("Row kind", self.lines()["GV.OC-01"])
+        self.assertIn("Not ready to score", p.stdout)
 
     def test_ready_to_score(self):
         filled = self.run_dir / "filled_questionnaire_Mini.xlsx"
