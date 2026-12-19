@@ -1,11 +1,38 @@
 {
   "source": "AI_RMF_Playbook.pdf",
   "source_sha256_16": "65d6101d80650287",
+  "categories_source": "NIST.AI.100-1.pdf (AI RMF 1.0, Tables 1 to 4)",
   "functions": [
     {
       "id": "GOVERN",
       "name": "Govern",
       "description": "Policies, processes, procedures and practices across the organization related to the mapping, measuring and managing of AI risks are in place, transparent, and implemented effectively.",
+      "categories": [
+        {
+          "category_id": "GOVERN 1",
+          "category_text": "Policies, processes, procedures, and practices across the organization related to the mapping, measuring, and managing of AI risks are in place, transparent, and implemented effectively."
+        },
+        {
+          "category_id": "GOVERN 2",
+          "category_text": "Accountability structures are in place so that the appropriate teams and individuals are empowered, responsible, and trained for mapping, measuring, and managing AI risks."
+        },
+        {
+          "category_id": "GOVERN 3",
+          "category_text": "Workforce diversity, equity, inclusion, and accessibility processes are prioritized in the mapping, measuring, and managing of AI risks throughout the lifecycle."
+        },
+        {
+          "category_id": "GOVERN 4",
+          "category_text": "Organizational teams are committed to a culture that considers and communicates AI risk."
+        },
+        {
+          "category_id": "GOVERN 5",
+          "category_text": "Processes are in place for robust engagement with relevant AI actors."
+        },
+        {
+          "category_id": "GOVERN 6",
+          "category_text": "Policies and procedures are in place to address AI risks and benefits arising from third-party software and data and other supply chain issues."
+        }
+      ],
       "subcategories": [
         {
           "subcategory_id": "GOVERN 1.1",
@@ -317,6 +344,28 @@
       "id": "MAP",
       "name": "Map",
       "description": "Context is established and understood.",
+      "categories": [
+        {
+          "category_id": "MAP 1",
+          "category_text": "Context is established and understood."
+        },
+        {
+          "category_id": "MAP 2",
+          "category_text": "Categorization of the AI system is performed."
+        },
+        {
+          "category_id": "MAP 3",
+          "category_text": "AI capabilities, targeted usage, goals, and expected benefits and costs compared with appropriate benchmarks are understood."
+        },
+        {
+          "category_id": "MAP 4",
+          "category_text": "Risks and benefits are mapped for all components of the AI system including third-party software and data."
+        },
+        {
+          "category_id": "MAP 5",
+          "category_text": "Impacts to individuals, groups, communities, organizations, and society are characterized."
+        }
+      ],
       "subcategories": [
         {
           "subcategory_id": "MAP 1.1",
@@ -591,6 +640,24 @@
       "id": "MEASURE",
       "name": "Measure",
       "description": "Appropriate methods and metrics are identified and applied.",
+      "categories": [
+        {
+          "category_id": "MEASURE 1",
+          "category_text": "Appropriate methods and metrics are identified and applied."
+        },
+        {
+          "category_id": "MEASURE 2",
+          "category_text": "AI systems are evaluated for trustworthy characteristics."
+        },
+        {
+          "category_id": "MEASURE 3",
+          "category_text": "Mechanisms for tracking identified AI risks over time are in place."
+        },
+        {
+          "category_id": "MEASURE 4",
+          "category_text": "Feedback about efficacy of measurement is gathered and assessed."
+        }
+      ],
       "subcategories": [
         {
           "subcategory_id": "MEASURE 1.1",
@@ -1013,6 +1080,24 @@
       "id": "MANAGE",
       "name": "Manage",
       "description": "AI risks based on assessments and other analytical output from the Map and Measure functions are prioritized, responded to, and managed.",
+      "categories": [
+        {
+          "category_id": "MANAGE 1",
+          "category_text": "AI risks based on assessments and other analytical output from the MAP and MEASURE functions are prioritized, responded to, and managed."
+        },
+        {
+          "category_id": "MANAGE 2",
+          "category_text": "Strategies to maximize AI benefits and minimize negative impacts are planned, prepared, implemented, documented, and informed by input from relevant AI actors."
+        },
+        {
+          "category_id": "MANAGE 3",
+          "category_text": "AI risks and benefits from third-party entities are managed."
+        },
+        {
+          "category_id": "MANAGE 4",
+          "category_text": "Risk treatments, including response and recovery, and communication plans for the identified and measured AI risks are documented and monitored regularly."
+        }
+      ],
       "subcategories": [
         {
           "subcategory_id": "MANAGE 1.1",

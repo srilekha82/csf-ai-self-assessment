@@ -2,39 +2,44 @@
   "layout": {
     "sheets": {"csf": "CSF Questionnaire", "ai": "AI RMF Questionnaire", "external": "External AI Questionnaire"},
     "readme_sheet": "Read me", "run_sheet": "Run", "header_row": 2,
-    "columns": {"status": "Status", "how": "How you do it (process)", "team": "Suggested team",
-                "who": "Who does it (team)", "evidence": "Evidence (document / record)"},
-    "not_applicable": "Not applicable"
+    "columns": {"priority": "Priority", "status": "Status", "what_you_do": "What you do", "done_by": "Done by",
+                "how_often": "How often", "note": "Note", "team": "Suggested team", "who": "Who does it (team)",
+                "usual_documents": "Usual documents", "evidence": "Evidence (document IDs)", "kind": "Row kind"},
+    "not_applicable": "Not applicable",
+    "row_kinds": {
+      "group_priorities": ["Low", "Medium"],
+      "min_group_size": 3,
+      "max_required_items": 100,
+      "required": ["full", "header", "short"],
+      "labels": {"full": "Full row", "header": "Category", "quick": "Quick line", "short": "Short row", "external": "External AI row"}
+    }
   },
-  "description": "The questionnaire's layout and client-facing text. layout: the sheet names, the header row and the columns every script reads by name (write_questionnaire, prefill, check_answers, score; config.QUESTIONNAIRE_LAYOUT). The text is written into the template (templates/questionnaire_template.xlsx) by write_questionnaire.py. instructions, instructions_no_ai: the lines above each question sheet's headers (no_ai: the AI RMF sheet's first line for an organisation with no AI). label_header: the second column's header per sheet. visible_columns, hidden_columns: each question sheet's columns; client_columns: those people fill. status_values: the Status drop-down. impact_columns: the impact names, for the Read me's table of AI areas. show_label: the word before the evidence line. confirmatory_mark: the first line of 'Cover in your answer' on a CSF row a held certification relates to. column_notes: the note on each header. question_type_labels: the hidden Question type column. readme: the Read me sheet. follow_up (read by check_answers.py): the Status values that need How you do it or Evidence, and each problem's text in follow_up.md.",
+  "description": "The questionnaire's layout and client-facing text. layout: the sheet names, the header row and the columns every script reads by name (write_questionnaire, prefill, check_answers, score; config.QUESTIONNAIRE_LAYOUT). layout.row_kinds, the row-kind policy for the CSF and AI RMF sheets, read by write_questionnaire.py and tests/check_picks.py: an outcome whose intake priority is in group_priorities is rated with its category (a header and quick lines) when its category has at least min_group_size such outcomes in the client's sheet, else it is a short row; any other outcome is a full row; External AI rows are always full rows of their own kind; required: the kinds counted as required items (quick lines are optional; AI usage rows are not counted), at most max_required_items for each typical client; labels: the hidden Row kind column. The text is written into the template (templates/questionnaire_template.xlsx) by write_questionnaire.py. instructions, instructions_no_ai: the lines above each question sheet's headers (no_ai: the AI RMF sheet's first line for an organisation with no AI). label_header: the second column's header per sheet. visible_columns, hidden_columns: each question sheet's columns; client_columns: those people fill. status_values: the Status drop-down. impact_columns: the impact names, for the Read me's table of AI areas. show_label: the word before the evidence line. why_label: the word before the first line of 'Cover in your answer', the outcome's simple line from priority_intake.json (the profile's Rationale). point_format: how each numbered point in 'Cover in your answer' is written, the numbers What you do refers to (CSF: NIST's examples keep their own Ex numbers). header: a category header's Subcategory cell and question (lead_in above NIST's category text). done_by, how_often: the two drop-downs, id -> the choice shown (data/common/scoring_rules.json evidence_lowering names the ids). what_you_do_all: the word for every point. documents: the Documents sheet (columns, the Have it? and Kind drop-downs, the ID prefix of the client's own documents). confirmatory_mark: the first line of 'Cover in your answer' on a CSF row a held certification relates to. column_notes: the note on each header. question_type_labels: the hidden Question type column. readme: the Read me sheet (progress: the count of required rows with a Status, the workbook's only formula). follow_up (read by check_answers.py): the Status values that need the How columns or Evidence, and each problem's text in follow_up.md.",
   "instructions": {
     "CSF Questionnaire": [
-      "One row per CSF outcome.",
-      "Status: pick the level, 0 to 4, that is true across the whole row, or Not applicable.",
-      "How you do it (process): what is done and how often. Use 'Cover in your answer' as a guide.",
-      "Suggested team: who usually answers the row; filter on it to give each team its rows.",
-      "Who does it (team): the teams that do it, the lead team first, e.g. IT, Security, Risk, Legal and compliance, HR, Procurement, Facilities (physical security), Communications, Management.",
-      "Evidence: name the document or record that shows it. From 2 Written down, name the policy, procedure or plan by its title (and date if known): \"we have a policy\" is not enough.",
+      "One line per CSF outcome. Bold shaded rows are categories: rate the category overall. The indented quick lines under them are optional: leave one blank and it takes its category's answer; mark it only when it is clearly different.",
+      "Status: pick the level, 0 to 4, that is true across the whole row, or Not applicable. If you don't know whether it is done, choose 0 Not done.",
+      "From 2: pick What you do (the numbers of the points done, or All), Done by and How often, and put the ID of the policy, procedure or plan in Evidence (Documents sheet).",
+      "From 3: also the ID of a record in Evidence, and Who does it.",
+      "Note: anything to add; for Not applicable, why.",
       "The Read me explains every column (also in each header's note)."
     ],
     "AI RMF Questionnaire": [
-      "One row per AI RMF outcome, for the AI your organisation uses or builds.",
+      "One line per AI RMF outcome, for the AI your organisation uses or builds. Bold shaded rows are categories: rate the category overall. The indented quick lines under them are optional: leave one blank and it takes its category's answer; mark it only when it is clearly different.",
       "Area: which of your AI areas the row covers. The Read me lists them.",
-      "Status: pick the level, 0 to 4, that is true across the whole row, or Not applicable.",
-      "How you do it (process): what is done and how often. Use 'Cover in your answer' as a guide.",
-      "Suggested team: who usually answers the row; filter on it to give each team its rows.",
-      "Who does it (team): the teams that do it, the lead team first, e.g. IT, Security, Risk, Legal and compliance, HR, Procurement, Data science, Product, Management.",
-      "Evidence: name the document or record that shows it. From 2 Written down, name the policy, procedure or plan by its title (and date if known): \"we have a policy\" is not enough."
+      "Status: pick the level, 0 to 4, that is true across the whole row, or Not applicable. If you don't know whether it is done, choose 0 Not done.",
+      "From 2: pick What you do (the numbers of the points done, or All), Done by and How often, and put the ID of the policy, procedure or plan in Evidence (Documents sheet).",
+      "From 3: also the ID of a record in Evidence, and Who does it.",
+      "Note: anything to add; for Not applicable, why."
     ],
     "External AI Questionnaire": [
       "About AI outside your organisation: other people's AI agents, scrapers, AI-made phishing and deepfakes.",
       "Asked of every organisation, whether it uses AI or not.",
       "AI threat: the Read me sheet explains each one.",
-      "Status: pick the level, 0 to 4, that is true across the whole row, or Not applicable.",
-      "How you do it (process): what you do and how often.",
-      "Suggested team: who usually answers the row; filter on it to give each team its rows.",
-      "Who does it (team): the teams that do it, the lead team first, e.g. Security, IT, Legal and compliance, HR, Communications.",
-      "Evidence: name the document or record that shows it. From 2 Written down, name the policy, procedure or plan by its title (and date if known): \"we have a policy\" is not enough."
+      "Status: pick the level, 0 to 4, that is true across the whole row, or Not applicable. If you don't know whether it is done, choose 0 Not done; many rows will be 0 or 1, which need nothing more.",
+      "From 2: pick What you do (the numbers of the points done, or All), Done by and How often, and put the ID of the policy, procedure or plan in Evidence (Documents sheet).",
+      "From 3: also the ID of a record in Evidence, and Who does it.",
+      "Note: anything to add; for Not applicable, why."
     ]
   },
   "instructions_no_ai": {
@@ -45,6 +50,42 @@
     "ai": "Show",
     "external": "Show"
   },
+  "why_label": "Why it matters",
+  "point_format": "{n}. {text}",
+  "header": {
+    "id": "{category} overall",
+    "lead_in": "Overall, how far is this done?"
+  },
+  "what_you_do_all": "All",
+  "done_by": {
+    "tool": "A tool automatically",
+    "staff": "Staff by hand",
+    "supplier": "A supplier",
+    "mix": "A mix"
+  },
+  "how_often": {
+    "continuous": "Continuously",
+    "event": "At every change or event",
+    "monthly": "Monthly",
+    "quarterly": "Quarterly",
+    "yearly": "Yearly",
+    "none": "No set schedule"
+  },
+  "documents": {
+    "sheet": "Documents",
+    "instructions": "One line per usual document or record. Say whether you have it and, if you do, its title. Add your own below, with an ID starting with {own_prefix}. The question sheets refer to documents by ID: put the IDs in a row's Evidence. About 10 minutes.",
+    "columns": ["Document ID", "Usual document", "Kind", "Have it?", "Your title (and date if known)"],
+    "column_notes": {
+      "Document ID": "The ID the question sheets use in Evidence. D: a policy, procedure or plan; R: a record; {own_prefix}: one you added.",
+      "Usual document": "A document or record organisations usually keep. Yours may be called something else, or combine several.",
+      "Kind": "Policy, procedure or plan: written down (enough for level 2). Record: shows it is done (logs, tickets, sign-offs, review minutes; needed from level 3).",
+      "Have it?": "Yes, Partly (it exists but does not cover everything, or is out of date) or No. If you don't know, choose No.",
+      "Your title (and date if known)": "What your document is called, so a reader can find it."
+    },
+    "have_it": ["Yes", "Partly", "No"],
+    "kinds": {"policy": "Policy", "procedure": "Procedure", "plan": "Plan", "record": "Record"},
+    "own_prefix": "Y"
+  },
   "confirmatory_mark": "✓ Linked to a certification you hold: a short answer naming the evidence (e.g. the control in your Statement of Applicability) is enough.",
   "label_header": {
     "csf": "Category",
@@ -54,31 +95,40 @@
   "visible_columns": [
     "Subcategory",
     "{label}",
+    "Priority",
     "Question",
     "Cover in your answer",
     "Status",
-    "How you do it (process)",
+    "What you do",
+    "Done by",
+    "How often",
+    "Note",
     "Suggested team",
     "Who does it (team)",
-    "Evidence (document / record)"
+    "Usual documents",
+    "Evidence (document IDs)"
   ],
   "hidden_columns": [
+    "Row kind",
     "Question type",
     "Confidence",
     "Source"
   ],
   "client_columns": [
     "Status",
-    "How you do it (process)",
+    "What you do",
+    "Done by",
+    "How often",
+    "Note",
     "Who does it (team)",
-    "Evidence (document / record)"
+    "Evidence (document IDs)"
   ],
   "status_values": [
     "0 Not done",
     "1 Done informally",
-    "2 Written down",
-    "3 Done with records",
-    "4 Measured and improved",
+    "2 Written down (name the document)",
+    "3 Done with records (name the record and who)",
+    "4 Measured and improved (name the record and who)",
     "Not applicable"
   ],
   "impact_columns": {
@@ -88,14 +138,20 @@
     "assets": "Systems and assets"
   },
   "follow_up": {
-    "needs_how": ["2 Written down", "3 Done with records", "4 Measured and improved"],
-    "needs_evidence": ["2 Written down", "3 Done with records", "4 Measured and improved"],
     "problems": {
       "not_answered": "Not answered: pick a Status.",
       "invalid": "Invalid value: pick from the drop-down",
-      "no_how": "No process: say in How you do it how it is done (the grey prompt is not an answer).",
-      "no_evidence": "No evidence: name a document or record in Evidence (for 2 Written down, the policy, procedure or plan by its title).",
-      "no_reason": "No reason: say in How you do it why it does not apply."
+      "no_how": "No process: from 2, pick Done by and How often, and on a row with numbered points say in What you do which are done.",
+      "bad_points": "What you do: {value} is not a point of this row: give the numbers of the points in 'Cover in your answer' that are done (e.g. 1, 3), or All.",
+      "no_evidence": "No document: from 2, put the ID of the policy, procedure or plan in Evidence (see the Documents sheet).",
+      "no_record": "No record: from 3, also put the ID of a record in Evidence (logs, tickets, sign-offs, review minutes).",
+      "no_owner": "No team: from 3, say in Who does it who does it.",
+      "no_schedule": "How often is No set schedule: level 3 needs a set schedule, so this row counts as 2 Written down.",
+      "unknown_document": "Evidence: {ids} not on the Documents sheet: add it there, or correct the ID.",
+      "no_reason": "No reason: say in the Note why it does not apply.",
+      "raised_line": "Marked higher than its category: give it its own Done by, How often and Evidence (and Who from 3); it does not take its category's.",
+      "rose": "{id} was rated with its category, but is now {priority} {because}: answer it on its own line, with its own Status, Done by, How often and Evidence.",
+      "rose_because": {"usage": "because of the AI usage sheet ({usages})", "rules": "because the scoring rules changed since the questionnaire was written"}
     },
     "usage": {
       "title": "AI usage sheet",
@@ -114,13 +170,18 @@
     "Category": "The CSF function and category this row belongs to, e.g. 'Protect › Data Security'.",
     "Area": "Which of your AI areas the row covers (see 'Your AI areas' on the Read me sheet), or 'Organisation-wide'.",
     "AI threat": "The threat from AI outside your organisation. The Read me sheet explains each one.",
-    "Question": "One question about the practice. Answer it for your organisation as it is today.",
-    "Cover in your answer": "The points a full answer covers. A guide, not a checklist: you do not need to answer each point separately; skip points that do not apply. 'Show:' says what evidence we will ask for. On the CSF sheet, 'Examples:' lists NIST's examples of the practice, and a row starting with ✓ relates to a certification you hold.",
-    "Status": "The level reached today. 0 Not done: not done at all. 1 Done informally: done informally or only now and then, nothing written down. 2 Written down: a policy, procedure or plan exists, but no records show it is followed; name it in Evidence (its title, and date if known). 3 Done with records: done as written, and records show it (e.g. logs, tickets, sign-offs, review minutes). 4 Measured and improved: level 3, and it is also measured or tested and improved from what is found. If some systems, areas or teams are at a lower level, pick the lower level and say which in How you do it. Not applicable: does not apply to you (say why in How you do it).",
-    "How you do it (process)": "What is done in practice, covering the points in 'Cover in your answer', and how often where that matters. Below level 4, say what is missing, and which systems, areas or teams are at a lower level.",
+    "Priority": "From your intake answers; the AI usage sheet can change it. Critical and High rows ask for more detail. Short of time? Do these first. On a category row: the highest of its lines.",
+    "Question": "One question about the practice. Answer it for your organisation as it is today. On a bold category row: how far the whole category is done, overall.",
+    "Cover in your answer": "Why it matters for you, then the points a full answer covers, numbered: say in What you do which are done. A guide, not a checklist. 'Show:' says what evidence we will ask for. On the CSF sheet, 'Examples:' lists NIST's examples of the practice (Ex1, Ex2...), and a row starting with ✓ relates to a certification you hold. A category row lists no points: its quick lines are its points.",
+    "Status": "The level reached today. 0 Not done: not done at all. 1 Done informally: done informally or only now and then, nothing written down. 2 Written down: a policy, procedure or plan exists, but no records show it is followed; put its ID in Evidence. 3 Done with records: done as written, on a set schedule, and records show it (e.g. logs, tickets, sign-offs, review minutes); put the record's ID in Evidence and say who does it. 4 Measured and improved: level 3, and it is also measured or tested and improved from what is found. If some systems, areas or teams are at a lower level, pick the lower level and say which in the Note. Not applicable: does not apply to you (say why in the Note). If you don't know whether it is done, choose 0 Not done. On a quick line, leave Status blank when it is the same as its category; mark it only when it is clearly different.",
+    "What you do": "From 2: the numbers of the points in 'Cover in your answer' that are done, e.g. 1, 3 (CSF: the Ex numbers), or All. Not asked on a category row or a quick line.",
+    "Done by": "From 2: who or what does it: a tool automatically, staff by hand, a supplier, or a mix.",
+    "How often": "From 2: how often it is done. No set schedule means now and then: it counts as level 2 at most.",
+    "Note": "Optional: anything to add, e.g. which systems, areas or teams are at a lower level. For Not applicable, why it does not apply.",
+    "Usual documents": "The documents and records that usually show this outcome, by their ID on the Documents sheet. A guide: put the ones you have in Evidence, or others.",
     "Suggested team": "Who usually answers this row, the lead team first. A guide to split the work: filter on it to give each team its rows. Write who actually does it in Who does it (team).",
-    "Who does it (team)": "The teams that do it, in your own words, the lead team first. Teams usually involved: IT, Security, Risk, Legal and compliance, HR, Procurement, Facilities (physical security), Communications, Management; for AI also Data science and Product; and any outside provider (e.g. a managed security service).",
-    "Evidence (document / record)": "The document, record, setting or system that shows it: its title, where it is kept, its owner and date."
+    "Who does it (team)": "From 3: the teams that do it, in your own words, the lead team first. Teams usually involved: IT, Security, Risk, Legal and compliance, HR, Procurement, Facilities (physical security), Communications, Management; for AI also Data science and Product; and any outside provider (e.g. a managed security service).",
+    "Evidence (document IDs)": "From 2: the IDs, on the Documents sheet, of the documents that show it, e.g. D05, R03. 2 needs a policy, procedure or plan; 3 and 4 also a record. A category row's documents count for its quick lines."
   },
   "question_type_labels": {
     "full_discovery": "Describe in full",
@@ -140,14 +201,16 @@
       "producer": "you build or tune your own AI",
       "both": "you use AI and build your own"
     },
-    "how": "On each question sheet: pick a Status, say how you do it and who does it, and name the evidence. \"The columns\" below says what to write in each (also in each header's note).",
+    "how": "Order of work: first the AI usage sheet (if shown), then on each question sheet the bold category rows, full rows and short rows (the required part), then the indented quick lines if there is time. Rows at 0 or 1 need nothing but the Status. \"The columns\" below says what to write in each (also in each header's note).",
+    "progress": "Required rows answered: {done} of {total}",
     "sheets_heading": "The sheets",
     "columns_heading": "The columns (the same on every question sheet; each header's note says the same)",
     "sheets": {
       "CSF Questionnaire": "Your cybersecurity practices: one row per NIST CSF 2.0 outcome.",
       "AI RMF Questionnaire": "How you manage the risk of the AI you use or build: one row per NIST AI RMF outcome.",
       "External AI Questionnaire": "What AI outside your organisation changes for you (other people's agents, scrapers, AI-made phishing and deepfakes). Asked of every organisation.",
-      "AI usage": "One row per AI usage you have (used or built), its area, and what could go wrong with it. Its answers set the priority of your AI RMF outcomes."
+      "AI usage": "One row per AI usage you have (used or built), its area, and what could go wrong with it. Its answers set the priority of your AI RMF outcomes. The light blue Areas are the ones you ticked in the intake: name the usage in each, and add any others.",
+      "Documents": "One line per usual document or record: whether you have it and its title. The question sheets refer to them by ID in Evidence."
     },
     "areas_heading": "Your AI areas (the Area column of the AI RMF sheet)",
     "areas_intro": "Usage: where and how your organisation uses AI (e.g. code generation, customer-facing AI, vendor AI, shadow AI). Component: a part of an AI system that several uses share (e.g. what goes in, what comes out, source data, tools, agents, hosting); a row tagged with a component covers every use that has that part, so you answer it once. Impact: what a failure in the area harms. Covered elsewhere: where a related topic is asked instead.",
@@ -162,10 +225,10 @@
     "threats_heading": "External AI: what each AI threat means",
     "practical_heading": "Before you start",
     "practical": [
-      "Split the work by team: filter each sheet on 'Suggested team' and give each team its rows. It is a guide; write who actually does it in 'Who does it (team)'.",
-      "Allow about 10 to 20 minutes a row.",
-      "A blank Status means the row was not answered. For Not applicable, say why in 'How you do it (process)'.",
-      "If only some systems, areas or teams reach a Status level, pick the lower level and say which fall short in 'How you do it (process)'.",
+      "Most organisations finish in an afternoon; the indented quick lines are optional.",
+      "One person can fill it in. If you don't know whether something is done, choose 0 Not done. To share the work, filter each sheet on 'Suggested team'.",
+      "A blank Status on a bold category row, full row or short row means it was not answered. A blank quick line takes its category's answer. For Not applicable, say why in the Note.",
+      "If only some systems, areas or teams reach a Status level, pick the lower level and say which fall short in the Note.",
       "Return this file as it is: do not add, delete or move rows, columns or sheets."
     ],
     "certified": "Rows on the CSF sheet whose 'Cover in your answer' starts with ✓ relate to a certification you hold: a short answer naming the evidence is enough.",
