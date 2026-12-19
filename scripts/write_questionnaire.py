@@ -1,44 +1,47 @@
 """
-Writes the picked rows into the questionnaire workbook: one row per subcategory, the same columns on every sheet.
+Writes the picked rows into the questionnaire workbook, laid out by row kind, the same columns on every sheet.
 
-Why:       the client answers in Excel. Filling a fixed template (its layout edited in Excel, not in code) gives every
-           client the same workbook, with what does not apply to them hidden. The workbook explains every term it
-           shows, so a client with only the file can fill every row.
+Why:       the client answers in Excel, in one session. Filling a fixed template (its layout edited in Excel, not in
+           code) gives every client the same workbook. Low and Medium outcomes are asked once per category, so the
+           required part stays within the limit of questionnaire_layout.json row_kinds (100 items).
 Called by: /csf-questionnaire and /ai-questionnaire (last steps), or from the shell
-Input:     <run_dir>/csf_rows.json, ai_rows.json or external_rows.json (pick_questions.py); the run folder's
-           csf_intake_<org>.json and ai_intake_<org>.json (who the file was built for, which AI areas to show);
-           templates/questionnaire_template.xlsx (the layout);
-           data/common/questionnaire_text.json (the client text); data/common/suggested_teams.json (Suggested team)
-Output:    <run_dir>/questionnaire_<org>.xlsx (its CSF sheet, its AI RMF and AI systems sheets, or its External AI sheet;
-           the Read me and the hidden Run sheet every time)
+Input:     <run_dir>/csf_rows.json, ai_rows.json or external_rows.json (pick_questions.py); <run_dir>/priority_intake.json
+           (priority_intake.py: each outcome's priority and Why it matters line, from the intake only); the run
+           folder's csf_intake_<org>.json and ai_intake_<org>.json (who the file was built for, the AI usage starter
+           rows); templates/questionnaire_template.xlsx (the layout, and the Category row and Quick line styles);
+           data/common/questionnaire_layout.json (sheets, columns, drop-downs, row kinds);
+           data/common/questionnaire_text.json (the client text); data/common/document_catalogue.json (documents.py:
+           the Documents sheet, Usual documents); data/common/suggested_teams.json; data/ai/ai_usage_rules.json
+           (the starter rows); data/csf/csf2_core.json and data/ai/ai_rmf_core.json (NIST's examples and category text)
+Output:    <run_dir>/questionnaire_<org>.xlsx (its CSF sheet, its AI RMF and AI usage sheets, or its External AI sheet;
+           the Documents sheet, the Read me and the hidden Run sheet every time)
 
 Usage: .venv/bin/python ./scripts/write_questionnaire.py <rows_json> <output_xlsx> [--framework csf|ai|external]
 
-Every question sheet has the columns of questionnaire_text.json visible_columns: Subcategory | Category (CSF), Area
-(AI RMF) or AI threat (External AI) | Question | Cover in your answer (the bullets, then "Show: ..."; on the CSF
-sheet "Examples: ...", NIST's implementation examples, after a confirmatory mark on a row a held certification relates
-to) | Status (0-4 or Not applicable) | How you do it (process) | Suggested team | Who does it (team) | Evidence
-(document / record). The run fills Suggested team (data/common/suggested_teams.json: who usually answers the row, by
-CSF or AI RMF category, so a coordinator can filter and split the work); the client fills Status, How you do it, Who
-does it (free text; prefill.py may put a starting value from the SoA or the client's answers) and Evidence. The client
-marks no impacts: priority comes from the intake and the AI usage sheet (score.py, priority.py). Hidden, for the
-assessor: the question type, the confidence, and the source.
+Row kinds (questionnaire_layout.json row_kinds), per category: a High or Critical outcome is a full row; the Low and
+Medium ones are grouped under a category row (bold, shaded: NIST's category text, rated overall) with one indented
+quick line each (the question only; optional, blank means "same as the category") when there are at least
+min_group_size of them, else each is a short row (no points). External AI rows are always full rows, with their CSF
+outcome's priority. The hidden Row kind column records the kind for the answer check and scoring.
+
+Columns (questionnaire_layout.json visible_columns): Subcategory | Category, Area or AI threat | Priority (from the
+intake) | Question | Cover in your answer (Why it matters; the points, numbered: CSF NIST's examples Ex1..., else the
+bullets; Show or Examples; Usual documents, at most usual_max; Suggested team) | then the client's: Status | What you
+do | Done by | How often | Note | Who does it | Evidence (document IDs). Hidden, for the assessor: Row kind, Suggested
+team, question type, confidence, source.
 
 The layout (sheets, headers, colours, widths, drop-downs) lives in the template, not here: change it in Excel. The first
 run copies the template into the run folder; each mode then clears and refills only its own sheet, writing each value
 under its header by name, so the sheets can be written in any order and a column can be moved in the template.
 
-Read me: short, rewritten on every run from the run folder: who the file was built for, how to fill it, answered by
-and date (for the client), before you start (practical lines; the confirmatory mark when a certification is held), one
-line per sheet shown, every column with its header note, the client's AI areas as a table (the columns the AI areas sheet had: kind, what it covers, AI threat,
-impact, where a related topic is asked instead), what each External AI threat means and the terms used. Each column is explained in
-its header note. Run (hidden): the run
-folder's name, so merging, checking and scoring refuse a workbook from another run.
+Read me: rewritten on every run: who the file was built for, the order of work, the progress count (the workbook's one
+formula: required lines with a Status, of all required lines), answered by and date, practical lines, one line per
+sheet shown, every column with its header note, the client's AI areas, the External AI threats and the terms used.
+Documents: one line per catalogue entry (ID, title, kind); the client says whether they have it. Run (hidden): the run
+folder's name, so checking and scoring refuse a workbook from another run.
 
-The AI usage sheet (the client lists its AI usage for the GOVERN 1.6 inventory question; its answers set the AI RMF
-priorities, priority.py) is shown only when that question is asked: AI in use "none" does not get it, so it is
-hidden. Every column is shown: the Area drop-down lists every usage area, since a client may find AI it did not tick in
-the intake. Its first row is a worked example in grey (ai_systems_sheet.json example).
+The AI usage sheet is shown only when the inventory question (GOVERN 1.6) is asked. Its first row is a worked example
+in grey; then one starter row per AI usage area the intake ticked, with only Area filled, in light blue.
 """
 import argparse
 import json
@@ -48,35 +51,92 @@ from pathlib import Path
 
 import openpyxl
 from openpyxl.comments import Comment
-from openpyxl.styles import Alignment, Font
+from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (AI_AREA_LABELS, AI_AREAS, AI_FUNCTION_ORDER, AI_SYSTEMS_SHEET,  # noqa: E402
-                    CERT_LABELS, CSF_FUNCTION_ORDER, QUESTIONNAIRE_LAYOUT, QUESTIONNAIRE_TEMPLATE, QUESTIONNAIRE_TEXT, SECTOR_LABELS,
-                    SUGGESTED_TEAMS, run_file)
+from config import (AI_AREA_LABELS, AI_AREAS, AI_CORE, AI_FUNCTION_ORDER, AI_USAGE_RULES, CERT_LABELS,  # noqa: E402
+                    CSF_CORE, CSF_FUNCTION_ORDER, PREFILL_RULES, QUESTIONNAIRE_LAYOUT, QUESTIONNAIRE_TEMPLATE,
+                    QUESTIONNAIRE_TEXT, SECTOR_LABELS, SUGGESTED_TEAMS, ai_usage_sheet, run_file)
+from priority import category_of  # noqa: E402
 import audit  # noqa: E402
+import documents  # noqa: E402
 
-FRAMEWORKS = {k: {"sheet": QUESTIONNAIRE_LAYOUT["sheets"][k], "order": order}
+LAYOUT = QUESTIONNAIRE_LAYOUT
+FRAMEWORKS = {k: {"sheet": LAYOUT["sheets"][k], "order": order}
               for k, order in (("csf", CSF_FUNCTION_ORDER), ("ai", AI_FUNCTION_ORDER), ("external", CSF_FUNCTION_ORDER))}
-HEADER_ROW = QUESTIONNAIRE_LAYOUT["header_row"]   # row 1 of a question sheet is the instructions, one bullet a line (questionnaire_text.json), row 2 the headers
+HEADER_ROW = LAYOUT["header_row"]   # row 1 of a question sheet is the instructions, one bullet a line (questionnaire_text.json), row 2 the headers
 TEXT = json.loads(QUESTIONNAIRE_TEXT.read_text(encoding="utf-8"))
-README_SHEET, RUN_SHEET = QUESTIONNAIRE_LAYOUT["readme_sheet"], QUESTIONNAIRE_LAYOUT["run_sheet"]
+COL = LAYOUT["columns"]
+KINDS = LAYOUT["row_kinds"]
+KIND_LABEL = KINDS["labels"]
+README_SHEET, RUN_SHEET = LAYOUT["readme_sheet"], LAYOUT["run_sheet"]
 WRAP = Alignment(wrap_text=True, vertical="top")
+PRIORITY_ORDER = ["Low", "Medium", "High", "Critical"]
 
 
 def headers(framework: str) -> list[str]:
     """The sheet's columns: visible ones (the second named for the sheet), then the hidden ones."""
-    label = TEXT["label_header"][framework]
-    return [h.replace("{label}", label) for h in TEXT["visible_columns"]] + TEXT["hidden_columns"]
+    label = LAYOUT["label_header"][framework]
+    return [h.replace("{label}", label) for h in LAYOUT["visible_columns"]] + LAYOUT["hidden_columns"]
 
 
-def cover(framework: str, row: dict) -> str:
-    """'Cover in your answer': on a CSF row a held certification relates to, the confirmatory mark first; one bullet
-    per line, then the evidence line ("Show:"; on the CSF sheet "Examples:", NIST's implementation examples)."""
-    mark = [TEXT["confirmatory_mark"]] if framework == "csf" and row.get("question_type") == "confirmatory" else []
-    return "\n".join(mark + [f"• {b}" for b in row.get("bullets", [])]
-                     + [f"{TEXT['show_label'][framework]}: {row.get('show', '')}"])
+def csf_examples(sid: str) -> list[str]:
+    """NIST's implementation examples of a CSF outcome, as written ('Ex1: ...')."""
+    core = json.loads(CSF_CORE.read_text(encoding="utf-8"))["subcategories"]
+    return next((s.get("implementation_examples") or [] for s in core if s["subcategory_id"] == sid), [])
+
+
+def category_text(framework: str, category: str) -> str:
+    """NIST's text of a CSF category (csf2_core.json) or AI RMF category (ai_rmf_core.json, from AI 100-1)."""
+    if framework == "csf":
+        core = json.loads(CSF_CORE.read_text(encoding="utf-8"))["subcategories"]
+        return next((s["category_text"] for s in core if s["category_id"] == category), category)
+    core = json.loads(AI_CORE.read_text(encoding="utf-8"))["functions"]
+    return next((c["category_text"] for f in core for c in f.get("categories", []) if c["category_id"] == category),
+                category)
+
+
+def points(framework: str, row: dict) -> list[str]:
+    """The numbered points of a full row, the ones 'What you do' picks from: on the CSF sheet NIST's implementation
+    examples (Ex1, Ex2...), elsewhere the bullets (1, 2...)."""
+    if framework == "csf":
+        return [e for s in row.get("subcategories", [row.get("row_id")]) for e in csf_examples(s)]
+    return list(row.get("bullets", []))
+
+
+def usual_line(subcategories: list[str]) -> str:
+    """'Usual documents: D04 Access control policy, R03 ...', at most usual_max, the rest counted."""
+    found, cap = documents.usual(subcategories), LAYOUT["documents"]["usual_max"]
+    if not found:
+        return ""
+    line = ", ".join(f"{e['id']} {e['title']}" for e in found[:cap])
+    if len(found) > cap:
+        line += "; " + TEXT["documents"]["usual_more"].format(n=len(found) - cap)
+    return f"{TEXT['usual_label']}: {line}"
+
+
+def cover(framework: str, row: dict, kind: str, why: str, team: str) -> str:
+    """'Cover in your answer', in order: Why it matters; on a CSF row a held certification relates to, the
+    confirmatory mark; the points (CSF: CSET's bullets, then 'Examples:' with NIST's Ex lines; elsewhere the bullets
+    numbered, then 'Show:'); Usual documents; Suggested team. A quick line has none; a short row and a category row
+    have no points."""
+    if kind == "quick":
+        return ""
+    lines = [f"{TEXT['why_label']}: {why}"] if why else []
+    if kind in ("full", "external"):
+        if framework == "csf":
+            if row.get("question_type") == "confirmatory":
+                lines.append(TEXT["confirmatory_mark"])
+            lines += [f"• {b}" for b in row.get("bullets", [])]
+            lines += [f"{TEXT['show_label'][framework]}:", *points(framework, row)]
+        else:
+            lines += [TEXT["point_format"].format(n=n, text=b) for n, b in enumerate(points(framework, row), 1)]
+            lines.append(f"{TEXT['show_label'][framework]}: {row.get('show', '')}")
+    usual = usual_line(row.get("subcategories", []))
+    lines += [usual] if usual else []
+    lines += [f"{TEXT['team_label']}: {team}"] if team else []
+    return "\n".join(lines)
 
 
 def suggested_team(framework: str, row: dict, builds: bool) -> str:
@@ -91,17 +151,69 @@ def suggested_team(framework: str, row: dict, builds: bool) -> str:
     return ", ".join(dict.fromkeys(found))
 
 
-def row_values(framework: str, row: dict, builds: bool = False) -> dict:
-    """{header: value} for one row. The client's columns stay blank."""
-    return {"Subcategory": row.get("row_id", ""), TEXT["label_header"][framework]: row.get("label", ""),
-            "Question": row.get("question", ""), "Cover in your answer": cover(framework, row),
-            "Suggested team": suggested_team(framework, row, builds),
+def highest(values) -> str:
+    values = [v for v in values if v in PRIORITY_ORDER]
+    return max(values, key=PRIORITY_ORDER.index) if values else ""
+
+
+def lay_out(framework: str, rows: list[dict], intake: dict) -> list[dict]:
+    """The sheet's lines in order, each {kind, row, category, priority, why, lines (a header's quick lines)}.
+    External AI: every row full, with its CSF outcome's priority and line. Elsewhere, per category (in row order):
+    High and Critical rows are full rows; the Low and Medium ones (group_priorities) are grouped under a category
+    header when there are min_group_size or more, else short rows. Full and short rows come first, then the header
+    and its quick lines."""
+    def prio(row):
+        return highest(intake.get(s, {}).get("priority") for s in row.get("subcategories", []))
+
+    def why(row):
+        return next((intake[s]["line"] for s in row.get("subcategories", []) if intake.get(s, {}).get("line")), "")
+
+    if framework == "external":
+        return [{"kind": "external", "row": r, "priority": prio(r), "why": why(r)} for r in rows]
+    groups: dict[str, list] = {}
+    for r in rows:
+        groups.setdefault(category_of((r.get("subcategories") or [r["row_id"]])[0]), []).append(r)
+    out = []
+    for cat, members in groups.items():
+        low = [r for r in members if prio(r) in KINDS["group_priorities"] or not prio(r)]
+        grouped = len(low) >= KINDS["min_group_size"]
+        for r in members:
+            if r in low and grouped:
+                continue
+            out.append({"kind": "short" if r in low else "full", "row": r, "priority": prio(r), "why": why(r)})
+        if grouped:
+            out.append({"kind": "header", "category": cat, "rows": low, "priority": highest(prio(r) for r in low),
+                        "why": why(low[0])})
+            out += [{"kind": "quick", "row": r, "category": cat, "priority": prio(r), "why": ""} for r in low]
+    return out
+
+
+def line_values(framework: str, line: dict, builds: bool) -> dict:
+    """{header: value} for one line of the sheet. The client's columns stay blank."""
+    label = LAYOUT["label_header"][framework]
+    if line["kind"] == "header":
+        members = line["rows"]
+        subs = [s for r in members for s in r.get("subcategories", [])]
+        team = suggested_team(framework, members[0], builds)
+        return {"Subcategory": TEXT["header"]["id"].format(category=line["category"]),
+                label: ", ".join(dict.fromkeys(r.get("label", "") for r in members if r.get("label"))),
+                COL["priority"]: line["priority"],
+                "Question": f"{TEXT['header']['lead_in']}\n{category_text(framework, line['category'])}",
+                "Cover in your answer": cover(framework, {"subcategories": subs}, "header", line["why"], team),
+                COL["kind"]: KIND_LABEL["header"], COL["team"]: team}
+    row = line["row"]
+    team = suggested_team(framework, row, builds)
+    return {"Subcategory": row.get("row_id", ""), label: row.get("label", ""), COL["priority"]: line["priority"],
+            "Question": row.get("question", ""),
+            "Cover in your answer": cover(framework, row, line["kind"], line["why"], team),
+            COL["kind"]: KIND_LABEL[line["kind"]], COL["team"]: team,
             "Question type": TEXT["question_type_labels"].get(row.get("question_type", ""), row.get("question_type", "")),
             "Confidence": row.get("confidence", ""), "Source": row.get("source", "")}
 
 
-def fill_questions(ws, framework: str, rows: list[dict], no_ai: bool = False, builds: bool = False) -> int:
-    """Clear the sheet below its header and write one row per subcategory; returns the number of rows."""
+def fill_questions(ws, framework: str, rows: list[dict], intake: dict, no_ai: bool = False,
+                   builds: bool = False) -> dict:
+    """Clear the sheet below its header and write its lines (lay_out); returns the count per kind."""
     columns = {c.value: c.column for c in ws[HEADER_ROW] if c.value}
     missing = sorted(set(headers(framework)) - set(columns))
     if missing:
@@ -112,17 +224,29 @@ def fill_questions(ws, framework: str, rows: list[dict], no_ai: bool = False, bu
     guide(ws, columns, no_ai)
     order = FRAMEWORKS[framework]["order"]
     rows = sorted(rows, key=lambda r: (order.get(r.get("function", ""), 99), r.get("_order", 0)))
-    for n, row in enumerate(rows, HEADER_ROW + 1):
-        for header, value in row_values(framework, row, builds).items():
-            ws.cell(row=n, column=columns[header], value=value).alignment = WRAP
-    ws.auto_filter.ref = f"A{HEADER_ROW}:{get_column_letter(len(TEXT['visible_columns']))}{HEADER_ROW + len(rows)}"
-    return len(rows)
+    lines = lay_out(framework, rows, intake)
+    counts: dict[str, int] = {}
+    for n, line in enumerate(lines, HEADER_ROW + 1):
+        counts[line["kind"]] = counts.get(line["kind"], 0) + 1
+        style = {"header": "Category row", "quick": "Quick line"}.get(line["kind"])
+        for header, value in line_values(framework, line, builds).items():
+            cell = ws.cell(row=n, column=columns[header], value=value)
+            if style:
+                cell.style = style
+            else:
+                cell.alignment = WRAP
+        if style:
+            for c in range(1, len(LAYOUT["visible_columns"]) + 1):
+                ws.cell(row=n, column=c).style = style
+        ws.row_dimensions[n].outlineLevel = 1 if line["kind"] == "quick" else 0
+    ws.auto_filter.ref = f"A{HEADER_ROW}:{get_column_letter(len(LAYOUT['visible_columns']))}{HEADER_ROW + len(lines)}"
+    return counts
 
 
 def guide(ws, columns: dict, no_ai: bool = False) -> None:
     """The sheet's instructions above the headers (one bullet a line; for an organisation with no AI, the AI RMF
-    sheet's first line from instructions_no_ai), and a note on the headers the client fills (questionnaire_text.json)."""
-    last = get_column_letter(len(TEXT["visible_columns"]))
+    sheet's first line from instructions_no_ai), and a note on each header (questionnaire_text.json column_notes)."""
+    last = get_column_letter(len(LAYOUT["visible_columns"]))
     if f"A1:{last}1" not in {str(r) for r in ws.merged_cells.ranges}:
         ws.merge_cells(f"A1:{last}1")
     bullets = list(TEXT["instructions"][ws.title])
@@ -135,6 +259,26 @@ def guide(ws, columns: dict, no_ai: bool = False) -> None:
     for header, note in TEXT["column_notes"].items():
         if header in columns:
             ws.cell(row=HEADER_ROW, column=columns[header]).comment = Comment(note, "Questionnaire")
+
+
+def fill_documents(wb) -> int:
+    """The Documents sheet: its instructions, a note on each header, and one line per catalogue entry (ID, title,
+    kind); Have it? and the client's title stay blank. Lines below are the client's own (IDs starting own_prefix)."""
+    d, t = LAYOUT["documents"], TEXT["documents"]
+    ws = wb[LAYOUT["sheets"]["documents"]]
+    if ws.max_row > HEADER_ROW:
+        ws.delete_rows(HEADER_ROW + 1, ws.max_row - HEADER_ROW)
+    ws["A1"].value = t["instructions"].format(own_prefix=d["own_prefix"])
+    ws.row_dimensions[1].height = 48
+    for c in ws[HEADER_ROW]:
+        if c.value in t["column_notes"]:
+            c.comment = Comment(t["column_notes"][c.value].format(own_prefix=d["own_prefix"]), "Questionnaire")
+    cols = d["columns"]
+    for n, e in enumerate(documents.entries(), HEADER_ROW + 1):
+        for c, v in enumerate((e["id"], e["title"], d["kinds"][e["kind"]]), 1):
+            ws.cell(row=n, column=c, value=v).alignment = WRAP
+    ws.auto_filter.ref = f"A{HEADER_ROW}:{get_column_letter(len(cols))}{HEADER_ROW + len(documents.entries())}"
+    return len(documents.entries())
 
 
 def load(path: Path):
@@ -171,7 +315,8 @@ def fill_readme(wb, run_dir: Path, framework: str, rows: list[dict]) -> None:
     lines: list[tuple] = [(t["title"],)]
     if built_for(run_dir):
         lines.append((built_for(run_dir),))
-    lines += [(t["how"],), *[(label, "") for label in t["answered_by"]], (), (t["practical_heading"],),
+    lines += [(t["how"],), (progress_formula(wb),), *[(label, "") for label in t["answered_by"]], (),
+              (t["practical_heading"],),
               *[(line,) for line in t["practical"]]]
     if (load(run_file(run_dir, "csf_intake")) or {}).get("certs"):
         lines.append((t["certified"],))
@@ -180,9 +325,9 @@ def fill_readme(wb, run_dir: Path, framework: str, rows: list[dict]) -> None:
     no_ai = (usage or {}).get("ai_in_use") == "none"
     lines += [(sheet, t["sheets_no_ai"].get(sheet, text) if no_ai else text) for sheet, text in t["sheets"].items()
               if sheet in wb.sheetnames and wb[sheet].sheet_state == "visible"]
-    labels_shown = [TEXT["label_header"][f] for f, spec in FRAMEWORKS.items()
+    labels_shown = [LAYOUT["label_header"][f] for f, spec in FRAMEWORKS.items()
                     if spec["sheet"] in wb.sheetnames and wb[spec["sheet"]].sheet_state == "visible"]
-    columns = [h for c in TEXT["visible_columns"] for h in ([*labels_shown] if c == "{label}" else [c])]
+    columns = [h for c in LAYOUT["visible_columns"] for h in ([*labels_shown] if c == "{label}" else [c])]
     lines += [(), (t["columns_heading"],), *[(h, TEXT["column_notes"][h]) for h in columns if h in TEXT["column_notes"]]]
     areas = json.loads(AI_AREAS.read_text(encoding="utf-8"))["ai_areas"]
     mine = set() if usage is None else ({a["id"] for a in areas} if usage.get("ai_in_use") == "unsure"
@@ -212,6 +357,25 @@ def fill_readme(wb, run_dir: Path, framework: str, rows: list[dict]) -> None:
                              size=13 if n == 1 else 11)
 
 
+def progress_formula(wb) -> str:
+    """The workbook's one formula: 'Required rows answered: 64 of 97', counting on each question sheet the lines whose
+    hidden Row kind is a required kind (full, header, short, external) and, of those, the ones with a Status."""
+    required = [KIND_LABEL[k] for k in (*KINDS["required"], "external")]
+    done, total = [], []
+    for spec in FRAMEWORKS.values():
+        ws = wb[spec["sheet"]]
+        heads = [c.value for c in ws[HEADER_ROW]]
+        kind = get_column_letter(heads.index(COL["kind"]) + 1)
+        status = get_column_letter(heads.index(COL["status"]) + 1)
+        for label in required:
+            total.append(f'COUNTIF(\'{ws.title}\'!{kind}:{kind},"{label}")')
+            done.append(f'COUNTIFS(\'{ws.title}\'!{kind}:{kind},"{label}",\'{ws.title}\'!{status}:{status},"<>")')
+    template = TEXT["readme"]["progress"].replace('"', '""')
+    head, rest = template.split("{done}")
+    middle, tail = rest.split("{total}")
+    return f'="{head}"&({"+".join(done)})&"{middle}"&({"+".join(total)})&"{tail}"'
+
+
 def fill_run(wb, run_dir: Path) -> None:
     """The hidden Run sheet: the run folder's name, so a returned workbook is matched to its run (check_answers.py,
     score.py). What was asked stays in the run folder (*_rows.json, *_bank_used*.json)."""
@@ -222,19 +386,45 @@ def fill_run(wb, run_dir: Path) -> None:
     ws.cell(row=2, column=2, value=run_dir.name)
 
 
-def show_inventory(wb, rows: list[dict]) -> str:
-    """Show the AI usage sheet only when the inventory question is asked, with its worked example row."""
-    inv = json.loads(AI_SYSTEMS_SHEET.read_text(encoding="utf-8"))
+def starter_areas(ai_intake: dict) -> list[str]:
+    """The AI usage sheet's starter rows: the Area of each AI usage area the intake ticked (ai_usage_rules.json
+    starter_rows: the usage answers, the role, AI in use unsure), in the order of the Area list."""
+    sheet = ai_usage_sheet(AI_USAGE_RULES)
+    rule = sheet["starter_rows"]
+    ticked = set(ai_intake.get(rule["from_question"]) or [])
+    ticked |= {rule["role"][ai_intake["role"]]} if ai_intake.get("role") in rule["role"] else set()
+    ticked |= {rule["ai_in_use"][ai_intake["ai_in_use"]]} if ai_intake.get("ai_in_use") in rule["ai_in_use"] else set()
+    return [label for area, label in sheet["areas"].items() if area in ticked]
+
+
+def show_inventory(wb, rows: list[dict], ai_intake: dict) -> str:
+    """Show the AI usage sheet only when the inventory question is asked: its instructions, header notes, the worked
+    example in grey, then one starter row per ticked area with only Area filled, in light blue (prefill_rules.json
+    shading: filled for you, check it)."""
+    inv = ai_usage_sheet(AI_USAGE_RULES)
     ws = wb[inv["sheet"]]
     if not any(inv["subcategory"] in r.get("subcategories", []) for r in rows):
         ws.sheet_state = "veryHidden"
         return f"{inv['sheet']} sheet hidden (the inventory question is not asked)"
     ws.sheet_state = "visible"
+    ws["A1"].value = inv["instructions"]
+    heads = {c.value: c.column for c in ws[HEADER_ROW] if c.value}
+    for h, note in inv["help"].items():
+        if h in heads:
+            ws.cell(row=HEADER_ROW, column=heads[h]).comment = Comment(note, "Questionnaire")
+    for r in range(HEADER_ROW + 1, HEADER_ROW + 1 + inv["rows"]):
+        for c in heads.values():
+            ws.cell(row=r, column=c).value = None
     example = {inv["usage_column"]: inv["example"]["usage"], **inv["example"]["values"]}
-    for cell in ws[2]:
-        if cell.value in example:
-            ws.cell(row=3, column=cell.column, value=example[cell.value]).font = Font(italic=True, color="808080")
-    return f"{inv['sheet']} sheet shown"
+    first = HEADER_ROW + 1
+    for h, v in example.items():
+        ws.cell(row=first, column=heads[h], value=v).font = Font(italic=True, color="808080")
+    shade = json.loads(PREFILL_RULES.read_text(encoding="utf-8"))["shading"]["color"]
+    areas = starter_areas(ai_intake)
+    for n, label in enumerate(areas, first + 1):
+        cell = ws.cell(row=n, column=heads[inv["area_column"]], value=label)
+        cell.fill = PatternFill("solid", fgColor=shade)
+    return f"{inv['sheet']} sheet shown, {len(areas)} starter rows"
 
 
 def main():
@@ -247,6 +437,10 @@ def main():
     for n, r in enumerate(rows):
         r["_order"] = n                      # the picker's order within a function
     outpath = Path(args.output)
+    priorities = load(run_file(outpath.parent, "priority_intake"))
+    if priorities is None:
+        sys.exit(f"[write_questionnaire] ERROR: no {run_file(outpath.parent, 'priority_intake').name} in the run "
+                 f"folder: run priority_intake.py first. Nothing written.")
     ev = audit.begin(audit.run_log(outpath.parent), "write_questionnaire",
                      {"rows": args.rows, "output": args.output, "framework": args.framework})
     if not outpath.is_file():
@@ -256,15 +450,35 @@ def main():
     usage = load(run_file(outpath.parent, "ai_intake")) or {}
     no_ai = usage.get("ai_in_use") == "none"
     builds = usage.get("ai_in_use") == "some" and usage.get("role") in ("producer", "both")
-    n = fill_questions(wb[sheet], args.framework, rows, no_ai, builds)
-    line = f"{sheet}: {n} rows"
+    counts = fill_questions(wb[sheet], args.framework, rows, priorities["outcomes"], no_ai, builds)
+    required = sum(n for k, n in counts.items() if k in (*KINDS["required"], "external"))
+    line = f"{sheet}: {required} required ({', '.join(f'{n} {KIND_LABEL[k].lower()}' for k, n in counts.items())})"
     if args.framework == "ai":
-        line += "; " + show_inventory(wb, rows)
+        line += "; " + show_inventory(wb, rows, usage)
+    line += f"; {fill_documents(wb)} usual documents"
     fill_readme(wb, outpath.parent, args.framework, rows)
     fill_run(wb, outpath.parent)
+    total = required_items(wb)
     wb.save(outpath)
     print(f"[write_questionnaire] {line} → {outpath}")
-    ev.finish(inputs=[args.rows, QUESTIONNAIRE_TEMPLATE], outputs=[outpath], detail=line)
+    print(f"[write_questionnaire] Required items in the workbook: {total} (limit {KINDS['max_required_items']})")
+    if total > KINDS["max_required_items"]:
+        print(f"[write_questionnaire] WARNING: over the limit of {KINDS['max_required_items']} required items "
+              f"(questionnaire_layout.json row_kinds).")
+    ev.finish(inputs=[args.rows, QUESTIONNAIRE_TEMPLATE, run_file(outpath.parent, "priority_intake")],
+              outputs=[outpath], detail=line)
+
+
+def required_items(wb) -> int:
+    """The required lines on every question sheet (by their hidden Row kind)."""
+    required = {KIND_LABEL[k] for k in (*KINDS["required"], "external")}
+    n = 0
+    for spec in FRAMEWORKS.values():
+        ws = wb[spec["sheet"]]
+        heads = [c.value for c in ws[HEADER_ROW]]
+        col = heads.index(COL["kind"])
+        n += sum(1 for r in ws.iter_rows(min_row=HEADER_ROW + 1, values_only=True) if r[col] in required)
+    return n
 
 
 if __name__ == "__main__":
