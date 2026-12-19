@@ -48,9 +48,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 from config import (AI_USAGE_RULES, CATEGORY_PROFILES, ai_usage_sheet, EXPOSURE_RULES, INTAKE_QUESTIONS, PROFILE_WORDING,  # noqa: E402
                     QUESTIONNAIRE_LAYOUT, SCORING_RULES)
 
-IMPACTS = ("data", "operations", "people", "assets")
-DIRECTNESS = ("by_itself", "with_another", "through_others")   # most direct first
-REACH = ("inside", "outside", "irreversible")                   # smallest first
+IMPACTS = ("data", "operations", "people", "assets")   # the impacts worked out; assets last (it can start from
+                                                        # another); the data checks hold the data files to them
 
 
 def _read(path: Path) -> dict:
@@ -206,16 +205,18 @@ def _severity(prof: dict, worst: dict, rules: dict) -> int:
     return max(max(1, min(worst[i] - step, cap)) for i in prof["impacts"])
 
 
-def _apply(prof: dict, worst: dict, change: dict) -> tuple[dict, dict]:
-    """The profile and worst case after one exposure change: values are set only where they raise the outcome."""
+def _apply(prof: dict, worst: dict, change: dict, rules: dict) -> tuple[dict, dict]:
+    """The profile and worst case after one exposure change: values are set only where they raise the outcome (a
+    smaller directness step, a higher reach cap: scoring_rules.json directness_steps, reach_caps)."""
+    steps, caps = rules["scoring"]["directness_steps"], rules["scoring"]["reach_caps"]
     prof, worst = dict(prof), dict(worst)
     d = change.get("directness")
-    if d and DIRECTNESS.index(d) < DIRECTNESS.index(prof["directness"]):
+    if d and steps[d] < steps[prof["directness"]]:
         prof["directness"] = d
         if "harm" in change:
             prof["harm"] = change["harm"]
     r = change.get("reach")
-    if r and REACH.index(r) > REACH.index(prof["reach"]):
+    if r and caps[r] > caps[prof["reach"]]:
         prof["reach"] = r
     for imp, level in change.get("worst_case", {}).items():
         worst[imp] = max(worst[imp], level)
@@ -269,7 +270,7 @@ class Client:
         g = s["governance"]
         if (sid.startswith(g["functions"][framework] + (" " if framework == "ai_rmf" else "."))
                 and self.held[g["condition"]]
-                and DIRECTNESS.index(g["directness"]) < DIRECTNESS.index(prof["directness"])):
+                and s["directness_steps"][g["directness"]] < s["directness_steps"][prof["directness"]]):
             prof["directness"], src["directness"] = g["directness"], "governance"
             named = self._named(g["condition"])
             detail_extra.append((texts["governance"].format(answers=named), plain_texts["governance"].format(answers=named)))
@@ -277,10 +278,10 @@ class Client:
         final_prof, final_worst, entries, exposure_lines = prof, worst, [], []
         for k, effect in self.effects.get(sid, []):
             change = effect.get("change", {})
-            alone_prof, alone_worst = _apply(prof, worst, change)
+            alone_prof, alone_worst = _apply(prof, worst, change, self.rules)
             raised = _severity(alone_prof, alone_worst, self.rules) > base_level
             before = (dict(final_prof), dict(final_worst))
-            final_prof, final_worst = _apply(final_prof, final_worst, change)
+            final_prof, final_worst = _apply(final_prof, final_worst, change, self.rules)
             if final_prof["directness"] != before[0]["directness"]:
                 src["directness"] = k
             if final_prof["reach"] != before[0]["reach"]:

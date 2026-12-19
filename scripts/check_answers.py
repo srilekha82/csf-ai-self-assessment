@@ -62,7 +62,7 @@ import priority as P  # noqa: E402
 
 TEXT = json.loads(ANSWER_CHECK.read_text(encoding="utf-8"))
 PROBLEMS = TEXT["problems"]
-SHEETS = {k: QUESTIONNAIRE_LAYOUT["sheets"][k] for k in ("csf", "ai", "external")}
+SHEETS = A.SHEETS
 HEADER_ROW, RUN_SHEET, NA = QUESTIONNAIRE_LAYOUT["header_row"], QUESTIONNAIRE_LAYOUT["run_sheet"], QUESTIONNAIRE_LAYOUT["not_applicable"]
 COL = QUESTIONNAIRE_LAYOUT["columns"]
 LISTS = {COL["status"]: QUESTIONNAIRE_LAYOUT["status_values"], COL["done_by"]: list(QUESTIONNAIRE_LAYOUT["done_by"].values()),

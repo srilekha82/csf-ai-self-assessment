@@ -90,7 +90,7 @@ from write_questionnaire import points as row_points  # noqa: E402
 AREAS = AI_AREAS
 SYSTEMS_SHEET = AI_USAGE_RULES
 PROFILES = {"csf": "csf_profile", "ai": "ai_rmf_profile"}   # score.py's profile keys -> config.py's (RUN_FILES)
-SHEETS = {k: QUESTIONNAIRE_LAYOUT["sheets"][k] for k in ("csf", "ai", "external")}
+SHEETS = A.SHEETS
 ROWS = {k: f"{k}_rows" for k in SHEETS}   # RUN_FILES keys (pick_questions.py writes them)
 HEADER_ROW, RUN_SHEET = QUESTIONNAIRE_LAYOUT["header_row"], QUESTIONNAIRE_LAYOUT["run_sheet"]
 NA = QUESTIONNAIRE_LAYOUT["not_applicable"]

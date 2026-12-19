@@ -240,13 +240,22 @@ class PriorityData(unittest.TestCase):
         cls.menus.update({c["key"]: {"1"} for c in OPT.INTAKE_CHECKS})
 
     def valid_profile(self, prof: dict, where: str):
-        self.assertTrue(prof["impacts"] and set(prof["impacts"]) <= {"data", "operations", "people", "assets"}, where)
+        import priority as P
+        self.assertTrue(prof["impacts"] and set(prof["impacts"]) <= set(P.IMPACTS), where)
         self.assertIn(prof["directness"], self.rules["directness_steps"], where)
         self.assertIn(prof["reach"], self.rules["reach_caps"], where)
         # harm says how a gap acts on its own: only, and always, for a row that leads to harm by itself
         self.assertEqual("harm" in prof, prof["directness"] == "by_itself", where)
         if "harm" in prof:
             self.assertIn(prof["harm"], {"lets_in", "continues", "continues_unseen"}, where)
+
+    def test_the_impacts_in_the_data_are_the_ones_priority_works_out(self):
+        import priority as P
+        usage = {c["impact"] for c in self.rules["ai_usage_limits"]["columns"].values()}
+        answers = {imp for by_value in self.rules["answer_levels"].values() for e in by_value.values() for imp in e}
+        self.assertEqual(usage, set(P.IMPACTS))
+        self.assertLessEqual(answers, set(P.IMPACTS))
+        self.assertIn(self.rules["assets_starts_from"], P.IMPACTS)
 
     def test_every_category_has_one_valid_profile(self):
         import re
@@ -348,9 +357,9 @@ class PriorityData(unittest.TestCase):
         reached = {}
         for sid in self.core["csf"] + self.core["ai_rmf"]:
             prof, _ = client.profile(sid)
-            worst = {i: 4 for i in ("data", "operations", "people", "assets")}
+            worst = {i: 4 for i in P.IMPACTS}
             for change in effects.get(sid, []):
-                prof, worst = P._apply(prof, worst, change)
+                prof, worst = P._apply(prof, worst, change, rules)
             cat = P.category_of(sid)
             reached[cat] = max(reached.get(cat, 1), P._severity(prof, worst, rules))
         expected = {cat: levels.index(name) + 1 for name, cats in self.CEILINGS.items() for cat in cats}
