@@ -223,7 +223,7 @@ def main():
     if not run_dir.is_dir():
         sys.exit(f"[check_answers] ERROR: {run_dir} is not a folder.")
     book = args.xlsx or run_file(run_dir, "questionnaire")
-    ev = audit.begin(audit.run_log(run_dir), "check_answers", {"run_dir": str(run_dir), "xlsx": str(book)})
+    ev = audit.begin(audit.log_in(run_dir), "check_answers", {"run_dir": str(run_dir), "xlsx": str(book)})
     if not book.is_file():
         ev.fail(f"[check_answers] ERROR: {book} not found.")
     wb = openpyxl.load_workbook(book, read_only=True)

@@ -56,7 +56,7 @@ def main():
     where.add_argument("--sector", choices=SECTORS, help="the sector, when there is no run folder")
     args = parser.parse_args()
     sector = load_csf_intake(args.run)["sector"] if args.run else args.sector
-    ev = audit.begin(audit.run_log(Path(args.run)) if args.run else DATA_AUDIT, "check_bank_age", {"sector": sector})
+    ev = audit.begin(audit.log_in(Path(args.run)) if args.run else DATA_AUDIT, "check_bank_age", {"sector": sector})
     problems = bank_problems(sector)
     if problems:
         print("\n".join(problems))

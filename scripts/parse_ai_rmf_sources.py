@@ -178,7 +178,7 @@ def main():
     src, out = Path(args.source_dir), Path(args.output_dir)
     expected = {"functions": list(AI_FUNCTION_ORDER),
                 "subcategories": json.loads(METADATA.read_text(encoding="utf-8"))[AI_PLAYBOOK.relative_to(DATA).as_posix()]["record_count"]}
-    ev = audit.begin(AI_BUILD / "audit.jsonl", "parse_ai_rmf_sources", {"source_dir": str(src), "output_dir": str(out)})
+    ev = audit.begin(audit.log_in(AI_BUILD), "parse_ai_rmf_sources", {"source_dir": str(src), "output_dir": str(out)})
 
     playbook, rmf = src / AI_PLAYBOOK.name, src / AI_RMF_DOC.name
     for f in (playbook, rmf):

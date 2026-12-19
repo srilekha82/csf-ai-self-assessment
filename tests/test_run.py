@@ -94,7 +94,7 @@ class Status(unittest.TestCase):
         run_dir = new_run()
         touch(run_dir, "questionnaire", "prefill_note", "filled_questionnaire",
               "csf_profile_draft", "ai_rmf_profile_draft")
-        ev = run.audit.begin(run.audit.run_log(run_dir), "score")       # the score step's audit line: its input's hash
+        ev = run.audit.begin(run.audit.log_in(run_dir), "score")       # the score step's audit line: its input's hash
         ev.finish(inputs=[run_file(run_dir, "filled_questionnaire")],
                   outputs=[run_file(run_dir, k) for k in ("csf_profile_draft", "ai_rmf_profile_draft")])
         touch(run_dir, "filled_questionnaire", later=60)                 # a newer time, the same content (a copy)
@@ -200,7 +200,7 @@ class Intake(unittest.TestCase):
                 mock.patch("sys.stderr", io.StringIO()), self.assertRaises(SystemExit) as stop:
             run.main(["next", str(run_dir), "--no-soa"])
         self.assertNotEqual(stop.exception.code, 0)
-        last = run.json.loads(run.audit.run_log(run_dir).read_text(encoding="utf-8").splitlines()[-1])
+        last = run.json.loads(run.audit.log_in(run_dir).read_text(encoding="utf-8").splitlines()[-1])
         self.assertEqual((last["step"], last["status"]), ("run", "error"))
 
 

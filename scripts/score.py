@@ -611,7 +611,7 @@ def score_note(tallies: dict, drafts: list[Path], levels: list[str], names: dict
 def accept(run_dir: Path) -> None:
     """Copy the reviewed drafts to their final names, with the profile data the reports read. Refused if a draft is
     missing or the filled questionnaire changed since the drafts were made (score again first)."""
-    ev = audit.begin(audit.run_log(run_dir), "score_accept", {"run_dir": str(run_dir)})
+    ev = audit.begin(audit.log_in(run_dir), "score_accept", {"run_dir": str(run_dir)})
     pairs = [(run_file(run_dir, k + "_draft"), run_file(run_dir, k)) for k in PROFILES.values()]
     data_draft, data_final = run_file(run_dir, "profile_data_draft"), run_file(run_dir, "profile_data")
     missing = [d.name for d in (*(d for d, _ in pairs), data_draft) if not d.is_file()]
@@ -652,7 +652,7 @@ def main(argv=None):
         return accept(run_dir)
     if not run_dir.is_dir():
         sys.exit(f"[score] ERROR: {run_dir} is not a folder.")
-    ev = audit.begin(audit.run_log(run_dir), "score", {"run_dir": str(run_dir)})
+    ev = audit.begin(audit.log_in(run_dir), "score", {"run_dir": str(run_dir)})
     book = run_file(run_dir, "filled_questionnaire")
     if not book.is_file():
         ev.fail(f"[score] ERROR: {book} not found: check the answers first (check_answers.py; /score runs it).")

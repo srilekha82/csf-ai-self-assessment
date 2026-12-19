@@ -79,7 +79,7 @@ def record_ai(mode: str, args) -> None:
         store_fn, extra = (lambda d: store(d, args, inp)), None
         log_name = f"{mode}_{args.bank}" if mode == "questions" else mode
     audit.record_agent_output(
-        log_path=AI_BUILD / "audit.jsonl", log_dir=AI_LOG_DIR, step=f"ai_{mode}",
+        log_path=audit.log_in(AI_BUILD), log_dir=AI_LOG_DIR, step=f"ai_{mode}",
         args={"file": args.file, "bank": getattr(args, "bank", None)}, file=args.file,
         validate=validate, store=store_fn, model=args.model, session=args.session, prompts=AI_PROMPTS[mode],
         log_name=log_name, extra_record=extra)
@@ -87,7 +87,7 @@ def record_ai(mode: str, args) -> None:
 
 def run_step(step: str, args: dict, inputs: list, outputs: list, do, actor: str = "script") -> None:
     """A mode with no agent output (prepare, assemble, revalidate, your approvals): run it, print and log one line."""
-    ev = audit.begin(AI_BUILD / "audit.jsonl", step, args, actor=actor)
+    ev = audit.begin(audit.log_in(AI_BUILD), step, args, actor=actor)
     line, failed = do()
     print(f"[record_bank] {line}")
     ev.finish(inputs=inputs, outputs=outputs, detail=line)

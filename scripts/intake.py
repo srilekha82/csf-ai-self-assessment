@@ -176,7 +176,7 @@ def write(args) -> None:
           "ai_usage": values.get("ai_usage", []), "ai_components": values.get("ai_components", []),
           "ai_areas": areas, "ai_energy": values.get("ai_energy")}
 
-    ev = audit.begin(audit.run_log(run_dir), "intake", {"org": args.org, "date": args.date})
+    ev = audit.begin(audit.log_in(run_dir), "intake", {"org": args.org, "date": args.date})
     run_dir.mkdir(parents=True, exist_ok=True)
     moved = supersede(run_dir) if args.replace else None
     outputs = []

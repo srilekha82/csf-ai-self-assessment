@@ -40,7 +40,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (AI_AREAS, AI_AREA_LABELS, AI_BANKS, AI_BUILD, AI_WORK, AI_CORE, AI_FUNCTION_ORDER, AI_MAPPING,  # noqa: E402
+from config import (AI_AREAS, AI_AREA_LABELS, AI_BANKS, AI_BUILD, AI_WORK, AI_WORK_FILES, AI_CORE, AI_FUNCTION_ORDER, AI_MAPPING,  # noqa: E402
                      AI_MAPPING_RULES, AI_QUESTION_BANKS as QUESTION_BANKS, AI_QUESTION_RULES,
                      AI_SCOPE_RULES, AI_BANK_EXTERNAL, AI_EXTERNAL_SUBCATEGORIES, AI_USAGE_RULES, CSF_CORE, QUESTIONNAIRE_LAYOUT,
                      ai_bank_path)
@@ -131,7 +131,7 @@ def prepare_batch(inp: dict, bank: str, ids: list[str], function: str | None, ev
         items = [i for i in items if i["subcategory_id"] in chosen]
         doc = {"bank": bank, "definitions": definitions, **area_context(inp, qrules, items), "items": items}
     name = tag or (function if function else "ids" if ids else "all")
-    out = AI_WORK / f"batch_{bank}_{name}.json"
+    out = AI_WORK / AI_WORK_FILES["batch"].format(bank=bank, tag=name)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
     return out
@@ -151,7 +151,7 @@ def prepare_mapping(inp: dict, area_id: str) -> Path:
             subs[s["function"]].append({"id": s["subcategory_id"], "outcome": s["outcome"],
                                         "actions": [trunc(a, rules["drafter_input"]["action_chars"])
                                                     for a in s["suggested_actions"][:rules["drafter_input"]["max_actions"]]]})
-    out = AI_WORK / f"mapping_input_{area_id}.json"
+    out = AI_WORK / AI_WORK_FILES["mapping_input"].format(area=area_id)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({
         "area": drafter_view(areas[area_id]),
@@ -184,7 +184,7 @@ def prepare_external(inp: dict, ids: list[str], missing_only: bool, everything: 
     items = [{"subcategory_id": sid, "outcome": active[sid]["subcategory_text"],
               "implementation_examples": active[sid]["implementation_examples"], "threat": bank[sid]["threat"],
               "impact": bank[sid].get("impact", [])} for sid in chosen]
-    out = AI_WORK / "batch_external.json"
+    out = AI_WORK / AI_WORK_FILES["external"]
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"bank": "external", "questions_per_subcategory": r["questions"], "items": items},
                               indent=2, ensure_ascii=False), encoding="utf-8")
@@ -205,7 +205,7 @@ def main():
     ap.add_argument("--area", help="mapping: the AI area id")
     args = ap.parse_args()
 
-    ev = audit.begin(AI_BUILD / "audit.jsonl", f"prepare_{args.what}",
+    ev = audit.begin(audit.log_in(AI_BUILD), f"prepare_{args.what}",
                      {"bank": args.bank, "ids": args.ids, "function": args.function, "all": args.all, "area": args.area})
     inp = load_inputs()
     if args.what == "external":

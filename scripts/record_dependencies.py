@@ -47,7 +47,7 @@ import config  # noqa: E402
 import dependencies as D  # noqa: E402
 import sheet_io  # noqa: E402
 
-LOG = config.DEPENDENCY_BUILD / "audit.jsonl"
+LOG = audit.log_in(config.DEPENDENCY_BUILD)
 FIELDS = ("framework", "prerequisite", "dependant", "kind", "level", "strength", "basis", "source", "quote", "why")
 REVIEW = "needs_human_review"
 

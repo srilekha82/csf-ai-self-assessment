@@ -222,13 +222,13 @@ def main():
     book = run_file(run_dir, "questionnaire")
     if not book.is_file():
         if run_dir.is_dir():
-            audit.begin(audit.run_log(run_dir), "prefill", {"run_dir": str(run_dir)}).fail(
+            audit.begin(audit.log_in(run_dir), "prefill", {"run_dir": str(run_dir)}).fail(
                 f"[prefill] ERROR: {book} not found. Make the questionnaire first.")
         sys.exit(f"[prefill] ERROR: {book} not found. Make the questionnaire first.")
     parsed, rows_path = run_file(run_dir, "soa_parsed"), run_file(run_dir, "csf_rows")
     soa_doc = read_json(parsed)
     soa = {c["control_id"]: c for c in soa_doc["controls"]} if soa_doc else {}
-    ev = audit.begin(audit.run_log(run_dir), "prefill", {"run_dir": str(run_dir)})
+    ev = audit.begin(audit.log_in(run_dir), "prefill", {"run_dir": str(run_dir)})
 
     filled, left, seen = [], [], set()
     cells_path = run_file(run_dir, "prefill_cells")

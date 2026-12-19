@@ -57,7 +57,7 @@ def main():
 
     intake = load_csf_intake(run_dir)
     sector, certs = intake["sector"], intake["certs"]
-    ev = audit.begin(audit.run_log(run_dir), "compute_scope", {"sector": sector, "certs": certs})
+    ev = audit.begin(audit.log_in(run_dir), "compute_scope", {"sector": sector, "certs": certs})
     inputs = [run_file(run_dir, "csf_intake"), CSF_CORE, SCOPE_RULES]
 
     rules = load_rules()

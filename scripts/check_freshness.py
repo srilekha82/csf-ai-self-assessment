@@ -19,7 +19,7 @@ Usage: .venv/bin/python ./scripts/check_freshness.py --ai-bank
                where an approval is needed. Needs the Playbook PDF.
   --csf        for the maintainer (/build-csf-bank): the age of NIST's CSF download (data/metadata.json; parsed into
                csf2_core.json and the ISO 27001 and PCI DSS crosswalks), and the CSF banks
-               against CSET (it runs git fetch on your CSET copy, default ~/workstuff/cset, and says so if that fails). The six banks are built
+               against CSET (it runs git fetch on your CSET copy, default config.CSET_COPY, and says so if that fails). The six banks are built
                together, so they share one record of what they were built from, and one line reports them.
 
 Exit 0: everything checked is current. Exit 1: something needs work (listed).
@@ -31,13 +31,13 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (read_json, AI_AREAS, AI_AREAS_XLSX, AI_BANK_EXTERNAL, AI_BANKS, AI_CORE, AI_EXTERNAL_XLSX,  # noqa: E402
+from config import (read_json, CSET_COPY, CSF_CORE, AI_AREAS, AI_AREAS_XLSX, AI_BANK_EXTERNAL, AI_BANKS, AI_CORE, AI_EXTERNAL_XLSX,  # noqa: E402
                     AI_PILOT, AI_PLAYBOOK, AI_QUESTIONS_AREAS_XLSX, AI_QUESTIONS_FOUNDATION_XLSX,
                     AI_QUESTION_BANKS, CERT_FILES, CSF_SOURCE, DATA, DATA_AUDIT, SECTORS, METADATA, ai_bank_path,
                     bank_path)
 import audit  # noqa: E402
 from sheet_io import sheet_status  # noqa: E402
-from extract_cset_candidates import DEFAULT_CSET_PATH, git, sql_changed  # noqa: E402
+from extract_cset_candidates import git, sql_changed  # noqa: E402
 from ai_mapping import mapping_status  # noqa: E402
 from ai_questions import pilot_status  # noqa: E402
 
@@ -154,7 +154,7 @@ def reference_lines() -> list[tuple[str, bool, str]]:
     refreshed, limit = info.get("last_refreshed"), info.get("refresh_threshold_days")
     if info.get("is_placeholder") or refreshed is None:
         return [(name, False, "never refreshed: download it from NIST")]
-    missing = [f for f in ["csf2_core.json", *CERT_FILES.values()] if f not in info.get("outputs", {})]
+    missing = [f for f in [CSF_CORE.name, *CERT_FILES.values()] if f not in info.get("outputs", {})]
     if missing:
         return [(name, False, f"not parsed into {', '.join(missing)}: run parse_csf_source.py")]
     age = (date.today() - date.fromisoformat(refreshed)).days
@@ -202,7 +202,7 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--ai-bank", action="store_true", help="the AI RMF build: each part against its sources")
     mode.add_argument("--csf", action="store_true", help="NIST's CSF reference data and every CSF bank against CSET")
-    parser.add_argument("--cset-path", default=DEFAULT_CSET_PATH, help="with --csf: your local CSET copy")
+    parser.add_argument("--cset-path", default=CSET_COPY, help="with --csf: your local CSET copy")
     args = parser.parse_args()
     if args.ai_bank:
         check_ai_bank()

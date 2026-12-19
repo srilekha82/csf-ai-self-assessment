@@ -67,7 +67,7 @@ def load_spec(name: str, specs_path: Path | None = None) -> dict:
 
 def default_paths(spec: dict) -> tuple[Path, Path, Path]:
     """(xlsx, json, audit log) from the constants the spec names in config.py."""
-    return getattr(config, spec["xlsx"]), getattr(config, spec["json"]), getattr(config, spec["audit"]) / "audit.jsonl"
+    return getattr(config, spec["xlsx"]), getattr(config, spec["json"]), audit.log_in(getattr(config, spec["audit"]))
 
 
 def json_columns(spec: dict) -> list[dict]:

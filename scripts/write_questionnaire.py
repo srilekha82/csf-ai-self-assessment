@@ -440,7 +440,7 @@ def main():
     outpath = Path(args.output)
     if not outpath.parent.is_dir():
         sys.exit(f"[write_questionnaire] ERROR: {outpath.parent} is not a folder.")
-    ev = audit.begin(audit.run_log(outpath.parent), "write_questionnaire",
+    ev = audit.begin(audit.log_in(outpath.parent), "write_questionnaire",
                      {"rows": args.rows, "output": args.output, "framework": args.framework})
     priorities = read_json(run_file(outpath.parent, "priority_intake"))
     if priorities is None:

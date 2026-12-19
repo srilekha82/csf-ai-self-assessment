@@ -45,7 +45,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import REPORT_TEMPLATES as TEMPLATES, run_file, run_identity  # noqa: E402
+from config import REPORT_LAYOUTS as LAYOUTS, run_file, run_identity  # noqa: E402
 import audit  # noqa: E402
 import roadmap  # noqa: E402
 
@@ -547,7 +547,7 @@ def style_block(rules: dict) -> str:
     tc, lc = s["text_colours"], s["level_colours"]
     root = (f':root {{ --font: {s["fonts"]["html"]}; --heading: {tc["heading"]}; --body: {tc["body"]}; '
             f'--muted: {tc["muted"]}; --level3: {lc["3"]}; }}\n')
-    return root + (TEMPLATES / "report.css").read_text(encoding="utf-8")
+    return root + LAYOUTS["style"].read_text(encoding="utf-8")
 
 
 # ── The run ─────────────────────────────────────────────────────────────────
@@ -596,16 +596,16 @@ def make_report(run_dir, rules: dict) -> dict:
         shutil.copy2(paths[f], out_dir / paths[f].name)
         written.append(out_dir / paths[f].name)
         cells = heatmap_cells(profiles[f])
-        page = fill((TEMPLATES / "framework.html").read_text(encoding="utf-8"), **common,
+        page = fill(LAYOUTS["framework"].read_text(encoding="utf-8"), **common,
                     framework=esc(rm["texts"]["framework"][f]), hub=esc(names["hub"]), profile=esc(paths[f].name),
                     heatmap=heatmap_svg(profiles[f], cells, rules), function_legend=function_legend(profiles[f]),
                     share_legend=share_legend(profiles[f], rules), roadmap=roadmap_html(f, steps, rules),
-                    data=page_data(profiles[f], cells, plan_data(f, steps, rules), rules), script=(TEMPLATES / "report.js").read_text(encoding="utf-8"))
+                    data=page_data(profiles[f], cells, plan_data(f, steps, rules), rules), script=LAYOUTS["script"].read_text(encoding="utf-8"))
         (out_dir / names[f]).write_text(page, encoding="utf-8")
         written.append(out_dir / names[f])
 
     texts = rm["texts"]
-    hub = fill((TEMPLATES / "hub.html").read_text(encoding="utf-8"), **common,
+    hub = fill(LAYOUTS["hub"].read_text(encoding="utf-8"), **common,
                spider_csf=spider_svg(*spider_values(profiles["csf"], "function"), spoke_colours(profiles["csf"], "function"),
                                      function_legend(profiles["csf"]), rules),
                spider_ai_rmf=spider_svg(*spider_values(profiles["ai_rmf"], "category"),
@@ -625,7 +625,7 @@ def make_report(run_dir, rules: dict) -> dict:
                csf_profile=esc(paths["csf"].name), ai_rmf_profile=esc(paths["ai_rmf"].name))
     (out_dir / names["hub"]).write_text(hub, encoding="utf-8")
     written.append(out_dir / names["hub"])
-    layouts = [TEMPLATES / n for n in ("hub.html", "framework.html", "report.js", "report.css")]
+    layouts = list(LAYOUTS.values())
     return {"inputs": [*paths.values(), run_file(run_dir, "profile_data"), *layouts], "outputs": written, "hub": out_dir / names["hub"],
             "outcomes": {f: len(profiles[f]["outcomes"]) for f in FRAMEWORKS},
             "left_out": {f: profiles[f]["left_out"] for f in FRAMEWORKS},
@@ -640,7 +640,7 @@ def main(argv=None):
     run_dir = args.run_dir
     if not run_dir.is_dir():
         sys.exit(f"[report] ERROR: {run_dir} is not a folder.")
-    ev = audit.begin(audit.run_log(run_dir), "report", {"run_dir": str(run_dir)})
+    ev = audit.begin(audit.log_in(run_dir), "report", {"run_dir": str(run_dir)})
     try:
         rules = roadmap.load_rules()
         result = make_report(run_dir, rules)

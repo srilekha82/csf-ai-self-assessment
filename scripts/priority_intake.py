@@ -62,7 +62,7 @@ def main(argv=None):
     run_dir = Path(ap.parse_args(argv).run_dir)
     if not run_dir.is_dir():
         sys.exit(f"[priority_intake] ERROR: {run_dir} is not a folder.")
-    ev = audit.begin(audit.run_log(run_dir), "priority_intake", {"run_dir": str(run_dir)})
+    ev = audit.begin(audit.log_in(run_dir), "priority_intake", {"run_dir": str(run_dir)})
     files = [run_file(run_dir, "csf_intake"), run_file(run_dir, "ai_intake")]
     missing = [f.name for f in files if not f.is_file()]
     if missing:

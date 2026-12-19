@@ -274,7 +274,7 @@ without the SoA.""")
         sys.exit(f"[read_soa] ERROR: run folder {run_dir} not found.")
     if not soa.is_file():
         sys.exit(f"[read_soa] ERROR: {soa} not found.")
-    ev = audit.begin(audit.run_log(run_dir), "read_soa", {"run_dir": str(run_dir), "soa": soa.name})
+    ev = audit.begin(audit.log_in(run_dir), "read_soa", {"run_dir": str(run_dir), "soa": soa.name})
     entries, skipped, layout = read(soa)
     note_path = run_file(run_dir, "soa_read_note")
     note_path.write_text(note(soa, entries, skipped, layout), encoding="utf-8")

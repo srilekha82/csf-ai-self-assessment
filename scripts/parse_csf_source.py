@@ -33,7 +33,7 @@ from pathlib import Path
 from openpyxl import load_workbook
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import CERT_FILES, CERT_NIST, CSF_SOURCE, DATA, crosswalk_path  # noqa: E402
+from config import CERT_FILES, CERT_NIST, CSF_CORE, CSF_SOURCE, DATA, METADATA, crosswalk_path  # noqa: E402
 import audit  # noqa: E402
 
 SOURCE = {"source_url": "https://www.nist.gov/cyberframework/csf-20-informative-references",
@@ -131,7 +131,7 @@ def main():
     parser.add_argument("--output", default="./data", help="data root (default: ./data); files go to csf/ and csf/crosswalks/")
     args = parser.parse_args()
     input_path, output_dir = Path(args.input), Path(args.output)
-    ev = audit.begin(output_dir / "audit.jsonl", "parse_csf_source", {"input": str(input_path), "output": str(output_dir)})
+    ev = audit.begin(audit.log_in(output_dir), "parse_csf_source", {"input": str(input_path), "output": str(output_dir)})
 
     records = parse_xlsx(input_path)
     written, counts = [], {}
@@ -149,7 +149,7 @@ def main():
         print(f"[parse_csf_source] {out}: {len(mapping)} of {len(records)} subcategories mapped, "
               f"{len(controls)} controls")
 
-    core_path = output_dir / "csf" / "csf2_core.json"
+    core_path = output_dir / CSF_CORE.relative_to(DATA)
     core_path.parent.mkdir(parents=True, exist_ok=True)
     keys = ("function_id", "function_text", "category_id", "category_text", "subcategory_id", "subcategory_text",
             "implementation_examples")
@@ -157,11 +157,11 @@ def main():
                      "description": "CSF 2.0 subcategories and implementation examples."},
             "subcategories": [{k: r[k] for k in keys} for r in records]}
     core_path.write_text(json.dumps(core, indent=2), encoding="utf-8")
-    counts["csf2_core.json"] = sum(1 for r in records if not r["subcategory_text"].startswith("[Withdrawn"))
+    counts[CSF_CORE.name] = sum(1 for r in records if not r["subcategory_text"].startswith("[Withdrawn"))
     print(f"[parse_csf_source] {core_path}: {len(records)} subcategories ({counts['csf2_core.json']} active)")
 
-    metadata_path = output_dir / "metadata.json"
-    counts = {"csf2_core.json": counts.pop("csf2_core.json"), **counts}   # the core first, then the crosswalks
+    metadata_path = output_dir / METADATA.name
+    counts = {CSF_CORE.name: counts.pop(CSF_CORE.name), **counts}   # the core first, then the crosswalks
     print(f"[parse_csf_source] {record_refresh(metadata_path, counts)}")
     ev.finish(inputs=[input_path], outputs=written + [core_path] + ([metadata_path] if metadata_path.is_file() else []),
               detail=f"{len(records)} subcategory records parsed")
