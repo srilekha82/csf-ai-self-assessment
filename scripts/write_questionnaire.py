@@ -42,6 +42,8 @@ folder's name, so checking and scoring refuse a workbook from another run.
 
 The AI usage sheet is shown only when the inventory question (GOVERN 1.6) is asked. Its first row is a worked example
 in grey; then one starter row per AI usage area the intake ticked, with only Area filled, in light blue.
+
+Exit 1, writing nothing, if the run folder has no priority_intake.json (logged in its audit.jsonl).
 """
 import argparse
 import json
@@ -437,12 +439,14 @@ def main():
     for n, r in enumerate(rows):
         r["_order"] = n                      # the picker's order within a function
     outpath = Path(args.output)
-    priorities = load(run_file(outpath.parent, "priority_intake"))
-    if priorities is None:
-        sys.exit(f"[write_questionnaire] ERROR: no {run_file(outpath.parent, 'priority_intake').name} in the run "
-                 f"folder: run priority_intake.py first. Nothing written.")
+    if not outpath.parent.is_dir():
+        sys.exit(f"[write_questionnaire] ERROR: {outpath.parent} is not a folder.")
     ev = audit.begin(audit.run_log(outpath.parent), "write_questionnaire",
                      {"rows": args.rows, "output": args.output, "framework": args.framework})
+    priorities = load(run_file(outpath.parent, "priority_intake"))
+    if priorities is None:
+        ev.fail(f"[write_questionnaire] ERROR: no {run_file(outpath.parent, 'priority_intake').name} in the run "
+                f"folder: run priority_intake.py first. Nothing written.")
     if not outpath.is_file():
         shutil.copyfile(QUESTIONNAIRE_TEMPLATE, outpath)
     wb = openpyxl.load_workbook(outpath)

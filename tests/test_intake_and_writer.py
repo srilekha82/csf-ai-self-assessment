@@ -355,13 +355,16 @@ class Workbook(unittest.TestCase):
         self.assertEqual(wb["CSF Questionnaire"].max_row, 3)
         self.assertEqual(wb["Run"].sheet_state, "veryHidden")             # the run and banks used, for Stage 2
 
-    def test_no_priority_file_writes_nothing(self):
+    def test_no_priority_file_writes_nothing_and_is_audited(self):
         tmp = Path(tempfile.mkdtemp())
         csf, out = tmp / "csf.json", run_file(tmp, "questionnaire")
         csf.write_text(json.dumps(self.rows("GV", "GV.RM-01", "Is risk managed?")), encoding="utf-8")
         with self.assertRaises(SystemExit):
             self.write("csf", csf, out)
         self.assertFalse(out.exists())
+        log = [json.loads(line) for line in (tmp / "audit.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual([(e["step"], e["status"]) for e in log], [("write_questionnaire", "error")])   # the refusal is audited
+        self.assertIn("priority_intake.json", log[0]["detail"])
 
     def test_every_sheet_has_the_same_columns_and_a_numbered_cover(self):
         import openpyxl
