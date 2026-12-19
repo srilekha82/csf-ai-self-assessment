@@ -1,8 +1,9 @@
 """Stage 3: the roadmap and the reports, against the sample run's expected profiles (tests/fixtures/sample_run/). The
-rules are the frozen copy in tests/fixtures/sample_run/rules/, so tuning the real files never breaks these tests.
+rules are the frozen copies (tests/fixtures/rules/, tests/frozen_rules.py), so tuning the real files never breaks
+these tests.
 Everything is written to temp folders."""
 
-import frozen_rules as _frozen_rule_files  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
+import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import json
 from urllib.parse import unquote
 import re
@@ -19,14 +20,9 @@ import report  # noqa: E402
 import roadmap  # noqa: E402
 
 FIXTURE = ROOT / "tests" / "fixtures" / "sample_run"
-EXPECTED, FROZEN = FIXTURE / "expected", FIXTURE / "rules"
+EXPECTED = FIXTURE / "expected"
 SAMPLE = {"GV.PO-01", "PR.AA-05", "PR.DS-11", "RC.RP-01", "ID.RA-03", "GV.SC-01", "GV.SC-02", "GV.SC-10",
           "GOVERN 1.3", "GOVERN 4.2", "MANAGE 3.1", "MANAGE 3.2"}
-
-
-def frozen_rules() -> dict:
-    return roadmap.load_rules(FROZEN / "roadmap_rules.json", FROZEN / "report_style.json",
-                              FROZEN / "scoring_rules.json", FROZEN / "dependencies.json")
 
 
 def link(pre, dep, strength="move", kind="dependency", framework="csf"):
@@ -61,7 +57,7 @@ def external(o, lvl, rules, threat="New AI threats not assessed"):
 class SampleRoadmap(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rules = frozen_rules()
+        cls.rules = roadmap.load_rules()
         cls.data = json.loads((EXPECTED / "profile_data.json").read_text(encoding="utf-8"))
         cls.profiles = {f: roadmap.read_profile(EXPECTED / roadmap.profile_path("Sample_2026-12-09", f).name, f,
                                                 cls.rules, cls.data) for f in roadmap.FRAMEWORKS}
@@ -269,7 +265,7 @@ class SampleRoadmap(unittest.TestCase):
 
 class Phases(unittest.TestCase):
     def setUp(self):
-        self.rules = frozen_rules()
+        self.rules = roadmap.load_rules()
         self.rules["dependencies"] = []
 
     def phases(self, steps):
@@ -372,7 +368,7 @@ class Phases(unittest.TestCase):
 class Groups(unittest.TestCase):
     """A roadmap line for the outcomes of one category all rated with it (design section 6b)."""
     def setUp(self):
-        self.rules = frozen_rules()
+        self.rules = roadmap.load_rules()
         self.rules["dependencies"] = []
 
     def quick(self, oid, current=2, target=3, priority="Medium", rated="with_category", row=0):
@@ -437,7 +433,7 @@ class Pages(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.run_dir = sample_run()
-        cls.result = report.make_report(cls.run_dir, frozen_rules())
+        cls.result = report.make_report(cls.run_dir, roadmap.load_rules())
         cls.out = cls.run_dir / "report"
         cls.pages = {p.name: p.read_text(encoding="utf-8") for p in cls.out.glob("*.html")}
 
@@ -501,7 +497,7 @@ class Pages(unittest.TestCase):
 
 
     def test_refused_without_the_profile_data_or_after_a_profile_changed(self):
-        rules = frozen_rules()
+        rules = roadmap.load_rules()
         run_dir = sample_run()
         (run_dir / "profile_data.json").unlink()
         with self.assertRaisesRegex(FileNotFoundError, "profile_data.json not found"):

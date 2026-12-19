@@ -47,7 +47,7 @@ INTAKE_OPTIONS = _rules(COMMON / "intake_options.json")   # intake menus, sector
 QUESTIONNAIRE_TEXT = _rules(COMMON / "questionnaire_text.json")   # client-facing text of the questionnaire (instructions, notes)
 QUESTIONNAIRE_LAYOUT_FILE = _rules(COMMON / "questionnaire_layout.json")   # every sheet's names, columns, drop-downs, row kinds
 ANSWER_CHECK = _rules(COMMON / "answer_check.json")   # the follow_up.md texts (check_answers.py)
-DOCUMENT_CATALOGUE = COMMON / "document_catalogue.json"   # the usual documents and records (Documents sheet, Evidence)
+DOCUMENT_CATALOGUE = _rules(COMMON / "document_catalogue.json")   # the usual documents and records (Documents sheet, Evidence)
 SUGGESTED_TEAMS = _rules(COMMON / "suggested_teams.json")   # the Suggested team column: teams per CSF and AI RMF category
 RUN_STEPS = _rules(COMMON / "run_steps.json")        # the steps of a client run, for run.py
 PREFILL_RULES = _rules(COMMON / "prefill_rules.json")   # Stage 2 prefill rules: the SoA columns and lookups (read_soa.py), the SoA lines (prefill.py)
@@ -57,7 +57,7 @@ CSF = DATA / "csf"
 CSF_SOURCE = CSF / "source" / "csf2.xlsx"   # NIST CPRT export; input to parse_csf_source.py (refreshed ~yearly)
 CSF_CORE = CSF / "csf2_core.json"
 CSF_BANK_RULES = _rules(CSF / "bank_rules.json")   # how CSET questions are flagged and routed when a CSF bank is built
-SCOPE_RULES = CSF / "scope_rules.json"   # state -> question type policy, max questions per type
+SCOPE_RULES = _rules(CSF / "scope_rules.json")   # state -> question type policy, max questions per type
 CSF_CROSSWALKS = CSF / "crosswalks"      # olir_iso27001.json, olir_pcidss.json
 CSF_BANKS = CSF / "banks"                # question_bank_<sector>.json (shared, rebuilt when CSET changes)
 BANK_BUILD = CSF / "bank_build"          # kept input: cset_candidates.json; logs
@@ -67,22 +67,22 @@ CSET_COPY = "~/workstuff/cset"            # where your local CSET copy is, unles
 # AI track
 AI = DATA / "ai"
 AI_SOURCE = AI / "source"                # the AI RMF Playbook and NIST AI 100-1 (committed)
-AI_PILOT = AI / "bank_build" / "pilot_accepted.json"  # written by record_bank.py ai-accept-pilot
+AI_PILOT = _rules(AI / "bank_build" / "pilot_accepted.json")  # written by record_bank.py ai-accept-pilot
 AI_CORE = AI / "ai_rmf_core.json"        # 72 subcategories + Playbook suggested actions (parse_ai_rmf_sources.py)
-AI_SCOPE_RULES = AI / "scope_rules.json"        # engagement-time policy for the AI RMF questionnaire
+AI_SCOPE_RULES = _rules(AI / "scope_rules.json")        # engagement-time policy for the AI RMF questionnaire
 AI_BANKS = AI / "banks"                  # question_bank_ai_rmf_<foundation|areas>.json
 AI_BUILD = AI / "bank_build"             # kept: mapping_accepted.json, pilot_accepted.json; logs
 AI_WORK = AI_BUILD / "work"              # temporary build files (gitignored; cleared after a build)
 AI_WORK_FILES = {"batch": "batch_{bank}_{tag}.json", "mapping_input": "mapping_input_{area}.json",   # prepare_ai_bank.py
                  "external": "batch_external.json"}
 AI_AUTHORING = AI / "authoring"          # spreadsheets a person writes or reviews (committed; not source/)
-AI_AREAS_XLSX = AI_AUTHORING / "ai_areas.xlsx"   # AI areas (usage and ecosystem components): the decision, by a person
-AI_AREAS = AI / "ai_areas.json"          # generated from ai_areas.xlsx by sheet_io.py import; scripts read this
-AI_AREA_LABELS = AI / "area_client_labels.json"   # area id -> the plain label the client sees
-AI_MAPPING_RULES = AI / "mapping_rules.json"   # required checks per AI area, foundation functions
-AI_MAPPING = AI / "mapping.json"         # AI area x AI RMF function -> subcategory, why, impact (record_bank.py ai-mapping)
-AI_MAPPING_XLSX = AI_AUTHORING / "mapping.xlsx"   # the mapping for review: one line per area x subcategory (sheet_io.py)
-AI_MAPPING_ACCEPTED = AI / "bank_build" / "mapping_accepted.json"   # written by record_bank.py ai-accept-mapping
+AI_AREAS_XLSX = _rules(AI_AUTHORING / "ai_areas.xlsx")   # AI areas (usage and ecosystem components): the decision, by a person
+AI_AREAS = _rules(AI / "ai_areas.json")          # generated from ai_areas.xlsx by sheet_io.py import; scripts read this
+AI_AREA_LABELS = _rules(AI / "area_client_labels.json")   # area id -> the plain label the client sees
+AI_MAPPING_RULES = _rules(AI / "mapping_rules.json")   # required checks per AI area, foundation functions
+AI_MAPPING = _rules(AI / "mapping.json")         # AI area x AI RMF function -> subcategory, why, impact (record_bank.py ai-mapping)
+AI_MAPPING_XLSX = _rules(AI_AUTHORING / "mapping.xlsx")   # the mapping for review: one line per area x subcategory (sheet_io.py)
+AI_MAPPING_ACCEPTED = _rules(AI / "bank_build" / "mapping_accepted.json")   # written by record_bank.py ai-accept-mapping
 # The prompts each agent step follows. `questions` (generator and evaluator) is also what the pilot acceptance is tied to;
 # record_bank.py keeps a hash of the prompts an agent followed with what it handed in.
 AI_PROMPTS = {
@@ -90,9 +90,9 @@ AI_PROMPTS = {
     "external": ["prompts/ai_external_question_generator.md", "prompts/ai_external_question_evaluator.md"],
     "mapping": ["prompts/ai_rmf_mapping_drafter.md", "prompts/ai_rmf_mapping_evaluator.md"],
 }
-AI_QUESTION_RULES = AI / "question_rules.json"   # question banks: definitions for the agents, limits (step 4)
-AI_USAGE_RULES = AI / "ai_usage_rules.json"   # what the AI usage sheet's answers mean (its shape and text: questionnaire_layout/text)
-AI_EXTERNAL_SUBCATEGORIES = AI / "external_ai_subcategories.json"   # the CSF subcategories External AI covers
+AI_QUESTION_RULES = _rules(AI / "question_rules.json")   # question banks: definitions for the agents, limits (step 4)
+AI_USAGE_RULES = _rules(AI / "ai_usage_rules.json")   # what the AI usage sheet's answers mean (its shape and text: questionnaire_layout/text)
+AI_EXTERNAL_SUBCATEGORIES = _rules(AI / "external_ai_subcategories.json")   # the CSF subcategories External AI covers
 AI_BANK_FOUNDATION = AI_BANKS / "question_bank_ai_rmf_foundation.json"   # foundation questions (record_bank.py ai-questions)
 AI_BANK_AREAS = AI_BANKS / "question_bank_ai_rmf_areas.json"             # area questions (record_bank.py ai-questions)
 AI_QUESTIONS_FOUNDATION_XLSX = AI_AUTHORING / "questions_foundation.xlsx"   # the foundation bank for review (sheet_io.py)
@@ -100,19 +100,19 @@ AI_QUESTIONS_AREAS_XLSX = AI_AUTHORING / "questions_areas.xlsx"             # th
 AI_BANK_EXTERNAL = AI_BANKS / "question_bank_external.json"   # External AI: per CSF subcategory, the threat from AI
                                                               # outside and its questions (ai_external.py)
 AI_EXTERNAL_XLSX = AI_AUTHORING / "questions_external.xlsx"   # the External AI bank for review (sheet_io.py)
-AI_QUESTIONNAIRE_ROWS = AI / "questionnaire_rows.json"   # how the AI RMF and External AI sheets show the bank questions:
+AI_QUESTIONNAIRE_ROWS = _rules(AI / "questionnaire_rows.json")   # how the AI RMF and External AI sheets show the bank questions:
                                                         # one row per subcategory, core question, bullets, themes
 SHEET_SPECS = _rules(COMMON / "sheet_specs.json")   # columns and allowed values of every spreadsheet sheet_io.py converts
 
 # Scoring and reports (Stage 2: score.py; Stage 3: roadmap.py, report.py)
-SCORING_RULES = COMMON / "scoring_rules.json"   # the numbers: worst case per answer, steps, caps, targets, lowering
-CATEGORY_PROFILES = {"csf": CSF / "category_profiles.json",      # how a gap in each category leads to harm
-                     "ai_rmf": AI / "category_profiles.json"}
-EXPOSURE_RULES = COMMON / "exposure_rules.json"   # answers that raise a protection's priority or explain it
-PROFILE_WORDING = COMMON / "profile_sheets.json"  # the profiles' column names and all their wording, reasons included
-REPORT_STYLE = COMMON / "report_style.json"     # colours, fills and fonts of the profiles and the report pages
-ROADMAP_RULES = COMMON / "roadmap_rules.json"   # roadmap phases and dependency rules
-REPORT_PAGES = COMMON / "report_pages.json"     # what the report pages show and their texts
+SCORING_RULES = _rules(COMMON / "scoring_rules.json")   # the numbers: worst case per answer, steps, caps, targets, lowering
+CATEGORY_PROFILES = {"csf": _rules(CSF / "category_profiles.json"),      # how a gap in each category leads to harm
+                     "ai_rmf": _rules(AI / "category_profiles.json")}
+EXPOSURE_RULES = _rules(COMMON / "exposure_rules.json")   # answers that raise a protection's priority or explain it
+PROFILE_WORDING = _rules(COMMON / "profile_sheets.json")  # the profiles' column names and all their wording, reasons included
+REPORT_STYLE = _rules(COMMON / "report_style.json")     # colours, fills and fonts of the profiles and the report pages
+ROADMAP_RULES = _rules(COMMON / "roadmap_rules.json")   # roadmap phases and dependency rules
+REPORT_PAGES = _rules(COMMON / "report_pages.json")     # what the report pages show and their texts
 PROFILE_TEMPLATES = {"csf": REPO_ROOT / "templates" / "csf_org_profile_template.xlsx",   # the profile layouts
                      "ai_rmf": REPO_ROOT / "templates" / "ai_rmf_profile_template.xlsx"}
 PROFILE_SHEETS = {"csf": "Current and Target Profile", "ai_rmf": "AI RMF Profile"}   # each template's sheet
@@ -121,7 +121,7 @@ REPORT_LAYOUTS = {k: REPORT_TEMPLATES / n for k, n in (("hub", "hub.html"), ("fr
                                                       ("script", "report.js"), ("style", "report.css"))}
 
 # The roadmap's dependency tree (dependencies.py, record_dependencies.py, /dependencies)
-DEPENDENCIES = COMMON / "dependencies.json"   # the accepted tree, read by roadmap.py and score.py
+DEPENDENCIES = _rules(COMMON / "dependencies.json")   # the accepted tree, read by roadmap.py and score.py
 DEPENDENCY_AUTHORING = COMMON / "authoring"
 DEPENDENCIES_DRAFT = DEPENDENCY_AUTHORING / "dependencies_draft.json"   # the drafted tree under review
 DEPENDENCIES_XLSX = DEPENDENCY_AUTHORING / "dependencies.xlsx"         # the review sheet (sheet_io.py)

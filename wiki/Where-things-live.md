@@ -89,6 +89,6 @@ both reports and copies of the profiles). File by file: [Making a questionnaire]
 - `templates/csf_org_profile_template.xlsx`, `ai_rmf_profile_template.xlsx`: NIST's profile templates, emptied, filled
   by scoring.
 - `templates/report/`: the report pages' HTML layouts, style and script.
-- `tests/fixtures/`: inputs for the unit tests, including frozen copies of the shared rule files (`fixtures/rules/`,
-  laid out like `data/`; `tests/frozen_rules.py`) and of the AI rules (`fixtures/ai/`), a sample SoA, and a sample run (`fixtures/sample_run/`: its run folder, the frozen scoring and report rules, and the expected
+- `tests/fixtures/`: inputs for the unit tests, including frozen copies of the rule and decision files (`fixtures/rules/`,
+  laid out like `data/`; `tests/frozen_rules.py`), the questionnaire template the AI tests write into (`fixtures/ai/`), a sample SoA, and a sample run (`fixtures/sample_run/`: its run folder and the expected
   profiles, profile data, score note and `priority_scored.json`).

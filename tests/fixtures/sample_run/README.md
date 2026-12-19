@@ -10,5 +10,5 @@ harm to people, and invoice scanning rated Medium). Nine rows, chosen to hit eve
 - `expected/`: the two final profiles, filled by hand from the rules. Stage 2's test runs `score.py` on the run folder
   and accepts it; the result must match these cell for cell (values and the review fills). Stage 3 builds and tests
   against them.
-- `rules/`: the frozen copy of the rule files the expected values were worked out from. Each track adds the other rule
-  files it reads, so tuning the real files never breaks the tests.
+- The rules the expected values were worked out from are the frozen copies in `tests/fixtures/rules/` (shared by every
+  unit test), so tuning the real files never breaks the tests.

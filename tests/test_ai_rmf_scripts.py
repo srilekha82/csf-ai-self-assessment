@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-import ai_fixture  # noqa: E402,F401  (the frozen AI data: tests/fixtures/ai/)
+import ai_fixture  # noqa: E402,F401  (the frozen questionnaire template: tests/fixtures/ai/)
 import ai_questions as PL  # noqa: E402
 import prepare_ai_bank as P  # noqa: E402
 from ai_bank_modules import R  # noqa: E402
@@ -1066,14 +1066,12 @@ class RegressionCheck(unittest.TestCase):
 
     def test_the_stored_mapping_passes_and_a_broken_one_is_reported(self):
         import json as J
-        from ai_fixture import FIXTURE
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(setattr, R, "AI_MAPPING", R.AI_MAPPING)
-        R.AI_MAPPING = FIXTURE / "mapping.json"
         inp = R.load_inputs()
         m = R.mapping_inputs(inp)
-        self.assertEqual(R.stored_mapping_problems(inp, m), [])
-        doc = J.loads((FIXTURE / "mapping.json").read_text(encoding="utf-8"))
+        self.assertEqual(R.stored_mapping_problems(inp, m), [])   # the frozen mapping
+        doc = J.loads(R.AI_MAPPING.read_text(encoding="utf-8"))
         area = next(iter(doc["areas"]))
         doc["areas"][area]["rows"][0]["why"] = "short"
         R.AI_MAPPING = tmp / "mapping.json"
