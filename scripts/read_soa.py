@@ -27,7 +27,7 @@ How it reads, in two steps:
    yes / no or as a status is stored as unknown (null) with the SoA's own words; it never guesses.
 
 Exit 0 with "no SoA prefill" (writing only the note) when nothing could be read. Exit 1, writing nothing, if the run
-folder or the file is missing.
+folder or the file is missing (a missing file is in the run's audit.jsonl).
 """
 
 import argparse
@@ -273,9 +273,9 @@ without the SoA.""")
     run_dir, soa = Path(args.run_dir), Path(args.soa_file)
     if not run_dir.is_dir():
         sys.exit(f"[read_soa] ERROR: run folder {run_dir} not found.")
-    if not soa.is_file():
-        sys.exit(f"[read_soa] ERROR: {soa} not found.")
     ev = audit.begin(audit.log_in(run_dir), "read_soa", {"run_dir": str(run_dir), "soa": soa.name})
+    if not soa.is_file():
+        ev.fail(f"[read_soa] ERROR: {soa} not found.")
     entries, skipped, layout = read(soa)
     note_path = run_file(run_dir, "soa_read_note")
     note_path.write_text(note(soa, entries, skipped, layout), encoding="utf-8")

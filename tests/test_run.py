@@ -204,5 +204,15 @@ class Intake(unittest.TestCase):
         self.assertEqual((last["step"], last["status"]), ("run", "error"))
 
 
+    def test_a_folder_without_an_intake_is_refused_and_logged(self):
+        run_dir = Path(tempfile.mkdtemp()) / "Acme_2026-12-10"
+        run_dir.mkdir()
+        with mock.patch("sys.stderr", io.StringIO()), self.assertRaises(SystemExit) as stop:
+            run.main(["status", str(run_dir)])
+        self.assertNotEqual(stop.exception.code, 0)
+        last = run.json.loads(run.audit.log_in(run_dir).read_text(encoding="utf-8").splitlines()[-1])
+        self.assertEqual((last["step"], last["status"]), ("run", "error"))
+
+
 if __name__ == "__main__":
     unittest.main()

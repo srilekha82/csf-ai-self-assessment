@@ -179,10 +179,12 @@ class ReadSoa(unittest.TestCase):
         self.assertEqual(got["7.5"]["applicable"], False)
         self.assertIn("Word table 2", note)
 
-    def test_a_missing_file_stops(self):
+    def test_a_missing_file_stops_and_is_audited(self):
         tmp = Path(tempfile.mkdtemp())
         code, *_ = run(tmp / "nothing.xlsx")
         self.assertEqual(code, 1)
+        log = [json.loads(x) for x in (tmp / "run" / "audit.jsonl").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual([(e["step"], e["status"]) for e in log], [("read_soa", "error")])
 
 
 if __name__ == "__main__":

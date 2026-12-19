@@ -274,11 +274,6 @@ def new_run_dir(args: list) -> Path:
     return Path(opt.get("--runs-dir", str(RUNS))) / intake.run_folder_name(opt["--org"], day)
 
 
-def check_run(run_dir: Path) -> None:
-    if not run_file(run_dir, "csf_intake").exists():
-        sys.exit(f"[run] ERROR: {TEXTS['no_run'].format(run=run_dir)}")
-
-
 def main(argv=None):
     ap = argparse.ArgumentParser(description="One command over a client run: status, the next steps, accept.")
     sub = ap.add_subparsers(dest="mode", required=True)
@@ -314,8 +309,11 @@ def main(argv=None):
         return
 
     run_dir = a.run_dir
-    check_run(run_dir)
+    if not run_dir.is_dir():                   # no folder to keep a log in
+        sys.exit(f"[run] ERROR: {TEXTS['no_run'].format(run=run_dir)}")
     ev = audit.begin(audit.log_in(run_dir), "run", {"mode": a.mode})
+    if not run_file(run_dir, "csf_intake").exists():
+        ev.fail(f"[run] ERROR: {TEXTS['no_run'].format(run=run_dir)}")
     try:
         if a.mode == "status":
             show_status(run_dir)
