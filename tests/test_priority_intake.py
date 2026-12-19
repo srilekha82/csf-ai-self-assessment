@@ -32,7 +32,7 @@ class PriorityIntake(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.run_dir = self.tmp / RUN
         self.run_dir.mkdir()
-        for f in (SAMPLE / RUN).glob("*intake*.json"):
+        for f in (SAMPLE / RUN).glob("*_intake_*.json"):
             shutil.copy(f, self.run_dir)
         self.out = self.run_dir / "priority_intake.json"
 

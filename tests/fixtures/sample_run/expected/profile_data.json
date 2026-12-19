@@ -1,7 +1,7 @@
 {
   "filled_questionnaire": {
     "name": "filled_questionnaire_Sample.xlsx",
-    "sha": "f221a17bf700bd07"
+    "sha": "bda2d7b8d254e066"
   },
   "csf": {
     "GV.PO-01": {
@@ -27,10 +27,66 @@
           "Aims for at least level 3 (done with records) because: Healthcare, regulated data, ISO 27001"
         ],
         "systems": []
-      }
+      },
+      "rated": "",
+      "category": ""
+    },
+    "GV.SC-01": {
+      "owner": "Procurement",
+      "todo": [
+        "Establish a strategy that expresses the objectives of the cybersecurity supply chain risk management program; Develop the cybersecurity supply chain risk management program, including a plan (with milestones), policies, and procedures that guide implementation and improvement of the program, and share the policies and procedures with the organizational stakeholders; Develop and implement program processes based on the strategy, objectives, policies, and procedures that are agreed upon and performed by the organizational stakeholders; Establish a cross-organizational mechanism that ensures alignment between functions that contribute to cybersecurity supply chain risk management, such as cybersecurity, IT, operations, legal, human resources, and engineering"
+      ],
+      "proof": "",
+      "references": "ISO 27001: A.5.1, A.5.19, A.5.20, A.5.21, A.5.22",
+      "priority": {
+        "line": "Medium, target 3",
+        "simple": "If suppliers are not checked for security, their AI features and the AI tools you connect can reach the personal, payment or health data you hold and your day-to-day work unchecked.",
+        "why": [
+          "Worst case: regulated data (3)",
+          "This protection: harm needs one other control to fail too, and the harm stays inside your organisation",
+          "Also: Healthcare, regulated data, ISO 27001, so this governance outcome matters more for you",
+          "Aims for at least level 3 (done with records) because: Healthcare, regulated data, ISO 27001"
+        ],
+        "detail": [
+          "Worst case: regulated data (3)",
+          "This protection: harm needs one other failure too, so one level down; the harm stays inside",
+          "Also: Healthcare, regulated data, ISO 27001, so this governance outcome counts as with another failure",
+          "Aims for at least level 3 (done with records) because: Healthcare, regulated data, ISO 27001"
+        ],
+        "systems": []
+      },
+      "rated": "with_category",
+      "category": "GV.SC"
+    },
+    "GV.SC-02": {
+      "owner": "Procurement, Security",
+      "todo": [
+        "Identify one or more specific roles or positions that will be responsible and accountable for planning, resourcing, and executing cybersecurity supply chain risk management activities; Document cybersecurity supply chain risk management roles and responsibilities in policy; Create responsibility matrixes to document who will be responsible and accountable for cybersecurity supply chain risk management activities and how those teams and individuals will be consulted and informed; Include cybersecurity supply chain risk management responsibilities and performance requirements in personnel descriptions to ensure clarity and improve accountability; Document performance goals for personnel with cybersecurity risk management-specific responsibilities, and periodically measure them to demonstrate and improve performance; Develop roles and responsibilities for suppliers, customers, and business partners to address shared responsibilities for applicable cybersecurity risks, and integrate them into organizational policies and applicable third-party agreements; Internally communicate cybersecurity supply chain risk management roles and responsibilities for third parties; Establish rules and protocols for information sharing and reporting processes between the organization and its suppliers"
+      ],
+      "proof": "",
+      "references": "ISO 27001: A.5.2, A.5.4",
+      "priority": {
+        "line": "Medium, target 3",
+        "simple": "If suppliers are not checked for security, their AI features and the AI tools you connect can reach the personal, payment or health data you hold and your day-to-day work unchecked.",
+        "why": [
+          "Worst case: regulated data (3)",
+          "This protection: harm needs one other control to fail too, and the harm stays inside your organisation",
+          "Also: Healthcare, regulated data, ISO 27001, so this governance outcome matters more for you",
+          "Aims for at least level 3 (done with records) because: Healthcare, regulated data, ISO 27001"
+        ],
+        "detail": [
+          "Worst case: regulated data (3)",
+          "This protection: harm needs one other failure too, so one level down; the harm stays inside",
+          "Also: Healthcare, regulated data, ISO 27001, so this governance outcome counts as with another failure",
+          "Aims for at least level 3 (done with records) because: Healthcare, regulated data, ISO 27001"
+        ],
+        "systems": []
+      },
+      "rated": "own",
+      "category": "GV.SC"
     },
     "GV.SC-10": {
-      "owner": "Procurement, Security",
+      "owner": "Procurement",
       "todo": [
         "Establish processes for terminating critical relationships under both normal and adverse circumstances; Define and implement plans for component end-of-life maintenance support and obsolescence; Verify that supplier access to organization resources is deactivated promptly when it is no longer needed; Verify that assets containing the organization's data are returned or properly disposed of in a timely, controlled, and safe manner; Develop and execute a plan for terminating or transitioning supplier relationships that takes supply chain security risk and resiliency into account; Mitigate risks to data and systems created by supplier termination; Manage data leakage risks associated with supplier termination"
       ],
@@ -52,7 +108,9 @@
           "Aims for at least level 3 (done with records) because: Healthcare, regulated data, ISO 27001"
         ],
         "systems": []
-      }
+      },
+      "rated": "own",
+      "category": "GV.SC"
     },
     "ID.RA-03": {
       "owner": "Security",
@@ -75,7 +133,9 @@
           "Aims for at least level 3 (done with records) because: Healthcare, regulated data, ISO 27001"
         ],
         "systems": []
-      }
+      },
+      "rated": "",
+      "category": ""
     },
     "PR.AA-05": {
       "owner": "IT",
@@ -98,7 +158,9 @@
           "Also: Your AI uses agents or MCP tools: Agents and MCP tools act with these identities, tokens and permissions (already at your worst case, so this keeps it at the top)"
         ],
         "systems": []
-      }
+      },
+      "rated": "",
+      "category": ""
     },
     "PR.DS-11": {
       "owner": "IT",
@@ -121,7 +183,9 @@
           "Unlike the rest of PR.DS: Without backups, systems cannot be brought back either"
         ],
         "systems": []
-      }
+      },
+      "rated": "",
+      "category": ""
     },
     "RC.RP-01": {
       "owner": "IT, Security",
@@ -142,7 +206,9 @@
           "This protection: lets harm continue, so counts as harm by itself; the harm reaches outside"
         ],
         "systems": []
-      }
+      },
+      "rated": "",
+      "category": ""
     }
   },
   "ai_rmf": {
@@ -188,7 +254,9 @@
             "threat": ""
           }
         ]
-      }
+      },
+      "rated": "",
+      "category": ""
     },
     "GOVERN 4.2": {
       "owner": "Risk",
@@ -232,7 +300,9 @@
             "threat": ""
           }
         ]
-      }
+      },
+      "rated": "",
+      "category": ""
     },
     "MANAGE 3.1": {
       "owner": "Procurement",
@@ -272,7 +342,9 @@
             "threat": ""
           }
         ]
-      }
+      },
+      "rated": "",
+      "category": ""
     }
   },
   "external": [
@@ -288,7 +360,7 @@
     "listed": 2
   },
   "profiles": {
-    "csf_profile_Sample_self_rated.xlsx": "eb686e69d45b5b6b",
-    "ai_rmf_profile_Sample_self_rated.xlsx": "d3f2fcf2632748fa"
+    "csf_profile_Sample_self_rated.xlsx": "b5117ff1023d099f",
+    "ai_rmf_profile_Sample_self_rated.xlsx": "f7bf743c87cea2a5"
   }
 }

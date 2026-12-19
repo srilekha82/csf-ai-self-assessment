@@ -3,7 +3,7 @@
   "subcategory_id": "GV.PO-01",
   "question_type": "full_discovery",
   "state": "govern",
-  "reason": "GV function \u2014 always full_discovery",
+  "reason": "GV function — always full_discovery",
   "confidence": "high",
   "mapped_controls": [
    "Annex A Controls: 5.1",
@@ -18,10 +18,37 @@
   ]
  },
  {
+  "subcategory_id": "GV.SC-01",
+  "question_type": "full_discovery",
+  "state": "govern",
+  "reason": "GV function — always full_discovery",
+  "confidence": "high",
+  "mapped_controls": [
+   "Annex A Controls: 5.1",
+   "Annex A Controls: 5.19",
+   "Annex A Controls: 5.20",
+   "Annex A Controls: 5.21",
+   "Annex A Controls: 5.22",
+   "Mandatory Clause: 8.1"
+  ]
+ },
+ {
+  "subcategory_id": "GV.SC-02",
+  "question_type": "full_discovery",
+  "state": "govern",
+  "reason": "GV function — always full_discovery",
+  "confidence": "high",
+  "mapped_controls": [
+   "Annex A Controls: 5.2",
+   "Annex A Controls: 5.4",
+   "Mandatory Clause: 5.3"
+  ]
+ },
+ {
   "subcategory_id": "GV.SC-10",
   "question_type": "full_discovery",
   "state": "govern",
-  "reason": "GV function \u2014 always full_discovery",
+  "reason": "GV function — always full_discovery",
   "confidence": "high",
   "mapped_controls": [
    "Annex A Controls: 5.19",
@@ -37,7 +64,7 @@
   "subcategory_id": "ID.RA-03",
   "question_type": "confirmatory",
   "state": "mapped",
-  "reason": "iso27001: related controls (OLIR) \u2014 assumed covered; the SoA is checked in Stage 2",
+  "reason": "iso27001: related controls (OLIR) — assumed covered; the SoA is checked in Stage 2",
   "confidence": "low",
   "mapped_controls": [
    "Annex A Controls: 5.22",
@@ -52,7 +79,7 @@
   "subcategory_id": "PR.AA-05",
   "question_type": "confirmatory",
   "state": "mapped",
-  "reason": "iso27001: related controls (OLIR) \u2014 assumed covered; the SoA is checked in Stage 2",
+  "reason": "iso27001: related controls (OLIR) — assumed covered; the SoA is checked in Stage 2",
   "confidence": "low",
   "mapped_controls": [
    "Annex A Controls: 5.1",
@@ -73,7 +100,7 @@
   "subcategory_id": "PR.DS-11",
   "question_type": "confirmatory",
   "state": "mapped",
-  "reason": "iso27001: related controls (OLIR) \u2014 assumed covered; the SoA is checked in Stage 2",
+  "reason": "iso27001: related controls (OLIR) — assumed covered; the SoA is checked in Stage 2",
   "confidence": "low",
   "mapped_controls": [
    "Annex A Controls: 8.13"
@@ -83,7 +110,7 @@
   "subcategory_id": "RC.RP-01",
   "question_type": "confirmatory",
   "state": "mapped",
-  "reason": "iso27001: related controls (OLIR) \u2014 assumed covered; the SoA is checked in Stage 2",
+  "reason": "iso27001: related controls (OLIR) — assumed covered; the SoA is checked in Stage 2",
   "confidence": "low",
   "mapped_controls": [
    "Annex A Controls: 5.26",

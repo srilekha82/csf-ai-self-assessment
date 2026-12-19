@@ -447,6 +447,10 @@ class Scope(unittest.TestCase):
         csf = [BQ.row("GV.RM-01", ["GV.RM-01"], "GV", "Govern › Risk Management Strategy", "Is risk managed?",
                       ["a bullet"], "a risk strategy", "full_discovery", "", "CSET: 1")]
         (self.run / "csf_rows.json").write_text(json.dumps(csf), encoding="utf-8")
+        every = {s for f in ("csf_rows.json", "ai_rows.json") for r in json.loads((self.run / f).read_text(encoding="utf-8"))
+                 for s in r["subcategories"]}                             # all High: full rows, with their bullets
+        (self.run / "priority_intake.json").write_text(json.dumps({"intake": {}, "outcomes": {
+            s: {"priority": "High", "target": 3, "line": ""} for s in every}}), encoding="utf-8")
         out = run_file(self.run, "questionnaire")
         rows = str(self.run / "ai_rows.json")
         for argv in (["x", str(self.run / "csf_rows.json"), str(out)],
@@ -456,7 +460,8 @@ class Scope(unittest.TestCase):
             WQ.main()
         wb = openpyxl.load_workbook(out)
         self.assertEqual([s.title for s in wb if s.sheet_state == "visible"],
-                         ["Read me", "CSF Questionnaire", "AI RMF Questionnaire", "External AI Questionnaire"])
+                         ["Read me", "CSF Questionnaire", "AI RMF Questionnaire", "External AI Questionnaire",
+                          "Documents"])
         ws = wb["AI RMF Questionnaire"]
         header = [c.value for c in ws[2]]                                 # row 1: the instruction line
         self.assertEqual(header[:12], [c.value for c in wb["CSF Questionnaire"][2]][:1] + ["Area"] +
@@ -470,8 +475,8 @@ class Scope(unittest.TestCase):
         self.assertIsNone(got["GOVERN 1.1"]["Who does it (team)"])        # never pre-filled
         m28 = got["MEASURE 2.8"]
         self.assertEqual(m28["Area"], ", ".join(sorted(self.names[a] for a in ("agent", "mcp_tools", "invisible_usage"))))
-        self.assertTrue(m28["Cover in your answer"].startswith("• ") and "]\n" in m28["Cover in your answer"]
-                        and "\nShow: " in m28["Cover in your answer"])   # several areas: each bullet tagged after
+        self.assertTrue(m28["Cover in your answer"].startswith("1. ") and "]\n" in m28["Cover in your answer"]
+                        and "\nShow: " in m28["Cover in your answer"])   # numbered; several areas: each tagged after
         readme = [[c.value for c in r] for r in wb["Read me"].iter_rows()]
         start = readme.index(["Area", "Kind", "What it covers", "AI threat", "Impact", "Covered elsewhere"])
         legend = readme[start + 1:]                                       # the AI areas table on the Read me
