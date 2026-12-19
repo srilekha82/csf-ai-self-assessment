@@ -1,6 +1,8 @@
 {
   "description": "The texts check_answers.py writes into follow_up.md, the rows to complete after the workbook comes back. problems: one line per problem on a question row (rose: a row answered with its category whose priority after the AI usage sheet is High or Critical, comparing priority_intake.json with priority_scored.json; rose_because: why). usage: the AI usage sheet's gaps (they do not stop scoring; unapproved_areas: the areas where an empty list needs no fixing).",
   "problems": {
+    "unknown_kind": "Row kind (a hidden column) is blank or changed, so this row cannot be scored: copy it from the questionnaire as it was sent.",
+    "no_category_row": "Its category row is missing from the sheet, so this quick line cannot be scored: put the category row back as it was sent.",
     "not_answered": "Not answered: pick a Status.",
     "invalid": "Invalid value: pick from the drop-down",
     "no_how": "No process: from 2, pick Done by and How often, and on a row with numbered points say in What you do which are done.",
@@ -11,6 +13,8 @@
     "no_schedule": "How often is No set schedule: level 3 needs a set schedule, so this row counts as 2 Written down.",
     "unknown_document": "Evidence: {ids} not on the Documents sheet: add it there, or correct the ID.",
     "document_not_held": "Evidence: {ids} marked No, or left blank, in Have it? on the Documents sheet, so it does not count: pick Yes or Partly in Have it?, or name another document.",
+    "document_no_kind": "Evidence: {ids} has no Kind on the Documents sheet, so it does not count yet: pick its Kind.",
+    "free_text_not_counted": "Evidence: only Document IDs count, not text. If what you wrote is a document or record you have, add it to the Documents sheet as your own (an ID starting with {own_prefix}, with its Kind and Have it?) and put that ID here.",
     "no_reason": "No reason: say in the Note why it does not apply.",
     "raised_line": "Marked higher than its category: give it its own Done by, How often and Evidence (and Who from 3); it does not take its category's.",
     "rose": "{id} was rated with its category, but is now {priority} {because}: answer it on its own line, with its own Status, Done by, How often and Evidence.",

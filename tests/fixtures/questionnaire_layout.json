@@ -1,0 +1,188 @@
+{
+  "description": "The questionnaire's shape, for every sheet of it: every name and value a script reads or compares (write_questionnaire, prefill, check_answers, score; config.QUESTIONNAIRE_LAYOUT). The sentences people read are in data/common/questionnaire_text.json; the rules the AI usage sheet's answers feed are data/ai/ai_usage_rules.json. sheets: the question sheets, the Documents sheet and the AI usage sheet (shown when AI is in use or unsure); readme_sheet, run_sheet; header_row. columns: the question sheets' columns, by the short names scripts use. label_header: the second column's header per sheet. visible_columns, hidden_columns (for the assessor and the scripts: the row kind, the Suggested team the follow-up and report fall back on, question type, confidence, source), client_columns: those people fill. status_values: the Status drop-down. done_by, how_often: the two How drop-downs, id -> the choice shown (data/common/scoring_rules.json evidence_lowering names the ids). what_you_do_all: the word for every point. row_kinds, the row-kind policy for the CSF and AI RMF sheets (write_questionnaire.py, tests/check_picks.py): an outcome whose intake priority is in group_priorities is rated with its category (a header and quick lines) when its category has at least min_group_size such outcomes in the client's sheet, else it is a short row; any other outcome is a full row; External AI rows are always full rows of their own kind; required: the kinds counted as required items (quick lines are optional; AI usage rows are not counted), at most max_required_items for each typical client; header_id: the Subcategory cell of a category row; styles: the template's named cell style of a category row and of a quick line; category_of: per framework, the pattern whose first group is a subcategory's category id (CSF PR.AA-05 -> PR.AA, AI RMF GOVERN 1.6 -> GOVERN 1; a joined row by its first id): a quick line belongs to the category row of its category, wherever the rows are on the sheet (priority.py and answers.py read it); labels: the hidden Row kind column, which every question row must carry. documents: the Documents sheet's columns, its Have it? and Kind drop-downs (id -> the choice shown), the ID prefix of the client's own documents, id_pattern (what in Evidence is read as a Document ID, any other text being a free-text statement), usual_max (how many usual documents a row's 'Cover in your answer' lists, those covering most of the row's ISO 27001 controls first, then by ID). ai_usage: the AI usage sheet (GOVERN 1.6), one row per AI usage and area: usage_column (free text), area_column (a drop-down of areas, AI area id -> the choice shown), assets_column (a drop-down of assets), criticality: the four impact drop-downs, values lowest first (each value's level is data/common/scoring_rules.json ai_usage_limits, by position); rows: how many rows it offers.",
+  "sheets": {
+    "csf": "CSF Questionnaire",
+    "ai": "AI RMF Questionnaire",
+    "external": "External AI Questionnaire",
+    "documents": "Documents",
+    "ai_usage": "AI usage"
+  },
+  "readme_sheet": "Read me",
+  "run_sheet": "Run",
+  "header_row": 2,
+  "columns": {
+    "id": "Subcategory",
+    "question": "Question",
+    "cover": "Cover in your answer",
+    "priority": "Priority",
+    "status": "Status",
+    "what_you_do": "What you do",
+    "done_by": "Done by",
+    "how_often": "How often",
+    "note": "Note",
+    "team": "Suggested team",
+    "who": "Who does it (team)",
+    "evidence": "Evidence (document IDs)",
+    "kind": "Row kind",
+    "question_type": "Question type",
+    "confidence": "Confidence",
+    "source": "Source"
+  },
+  "label_header": {
+    "csf": "Category",
+    "ai": "Area",
+    "external": "AI threat"
+  },
+  "visible_columns": [
+    "Subcategory",
+    "{label}",
+    "Priority",
+    "Question",
+    "Cover in your answer",
+    "Status",
+    "What you do",
+    "Done by",
+    "How often",
+    "Note",
+    "Who does it (team)",
+    "Evidence (document IDs)"
+  ],
+  "hidden_columns": [
+    "Row kind",
+    "Suggested team",
+    "Question type",
+    "Confidence",
+    "Source"
+  ],
+  "client_columns": [
+    "Status",
+    "What you do",
+    "Done by",
+    "How often",
+    "Note",
+    "Who does it (team)",
+    "Evidence (document IDs)"
+  ],
+  "not_applicable": "Not applicable",
+  "status_values": [
+    "0 Not done",
+    "1 Done informally",
+    "2 Written down (name the document)",
+    "3 Done with records (name the record and who)",
+    "4 Measured and improved (name the record and who)",
+    "Not applicable"
+  ],
+  "done_by": {
+    "tool": "A tool automatically",
+    "staff": "Staff by hand",
+    "supplier": "A supplier",
+    "mix": "A mix"
+  },
+  "how_often": {
+    "continuous": "Continuously",
+    "event": "At every change or event",
+    "monthly": "Monthly",
+    "quarterly": "Quarterly",
+    "yearly": "Yearly",
+    "none": "No set schedule"
+  },
+  "what_you_do_all": "All",
+  "row_kinds": {
+    "group_priorities": [
+      "Low",
+      "Medium"
+    ],
+    "min_group_size": 3,
+    "max_required_items": 100,
+    "required": [
+      "full",
+      "header",
+      "short"
+    ],
+    "header_id": "{category} overall",
+    "styles": {
+      "header": "Category row",
+      "quick": "Quick line"
+    },
+    "category_of": {
+      "csf": "^([A-Z]{2}\\.[A-Z]{2})-",
+      "ai_rmf": "^([A-Z]+ [0-9]+)\\."
+    },
+    "labels": {
+      "full": "Full row",
+      "header": "Category",
+      "quick": "Quick line",
+      "short": "Short row",
+      "external": "External AI row"
+    }
+  },
+  "documents": {
+    "columns": [
+      "Document ID",
+      "Usual document",
+      "Kind",
+      "Have it?",
+      "Your title (and date if known)"
+    ],
+    "have_it": {
+      "yes": "Yes",
+      "partly": "Partly",
+      "no": "No"
+    },
+    "kinds": {
+      "policy": "Policy",
+      "procedure": "Procedure",
+      "plan": "Plan",
+      "record": "Record"
+    },
+    "own_prefix": "Y",
+    "id_pattern": "^[DRY][0-9]{2,3}$",
+    "usual_max": 6
+  },
+  "ai_usage": {
+    "usage_column": "AI usage (name and what it is used for)",
+    "area_column": "Area",
+    "areas": {
+      "internal_process": "Internal decisions and workflows",
+      "code_generation": "Code generation",
+      "customer_facing": "Customer-facing AI",
+      "vendor_ai": "AI inside products you buy",
+      "model_building": "Building or tuning your own model",
+      "invisible_usage": "AI used without approval"
+    },
+    "assets_column": "Your IP and data assets it holds, and where they are kept",
+    "assets": [
+      "No",
+      "Yes - kept by the provider",
+      "Yes - in your cloud account",
+      "Yes - on your own servers"
+    ],
+    "criticality": {
+      "People impact": [
+        "None",
+        "Staff affected",
+        "Customers or the public affected",
+        "Serious harm or loss of life"
+      ],
+      "Data impact": [
+        "Public",
+        "Internal",
+        "Confidential or regulated - seen only inside",
+        "Confidential or regulated - reaches outsiders (must report)",
+        "IP (trade secrets / designs / source code / your models)"
+      ],
+      "Operations impact": [
+        "None",
+        "Back within your committed recovery time",
+        "Longer than your committed recovery time or customers cannot be served",
+        "Only a rebuild brings it back (the business stops)"
+      ],
+      "Systems and assets impact": [
+        "Only answers (no access)",
+        "Reads your systems or changes internal ones",
+        "Changes customer-facing or production systems"
+      ]
+    },
+    "rows": 30
+  }
+}

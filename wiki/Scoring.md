@@ -23,11 +23,11 @@ where the answer does not support it (`scoring_rules.json` `evidence_lowering`):
 
 | Status | Needs | Else |
 |---|---|---|
-| 2 and up | Done by and How often (and What you do on a row with numbered points), and a written document in Evidence: an ID of a policy, procedure or plan (from our catalogue, D…, or the client's own, Y…, whatever its Kind), or free text | 1 |
-| 3 and up | A record in Evidence (an R… ID, or a Y… document of Kind Record, or free text), not only what the prefill put there (`prefill_cells.json`); Who does it; and How often not "No set schedule" | 2 |
+| 2 and up | Done by and How often (and What you do on a row with numbered points), and a written document in Evidence: an ID of a policy, procedure or plan (from our catalogue, D…, or the client's own, Y…, of one of those Kinds) | 1 |
+| 3 and up | A record in Evidence (an R… ID, or a Y… document of Kind Record), not only what the prefill put there (`prefill_cells.json`); Who does it; and How often not "No set schedule" | 2 |
 
-An ID counts only when its Have it? is Yes or Partly (`evidence_lowering` `held`); No or blank does not. Free text counts as a document and as a record:
-how good it is cannot be judged by fixed rules. A level 4 that passes stands, marked for review
+An ID counts only when its Have it? is Yes or Partly (`evidence_lowering` `held`); No or blank does not, nor does a Y… document with no Kind. Only IDs count: text
+besides them never does, because fixed rules cannot judge it (it is kept, as written, in the profile's evidence). A level 4 that passes stands, marked for review
 (`review_from_level`). In the profile, the Current Status cell of a lowered level is filled `lowered` and of a level 4
 claim `level_4_review` (`report_style.json` `review_fills`); the row's Notes say why ("Level lowered from 3 to 2: no
 set schedule."). Not applicable: Included No, the Note as the Rationale, the rest blank. Scoring also writes

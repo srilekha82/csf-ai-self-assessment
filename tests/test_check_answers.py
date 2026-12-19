@@ -1,6 +1,6 @@
 """check_answers.py on a small workbook of its own (intake.py, hand-written rows, write_questionnaire.py), filled in
-the test: each problem, a category row with its quick lines (blank, lower, raised), a complete row, free-text
-evidence, the per-team note, and a workbook from another run."""
+the test: each problem, a category row with its quick lines (blank, lower, raised), a complete row, text in
+Evidence that does not count, the per-team note, and a workbook from another run."""
 
 import json
 import subprocess
@@ -13,7 +13,9 @@ import openpyxl
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from config import QUESTIONNAIRE_LAYOUT as L  # noqa: E402
+import answers as A  # noqa: E402
+
+L = json.loads((ROOT / "tests" / "fixtures" / "questionnaire_layout.json").read_text(encoding="utf-8"))   # frozen copy
 
 S = {int(v[0]) if v[0].isdigit() else v: v for v in L["status_values"]}   # 0..4 and Not applicable
 HEADS = ("Status", "What you do", "Done by", "How often", "Who does it (team)", "Evidence (document IDs)", "Note")
@@ -103,13 +105,48 @@ class CheckAnswers(unittest.TestCase):
         self.assertIn("Not ready to score: 2 rows without a valid Status", p.stdout)
         self.assertFalse((self.run_dir / "filled_questionnaire_Mini.xlsx").exists())
 
-    def test_a_quick_line_under_a_category_is_fine_and_free_text_counts(self):
-        self.fill({"PR.DS overall": (S[3], None, STAFF, "Monthly", "IT", "Our backup log", None),   # free text
+    def test_a_quick_line_under_a_category_is_fine(self):
+        self.fill({"PR.DS overall": (S[3], None, STAFF, "Monthly", "IT", "D01, R12", None),
                    "PR.DS-02": (S[3], None, None, None, None, None, None)})                          # same: inherits
         script("check_answers.py", self.run_dir)
         lines = self.lines()
         self.assertNotIn("PR.DS overall", lines)
         self.assertNotIn("PR.DS-02", lines)
+
+    def test_text_in_evidence_does_not_count_and_says_to_add_a_document(self):
+        self.fill({"PR.DS overall": (S[3], None, STAFF, "Monthly", "IT", "Our backup log", None)})   # text only
+        script("check_answers.py", self.run_dir)
+        line = self.lines()["PR.DS overall"]
+        self.assertIn("No document", line)
+        self.assertIn("only Document IDs count", line)
+
+    def effective_cells(self) -> dict:
+        wb = openpyxl.load_workbook(self.book)
+        return {line["id"]: A.effective(line, A.rules()) for line in A.read_lines(wb, "CSF Questionnaire")}
+
+    def test_sorting_the_sheet_keeps_each_quick_line_with_its_category(self):
+        before = self.effective_cells()
+        wb = openpyxl.load_workbook(self.book)
+        ws = wb["CSF Questionnaire"]
+        rows = [[c.value for c in r] for r in ws.iter_rows(min_row=3)]
+        for n, values in enumerate(reversed(rows), 3):                  # every row upside down
+            for c, v in enumerate(values, 1):
+                ws.cell(n, c).value = v                                 # (value=None would leave the cell as it was)
+        wb.save(self.book)
+        self.assertEqual(self.effective_cells(), before)
+        self.assertEqual(before["PR.DS-01"][1], "with_category")       # a blank quick line still takes PR.DS overall's
+
+    def test_a_blank_row_kind_is_reported_and_stops_scoring(self):
+        wb = openpyxl.load_workbook(self.book)
+        ws = wb["CSF Questionnaire"]
+        cols = {c.value: c.column for c in ws[2] if c.value}
+        for n in range(3, ws.max_row + 1):
+            if ws.cell(n, cols["Subcategory"]).value == "GV.OC-01":
+                ws.cell(n, cols[L["columns"]["kind"]]).value = None
+        wb.save(self.book)
+        p = script("check_answers.py", self.run_dir)
+        self.assertIn("Row kind", self.lines()["GV.OC-01"])
+        self.assertIn("Not ready to score", p.stdout)
 
     def test_ready_to_score(self):
         filled = self.run_dir / "filled_questionnaire_Mini.xlsx"

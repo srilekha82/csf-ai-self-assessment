@@ -3,7 +3,8 @@ Writes the picked rows into the questionnaire workbook, laid out by row kind, th
 
 Why:       the client answers in Excel, in one session. Filling a fixed template (its layout edited in Excel, not in
            code) gives every client the same workbook. Low and Medium outcomes are asked once per category, so the
-           required part stays within the limit of questionnaire_layout.json row_kinds (100 items).
+           required part stays within the limit of questionnaire_layout.json row_kinds max_required_items (100); a
+           workbook over it is refused, not written (the limit is pinned per typical client by tests/check_picks.py).
 Called by: /csf-questionnaire and /ai-questionnaire (last steps), or from the shell
 Input:     <run_dir>/csf_rows.json, ai_rows.json or external_rows.json (pick_questions.py); <run_dir>/priority_intake.json
            (priority_intake.py: each outcome's priority and Why it matters line, from the intake only); the run
@@ -42,6 +43,9 @@ folder's name, so checking and scoring refuse a workbook from another run.
 
 The AI usage sheet is shown only when the inventory question (GOVERN 1.6) is asked. Its first row is a worked example
 in grey; then one starter row per AI usage area the intake ticked, with only Area filled, in light blue.
+
+Exit 1, writing nothing, if the run folder has no priority_intake.json, or if the workbook's required items (every
+question sheet so far) would be over the limit; both logged in its audit.jsonl.
 """
 import argparse
 import json
@@ -57,7 +61,7 @@ from openpyxl.utils import get_column_letter
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (AI_AREA_LABELS, AI_AREAS, AI_CORE, AI_FUNCTION_ORDER, AI_USAGE_RULES, CERT_LABELS,  # noqa: E402
                     CSF_CORE, CSF_FUNCTION_ORDER, PREFILL_RULES, QUESTIONNAIRE_LAYOUT, QUESTIONNAIRE_TEMPLATE,
-                    QUESTIONNAIRE_TEXT, SECTOR_LABELS, SUGGESTED_TEAMS, ai_usage_sheet, run_file)
+                    QUESTIONNAIRE_TEXT, SCORING_RULES, SECTOR_LABELS, SUGGESTED_TEAMS, ai_usage_sheet, run_file)
 from priority import category_of  # noqa: E402
 import audit  # noqa: E402
 import documents  # noqa: E402
@@ -72,7 +76,7 @@ KINDS = LAYOUT["row_kinds"]
 KIND_LABEL = KINDS["labels"]
 README_SHEET, RUN_SHEET = LAYOUT["readme_sheet"], LAYOUT["run_sheet"]
 WRAP = Alignment(wrap_text=True, vertical="top")
-PRIORITY_ORDER = ["Low", "Medium", "High", "Critical"]
+PRIORITY_ORDER = json.loads(SCORING_RULES.read_text(encoding="utf-8"))["priority_levels"]   # lowest first
 
 
 def headers(framework: str) -> list[str]:
@@ -195,20 +199,20 @@ def line_values(framework: str, line: dict, builds: bool) -> dict:
         members = line["rows"]
         subs = [s for r in members for s in r.get("subcategories", [])]
         team = suggested_team(framework, members[0], builds)
-        return {"Subcategory": TEXT["header"]["id"].format(category=line["category"]),
+        return {COL["id"]: KINDS["header_id"].format(category=line["category"]),
                 label: ", ".join(dict.fromkeys(r.get("label", "") for r in members if r.get("label"))),
                 COL["priority"]: line["priority"],
-                "Question": f"{TEXT['header']['lead_in']}\n{category_text(framework, line['category'])}",
-                "Cover in your answer": cover(framework, {"subcategories": subs}, "header", line["why"], team),
+                COL["question"]: f"{TEXT['header']['lead_in']}\n{category_text(framework, line['category'])}",
+                COL["cover"]: cover(framework, {"subcategories": subs}, "header", line["why"], team),
                 COL["kind"]: KIND_LABEL["header"], COL["team"]: team}
     row = line["row"]
     team = suggested_team(framework, row, builds)
-    return {"Subcategory": row.get("row_id", ""), label: row.get("label", ""), COL["priority"]: line["priority"],
-            "Question": row.get("question", ""),
-            "Cover in your answer": cover(framework, row, line["kind"], line["why"], team),
+    return {COL["id"]: row.get("row_id", ""), label: row.get("label", ""), COL["priority"]: line["priority"],
+            COL["question"]: row.get("question", ""),
+            COL["cover"]: cover(framework, row, line["kind"], line["why"], team),
             COL["kind"]: KIND_LABEL[line["kind"]], COL["team"]: team,
-            "Question type": TEXT["question_type_labels"].get(row.get("question_type", ""), row.get("question_type", "")),
-            "Confidence": row.get("confidence", ""), "Source": row.get("source", "")}
+            COL["question_type"]: TEXT["question_type_labels"].get(row.get("question_type", ""), row.get("question_type", "")),
+            COL["confidence"]: row.get("confidence", ""), COL["source"]: row.get("source", "")}
 
 
 def fill_questions(ws, framework: str, rows: list[dict], intake: dict, no_ai: bool = False,
@@ -228,7 +232,7 @@ def fill_questions(ws, framework: str, rows: list[dict], intake: dict, no_ai: bo
     counts: dict[str, int] = {}
     for n, line in enumerate(lines, HEADER_ROW + 1):
         counts[line["kind"]] = counts.get(line["kind"], 0) + 1
-        style = {"header": "Category row", "quick": "Quick line"}.get(line["kind"])
+        style = KINDS["styles"].get(line["kind"])
         for header, value in line_values(framework, line, builds).items():
             cell = ws.cell(row=n, column=columns[header], value=value)
             if style:
@@ -415,7 +419,8 @@ def show_inventory(wb, rows: list[dict], ai_intake: dict) -> str:
     for r in range(HEADER_ROW + 1, HEADER_ROW + 1 + inv["rows"]):
         for c in heads.values():
             ws.cell(row=r, column=c).value = None
-    example = {inv["usage_column"]: inv["example"]["usage"], **inv["example"]["values"]}
+    example = {inv["usage_column"]: inv["example"]["usage"].format(marker=inv["example"]["marker"]),
+               **inv["example"]["values"]}
     first = HEADER_ROW + 1
     for h, v in example.items():
         ws.cell(row=first, column=heads[h], value=v).font = Font(italic=True, color="808080")
@@ -437,13 +442,16 @@ def main():
     for n, r in enumerate(rows):
         r["_order"] = n                      # the picker's order within a function
     outpath = Path(args.output)
-    priorities = load(run_file(outpath.parent, "priority_intake"))
-    if priorities is None:
-        sys.exit(f"[write_questionnaire] ERROR: no {run_file(outpath.parent, 'priority_intake').name} in the run "
-                 f"folder: run priority_intake.py first. Nothing written.")
+    if not outpath.parent.is_dir():
+        sys.exit(f"[write_questionnaire] ERROR: {outpath.parent} is not a folder.")
     ev = audit.begin(audit.run_log(outpath.parent), "write_questionnaire",
                      {"rows": args.rows, "output": args.output, "framework": args.framework})
-    if not outpath.is_file():
+    priorities = load(run_file(outpath.parent, "priority_intake"))
+    if priorities is None:
+        ev.fail(f"[write_questionnaire] ERROR: no {run_file(outpath.parent, 'priority_intake').name} in the run "
+                f"folder: run priority_intake.py first. Nothing written.")
+    new_book = not outpath.is_file()
+    if new_book:
         shutil.copyfile(QUESTIONNAIRE_TEMPLATE, outpath)
     wb = openpyxl.load_workbook(outpath)
     sheet = FRAMEWORKS[args.framework]["sheet"]
@@ -458,13 +466,16 @@ def main():
     line += f"; {fill_documents(wb)} usual documents"
     fill_readme(wb, outpath.parent, args.framework, rows)
     fill_run(wb, outpath.parent)
-    total = required_items(wb)
+    total, limit = required_items(wb), KINDS["max_required_items"]
+    if total > limit:
+        if new_book:
+            outpath.unlink()
+        ev.fail(f"[write_questionnaire] ERROR: the workbook would hold {total} required items, over the limit of "
+                f"{limit} (questionnaire_layout.json row_kinds max_required_items). The row-kind rules or the banks "
+                f"need a change for this client; nothing written.")
+    line += f"; the workbook {total} of {limit} required items"
     wb.save(outpath)
     print(f"[write_questionnaire] {line} → {outpath}")
-    print(f"[write_questionnaire] Required items in the workbook: {total} (limit {KINDS['max_required_items']})")
-    if total > KINDS["max_required_items"]:
-        print(f"[write_questionnaire] WARNING: over the limit of {KINDS['max_required_items']} required items "
-              f"(questionnaire_layout.json row_kinds).")
     ev.finish(inputs=[args.rows, QUESTIONNAIRE_TEMPLATE, run_file(outpath.parent, "priority_intake")],
               outputs=[outpath], detail=line)
 

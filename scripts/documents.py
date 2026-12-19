@@ -5,8 +5,9 @@ Why:       the questionnaire names evidence by Document ID (the Documents sheet)
            documents, the answer check and scoring tell a written document from a record; all of them read the
            catalogue the same way, here.
 Called by: write_questionnaire.py, prefill.py, check_answers.py, score.py
-Input:     data/common/document_catalogue.json; NIST's CSF-to-ISO 27001 crosswalk
-           (data/csf/crosswalks/olir_iso27001.json), which turns a CSF entry's ISO keys into CSF subcategories
+Input:     data/common/document_catalogue.json; NIST's CSF crosswalks (data/csf/crosswalks/, the file of each
+           certification in config.CERT_FILES): ISO 27001's turns a CSF entry's ISO keys into CSF subcategories, and
+           crosswalk() is the one reader of them for prefill.py, read_soa.py and score.py
 Output:    none (functions)
 """
 import json
@@ -16,7 +17,7 @@ from functools import lru_cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import CSF_CROSSWALKS, DOCUMENT_CATALOGUE, QUESTIONNAIRE_LAYOUT  # noqa: E402
+from config import CERT_FILES, CSF_CROSSWALKS, DOCUMENT_CATALOGUE, QUESTIONNAIRE_LAYOUT  # noqa: E402
 
 LAYOUT = QUESTIONNAIRE_LAYOUT["documents"]
 ID = re.compile(LAYOUT["id_pattern"])
@@ -29,8 +30,10 @@ def catalogue() -> dict:
 
 
 @lru_cache(maxsize=None)
-def crosswalk() -> dict:
-    return json.loads((CSF_CROSSWALKS / "olir_iso27001.json").read_text(encoding="utf-8"))["csf_to_controls"]
+def crosswalk(cert: str = "iso27001") -> dict:
+    """NIST's crosswalk for a certification (its file: intake_options.json certs, config.CERT_FILES):
+    {CSF subcategory: [control or clause ids]}. Read once."""
+    return json.loads((CSF_CROSSWALKS / CERT_FILES[cert]).read_text(encoding="utf-8"))["csf_to_controls"]
 
 
 def entries() -> list[dict]:

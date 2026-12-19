@@ -71,9 +71,9 @@ Every question sheet has the same columns. The first row is short instructions; 
 | Done by (A tool automatically / Staff by hand / A supplier / A mix) · How often (Continuously / At every change or event / Monthly / Quarterly / Yearly / No set schedule) | the client, from 2, drop-downs. No set schedule keeps a row at 2 |
 | Note | the client: anything to add, and the reason for Not applicable; may start with light blue lines from the ISO 27001 SoA (CSF rows; [Prefilling](Prefilling.md)) |
 | Who does it (team) | the client, from 3, free text, lead team first; may start with a light blue value from the SoA's owners (CSF rows), which the client keeps, changes or replaces |
-| Evidence (document IDs) | the client, from 2: IDs from the Documents sheet (a written document from 2, a record from 3); free text also counts. May start with light blue IDs of the SoA's documents (Y01…) |
+| Evidence (document IDs) | the client, from 2: IDs from the Documents sheet (a written document from 2, a record from 3); only IDs count, not text. May start with light blue IDs of the SoA's documents (Y01…) |
 
-Hidden, for the assessor: Row kind, Suggested team (who usually answers the row, by CSF or AI RMF category,
+Hidden, for the assessor: Row kind (every question row needs it: a blank or changed one stops scoring), Suggested team (who usually answers the row, by CSF or AI RMF category,
 `suggested_teams.json`; Data science shows as IT for a client that does not build AI; the follow-up list and the
 reports fall back on it when Who does it is blank), question type, confidence, source. No row asks about impact: the priority comes from the
 intake and the AI usage sheet ([Scoring](Scoring.md#priority-and-target)).
@@ -91,9 +91,11 @@ intake and the AI usage sheet ([Scoring](Scoring.md#priority-and-target)).
   External AI rows are always full. In a category, full and short rows come first, then the category row and its
   quick lines (an Excel outline group). A quick line left blank takes its category row's answer; set lower it
   borrows the category row's cells for its blanks; set higher it needs its own Done by, How often, Evidence and Who
-  ("going up must be shown"). Required items are the full, category, short and External AI rows: at most 100
-  (`max_required_items`); `write_questionnaire.py` prints the count, and `tests/check_picks.py` pins the kinds per
-  typical client.
+  ("going up must be shown"). A quick line belongs to the category row of its category id
+  (`questionnaire_layout.json` `row_kinds` `category_of`: PR.DS-01 to "PR.DS overall", GOVERN 1.2 to "GOVERN 1
+  overall"), not to the row above it, so sorting the sheet changes nothing. Required items are the full, category, short and External AI rows: at most 100
+  (`max_required_items`); `write_questionnaire.py` gives the count and refuses a workbook over it (nothing written),
+  and `tests/check_picks.py` pins the kinds per typical client.
 - **One line per subcategory, one answer.** Four fixed pairs are joined into one row (GOVERN 1.3 + 4.2, GOVERN 5.1 +
   5.2, MAP 1.5 + 1.3, MAP 5.1 + 3.2); the Subcategory column shows both ids.
 - **Question:** CSF, CSET's own CSF 2.0 question; AI RMF, one core question per role (uses, builds, both; GOVERN

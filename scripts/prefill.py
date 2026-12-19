@@ -47,9 +47,12 @@ import openpyxl
 from openpyxl.styles import PatternFill
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import CSF_CROSSWALKS, PREFILL_RULES, QUESTIONNAIRE_LAYOUT, QUESTIONNAIRE_TEXT, run_file  # noqa: E402
+from config import PREFILL_RULES, QUESTIONNAIRE_LAYOUT, QUESTIONNAIRE_TEXT, run_file  # noqa: E402
 import audit  # noqa: E402
 from cells import put_text  # noqa: E402
+import documents  # noqa: E402
+from answers import category_of_header  # noqa: E402
+from priority import category_of  # noqa: E402
 
 RULES = json.loads(PREFILL_RULES.read_text(encoding="utf-8"))
 COLUMNS, CSF, SHADING, DOCS = RULES["columns"], RULES["csf"], RULES["shading"], RULES["documents"]
@@ -156,19 +159,22 @@ def seed_documents(wb, titles: list[str], shade) -> dict[str, str]:
 
 def sheet_rows(ws, cols: dict, subs: dict) -> list[tuple[int, str, list[str]]]:
     """(row number, row id, subcategories) of the rows the prefill fills (prefill_rules.json documents.rows): full rows
-    by their own subcategories, a category row by those of the quick lines under it."""
+    by their own subcategories, a category row by those of its quick lines (linked by category id, answers.py)."""
     kinds = {QUESTIONNAIRE_LAYOUT["row_kinds"]["labels"][k]: k for k in QUESTIONNAIRE_LAYOUT["row_kinds"]["labels"]}
     kind_col = cols[QUESTIONNAIRE_LAYOUT["columns"]["kind"]]
-    out, header = [], None
+    out, headers, quick = [], {}, []
     for n in range(HEADER_ROW + 1, ws.max_row + 1):
-        rid, kind = ws.cell(n, cols["Subcategory"]).value, kinds.get(ws.cell(n, kind_col).value)
+        rid, kind = ws.cell(n, cols[QUESTIONNAIRE_LAYOUT["columns"]["id"]]).value, kinds.get(ws.cell(n, kind_col).value)
         if kind == "header":
-            header = (n, rid, [])
-            out.append(header)
-        elif kind == "quick" and header and rid in subs:
-            header[2].extend(subs[rid])
+            headers[category_of_header(rid)] = (n, rid, [])
+            out.append(headers[category_of_header(rid)])
+        elif kind == "quick" and rid in subs:
+            quick.append(rid)
         elif rid in subs and kind in DOCS["rows"]:
             out.append((n, rid, subs[rid]))
+    for rid in quick:
+        if category_of(rid) in headers:
+            headers[category_of(rid)][2].extend(subs[rid])
     return [r for r in out if r[2]]
 
 
@@ -234,7 +240,7 @@ def main():
     rows = load(rows_path) if soa else None
     wb = openpyxl.load_workbook(book)
     if rows and SHEET in wb.sheetnames and wb[SHEET].sheet_state == "visible":
-        crosswalk = json.loads((CSF_CROSSWALKS / "olir_iso27001.json").read_text(encoding="utf-8"))["csf_to_controls"]
+        crosswalk = documents.crosswalk()
         shade = PatternFill("solid", start_color=SHADING["color"], end_color=SHADING["color"])
         subs = {r["row_id"]: r["subcategories"] for r in rows}
         ws = wb[SHEET]

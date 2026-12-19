@@ -34,8 +34,8 @@ Current level (answers.py, on the cells each line is rated on): a quick line lef
 Status, Done by, How often, Who, Evidence and Note ("Rated with its category (PR.PS)" in the Notes); one rated the
 same or lower fills its blanks from the category row; one rated higher takes none ("Rated on its own"). Then
 scoring_rules.json evidence_lowering: 2 and up needs Done by, How often (and What you do on a row with numbered points)
-and a written document in Evidence (by its Document ID, not marked No on the Documents sheet; text besides IDs counts
-as before), else 1; 3 and up needs a record, Evidence that is not only what the prefill took from the SoA
+and a written document in Evidence (by its Document ID, held on the Documents sheet; only IDs count, text besides
+them never does), else 1; 3 and up needs a record, Evidence that is not only what the prefill took from the SoA
 (prefill_cells.json), Who does it and a set schedule, else 2. Level 4 stands, marked for review. Not applicable:
 Included No, the Note as the Rationale, the rest blank. A joined row gives both outcomes the same values.
 
@@ -45,7 +45,7 @@ Artifacts and Evidence the records and any other evidence; Roles the Who. Target
 points not picked ("Not yet: ..."). Category rows are not outcomes: they are scored through their quick lines.
 
 Priority and target: priority.py, one method for CSF and AI RMF, from the intake and, on AI RMF outcomes, the AI usage
-sheet (a usage whose name starts with "Example" is skipped); a regulated, certified or essential-services client aims
+sheet (the worked example row, whose name starts with questionnaire_text.json's marker, is skipped); a regulated, certified or essential-services client aims
 for at least level 3 on its Medium and higher CSF outcomes (scoring_rules.json minimum_target). A joined row takes the higher of its outcomes. The
 Rationale is the category's simple line; the Notes give the priority and target and the reason, one item per line.
 With AI in use and no AI usage listed, the inventory row (GOVERN 1.6) is lowered to 1. An External AI threat takes the
@@ -72,19 +72,19 @@ import openpyxl
 from openpyxl.styles import PatternFill
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (QUESTIONNAIRE_LAYOUT, AI_AREAS, AI_USAGE_RULES, CATEGORY_PROFILES, CSF_CROSSWALKS,  # noqa: E402
+from config import (QUESTIONNAIRE_LAYOUT, AI_AREAS, AI_USAGE_RULES, CATEGORY_PROFILES,  # noqa: E402
                     EXPOSURE_RULES, PROFILE_SHEETS, PROFILE_TEMPLATES, PROFILE_WORDING, REPORT_STYLE, SCORING_RULES,
                     run_file)
 from cells import put_text, run_folder, text  # noqa: E402
 from check_answers import scorable  # noqa: E402
 import answers as A  # noqa: E402
 import audit  # noqa: E402
+import documents as D  # noqa: E402
 import priority as P  # noqa: E402
 from write_questionnaire import points as row_points  # noqa: E402
 
 AREAS = AI_AREAS
 SYSTEMS_SHEET = AI_USAGE_RULES
-CROSSWALKS = CSF_CROSSWALKS
 PROFILES = {"csf": "csf_profile", "ai": "ai_rmf_profile"}   # score.py's profile keys -> config.py's (RUN_FILES)
 SHEETS = {k: QUESTIONNAIRE_LAYOUT["sheets"][k] for k in ("csf", "ai", "external")}
 ROWS = {k: f"{k}_rows" for k in SHEETS}   # RUN_FILES keys (pick_questions.py writes them)
@@ -120,7 +120,7 @@ def level_of(line: dict, prefilled: dict, rules: dict, docs: dict) -> dict:
     Evidence came from)."""
     cells, rated = A.effective(line, rules)
     source = line["header"] if rated == "with_category" else line
-    category = text(line["header"]["id"]).removesuffix(" overall") if line.get("header") else ""
+    category = line["header"]["category"] if line.get("header") else ""
     base = {"cells": cells, "rated": rated if line["kind"] == "quick" else "", "category": category}
     if cells["status"] == NA:
         return {"na": True, **base}
@@ -159,11 +159,11 @@ def practices(framework: str, row: dict, scored: dict, texts: dict) -> tuple[str
 
 def named_documents(scored: dict, docs: dict, texts: dict) -> tuple[str, str]:
     """(the written documents, the records and any other evidence) named in Evidence, one a line: "D04 Access control
-    policy" (the client's own title if given). Text besides IDs goes with the records, as written."""
+    policy" (the client's own title if given). Text besides IDs goes with the records, as written (it never counts
+    towards a level)."""
     ev = scored.get("evidence")
     if not ev:
         return "", ""
-    import documents as D
     line = lambda i: texts["document"].format(id=i, title=docs[i]["title"])   # noqa: E731
     written = [line(i) for i in ev["ids"] if D.is_written(docs[i]["kind"])]
     other = [line(i) for i in ev["ids"] if not D.is_written(docs[i]["kind"])]
@@ -250,9 +250,8 @@ def load_run(run_dir: Path, book: Path) -> dict:
     ai_intake = load(run_file(run_dir, "ai_intake")) or {}
     rows = {k: {r["row_id"]: r for r in (load(run_file(run_dir, f)) or [])} for k, f in ROWS.items()}
     soa_doc = load(run_file(run_dir, "soa_parsed"))
-    crosswalk = {"iso27001": json.loads((CROSSWALKS / "olir_iso27001.json").read_text(encoding="utf-8"))["csf_to_controls"]}
-    crosswalk["pci"] = json.loads((CROSSWALKS / "olir_pcidss.json").read_text(encoding="utf-8"))["csf_to_controls"] \
-        if "pci_dss" in intake.get("certs", []) else None
+    crosswalk = {"iso27001": D.crosswalk("iso27001"),
+                 "pci": D.crosswalk("pci_dss") if "pci_dss" in intake.get("certs", []) else None}
     wb = openpyxl.load_workbook(book)
     inventory = pr["sheet"]
     usages = read_usages(wb, inventory)

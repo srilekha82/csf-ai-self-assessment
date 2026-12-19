@@ -41,8 +41,9 @@ from pathlib import Path
 import openpyxl
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import CSF_CROSSWALKS, PREFILL_RULES, REPO_ROOT, SCOPE_RULES, SOA_TEMPLATE, run_file  # noqa: E402
+from config import PREFILL_RULES, REPO_ROOT, SCOPE_RULES, SOA_TEMPLATE, run_file  # noqa: E402
 import audit  # noqa: E402
+import documents  # noqa: E402
 
 RULES = json.loads(PREFILL_RULES.read_text(encoding="utf-8"))["soa"]
 FIELDS = list(RULES["columns"])          # control, applicable, reason, status, how, owner, evidence
@@ -62,8 +63,7 @@ def annex_a_ids() -> list[str]:
 
 def clause_ids() -> set[str]:
     """The mandatory clauses NIST's ISO 27001 references use (an SoA rarely lists them, but may)."""
-    doc = json.loads((CSF_CROSSWALKS / "olir_iso27001.json").read_text(encoding="utf-8"))
-    return {c for cs in doc["csf_to_controls"].values() for c in cs if c.startswith("Mandatory Clause: ")}
+    return {c for cs in documents.crosswalk().values() for c in cs if c.startswith("Mandatory Clause: ")}
 
 
 def control_id(raw: str, annex: set[str], clauses: set[str]) -> str | None:
