@@ -59,7 +59,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (AI_AREA_LABELS, AI_AREAS, AI_CORE, AI_FUNCTION_ORDER, AI_USAGE_RULES, CERT_LABELS,  # noqa: E402
+from config import (read_json, AI_AREA_LABELS, AI_AREAS, AI_CORE, AI_FUNCTION_ORDER, AI_USAGE_RULES, CERT_LABELS,  # noqa: E402
                     CSF_CORE, CSF_FUNCTION_ORDER, PREFILL_RULES, QUESTIONNAIRE_LAYOUT, QUESTIONNAIRE_TEMPLATE,
                     QUESTIONNAIRE_TEXT, SCORING_RULES, SECTOR_LABELS, SUGGESTED_TEAMS, ai_usage_sheet, run_file)
 from priority import category_of  # noqa: E402
@@ -285,13 +285,9 @@ def fill_documents(wb) -> int:
     return len(documents.entries())
 
 
-def load(path: Path):
-    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
-
-
 def built_for(run_dir: Path) -> str:
     """'Built for: Acme. Sector: Financial. ...' from the run's intake files ('' if there is none)."""
-    csf, ai = load(run_file(run_dir, "csf_intake")), load(run_file(run_dir, "ai_intake"))
+    csf, ai = read_json(run_file(run_dir, "csf_intake")), read_json(run_file(run_dir, "ai_intake"))
     if not csf and not ai:
         return ""
     t, labels = TEXT["readme"], json.loads(AI_AREA_LABELS.read_text(encoding="utf-8"))["short_labels"]
@@ -322,10 +318,10 @@ def fill_readme(wb, run_dir: Path, framework: str, rows: list[dict]) -> None:
     lines += [(t["how"],), (progress_formula(wb),), *[(label, "") for label in t["answered_by"]], (),
               (t["practical_heading"],),
               *[(line,) for line in t["practical"]]]
-    if (load(run_file(run_dir, "csf_intake")) or {}).get("certs"):
+    if (read_json(run_file(run_dir, "csf_intake")) or {}).get("certs"):
         lines.append((t["certified"],))
     lines += [(), (t["sheets_heading"],)]
-    usage = load(run_file(run_dir, "ai_intake"))
+    usage = read_json(run_file(run_dir, "ai_intake"))
     no_ai = (usage or {}).get("ai_in_use") == "none"
     lines += [(sheet, t["sheets_no_ai"].get(sheet, text) if no_ai else text) for sheet, text in t["sheets"].items()
               if sheet in wb.sheetnames and wb[sheet].sheet_state == "visible"]
@@ -341,13 +337,13 @@ def fill_readme(wb, run_dir: Path, framework: str, rows: list[dict]) -> None:
         elsewhere = labels.get("covered_elsewhere", {})
         lines += [(), (t["areas_heading"],), (t["areas_intro"],), tuple(t["areas_columns"])]
         impact, org = TEXT["impact_columns"], labels["organisation_legend"]
-        ai_rows = rows if framework == "ai" else load(run_file(run_dir, "ai_rows")) or []
+        ai_rows = rows if framework == "ai" else read_json(run_file(run_dir, "ai_rows")) or []
         if any(r.get("label") == org["area"] for r in ai_rows):     # only when the client has organisation-wide rows
             lines += [(org["area"], org["kind"], org["covers"], "", ", ".join(impact.values()), "")]
         lines += [(labels["short_labels"][a["id"]], a["kind"].capitalize(), labels["labels"][a["id"]], a.get("threat", ""),
                    ", ".join(impact[i] for i in impact if i in a["impact"]), elsewhere.get(a["id"], ""))
                   for k in ("usage", "component") for a in areas if a["kind"] == k and a["id"] in mine]
-    ext = rows if framework == "external" else load(run_file(run_dir, "external_rows")) or []
+    ext = rows if framework == "external" else read_json(run_file(run_dir, "external_rows")) or []
     if ext:
         lines += [(), (t["threats_heading"],), *[(r["label"], r.get("threat", "")) for r in ext]]
     lines += [(), (t["glossary_heading"],), *[tuple(term) for term in t["glossary"]]]
@@ -446,7 +442,7 @@ def main():
         sys.exit(f"[write_questionnaire] ERROR: {outpath.parent} is not a folder.")
     ev = audit.begin(audit.run_log(outpath.parent), "write_questionnaire",
                      {"rows": args.rows, "output": args.output, "framework": args.framework})
-    priorities = load(run_file(outpath.parent, "priority_intake"))
+    priorities = read_json(run_file(outpath.parent, "priority_intake"))
     if priorities is None:
         ev.fail(f"[write_questionnaire] ERROR: no {run_file(outpath.parent, 'priority_intake').name} in the run "
                 f"folder: run priority_intake.py first. Nothing written.")
@@ -455,7 +451,7 @@ def main():
         shutil.copyfile(QUESTIONNAIRE_TEMPLATE, outpath)
     wb = openpyxl.load_workbook(outpath)
     sheet = FRAMEWORKS[args.framework]["sheet"]
-    usage = load(run_file(outpath.parent, "ai_intake")) or {}
+    usage = read_json(run_file(outpath.parent, "ai_intake")) or {}
     no_ai = usage.get("ai_in_use") == "none"
     builds = usage.get("ai_in_use") == "some" and usage.get("role") in ("producer", "both")
     counts = fill_questions(wb[sheet], args.framework, rows, priorities["outcomes"], no_ai, builds)

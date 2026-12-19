@@ -76,7 +76,7 @@ import openpyxl
 from openpyxl.styles import PatternFill
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (QUESTIONNAIRE_LAYOUT, AI_AREAS, AI_USAGE_RULES, CATEGORY_PROFILES,  # noqa: E402
+from config import (read_json, QUESTIONNAIRE_LAYOUT, AI_AREAS, AI_USAGE_RULES, CATEGORY_PROFILES,  # noqa: E402
                     EXPOSURE_RULES, PROFILE_SHEETS, PROFILE_TEMPLATES, PROFILE_WORDING, REPORT_STYLE, SCORING_RULES,
                     run_file)
 from cells import put_text, run_folder, text  # noqa: E402
@@ -97,10 +97,6 @@ NA = QUESTIONNAIRE_LAYOUT["not_applicable"]
 STATUS, TEAM, EVIDENCE = (QUESTIONNAIRE_LAYOUT["columns"][k] for k in ("status", "team", "evidence"))
 HOW_OFTEN = {v: k for k, v in QUESTIONNAIRE_LAYOUT["how_often"].items()}
 ANNEX = "Annex A Controls: "
-
-
-def load(path: Path):
-    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
 
 
 def numbered(control: str) -> tuple:
@@ -276,10 +272,10 @@ def load_run(run_dir: Path, book: Path) -> ScoringInputs:
     pr = P.load()
     rules, wording = pr["scoring"], pr["wording"]
     style = json.loads(REPORT_STYLE.read_text(encoding="utf-8"))
-    intake = load(run_file(run_dir, "csf_intake")) or {}
-    ai_intake = load(run_file(run_dir, "ai_intake")) or {}
-    rows = {k: {r["row_id"]: r for r in (load(run_file(run_dir, f)) or [])} for k, f in ROWS.items()}
-    soa_doc = load(run_file(run_dir, "soa_parsed"))
+    intake = read_json(run_file(run_dir, "csf_intake")) or {}
+    ai_intake = read_json(run_file(run_dir, "ai_intake")) or {}
+    rows = {k: {r["row_id"]: r for r in (read_json(run_file(run_dir, f)) or [])} for k, f in ROWS.items()}
+    soa_doc = read_json(run_file(run_dir, "soa_parsed"))
     crosswalk = {"iso27001": D.crosswalk("iso27001"),
                  "pci": D.crosswalk("pci_dss") if "pci_dss" in intake.get("certs", []) else None}
     wb = openpyxl.load_workbook(book)
@@ -296,10 +292,10 @@ def load_run(run_dir: Path, book: Path) -> ScoringInputs:
         columns=wording["columns"], ai_intake=ai_intake, rows=rows,
         client=P.Client(P.answers_of(intake, ai_intake), usages, pr),
         has_ai=ai_intake.get("ai_in_use") == rules["ai_usage_limits"]["when_ai_in_use"],
-        csf_scope=load(run_file(run_dir, "csf_scope")) or [], ai_scope=load(run_file(run_dir, "ai_scope")) or {},
+        csf_scope=read_json(run_file(run_dir, "csf_scope")) or [], ai_scope=read_json(run_file(run_dir, "ai_scope")) or {},
         soa={c["control_id"].removeprefix(ANNEX) for c in soa_doc["controls"] if c["control_id"].startswith(ANNEX)}
         if soa_doc else set(),
-        prefill=load(run_file(run_dir, "prefill_cells")) or {}, crosswalk=crosswalk,
+        prefill=read_json(run_file(run_dir, "prefill_cells")) or {}, crosswalk=crosswalk,
         answers={k: read_sheet(wb, title) for k, title in SHEETS.items()}, docs=A.documents_sheet(wb),
         usages=usages, area_names=inventory["areas"],
         threats={a["id"]: a.get("threat", "") for a in json.loads(AREAS.read_text(encoding="utf-8"))["ai_areas"]},
@@ -669,8 +665,8 @@ def main(argv=None):
     if bad:
         ev.fail(f"[score] ERROR: {bad} rows of {book.name} have no valid Status: check the answers first (check_answers.py; /score runs it). "
                 "Nothing written.")
-    missing = P.missing_answers(P.answers_of(load(run_file(run_dir, "csf_intake")) or {},
-                                             load(run_file(run_dir, "ai_intake")) or {}), P.load())
+    missing = P.missing_answers(P.answers_of(read_json(run_file(run_dir, "csf_intake")) or {},
+                                             read_json(run_file(run_dir, "ai_intake")) or {}), P.load())
     if missing:
         ev.fail(f"[score] ERROR: the intake has no answer to {', '.join(missing)}: it was written by an older "
                 "version. Run the intake again (intake.py write --replace), then the later steps. Nothing written.")

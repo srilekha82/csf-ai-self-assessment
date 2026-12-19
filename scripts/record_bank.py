@@ -64,7 +64,7 @@ AI_LOG_DIR = AI_BUILD / "judgement_log"
 def record_ai(mode: str, args) -> None:
     """One AI RMF recording: the mode's check and store, through audit.record_agent_output."""
     inp = load_inputs()
-    review = load_json(Path(args.review), "review file") if getattr(args, "review", None) else None
+    review = load_json(Path(args.review)) if getattr(args, "review", None) else None
     if mode == "mapping":
         m = mapping_inputs(inp)
         validate = lambda d: validate_mapping(d, inp, m, review)                # noqa: E731

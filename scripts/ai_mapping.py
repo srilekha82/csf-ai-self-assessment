@@ -72,11 +72,11 @@ def mapping_inputs(inp: dict) -> dict:
     for p, how in ((AI_AREAS, "sheet_io.py import ai_areas"), (AI_MAPPING_RULES, "data/ai/mapping_rules.json")):
         if not p.is_file():
             sys.exit(f"[record_bank] ERROR: {p} not found ({how})")
-    rules = load_json(AI_MAPPING_RULES, "mapping_rules.json")
+    rules = load_json(AI_MAPPING_RULES)
     problems = check_mapping_rules(rules, inp)
     if problems:
         sys.exit("[record_bank] ERROR: mapping_rules.json does not match the AI RMF core:\n  - " + "\n  - ".join(problems))
-    return {"areas": {a["id"]: a for a in load_json(AI_AREAS, "ai_areas.json")["ai_areas"]}, "rules": rules}
+    return {"areas": {a["id"]: a for a in load_json(AI_AREAS)["ai_areas"]}, "rules": rules}
 
 
 def validate_mapping(data, inp, m: dict, review, merged: bool = False) -> list[str]:
@@ -220,7 +220,7 @@ def store_mapping(data, inp, m: dict, review) -> tuple[Path, str]:
         why = failing.get((r["function"], r["subcategory"]))
         rows.append({**r, "status": "needs_human_review" if why else "pass", "decided_by": "agent",
                      **({"review_reason": "; ".join(why)[:500]} if why else {})})
-    doc = load_json(AI_MAPPING, "mapping.json") if AI_MAPPING.is_file() else {"areas": {}}
+    doc = load_json(AI_MAPPING) if AI_MAPPING.is_file() else {"areas": {}}
     rows, no_question, kept, removed = keep_human_decisions(rows, data.get("no_question", []),
                                                            doc["areas"].get(data["area"]), inp)
     own = {r["subcategory"] for r in rows}
@@ -273,7 +273,7 @@ def mapping_input_hashes(inp: dict, area_id: str) -> dict:
     """What a recorded area was built from: its own row of the AI areas sheet (`area`), the whole sheet and the rules
     (both reach the drafter: other areas' scope, foundation), and the source (the Playbook). The areas are hashed as the
     drafter sees them, without their impact."""
-    areas = load_json(AI_AREAS, "ai_areas.json")["ai_areas"]
+    areas = load_json(AI_AREAS)["ai_areas"]
     row = next((a for a in areas if a["id"] == area_id), None)
     return {"area": audit.json_sha(drafter_view(row)),
             "ai_areas": audit.json_sha([drafter_view(a) for a in areas]), "rules": audit.sha(AI_MAPPING_RULES),
@@ -311,7 +311,7 @@ def stored_area_problems(area_id: str, rows: list, no_question: list, inp: dict,
 
 def stored_mapping_problems(inp: dict, m: dict) -> list[str]:
     """Every recorded area re-checked with validate_mapping against the current rules (regression check). Writes nothing."""
-    doc = load_json(AI_MAPPING, "mapping.json") if AI_MAPPING.is_file() else {"areas": {}}
+    doc = load_json(AI_MAPPING) if AI_MAPPING.is_file() else {"areas": {}}
     return [f"mapping {a}: {p}" for a, e in doc["areas"].items()
             for p in stored_area_problems(a, e["rows"], e.get("no_question", []), inp, m)]
 
@@ -319,7 +319,7 @@ def stored_mapping_problems(inp: dict, m: dict) -> list[str]:
 def revalidate(inp: dict, m: dict) -> tuple[dict, list[str], int]:
     """(the mapping, one line per area that is not current, areas stamped current). Checks only; decides nothing: the
     recorded rows are kept as they are, and an area that breaks the current rules stays stale."""
-    doc = load_json(AI_MAPPING, "mapping.json") if AI_MAPPING.is_file() else {"areas": {}}
+    doc = load_json(AI_MAPPING) if AI_MAPPING.is_file() else {"areas": {}}
     lines, cleared = [], 0
     foundation = set(m["rules"]["foundation"]["subcategories"])
     for area_id, entry in doc["areas"].items():

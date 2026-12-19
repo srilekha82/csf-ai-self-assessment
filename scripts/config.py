@@ -203,6 +203,12 @@ def run_file(run_dir, kind: str, **parts) -> Path:
     return Path(run_dir) / RUN_FILES[kind].format(org=run_identity(run_dir)[0], **parts)
 
 
+def read_json(path, default=None):
+    """A JSON file's contents, or default if there is no such file."""
+    path = Path(path)
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else default
+
+
 def load_csf_intake(run_dir) -> dict:
     """The run's csf_intake_<org>.json (written by intake.py): org, date, sector, certs. Exits with a pointer if it is
     missing."""

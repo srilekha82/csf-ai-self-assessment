@@ -47,7 +47,7 @@ import openpyxl
 from openpyxl.styles import PatternFill
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import PREFILL_RULES, QUESTIONNAIRE_LAYOUT, QUESTIONNAIRE_TEXT, run_file  # noqa: E402
+from config import read_json, PREFILL_RULES, QUESTIONNAIRE_LAYOUT, QUESTIONNAIRE_TEXT, run_file  # noqa: E402
 import audit  # noqa: E402
 from cells import put_text  # noqa: E402
 import documents  # noqa: E402
@@ -189,10 +189,6 @@ def readme_line(wb) -> None:
                 return
 
 
-def load(path: Path):
-    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
-
-
 def note(source: str, filled: list, left: list, unmapped: list) -> str:
     out = ["# Prefill note\n"]
     if not source:
@@ -230,14 +226,14 @@ def main():
                 f"[prefill] ERROR: {book} not found. Make the questionnaire first.")
         sys.exit(f"[prefill] ERROR: {book} not found. Make the questionnaire first.")
     parsed, rows_path = run_file(run_dir, "soa_parsed"), run_file(run_dir, "csf_rows")
-    soa_doc = load(parsed)
+    soa_doc = read_json(parsed)
     soa = {c["control_id"]: c for c in soa_doc["controls"]} if soa_doc else {}
     ev = audit.begin(audit.run_log(run_dir), "prefill", {"run_dir": str(run_dir)})
 
     filled, left, seen = [], [], set()
     cells_path = run_file(run_dir, "prefill_cells")
-    cells_written = load(cells_path) or {}
-    rows = load(rows_path) if soa else None
+    cells_written = read_json(cells_path) or {}
+    rows = read_json(rows_path) if soa else None
     wb = openpyxl.load_workbook(book)
     if rows and SHEET in wb.sheetnames and wb[SHEET].sheet_state == "visible":
         crosswalk = documents.crosswalk()
