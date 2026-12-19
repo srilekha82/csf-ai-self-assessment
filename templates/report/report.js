@@ -71,6 +71,16 @@
         sys.appendChild(ul);
         body.appendChild(sys);
       }
+      if (plan.outcomes) {   // a group line: the outcomes it covers, each opening its own window
+        body.appendChild(el("h3", {}, plan.outcomes.title));
+        var members = el("ul");
+        plan.outcomes.ids.forEach(function (oid) {
+          var li = el("li", {"class": "pick", "tabindex": "0", "role": "button"}, oid + (DATA.outcomes[oid] ? ": " + DATA.outcomes[oid].description : ""));
+          pickable(li, oid);
+          members.appendChild(li);
+        });
+        body.appendChild(members);
+      }
       body.appendChild(el("h3", {}, DATA.labels.steps));
       plan.steps.forEach(function (s) {
         var box = el("div", {"class": "modal-step"});
@@ -112,6 +122,7 @@
     list.innerHTML = "";
     list.appendChild(el("h3", {}, c.title));
     list.appendChild(el("p", {"class": "muted"}, c.label));
+    if (c.rated) { list.appendChild(el("p", {"class": "muted"}, c.rated)); }
     var table = el("table");
     var head = el("tr");
     DATA.labels.columns.forEach(function (h, i) { head.appendChild(el("th", i > 0 && i < 4 ? {"class": "num"} : {}, h)); });

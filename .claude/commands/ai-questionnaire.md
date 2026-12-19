@@ -11,6 +11,8 @@ No folder given: `ls runs/` and ask which. It must contain `ai_intake_<org>.json
 `/generate-questions` first and stop.
 
 ## 2 — AI RMF questions
+`.venv/bin/python ./scripts/priority_intake.py <run_dir>`
+
 `.venv/bin/python ./scripts/pick_questions.py <run_dir> --framework ai`
 
 Exit 1 lists what is wrong with `ai_intake_<org>.json`: tell the user, fix it with them (a new intake with

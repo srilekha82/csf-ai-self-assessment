@@ -41,6 +41,8 @@ class CommandLines(unittest.TestCase):
         csf = json.loads(run_file(run_dir, "csf_intake").read_text(encoding="utf-8"))
         self.assertEqual((csf["data_sensitivity"], csf["business_criticality"]), (["internal"], "days"))
         self.assertEqual(json.loads(run_file(run_dir, "ai_intake").read_text(encoding="utf-8"))["ai_energy"], "no")
+        r = run(SCRIPTS / "priority_intake.py", run_dir)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         r = run(SCRIPTS / "compute_scope.py", run_dir)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertTrue(json.loads((run_dir / "csf_scope.json").read_text(encoding="utf-8")))

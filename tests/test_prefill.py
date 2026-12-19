@@ -1,7 +1,8 @@
 """prefill.py on a small workbook of its own (intake.py, hand-written rows, write_questionnaire.py) and a hand-written
-SoA reading (soa_parsed.json): what goes in How, Who and Evidence, the order (gaps first, the implemented controls on
-one line), not applicable and clause-only rows, shading, Status untouched, text never overwritten, and no SoA or no
-workbook."""
+SoA reading (soa_parsed.json): what goes in the Note, Who and Evidence (the SoA's documents by their ID on the
+Documents sheet), the order (gaps first, the implemented controls on one line), which rows (full and category rows; not
+quick lines or short rows), not applicable and clause-only rows, shading, Status untouched, text never overwritten,
+and no SoA or no workbook."""
 
 import json
 import subprocess
@@ -13,8 +14,11 @@ from pathlib import Path
 import openpyxl
 
 ROOT = Path(__file__).resolve().parent.parent
-ROWS = ["PR.AA-05", "PR.AA-06", "GV.OC-01", "DE.AE-02"]
-HOW, WHO, EVIDENCE = "How you do it (process)", "Who does it (team)", "Evidence (document / record)"
+PRIORITY = {"PR.AA-05": "High", "PR.AA-06": "High", "GV.OC-01": "High", "DE.AE-02": "High",
+            "PR.AA-01": "Medium", "PR.AA-02": "Low", "PR.AA-03": "Medium",   # a category row and three quick lines
+            "GV.PO-01": "Low"}                                                # a short row
+ROWS = list(PRIORITY)
+NOTE, WHO, EVIDENCE = "Note", "Who does it (team)", "Evidence (document IDs)"
 
 
 def control(cid, applicable=True, status="Implemented", how=None, owner=None, evidence=None, reason=None, raw=None):
@@ -49,6 +53,8 @@ class Prefill(unittest.TestCase):
         rows = [{"row_id": r, "subcategories": [r], "function": r[:2], "label": "x", "question": "Q?", "bullets": [],
                  "show": ""} for r in ROWS]
         (self.run_dir / "csf_rows.json").write_text(json.dumps(rows), encoding="utf-8")
+        (self.run_dir / "priority_intake.json").write_text(json.dumps({"intake": {}, "outcomes": {
+            sid: {"priority": p, "target": 3, "line": "why"} for sid, p in PRIORITY.items()}}), encoding="utf-8")
         p = script("write_questionnaire.py", self.run_dir / "csf_rows.json", self.book)
         self.assertEqual(p.returncode, 0, p.stderr)
 
@@ -60,8 +66,12 @@ class Prefill(unittest.TestCase):
         wb = openpyxl.load_workbook(self.book)
         ws = wb["CSF Questionnaire"]
         cols = {c.value: c.column for c in ws[2] if c.value}
-        return {ws.cell(n, 1).value: {h: ws.cell(n, cols[h]) for h in ("Status", HOW, WHO, EVIDENCE)}
+        return {ws.cell(n, 1).value: {h: ws.cell(n, cols[h]) for h in ("Status", NOTE, WHO, EVIDENCE)}
                 for n in range(3, ws.max_row + 1)}
+
+    def documents(self) -> list[tuple]:
+        ws = openpyxl.load_workbook(self.book)["Documents"]
+        return [tuple(c.value for c in r) for r in ws.iter_rows(min_row=3) if str(r[0].value).startswith("Y")]
 
     def readme(self) -> str:
         ws = openpyxl.load_workbook(self.book)["Read me"]
@@ -72,12 +82,14 @@ class Prefill(unittest.TestCase):
         p = script("prefill.py", self.run_dir)
         self.assertEqual(p.returncode, 0, p.stderr)
         row = self.cells()["PR.AA-05"]
-        self.assertEqual(row[HOW].value.splitlines(), ["A.5.18 (status not clear in your SoA: mostly)",
-                                                       "A.5.15 (Partial): Role-based access; SaaS not yet",
-                                                       "A.5.1 (Implemented)"])
+        self.assertEqual(row[NOTE].value.splitlines(), ["A.5.18 (status not clear in your SoA: mostly)",
+                                                        "A.5.15 (Partial): Role-based access; SaaS not yet",
+                                                        "A.5.1 (Implemented)"])
         self.assertEqual(row[WHO].value, "HR, IT, CISO")
-        self.assertEqual(row[EVIDENCE].value, "Access standard; ISMS-POL-01")
-        for h in (HOW, WHO, EVIDENCE):
+        self.assertEqual(row[EVIDENCE].value, "Y01, Y02")                 # the SoA's documents, by ID
+        self.assertEqual(self.documents(), [("Y01", None, None, "Yes", "Access standard"),   # Kind for the person
+                                            ("Y02", None, None, "Yes", "ISMS-POL-01")])
+        for h in (NOTE, WHO, EVIDENCE):
             self.assertEqual(row[h].fill.fgColor.rgb, "00DDEBF7")
         self.assertIsNone(row["Status"].value)
         self.assertNotEqual(row["Status"].fill.fgColor.rgb, "00DDEBF7")
@@ -86,8 +98,8 @@ class Prefill(unittest.TestCase):
         self.soa([SOA[0], control("5.15", how="Role-based access", owner="IT"), *SOA[2:]])
         script("prefill.py", self.run_dir)
         row = self.cells()["PR.AA-05"]
-        self.assertEqual(row[HOW].value.splitlines(), ["A.5.18 (status not clear in your SoA: mostly)",
-                                                       "A.5.1, A.5.15 (Implemented)"])
+        self.assertEqual(row[NOTE].value.splitlines(), ["A.5.18 (status not clear in your SoA: mostly)",
+                                                        "A.5.1, A.5.15 (Implemented)"])
         self.assertEqual(row[WHO].value, "HR, CISO, IT")
 
     def test_not_applicable_clause_only_and_unmapped_rows(self):
@@ -95,13 +107,25 @@ class Prefill(unittest.TestCase):
         self.soa(SOA + [clause])
         script("prefill.py", self.run_dir)
         rows = self.cells()
-        self.assertEqual(rows["PR.AA-06"][HOW].value, "A.7.4 (not applicable): No premises")
+        self.assertEqual(rows["PR.AA-06"][NOTE].value, "A.7.4 (not applicable): No premises")
         self.assertIsNone(rows["PR.AA-06"][WHO].value)
-        self.assertIn("clauses 4 to 10", rows["GV.OC-01"][HOW].value)
+        self.assertIn("clauses 4 to 10", rows["GV.OC-01"][NOTE].value)
         self.assertTrue(all(c.value is None for c in rows["DE.AE-02"].values()))
         note = (self.run_dir / "prefill_note.md").read_text(encoding="utf-8")
-        self.assertIn("- PR.AA-05: How, Who, Evidence (from SoA A.5.18, A.5.15, A.5.1)", note)
-        self.assertIn("- GV.OC-01: How (from SoA: clauses 4 to 10 only)", note)
+        self.assertIn("- PR.AA-05: Note, Who, Evidence (from SoA A.5.18, A.5.15, A.5.1)", note)
+        self.assertIn("- GV.OC-01: Note (from SoA: clauses 4 to 10 only)", note)
+
+    def test_a_category_row_gets_its_quick_lines_controls_and_they_get_nothing(self):
+        self.soa()
+        script("prefill.py", self.run_dir)
+        rows = self.cells()
+        self.assertEqual(rows["PR.AA overall"][NOTE].value.splitlines(),     # PR.AA-01 and -03: A.5.15 and A.5.18
+                         ["A.5.18 (status not clear in your SoA: mostly)",
+                          "A.5.15 (Partial): Role-based access; SaaS not yet"])
+        self.assertEqual(rows["PR.AA overall"][EVIDENCE].value, "Y01")      # the same document keeps its one ID
+        for rid in ("PR.AA-01", "PR.AA-02", "PR.AA-03", "GV.PO-01"):        # quick lines and the short row
+            self.assertTrue(all(c.value is None for c in rows[rid].values()), rid)
+        self.assertEqual(len(self.documents()), 2)
 
     def test_text_is_never_overwritten_and_a_second_run_changes_nothing(self):
         wb = openpyxl.load_workbook(self.book)
@@ -116,7 +140,8 @@ class Prefill(unittest.TestCase):
         self.assertEqual(row[WHO].value, "Our own words")
         self.assertIn("PR.AA-05: Who", (self.run_dir / "prefill_note.md").read_text(encoding="utf-8"))
         p = script("prefill.py", self.run_dir)
-        self.assertIn("nothing prefilled; 5 cells already had text", p.stdout)
+        self.assertIn("nothing prefilled; 8 cells already had text", p.stdout)
+        self.assertEqual(len(self.documents()), 2)                        # a rerun adds no document twice
         self.assertEqual(self.readme().count("Light blue cells"), 1)
 
     def test_no_soa_prefills_nothing(self):

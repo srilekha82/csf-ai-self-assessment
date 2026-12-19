@@ -289,6 +289,33 @@ class CsfEvidencePrompts(unittest.TestCase):
         self.assertEqual(csf_evidence_prompt({"implementation_examples": []}, frames), "fallback")
 
 
+CATALOGUE = {"kinds": {"written": ["policy", "procedure", "plan"], "record": ["record"]},
+             "entries": [{"id": "D01", "title": "Access policy", "kind": "policy", "iso27001": ["Annex A Controls: 5.15"]},
+                         {"id": "R01", "title": "Access reviews", "kind": "record", "iso27001": ["Annex A Controls: 5.18"]},
+                         {"id": "D02", "title": "AI policy", "kind": "policy", "ai_rmf": ["GOVERN 1.1", "GOVERN 1.6"]}]}
+
+
+def use_catalogue(test: unittest.TestCase, tmp: Path, catalogue: dict = CATALOGUE) -> None:
+    """Point documents.py at a small catalogue of the test's own, and NIST's crosswalk at a small one."""
+    import documents
+    (tmp / "catalogue.json").write_text(json.dumps(catalogue), encoding="utf-8")
+    (tmp / "olir_iso27001.json").write_text(json.dumps({"csf_to_controls": {
+        "PR.AA-01": ["Annex A Controls: 5.15", "Annex A Controls: 5.18"], "PR.AA-05": ["Annex A Controls: 5.15"]}}),
+        encoding="utf-8")
+    for name, value in (("DOCUMENT_CATALOGUE", tmp / "catalogue.json"), ("CSF_CROSSWALKS", tmp)):
+        test.addCleanup(setattr, documents, name, getattr(documents, name))
+        setattr(documents, name, value)
+    for f in (documents.catalogue, documents.crosswalk):
+        f.cache_clear()
+        test.addCleanup(f.cache_clear)
+
+
+def write_priorities(run_dir: Path, outcomes: dict) -> None:
+    """priority_intake.json, as priority_intake.py writes it: {sid: priority} -> each with a line of its own."""
+    run_file(run_dir, "priority_intake").write_text(json.dumps({"intake": {}, "outcomes": {
+        sid: {"priority": p, "target": 3, "line": f"why {sid}"} for sid, p in outcomes.items()}}), encoding="utf-8")
+
+
 class Workbook(unittest.TestCase):
     def rows(self, function, sid, question, **extra):
         return [{"row_id": sid, "subcategories": [sid], "function": function, "label": "l", "question": question,
@@ -302,9 +329,19 @@ class Workbook(unittest.TestCase):
         sys.argv = ["x", str(rows), str(out)] + (["--framework", framework] if framework != "csf" else [])
         WQ.main()
 
+    def sheet(self, ws):
+        head = [c.value for c in ws[WQ.HEADER_ROW]]
+        return head, [{h: c.value for h, c in zip(head, r)} for r in ws.iter_rows(min_row=WQ.HEADER_ROW + 1)]
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        use_catalogue(self, self.tmp)
+        write_priorities(self.tmp, {"GV.RM-01": "High", "GOVERN 1.1": "High", "GOVERN 1.6": "High",
+                                    "DE.AE-02": "Medium", "PR.AA-05": "Critical"})
+
     def test_either_sheet_can_be_rewritten_without_losing_the_other(self):
         import openpyxl
-        tmp = Path(tempfile.mkdtemp())
+        tmp = self.tmp
         csf, ai, out = tmp / "csf.json", tmp / "ai.json", run_file(tmp, "questionnaire")
         csf.write_text(json.dumps(self.rows("GV", "GV.RM-01", "Is risk managed?")), encoding="utf-8")
         ai.write_text(json.dumps(self.rows("GOVERN", "GOVERN 1.1", "Is AI governed?")), encoding="utf-8")
@@ -313,80 +350,149 @@ class Workbook(unittest.TestCase):
         self.write("csf", csf, out)      # and a CSF re-run must keep it
         wb = openpyxl.load_workbook(out)
         self.assertEqual(self.visible(wb), ["Read me", "CSF Questionnaire", "AI RMF Questionnaire",
-                                            "External AI Questionnaire"])
+                                            "External AI Questionnaire", "Documents"])
         self.assertEqual(wb["AI RMF Questionnaire"].max_row, 3)          # instruction line, headers, one row
         self.assertEqual(wb["CSF Questionnaire"].max_row, 3)
         self.assertEqual(wb["Run"].sheet_state, "veryHidden")             # the run and banks used, for Stage 2
 
-    def test_every_sheet_has_the_same_columns_and_a_bulleted_cover(self):
-        import openpyxl
+    def test_no_priority_file_writes_nothing(self):
         tmp = Path(tempfile.mkdtemp())
-        ext, out = tmp / "external.json", run_file(tmp, "questionnaire")
+        csf, out = tmp / "csf.json", run_file(tmp, "questionnaire")
+        csf.write_text(json.dumps(self.rows("GV", "GV.RM-01", "Is risk managed?")), encoding="utf-8")
+        with self.assertRaises(SystemExit):
+            self.write("csf", csf, out)
+        self.assertFalse(out.exists())
+
+    def test_every_sheet_has_the_same_columns_and_a_numbered_cover(self):
+        import openpyxl
+        ext, out = self.tmp / "external.json", run_file(self.tmp, "questionnaire")
         rows = [*self.rows("DE", "DE.AE-02", "Are agents told apart?", label="Agents", threat="t DE"),
                 *self.rows("PR", "PR.AA-05", "Are agent sign-ins limited?", label="Sign-ins", threat="t PR")]
         ext.write_text(json.dumps(rows), encoding="utf-8")
         self.write("external", ext, out)
         wb = openpyxl.load_workbook(out)
         ws = wb["External AI Questionnaire"]
-        head = [c.value for c in ws[2]]                                   # row 1: the instruction line
+        head, got = self.sheet(ws)
         csf = [c.value for c in wb["CSF Questionnaire"][2]]
         self.assertEqual(head, [("AI threat" if h == "Category" else h) for h in csf])   # the CSF sheet's columns
-        self.assertEqual(head[:9], ["Subcategory", "AI threat", "Question", "Cover in your answer", "Status",
-                                    "How you do it (process)", "Suggested team", "Who does it (team)",
-                                    "Evidence (document / record)"])   # no impact columns: priority is from the intake
-        self.assertTrue(all(ws.column_dimensions[c.column_letter].hidden for c in ws[2][9:]))   # the assessor's
-        got = [{h: c.value for h, c in zip(head, r)} for r in ws.iter_rows(min_row=3)]
+        self.assertEqual(head[:12], ["Subcategory", "AI threat", "Priority", "Question", "Cover in your answer",
+                                     "Status", "What you do", "Done by", "How often", "Note", "Who does it (team)",
+                                     "Evidence (document IDs)"])   # no impact columns: priority is from the intake
+        self.assertTrue(all(ws.column_dimensions[c.column_letter].hidden for c in ws[2][12:]))   # the assessor's
         self.assertEqual([r["Subcategory"] for r in got], ["PR.AA-05", "DE.AE-02"])   # CSF order
-        self.assertEqual({k: got[0][k] for k in ("AI threat", "Cover in your answer", "Source",
-                                                 "Status", "Who does it (team)", "Suggested team")},
-                         {"AI threat": "Sign-ins", "Cover in your answer": "• b1\n• b2\nShow: ev",
-                          "Source": "s", "Status": None,
-                          "Who does it (team)": None, "Suggested team": "IT, Security"})   # by CSF category (PR.AA)
+        self.assertEqual({k: got[0][k] for k in ("AI threat", "Priority", "Cover in your answer", "Source", "Status",
+                                                 "Who does it (team)", "Suggested team", "Row kind")},
+                         {"AI threat": "Sign-ins", "Priority": "Critical",            # its CSF outcome's priority
+                          "Cover in your answer": "Why it matters: why PR.AA-05\n1. b1\n2. b2\nShow: ev\n"
+                                                  "Usual documents: D01 Access policy\nSuggested team: IT, Security",
+                          "Source": "s", "Status": None, "Who does it (team)": None,
+                          "Suggested team": "IT, Security", "Row kind": "External AI row"})   # by CSF category (PR.AA)
+        self.assertEqual(got[1]["Priority"], "Medium")                    # never grouped: still a full row
         notes = {c.value for c in ws[2] if c.comment}
-        self.assertTrue(set(head[:9]) <= notes)                          # every column explained in its header note
+        self.assertTrue(set(head[:12]) <= notes)                         # every column explained in its header note
         readme = [r[0].value for r in wb["Read me"].iter_rows()]
         self.assertIn("External AI Questionnaire", readme)                # the Read me explains the sheets
         self.assertIn("Sign-ins", readme)                                 # and what each threat means
-        lists = {str(dv.sqref).split(":")[0].rstrip("0123456789"): dv.formula1 for dv in ws.data_validations.dataValidation}
-        self.assertEqual(lists["E"], '"' + ",".join(WQ.TEXT["status_values"]) + '"')
+        lists = {str(dv.sqref).split(":")[0].rstrip("0123456789"): dv.formula1.strip('"').split(",")
+                 for dv in ws.data_validations.dataValidation}
+        self.assertEqual(lists["F"], WQ.LAYOUT["status_values"])
+        self.assertEqual(lists["H"], list(WQ.LAYOUT["done_by"].values()))
+        self.assertEqual(lists["I"], list(WQ.LAYOUT["how_often"].values()))
+
+    def test_low_and_medium_rows_are_grouped_under_their_category(self):
+        import openpyxl
+        write_priorities(self.tmp, {"PR.AA-01": "Medium", "PR.AA-02": "Low", "PR.AA-03": "Medium",
+                                    "PR.AA-05": "High", "PR.AT-01": "Medium", "PR.AT-02": "Low"})
+        csf, out = self.tmp / "csf.json", run_file(self.tmp, "questionnaire")
+        rows = [r for sid in ("PR.AA-01", "PR.AA-02", "PR.AA-03", "PR.AA-05", "PR.AT-01", "PR.AT-02")
+                for r in self.rows("PR", sid, f"Q {sid}?")]
+        csf.write_text(json.dumps(rows), encoding="utf-8")
+        self.write("csf", csf, out)
+        wb = openpyxl.load_workbook(out)
+        ws = wb["CSF Questionnaire"]
+        _, got = self.sheet(ws)
+        self.assertEqual([(r["Subcategory"], r["Row kind"], r["Priority"]) for r in got],
+                         [("PR.AA-05", "Full row", "High"),
+                          ("PR.AA overall", "Category", "Medium"),               # the highest of its lines
+                          ("PR.AA-01", "Quick line", "Medium"), ("PR.AA-02", "Quick line", "Low"),
+                          ("PR.AA-03", "Quick line", "Medium"),
+                          ("PR.AT-01", "Short row", "Medium"), ("PR.AT-02", "Short row", "Low")])   # fewer than 3
+        header = got[1]
+        self.assertTrue(header["Question"].startswith(WQ.TEXT["header"]["lead_in"] + "\nIdentity Management"))
+        self.assertEqual(header["Cover in your answer"].splitlines()[0], "Why it matters: why PR.AA-01")
+        self.assertIn("Usual documents: D01 Access policy, R01 Access reviews", header["Cover in your answer"])
+        self.assertIsNone(got[2]["Cover in your answer"])                 # a quick line: the question only
+        self.assertEqual(got[5]["Cover in your answer"].splitlines()[0], "Why it matters: why PR.AT-01")
+        self.assertNotIn("•", got[5]["Cover in your answer"])            # a short row has no points
+        full = got[0]["Cover in your answer"].splitlines()
+        self.assertEqual(full[:3], ["Why it matters: why PR.AA-05", "• b1", "• b2"])
+        self.assertEqual(full[3], "Examples:")                            # then NIST's examples, Ex1...
+        self.assertTrue(full[4].startswith("Ex1: "))
+        self.assertEqual([ws.row_dimensions[n].outlineLevel for n in range(3, 10)], [0, 0, 1, 1, 1, 0, 0])
+        self.assertEqual(ws.cell(4, 1).style, "Category row")
+        self.assertEqual(ws.cell(5, 4).style, "Quick line")
+        progress = [r[0].value for r in wb["Read me"].iter_rows() if str(r[0].value).startswith("=")]
+        self.assertEqual(len(progress), 1)                                # the one formula in the workbook
+        self.assertIn('COUNTIFS(\'CSF Questionnaire\'!M:M,"Category",\'CSF Questionnaire\'!F:F,"<>")', progress[0])
+        self.assertEqual(WQ.required_items(wb), 4)                        # the full row, header and two short rows
+
+    def test_the_usual_documents_are_capped(self):
+        import openpyxl
+        many = {**CATALOGUE, "entries": [{"id": f"D{n:02}", "title": f"Doc {n}", "kind": "policy",
+                                          "iso27001": ["Annex A Controls: 5.15"]} for n in range(1, 10)]}
+        use_catalogue(self, self.tmp, many)
+        csf, out = self.tmp / "csf.json", run_file(self.tmp, "questionnaire")
+        csf.write_text(json.dumps(self.rows("PR", "PR.AA-05", "Q?")), encoding="utf-8")
+        self.write("csf", csf, out)
+        wb = openpyxl.load_workbook(out)
+        _, got = self.sheet(wb["CSF Questionnaire"])
+        usual = [line for line in got[0]["Cover in your answer"].splitlines() if line.startswith("Usual")][0]
+        self.assertEqual(usual, "Usual documents: " + ", ".join(f"D{n:02} Doc {n}" for n in range(1, 7))
+                         + "; and 3 more on the Documents sheet")
+        docs = wb["Documents"]
+        self.assertEqual([c.value for c in docs[3]], ["D01", "Doc 1", "Policy", None, None])
+        self.assertEqual(docs.max_row, 2 + 9)
 
     def test_the_ai_system_inventory_sheet_shows_only_when_asked(self):
         import openpyxl
-        from config import AI_SYSTEMS_SHEET
-        tmp = Path(tempfile.mkdtemp())
-        ai, out = tmp / "ai.json", run_file(tmp, "questionnaire")
+        from config import ai_usage_sheet
+        ai, out = self.tmp / "ai.json", run_file(self.tmp, "questionnaire")
         ai.write_text(json.dumps(self.rows("GOVERN", "GOVERN 1.1", "Is AI governed?")), encoding="utf-8")
         self.write("ai", ai, out)
-        inv = json.loads(AI_SYSTEMS_SHEET.read_text(encoding="utf-8"))
-        self.assertEqual(self.visible(openpyxl.load_workbook(out)), ["Read me", "CSF Questionnaire",
-                                                                     "AI RMF Questionnaire",
-                                                                     "External AI Questionnaire"])
+        inv = ai_usage_sheet(WQ.AI_USAGE_RULES)
+        self.assertNotIn(inv["sheet"], self.visible(openpyxl.load_workbook(out)))
         ai.write_text(json.dumps(self.rows("GOVERN", inv["subcategory"], "Do you keep a list of ...")), encoding="utf-8")
         self.write("ai", ai, out)                                         # a re-run that asks it shows the sheet again
         wb = openpyxl.load_workbook(out)
         self.assertEqual(self.visible(wb), ["Read me", "CSF Questionnaire", "AI RMF Questionnaire",
-                                            "External AI Questionnaire", inv["sheet"]])
+                                            "External AI Questionnaire", "Documents", inv["sheet"]])
         ws = wb[inv["sheet"]]
         header, example = [c.value for c in ws[2]], [c.value for c in ws[3]]
         self.assertTrue(example[0].startswith("Example"))                    # a worked example row, for the client
         self.assertEqual(example[header.index(list(inv["example"]["values"])[0])],
                          list(inv["example"]["values"].values())[0])
-        hidden = [c.value for c in ws[2] if ws.column_dimensions[c.column_letter].hidden]
-        self.assertEqual(hidden, [])                                      # no ai_intake_<org>.json: treated as unsure, all shown
+        self.assertEqual([c.value for c in ws[4]], [None] * len(header))   # no intake: no starter rows
 
-    def test_the_ai_usage_sheet_shows_every_column_and_every_area(self):
+    def test_the_ai_usage_sheet_starts_with_a_row_per_ticked_area(self):
         import openpyxl
-        from config import AI_SYSTEMS_SHEET
-        tmp = Path(tempfile.mkdtemp())
-        run_file(tmp, "ai_intake").write_text(json.dumps({"ai_in_use": "some", "ai_areas": ["customer_facing"]}), encoding="utf-8")
-        inv = json.loads(AI_SYSTEMS_SHEET.read_text(encoding="utf-8"))
-        ai, out = tmp / "ai.json", run_file(tmp, "questionnaire")
+        from config import ai_usage_sheet
+        run_file(self.tmp, "ai_intake").write_text(json.dumps(
+            {"ai_in_use": "some", "role": "both", "ai_usage": ["vendor_ai", "internal_process"],
+             "ai_areas": ["internal_process", "vendor_ai", "model"]}), encoding="utf-8")
+        inv = ai_usage_sheet(WQ.AI_USAGE_RULES)
+        ai, out = self.tmp / "ai.json", run_file(self.tmp, "questionnaire")
         ai.write_text(json.dumps(self.rows("GOVERN", inv["subcategory"], "Do you keep a list of ...")), encoding="utf-8")
         self.write("ai", ai, out)
+        self.write("ai", ai, out)                                          # a re-run writes them once
         ws = openpyxl.load_workbook(out)[inv["sheet"]]
         self.assertEqual([c.value for c in ws[2] if ws.column_dimensions[c.column_letter].hidden], [])
         area = [dv for dv in ws.data_validations.dataValidation if str(dv.sqref).startswith("B")][0]
         self.assertEqual(area.formula1.strip('"').split(","), list(inv["areas"].values()))   # not only the intake's
+        starters = [[c.value for c in r] for r in ws.iter_rows(min_row=4, max_row=7)]
+        self.assertEqual([r[1] for r in starters], [inv["areas"]["internal_process"], inv["areas"]["vendor_ai"],
+                                                    inv["areas"]["model_building"], None])   # Area list order
+        self.assertTrue(all(v is None for r in starters for i, v in enumerate(r) if i != 1))   # only Area
+        self.assertEqual(ws.cell(4, 2).fill.fgColor.rgb[-6:], "DDEBF7")    # light blue: filled for you
 
 
 if __name__ == "__main__":

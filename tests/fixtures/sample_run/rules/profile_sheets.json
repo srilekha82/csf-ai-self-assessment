@@ -44,7 +44,7 @@
     "joined": "Answered together with {other}.",
     "considerations": "External AI ({threat}): level {level}.",
     "considerations_na": "External AI ({threat}): not applicable.",
-    "current_state": "{how}\nWho does it: {who}",
+    "current_state": "{practices}\nWho does it: {who}",
     "target_state_bullet": "- {bullet}",
     "target_state_evidence": "Evidence: {show}"
   },
@@ -122,6 +122,11 @@
     "no_evidence": "no evidence",
     "soa_only": "evidence is only the SoA's text",
     "no_owner": "no owner named",
-    "no_usage_listed": "no AI usage listed in the AI usage sheet"
-  }
+    "no_usage_listed": "no AI usage listed in the AI usage sheet",
+    "no_record": "no record named",
+    "no_schedule": "no set schedule"
+  },
+  "rated": {"with_category": "Rated with its category ({category})", "own": "Rated on its own"},
+  "practices": {"line": "{done_by}, {how_often}.", "done": "Done: {points}.", "point": "{text} ({ref})", "not_yet": "Not yet: {points}.", "with_category": "{done_by}, {how_often} (rated with its category)", "how_often": {"continuous": "continuously", "event": "at every change or event", "monthly": "monthly", "quarterly": "quarterly", "yearly": "yearly", "none": "with no set schedule"}},
+  "document": "{id} {title}"
 }

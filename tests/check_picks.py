@@ -15,6 +15,8 @@ Rows:   one row per subcategory (CSF: the CSF 2.0 question, the sector's other C
         picked subcategory in a row, joined ones in their target's, no bullet twice in a client's sheet, the core
         question for the client's role; External AI: one row per reviewed subcategory with its short threat name).
 Always:  every client, AI in use or not, gets every shadow AI (invisible_usage) question and the External AI questions.
+Kinds:   the written questionnaire's row kinds per sheet are pinned per client, its required items stay within the
+        limit (questionnaire_layout.json row_kinds), and CSET's CSF 2.0 question is on every CSF line.
 """
 import json
 import re
@@ -30,6 +32,8 @@ sys.path.insert(0, str(REPO / "scripts"))
 from config import (AI_BANK_AREAS, AI_QUESTION_BANKS, AI_QUESTIONNAIRE_ROWS, AI_SCOPE_RULES,  # noqa: E402
                     CSF_FUNCTION_ORDER, run_file)
 from pick_questions import ai_client_roles, ai_questions_for, ai_row_key  # noqa: E402
+import write_questionnaire as W  # noqa: E402
+import openpyxl  # noqa: E402
 
 SHADOW_LABEL = json.loads((REPO / "data/ai/area_client_labels.json").read_text(encoding="utf-8"))["short_labels"]["invisible_usage"]
 # words about building AI a client who only uses it (or has none) must not see; a vendor training on your data, staff
@@ -228,11 +232,23 @@ CLIENTS = {
 def make_run(runs: Path, name: str) -> Path:
     script("intake.py", "write", "--org", name, *CLIENTS[name], "--ai-energy", "3", "--date", "2026-11-17", "--runs-dir", runs)
     run = runs / f"{name}_2026-11-17"
+    script("priority_intake.py", run)
     script("compute_scope.py", run)
-    script("pick_questions.py", run, "--framework", "csf")
-    script("pick_questions.py", run, "--framework", "ai")
-    script("pick_questions.py", run, "--framework", "external")
+    for fw, rows in (("csf", "csf_rows"), ("ai", "ai_rows"), ("external", "external_rows")):
+        script("pick_questions.py", run, "--framework", fw)
+        script("write_questionnaire.py", run_file(run, rows), run_file(run, "questionnaire"), "--framework", fw)
     return run
+
+
+def sheet_lines(run: Path) -> dict:
+    """{sheet: [(row kind label, row id, question)]} of the written questionnaire."""
+    wb = openpyxl.load_workbook(run_file(run, "questionnaire"), read_only=True)
+    out = {}
+    for spec in W.FRAMEWORKS.values():
+        rows = list(wb[spec["sheet"]].iter_rows(min_row=W.HEADER_ROW, values_only=True))
+        col = {h: i for i, h in enumerate(rows[0])}
+        out[spec["sheet"]] = [(r[col[W.COL["kind"]]], r[0], r[col["Question"]]) for r in rows[1:] if r[0]]
+    return out
 
 
 class Picks(unittest.TestCase):
@@ -261,6 +277,44 @@ class Picks(unittest.TestCase):
         self.assertEqual(got, want)
         self.assertEqual({n: (len(load(r / "csf_rows.json")), len(load(r / "external_rows.json")))
                           for n, r in self.runs.items()}, {n: (106, 12) for n in self.runs})
+
+    def test_the_row_kinds_per_client(self):
+        # questionnaire for one session (design section 3): High and Critical outcomes are full rows; three or more
+        # Low or Medium outcomes of a category are a category row with quick lines, fewer are short rows. A change
+        # here is a change to the client's questionnaire: review it.
+        S = {fw: spec["sheet"] for fw, spec in W.FRAMEWORKS.items()}
+        want = {   # {sheet: (full, short, category rows, quick lines)}; External AI: 12 rows, all full
+            "no_cert_no_ai":   {"csf": (28, 7, 13, 71), "ai": (3, 7, 1, 3)},
+            "iso_unsure_ai":   {"csf": (31, 7, 12, 68), "ai": (5, 15, 1, 9)},
+            "pci_ai_user":     {"csf": (32, 7, 12, 67), "ai": (8, 18, 8, 36)},
+            "iso_pci_builder": {"csf": (32, 7, 12, 67), "ai": (9, 16, 9, 43)},
+            "iso_ai_both":     {"csf": (32, 7, 12, 67), "ai": (9, 16, 9, 42)},
+        }
+        labels = [W.KIND_LABEL[k] for k in ("full", "short", "header", "quick")]
+        for name, run in self.runs.items():
+            with self.subTest(client=name):
+                lines = sheet_lines(run)
+                got = {fw: tuple(sum(k == label for k, _, _ in lines[S[fw]]) for label in labels) for fw in ("csf", "ai")}
+                self.assertEqual(got, want[name])
+                self.assertEqual([k for k, _, _ in lines[S["external"]]], [W.KIND_LABEL["external"]] * 12)
+
+    def test_required_items_within_the_limit(self):
+        # each typical client's questionnaire fits one session: required items (full, category, short and External
+        # AI rows) at most the limit in questionnaire_layout.json row_kinds
+        limit = W.KINDS["max_required_items"]
+        got = {n: W.required_items(openpyxl.load_workbook(run_file(r, "questionnaire"))) for n, r in self.runs.items()}
+        self.assertEqual(got, {"no_cert_no_ai": 71, "iso_unsure_ai": 83, "pci_ai_user": 97, "iso_pci_builder": 97,
+                               "iso_ai_both": 97})
+        self.assertEqual([n for n, k in got.items() if k > limit], [], f"over the limit of {limit}")
+
+    def test_the_csf_question_on_every_csf_line(self):
+        # CSET's CSF 2.0 question stays on every CSF line, quick lines included; a category row asks "overall"
+        sheet = W.FRAMEWORKS["csf"]["sheet"]
+        for name, run in self.runs.items():
+            with self.subTest(client=name):
+                want = {r["row_id"]: r["question"] for r in load(run_file(run, "csf_rows"))}
+                lines = [(k, i, q) for k, i, q in sheet_lines(run)[sheet] if k != W.KIND_LABEL["header"]]
+                self.assertEqual({i: q for _, i, q in lines}, want)
 
     def test_every_client_gets_shadow_ai_and_external_ai(self):
         # every organisation, AI in use or not, gets every shadow AI question and the External AI questions

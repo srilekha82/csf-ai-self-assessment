@@ -42,7 +42,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (AI_AREAS, AI_AREA_LABELS, AI_BANKS, AI_BUILD, AI_WORK, AI_CORE, AI_FUNCTION_ORDER, AI_MAPPING,  # noqa: E402
                      AI_MAPPING_RULES, AI_QUESTION_BANKS as QUESTION_BANKS, AI_QUESTION_RULES,
-                     AI_SCOPE_RULES, AI_BANK_EXTERNAL, AI_EXTERNAL_SUBCATEGORIES, AI_SYSTEMS_SHEET, CSF_CORE,
+                     AI_SCOPE_RULES, AI_BANK_EXTERNAL, AI_EXTERNAL_SUBCATEGORIES, AI_USAGE_RULES, CSF_CORE, QUESTIONNAIRE_LAYOUT,
                      ai_bank_path)
 from ai_bank_common import area_roles, foundation_subcategories, load_inputs, load_json, rel, row_id  # noqa: E402
 from ai_mapping import area_checks, check_mapping_rules, drafter_view, mapping_status  # noqa: E402
@@ -118,7 +118,7 @@ def prepare_batch(inp: dict, bank: str, ids: list[str], function: str | None, ev
                    "criticality_frame": d["criticality_frame"]["text"],
                    "criticality_frame_optional": {"areas": d["criticality_frame"]["optional_areas"]}}
     if bank == "foundation":
-        sheet = load_json(AI_SYSTEMS_SHEET, "ai_systems_sheet.json")
+        sheet = {**load_json(AI_USAGE_RULES, "ai_usage_rules.json"), "sheet": QUESTIONNAIRE_LAYOUT["sheets"]["ai_usage"]}
         doc = {"bank": bank, "definitions": definitions,
                "questions_per_subcategory": {"min": fq["min"], "max": fq["max_per_role"],
                                              "producer_only_extra": fq["extra_for_producers"]},
@@ -223,7 +223,7 @@ def main():
         if not args.bank:
             ev.fail("[prepare_ai_bank] ERROR: batch needs a bank (areas|foundation)")
         out = prepare_batch(inp, args.bank, args.ids, args.function, args.all, args.tag, args.missing)
-        inputs = [AI_CORE, AI_MAPPING, AI_AREAS, AI_QUESTION_RULES, AI_SYSTEMS_SHEET]
+        inputs = [AI_CORE, AI_MAPPING, AI_AREAS, AI_QUESTION_RULES, AI_USAGE_RULES]
     print(f"[prepare_ai_bank] wrote {rel(out)} ({out.stat().st_size // 1024} KB)")
     ev.finish(inputs=inputs, outputs=[out], detail=f"prepared {out.name}")
 

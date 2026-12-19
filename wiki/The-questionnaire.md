@@ -1,9 +1,10 @@
 # The questionnaire
 
-Covers: `templates/questionnaire_template.xlsx`, `data/common/questionnaire_text.json`, `data/ai/questionnaire_rows.json`,
+Covers: `templates/questionnaire_template.xlsx`, `data/common/questionnaire_layout.json`,
+`data/common/questionnaire_text.json`, `data/common/document_catalogue.json`, `data/ai/questionnaire_rows.json`,
 `data/common/intake_options.json`, `data/ai/area_client_labels.json`,
 `data/common/suggested_teams.json`,
-`data/ai/ai_systems_sheet.json`
+`data/ai/ai_usage_rules.json`
 
 What the client receives, and how the intake shapes it. The layout decisions themselves are rules in
 `DESIGN_RULES.md` ("The questionnaire"); this page describes the result.
@@ -40,15 +41,20 @@ become AI areas: [AI RMF model](AI-RMF-model.md#from-intake-to-ai-areas).
 | CSF Questionnaire | One row per CSF 2.0 subcategory (106) |
 | AI RMF Questionnaire | One row per AI RMF subcategory the client's role and AI areas call for |
 | External AI Questionnaire | One row per External AI subcategory (12 today) |
+| Documents | The usual documents (`document_catalogue.json`: D01… policies, procedures and plans; R01… records), with Kind, Have it? and Your title for the client; the client adds its own as Y01, Y02… Evidence names documents by these IDs |
 | AI usage | The AI usage inventory (GOVERN 1.6), below; it sets the AI RMF priorities. Hidden for AI in use none |
 | Run (hidden) | The run folder's name, so merging, checking and scoring refuse a workbook from another run |
 
-The layout (headers, colours, widths, drop-downs) is the template, edited in Excel; the client text (header notes,
-Read me, instructions, the Status list) is `questionnaire_text.json`. A data check fails if they disagree. Every
-drop-down refuses a typed value (pick from the list or leave blank).
+The layout (headers, colours, widths, drop-downs) is the template, edited in Excel; every sheet's shape (sheet and
+column names, drop-down values, row kinds, the limit) is `questionnaire_layout.json`, and the client text (header
+notes, Read me, instructions) `questionnaire_text.json`. A data check fails if they disagree. Every drop-down refuses
+a typed value (pick from the list or leave blank). The sheet is static: no conditional formatting, no macros; the
+one formula is the Read me's progress count ("Required rows answered: 64 of 97").
 
-The Read me: who the file was built for, how to fill it, Answered by and Date, Before you start (how to split the
-work, time per row, what a blank Status means, return the file unchanged; the ✓ rows when a certification is held),
+The Read me: who the file was built for, how to fill it, Answered by and Date, Before you start (the order of work:
+the AI usage sheet first, then the required rows, then the quick lines if there is time; "Most organisations finish
+in an afternoon; the indented quick lines are optional"; the progress count; what a blank Status means, return the
+file unchanged; the ✓ rows when a certification is held),
 the sheets, The columns (every column with the text of its header note, so the client need not hover), the client's
 AI areas, the External AI threats and the terms used (MCP, RAG, DLP, OAuth, …).
 
@@ -57,18 +63,38 @@ Every question sheet has the same columns. The first row is short instructions; 
 
 | Column | Filled by |
 |---|---|
-| Subcategory · Category (CSF) / Area (AI RMF) / AI threat (External AI) · Question · Cover in your answer | the run |
-| Status (the level: 0 Not done / 1 Done informally / 2 Written down / 3 Done with records / 4 Measured and improved / Not applicable) | the client; never pre-filled |
-| How you do it (process) | the client; may start with light blue text from the ISO 27001 SoA (CSF rows), which the client keeps, changes or replaces ([Prefilling](Prefilling.md)) |
-| Suggested team | the run: who usually answers the row, lead team first, by CSF or AI RMF category (`suggested_teams.json`); for a client that does not build AI, Data science shows as IT. A guide: filter on it to split the work |
-| Who does it (team) | the client, free text, lead team first; the sheet's instructions and the header note name the usual teams; may start with a light blue value from the SoA's owners (CSF rows), which the client keeps, changes or replaces |
-| Evidence (document / record) | the client; may start with light blue text from the SoA (CSF rows), which the client keeps, changes or replaces |
+| Subcategory · Category (CSF) / Area (AI RMF) / AI threat (External AI) · Question | the run |
+| Priority | the run, from the intake (`priority_intake.json`); a category row shows the highest of its quick lines, an External AI row its CSF outcome's. Header note: the AI usage sheet can change it |
+| Cover in your answer | the run. Full and External AI rows: Why it matters, the points numbered, "Show: …" (CSF: "Examples: …"), the usual documents (at most 6 IDs, "and n more on the Documents sheet") and the suggested team. Other rows: none |
+| Status (the level: 0 Not done, also when not known / 1 Done informally / 2 Written down / 3 Done with records / 4 Measured and improved / Not applicable) | the client; never pre-filled |
+| What you do | the client, from 2: the numbers of the points done ("1, 3" or "All"); full and External AI rows only |
+| Done by (A tool automatically / Staff by hand / A supplier / A mix) · How often (Continuously / At every change or event / Monthly / Quarterly / Yearly / No set schedule) | the client, from 2, drop-downs. No set schedule keeps a row at 2 |
+| Note | the client: anything to add, and the reason for Not applicable; may start with light blue lines from the ISO 27001 SoA (CSF rows; [Prefilling](Prefilling.md)) |
+| Who does it (team) | the client, from 3, free text, lead team first; may start with a light blue value from the SoA's owners (CSF rows), which the client keeps, changes or replaces |
+| Evidence (document IDs) | the client, from 2: IDs from the Documents sheet (a written document from 2, a record from 3); free text also counts. May start with light blue IDs of the SoA's documents (Y01…) |
 
-Hidden, for the assessor: question type, confidence, source. No row asks about impact: the priority comes from the
+Hidden, for the assessor: Row kind, Suggested team (who usually answers the row, by CSF or AI RMF category,
+`suggested_teams.json`; Data science shows as IT for a client that does not build AI; the follow-up list and the
+reports fall back on it when Who does it is blank), question type, confidence, source. No row asks about impact: the priority comes from the
 intake and the AI usage sheet ([Scoring](Scoring.md#priority-and-target)).
 
 ## How rows are built
-- **One row per subcategory, one answer.** Four fixed pairs are joined into one row (GOVERN 1.3 + 4.2, GOVERN 5.1 +
+- **Four kinds of line** (`questionnaire_layout.json` `row_kinds`), by the priority from the intake:
+
+  | Kind | When | Shows | The client answers |
+  |---|---|---|---|
+  | Full row | High or Critical | The question, Cover in your answer in full | Status; What you do, Done by, How often and Evidence from 2; Who from 3 |
+  | Category row (bold, shaded) | A category with 3 or more Low or Medium outcomes | "Overall, …" with NIST's category text (AI RMF: from AI 100-1) | The same, for the whole category (no What you do) |
+  | Quick line (indented, under its category row) | Each of those outcomes | The question in one line | Nothing, or a Status only when different from the category row |
+  | Short row | Low or Medium outcomes of a category with fewer than 3 | The question in one line | Status; Done by, How often and Evidence from 2; Who from 3 |
+
+  External AI rows are always full. In a category, full and short rows come first, then the category row and its
+  quick lines (an Excel outline group). A quick line left blank takes its category row's answer; set lower it
+  borrows the category row's cells for its blanks; set higher it needs its own Done by, How often, Evidence and Who
+  ("going up must be shown"). Required items are the full, category, short and External AI rows: at most 100
+  (`max_required_items`); `write_questionnaire.py` prints the count, and `tests/check_picks.py` pins the kinds per
+  typical client.
+- **One line per subcategory, one answer.** Four fixed pairs are joined into one row (GOVERN 1.3 + 4.2, GOVERN 5.1 +
   5.2, MAP 1.5 + 1.3, MAP 5.1 + 3.2); the Subcategory column shows both ids.
 - **Question:** CSF, CSET's own CSF 2.0 question; AI RMF, one core question per role (uses, builds, both; GOVERN
   1.2 also has one for an organisation with no AI or unsure: its rule on AI use); External AI, the row's question
@@ -83,13 +109,18 @@ intake and the AI usage sheet ([Scoring](Scoring.md#priority-and-target)).
   only. A row that covers one of the client's areas carries no tags (the Area column names it).
 - **Area column:** "Organisation-wide", or the short names of the client's areas the row covers (LLM input,
   LLM output, Shadow AI, …; `area_client_labels.json`).
-- Who, how, how often and evidence are columns, never separate questions. A user of AI never sees words about
+- Who, how, how often and evidence are columns, never separate questions.
+- **Usual documents** for a row come from the catalogue: an entry lists the ISO 27001 Annex A controls it covers (the
+  CSF outcomes follow from NIST's crosswalk) and the AI RMF outcomes it serves; a row's list is sorted by how many of
+  its controls an entry covers. A user of AI never sees words about
   building AI.
 
 ## The AI usage sheet
 The inventory question (GOVERN 1.6), and what limits the AI RMF priorities: one row per AI usage and area (a usage in
-two areas, such as a chatbot a vendor built for customers, takes two rows). The first row is a worked example in grey.
-Seven columns (`ai_systems_sheet.json`), every one with a header note:
+two areas, such as a chatbot a vendor built for customers, takes two rows). The first row is a worked example in grey;
+below it, one starter row per area the intake's AI usage answer gave, with only Area filled (light blue), for the
+client to name the usage. Seven columns (shape in `questionnaire_layout.json` `ai_usage`, text in
+`questionnaire_text.json` `ai_usage`, rules in `ai_usage_rules.json`), every one with a header note:
 
 | Column | Filled with |
 |---|---|

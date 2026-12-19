@@ -1,0 +1,898 @@
+{
+ "intake": {
+  "csf_intake": "d3681b08ec533a32",
+  "ai_intake": "fb16227c55b9dec6"
+ },
+ "outcomes": {
+  "GV.OC-01": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If you do not know what matters most to the business and who depends on it, you cannot see where AI, yours or attackers', can hurt it most."
+  },
+  "GV.OC-02": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If you do not know what matters most to the business and who depends on it, you cannot see where AI, yours or attackers', can hurt it most."
+  },
+  "GV.OC-03": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If you do not know what matters most to the business and who depends on it, you cannot see where AI, yours or attackers', can hurt it most."
+  },
+  "GV.OC-04": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If you do not know what matters most to the business and who depends on it, you cannot see where AI, yours or attackers', can hurt it most."
+  },
+  "GV.OC-05": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If you do not know what matters most to the business and who depends on it, you cannot see where AI, yours or attackers', can hurt it most."
+  },
+  "GV.RM-01": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If risk appetite is not agreed, nobody can say how much AI risk is acceptable, from AI-enabled fraud to staff putting the personal, payment or health data you hold into AI tools."
+  },
+  "GV.RM-02": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If risk appetite is not agreed, nobody can say how much AI risk is acceptable, from AI-enabled fraud to staff putting the personal, payment or health data you hold into AI tools."
+  },
+  "GV.RM-03": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If risk appetite is not agreed, nobody can say how much AI risk is acceptable, from AI-enabled fraud to staff putting the personal, payment or health data you hold into AI tools."
+  },
+  "GV.RM-04": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If risk appetite is not agreed, nobody can say how much AI risk is acceptable, from AI-enabled fraud to staff putting the personal, payment or health data you hold into AI tools."
+  },
+  "GV.RM-05": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If risk appetite is not agreed, nobody can say how much AI risk is acceptable, from AI-enabled fraud to staff putting the personal, payment or health data you hold into AI tools."
+  },
+  "GV.RM-06": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If risk appetite is not agreed, nobody can say how much AI risk is acceptable, from AI-enabled fraud to staff putting the personal, payment or health data you hold into AI tools."
+  },
+  "GV.RM-07": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If risk appetite is not agreed, nobody can say how much AI risk is acceptable, from AI-enabled fraud to staff putting the personal, payment or health data you hold into AI tools."
+  },
+  "GV.RR-01": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If nobody clearly owns cybersecurity, new AI risks such as agents, AI tools staff adopt and AI-made attacks fall between teams."
+  },
+  "GV.RR-02": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If nobody clearly owns cybersecurity, new AI risks such as agents, AI tools staff adopt and AI-made attacks fall between teams."
+  },
+  "GV.RR-03": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If nobody clearly owns cybersecurity, new AI risks such as agents, AI tools staff adopt and AI-made attacks fall between teams."
+  },
+  "GV.RR-04": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If nobody clearly owns cybersecurity, new AI risks such as agents, AI tools staff adopt and AI-made attacks fall between teams."
+  },
+  "GV.PO-01": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If there is no agreed security policy, staff decide for themselves what they put into AI tools and what AI may do with the personal, payment or health data you hold."
+  },
+  "GV.PO-02": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If there is no agreed security policy, staff decide for themselves what they put into AI tools and what AI may do with the personal, payment or health data you hold."
+  },
+  "GV.OV-01": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If nobody reviews whether the security strategy works, it falls behind as AI changes how fast attacks and your own tools move."
+  },
+  "GV.OV-02": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If nobody reviews whether the security strategy works, it falls behind as AI changes how fast attacks and your own tools move."
+  },
+  "GV.OV-03": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If nobody reviews whether the security strategy works, it falls behind as AI changes how fast attacks and your own tools move."
+  },
+  "GV.SC-01": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If suppliers are not checked for security, their AI features and the AI tools you connect can reach the personal, payment or health data you hold and your day-to-day work unchecked."
+  },
+  "GV.SC-02": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If suppliers are not checked for security, their AI features and the AI tools you connect can reach the personal, payment or health data you hold and your day-to-day work unchecked."
+  },
+  "GV.SC-03": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If suppliers are not checked for security, their AI features and the AI tools you connect can reach the personal, payment or health data you hold and your day-to-day work unchecked."
+  },
+  "GV.SC-04": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If suppliers are not checked for security, their AI features and the AI tools you connect can reach the personal, payment or health data you hold and your day-to-day work unchecked."
+  },
+  "GV.SC-05": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If suppliers are not checked for security, their AI features and the AI tools you connect can reach the personal, payment or health data you hold and your day-to-day work unchecked."
+  },
+  "GV.SC-06": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If suppliers are not checked for security, their AI features and the AI tools you connect can reach the personal, payment or health data you hold and your day-to-day work unchecked."
+  },
+  "GV.SC-07": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If suppliers are not checked for security, their AI features and the AI tools you connect can reach the personal, payment or health data you hold and your day-to-day work unchecked."
+  },
+  "GV.SC-08": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If suppliers are not checked for security, their AI features and the AI tools you connect can reach the personal, payment or health data you hold and your day-to-day work unchecked."
+  },
+  "GV.SC-09": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If suppliers are not checked for security, their AI features and the AI tools you connect can reach the personal, payment or health data you hold and your day-to-day work unchecked."
+  },
+  "GV.SC-10": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If suppliers are not checked for security, their AI features and the AI tools you connect can reach the personal, payment or health data you hold and your day-to-day work unchecked."
+  },
+  "ID.AM-01": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If you do not know what systems, software, AI tools and data you have, attackers' AI will find the unprotected ones before you do."
+  },
+  "ID.AM-02": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If you do not know what systems, software, AI tools and data you have, attackers' AI will find the unprotected ones before you do."
+  },
+  "ID.AM-03": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If you do not know what systems, software, AI tools and data you have, attackers' AI will find the unprotected ones before you do."
+  },
+  "ID.AM-04": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If you do not know what systems, software, AI tools and data you have, attackers' AI will find the unprotected ones before you do."
+  },
+  "ID.AM-05": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If you do not know what systems, software, AI tools and data you have, attackers' AI will find the unprotected ones before you do."
+  },
+  "ID.AM-07": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If you do not know what systems, software, AI tools and data you have, attackers' AI will find the unprotected ones before you do."
+  },
+  "ID.AM-08": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If you do not know what systems, software, AI tools and data you have, attackers' AI will find the unprotected ones before you do."
+  },
+  "ID.RA-01": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If risks are not reassessed for AI, cheap AI-made phishing, deepfakes and automated probing are still rated as the rare threats they used to be."
+  },
+  "ID.RA-02": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If risks are not reassessed for AI, cheap AI-made phishing, deepfakes and automated probing are still rated as the rare threats they used to be."
+  },
+  "ID.RA-03": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If risks are not reassessed for AI, cheap AI-made phishing, deepfakes and automated probing are still rated as the rare threats they used to be."
+  },
+  "ID.RA-04": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If risks are not reassessed for AI, cheap AI-made phishing, deepfakes and automated probing are still rated as the rare threats they used to be."
+  },
+  "ID.RA-05": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If risks are not reassessed for AI, cheap AI-made phishing, deepfakes and automated probing are still rated as the rare threats they used to be."
+  },
+  "ID.RA-06": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If risks are not reassessed for AI, cheap AI-made phishing, deepfakes and automated probing are still rated as the rare threats they used to be."
+  },
+  "ID.RA-07": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If risks are not reassessed for AI, cheap AI-made phishing, deepfakes and automated probing are still rated as the rare threats they used to be."
+  },
+  "ID.RA-08": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If risks are not reassessed for AI, cheap AI-made phishing, deepfakes and automated probing are still rated as the rare threats they used to be."
+  },
+  "ID.RA-09": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If risks are not reassessed for AI, cheap AI-made phishing, deepfakes and automated probing are still rated as the rare threats they used to be."
+  },
+  "ID.RA-10": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If risks are not reassessed for AI, cheap AI-made phishing, deepfakes and automated probing are still rated as the rare threats they used to be."
+  },
+  "ID.IM-01": {
+   "priority": "Low",
+   "target": 1,
+   "line": "If lessons from tests and incidents are not used, you keep meeting AI-era attacks with yesterday's defences."
+  },
+  "ID.IM-02": {
+   "priority": "Low",
+   "target": 1,
+   "line": "If lessons from tests and incidents are not used, you keep meeting AI-era attacks with yesterday's defences."
+  },
+  "ID.IM-03": {
+   "priority": "Low",
+   "target": 1,
+   "line": "If lessons from tests and incidents are not used, you keep meeting AI-era attacks with yesterday's defences."
+  },
+  "ID.IM-04": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If lessons from tests and incidents are not used, you keep meeting AI-era attacks with yesterday's defences."
+  },
+  "PR.AA-01": {
+   "priority": "High",
+   "target": 3,
+   "line": "If access is not controlled and reviewed, a stolen account, a faked identity or an AI agent with too much access can reach the personal, payment or health data you hold and your systems directly."
+  },
+  "PR.AA-02": {
+   "priority": "High",
+   "target": 3,
+   "line": "If access is not controlled and reviewed, a stolen account, a faked identity or an AI agent with too much access can reach the personal, payment or health data you hold and your systems directly."
+  },
+  "PR.AA-03": {
+   "priority": "High",
+   "target": 3,
+   "line": "If access is not controlled and reviewed, a stolen account, a faked identity or an AI agent with too much access can reach the personal, payment or health data you hold and your systems directly."
+  },
+  "PR.AA-04": {
+   "priority": "High",
+   "target": 3,
+   "line": "If access is not controlled and reviewed, a stolen account, a faked identity or an AI agent with too much access can reach the personal, payment or health data you hold and your systems directly."
+  },
+  "PR.AA-05": {
+   "priority": "High",
+   "target": 3,
+   "line": "If access is not controlled and reviewed, a stolen account, a faked identity or an AI agent with too much access can reach the personal, payment or health data you hold and your systems directly."
+  },
+  "PR.AA-06": {
+   "priority": "High",
+   "target": 3,
+   "line": "If access is not controlled and reviewed, a stolen account, a faked identity or an AI agent with too much access can reach the personal, payment or health data you hold and your systems directly."
+  },
+  "PR.AT-01": {
+   "priority": "High",
+   "target": 3,
+   "line": "If staff are not trained for AI-era attacks, fluent phishing and faked voices or videos of managers can talk them into giving away money, access or the personal, payment or health data you hold."
+  },
+  "PR.AT-02": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If staff are not trained for AI-era attacks, fluent phishing and faked voices or videos of managers can talk them into giving away money, access or the personal, payment or health data you hold."
+  },
+  "PR.DS-01": {
+   "priority": "High",
+   "target": 3,
+   "line": "If the personal, payment or health data you hold is not protected where it is stored, sent and used, it can be leaked to attackers or pasted into AI tools, and a leak cannot be undone."
+  },
+  "PR.DS-02": {
+   "priority": "High",
+   "target": 3,
+   "line": "If the personal, payment or health data you hold is not protected where it is stored, sent and used, it can be leaked to attackers or pasted into AI tools, and a leak cannot be undone."
+  },
+  "PR.DS-10": {
+   "priority": "High",
+   "target": 3,
+   "line": "If the personal, payment or health data you hold is not protected where it is stored, sent and used, it can be leaked to attackers or pasted into AI tools, and a leak cannot be undone."
+  },
+  "PR.DS-11": {
+   "priority": "High",
+   "target": 3,
+   "line": "If the personal, payment or health data you hold is not protected where it is stored, sent and used, it can be leaked to attackers or pasted into AI tools, and a leak cannot be undone."
+  },
+  "PR.PS-01": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If systems and software are not configured and patched, attackers' AI finds and exploits their known weaknesses faster than ever."
+  },
+  "PR.PS-02": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If systems and software are not configured and patched, attackers' AI finds and exploits their known weaknesses faster than ever."
+  },
+  "PR.PS-03": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If systems and software are not configured and patched, attackers' AI finds and exploits their known weaknesses faster than ever."
+  },
+  "PR.PS-04": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If systems and software are not configured and patched, attackers' AI finds and exploits their known weaknesses faster than ever."
+  },
+  "PR.PS-05": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If systems and software are not configured and patched, attackers' AI finds and exploits their known weaknesses faster than ever."
+  },
+  "PR.PS-06": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If systems and software are not configured and patched, attackers' AI finds and exploits their known weaknesses faster than ever."
+  },
+  "PR.IR-01": {
+   "priority": "High",
+   "target": 3,
+   "line": "If networks and infrastructure are not protected and resilient, an automated attack or a fault can stop your day-to-day work."
+  },
+  "PR.IR-02": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If networks and infrastructure are not protected and resilient, an automated attack or a fault can stop your day-to-day work."
+  },
+  "PR.IR-03": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If networks and infrastructure are not protected and resilient, an automated attack or a fault can stop your day-to-day work."
+  },
+  "PR.IR-04": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If networks and infrastructure are not protected and resilient, an automated attack or a fault can stop your day-to-day work."
+  },
+  "DE.CM-01": {
+   "priority": "High",
+   "target": 3,
+   "line": "If nobody watches your networks, systems and access, an intruder, a misused account or data sent to AI tools goes unnoticed while the personal, payment or health data you hold and your day-to-day work are at risk."
+  },
+  "DE.CM-02": {
+   "priority": "High",
+   "target": 3,
+   "line": "If nobody watches your networks, systems and access, an intruder, a misused account or data sent to AI tools goes unnoticed while the personal, payment or health data you hold and your day-to-day work are at risk."
+  },
+  "DE.CM-03": {
+   "priority": "High",
+   "target": 3,
+   "line": "If nobody watches your networks, systems and access, an intruder, a misused account or data sent to AI tools goes unnoticed while the personal, payment or health data you hold and your day-to-day work are at risk."
+  },
+  "DE.CM-06": {
+   "priority": "High",
+   "target": 3,
+   "line": "If nobody watches your networks, systems and access, an intruder, a misused account or data sent to AI tools goes unnoticed while the personal, payment or health data you hold and your day-to-day work are at risk."
+  },
+  "DE.CM-09": {
+   "priority": "High",
+   "target": 3,
+   "line": "If nobody watches your networks, systems and access, an intruder, a misused account or data sent to AI tools goes unnoticed while the personal, payment or health data you hold and your day-to-day work are at risk."
+  },
+  "DE.AE-02": {
+   "priority": "High",
+   "target": 3,
+   "line": "If alerts are not analysed, fast automated attacks can carry on unnoticed among the noise."
+  },
+  "DE.AE-03": {
+   "priority": "High",
+   "target": 3,
+   "line": "If alerts are not analysed, fast automated attacks can carry on unnoticed among the noise."
+  },
+  "DE.AE-04": {
+   "priority": "High",
+   "target": 3,
+   "line": "If alerts are not analysed, fast automated attacks can carry on unnoticed among the noise."
+  },
+  "DE.AE-06": {
+   "priority": "High",
+   "target": 3,
+   "line": "If alerts are not analysed, fast automated attacks can carry on unnoticed among the noise."
+  },
+  "DE.AE-07": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If alerts are not analysed, fast automated attacks can carry on unnoticed among the noise."
+  },
+  "DE.AE-08": {
+   "priority": "High",
+   "target": 3,
+   "line": "If alerts are not analysed, fast automated attacks can carry on unnoticed among the noise."
+  },
+  "RS.MA-01": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If incidents are not handled to a plan, the response cannot keep up with attacks that move at machine speed."
+  },
+  "RS.MA-02": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If incidents are not handled to a plan, the response cannot keep up with attacks that move at machine speed."
+  },
+  "RS.MA-03": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If incidents are not handled to a plan, the response cannot keep up with attacks that move at machine speed."
+  },
+  "RS.MA-04": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If incidents are not handled to a plan, the response cannot keep up with attacks that move at machine speed."
+  },
+  "RS.MA-05": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If incidents are not handled to a plan, the response cannot keep up with attacks that move at machine speed."
+  },
+  "RS.AN-03": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If incidents are not investigated, you may never find what steered the attack, such as a phishing message or hidden instructions an AI agent read, so it happens again."
+  },
+  "RS.AN-06": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If incidents are not investigated, you may never find what steered the attack, such as a phishing message or hidden instructions an AI agent read, so it happens again."
+  },
+  "RS.AN-07": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If incidents are not investigated, you may never find what steered the attack, such as a phishing message or hidden instructions an AI agent read, so it happens again."
+  },
+  "RS.AN-08": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If incidents are not investigated, you may never find what steered the attack, such as a phishing message or hidden instructions an AI agent read, so it happens again."
+  },
+  "RS.CO-02": {
+   "priority": "High",
+   "target": 3,
+   "line": "If incidents are not reported to the people and authorities who must be told, your customers cannot protect themselves, for example from fraud using their leaked data."
+  },
+  "RS.CO-03": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If incidents are not reported to the people and authorities who must be told, your customers cannot protect themselves, for example from fraud using their leaked data."
+  },
+  "RS.MI-01": {
+   "priority": "High",
+   "target": 3,
+   "line": "If an incident is not contained quickly, automated attacks spread the harm to the personal, payment or health data you hold and your day-to-day work faster."
+  },
+  "RS.MI-02": {
+   "priority": "High",
+   "target": 3,
+   "line": "If an incident is not contained quickly, automated attacks spread the harm to the personal, payment or health data you hold and your day-to-day work faster."
+  },
+  "RC.RP-01": {
+   "priority": "High",
+   "target": 3,
+   "line": "If recovery is not carried out to a plan, your day-to-day work stays down longer and data may not come back, for example after ransomware."
+  },
+  "RC.RP-02": {
+   "priority": "High",
+   "target": 3,
+   "line": "If recovery is not carried out to a plan, your day-to-day work stays down longer and data may not come back, for example after ransomware."
+  },
+  "RC.RP-03": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If recovery is not carried out to a plan, your day-to-day work stays down longer and data may not come back, for example after ransomware."
+  },
+  "RC.RP-04": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If recovery is not carried out to a plan, your day-to-day work stays down longer and data may not come back, for example after ransomware."
+  },
+  "RC.RP-05": {
+   "priority": "High",
+   "target": 3,
+   "line": "If recovery is not carried out to a plan, your day-to-day work stays down longer and data may not come back, for example after ransomware."
+  },
+  "RC.RP-06": {
+   "priority": "Low",
+   "target": 1,
+   "line": "If recovery is not carried out to a plan, your day-to-day work stays down longer and data may not come back, for example after ransomware."
+  },
+  "RC.CO-03": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If people are not kept informed during recovery, your customers and partners cannot plan around the outage, and fake updates can fill the gap."
+  },
+  "RC.CO-04": {
+   "priority": "Medium",
+   "target": 3,
+   "line": "If people are not kept informed during recovery, your customers and partners cannot plan around the outage, and fake updates can fill the gap."
+  },
+  "GOVERN 1.1": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If there are no agreed AI policies, legal checks and inventory of AI in use, AI is used without the rules that keep it safe."
+  },
+  "GOVERN 1.2": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If there are no agreed AI policies, legal checks and inventory of AI in use, AI is used without the rules that keep it safe."
+  },
+  "GOVERN 1.3": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If there are no agreed AI policies, legal checks and inventory of AI in use, AI is used without the rules that keep it safe."
+  },
+  "GOVERN 1.4": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If there are no agreed AI policies, legal checks and inventory of AI in use, AI is used without the rules that keep it safe."
+  },
+  "GOVERN 1.5": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If there are no agreed AI policies, legal checks and inventory of AI in use, AI is used without the rules that keep it safe."
+  },
+  "GOVERN 1.6": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If there are no agreed AI policies, legal checks and inventory of AI in use, AI is used without the rules that keep it safe."
+  },
+  "GOVERN 1.7": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If there are no agreed AI policies, legal checks and inventory of AI in use, AI is used without the rules that keep it safe."
+  },
+  "GOVERN 2.1": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If nobody owns AI risk and staff are not trained for it, problems with your AI are left for someone else to notice."
+  },
+  "GOVERN 2.2": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If nobody owns AI risk and staff are not trained for it, problems with your AI are left for someone else to notice."
+  },
+  "GOVERN 2.3": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If nobody owns AI risk and staff are not trained for it, problems with your AI are left for someone else to notice."
+  },
+  "GOVERN 3.1": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If AI decisions are made by a narrow team without clear oversight roles, risks to your customers can be missed."
+  },
+  "GOVERN 3.2": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If AI decisions are made by a narrow team without clear oversight roles, risks to your customers can be missed."
+  },
+  "GOVERN 4.1": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If teams are not encouraged to test, question and report AI problems, risks stay hidden until they cause harm."
+  },
+  "GOVERN 4.2": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If teams are not encouraged to test, question and report AI problems, risks stay hidden until they cause harm."
+  },
+  "GOVERN 4.3": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If teams are not encouraged to test, question and report AI problems, risks stay hidden until they cause harm."
+  },
+  "GOVERN 5.1": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If feedback from people affected by your AI is not collected and used, harm to your customers goes unaddressed."
+  },
+  "GOVERN 5.2": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If feedback from people affected by your AI is not collected and used, harm to your customers goes unaddressed."
+  },
+  "GOVERN 6.1": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If third-party AI and data are not governed, a supplier's model or data can expose the personal, payment or health data you hold or treat your customers unfairly."
+  },
+  "GOVERN 6.2": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If third-party AI and data are not governed, a supplier's model or data can expose the personal, payment or health data you hold or treat your customers unfairly."
+  },
+  "MAP 1.1": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If the purpose, context and acceptable risk of each AI use are not set, nobody can judge whether it is used safely."
+  },
+  "MAP 1.2": {
+   "priority": "Low",
+   "target": 1,
+   "line": "If the purpose, context and acceptable risk of each AI use are not set, nobody can judge whether it is used safely."
+  },
+  "MAP 1.3": {
+   "priority": "Low",
+   "target": 1,
+   "line": "If the purpose, context and acceptable risk of each AI use are not set, nobody can judge whether it is used safely."
+  },
+  "MAP 1.4": {
+   "priority": "Low",
+   "target": 1,
+   "line": "If the purpose, context and acceptable risk of each AI use are not set, nobody can judge whether it is used safely."
+  },
+  "MAP 1.5": {
+   "priority": "Low",
+   "target": 1,
+   "line": "If the purpose, context and acceptable risk of each AI use are not set, nobody can judge whether it is used safely."
+  },
+  "MAP 1.6": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If the purpose, context and acceptable risk of each AI use are not set, nobody can judge whether it is used safely."
+  },
+  "MAP 2.1": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If an AI system's task and limits are not understood and written down, people may rely on it beyond what it can do."
+  },
+  "MAP 2.2": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If an AI system's task and limits are not understood and written down, people may rely on it beyond what it can do."
+  },
+  "MAP 2.3": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If an AI system's task and limits are not understood and written down, people may rely on it beyond what it can do."
+  },
+  "MAP 3.1": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If the costs of AI errors, the scope and human oversight are not worked out, mistakes are more likely to slip through."
+  },
+  "MAP 3.2": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If the costs of AI errors, the scope and human oversight are not worked out, mistakes are more likely to slip through."
+  },
+  "MAP 3.3": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If the costs of AI errors, the scope and human oversight are not worked out, mistakes are more likely to slip through."
+  },
+  "MAP 3.4": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If the costs of AI errors, the scope and human oversight are not worked out, mistakes are more likely to slip through."
+  },
+  "MAP 3.5": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If the costs of AI errors, the scope and human oversight are not worked out, mistakes are more likely to slip through."
+  },
+  "MAP 4.1": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If the risks of AI components and third-party models, data and software are not mapped, their weaknesses come with them."
+  },
+  "MAP 4.2": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If the risks of AI components and third-party models, data and software are not mapped, their weaknesses come with them."
+  },
+  "MAP 5.1": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If the likelihood and size of AI harms are not assessed, the wrong risks get attention."
+  },
+  "MAP 5.2": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If the likelihood and size of AI harms are not assessed, the wrong risks get attention."
+  },
+  "MEASURE 1.1": {
+   "priority": "Low",
+   "target": 1,
+   "line": "If there are no agreed ways to measure AI risk, nobody can tell whether your AI is getting safer or worse."
+  },
+  "MEASURE 1.2": {
+   "priority": "Low",
+   "target": 1,
+   "line": "If there are no agreed ways to measure AI risk, nobody can tell whether your AI is getting safer or worse."
+  },
+  "MEASURE 1.3": {
+   "priority": "Low",
+   "target": 1,
+   "line": "If there are no agreed ways to measure AI risk, nobody can tell whether your AI is getting safer or worse."
+  },
+  "MEASURE 2.1": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If AI systems are not tested for performance, safety, security, privacy and fairness, their flaws are found only in real use."
+  },
+  "MEASURE 2.2": {
+   "priority": "High",
+   "target": 3,
+   "line": "If AI systems are not tested for performance, safety, security, privacy and fairness, their flaws are found only in real use."
+  },
+  "MEASURE 2.3": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If AI systems are not tested for performance, safety, security, privacy and fairness, their flaws are found only in real use."
+  },
+  "MEASURE 2.4": {
+   "priority": "High",
+   "target": 3,
+   "line": "If AI systems are not tested for performance, safety, security, privacy and fairness, their flaws are found only in real use."
+  },
+  "MEASURE 2.5": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If AI systems are not tested for performance, safety, security, privacy and fairness, their flaws are found only in real use."
+  },
+  "MEASURE 2.6": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If AI systems are not tested for performance, safety, security, privacy and fairness, their flaws are found only in real use."
+  },
+  "MEASURE 2.7": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If AI systems are not tested for performance, safety, security, privacy and fairness, their flaws are found only in real use."
+  },
+  "MEASURE 2.8": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If AI systems are not tested for performance, safety, security, privacy and fairness, their flaws are found only in real use."
+  },
+  "MEASURE 2.9": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If AI systems are not tested for performance, safety, security, privacy and fairness, their flaws are found only in real use."
+  },
+  "MEASURE 2.10": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If AI systems are not tested for performance, safety, security, privacy and fairness, their flaws are found only in real use."
+  },
+  "MEASURE 2.11": {
+   "priority": "High",
+   "target": 3,
+   "line": "If AI systems are not tested for performance, safety, security, privacy and fairness, their flaws are found only in real use."
+  },
+  "MEASURE 2.12": {
+   "priority": "Low",
+   "target": 1,
+   "line": "If AI systems are not tested for performance, safety, security, privacy and fairness, their flaws are found only in real use."
+  },
+  "MEASURE 2.13": {
+   "priority": "Low",
+   "target": 1,
+   "line": "If AI systems are not tested for performance, safety, security, privacy and fairness, their flaws are found only in real use."
+  },
+  "MEASURE 3.1": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If AI risks are not tracked over time and users cannot report problems, new harms to your customers build up unseen."
+  },
+  "MEASURE 3.2": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If AI risks are not tracked over time and users cannot report problems, new harms to your customers build up unseen."
+  },
+  "MEASURE 3.3": {
+   "priority": "High",
+   "target": 3,
+   "line": "If AI risks are not tracked over time and users cannot report problems, new harms to your customers build up unseen."
+  },
+  "MEASURE 4.1": {
+   "priority": "Low",
+   "target": 1,
+   "line": "If measurement is not checked against real use and expert views, results can look good while the AI fails in practice."
+  },
+  "MEASURE 4.2": {
+   "priority": "Low",
+   "target": 1,
+   "line": "If measurement is not checked against real use and expert views, results can look good while the AI fails in practice."
+  },
+  "MEASURE 4.3": {
+   "priority": "Low",
+   "target": 1,
+   "line": "If measurement is not checked against real use and expert views, results can look good while the AI fails in practice."
+  },
+  "MANAGE 1.1": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If AI systems go live without a clear decision and planned responses to their risks, known problems go live with them."
+  },
+  "MANAGE 1.2": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If AI systems go live without a clear decision and planned responses to their risks, known problems go live with them."
+  },
+  "MANAGE 1.3": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If AI systems go live without a clear decision and planned responses to their risks, known problems go live with them."
+  },
+  "MANAGE 1.4": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If AI systems go live without a clear decision and planned responses to their risks, known problems go live with them."
+  },
+  "MANAGE 2.1": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If there is no way to respond to new AI risks or to switch a failing AI off, the harm continues."
+  },
+  "MANAGE 2.2": {
+   "priority": "Medium",
+   "target": 2,
+   "line": "If there is no way to respond to new AI risks or to switch a failing AI off, the harm continues."
+  },
+  "MANAGE 2.3": {
+   "priority": "High",
+   "target": 3,
+   "line": "If there is no way to respond to new AI risks or to switch a failing AI off, the harm continues."
+  },
+  "MANAGE 2.4": {
+   "priority": "High",
+   "target": 3,
+   "line": "If there is no way to respond to new AI risks or to switch a failing AI off, the harm continues."
+  },
+  "MANAGE 3.1": {
+   "priority": "High",
+   "target": 3,
+   "line": "If third-party AI and pre-trained models are not watched after you adopt them, their changes and failures reach the personal, payment or health data you hold and your customers unnoticed."
+  },
+  "MANAGE 3.2": {
+   "priority": "High",
+   "target": 3,
+   "line": "If third-party AI and pre-trained models are not watched after you adopt them, their changes and failures reach the personal, payment or health data you hold and your customers unnoticed."
+  },
+  "MANAGE 4.1": {
+   "priority": "High",
+   "target": 3,
+   "line": "If AI is not monitored after launch, and incidents are not handled and told to those affected, harm to your customers continues."
+  },
+  "MANAGE 4.2": {
+   "priority": "Low",
+   "target": 1,
+   "line": "If AI is not monitored after launch, and incidents are not handled and told to those affected, harm to your customers continues."
+  },
+  "MANAGE 4.3": {
+   "priority": "High",
+   "target": 3,
+   "line": "If AI is not monitored after launch, and incidents are not handled and told to those affected, harm to your customers continues."
+  }
+ }
+}

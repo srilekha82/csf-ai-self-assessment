@@ -447,6 +447,10 @@ class Scope(unittest.TestCase):
         csf = [BQ.row("GV.RM-01", ["GV.RM-01"], "GV", "Govern › Risk Management Strategy", "Is risk managed?",
                       ["a bullet"], "a risk strategy", "full_discovery", "", "CSET: 1")]
         (self.run / "csf_rows.json").write_text(json.dumps(csf), encoding="utf-8")
+        every = {s for f in ("csf_rows.json", "ai_rows.json") for r in json.loads((self.run / f).read_text(encoding="utf-8"))
+                 for s in r["subcategories"]}                             # all High: full rows, with their bullets
+        (self.run / "priority_intake.json").write_text(json.dumps({"intake": {}, "outcomes": {
+            s: {"priority": "High", "target": 3, "line": ""} for s in every}}), encoding="utf-8")
         out = run_file(self.run, "questionnaire")
         rows = str(self.run / "ai_rows.json")
         for argv in (["x", str(self.run / "csf_rows.json"), str(out)],
@@ -456,7 +460,8 @@ class Scope(unittest.TestCase):
             WQ.main()
         wb = openpyxl.load_workbook(out)
         self.assertEqual([s.title for s in wb if s.sheet_state == "visible"],
-                         ["Read me", "CSF Questionnaire", "AI RMF Questionnaire", "External AI Questionnaire"])
+                         ["Read me", "CSF Questionnaire", "AI RMF Questionnaire", "External AI Questionnaire",
+                          "Documents"])
         ws = wb["AI RMF Questionnaire"]
         header = [c.value for c in ws[2]]                                 # row 1: the instruction line
         self.assertEqual(header[:12], [c.value for c in wb["CSF Questionnaire"][2]][:1] + ["Area"] +
@@ -470,8 +475,8 @@ class Scope(unittest.TestCase):
         self.assertIsNone(got["GOVERN 1.1"]["Who does it (team)"])        # never pre-filled
         m28 = got["MEASURE 2.8"]
         self.assertEqual(m28["Area"], ", ".join(sorted(self.names[a] for a in ("agent", "mcp_tools", "invisible_usage"))))
-        self.assertTrue(m28["Cover in your answer"].startswith("• ") and "]\n" in m28["Cover in your answer"]
-                        and "\nShow: " in m28["Cover in your answer"])   # several areas: each bullet tagged after
+        self.assertTrue(m28["Cover in your answer"].startswith("1. ") and "]\n" in m28["Cover in your answer"]
+                        and "\nShow: " in m28["Cover in your answer"])   # numbered; several areas: each tagged after
         readme = [[c.value for c in r] for r in wb["Read me"].iter_rows()]
         start = readme.index(["Area", "Kind", "What it covers", "AI threat", "Impact", "Covered elsewhere"])
         legend = readme[start + 1:]                                       # the AI areas table on the Read me
@@ -1076,6 +1081,22 @@ class RegressionCheck(unittest.TestCase):
         self.assertTrue(problems and problems[0].startswith(f"mapping {area}: ") and "why" in problems[0])
 
 
+class ParseCategories(unittest.TestCase):
+    """The category statements come from AI 100-1 and sit before each function's subcategories."""
+
+    def test_add_categories(self):
+        import parse_ai_rmf_sources as PS
+        functions = [{"id": "MAP", "name": "Map", "description": "d", "subcategories": [
+            {"subcategory_id": "MAP 1.1"}, {"subcategory_id": "MAP 2.1"}]}]
+        cats = {"MAP 2": "Categorization of the AI system is performed.", "MAP 1": "Context is established and understood."}
+        self.assertEqual(PS.add_categories(functions, cats), [])
+        self.assertEqual(list(functions[0]), ["id", "name", "description", "categories", "subcategories"])
+        self.assertEqual([c["category_id"] for c in functions[0]["categories"]], ["MAP 1", "MAP 2"])
+        problems = PS.add_categories(functions, {"MAP 1": cats["MAP 1"], "MAP 9": "A category nobody names here."})
+        self.assertEqual(problems, ["AI 100-1: no statement for MAP 2", "AI 100-1: MAP 9 is not a category of the "
+                                                                        "Playbook's subcategories"])
+
+
 class ParseUpToDate(unittest.TestCase):
     """parse_ai_rmf_sources.py reads the PDF only when the output is missing or the Playbook changed."""
 
@@ -1087,6 +1108,9 @@ class ParseUpToDate(unittest.TestCase):
         playbook.write_text("content of the Playbook", encoding="utf-8")
         self.assertFalse(PS.up_to_date(playbook, tmp))                  # no output yet
         (tmp / PS.AI_CORE.name).write_text(json.dumps({"source_sha256_16": audit.sha(playbook)}), encoding="utf-8")
+        self.assertFalse(PS.up_to_date(playbook, tmp))                  # no categories yet (AI 100-1)
+        (tmp / PS.AI_CORE.name).write_text(json.dumps({"source_sha256_16": audit.sha(playbook),
+                                                       "categories_source": "NIST.AI.100-1.pdf"}), encoding="utf-8")
         self.assertTrue(PS.up_to_date(playbook, tmp))
         playbook.write_text("a new edition", encoding="utf-8")
         self.assertFalse(PS.up_to_date(playbook, tmp))                  # the source changed

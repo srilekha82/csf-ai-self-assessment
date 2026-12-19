@@ -1,0 +1,35 @@
+{
+  "description": "The texts check_answers.py writes into follow_up.md, the rows to complete after the workbook comes back. problems: one line per problem on a question row (rose: a row answered with its category whose priority after the AI usage sheet is High or Critical, comparing priority_intake.json with priority_scored.json; rose_because: why). usage: the AI usage sheet's gaps (they do not stop scoring; unapproved_areas: the areas where an empty list needs no fixing).",
+  "problems": {
+    "not_answered": "Not answered: pick a Status.",
+    "invalid": "Invalid value: pick from the drop-down",
+    "no_how": "No process: from 2, pick Done by and How often, and on a row with numbered points say in What you do which are done.",
+    "bad_points": "What you do: {value} is not a point of this row: give the numbers of the points in 'Cover in your answer' that are done (e.g. 1, 3), or All.",
+    "no_evidence": "No document: from 2, put the ID of the policy, procedure or plan in Evidence (see the Documents sheet).",
+    "no_record": "No record: from 3, also put the ID of a record in Evidence (logs, tickets, sign-offs, review minutes).",
+    "no_owner": "No team: from 3, say in Who does it who does it.",
+    "no_schedule": "How often is No set schedule: level 3 needs a set schedule, so this row counts as 2 Written down.",
+    "unknown_document": "Evidence: {ids} not on the Documents sheet: add it there, or correct the ID.",
+    "document_not_held": "Evidence: {ids} marked No, or left blank, in Have it? on the Documents sheet, so it does not count: pick Yes or Partly in Have it?, or name another document.",
+    "no_reason": "No reason: say in the Note why it does not apply.",
+    "raised_line": "Marked higher than its category: give it its own Done by, How often and Evidence (and Who from 3); it does not take its category's.",
+    "rose": "{id} was rated with its category, but is now {priority} {because}: answer it on its own line, with its own Status, Done by, How often and Evidence.",
+    "rose_because": {
+      "usage": "because of the AI usage sheet ({usages})",
+      "rules": "because the scoring rules changed since the questionnaire was written"
+    }
+  },
+  "usage": {
+    "title": "AI usage sheet",
+    "intro": "It sets the priority of your AI RMF outcomes. These do not stop scoring, but the priorities will be less exact until they are fixed.",
+    "empty": "No AI usage listed: list each AI usage, its area and what could go wrong. Without it, the AI RMF priorities come from the organisation as a whole, and GOVERN 1.6 (the AI inventory) is lowered to level 1.",
+    "no_usage_in_area": "Areas you ticked in the intake with no AI usage listed: {areas}. List the usage in each, or check the intake.",
+    "unapproved_areas": [
+      "invisible_usage"
+    ],
+    "no_usage_unapproved": "AI used without approval: list any you know of. It often cannot be listed, so an empty list here needs no fixing.",
+    "no_area": "{name}: no Area picked.",
+    "blank": "{name}: {columns} left blank (it sets no limit on those impacts).",
+    "invalid": "{name}: invalid value in {columns}: pick from the drop-down."
+  }
+}

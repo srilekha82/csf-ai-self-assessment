@@ -1,8 +1,8 @@
 # Making a questionnaire
 
 Covers: `.claude/commands/generate-questions.md`, `.claude/commands/csf-questionnaire.md`,
-`.claude/commands/ai-questionnaire.md`, `scripts/intake.py`, `scripts/check_bank_age.py`, `scripts/compute_scope.py`,
-`scripts/pick_questions.py`, `scripts/write_questionnaire.py`
+`.claude/commands/ai-questionnaire.md`, `scripts/intake.py`, `scripts/check_bank_age.py`, `scripts/priority_intake.py`,
+`scripts/compute_scope.py`, `scripts/pick_questions.py`, `scripts/write_questionnaire.py`, `scripts/documents.py`
 
 How one client run goes, from intake to `questionnaire_<org>.xlsx`. What the file contains:
 [The questionnaire](The-questionnaire.md). No agent judges anything in a client run: the questions were checked when
@@ -18,8 +18,10 @@ flowchart TD
     IN --> AI([ai_intake_&lt;org&gt;.json]):::file
     CI --> AGE["check_bank_age.py<br/><small>reads the banks' build dates</small>"]:::script
     AGE -- "a bank is missing or too old" --> STOP["stop: run /build-csf-bank or /build-ai-bank"]:::stop
-    AGE -- ok --> CQ["/csf-questionnaire"]:::cmd
-    AGE -- ok --> AQ["/ai-questionnaire"]:::cmd
+    AGE -- ok --> PI["priority_intake.py<br/><small>every outcome's priority from the intake</small>"]:::script
+    PI --> PIJ([priority_intake.json]):::file
+    PIJ --> CQ["/csf-questionnaire"]:::cmd
+    PIJ --> AQ["/ai-questionnaire"]:::cmd
 
     CQ --> SC[compute_scope.py]:::script --> SCJ([csf_scope.json]):::file
     SCJ --> PC["pick_questions.py --framework csf<br/><small>the sector's CSF bank</small>"]:::script --> CR([csf_rows.json]):::file
@@ -31,6 +33,7 @@ flowchart TD
     CR --> WQ[write_questionnaire.py]:::script
     AR --> WQ
     ER --> WQ
+    PIJ --> WQ
     WQ --> X([questionnaire_&lt;org&gt;.xlsx]):::file
 
     classDef cmd fill:#e5e7eb,stroke:#6b7280,color:#111
@@ -46,11 +49,12 @@ Each step's detail is in the file it links to.
 |---|---|---|
 | Intake | Asks the numbered menus once; writes the two intake files into a new run folder | [`intake.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/intake.py) |
 | Bank age check | Stops if a bank the run uses is missing or older than its limit; never rebuilds | [`check_bank_age.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/check_bank_age.py) |
+| Priority from the intake | Every outcome's priority (CSF and AI RMF) and its Why it matters line, from the intake alone; written once (kept when the intake is unchanged). It sets each line's kind and the Priority column | [`priority_intake.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/priority_intake.py) |
 | CSF scope | A hidden question type and confidence per CSF subcategory, from the certifications | [`compute_scope.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/compute_scope.py) |
 | CSF rows | One row per CSF subcategory from the sector's bank | [`pick_questions.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/pick_questions.py) `--framework csf` |
 | AI RMF rows | One row per AI RMF subcategory the client's role and AI areas call for | `pick_questions.py --framework ai` |
 | External AI rows | Every reviewed External AI subcategory, one row each | `pick_questions.py --framework external` |
-| Write | Each sheet into the workbook; the Read me and hidden Run sheet every time | [`write_questionnaire.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/write_questionnaire.py) |
+| Write | Each sheet into the workbook: lines laid out by kind (full, category, quick, short), the Priority column, the usual documents (`documents.py`) and the Documents sheet; the AI usage sheet's starter rows; the Read me and hidden Run sheet every time. Prints the required items and the limit (100), with a warning above it. Stops if `priority_intake.json` is missing | [`write_questionnaire.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/write_questionnaire.py) |
 
 The command files hold the exact calls:
 [`/generate-questions`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/.claude/commands/generate-questions.md),
@@ -76,6 +80,7 @@ It prints the run folder, `runs/<Org>_<date>` (`<org>` below is the folder name 
 
 ```bash
 $P ./scripts/check_bank_age.py --run runs/<Org>_<date>
+$P ./scripts/priority_intake.py runs/<Org>_<date>
 $P ./scripts/compute_scope.py runs/<Org>_<date>
 $P ./scripts/pick_questions.py runs/<Org>_<date> --framework csf
 $P ./scripts/write_questionnaire.py runs/<Org>_<date>/csf_rows.json runs/<Org>_<date>/questionnaire_<org>.xlsx
@@ -98,6 +103,7 @@ RMF, AI usage and External AI sheets. Each replaces only its own sheets, in any 
 | Files | What |
 |---|---|
 | `csf_intake_<org>.json`, `ai_intake_<org>.json` | The intake answers; every later step reads them |
+| `priority_intake.json` | Every outcome's priority from the intake and why (scoring later writes `priority_scored.json` with the AI usage sheet; the answer check compares them) |
 | `csf_scope.json` | Question type, reason and confidence per CSF subcategory (for the assessor) |
 | `ai_scope.json` | Why each AI RMF subcategory was picked or left out |
 | `csf_rows.json`, `ai_rows.json`, `external_rows.json` | The rows each sheet shows; each row's `picked` lists the bank questions behind it (not written to the workbook) |

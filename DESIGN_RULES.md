@@ -88,20 +88,40 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
 
 ## The questionnaire (all three sheets)
 The layout is `data/ai/questionnaire_rows.json` (AI RMF and
-External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/questionnaire_text.json` (the client text).
-1. **One row per subcategory.** Each AI RMF, CSF and External AI subcategory is one row with one answer. The
-   exception is a fixed list of joined rows (`joined_into`): GOVERN 1.3 + 4.2, GOVERN 5.1 + 5.2, MAP 1.5 + 1.3,
-   MAP 5.1 + 3.2. The Subcategory column shows both ids, and its header note says one answer covers both.
+External AI), the CSF banks and `scope_rules.json` (CSF), `data/common/questionnaire_layout.json` (every sheet's
+shape, the row kinds and the limit) and `data/common/questionnaire_text.json` (the client text).
+1. **One line per subcategory, in four kinds** (agreed in the design "Questionnaire for one session"; `questionnaire_layout.json`
+   `row_kinds`). Each AI RMF, CSF and External AI subcategory is one line with one answer. By the priority worked out
+   from the intake (`priority_intake.json`, written once before the questions): a High or Critical outcome is a
+   **full row**; a category with 3 or more Low or Medium outcomes (`min_group_size`) gets a **category row** ("Overall,
+   ..." with NIST's category text) and those outcomes become **quick lines** under it, indented and grouped; fewer
+   are **short rows**. External AI rows are always full. Full and short rows come first in a category, then its
+   category row and quick lines. A quick line is optional: left blank it takes its category row's answer; set the
+   same or lower it borrows the category row's cells for its blanks; set higher it needs its own (going up must be
+   shown; `scripts/answers.py`). Required items (full, category, short and External AI rows) are at most 100
+   (`max_required_items`); `tests/check_picks.py` pins the kinds per typical client and fails over the limit. The
+   exception to one line per subcategory is a fixed list of joined rows (`joined_into`): GOVERN 1.3 + 4.2, GOVERN
+   5.1 + 5.2, MAP 1.5 + 1.3, MAP 5.1 + 3.2. The Subcategory column shows both ids, and its header note says one answer
+   covers both.
 2. **The same columns on every sheet:** Subcategory | Category (CSF) / Area (AI RMF) / AI threat (External AI) |
-   Question | Cover in your answer | Status | How you do it (process) | Suggested team | Who does it (team) | Evidence
-   (document / record). Status is the maturity level: 0 Not done / 1 Done informally / 2 Written down / 3 Done with
-   records / 4 Measured and improved, or Not applicable. No impact columns: the priority comes from the intake and the
-   AI usage sheet (rule 8). Hidden, for the assessor: question type, confidence, source.
+   Priority | Question | Cover in your answer | Status | What you do | Done by | How often | Note | Who does it (team) |
+   Evidence (document IDs). Status is the maturity level: 0 Not done (also when not known; there is no "Don't know")
+   / 1 Done informally / 2 Written down / 3 Done with records / 4 Measured and improved, or Not applicable. How is
+   picked, not typed: What you do (the numbers of the points done), Done by and How often (drop-downs); the Note takes
+   free text and the reason for Not applicable. Evidence names documents by ID from the Documents sheet (our
+   catalogue, `document_catalogue.json`, D and R; the client's own, Y). Priority is shown, from the intake (header
+   note: "the AI usage sheet can change it"); a category row shows the highest of its quick lines. No impact columns:
+   the priority comes from the intake and the AI usage sheet (rule 8). No Kind column: category rows are bold and
+   shaded, quick lines indented. Hidden, for the assessor: Row kind, Suggested team, question type, confidence,
+   source. The sheet is static: no conditional formatting, no macros; the one formula is the Read me's progress
+   count.
 3. **Repeated details are columns, not questions.** Who, how, how often and evidence are answered in their columns.
    No question asks only "who owns this" or "where is it documented".
-4. **"Cover in your answer" is a guide, not a checklist.** The bullets list what a full answer covers, and they end
-   with "Show: …" (the evidence; on the CSF sheet "Examples: …", since NIST's implementation examples show the
-   practice, not the evidence). The client does not answer each bullet. No bullet appears twice in one client's file.
+4. **"Cover in your answer" is a guide, not a checklist.** On a full row (and External AI row) it starts with Why it
+   matters, then the bullets, numbered (all of them: What you do names the numbers done), ending with "Show: …" (the
+   evidence; on the CSF sheet "Examples: …", since NIST's implementation examples show the practice, not the
+   evidence), then the usual documents (at most 6 IDs) and the suggested team. Category rows, short rows and quick
+   lines carry no bullets. The client does not answer each bullet. No bullet appears twice in one client's file.
 5. **Themes.** A row that covers several AI areas groups its bullets into themes (for example "What goes in" or
    "Unapproved AI"). Each theme lists examples only for the client's own areas, tagged with the area's short name
    after the text. A theme with no matching area is left out; a theme of one bullet shows the bullet only, so its
@@ -139,8 +159,10 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
     the user 2026-12-07). **Who does it** itself: free text, lead team first; the sheet's instructions and its
     header note name the teams usually involved.
 11. **The file is self-contained.** A client with only the file can fill every row. The Read me
-    is short: who the file was built for (AI in use, role), how to split the work, time per row, what a blank Status
-    means, one line per sheet, the client's AI areas as a small table (area, Usage or Component, what it covers, AI
+    is short: who the file was built for (AI in use, role), the order of work (the AI usage sheet first, then the
+    required rows, then the quick lines if there is time), one plain time line in place of time per row ("Most
+    organisations finish in an afternoon; the indented quick lines are optional"), the progress count, what a blank
+    Status means, one line per sheet, the client's AI areas as a small table (area, Usage or Component, what it covers, AI
     threat, impact, covered elsewhere; no separate AI areas sheet), what each External AI threat means and the terms
     used, and The columns: every column with its header note, so the definitions are in one visible place (decided by
     the user 2026-12-07). Every drop-down refuses a typed value. Every column and the joined rows
@@ -160,14 +182,18 @@ External AI), the CSF banks and `scope_rules.json` (CSF), and `data/common/quest
 
 ## Prefill (Stage 2)
 1. **From a document only.** Before people fill the workbook, a script puts what the client's ISO 27001 SoA says on
-   the CSF rows it is about, when an SoA was read into the run folder; otherwise nothing is prefilled (Suggested team
-   is on every row anyway). Nothing is prefilled from the client's answers: prompts from them did not help (decided by
-   the user 2026-12-11). Not found means not shared, never "has none": no prefilled line says the client lacks a
+   the CSF full rows and category rows it is about (a category row: the controls of all its quick lines; quick lines
+   and short rows get nothing), when an SoA was read into the run folder: its lines in the Note, its owners in Who
+   does it, and the documents it names as the client's own (Y01, ...) on the Documents sheet, named by ID in
+   Evidence. Otherwise nothing is prefilled (Suggested team is on every row anyway). Nothing is prefilled from the
+   client's answers: prompts from them did not help (decided by the user 2026-12-11). The one exception is the AI
+   usage sheet's starter rows: their Area, from the intake's AI usage answer, so the person only names the usage
+   (decided 2026-12-19). Not found means not shared, never "has none": no prefilled line says the client lacks a
    document.
 2. **Gaps first.** A row's controls are listed by status, gaps first; the Implemented ones share one line.
 3. **Rules in data, not code.** What is read from the SoA and every line's wording are in
    `data/common/prefill_rules.json`. A maintainer changes them there (wiki, Making changes, "Changing the prefill").
-   `tests/check_data.py` fails if a rule writes any column but How you do it, Who does it and Evidence.
+   `tests/check_data.py` fails if a rule writes any column but Note, Who does it and Evidence.
 4. **Blank cells only, Status never.** What is taken from the SoA (its lines, owners and evidence) is shaded light
    blue, to check. Running it again changes nothing. `prefill_note.md` lists every cell and its source for a person to
    check.

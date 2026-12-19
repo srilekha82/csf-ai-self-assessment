@@ -18,7 +18,7 @@ from config import run_file  # noqa: E402
 import run  # noqa: E402
 
 # what each step's script leaves in the run folder (the outputs run_steps.json names)
-WRITES = {"check_bank_age.py": [], "compute_scope.py": [], "pick_questions.py": [],
+WRITES = {"check_bank_age.py": [], "priority_intake.py": ["priority_intake"], "compute_scope.py": [], "pick_questions.py": [],
           "write_questionnaire.py": ["questionnaire"],
           "read_soa.py": ["soa_read_note"], "prefill.py": ["prefill_note"],
           "score.py": ["csf_profile_draft", "ai_rmf_profile_draft"], "report.py": ["hub"]}
@@ -125,7 +125,8 @@ class Next(unittest.TestCase):
         s = Stand_in(run_dir)
         out = self.go(run_dir, s)
         self.assertEqual([c[0] for c in s.calls], [
-            "check_bank_age.py", "compute_scope.py", "pick_questions.py", "write_questionnaire.py", "pick_questions.py",
+            "check_bank_age.py", "priority_intake.py", "compute_scope.py", "pick_questions.py", "write_questionnaire.py",
+        "pick_questions.py",
             "write_questionnaire.py", "pick_questions.py", "write_questionnaire.py", "prefill.py"])
         self.assertIn("Stopped at step 5, Teams fill the questionnaire", out)       # not answered yet: waits for the teams
         s.calls.clear()

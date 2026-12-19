@@ -9,7 +9,7 @@ Called by: score.py (imported, never run)
 Input:     data/common/scoring_rules.json (the numbers), data/csf/category_profiles.json and
            data/ai/category_profiles.json (how a gap in each category leads to harm), data/common/exposure_rules.json
            (answers that raise a protection or explain it), data/common/profile_sheets.json (answer_words,
-           reason_texts: the words of the reason), data/ai/ai_systems_sheet.json (the AI usage sheet's columns)
+           reason_texts: the words of the reason), the AI usage sheet (config.ai_usage_sheet: its columns, from data/common/questionnaire_layout.json and data/ai/ai_usage_rules.json)
 Output:    returned to the caller; no files written
 
   load()                          every rule file above, read once
@@ -45,7 +45,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (AI_SYSTEMS_SHEET, CATEGORY_PROFILES, EXPOSURE_RULES, INTAKE_QUESTIONS, PROFILE_WORDING,  # noqa: E402
+from config import (AI_USAGE_RULES, CATEGORY_PROFILES, ai_usage_sheet, EXPOSURE_RULES, INTAKE_QUESTIONS, PROFILE_WORDING,  # noqa: E402
                     SCORING_RULES)
 
 IMPACTS = ("data", "operations", "people", "assets")
@@ -60,7 +60,7 @@ def _read(path: Path) -> dict:
 def load() -> dict:
     """Every rule file the method reads, read once."""
     exposure = _read(EXPOSURE_RULES)
-    return {"scoring": _read(SCORING_RULES), "wording": _read(PROFILE_WORDING), "sheet": _read(AI_SYSTEMS_SHEET),
+    return {"scoring": _read(SCORING_RULES), "wording": _read(PROFILE_WORDING), "sheet": ai_usage_sheet(AI_USAGE_RULES),
             "profiles": {k: _read(p) for k, p in CATEGORY_PROFILES.items()},
             "entries": {**exposure["ai_usages"], **exposure["other_conditions"]}}
 

@@ -29,6 +29,10 @@ every prerequisite step to level L or below moves to that step's phase if it was
 the prerequisite's steps first within a phase. `parallel` links change nothing: the prerequisites they name are listed once, as the roadmap's foundations
 (foundations()). Feedback links order nothing; they are shown as "Improves". Each step carries its path: Builds on,
 and on an outcome's first step Needed by and Improves (report_pages.json texts).
+
+Group lines (groups(), display only): outcomes of one category all rated with it (profile_data.json rated
+with_category) that share current level, target and priority, two or more, are one line, "PR.PS (3 outcomes)"; they
+move together (a move link on one moves them all). The profiles keep one row per outcome.
 """
 
 import heapq
@@ -172,7 +176,7 @@ def read_profile(path, framework: str, rules: dict, data: dict | None = None) ->
                 "current": current, "target": target, "gap": max(target - current, 0),
                 "owner": own.get("owner", ""), "todo": own.get("todo", []), "proof": own.get("proof", ""),
                 "references": own.get("references", ""), "notes": get("notes"),
-                "priority_detail": own.get("priority") or {},
+                "priority_detail": own.get("priority") or {}, "rated": own.get("rated", ""),
                 "review": fills.get(hex_fill(cells[col["status"]])),
                 "detail": [(h, text(cells[i].value)) for h, i in detail_cols if text(cells[i].value)],
                 "row": rows[oid]["row"],
@@ -217,10 +221,36 @@ def external_outcomes(csf: dict, data: dict, rules: dict) -> list:
     return out
 
 
-def build_roadmap(outcomes: list, rules: dict) -> list:
+def groups(outcomes: list, rules: dict, categories: dict | None = None) -> dict:
+    """{outcome id: its group} for the outcomes below target that were all rated with their category (profile_data.json
+    rated with_category) and share framework, category, current level, target and priority, two or more of them: one
+    roadmap line for them all (report_pages.json texts group_id). A group: {"id", "category", "description" (the
+    category's, from categories {id: description}), "members" (outcome ids in profile order), "outcome" (the first
+    member)}. Display only: the profiles keep one row per outcome."""
+    found = {}
+    for o in sorted(outcomes, key=lambda o: o["row"]):
+        if o.get("rated") == "with_category" and "outcome_id" not in o and o["current"] < o["target"]:
+            key = (o["framework"], o["category"], o["current"], o["target"], o["priority"])
+            found.setdefault(key, []).append(o)
+    out = {}
+    for (fw, cat, *_), members in found.items():
+        if len(members) < 2:
+            continue
+        others = [k for k, m in found.items() if k[:2] == (fw, cat) and len(m) > 1]
+        label = rules["pages"]["texts"]["group_id"].format(category=cat, n=len(members))
+        if len(others) > 1:     # two groups in one category: told apart by their levels
+            label = f'{label} {rules["pages"]["texts"]["levels"].format(**{"from": members[0]["current"], "to": members[0]["target"]})}'
+        group = {"id": label, "category": cat, "description": (categories or {}).get(cat, cat),
+                 "members": [o["id"] for o in members], "outcome": members[0]}
+        out.update({o["id"]: group for o in members})
+    return out
+
+
+def build_roadmap(outcomes: list, rules: dict, categories: dict | None = None) -> list:
     """The ordered steps of every outcome below its target, the External AI outcomes included (external_outcomes),
     both frameworks together, so a prerequisite in one framework can move a step in the other. Each step: framework,
-    id, from, to, phase (id), outcome."""
+    id, from, to, phase (id), outcome, and group (groups(); None when the outcome has its own line). The outcomes of a
+    group move together: a dependency link that moves one moves them all."""
     rm = rules["roadmap"]
     phases = rm["phases"]["order"]
     prio = {p: i for i, p in enumerate(rules["priority_order"])}
@@ -239,6 +269,8 @@ def build_roadmap(outcomes: list, rules: dict) -> list:
         by_id.setdefault(s["id"], []).append(s)
     pairs = step_links(outcomes, rules.get("dependencies", []), set(by_id), rm["dependency_rules"]["external_ai"])
     moves = [(p, d) for p, d, link in pairs if link["kind"] == "dependency" and link["strength"] == "move"]
+    grouped = groups(outcomes, rules, categories)
+    moves += [(a, b) for a, g in grouped.items() for b in g["members"] if a != b and a in by_id and b in by_id]
     changed = True
     while changed:        # a move can make a prerequisite's own prerequisite move too
         changed = False
@@ -262,6 +294,7 @@ def build_roadmap(outcomes: list, rules: dict) -> list:
     for s in ordered:
         s["phase"] = phases[s.pop("phase_ix")]
         s["content"] = step_content(s["outcome"], s["to"], rules)
+        s["group"] = grouped.get(s["id"])
     add_paths(ordered, pairs, rules)
     return ordered
 
@@ -372,12 +405,33 @@ def foundations(steps: list, framework: str) -> list:
 
 def phase_rows(steps: list, framework: str, phase: str) -> list:
     """The roadmap's rows for one framework and phase: one per outcome with steps in the phase, in step order,
-    [{"id", "outcome", "steps": [the outcome's steps in this phase]}]."""
+    [{"id", "outcome", "steps": [the outcome's steps in this phase], "group"}]; the outcomes of a group (groups()) share
+    one row, where its first step falls, with the group's id and its first member's steps."""
     rows = {}
     for s in steps:
         if s["framework"] == framework and s["phase"] == phase:
-            rows.setdefault(s["id"], {"id": s["id"], "outcome": s["outcome"], "steps": []})["steps"].append(s)
+            g = s.get("group")
+            key = g["id"] if g else s["id"]
+            row = rows.setdefault(key, {"id": key, "outcome": s["outcome"], "steps": [], "group": g})
+            if s["id"] == row["outcome"]["id"]:
+                row["steps"].append(s)
     return list(rows.values())
+
+
+def in_group(steps: list, framework: str) -> dict:
+    """{category: the first step of its group} for the framework's categories with a group line, to tell an outcome
+    of that category with its own line where the others are (report_pages.json texts in_group)."""
+    out = {}
+    for s in steps:
+        if s["framework"] == framework and s.get("group"):
+            out.setdefault(s["group"]["category"], s)
+    return out
+
+
+def rated_with(outcomes: list, category: str | None = None) -> tuple:
+    """(rated with their category, all) of the counted outcomes, of one category when given."""
+    mine = [o for o in outcomes if category is None or o["category"] == category]
+    return sum(o.get("rated") == "with_category" for o in mine), len(mine)
 
 
 def phase_counts(steps: list, rules: dict) -> dict:

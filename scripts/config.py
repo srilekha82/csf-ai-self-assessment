@@ -32,6 +32,9 @@ DATA_AUDIT = DATA / "audit.jsonl"          # reference data refresh and freshnes
 COMMON = DATA / "common"
 INTAKE_OPTIONS = COMMON / "intake_options.json"   # intake menus, sectors, certs, question types (shared lists below)
 QUESTIONNAIRE_TEXT = COMMON / "questionnaire_text.json"   # client-facing text of the questionnaire (instructions, notes)
+QUESTIONNAIRE_LAYOUT_FILE = COMMON / "questionnaire_layout.json"   # every sheet's names, columns, drop-downs, row kinds
+ANSWER_CHECK = COMMON / "answer_check.json"   # the follow_up.md texts (check_answers.py)
+DOCUMENT_CATALOGUE = COMMON / "document_catalogue.json"   # the usual documents and records (Documents sheet, Evidence)
 SUGGESTED_TEAMS = COMMON / "suggested_teams.json"   # the Suggested team column: teams per CSF and AI RMF category
 RUN_STEPS = COMMON / "run_steps.json"        # the steps of a client run, for run.py
 PREFILL_RULES = COMMON / "prefill_rules.json"   # Stage 2 prefill rules: the SoA columns and lookups (read_soa.py), the SoA lines (prefill.py)
@@ -71,7 +74,7 @@ AI_PROMPTS = {
     "mapping": ["prompts/ai_rmf_mapping_drafter.md", "prompts/ai_rmf_mapping_evaluator.md"],
 }
 AI_QUESTION_RULES = AI / "question_rules.json"   # question banks: definitions for the agents, limits (step 4)
-AI_SYSTEMS_SHEET = AI / "ai_systems_sheet.json"   # the AI systems sheet: columns, criticality bands, example row
+AI_USAGE_RULES = AI / "ai_usage_rules.json"   # what the AI usage sheet's answers mean (its shape and text: questionnaire_layout/text)
 AI_EXTERNAL_SUBCATEGORIES = AI / "external_ai_subcategories.json"   # the CSF subcategories External AI covers
 AI_BANK_FOUNDATION = AI_BANKS / "question_bank_ai_rmf_foundation.json"   # foundation questions (record_bank.py ai-questions)
 AI_BANK_AREAS = AI_BANKS / "question_bank_ai_rmf_areas.json"             # area questions (record_bank.py ai-questions)
@@ -155,7 +158,18 @@ def org_slug(org: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "_", org.strip()).strip("_")
 
 
-QUESTIONNAIRE_LAYOUT = json.loads(QUESTIONNAIRE_TEXT.read_text(encoding="utf-8"))["layout"]   # sheet names, header row, columns
+QUESTIONNAIRE_LAYOUT = json.loads(QUESTIONNAIRE_LAYOUT_FILE.read_text(encoding="utf-8"))   # sheet names, header row, columns
+
+
+def ai_usage_sheet(rules_path: Path = AI_USAGE_RULES) -> dict:
+    """The AI usage sheet as one dict, from its three homes: its shape (questionnaire_layout.json ai_usage and its
+    sheet name), its text (questionnaire_text.json ai_usage: instructions, help, example) and its rules
+    (ai_usage_rules.json: subcategory, assets -> AI areas, always, reach, starter_rows). Callers pass their own
+    AI_USAGE_RULES, so a test can point them at a frozen copy."""
+    text = json.loads(QUESTIONNAIRE_TEXT.read_text(encoding="utf-8"))["ai_usage"]
+    rules = json.loads(Path(rules_path).read_text(encoding="utf-8"))
+    return {"sheet": QUESTIONNAIRE_LAYOUT["sheets"]["ai_usage"], **QUESTIONNAIRE_LAYOUT["ai_usage"], **text,
+            **{k: v for k, v in rules.items() if k != "description"}}
 
 RUN_FILES = {"csf_intake": "csf_intake_{org}.json", "ai_intake": "ai_intake_{org}.json",
              "questionnaire": "questionnaire_{org}.xlsx",
@@ -170,6 +184,7 @@ RUN_FILES = {"csf_intake": "csf_intake_{org}.json", "ai_intake": "ai_intake_{org
              "ai_question_bank_used": "ai_question_bank_used_{bank}.json",
              "external_question_bank_used": "external_question_bank_used.json",
              "soa_parsed": "soa_parsed.json", "soa_read_note": "soa_read_note.md",
+             "priority_intake": "priority_intake.json", "priority_scored": "priority_scored.json",
              "prefill_cells": "prefill_cells.json", "prefill_note": "prefill_note.md",
              "follow_up": "follow_up.md",
              "profile_data_draft": "profile_data_draft.json", "profile_data": "profile_data.json",

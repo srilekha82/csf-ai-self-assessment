@@ -46,11 +46,17 @@
   "priority_levels": ["Low", "Medium", "High", "Critical"],
   "target_by_priority": {"Critical": 4, "High": 3, "Medium": 2, "Low": 1},
   "minimum_target": {"condition": "governance", "frameworks": ["csf"], "from_priority": "Medium", "target": 3},
+  "effective_cells": {
+    "cells": ["status", "done_by", "how_often", "who", "evidence", "note"],
+    "raised_takes_none": true
+  },
   "evidence_lowering": {
-    "no_process":      {"from_level": 2},
-    "no_evidence":     {"from_level": 2},
+    "no_process":      {"from_level": 2, "needs": ["done_by", "how_often"], "points_on": ["full", "external"]},
+    "no_evidence":     {"from_level": 2, "kinds": "written", "held": ["yes", "partly"], "free_text_counts": true},
+    "no_record":       {"from_level": 3, "kinds": "record", "held": ["yes", "partly"], "free_text_counts": true},
     "soa_only":        {"from_level": 3},
     "no_owner":        {"from_level": 3},
+    "no_schedule":     {"from_level": 3, "how_often": "none"},
     "no_usage_listed": {"row": "GOVERN 1.6", "set_to": 1}
   },
   "review_from_level": 4,

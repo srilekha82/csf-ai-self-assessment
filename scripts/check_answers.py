@@ -2,27 +2,40 @@
 Checks the filled questionnaire for what is missing or invalid, and lists it per team for one more round.
 
 Why:       Status is the level Stage 2 scores; a row with no Status, a level with nothing behind it, or a value typed
-           past the drop-down cannot be scored. Listing them per team lets the coordinator send each its rows.
+           past the drop-down cannot be scored as claimed. Listing them per team lets the coordinator send each its
+           rows (or one person finish them).
 Called by: /score (its first step), or from the shell
 Input:     the filled workbook (default <run_dir>/questionnaire_<Org>.xlsx; if teams filled separate copies, a person
-           combines them into one workbook first); its CSF, AI RMF and External AI sheets that are shown; the rules and texts (data/common/questionnaire_text.json follow_up, status_values;
-           the prompt marker, data/common/prefill_rules.json shading.prompt_starts)
+           combines them into one workbook first): its question sheets that are shown, its Documents and AI usage
+           sheets; <run_dir>/priority_intake.json and the rows files (the rows answered with their category whose
+           priority rose); the rules (answers.py: questionnaire_layout.json, scoring_rules.json effective_cells and
+           evidence_lowering) and the texts (data/common/answer_check.json)
 Output:    <run_dir>/follow_up.md: per team (the first in Suggested team), each row's id and its problems. Never the
-           answers. The workbook is not changed. When every Status is filled and valid, a copy of it as
+           answers. The workbook is not changed. When every required Status is filled and valid, a copy of it as
            <run_dir>/filled_questionnaire_<Org>.xlsx, the only workbook scoring reads; otherwise that copy is removed.
 
 Usage: .venv/bin/python ./scripts/check_answers.py <run_dir>
        .venv/bin/python ./scripts/check_answers.py <run_dir> --xlsx PATH             (the workbook elsewhere)
 
-Problems: Status blank; Status not a drop-down value; Status in follow_up.needs_how with no How you
-do it; Status in follow_up.needs_evidence with no Evidence; Not applicable with no reason in How you do it. A How cell
-holding only prefill prompts (lines starting with a prompt marker) counts as blank.
+Problems, on the cells a line is rated on (answers.py: a blank quick line takes its category's answer):
+  - Status blank on a category row, full row, short row or External AI row (a blank quick line is fine); a Status,
+    Done by or How often not from its drop-down;
+  - what the claimed level needs and lacks (evidence_lowering): Done by and How often, and What you do on a row with
+    numbered points, from 2; a document from 2; a record, Who does it and a set schedule from 3. "No set schedule" is
+    listed as counting as 2;
+  - What you do naming a number that is not a point of the row; an ID in Evidence not on the Documents sheet, or
+    marked No in Have it?; Not applicable with no reason in the Note;
+  - a quick line rated higher than its category without its own cells (raised_line);
+  - a quick line whose priority, with the AI usage sheet, is now High or Critical when it was not from the intake
+    (rose; the same method as score.py, which writes priority_scored.json).
+Only a blank or invalid Status on a required line (or an invalid one on a quick line) stops scoring.
 
 The AI usage sheet (shown when the inventory question is asked), for a client with AI (scoring_rules.json
 ai_usage_limits when_ai_in_use): no usage listed; areas ticked in the intake with no usage in them (for AI used
-without approval, questionnaire_text.json unapproved_areas, only a request to list any known: it often cannot be); a usage with no
-Area, an impact left blank (it sets no limit on that impact) or a typed value. Listed in follow_up.md under the sheet's
-own heading; they never stop scoring (decided by the user 2026-12-14).
+without approval, answer_check.json unapproved_areas, only a request to list any known: it often cannot be); a usage
+with no Area, an impact left blank (it sets no limit on that impact) or a typed value. A starter row left without a
+name counts as nothing listed. Listed in follow_up.md under the sheet's own heading; they never stop scoring (decided
+by the user 2026-12-14).
 
 Exit 1, writing nothing, if the workbook is missing or its hidden Run sheet names another run folder.
 """
@@ -36,58 +49,105 @@ from pathlib import Path
 import openpyxl
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (AI_SYSTEMS_SHEET, QUESTIONNAIRE_LAYOUT, PREFILL_RULES, QUESTIONNAIRE_TEXT, SCORING_RULES,  # noqa: E402
-                    run_file)
+from config import ANSWER_CHECK, AI_USAGE_RULES, QUESTIONNAIRE_LAYOUT, SCORING_RULES, ai_usage_sheet, run_file  # noqa: E402
+import answers as A  # noqa: E402
 import audit  # noqa: E402
 from cells import run_folder, text  # noqa: E402,F401  (score.py imports text from here)
+import priority as P  # noqa: E402
 
-TEXT = json.loads(QUESTIONNAIRE_TEXT.read_text(encoding="utf-8"))
-RULES, PROBLEMS = TEXT["follow_up"], TEXT["follow_up"]["problems"]
-PROMPTS = tuple(json.loads(PREFILL_RULES.read_text(encoding="utf-8"))["shading"]["prompt_starts"])
-SHEETS = tuple(QUESTIONNAIRE_LAYOUT["sheets"].values())
+TEXT = json.loads(ANSWER_CHECK.read_text(encoding="utf-8"))
+PROBLEMS = TEXT["problems"]
+SHEETS = {k: QUESTIONNAIRE_LAYOUT["sheets"][k] for k in ("csf", "ai", "external")}
 HEADER_ROW, RUN_SHEET, NA = QUESTIONNAIRE_LAYOUT["header_row"], QUESTIONNAIRE_LAYOUT["run_sheet"], QUESTIONNAIRE_LAYOUT["not_applicable"]
-STATUS, HOW, TEAM, EVIDENCE = (QUESTIONNAIRE_LAYOUT["columns"][k] for k in ("status", "how", "team", "evidence"))
+COL = QUESTIONNAIRE_LAYOUT["columns"]
+LISTS = {COL["status"]: QUESTIONNAIRE_LAYOUT["status_values"], COL["done_by"]: list(QUESTIONNAIRE_LAYOUT["done_by"].values()),
+         COL["how_often"]: list(QUESTIONNAIRE_LAYOUT["how_often"].values())}
+MESSAGE = {"no_process": "no_how", "no_evidence": "no_evidence", "no_record": "no_record", "no_owner": "no_owner",
+           "no_schedule": "no_schedule"}
 
 
-def answered(how) -> bool:
-    """How you do it holds more than the prefill's prompts."""
-    return any(line.strip() and not line.strip().startswith(PROMPTS) for line in text(how).splitlines())
-
-
-def problems(row: dict) -> list[str]:
-    status = text(row.get(STATUS))
+def problems(line: dict, docs: dict, scoring: dict) -> list[str]:
+    """One line's problems, as follow_up.md lines (answer_check.json problems)."""
     found = []
+    status = line["cells"]["status"]
     if not status:
-        found.append(PROBLEMS["not_answered"])
-    elif status not in TEXT["status_values"]:
-        found.append(f"{PROBLEMS['invalid']} (Status).")
-    if status in RULES["needs_how"] and not answered(row.get(HOW)):
-        found.append(PROBLEMS["no_how"])
-    if status in RULES["needs_evidence"] and not text(row.get(EVIDENCE)):
-        found.append(PROBLEMS["no_evidence"])
-    if status == NA and not answered(row.get(HOW)):
-        found.append(PROBLEMS["no_reason"])
+        return [PROBLEMS["not_answered"]] if line["kind"] in A.REQUIRED else []
+    bad = [h for h, values in LISTS.items() if text(line["values"].get(h)) and text(line["values"].get(h)) not in values]
+    if bad:
+        found.append(f"{PROBLEMS['invalid']} ({', '.join(bad)}).")
+    if line["kind"] == "quick" and not A.raised(line):
+        return found                     # rated the same or lower: its category row carries the rest
+    cells, _ = A.effective(line, scoring)
+    if cells["status"] == NA:
+        return found + ([] if cells["note"] else [PROBLEMS["no_reason"]])
+    result = A.check(line, cells, docs, scoring)
+    found += [PROBLEMS[MESSAGE[k]] for k in result["missing"] if k in MESSAGE]
+    if line["points"] and A.bad_points(cells["what_you_do"], line["points"]):
+        found.append(PROBLEMS["bad_points"].format(value=cells["what_you_do"]))
+    ev = result["evidence"]
+    if ev and ev["unknown"]:
+        found.append(PROBLEMS["unknown_document"].format(ids=", ".join(ev["unknown"])))
+    if ev and ev["not_held"]:
+        found.append(PROBLEMS["document_not_held"].format(ids=", ".join(ev["not_held"])))
+    if A.raised(line) and result["missing"]:
+        found.insert(0, PROBLEMS["raised_line"])
     return found
 
 
-def check(wb) -> tuple[int, int, dict]:
-    """(rows checked, rows whose Status is blank or invalid, {team: [(sheet, row id, problems)]})."""
+def scorable(line: dict) -> bool:
+    """A required line needs a valid Status; a quick line may be blank, but not invalid."""
+    status = line["cells"]["status"]
+    if not status:
+        return line["kind"] not in A.REQUIRED
+    return status in QUESTIONNAIRE_LAYOUT["status_values"]
+
+
+def check(wb, rose: dict | None = None) -> tuple[int, int, dict]:
+    """(lines checked, lines that stop scoring, {team: [(sheet, row id, problems)]}). rose: {row id: problem line}."""
+    scoring, docs = A.rules(), A.documents_sheet(wb)
     total, unscorable, follow = 0, 0, {}
-    for title in SHEETS:
-        if title not in wb.sheetnames or wb[title].sheet_state != "visible":
-            continue
-        ws = wb[title]
-        cols = [c.value for c in ws[HEADER_ROW]]
-        for values in ws.iter_rows(min_row=HEADER_ROW + 1, values_only=True):
-            row = dict(zip(cols, values))
-            if not text(row.get("Subcategory")):
-                continue
+    for title in SHEETS.values():
+        for line in A.read_lines(wb, title):
             total += 1
-            unscorable += text(row.get(STATUS)) not in TEXT["status_values"]
-            if found := problems(row):
-                team = text(row.get(TEAM)).split(",")[0].strip() or "No suggested team"
-                follow.setdefault(team, []).append((title.removesuffix(" Questionnaire"), row["Subcategory"], found))
+            unscorable += not scorable(line)
+            found = problems(line, docs, scoring) + ([rose[line["id"]]] if rose and line["id"] in rose else [])
+            if found:
+                team = text(line["values"].get(COL["team"])).split(",")[0].strip() or "No suggested team"
+                follow.setdefault(team, []).append((title.removesuffix(" Questionnaire"), line["id"], found))
     return total, unscorable, follow
+
+
+def rose_lines(run_dir: Path, wb) -> dict:
+    """{row id: problem line} for the quick lines whose priority with the AI usage sheet is High or Critical when it
+    was not from the intake (priority_intake.json); {} without that file or a complete intake."""
+    before = (json.loads(run_file(run_dir, "priority_intake").read_text(encoding="utf-8"))
+              if run_file(run_dir, "priority_intake").is_file() else {}).get("outcomes")
+    files = [run_file(run_dir, k) for k in ("csf_intake", "ai_intake")]
+    if not before or not all(f.is_file() for f in files):
+        return {}
+    pr = P.load()
+    answers = P.answers_of(*(json.loads(f.read_text(encoding="utf-8")) for f in files))
+    if P.missing_answers(answers, pr):
+        return {}
+    client = P.Client(answers, A.read_usages(wb, pr["sheet"]), pr)
+    subs = {r["row_id"]: r["subcategories"] for k in SHEETS for r in
+            (json.loads(run_file(run_dir, f"{k}_rows").read_text(encoding="utf-8"))
+             if run_file(run_dir, f"{k}_rows").is_file() else [])}
+    levels = pr["scoring"]["priority_levels"]
+    lines = [line for title in SHEETS.values() for line in A.read_lines(wb, title)]
+    after, was = {}, {}
+    for line in lines:
+        if line["kind"] == "quick" and line["id"] in subs:
+            found = [client.outcome(s) for s in subs[line["id"]]]
+            after[line["id"]] = max(found, key=lambda o: o["level"])
+            was[line["id"]] = {"priority": max((before.get(s, {}).get("priority", levels[0]) for s in subs[line["id"]]),
+                                               key=levels.index)}
+    out = {}
+    for r in A.risen(lines, was, after, levels):
+        because = (PROBLEMS["rose_because"]["usage"].format(usages=", ".join(r["usages"])) if r["usages"]
+                   else PROBLEMS["rose_because"]["rules"])
+        out[r["id"]] = PROBLEMS["rose"].format(id=r["id"], priority=r["priority"], because=because)
+    return out
 
 
 def check_usage(wb, ai_intake: dict) -> list[str]:
@@ -95,7 +155,7 @@ def check_usage(wb, ai_intake: dict) -> list[str]:
     when = json.loads(SCORING_RULES.read_text(encoding="utf-8"))["ai_usage_limits"]["when_ai_in_use"]
     if ai_intake.get("ai_in_use") != when:
         return []
-    inv, texts = json.loads(AI_SYSTEMS_SHEET.read_text(encoding="utf-8")), TEXT["follow_up"]["usage"]
+    inv, texts = ai_usage_sheet(AI_USAGE_RULES), TEXT["usage"]
     title = inv["sheet"]
     if title not in wb.sheetnames or wb[title].sheet_state != "visible":
         return []
@@ -135,7 +195,7 @@ def note(book: Path, total: int, follow: dict, usage: list[str] | None = None) -
            f"{total} rows checked, {sum(map(len, follow.values()))} to follow up. Each team's section lists its rows "
            "(by the first team in Suggested team): send it to the team, then check again.\n"]
     if usage:
-        texts = TEXT["follow_up"]["usage"]
+        texts = TEXT["usage"]
         out += [f"## {texts['title']}: {len(usage)} to check\n", texts["intro"] + "\n", *[f"- {x}" for x in usage], ""]
     for team in sorted(follow):
         out += [f"## {team}: {len(follow[team])} rows\n", *[f"- {sheet} {rid}: {' '.join(found)}"
@@ -161,7 +221,7 @@ def main():
     if named != run_dir.name:
         ev.fail(f"[check_answers] ERROR: {book.name} is not this run's questionnaire (its Run sheet names "
                 f"{named!r}, not {run_dir.name!r}). Nothing written.")
-    total, unscorable, follow = check(wb)
+    total, unscorable, follow = check(wb, rose_lines(run_dir, wb))
     usage = check_usage(wb, json.loads(run_file(run_dir, "ai_intake").read_text(encoding="utf-8"))
                         if run_file(run_dir, "ai_intake").is_file() else {})
     counts = {}

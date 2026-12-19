@@ -1,0 +1,50 @@
+{
+  "description": "What the answers on the AI usage sheet (data/common/questionnaire_layout.json ai_usage; the client's AI inventory, GOVERN 1.6) mean for scoring and for writing the sheet. Read by write_questionnaire.py, score.py, priority.py, check_answers.py and prepare_ai_bank.py. subcategory: the outcome the sheet answers. assets: each choice of the assets drop-down -> the AI areas it reaches (vendor_ai for a provider, hosting for your own cloud or servers). always: the AI areas every usage reaches (what goes in, its answers). reach: the AI areas an impact value reaches besides setting a level (what the AI can reach: tools, agents). The level each impact value gives is data/common/scoring_rules.json ai_usage_limits, which limits the AI RMF worst case per impact to the highest across the usages; the answers also meet the exposure rules' conditions (data/common/exposure_rules.json). starter_rows: the rows write_questionnaire.py starts the sheet with, one per area, in the order of the areas, with only the Area filled (light blue): each area ticked in the intake question ai_usage (the same ids), the area for the role (role) and the area for the AI in use answer (ai_in_use); a starter row left without a name counts as no usage listed. Workbooks with an older AI systems or AI usage sheet are not read.",
+  "subcategory": "GOVERN 1.6",
+  "assets": {
+    "No": [],
+    "Yes - kept by the provider": [
+      "source_data",
+      "model",
+      "test_tuning_data",
+      "vendor_ai"
+    ],
+    "Yes - in your cloud account": [
+      "source_data",
+      "model",
+      "test_tuning_data",
+      "hosting"
+    ],
+    "Yes - on your own servers": [
+      "source_data",
+      "model",
+      "test_tuning_data",
+      "hosting"
+    ]
+  },
+  "always": [
+    "input",
+    "output"
+  ],
+  "reach": {
+    "Systems and assets impact": {
+      "Reads your systems or changes internal ones": [
+        "mcp_tools"
+      ],
+      "Changes customer-facing or production systems": [
+        "mcp_tools",
+        "agent"
+      ]
+    }
+  },
+  "starter_rows": {
+    "from_question": "ai_usage",
+    "role": {
+      "producer": "model_building",
+      "both": "model_building"
+    },
+    "ai_in_use": {
+      "unsure": "invisible_usage"
+    }
+  }
+}

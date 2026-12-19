@@ -1,5 +1,5 @@
 {
-  "description": "What the report pages (report.py) and the roadmap's steps (roadmap.py) show and say, read from the accepted profiles; how they look is data/common/report_style.json, the rules that build the roadmap data/common/roadmap_rules.json. phase_labels: each phase's name on the pages. top_gaps: how many gaps the hub's key points list per framework. dominance: the share of a framework's included outcomes at the dominance_priorities (Critical or High) above which the hub warns that priority no longer separates the work (a large Medium group is expected, so it does not count). hub_list_max: how many lines any other hub list shows before the rest folds away. max_listed: how many ids a path line lists before 'and n more'. system_name_ends: where an AI usage's name ends and the description the client wrote after it begins, for the outcome window (the name is cut at the first found). detail_columns: the profile columns shown when a row is clicked, as short names of data/common/profile_sheets.json columns. texts: the fixed wording on the pages (external_step_*: the roadmap step of an External AI answer below its outcome's target).",
+  "description": "What the report pages (report.py) and the roadmap's steps (roadmap.py) show and say, read from the accepted profiles; how they look is data/common/report_style.json, the rules that build the roadmap data/common/roadmap_rules.json. phase_labels: each phase's name on the pages. top_gaps: how many gaps the hub's key points list per framework. dominance: the share of a framework's included outcomes at the dominance_priorities (Critical or High) above which the hub warns that priority no longer separates the work (a large Medium group is expected, so it does not count). hub_list_max: how many lines any other hub list shows before the rest folds away. max_listed: how many ids a path line lists before 'and n more'. system_name_ends: where an AI usage's name ends and the description the client wrote after it begins, for the outcome window (the name is cut at the first found). detail_columns: the profile columns shown when a row is clicked, as short names of data/common/profile_sheets.json columns. texts: the fixed wording on the pages (external_step_*: the roadmap step of an External AI answer below its outcome's target; group_*: a roadmap line for the outcomes of one category that were all rated with their category and share current level, target and priority, and its card; in_group: the line on the card of an outcome of that category with its own line; rated_with: the count of outcomes rated with their category, on the hub and per category in the heatmap's cell window).",
   "phase_labels": {"0-3": "0-3 months", "3-6": "3-6 months", "6-12": "6-12 months", "later": "Later (12+ months)"},
   "top_gaps": 5,
   "dominance": 0.6,
@@ -31,6 +31,12 @@
     "not_named": "Not named",
     "no_data_spokes": "No included outcomes: {ids}",
     "step_title": "{id}: level {from} to {to}",
+    "group_id": "{category} ({n} outcomes)",
+    "group_outcomes": "Outcomes in this step (rated with their category)",
+    "group_others": "Also in {category}, on their own: {ids}",
+    "in_group": "Category: {category}; the others rated with the category are one step in {phase}",
+    "rated_with": "{n} of {total} outcomes rated with their category",
+    "rated_with_category": "{n} of {total} {category} outcomes rated with their category",
     "levels": "{from} → {to}",
     "row_columns": ["Outcome", "What", "Levels", "Priority", "Owner"],
     "foundations_title": "Foundations",
@@ -55,7 +61,7 @@
     "spider_columns": ["Spoke", "Current", "Target"],
     "summary_columns": ["Framework", "Steps"],
     "no_steps": "No steps in this phase.",
-    "step_labels": {"priority": "Priority", "why": "Why this priority", "owner": "Owner", "todo": "What to do", "proves": "What proves it", "references": "References", "notes": "Notes", "builds_on": "Builds on", "needed_by": "Needed by", "improves": "Improves", "foundation_for": "Foundation for"},
+    "step_labels": {"priority": "Priority", "why": "Why this priority", "owner": "Owner", "todo": "What to do", "proves": "What proves it", "references": "References", "notes": "Notes", "builds_on": "Builds on", "needed_by": "Needed by", "improves": "Improves", "foundation_for": "Foundation for", "category": ""},
     "builds_on_item": "{id} (level {from} to {to}, {phase})",
     "and_more": "and {n} more"
   }

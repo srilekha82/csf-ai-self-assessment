@@ -77,9 +77,11 @@ class QuestionnaireTemplate(unittest.TestCase):
     def test_the_template_matches_the_data(self):
         import openpyxl
         from openpyxl.utils.cell import range_boundaries
-        from config import AI_AREAS, AI_SYSTEMS_SHEET, QUESTIONNAIRE_TEMPLATE
+        from config import AI_AREAS, AI_USAGE_RULES, QUESTIONNAIRE_TEMPLATE, ai_usage_sheet
         wb = openpyxl.load_workbook(QUESTIONNAIRE_TEMPLATE)
-        text = WQ.TEXT
+        layout, text = WQ.LAYOUT, WQ.TEXT
+        drop_downs = {"Status": layout["status_values"], "Done by": list(layout["done_by"].values()),
+                      "How often": list(layout["how_often"].values())}
         for framework, spec in WQ.FRAMEWORKS.items():
             ws = wb[spec["sheet"]]
             heads = [c.value for c in ws[WQ.HEADER_ROW]]
@@ -87,15 +89,22 @@ class QuestionnaireTemplate(unittest.TestCase):
             self.assertIn(spec["sheet"], text["instructions"], framework)               # its instruction line
             lists = {range_boundaries(str(dv.sqref))[0]: dv.formula1.strip('"').split(",")
                      for dv in ws.data_validations.dataValidation}
-            self.assertEqual(lists[heads.index("Status") + 1], text["status_values"], framework)
-            self.assertNotIn(heads.index("Who does it (team)") + 1, lists, framework)    # free text
+            self.assertEqual({heads[c - 1]: v for c, v in lists.items()}, drop_downs, framework)   # the rest is typed
             self.assertTrue(all(dv.showErrorMessage for dv in ws.data_validations.dataValidation), framework)
             self.assertEqual([h for h in heads if "impact" in h.lower()], [], framework)   # priority is from the intake
             hidden = [h for h in heads if ws.column_dimensions[ws.cell(WQ.HEADER_ROW, heads.index(h) + 1).column_letter].hidden]
-            self.assertEqual(hidden, text["hidden_columns"], framework)
+            self.assertEqual(hidden, layout["hidden_columns"], framework)
+            self.assertEqual(ws.conditional_formatting._cf_rules, {}, framework)    # static: no conditional formats
         self.assertEqual(wb[WQ.RUN_SHEET].sheet_state, "veryHidden")
         self.assertEqual(wb.sheetnames[0], WQ.README_SHEET)
-        inv = json.loads(AI_SYSTEMS_SHEET.read_text(encoding="utf-8"))
+        self.assertTrue({"Category row", "Quick line"} <= set(wb.named_styles))  # the row styles the writer applies
+        docs = wb[layout["sheets"]["documents"]]
+        self.assertEqual([c.value for c in docs[WQ.HEADER_ROW]], layout["documents"]["columns"])
+        doc_lists = {docs.cell(WQ.HEADER_ROW, range_boundaries(str(dv.sqref))[0]).value: dv.formula1.strip('"').split(",")
+                     for dv in docs.data_validations.dataValidation}
+        self.assertEqual(doc_lists, {"Kind": list(layout["documents"]["kinds"].values()),
+                                     "Have it?": list(layout["documents"]["have_it"].values())})
+        inv = ai_usage_sheet(AI_USAGE_RULES)
         usage_areas = {a["id"] for a in json.loads(AI_AREAS.read_text(encoding="utf-8"))["ai_areas"] if a["kind"] == "usage"}
         every_area = {a["id"] for a in json.loads(AI_AREAS.read_text(encoding="utf-8"))["ai_areas"]}
         self.assertEqual(set(inv["areas"]), usage_areas)                 # the Area drop-down: every usage area
@@ -103,8 +112,10 @@ class QuestionnaireTemplate(unittest.TestCase):
             {a for by in inv["reach"].values() for v in by.values() for a in v}
         self.assertTrue(reached <= every_area, reached - every_area)
         self.assertTrue(all(v in inv["criticality"][h] for h, by in inv["reach"].items() for v in by))
+        self.assertEqual(list(inv["assets"]), layout["ai_usage"]["assets"])     # the rules answer every asset choice
+        starter = inv["starter_rows"]
+        self.assertTrue(set(starter["role"].values()) | set(starter["ai_in_use"].values()) <= usage_areas)
         ws = wb[inv["sheet"]]
-        self.assertEqual(ws["A1"].value, inv["instructions"])
         heads = [inv["usage_column"], inv["area_column"], inv["assets_column"], *inv["criticality"]]
         self.assertEqual([c.value for c in ws[2]], heads)
         bounds = [(range_boundaries(str(dv.sqref)), dv) for dv in ws.data_validations.dataValidation]
@@ -113,20 +124,21 @@ class QuestionnaireTemplate(unittest.TestCase):
                          [list(inv["areas"].values()), list(inv["assets"]), *inv["criticality"].values()])
         self.assertEqual({b[3] for b, _ in bounds}, {2 + inv["rows"]})
         self.assertTrue(all(dv.showErrorMessage for _, dv in bounds))     # a drop-down refuses a typed value
-        choices = [v for vs in lists.values() for v in vs] + text["status_values"]
+        choices = [v for vs in lists.values() for v in vs] + [v for vs in drop_downs.values() for v in vs] + \
+            [v for vs in doc_lists.values() for v in vs]
         self.assertEqual([v for v in choices if "," in v], [])          # Excel splits a drop-down list on commas
-        notes = {c.value: c.comment.text for c in ws[2] if c.comment}
-        self.assertEqual(notes, inv.get("help", {}))                     # each column's help is in the file
+        self.assertEqual(set(inv["help"]), set(heads))                   # each column's help is in the file
 
     def test_the_file_explains_every_term_it_shows(self):
         # a client, or a Stage 2 agent with only the file, can fill every row (decided by the user 2026-12-04): every
         # column has a header note, every sheet a line in the Read me
         text = WQ.TEXT
-        heads = {h for f in WQ.FRAMEWORKS for h in WQ.headers(f)} - set(text["hidden_columns"])
-        self.assertEqual(sorted(heads - set(text["column_notes"])), [])
-        self.assertTrue(all(v in text["column_notes"]["Status"] for v in text["status_values"]))
-        inv = json.loads(OPT.AI_SYSTEMS_SHEET.read_text(encoding="utf-8"))
-        self.assertEqual(set(text["readme"]["sheets"]), {s["sheet"] for s in WQ.FRAMEWORKS.values()} | {inv["sheet"]})
+        layout = WQ.LAYOUT
+        heads = {h for f in WQ.FRAMEWORKS for h in WQ.headers(f)} - set(layout["hidden_columns"])
+        self.assertEqual(sorted(heads - set(text["column_notes"])), [])       # the new columns too
+        self.assertEqual(sorted(set(layout["documents"]["columns"]) - set(text["documents"]["column_notes"])), [])
+        self.assertTrue(all(v.split(" (")[0] in text["column_notes"]["Status"] for v in layout["status_values"]))
+        self.assertEqual(set(text["readme"]["sheets"]), {s for k, s in layout["sheets"].items()})
         self.assertEqual(set(text["impact_columns"]), set(json.loads(OPT.AI_QUESTION_RULES.read_text(encoding="utf-8"))["definitions"]["impacts"]))
         labels = json.loads(OPT.AI_AREA_LABELS.read_text(encoding="utf-8"))
         self.assertEqual(set(labels["short_labels"]), {a["id"] for a in json.loads(AI_AREAS.read_text(encoding="utf-8"))["ai_areas"]})
@@ -268,11 +280,11 @@ class PriorityData(unittest.TestCase):
             values = clause["includes"] if "includes" in clause else [clause["is"]]
             self.assertTrue(set(values) <= self.menus[clause["intake"]], where)
         elif "usage" in clause:
-            inv = json.loads(OPT.AI_SYSTEMS_SHEET.read_text(encoding="utf-8"))
+            inv = OPT.ai_usage_sheet()
             options = inv["assets"] if clause["usage"] == inv["assets_column"] else inv["criticality"][clause["usage"]]
             self.assertTrue(set(clause["in"]) <= set(options), where)
         elif "usage_area" in clause:
-            self.assertIn(clause["usage_area"], json.loads(OPT.AI_SYSTEMS_SHEET.read_text(encoding="utf-8"))["areas"],
+            self.assertIn(clause["usage_area"], OPT.ai_usage_sheet()["areas"],
                           where)
         else:
             self.assertEqual(clause, {"usage_rows": "none"}, where)
@@ -370,21 +382,73 @@ class SoaTemplate(unittest.TestCase):
 
 
 class PrefillRules(unittest.TestCase):
-    """prefill_rules.json: the prefill writes only How you do it, Who does it and Evidence (never Status or any other
+    """prefill_rules.json: the prefill writes only the Note, Who does it and Evidence (never Status or any other
     column a person picks), and the status whose controls share one line is one an SoA can give."""
 
     def setUp(self):
         self.rules = json.loads(OPT.PREFILL_RULES.read_text(encoding="utf-8"))
 
-    def test_only_how_who_and_evidence_are_ever_written(self):
-        self.assertEqual(self.rules["columns"], {"how": "How you do it (process)", "who": "Who does it (team)",
-                                                 "evidence": "Evidence (document / record)"})
+    def test_only_note_who_and_evidence_are_ever_written(self):
+        self.assertEqual(self.rules["columns"], {"note": "Note", "who": "Who does it (team)",
+                                                 "evidence": "Evidence (document IDs)"})
         self.assertNotIn("Status", self.rules["columns"].values())
-        client = json.loads(OPT.QUESTIONNAIRE_TEXT.read_text(encoding="utf-8"))["client_columns"]
+        client = OPT.QUESTIONNAIRE_LAYOUT["client_columns"]
         self.assertTrue(set(self.rules["columns"].values()) <= set(client))
 
     def test_the_collapsed_status_is_an_soa_status(self):
         self.assertIn(self.rules["csf"]["collapse_status"], self.rules["soa"]["status_order"])
+
+
+class DocumentCatalogue(unittest.TestCase):
+    """document_catalogue.json: valid ids and kinds, every ISO key one NIST's crosswalk knows (and every key it knows
+    placed), every AI RMF id a real one, and every outcome given at least one usual document."""
+
+    def setUp(self):
+        import documents
+        self.d = documents
+        self.entries = documents.entries()
+
+    def test_ids_and_kinds(self):
+        layout = OPT.QUESTIONNAIRE_LAYOUT["documents"]
+        ids = [e["id"] for e in self.entries]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertTrue(all(self.d.ID.match(i) and not i.startswith(layout["own_prefix"]) for i in ids), ids)
+        kinds = self.d.catalogue()["kinds"]
+        self.assertEqual(set(kinds["written"]) | set(kinds["record"]), set(layout["kinds"]))
+        for e in self.entries:
+            self.assertIn(e["kind"], layout["kinds"], e["id"])
+            self.assertEqual(e["id"][0], "R" if self.d.is_record(e["kind"]) else "D", e["id"])   # R for a record
+            self.assertTrue(e.get("iso27001") or e.get("ai_rmf"), e["id"])
+
+    def test_mappings_are_real(self):
+        crosswalk = self.d.crosswalk()
+        known = {k for keys in crosswalk.values() for k in keys}
+        placed = {k for e in self.entries for k in e.get("iso27001", [])}
+        self.assertEqual(sorted(placed - known), [])
+        self.assertEqual(sorted(known - placed), [])                     # every crosswalk key has a document
+        core = json.loads(OPT.AI_CORE.read_text(encoding="utf-8"))
+        ai_ids = set(ai_subcategory_ids(core))
+        self.assertEqual(sorted({a for e in self.entries for a in e.get("ai_rmf", [])} - ai_ids), [])
+
+    def test_every_csf_outcome_has_a_usual_document(self):
+        core = json.loads(OPT.CSF_CORE.read_text(encoding="utf-8"))["subcategories"]
+        active = [s["subcategory_id"] for s in core if not s.get("withdrawn")]
+        self.assertEqual([s for s in active if s in self.d.crosswalk() and not self.d.usual([s])], [])
+
+
+class AiRmfCategories(unittest.TestCase):
+    def test_every_ai_rmf_category_has_its_text(self):
+        """The category rows of the AI RMF sheet show NIST's category text (AI 100-1, Tables 1 to 4)."""
+        core = json.loads(OPT.AI_CORE.read_text(encoding="utf-8"))
+        import priority
+        cats = {c["category_id"]: c["category_text"] for f in core["functions"] for c in f.get("categories", [])}
+        needed = {priority.category_of(s) for s in ai_subcategory_ids(core)}
+        self.assertEqual(sorted(needed - set(cats)), [])
+        self.assertTrue(all(t.strip() for t in cats.values()))
+
+
+def ai_subcategory_ids(core: dict) -> list[str]:
+    return [s["subcategory_id"] for f in core["functions"] for s in f["subcategories"]]
 
 
 class DependencyTree(unittest.TestCase):

@@ -1,5 +1,6 @@
 """check_answers.py on a small workbook of its own (intake.py, hand-written rows, write_questionnaire.py), filled in
-the test: each problem, a prompt left in place, a complete row, the per-team note, and a workbook from another run."""
+the test: each problem, a category row with its quick lines (blank, lower, raised), a complete row, free-text
+evidence, the per-team note, and a workbook from another run."""
 
 import json
 import subprocess
@@ -11,15 +12,26 @@ from pathlib import Path
 import openpyxl
 
 ROOT = Path(__file__).resolve().parent.parent
-HOW, EVIDENCE = "How you do it (process)", "Evidence (document / record)"
-FILL = {  # row: (Status, How, Evidence)
-    "GV.OC-01": ("3 Done with records", "Board reviews yearly", "Minutes 2026"),         # complete
-    "GV.PO-01": (None, None, None),                                                      # not answered
-    "PR.AA-05": ("2 Written down", "In brief: how access is reviewed.", None),           # prompt only
-    "PR.AA-06": ("4 Measured and improved", "Badges, logged", None),                     # no evidence
-    "DE.AE-02": ("Not applicable", None, None),                                          # no reason
-    "RC.RP-01": ("done", "x", None),                                                     # invalid Status
+sys.path.insert(0, str(ROOT / "scripts"))
+from config import QUESTIONNAIRE_LAYOUT as L  # noqa: E402
+
+S = {int(v[0]) if v[0].isdigit() else v: v for v in L["status_values"]}   # 0..4 and Not applicable
+HEADS = ("Status", "What you do", "Done by", "How often", "Who does it (team)", "Evidence (document IDs)", "Note")
+STAFF, YEARLY, NONE = L["done_by"]["staff"], L["how_often"]["yearly"], L["how_often"]["none"]
+FILL = {  # row: (Status, What you do, Done by, How often, Who, Evidence, Note)
+    "GV.OC-01": (S[3], "All", STAFF, YEARLY, "Board", "D01, R12", None),            # complete
+    "GV.PO-01": (None,) * 7,                                                        # not answered
+    "PR.AA-05": (S[2], "99", None, None, None, "D04", None),                        # no process, a bad point
+    "PR.AA-06": (S[3], "1", STAFF, NONE, "IT", "D04", None),                        # no record, no set schedule
+    "ID.AM-01": (S[2], "1", STAFF, YEARLY, None, "D05", None),                      # a document marked No
+    "DE.AE-02": (S["Not applicable"], None, None, None, None, None, None),          # no reason
+    "RC.RP-01": ("done", None, None, None, None, None, None),                       # invalid Status
+    "PR.DS overall": (S[2], None, STAFF, "Monthly", None, "D99", None),             # an ID not on the sheet
+    "PR.DS-01": (None,) * 7,                                                        # a blank quick line: fine
+    "PR.DS-02": (S[3], None, None, None, None, None, None),                         # raised, nothing of its own
+    "PR.DS-10": (S[1], None, None, None, None, None, None),                         # lower: needs nothing
 }
+PRIORITY = {"PR.DS-01": "Medium", "PR.DS-02": "Low", "PR.DS-10": "Medium"}           # the rest High
 
 
 def script(name: str, *args) -> subprocess.CompletedProcess:
@@ -37,39 +49,67 @@ class CheckAnswers(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr)
         self.run_dir = Path(tmp.name) / "Mini_2026-12-09"
         self.book = self.run_dir / "questionnaire_Mini.xlsx"
+        ids = [r for r in FILL if "overall" not in r]
         rows = [{"row_id": r, "subcategories": [r], "function": r[:2], "label": "x", "question": "Q?", "bullets": [],
-                 "show": ""} for r in FILL]
+                 "show": ""} for r in ids]
         (self.run_dir / "csf_rows.json").write_text(json.dumps(rows), encoding="utf-8")
+        (self.run_dir / "priority_intake.json").write_text(json.dumps({"intake": {}, "outcomes": {
+            r: {"priority": PRIORITY.get(r, "High"), "target": 3, "line": "why"} for r in ids}}), encoding="utf-8")
         p = script("write_questionnaire.py", self.run_dir / "csf_rows.json", self.book)
         self.assertEqual(p.returncode, 0, p.stderr)
+        self.fill(FILL, {"D01": "Yes", "R12": "Yes", "D04": "Partly", "D05": "No"})
+
+    def fill(self, values: dict, have: dict | None = None):
         wb = openpyxl.load_workbook(self.book)
         ws = wb["CSF Questionnaire"]
         cols = {c.value: c.column for c in ws[2] if c.value}
         for n in range(3, ws.max_row + 1):
-            values = FILL.get(ws.cell(n, cols["Subcategory"]).value)
-            if values:
-                for header, v in zip(("Status", HOW, EVIDENCE), values):
+            row = values.get(ws.cell(n, cols["Subcategory"]).value)
+            if row:
+                for header, v in zip(HEADS, row):
                     ws.cell(n, cols[header], value=v)
+        docs = wb["Documents"]
+        for n in range(3, docs.max_row + 1):
+            if docs.cell(n, 1).value in (have or {}):
+                docs.cell(n, 4, value=have[docs.cell(n, 1).value])
         wb.save(self.book)
+
+    def lines(self) -> dict:
+        note = (self.run_dir / "follow_up.md").read_text(encoding="utf-8")
+        return {line[2:].split(": ", 1)[0].split(" ", 1)[1]: line for line in note.splitlines() if line.startswith("- ")}
 
     def test_problems_per_team(self):
         before = self.book.read_bytes()
         p = script("check_answers.py", self.run_dir)
         self.assertEqual(p.returncode, 0, p.stderr)
-        self.assertIn("6 rows: 1 complete, 5 to follow up", p.stdout)
+        self.assertIn("11 rows: 3 complete, 8 to follow up", p.stdout)
         self.assertEqual(self.book.read_bytes(), before)            # the workbook is not changed
-        note = (self.run_dir / "follow_up.md").read_text(encoding="utf-8")
-        lines = {line.split(": ", 1)[0].split()[-1]: line for line in note.splitlines() if line.startswith("- ")}
-        self.assertNotIn("GV.OC-01", lines)
+        lines = self.lines()
+        for rid in ("GV.OC-01", "PR.DS-01", "PR.DS-10"):
+            self.assertNotIn(rid, lines)
         self.assertIn("Not answered", lines["GV.PO-01"])
         self.assertIn("No process", lines["PR.AA-05"])
-        self.assertIn("No evidence", lines["PR.AA-06"])
+        self.assertIn("What you do: 99 is not a point", lines["PR.AA-05"])
+        self.assertIn("No record", lines["PR.AA-06"])
+        self.assertIn("No set schedule", lines["PR.AA-06"])
+        self.assertIn("D05 marked No", lines["ID.AM-01"])
+        self.assertIn("No document", lines["ID.AM-01"])            # the only document is not held
         self.assertIn("No reason", lines["DE.AE-02"])
         self.assertIn("(Status)", lines["RC.RP-01"])
-        self.assertIn("## Security", note)                          # PR.AA: IT first; GV.PO: Security first
-        self.assertNotIn("Board reviews", note)                     # never the answers
+        self.assertIn("D99 not on the Documents sheet", lines["PR.DS overall"])
+        self.assertTrue(lines["PR.DS-02"].split(": ", 1)[1].startswith("Marked higher than its category"))
+        self.assertIn("## Security", note := (self.run_dir / "follow_up.md").read_text(encoding="utf-8"))
+        self.assertNotIn("Board", note)                             # never the answers
         self.assertIn("Not ready to score: 2 rows without a valid Status", p.stdout)
         self.assertFalse((self.run_dir / "filled_questionnaire_Mini.xlsx").exists())
+
+    def test_a_quick_line_under_a_category_is_fine_and_free_text_counts(self):
+        self.fill({"PR.DS overall": (S[3], None, STAFF, "Monthly", "IT", "Our backup log", None),   # free text
+                   "PR.DS-02": (S[3], None, None, None, None, None, None)})                          # same: inherits
+        script("check_answers.py", self.run_dir)
+        lines = self.lines()
+        self.assertNotIn("PR.DS overall", lines)
+        self.assertNotIn("PR.DS-02", lines)
 
     def test_ready_to_score(self):
         filled = self.run_dir / "filled_questionnaire_Mini.xlsx"
@@ -81,23 +121,11 @@ class CheckAnswers(unittest.TestCase):
         cols = {c.value: c.column for c in ws[2] if c.value}
         for n in range(3, ws.max_row + 1):
             if ws.cell(n, cols["Subcategory"]).value in ("GV.PO-01", "RC.RP-01"):
-                ws.cell(n, cols["Status"], value="1 Done informally")
+                ws.cell(n, cols["Status"], value=S[1])
         wb.save(self.book)
         p = script("check_answers.py", self.run_dir)
         self.assertIn("Ready to score: filled_questionnaire_Mini.xlsx", p.stdout)   # other problems do not stop it
         self.assertEqual(filled.read_bytes(), self.book.read_bytes())
-
-    def test_answer_below_prompt_counts(self):
-        wb = openpyxl.load_workbook(self.book)
-        ws = wb["CSF Questionnaire"]
-        cols = {c.value: c.column for c in ws[2] if c.value}
-        for n in range(3, ws.max_row + 1):
-            if ws.cell(n, cols["Subcategory"]).value == "PR.AA-05":
-                ws.cell(n, cols[HOW], value="In brief: how access is reviewed.\nQuarterly review by IT")
-                ws.cell(n, cols[EVIDENCE], value="Access review procedure v2")   # level 2 needs it too
-        wb.save(self.book)
-        script("check_answers.py", self.run_dir)
-        self.assertNotIn("PR.AA-05", (self.run_dir / "follow_up.md").read_text(encoding="utf-8"))
 
     def test_other_run_or_missing(self):
         other = self.run_dir.parent / "Other_2026-12-09"

@@ -11,7 +11,9 @@ user. Scripts decide everything here: do not read or re-apply the rules by hand.
 No folder given: `ls runs/` and ask which. It must contain `csf_intake_<org>.json`; if not, tell the user to run
 `/generate-questions` first and stop.
 
-## 2 — Scope
+## 2 — Priority and scope
+`.venv/bin/python ./scripts/priority_intake.py <run_dir>`
+
 `.venv/bin/python ./scripts/compute_scope.py <run_dir>`
 
 ## 3 — Questions

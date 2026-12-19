@@ -25,6 +25,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
 import ai_fixture  # noqa: E402,F401  (the frozen AI mapping: tests/fixtures/ai/)
+import answers  # noqa: E402
+import config  # noqa: E402
+import documents  # noqa: E402
 import priority  # noqa: E402
 import score  # noqa: E402
 
@@ -35,7 +38,9 @@ RUN = "Sample_2026-12-09"
 CSF_FINAL, AI_FINAL = "csf_profile_Sample_self_rated.xlsx", "ai_rmf_profile_Sample_self_rated.xlsx"
 CSF_DRAFT, AI_DRAFT = "csf_profile_Sample_self_rated_draft.xlsx", "ai_rmf_profile_Sample_self_rated_draft.xlsx"
 CSF_SHEET, AI_SHEET = "Current and Target Profile", "AI RMF Profile"
-HOW, WHO, EVIDENCE = "How you do it (process)", "Who does it (team)", "Evidence (document / record)"
+NOTE, WHO, EVIDENCE = "Note", "Who does it (team)", "Evidence (document IDs)"
+DONE_BY, HOW_OFTEN, WHAT = "Done by", "How often", "What you do"
+S = {int(v[0]) if v[0].isdigit() else v: v for v in score.QUESTIONNAIRE_LAYOUT["status_values"]}
 
 
 # The sample (healthcare, regulated data, recovery a week or more, customers could be harmed, ISO 27001; two vendor AI
@@ -45,6 +50,8 @@ HOW, WHO, EVIDENCE = "How you do it (process)", "Who does it (team)", "Evidence 
 # hand from the design:
 SAMPLE_PRIORITIES = {
     "GV.PO-01": ("Medium", 3),    # through other controls, governance rule: with another failure; inside: at most 2
+    "GV.SC-01": ("Medium", 3),    # the same; a quick line rated with its category (GV.SC)
+    "GV.SC-02": ("Medium", 3),    # the same; a quick line marked higher, with its own answer
     "GV.SC-10": ("Medium", 3),    # the same (not applicable, still scored)
     "ID.RA-03": ("Medium", 3),    # with another failure; inside
     "PR.AA-05": ("High", 3),      # harm by itself; irreversible; data 3
@@ -59,12 +66,15 @@ SAMPLE_PRIORITIES = {
 def frozen():
     """Point score.py and priority.py at the frozen rules."""
     score.SCORING_RULES, score.REPORT_STYLE = RULES / "scoring_rules.json", RULES / "report_style.json"
-    score.SYSTEMS_SHEET = AI / "ai_systems_sheet.json"
+    score.SYSTEMS_SHEET = AI / "ai_usage_rules.json"
     score.PROFILE_WORDING, score.EXPOSURE_RULES = RULES / "profile_sheets.json", RULES / "exposure_rules.json"
     priority.SCORING_RULES, priority.PROFILE_WORDING = RULES / "scoring_rules.json", RULES / "profile_sheets.json"
-    priority.EXPOSURE_RULES, priority.AI_SYSTEMS_SHEET = RULES / "exposure_rules.json", AI / "ai_systems_sheet.json"
+    priority.EXPOSURE_RULES, priority.AI_USAGE_RULES = RULES / "exposure_rules.json", AI / "ai_usage_rules.json"
     priority.CATEGORY_PROFILES = score.CATEGORY_PROFILES = {"csf": RULES / "csf_category_profiles.json",
                                                             "ai_rmf": RULES / "ai_category_profiles.json"}
+    answers.SCORING_RULES = RULES / "scoring_rules.json"
+    documents.DOCUMENT_CATALOGUE = RULES / "document_catalogue.json"
+    documents.catalogue.cache_clear()
 
 
 def cells(path: Path) -> dict:
@@ -100,7 +110,7 @@ class SampleRun(unittest.TestCase):
     def test_the_sample_gives_the_expected_profiles_cell_for_cell(self):
         code, out = run_score(self.run_dir)
         self.assertEqual(code, 0, out)
-        self.assertIn("CSF: 5 rows scored, 3 lowered, 1 level 4 for review, 1 not applicable", out)
+        self.assertIn("CSF: 7 rows scored, 3 lowered, 1 level 4 for review, 1 not applicable", out)
         self.assertFalse((self.run_dir / CSF_FINAL).exists())        # only drafts until accepted
         code, out = run_score(self.run_dir, "--accept")
         self.assertEqual(code, 0, out)
@@ -146,8 +156,8 @@ class SampleRun(unittest.TestCase):
         self.assertEqual(run_score(self.run_dir)[0], 0)
         self.assertEqual(run_score(self.run_dir, "--accept")[0], 0)
         final = (self.run_dir / CSF_FINAL).read_bytes()
-        self.edit("CSF Questionnaire", "RC.RP-01", {"Status": "2 Written down", HOW: "Recovery plan v1",
-                                                    EVIDENCE: "Recovery plan v1, approved"})
+        self.edit("CSF Questionnaire", "RC.RP-01", {"Status": S[2], DONE_BY: "Staff by hand", HOW_OFTEN: "Yearly",
+                                                    WHAT: "1", EVIDENCE: "Recovery plan v1, approved"})
         self.assertEqual(run_score(self.run_dir)[0], 0)
         self.assertEqual((self.run_dir / CSF_FINAL).read_bytes(), final)
         self.assertEqual(self.profile(CSF_DRAFT, CSF_SHEET, "RC.RP-01", 6), 2)
@@ -197,20 +207,40 @@ class SampleRun(unittest.TestCase):
         self.edit("CSF Questionnaire", "ID.RA-03", {EVIDENCE: None, WHO: None})
         self.assertEqual(run_score(self.run_dir)[0], 0)
         self.assertEqual(self.profile(CSF_DRAFT, CSF_SHEET, "ID.RA-03", 6, fill=True), (1, "00FBD38D"))
-        self.assertIn("Level lowered from 4 to 1: no evidence, no owner named.",
+        self.assertIn("Level lowered from 4 to 1: no evidence, no record named, no owner named.",
                       self.profile(CSF_DRAFT, CSF_SHEET, "ID.RA-03", 18))
 
-    def test_a_prompt_above_an_answer_is_dropped_and_the_rationale_is_the_simple_line(self):
+    def test_the_picked_answer_in_words_and_the_rationale_is_the_simple_line(self):
         self.edit("CSF Questionnaire", "RC.RP-01", {
-            "Status": "2 Written down", HOW: "In brief: how this supports your recovery.\nPlaybook followed",
-            EVIDENCE: "Recovery playbook, approved"})
+            "Status": S[2], DONE_BY: "A tool automatically", HOW_OFTEN: "At every change or event", WHAT: "All",
+            EVIDENCE: "D09, playbook on the wiki"})
+        self.edit("Documents", "D09", {"Have it?": "Yes"})             # a blank Have it? would not count
         self.assertEqual(run_score(self.run_dir)[0], 0)
         get = lambda col: self.profile(CSF_DRAFT, CSF_SHEET, "RC.RP-01", col)  # noqa: E731
-        self.assertEqual((get(5), get(6), get(7), get(13)), ("High", 2, "Playbook followed", 3))
+        self.assertEqual((get(5), get(6), get(13)), ("High", 2, 3))
+        self.assertTrue(get(8).startswith("A tool automatically, at every change or event. Done: "))
+        self.assertEqual(get(7), "D09 Business continuity, disaster recovery and backup plan")   # written: policies
+        self.assertEqual(get(11), "D09, playbook on the wiki")          # the text besides IDs, as written
+        self.assertFalse(get(15).startswith("Not yet"))                 # All: no point left for the target
         self.assertTrue(get(4).startswith("If recovery is not carried out to a plan, your day-to-day work stays down"))
         self.assertEqual(get(18).splitlines()[:3], [
             "High, target 3", "Worst case: regulated data (3)",
             "This protection: lets harm continue, so counts as harm by itself; the harm reaches outside"])
+
+    def test_a_blank_quick_line_takes_its_category_and_a_raised_one_shows_its_own(self):
+        self.edit("CSF Questionnaire", "GV.SC-02", {EVIDENCE: None, DONE_BY: None})       # raised, nothing of its own
+        self.edit("CSF Questionnaire", "GV.SC overall", {"Status": S[3]})                 # now the same as the line
+        self.assertEqual(run_score(self.run_dir)[0], 0)
+        get = lambda sid, col: self.profile(CSF_DRAFT, CSF_SHEET, sid, col)  # noqa: E731
+        # GV.SC-02 is no longer higher: it borrows Done by and Evidence (D07) from the category row; no record: 2
+        self.assertEqual(get("GV.SC-02", 6), 2)
+        self.assertIn("Level lowered from 3 to 2: no record named.", get("GV.SC-02", 18))
+        self.assertEqual(get("GV.SC-01", 6), 2)                     # the category's 3, D07 only: no record either
+        self.assertIn("Rated with its category (GV.SC)", get("GV.SC-01", 18))
+        self.edit("CSF Questionnaire", "GV.SC overall", {"Status": S[1]})                 # GV.SC-02 raised again
+        self.assertEqual(run_score(self.run_dir)[0], 0)
+        self.assertEqual(get("GV.SC-02", 6), 1)                     # its own cells only: no process, no document
+        self.assertEqual(get("GV.SC-01", 6), 1)
 
     def test_finance_regulated_data_and_pci_dss_held(self):
         self.intake(sector="finance", certs=["iso27001", "pci_dss"])
@@ -223,8 +253,8 @@ class SampleRun(unittest.TestCase):
                          ["ISO 27001: A.8.13", "PCI DSS: 9.3.1.1, 9.4.1.1, 9.4.1.2, 9.4.7, 12.10.1"])
 
     def test_not_applicable_ai_and_external_rows_and_an_example_usage(self):
-        self.edit("AI RMF Questionnaire", "MANAGE 3.1", {"Status": "Not applicable", HOW: "No vendor AI any more"})
-        self.edit("External AI Questionnaire", "ID.RA-03", {"Status": "Not applicable", HOW: "Covered by group"})
+        self.edit("AI RMF Questionnaire", "MANAGE 3.1", {"Status": S["Not applicable"], NOTE: "No vendor AI any more"})
+        self.edit("External AI Questionnaire", "ID.RA-03", {"Status": S["Not applicable"], NOTE: "Covered by group"})
         self.edit("AI usage", "Patient triage chatbot (vendor) - suggests urgency from patients' answers",
                   {"AI usage (name and what it is used for)": "Example: triage chatbot"})
         self.assertEqual(run_score(self.run_dir)[0], 0)
@@ -254,7 +284,7 @@ class AIUsageSheet(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.run_dir = Path(tmp.name) / RUN
         shutil.copytree(SAMPLE / RUN, self.run_dir)
-        self.inv = json.loads((AI / "ai_systems_sheet.json").read_text(encoding="utf-8"))
+        self.inv = config.ai_usage_sheet(AI / "ai_usage_rules.json")
 
     def usages(self, *rows):
         """Replace the AI usage sheet's rows with these ({column: value})."""
@@ -403,9 +433,9 @@ class PriorityRules(unittest.TestCase):
         o = self.client().outcome("ID.RA-01")                        # with another failure, inside: Medium
         self.assertEqual((o["priority"], o["target"]), ("Medium", 2))
         self.assertFalse(any(x.startswith("Aims for") for x in o["detail"]))
-        for answers in ({"sector": "healthcare"}, {"certs": ["iso27001"]}, {"supplier_reliance": ["essential_stops"]}):
-            o = self.client(**answers).outcome("ID.RA-01")
-            self.assertEqual((o["priority"], o["target"]), ("Medium", 3), answers)   # the priority does not move
+        for intake in ({"sector": "healthcare"}, {"certs": ["iso27001"]}, {"supplier_reliance": ["essential_stops"]}):
+            o = self.client(**intake).outcome("ID.RA-01")
+            self.assertEqual((o["priority"], o["target"]), ("Medium", 3), intake)   # the priority does not move
             self.assertTrue(o["detail"][-1].startswith("Aims for at least level 3 (done with records) because: "))
             self.assertEqual(o["detail"][-1], o["plain"][-1])
         o = self.client(sector="healthcare", data_sensitivity=["public"]).outcome("ID.IM-01")
@@ -482,6 +512,8 @@ class PrefillCells(unittest.TestCase):
             rows = [{"row_id": r, "subcategories": [r], "function": r[:2], "label": "x", "question": "Q?",
                      "bullets": [], "show": ""} for r in ("PR.AA-05", "GV.OC-01")]
             (run_dir / "csf_rows.json").write_text(json.dumps(rows), encoding="utf-8")
+            (run_dir / "priority_intake.json").write_text(json.dumps({"intake": {}, "outcomes": {
+                r: {"priority": "High", "target": 3, "line": "why"} for r in ("PR.AA-05", "GV.OC-01")}}), encoding="utf-8")
             script("write_questionnaire.py", run_dir / "csf_rows.json", run_dir / "questionnaire_Mini.xlsx")
             (run_dir / "soa_parsed.json").write_text(json.dumps({"source": "soa.xlsx", "layout": "test", "controls": [
                 {"control_id": "Annex A Controls: 5.15", "where": "test", "control_raw": "A.5.15", "applicable": True,
@@ -490,7 +522,7 @@ class PrefillCells(unittest.TestCase):
             script("prefill.py", run_dir)
             saved = json.loads((run_dir / "prefill_cells.json").read_text(encoding="utf-8"))
             self.assertEqual(saved["CSF Questionnaire"]["PR.AA-05"], {
-                HOW: "A.5.15 (Implemented)", WHO: "IT", EVIDENCE: "Access standard"})
+                NOTE: "A.5.15 (Implemented)", WHO: "IT", EVIDENCE: "Y01"})
             script("prefill.py", run_dir)                     # nothing new to write: what was saved stays
             self.assertEqual(json.loads((run_dir / "prefill_cells.json").read_text(encoding="utf-8")), saved)
 
