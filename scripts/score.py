@@ -68,7 +68,7 @@ import os
 import re
 import shutil
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import openpyxl
@@ -247,7 +247,8 @@ class Profile:
 @dataclass(frozen=True)
 class ScoringInputs:
     """Everything one scoring run reads, read once by load_run and never changed: the rules and wordings, the run's
-    files, the answers, and the client's priority inputs. (note and data are what scoring builds up.)"""
+    files, the answers, and the client's priority inputs. What scoring builds up is in Tally and the data each fill
+    returns."""
     rules: dict            # scoring_rules.json
     texts: dict            # profile_sheets.json: the cell, reason and practice wordings
     columns: dict          # profile_sheets.json: each profile's column names
@@ -267,8 +268,6 @@ class ScoringInputs:
     threats: dict          # {AI area id: its AI threat} (ai_areas.json)
     fills: dict            # report_style.json review_fills
     input_files: list      # for the audit line
-    note: dict
-    data: dict
 
 
 def load_run(run_dir: Path, book: Path) -> ScoringInputs:
@@ -304,12 +303,6 @@ def load_run(run_dir: Path, book: Path) -> ScoringInputs:
         usages=usages, area_names=inventory["areas"],
         threats={a["id"]: a.get("threat", "") for a in json.loads(AREAS.read_text(encoding="utf-8"))["ai_areas"]},
         fills={k: v.lstrip("#") for k, v in style["review_fills"].items()}, input_files=input_files,
-        note={"csf": {"scored": 0, "na": 0, "lowered": [], "review": [], "missing": [], "priority": {},
-                      "critical": []},
-              "ai": {"scored": 0, "na": 0, "lowered": [], "review": [], "missing": [], "priority": {},
-                     "critical": [], "not_asked": 0},
-              "entries": {}},
-        data={"csf": {}, "ai_rmf": {}, "external": []},
     )
 
 
@@ -321,26 +314,41 @@ def scored_row(inputs: ScoringInputs, kind: str, rid: str):
     return row, answer, level_of(answer, inputs.prefill.get(SHEETS[kind], {}), inputs.rules, inputs.docs)
 
 
-def tally(inputs: ScoringInputs, kind: str, rid: str, scored: dict, o: dict | None) -> None:
-    n, texts = inputs.note[kind], inputs.texts
-    if scored["na"]:
-        n["na"] += 1
-        return
-    n["scored"] += 1
-    priority = o["priority"]
-    n["priority"][priority] = n["priority"].get(priority, 0) + 1
-    if o["level"] == len(inputs.rules["priority_levels"]):
-        src = o["sources"]
-        n["critical"].append(f"{rid}: directness from {src['directness']}, reach from {src['reach']}, worst case from "
-                             + ", ".join(sorted(set(src["worst_case"].values()))))
-    for k, raised in o["entries"]:
-        counts = inputs.note["entries"].setdefault(k, [0, 0])
-        counts[0 if raised else 1] += 1
-    if scored["reasons"]:
-        n["lowered"].append(f"{rid}: {scored['claimed']} to {scored['level']} "
-                            f"({', '.join(texts['lowered_reasons'][r] for r in scored['reasons'])})")
-    if scored["review"]:
-        n["review"].append(rid)
+@dataclass
+class Tally:
+    """What scoring one framework counts, for score_note.md and the summary line: rows scored and not applicable, each
+    priority's count, the rows lowered, the level 4 claims for review, the Critical rows with where their facts come
+    from, the rows left out, the outcomes not asked (AI RMF only, else None) and, per exposure rule, the rows it raised
+    and the rows it only explained."""
+    scored: int = 0
+    na: int = 0
+    priority: dict = field(default_factory=dict)
+    lowered: list = field(default_factory=list)
+    review: list = field(default_factory=list)
+    critical: list = field(default_factory=list)
+    missing: list = field(default_factory=list)
+    not_asked: int | None = None
+    entries: dict = field(default_factory=dict)
+
+    def add(self, inputs: ScoringInputs, rid: str, scored: dict, o: dict | None) -> None:
+        """Count one scored row (o, its priority outcome; None for a row not applicable)."""
+        if scored["na"]:
+            self.na += 1
+            return
+        self.scored += 1
+        self.priority[o["priority"]] = self.priority.get(o["priority"], 0) + 1
+        if o["level"] == len(inputs.rules["priority_levels"]):
+            src = o["sources"]
+            self.critical.append(f"{rid}: directness from {src['directness']}, reach from {src['reach']}, worst case "
+                                 "from " + ", ".join(sorted(set(src["worst_case"].values()))))
+        for k, raised in o["entries"]:
+            counts = self.entries.setdefault(k, [0, 0])
+            counts[0 if raised else 1] += 1
+        if scored["reasons"]:
+            self.lowered.append(f"{rid}: {scored['claimed']} to {scored['level']} "
+                                f"({', '.join(inputs.texts['lowered_reasons'][r] for r in scored['reasons'])})")
+        if scored["review"]:
+            self.review.append(rid)
 
 
 def fill_of(inputs: ScoringInputs, scored: dict) -> str | None:
@@ -369,10 +377,11 @@ def external_answers(inputs: ScoringInputs) -> dict:
     return out
 
 
-def fill_csf(inputs: ScoringInputs) -> Profile:
-    """The CSF profile, and for each outcome the values the reports read (inputs.data["csf"], ["external"])."""
+def fill_csf(inputs: ScoringInputs) -> tuple[Profile, dict, Tally]:
+    """(the CSF profile; the values the reports read: {"csf": {outcome: values}, "external": [threat answers]}; its
+    tally)."""
     rules, texts, cw = inputs.rules, inputs.texts, inputs.crosswalk
-    csf = Profile("csf", inputs.columns["csf"])
+    csf, data, tally = Profile("csf", inputs.columns["csf"]), {"csf": {}, "external": []}, Tally()
     external = external_answers(inputs)
     planned = plan_priorities(inputs, "csf")
     row_of = {sid: rid for rid, row in inputs.rows["csf"].items() for sid in row["subcategories"]}
@@ -381,7 +390,7 @@ def fill_csf(inputs: ScoringInputs) -> Profile:
         rid = row_of.get(entry["subcategory_id"])
         got = scored_row(inputs, "csf", rid) if rid else None
         if not got:
-            inputs.note["csf"]["missing"].append(entry["subcategory_id"])
+            tally.missing.append(entry["subcategory_id"])
             continue
         if rid in done:
             continue
@@ -399,14 +408,14 @@ def fill_csf(inputs: ScoringInputs) -> Profile:
                 target_refs.append(texts["references_pci"].format(controls=", ".join(pci_ids)))
         todo = bullets(row, texts) or ([row["show"]] if text(row.get("show")) else [])
         for sid in row["subcategories"]:
-            inputs.data["csf"][sid] = {"owner": owner_of(answer, scored), "todo": todo, "proof": "",
-                                       "references": "\n".join(target_refs),
-                                       "priority": priority_of(o, inputs), "rated": scored["rated"],
-                                       "category": scored["category"]}
+            data["csf"][sid] = {"owner": owner_of(answer, scored), "todo": todo, "proof": "",
+                                "references": "\n".join(target_refs),
+                                "priority": priority_of(o, inputs), "rated": scored["rated"],
+                                "category": scored["category"]}
             for threat, lvl in external.get(sid, []):    # an External AI threat takes its CSF outcome's priority
-                inputs.data["external"].append({"subcategory": sid, "threat": threat, "level": lvl,
-                                                "priority": priority, "target": target})
-        tally(inputs, "csf", rid, scored, o)
+                data["external"].append({"subcategory": sid, "threat": threat, "level": lvl,
+                                         "priority": priority, "target": target})
+        tally.add(inputs, rid, scored, o)
         if scored["na"]:
             for sid in row["subcategories"]:
                 csf.put(sid, {"included": "No", "rationale": scored["cells"]["note"]})
@@ -428,12 +437,12 @@ def fill_csf(inputs: ScoringInputs) -> Profile:
                 "notes": notes(sid, row, scored, o, texts),
             }, fill_of(inputs, scored))
             if not placed:
-                inputs.note["csf"]["missing"].append(sid)
+                tally.missing.append(sid)
     for sid, answers in external.items():
         csf.put(sid, {"considerations": "\n".join(
             texts["considerations_na"].format(threat=t) if lvl is None else
             texts["considerations"].format(threat=t, level=lvl) for t, lvl in answers)})
-    return csf
+    return csf, data, tally
 
 
 def no_inventory(scored: dict, set_to: int) -> dict:
@@ -444,10 +453,10 @@ def no_inventory(scored: dict, set_to: int) -> dict:
     return {**scored, "level": set_to, "reasons": [*scored["reasons"], "no_usage_listed"], "review": False}
 
 
-def fill_ai_rmf(inputs: ScoringInputs) -> Profile:
-    """The AI RMF profile, and for each outcome the values the reports read (inputs.data["ai_rmf"])."""
+def fill_ai_rmf(inputs: ScoringInputs) -> tuple[Profile, dict, Tally]:
+    """(the AI RMF profile; the values the reports read: {"ai_rmf": {outcome: values}}; its tally)."""
     rules, texts, ai_intake = inputs.rules, inputs.texts, inputs.ai_intake
-    ai = Profile("ai_rmf", inputs.columns["ai_rmf"])
+    ai, data, tally = Profile("ai_rmf", inputs.columns["ai_rmf"]), {"ai_rmf": {}}, Tally(not_asked=0)
     has_ai, inventory = inputs.has_ai, rules["evidence_lowering"]["no_usage_listed"]
     reasons = {e["subcategory_id"]: e for bank in inputs.ai_scope.get("banks", {}).values() for e in bank}
     layer = rules["applicability"].get(ai_intake.get("role") or "none", rules["applicability"]["none"])
@@ -455,13 +464,13 @@ def fill_ai_rmf(inputs: ScoringInputs) -> Profile:
     for rid in inputs.rows["ai"]:
         got = scored_row(inputs, "ai", rid)
         if not got:
-            inputs.note["ai"]["missing"].append(rid)
+            tally.missing.append(rid)
             continue
         row, answer, scored = got
         asked |= set(row["subcategories"])
         who = scored["cells"]["who"]
         if scored["na"]:
-            tally(inputs, "ai", rid, scored, None)
+            tally.add(inputs, rid, scored, None)
             for sid in row["subcategories"]:
                 ai.put(sid, {"included": "No", "rationale": scored["cells"]["note"]})
             continue
@@ -471,17 +480,17 @@ def fill_ai_rmf(inputs: ScoringInputs) -> Profile:
         priority, target = o["priority"], o["target"]
         if has_ai and not inputs.usages and inventory["row"] in row["subcategories"]:
             scored = no_inventory(scored, inventory["set_to"])
-        tally(inputs, "ai", rid, scored, o)
+        tally.add(inputs, rid, scored, o)
         state = "\n".join(line.format(practices=practice, who=who) for line in texts["current_state"].split("\n")
                           if not ("{practices}" in line and not practice or "{who}" in line and not who))
         target_state = [rules["target_levels"][str(target)]["requires"], *not_yet, *bullets(row, texts)]
         if text(row.get("show")):
             target_state.append(texts["target_state_evidence"].format(show=row["show"]))
         for sid in row["subcategories"]:
-            inputs.data["ai_rmf"][sid] = {"owner": owner_of(answer, scored), "todo": bullets(row, texts),
-                                          "proof": text(row.get("show")), "references": "",
-                                          "priority": priority_of(o, inputs), "rated": scored["rated"],
-                                          "category": scored["category"]}
+            data["ai_rmf"][sid] = {"owner": owner_of(answer, scored), "todo": bullets(row, texts),
+                                   "proof": text(row.get("show")), "references": "",
+                                   "priority": priority_of(o, inputs), "rated": scored["rated"],
+                                   "category": scored["category"]}
             placed = ai.put(sid, {
                 "included": "Yes", "rationale": o["line"], "priority": priority, "layer": layer,
                 "status": scored["level"], "state": state, "target": target, "target_state": "\n".join(target_state),
@@ -489,18 +498,21 @@ def fill_ai_rmf(inputs: ScoringInputs) -> Profile:
                 "notes": notes(sid, row, scored, o, texts),
             }, fill_of(inputs, scored))
             if not placed:
-                inputs.note["ai"]["missing"].append(sid)
+                tally.missing.append(sid)
     for sid, entry in reasons.items():
         if sid not in asked and not entry.get("questions"):
-            inputs.note["ai"]["not_asked"] += ai.put(sid, {"included": "No", "rationale": entry["reason"]})
-    return ai
+            tally.not_asked += ai.put(sid, {"included": "No", "rationale": entry["reason"]})
+    return ai, data, tally
 
 
 def score(run_dir: Path, book: Path) -> tuple[dict, list[Path], list[Path]]:
-    """Writes the drafts, the profile data the reports read and score_note.md; returns (counts, inputs, outputs)."""
+    """Writes the drafts, the profile data the reports read and score_note.md; returns ({"csf"|"ai": Tally}, inputs,
+    outputs)."""
     inputs = load_run(run_dir, book)
+    (csf, csf_data, csf_tally), (ai, ai_data, ai_tally) = fill_csf(inputs), fill_ai_rmf(inputs)
+    tallies = {"csf": csf_tally, "ai": ai_tally}
     outputs = []
-    for kind, profile in (("csf", fill_csf(inputs)), ("ai", fill_ai_rmf(inputs))):
+    for kind, profile in (("csf", csf), ("ai", ai)):
         path = run_file(run_dir, PROFILES[kind] + "_draft")
         profile.wb.save(path)
         outputs.append(path)
@@ -510,13 +522,14 @@ def score(run_dir: Path, book: Path) -> tuple[dict, list[Path], list[Path]]:
     data_path = run_file(run_dir, "profile_data_draft")
     usage = {"ai_usage": {"listed": len({u["name"] for u in inputs.usages})}} if inputs.has_ai else {}
     data_path.write_text(json.dumps({"filled_questionnaire": {"name": book.name, "sha": audit.sha(book)},
-                                     **inputs.data, **usage}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+                                     "csf": csf_data["csf"], "ai_rmf": ai_data["ai_rmf"],
+                                     "external": csf_data["external"], **usage}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     note_path = run_file(run_dir, "score_note")
     names = {k: e["name"] for k, e in inputs.client.rules["entries"].items()}
-    note_path.write_text(score_note(inputs.note, outputs, inputs.rules["priority_levels"], names,
+    note_path.write_text(score_note(tallies, outputs, inputs.rules["priority_levels"], names,
                                     inputs.texts["no_usage_listed"] if usage and not usage["ai_usage"]["listed"] else ""),
                          encoding="utf-8")
-    return inputs.note, [x for x in inputs.input_files if x.is_file()], [*outputs, data_path, note_path]
+    return tallies, [x for x in inputs.input_files if x.is_file()], [*outputs, data_path, note_path]
 
 
 def priority_scored(inputs: ScoringInputs) -> dict:
@@ -532,7 +545,7 @@ def priority_scored(inputs: ScoringInputs) -> dict:
     return {"usages": sorted({u["name"] for u in inputs.usages}), "outcomes": out}
 
 
-def score_note(note: dict, drafts: list[Path], levels: list[str], names: dict, usage_note: str = "") -> str:
+def score_note(tallies: dict, drafts: list[Path], levels: list[str], names: dict, usage_note: str = "") -> str:
     """The run's score note: counts, the rows lowered and the level 4 claims for review, each Critical row with where
     its directness, reach and worst case come from (one from an exception or an exposure rule is a judgement call to
     check), and how many rows each exposure rule raised or only explained."""
@@ -542,23 +555,27 @@ def score_note(note: dict, drafts: list[Path], levels: list[str], names: dict, u
            "drafts, a lowered level is filled orange and a level 4 claim yellow; each row's Notes say why.\n"]
     if usage_note:
         out.append(usage_note + "\n")
+    entries = {}
     for kind, name in frameworks.items():
-        n = note[kind]
-        pr = ", ".join(f"{k} {n['priority'][k]}" for k in reversed(levels) if k in n["priority"])
-        out += [f"## {name}\n", f"- Rows scored: {n['scored']}" + (f" (priority: {pr})" if pr else ""),
-                f"- Not applicable: {n['na']}"]
-        if "not_asked" in n:
-            out.append(f"- Not asked (Included No): {n['not_asked']}")
-        out += [f"- Lowered: {len(n['lowered'])}", *[f"  - {x}" for x in n["lowered"]],
-                f"- Level 4 for review: {len(n['review'])}", *[f"  - {x}" for x in n["review"]],
-                f"- Critical: {len(n['critical'])}", *[f"  - {x}" for x in n["critical"]]]
-        if n["missing"]:
+        n = tallies[kind]
+        pr = ", ".join(f"{k} {n.priority[k]}" for k in reversed(levels) if k in n.priority)
+        out += [f"## {name}\n", f"- Rows scored: {n.scored}" + (f" (priority: {pr})" if pr else ""),
+                f"- Not applicable: {n.na}"]
+        if n.not_asked is not None:
+            out.append(f"- Not asked (Included No): {n.not_asked}")
+        out += [f"- Lowered: {len(n.lowered)}", *[f"  - {x}" for x in n.lowered],
+                f"- Level 4 for review: {len(n.review)}", *[f"  - {x}" for x in n.review],
+                f"- Critical: {len(n.critical)}", *[f"  - {x}" for x in n.critical]]
+        if n.missing:
             out.append("- Left out (not on the filled sheet, the rows file or the profile template): "
-                       + ", ".join(n["missing"]))
+                       + ", ".join(n.missing))
         out.append("")
-    if note["entries"]:
+        for k, (raised, only) in n.entries.items():
+            total = entries.setdefault(k, [0, 0])
+            total[0], total[1] = total[0] + raised, total[1] + only
+    if entries:
         out.append("## Exposure rules met\n")
-        out += [f"- {names.get(k, k)}: raised {r}, reason only {e}" for k, (r, e) in sorted(note["entries"].items())]
+        out += [f"- {names.get(k, k)}: raised {r}, reason only {e}" for k, (r, e) in sorted(entries.items())]
         out.append("")
     return "\n".join(out).rstrip() + "\n"
 
@@ -625,10 +642,10 @@ def main(argv=None):
     if missing:
         ev.fail(f"[score] ERROR: the intake has no answer to {', '.join(missing)}: it was written by an older "
                 "version. Run the intake again (intake.py write --replace), then the later steps. Nothing written.")
-    note, inputs, outputs = score(run_dir, book)
-    detail = "; ".join(f"{name}: {n['scored']} rows scored, {len(n['lowered'])} lowered, {len(n['review'])} level 4 "
-                       f"for review, {n['na']} not applicable"
-                       for name, n in (("CSF", note["csf"]), ("AI RMF", note["ai"])))
+    tallies, inputs, outputs = score(run_dir, book)
+    detail = "; ".join(f"{name}: {n.scored} rows scored, {len(n.lowered)} lowered, {len(n.review)} level 4 "
+                       f"for review, {n.na} not applicable"
+                       for name, n in (("CSF", tallies["csf"]), ("AI RMF", tallies["ai"])))
     ev.finish(inputs=inputs, outputs=outputs, detail=detail)
     print(f"[score] {detail}. Drafts: {', '.join(p.name for p in outputs[:2])}. Review them, then accept: "
           f"score.py {run_dir} --accept. Note: {outputs[-1]}")
