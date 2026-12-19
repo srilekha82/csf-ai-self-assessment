@@ -157,7 +157,8 @@ The file names, the profile templates and their sheets are in `scripts/config.py
 ## Tests
 `tests/test_answers.py` tests the effective cells and the checks line by line. `tests/test_score.py` runs the script
 on the sample run (it has a category row with a blank quick line and a raised one) (`tests/fixtures/sample_run/`), accepts it and compares both
-profiles with `expected/` cell for cell, values and fills, against the frozen rules in `rules/`. The sample's
+profiles with `expected/` cell for cell, values and fills, and the profile data, score note and
+`priority_scored.json` as they are, against the frozen rules in `rules/`. The sample's
 priorities and targets are worked out by hand in the test (`SAMPLE_PRIORITIES`), and the priority method is tested
 fact by fact (`PriorityRules`). `tests/check_data.py` checks the category profiles, exceptions, exposure rules and
 answer levels.

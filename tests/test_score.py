@@ -1,8 +1,8 @@
 """Run: .venv/bin/python -m unittest discover -s tests -v
 
 score.py on the sample run (tests/fixtures/sample_run/): drafts, then --accept, must equal expected/*.xlsx cell for
-cell (values and fills), and each row's priority and target must equal the ones worked out by hand from the scoring
-design (SAMPLE_PRIORITIES). Then small cases the sample does not cover, on a copy of it changed in the test: a level 4
+cell (values and fills), and expected/profile_data.json, score_note.md and priority_scored.json as they are; and each
+row's priority and target must equal the ones worked out by hand from the scoring design (SAMPLE_PRIORITIES). Then small cases the sample does not cover, on a copy of it changed in the test: a level 4
 lowered, a finance client with PCI DSS, an AI RMF row and an External AI row not applicable, a prompt above an answer,
 an example AI usage, a workbook from another run or with a blank Status, an intake from an older version, the refusal
 without the filled workbook, a rerun that replaces only the drafts; the AI usage sheet; priority.py's rules one by one;
@@ -124,10 +124,9 @@ class SampleRun(unittest.TestCase):
         self.assertEqual(set(got.pop("profiles")), set(want.pop("profiles")))   # their hashes change with every save
         self.assertEqual(got, want)
         self.assertEqual(list(self.run_dir.glob("*.tmp")), [])          # accepted through temporary names, none left
-        note = (self.run_dir / "score_note.md").read_text(encoding="utf-8")
-        self.assertIn("PR.DS-11: 2 to 1 (no process described, no evidence)", note)
-        self.assertIn("  - ID.RA-03", note)
-        self.assertIn("- Your AI uses agents or MCP tools: raised 0, reason only 2", note)
+        for name in ("score_note.md", "priority_scored.json"):   # the other files scoring writes, whole
+            self.assertEqual((self.run_dir / name).read_text(encoding="utf-8"),
+                             (SAMPLE / "expected" / name).read_text(encoding="utf-8"), name)
         lines = {sid: d["priority"]["line"] for f in ("csf", "ai_rmf") for sid, d in got[f].items()}
         self.assertEqual(lines, {sid: f"{p}, target {t}" for sid, (p, t) in SAMPLE_PRIORITIES.items()})
         self.assertEqual(got["external"][0]["level"], 0)          # level 0: not done at all
