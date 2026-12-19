@@ -41,23 +41,17 @@ from priority import category_of  # noqa: E402
 POINT = re.compile(r"^(?:Ex(\d+):|(\d+)\. )")
 
 
-def use_layout(layout: dict) -> None:
-    """Reads every name this module takes from questionnaire_layout.json (done once, with config's copy; the unit
-    tests call it with their frozen copy)."""
-    global LAYOUT, COL, HEADER_ROW, NA, KIND_OF, REQUIRED, DOC, CELL_HEADERS, HEADER_ID, SHEETS
-    LAYOUT = layout
-    SHEETS = {k: LAYOUT["sheets"][k] for k in ("csf", "ai", "external")}   # the question sheets, by row kind
-    COL = LAYOUT["columns"]
-    HEADER_ROW = LAYOUT["header_row"]
-    NA = LAYOUT["not_applicable"]
-    KIND_OF = {label: k for k, label in LAYOUT["row_kinds"]["labels"].items()}
-    REQUIRED = {*LAYOUT["row_kinds"]["required"], "external"}
-    DOC = LAYOUT["documents"]
-    CELL_HEADERS = {k: COL[k] for k in ("status", "done_by", "how_often", "who", "evidence", "note", "what_you_do")}
-    HEADER_ID = re.compile(re.escape(LAYOUT["row_kinds"]["header_id"]).replace(re.escape("{category}"), "(.+)"))
-
-
-use_layout(QUESTIONNAIRE_LAYOUT)
+# Every name this module takes from questionnaire_layout.json
+LAYOUT = QUESTIONNAIRE_LAYOUT
+SHEETS = {k: LAYOUT["sheets"][k] for k in ("csf", "ai", "external")}   # the question sheets, by row kind
+COL = LAYOUT["columns"]
+HEADER_ROW = LAYOUT["header_row"]
+NA = LAYOUT["not_applicable"]
+KIND_OF = {label: k for k, label in LAYOUT["row_kinds"]["labels"].items()}
+REQUIRED = {*LAYOUT["row_kinds"]["required"], "external"}
+DOC = LAYOUT["documents"]
+CELL_HEADERS = {k: COL[k] for k in ("status", "done_by", "how_often", "who", "evidence", "note", "what_you_do")}
+HEADER_ID = re.compile(re.escape(LAYOUT["row_kinds"]["header_id"]).replace(re.escape("{category}"), "(.+)"))
 
 
 def header_of(ws) -> list:

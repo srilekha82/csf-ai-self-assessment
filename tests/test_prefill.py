@@ -4,6 +4,7 @@ Documents sheet), the order (gaps first, the implemented controls on one line), 
 quick lines or short rows), not applicable and clause-only rows, shading, Status untouched, text never overwritten,
 and no SoA or no workbook."""
 
+import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import json
 import subprocess
 import sys

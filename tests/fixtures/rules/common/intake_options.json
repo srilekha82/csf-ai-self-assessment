@@ -1,0 +1,97 @@
+{
+  "description": "Facts shared by the CSF and AI RMF tracks: the intake menus (scripts/intake.py turns the typed numbers into these values; an option marked \"alone\" cannot be picked with another; one_of: groups of options of which at most one can be picked; ask_if: the earlier answers a question is asked after; checks: a question asked when its when holds and its unless does not, whose only answer is confirm, otherwise the client answers the named question again), the sectors and certifications (each with its crosswalk file, and the prefix its references carry in NIST's CSF 2.0 download, which parse_csf_source.py reads), and the question types in order of how demanding they are. Read through scripts/config.py; no script keeps its own copy.",
+  "severity_order": ["confirmatory", "gap", "full_discovery"],
+  "sectors": [
+    {"value": "finance", "label": "Financial"},
+    {"value": "healthcare", "label": "Healthcare"},
+    {"value": "manufacturing_ot", "label": "Manufacturing / OT"},
+    {"value": "saas_cloud", "label": "SaaS / Cloud"},
+    {"value": "consulting", "label": "Consulting"},
+    {"value": "other", "label": "Other"}
+  ],
+  "certs": [
+    {"value": "none", "label": "None", "alone": true},
+    {"value": "iso27001", "label": "ISO 27001", "file": "olir_iso27001.json",
+     "framework": "ISO/IEC 27001:2022", "nist_reference_prefix": "ISO/IEC 27001:2022:"},
+    {"value": "pci_dss", "label": "PCI DSS", "file": "olir_pcidss.json",
+     "framework": "PCI DSS v4.0.1", "nist_reference_prefix": "PCI DSS:"}
+  ],
+  "questions": [
+    {"key": "sector", "prompt": "Sector", "multi": false, "options": "sectors"},
+    {"key": "certs", "prompt": "Certifications held (pick all that apply, e.g. \"2 3\")", "multi": true, "options": "certs"},
+    {"key": "data_sensitivity", "prompt": "The kinds of data your organisation holds, including data you hold or process for others, which counts by its own kind (pick all that apply, e.g. \"3 4\")", "multi": true,
+     "options": [
+       {"value": "public", "label": "Public - only data you would publish anyway"},
+       {"value": "internal", "label": "Internal - business data, not for outside eyes"},
+       {"value": "confidential", "label": "Confidential - commercially sensitive (contracts, plans, pricing)"},
+       {"value": "regulated", "label": "Regulated - personal, payment or health data, or other data a law or regulator protects"},
+       {"value": "ip", "label": "IP - trade secrets, designs, source code or models the business depends on"}]},
+    {"key": "business_criticality", "prompt": "The shortest recovery time you have committed to, in a customer SLA or contract, or set in your business impact analysis (the worst case across your services)", "multi": false,
+     "options": [
+       {"value": "minutes", "label": "Minutes - lives or safety depend on it"},
+       {"value": "hours", "label": "Hours"},
+       {"value": "one_day", "label": "About a day"},
+       {"value": "days", "label": "Two to three days"},
+       {"value": "week_or_more", "label": "A week or more"},
+       {"value": "none_set", "label": "None set - no SLA commitment or business impact analysis"}]},
+    {"key": "people_harm", "prompt": "Can a failure of your systems or services harm people outside your organisation?", "multi": false,
+     "options": [
+       {"value": "injury", "label": "Yes - injury or loss of life is possible"},
+       {"value": "customers_harmed", "label": "Yes - customers could lose money, be treated unfairly or get harmful advice"},
+       {"value": "staff_only", "label": "No - only our own staff"}]},
+    {"key": "supplier_reliance", "prompt": "What do other organisations rely on you for? (pick all that apply, e.g. \"2 4\")", "multi": true,
+     "one_of": [["work_held_up", "essential_stops"]],
+     "options": [
+       {"value": "none", "label": "None - nobody depends on us beyond buying from us", "alone": true},
+       {"value": "work_held_up", "label": "Their work would be held up if ours stopped"},
+       {"value": "essential_stops", "label": "Their essential services or production would stop if ours stopped"},
+       {"value": "access_their_systems", "label": "We have access into their systems (run their IT, administer remotely, push software or updates)"}]},
+    {"key": "physical_equipment", "prompt": "Do your systems control physical equipment or processes (production lines, medical devices, building or energy systems, vehicles, automated warehouses)?", "multi": false,
+     "options": [
+       {"value": true, "label": "Yes"},
+       {"value": false, "label": "No"}]},
+    {"key": "ai_in_use", "prompt": "AI in use (the gate)", "multi": false,
+     "options": [
+       {"value": "none", "label": "None - no AI in use or planned"},
+       {"value": "some", "label": "Some - AI is in use, or being built or piloted"},
+       {"value": "unsure", "label": "Unsure - not known (shadow use is possible)"}]},
+    {"key": "role", "prompt": "Do you build AI, use AI, or both?", "multi": false, "ask_if": {"ai_in_use": "some"},
+     "options": [
+       {"value": "consumer", "label": "Use - you use AI built by others (including vendor AI and AI in the tools you use)"},
+       {"value": "producer", "label": "Build - you own a model (built from scratch, or trained / tuned on an existing model)"},
+       {"value": "both", "label": "Both"}]},
+    {"key": "built_on_existing_model", "prompt": "Is your model built on an existing model (trained or tuned from it)?", "multi": false,
+     "ask_if": {"role": ["producer", "both"]},
+     "options": [{"value": true, "label": "Yes"}, {"value": false, "label": "No - built from scratch"}]},
+    {"key": "given_to_others", "prompt": "Do you give the model to others (clients, partners, an API, devices, open weights)?",
+     "multi": false, "ask_if": {"role": ["producer", "both"]},
+     "options": [{"value": true, "label": "Yes"}, {"value": false, "label": "No - used only by your own org"}]},
+    {"key": "ai_usage", "prompt": "How do you use AI? (pick all that apply, or leave blank)", "multi": true, "optional": true,
+     "ask_if": {"ai_in_use": "some"},
+     "options": [
+       {"value": "internal_process", "label": "Internal process - AI output used in internal decisions and workflows (HR, finance, approvals, operations)"},
+       {"value": "code_generation", "label": "Code generation - AI writes or maintains your applications"},
+       {"value": "customer_facing", "label": "Customer-facing application - AI in an app, or output reaching customers"},
+       {"value": "vendor_ai", "label": "Vendor AI - vendors and products you use run AI on your data (Jira, Slack, ServiceNow, GitHub, RPA ...)"}]},
+    {"key": "ai_components", "prompt": "What does your AI include? (pick all that apply, or leave blank)", "multi": true, "optional": true,
+     "ask_if": {"ai_in_use": "some"},
+     "options": [
+       {"value": "source_data", "label": "RAG / knowledge graph - the AI reads your data to answer"},
+       {"value": "mcp_tools", "label": "MCP / tools - the AI can call tools, hosted by you or outside"},
+       {"value": "agent", "label": "Agents - the AI acts with little human oversight (MCP / tools are then included)"},
+       {"value": "hosting", "label": "A model you host yourself (including a PoC on your own infrastructure)"}]},
+    {"key": "ai_energy", "prompt": "Do you account for the energy use or carbon footprint of AI, including AI services you buy (for example in supplier or Scope 3 reporting)?", "multi": false,
+     "options": [
+       {"value": "yes_including_bought", "label": "Yes, including AI we buy"},
+       {"value": "own_only", "label": "Only AI we run ourselves"},
+       {"value": "no", "label": "No"},
+       {"value": "not_required", "label": "Not required for us today"}]}
+  ],
+  "checks": [
+    {"key": "regulated_check",
+     "when": {"sector": ["finance", "healthcare"]}, "unless": {"data_sensitivity": "regulated"},
+     "prompt": "Financial and healthcare organisations usually hold regulated data (customer financial or patient data), but you did not pick it. Is that right?",
+     "confirm": "Yes, that is right",
+     "otherwise": "Pick the data kinds again, with Regulated"}
+  ]
+}

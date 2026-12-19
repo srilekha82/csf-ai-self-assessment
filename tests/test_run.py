@@ -2,6 +2,7 @@
 replaced by a stand-in that only writes the files each one would, so these tests need no bank and no workbook; the
 scripts themselves have their own tests. Everything is written to temp folders."""
 
+import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import io
 import os
 import sys

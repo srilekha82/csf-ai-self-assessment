@@ -13,10 +13,12 @@ Paths: the repository's folders and files (first part). Shared lists: sectors, c
 menus, question types, the order of the framework functions, the AI bank names (second part), read once from the data
 files; to change one, edit the JSON. Also run_file (a run's own files, named with the organisation:
 csf_intake_<org>.json, ai_intake_<org>.json, questionnaire_<org>.xlsx, the profiles and report pages) and
-load_csf_intake.
+load_csf_intake. With CSF_AI_FROZEN_RULES set (only the unit tests set it: tests/frozen_rules.py), the rule files
+marked _rules() are read from that folder instead of data/.
 """
 
 import json
+import os
 import re
 from pathlib import Path
 
@@ -29,22 +31,32 @@ AUDIT_FILE = "audit.jsonl"                 # every folder's audit log (audit.log
 RUNS = REPO_ROOT / "runs"                  # one folder per engagement: <Org>_<date>/ (client data)
 DATA_AUDIT = DATA / AUDIT_FILE          # reference data refresh and freshness checks (see audit.py)
 
+# The unit tests run on frozen copies of the rule files marked _rules() below: tests/frozen_rules.py names their folder
+# (laid out like data/) in this variable before anything imports config, and the scripts the tests start inherit it.
+FROZEN_RULES = os.environ.get("CSF_AI_FROZEN_RULES") or None
+
+
+def _rules(path: Path) -> Path:
+    """A rule file the unit tests freeze: its frozen copy while FROZEN_RULES is set, else the file itself."""
+    return Path(FROZEN_RULES) / path.relative_to(DATA) if FROZEN_RULES else path
+
+
 # Shared by both tracks
 COMMON = DATA / "common"
-INTAKE_OPTIONS = COMMON / "intake_options.json"   # intake menus, sectors, certs, question types (shared lists below)
-QUESTIONNAIRE_TEXT = COMMON / "questionnaire_text.json"   # client-facing text of the questionnaire (instructions, notes)
-QUESTIONNAIRE_LAYOUT_FILE = COMMON / "questionnaire_layout.json"   # every sheet's names, columns, drop-downs, row kinds
-ANSWER_CHECK = COMMON / "answer_check.json"   # the follow_up.md texts (check_answers.py)
+INTAKE_OPTIONS = _rules(COMMON / "intake_options.json")   # intake menus, sectors, certs, question types (shared lists below)
+QUESTIONNAIRE_TEXT = _rules(COMMON / "questionnaire_text.json")   # client-facing text of the questionnaire (instructions, notes)
+QUESTIONNAIRE_LAYOUT_FILE = _rules(COMMON / "questionnaire_layout.json")   # every sheet's names, columns, drop-downs, row kinds
+ANSWER_CHECK = _rules(COMMON / "answer_check.json")   # the follow_up.md texts (check_answers.py)
 DOCUMENT_CATALOGUE = COMMON / "document_catalogue.json"   # the usual documents and records (Documents sheet, Evidence)
-SUGGESTED_TEAMS = COMMON / "suggested_teams.json"   # the Suggested team column: teams per CSF and AI RMF category
-RUN_STEPS = COMMON / "run_steps.json"        # the steps of a client run, for run.py
-PREFILL_RULES = COMMON / "prefill_rules.json"   # Stage 2 prefill rules: the SoA columns and lookups (read_soa.py), the SoA lines (prefill.py)
+SUGGESTED_TEAMS = _rules(COMMON / "suggested_teams.json")   # the Suggested team column: teams per CSF and AI RMF category
+RUN_STEPS = _rules(COMMON / "run_steps.json")        # the steps of a client run, for run.py
+PREFILL_RULES = _rules(COMMON / "prefill_rules.json")   # Stage 2 prefill rules: the SoA columns and lookups (read_soa.py), the SoA lines (prefill.py)
 
 # CSF track
 CSF = DATA / "csf"
 CSF_SOURCE = CSF / "source" / "csf2.xlsx"   # NIST CPRT export; input to parse_csf_source.py (refreshed ~yearly)
 CSF_CORE = CSF / "csf2_core.json"
-CSF_BANK_RULES = CSF / "bank_rules.json"   # how CSET questions are flagged and routed when a CSF bank is built
+CSF_BANK_RULES = _rules(CSF / "bank_rules.json")   # how CSET questions are flagged and routed when a CSF bank is built
 SCOPE_RULES = CSF / "scope_rules.json"   # state -> question type policy, max questions per type
 CSF_CROSSWALKS = CSF / "crosswalks"      # olir_iso27001.json, olir_pcidss.json
 CSF_BANKS = CSF / "banks"                # question_bank_<sector>.json (shared, rebuilt when CSET changes)
@@ -90,7 +102,7 @@ AI_BANK_EXTERNAL = AI_BANKS / "question_bank_external.json"   # External AI: per
 AI_EXTERNAL_XLSX = AI_AUTHORING / "questions_external.xlsx"   # the External AI bank for review (sheet_io.py)
 AI_QUESTIONNAIRE_ROWS = AI / "questionnaire_rows.json"   # how the AI RMF and External AI sheets show the bank questions:
                                                         # one row per subcategory, core question, bullets, themes
-SHEET_SPECS = COMMON / "sheet_specs.json"   # columns and allowed values of every spreadsheet sheet_io.py converts
+SHEET_SPECS = _rules(COMMON / "sheet_specs.json")   # columns and allowed values of every spreadsheet sheet_io.py converts
 
 # Scoring and reports (Stage 2: score.py; Stage 3: roadmap.py, report.py)
 SCORING_RULES = COMMON / "scoring_rules.json"   # the numbers: worst case per answer, steps, caps, targets, lowering

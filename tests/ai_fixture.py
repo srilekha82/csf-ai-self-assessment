@@ -6,6 +6,7 @@ the real files. Reference data (the parsed Playbook) stays real: it changes only
 source edition. Refresh the copies only on purpose, when a test needs data the copies lack. The scoring rules are
 frozen separately (tests/fixtures/sample_run/rules/, read by test_score.py and test_report.py).
 """
+import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import sys
 from pathlib import Path
 

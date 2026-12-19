@@ -3,6 +3,7 @@
 The CSF scripts' fixes from the design note's code review: recording an SoA an agent read, CSET replay order and freshness, judgement
 validation, fields the reviewer may not change, the intake date. Everything is written to a temp dir."""
 
+import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import json
 import subprocess
 import sys

@@ -3,6 +3,7 @@ The dependency tree: dependencies.py (the checks, expansion, cycles) and record_
 accept). Every file is written to a temp dir; the real tree and sheet are never touched.
 """
 
+import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import contextlib
 import io
 import json

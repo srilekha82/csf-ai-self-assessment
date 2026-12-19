@@ -3,6 +3,7 @@
 sheet_io.py: spreadsheet <-> JSON for the sheets in data/common/sheet_specs.json. Everything is written to a temp dir;
 the committed ai_areas.xlsx and ai_areas.json are read only."""
 
+import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import json
 import shutil
 import sys

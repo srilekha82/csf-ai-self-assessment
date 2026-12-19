@@ -2,6 +2,7 @@
 the test: each problem, a category row with its quick lines (blank, lower, raised), a complete row, text in
 Evidence that does not count, the per-team note, and a workbook from another run."""
 
+import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import json
 import subprocess
 import sys
@@ -14,8 +15,7 @@ import openpyxl
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import answers as A  # noqa: E402
-
-L = json.loads((ROOT / "tests" / "fixtures" / "questionnaire_layout.json").read_text(encoding="utf-8"))   # frozen copy
+from config import QUESTIONNAIRE_LAYOUT as L  # noqa: E402  (the frozen copy: frozen_rules)
 
 S = {int(v[0]) if v[0].isdigit() else v: v for v in L["status_values"]}   # 0..4 and Not applicable
 HEADS = ("Status", "What you do", "Done by", "How often", "Who does it (team)", "Evidence (document IDs)", "Note")

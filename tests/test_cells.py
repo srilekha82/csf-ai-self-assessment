@@ -1,6 +1,7 @@
 """cells.py: a cell as text, the run a workbook names, and text never stored as a formula (checked in the saved
 file)."""
 
+import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import sys
 import tempfile
 import unittest

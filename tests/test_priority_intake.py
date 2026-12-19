@@ -4,6 +4,7 @@ priority_intake.py on the sample run's intake (tests/fixtures/sample_run/), with
 outcome's priority, target and simple line from the intake alone; a second run keeps the file; a changed intake writes
 it again; a missing intake is refused."""
 
+import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import contextlib
 import io
 import json

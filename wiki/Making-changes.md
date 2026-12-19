@@ -64,9 +64,13 @@ rules are in `data/common/prefill_rules.json`, so a maintainer can fit them to t
 ```
 - **Unit tests** (`tests/test_*.py`) use their own inputs and redirect every store to a temp folder, so they never
   change `data/`. The AI tests read a frozen copy of the AI rules, areas and mapping (`tests/fixtures/ai/`), the
-  scoring and report tests one of the scoring rules (`tests/fixtures/sample_run/rules/`), and the answer tests one of
-  the questionnaire layout (`tests/fixtures/questionnaire_layout.json`), so changing the real data does not break
-  them: a change of structure either refreshes the copy on purpose or fails the tests.
+  scoring and report tests one of the scoring rules (`tests/fixtures/sample_run/rules/`), and every test the shared
+  rule files (`tests/fixtures/rules/`, laid out like `data/`: the questionnaire layout and text, the answer check,
+  intake options, prefill rules, run steps, sheet specs, suggested teams and the CSF bank rules), so changing the real
+  data does not break them: a change of structure either refreshes the copy on purpose or fails the tests. A test
+  module imports `tests/frozen_rules.py` first: it sets `CSF_AI_FROZEN_RULES`, which `config.py` reads for every file
+  it marks with `_rules()`, here and in the scripts the tests start. A new shared rule file gets `_rules()` and its
+  copy (`tests/test_frozen_rules.py` checks every marked file has one).
 - **Data checks** (`tests/check_*.py`) check the committed data: `check_picks.py` picks five typical clients from the
   committed banks (nothing missing, right roles and areas, no building words for a client who only uses AI, the rows
   per client pinned); `check_data.py` checks that the data files, the layout and the template agree.

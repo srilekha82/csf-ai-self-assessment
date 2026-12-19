@@ -2,6 +2,7 @@
 rules are the frozen copy in tests/fixtures/sample_run/rules/, so tuning the real files never breaks these tests.
 Everything is written to temp folders."""
 
+import frozen_rules as _frozen_rule_files  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import json
 from urllib.parse import unquote
 import re

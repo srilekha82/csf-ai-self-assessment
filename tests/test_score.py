@@ -9,6 +9,7 @@ without the filled workbook, a rerun that replaces only the drafts; the AI usage
 and prefill.py saving what it wrote (prefill_cells.json). score.py and priority.py read the frozen rules of
 tests/fixtures/sample_run/rules/ and the frozen AI files (tests/fixtures/ai/); run folders are copied to a temp dir."""
 
+import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import contextlib
 import io
 import json

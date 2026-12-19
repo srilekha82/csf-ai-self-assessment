@@ -2,6 +2,7 @@
 
 The intake (numbers -> values), the shared options and the workbook writer. Everything is written to a temp dir."""
 
+import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import json
 import sys
 import tempfile

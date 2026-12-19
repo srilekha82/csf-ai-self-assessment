@@ -4,6 +4,7 @@ ai_questions, ai_external).
 Reading a name finds it in whichever module has it. Setting a name (a test pointing a store at a temp folder) sets it
 in every one of those modules that has it, so no module goes on reading or writing the real file.
 """
+import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import sys
 from pathlib import Path
 

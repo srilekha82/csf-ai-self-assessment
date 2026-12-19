@@ -3,6 +3,7 @@
 Checks the AI RMF scripts against the real parsed data (read-only) with every store redirected to a temp dir,
 so a test run never touches data/ai or data/csf."""
 
+import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import argparse
 import json
 import sys

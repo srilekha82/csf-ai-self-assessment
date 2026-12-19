@@ -4,6 +4,7 @@ The External AI bank (scripts/ai_external.py): recording questions, assembling v
 and the writer's input. The bank is redirected to a temp dir; the CSF outcomes are the real (read-only) reference file,
 and the subcategories External AI covers come from the frozen question rules (tests/fixtures/ai/)."""
 
+import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import argparse
 import json
 import sys
