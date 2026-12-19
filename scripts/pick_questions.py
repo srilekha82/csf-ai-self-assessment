@@ -136,8 +136,7 @@ def pick_csf(run_dir: Path, ev) -> tuple[list, list, str]:
             "cset_question_id": c.get("cset_question_id"),
         } for c in selected]
         # the confidence level only, for the assessor
-        flag = ("LOW — assessor verification required" if scope.get("confidence") == "low"
-                else "High" if scope.get("confidence") == "high" else "")
+        flag = rules["confidence_labels"].get(scope.get("confidence"), "")
         # a sector question CSET maps to several subcategories is shown once, under the first (CSF order)
         details = [q["question_text"] for q in questions[1:] if q["question_text"] not in shown]
         shown.update(details)
@@ -414,7 +413,7 @@ def main():
     parser.add_argument("--framework", choices=["csf", "ai", "external"], required=True)
     args = parser.parse_args()
     run_dir = Path(args.run_dir)
-    ev = audit.begin(audit.run_log(run_dir), "pick_questions", {"framework": args.framework})
+    ev = audit.begin(audit.log_in(run_dir), "pick_questions", {"framework": args.framework})
     inputs, outputs, detail = {"csf": pick_csf, "ai": pick_ai, "external": pick_external}[args.framework](run_dir, ev)
     print(f"[pick_questions] {detail} → {run_dir}")
     ev.finish(inputs=inputs, outputs=outputs, detail=detail)

@@ -32,7 +32,7 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (BANK_BUILD, CSF_BANKS, CSF_BANK_RULES, CSF_CORE, CSF_FUNCTION_ORDER, SECTORS,  # noqa: E402
+from config import (read_json, CSET_CANDIDATES, BANK_BUILD, CSF_BANKS, CSF_BANK_RULES, CSF_CORE, CSF_FUNCTION_ORDER, SECTORS,  # noqa: E402
                      bank_path)
 import audit  # noqa: E402
 
@@ -45,10 +45,6 @@ CSF2_SET = "NCSF_V2"  # CSET's CSF 2.0 standard (cset_candidates.json `csf2_set`
 
 def norm(text: str) -> str:
     return re.sub(r"\W+", " ", text.lower()).strip()
-
-
-def load_json(path: Path, default=None):
-    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else default
 
 
 def question_text(q: dict) -> str:
@@ -119,21 +115,21 @@ def main():
     args = parser.parse_args()
 
     cache, out_dir = Path(args.cache_dir), Path(args.output_dir)
-    ev = audit.begin(cache / "audit.jsonl", "build_csf_bank_check" if args.check else "build_csf_bank", {})
-    candidates = load_json(cache / "cset_candidates.json")
+    ev = audit.begin(audit.log_in(cache), "build_csf_bank_check" if args.check else "build_csf_bank", {})
+    candidates = read_json(cache / CSET_CANDIDATES)
     if candidates is None:
         ev.fail("[build_csf_bank] ERROR: cset_candidates.json not found. Run scripts/extract_cset_candidates.py first.")
-    active = {s["subcategory_id"]: s for s in load_json(CSF_CORE)["subcategories"]
+    active = {s["subcategory_id"]: s for s in read_json(CSF_CORE)["subcategories"]
               if not s["subcategory_text"].startswith("[Withdrawn")}
 
     if args.check:
         differences = []
         for sector in SECTORS:
-            differences += bank_differences(sector, build_bank(sector, candidates, active), load_json(bank_path(sector, out_dir)))
+            differences += bank_differences(sector, build_bank(sector, candidates, active), read_json(bank_path(sector, out_dir)))
         line = "identical: a fresh build gives the committed banks" if not differences else \
             f"{len(differences)} differences:\n  - " + "\n  - ".join(differences)
         print(f"[build_csf_bank] check: {line}")
-        ev.finish(inputs=[cache / "cset_candidates.json", CSF_CORE, CSF_BANK_RULES],
+        ev.finish(inputs=[cache / CSET_CANDIDATES, CSF_CORE, CSF_BANK_RULES],
                   detail=line.splitlines()[0], cset_commit=candidates["cset_commit"])
         sys.exit(1 if differences else 0)
 
@@ -148,7 +144,7 @@ def main():
         empty = sum(1 for v in bank["questions"].values() if not v["candidates"])
         details.append(f"{sector}: {n} questions, {empty} subcategories empty")
     print("[build_csf_bank] " + "; ".join(details) + f" (CSET {candidates['cset_commit'][:7]})")
-    ev.finish(inputs=[cache / "cset_candidates.json", CSF_CORE, CSF_BANK_RULES], outputs=paths,
+    ev.finish(inputs=[cache / CSET_CANDIDATES, CSF_CORE, CSF_BANK_RULES], outputs=paths,
               detail="; ".join(details), cset_commit=candidates["cset_commit"])
 
 

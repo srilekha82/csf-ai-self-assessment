@@ -32,7 +32,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import REPO_ROOT  # noqa: E402
+from config import AUDIT_FILE, REPO_ROOT  # noqa: E402
 
 
 def sha(path) -> str | None:
@@ -112,8 +112,9 @@ def begin(log_path, step: str, args: dict | None = None, actor: str = "script") 
     return Event(log_path, step, actor, args)
 
 
-def run_log(run_dir) -> Path:
-    return Path(run_dir) / "audit.jsonl"
+def log_in(folder) -> Path:
+    """The audit log of a folder: a run folder, or a build folder."""
+    return Path(folder) / AUDIT_FILE
 
 
 def write_once_record(log_dir, step: str, record: dict) -> Path:

@@ -39,11 +39,11 @@ wording live in data files, not code; each file's own `description` says what it
 | Colours, fills, fonts and heatmap shades of the profiles and reports | `data/common/report_style.json` | Rescore or rerun `/report` |
 | The AI RMF Playbook's file name; its expected subcategory count | `scripts/config.py` (`AI_PLAYBOOK`); its `record_count` in `data/metadata.json` | `parse_ai_rmf_sources.py --force` |
 | Review sheet columns, allowed values and words | `data/common/sheet_specs.json` | `sheet_io.py export <sheet>` again |
-| How the question generator or evaluator judges | `prompts/ai_rmf_question_generator.md`, `ai_rmf_question_evaluator.md` | A new pilot before the next question build (the acceptance goes stale) |
+| How the question generator or evaluator judges | `prompts/ai_rmf_question_generator.md`, `ai_rmf_question_evaluator.md` | A new pilot before the next question build (the acceptance goes stale); adding or removing a numbered check also changes `QUESTION_CHECKS` in `ai_questions.py` (`EXTERNAL_CHECKS` in `ai_external.py`), which the data checks compare |
 | How any other agent judges (mapping, evidence, External AI) | its file in `prompts/` | Nothing: the next draft uses it |
 | A source (Playbook, NIST CSF file) | Replace the file (`data/ai/source/`, `data/csf/source/csf2.xlsx`; links in `data/metadata.json`) | The freshness check sees it; rebuild with the build commands |
-| What the prefill puts on a CSF row: the SoA line wording, which status shares one line, the shading | `data/common/prefill_rules.json` (`csf`, `shading`); see [Changing the prefill](#changing-the-prefill) | The data checks |
-| How an SoA is read: the template's columns, the column names and words other SoAs are read by | `data/common/prefill_rules.json` (`soa`) | Update `templates/soa_template.xlsx` to match (data check) |
+| What the prefill puts on a CSF row: the SoA line wording, which status shares one line, the shading; the prefill note's words | `data/common/prefill_rules.json` (`csf`, `shading`, `prefill_note`); see [Changing the prefill](#changing-the-prefill) | The data checks |
+| How an SoA is read: the template's columns, the column names and words other SoAs are read by; what the SoA read note and its messages say | `data/common/prefill_rules.json` (`soa`, `soa_texts`) | Update `templates/soa_template.xlsx` to match (data check) |
 | A script, command or the design | The file, after reading `DESIGN_RULES.md` | The unit tests; update the wiki page that covers it (below) |
 
 ## Changing the prefill

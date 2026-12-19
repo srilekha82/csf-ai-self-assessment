@@ -44,8 +44,9 @@ POINT = re.compile(r"^(?:Ex(\d+):|(\d+)\. )")
 def use_layout(layout: dict) -> None:
     """Reads every name this module takes from questionnaire_layout.json (done once, with config's copy; the unit
     tests call it with their frozen copy)."""
-    global LAYOUT, COL, HEADER_ROW, NA, KIND_OF, REQUIRED, DOC, CELL_HEADERS, HEADER_ID
+    global LAYOUT, COL, HEADER_ROW, NA, KIND_OF, REQUIRED, DOC, CELL_HEADERS, HEADER_ID, SHEETS
     LAYOUT = layout
+    SHEETS = {k: LAYOUT["sheets"][k] for k in ("csf", "ai", "external")}   # the question sheets, by row kind
     COL = LAYOUT["columns"]
     HEADER_ROW = LAYOUT["header_row"]
     NA = LAYOUT["not_applicable"]

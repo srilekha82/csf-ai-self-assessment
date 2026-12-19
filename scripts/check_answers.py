@@ -62,7 +62,7 @@ import priority as P  # noqa: E402
 
 TEXT = json.loads(ANSWER_CHECK.read_text(encoding="utf-8"))
 PROBLEMS = TEXT["problems"]
-SHEETS = {k: QUESTIONNAIRE_LAYOUT["sheets"][k] for k in ("csf", "ai", "external")}
+SHEETS = A.SHEETS
 HEADER_ROW, RUN_SHEET, NA = QUESTIONNAIRE_LAYOUT["header_row"], QUESTIONNAIRE_LAYOUT["run_sheet"], QUESTIONNAIRE_LAYOUT["not_applicable"]
 COL = QUESTIONNAIRE_LAYOUT["columns"]
 LISTS = {COL["status"]: QUESTIONNAIRE_LAYOUT["status_values"], COL["done_by"]: list(QUESTIONNAIRE_LAYOUT["done_by"].values()),
@@ -223,7 +223,7 @@ def main():
     if not run_dir.is_dir():
         sys.exit(f"[check_answers] ERROR: {run_dir} is not a folder.")
     book = args.xlsx or run_file(run_dir, "questionnaire")
-    ev = audit.begin(audit.run_log(run_dir), "check_answers", {"run_dir": str(run_dir), "xlsx": str(book)})
+    ev = audit.begin(audit.log_in(run_dir), "check_answers", {"run_dir": str(run_dir), "xlsx": str(book)})
     if not book.is_file():
         ev.fail(f"[check_answers] ERROR: {book} not found.")
     wb = openpyxl.load_workbook(book, read_only=True)

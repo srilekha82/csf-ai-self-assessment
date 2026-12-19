@@ -42,17 +42,17 @@ def question_context(inp: dict) -> dict:
     for p, how in ((AI_MAPPING, "record and accept the mapping first"), (AI_AREAS, "sheet_io.py import ai_areas")):
         if not p.is_file():
             sys.exit(f"[record_bank] ERROR: {p} not found ({how})")
-    qrules = load_json(AI_QUESTION_RULES, "question_rules.json")
-    scope_rules = load_json(AI_SCOPE_RULES, "scope_rules.json")
-    areas = {a["id"]: a for a in load_json(AI_AREAS, "ai_areas.json")["ai_areas"]}
+    qrules = load_json(AI_QUESTION_RULES)
+    scope_rules = load_json(AI_SCOPE_RULES)
+    areas = {a["id"]: a for a in load_json(AI_AREAS)["ai_areas"]}
     rows: dict[str, dict] = {}
-    for area_id, entry in load_json(AI_MAPPING, "mapping.json")["areas"].items():
+    for area_id, entry in load_json(AI_MAPPING)["areas"].items():
         roles = area_roles(areas[area_id], qrules, scope_rules)
         for r in entry["rows"]:
             rows.setdefault(r["subcategory"], {})[row_id(area_id, r["subcategory"])] = {
                 "roles": roles, "also_covers": r.get("also_covers", []),
                 "area": area_id, "impact": areas[area_id]["impact"], "sig": [r["why"]]}
-    return {"rows": rows, "foundation": foundation_subcategories(load_json(AI_MAPPING_RULES, "mapping_rules.json"), inp),
+    return {"rows": rows, "foundation": foundation_subcategories(load_json(AI_MAPPING_RULES), inp),
             "roles": list(qrules["definitions"]["roles"]["kinds"]), "flags": list(qrules["definitions"]["producer_flags"]),
             "area_ids": list(areas), "foundation_count": qrules["limits"]["foundation_questions"],
             "row_max": qrules["limits"]["area_questions_per_row"]}
@@ -202,7 +202,7 @@ def human_decided(data, args) -> list[str]:
     path = ai_bank_path(args.bank, AI_BANKS)
     if not isinstance(data, dict) or not path.is_file() or getattr(args, "replace_human", False):
         return []
-    bank = load_json(path, path.name)["subcategories"]
+    bank = load_json(path)["subcategories"]
     return [f"{sid}: decided by a person in the review sheet; leave it out of the batch, or pass --replace-human if the "
             "person agreed to regenerate it" for sid in data if bank.get(sid, {}).get("decided_by") == "human"]
 
@@ -241,7 +241,7 @@ def reason_from_lines(lines: list[dict]) -> dict[str, str]:
 
 def question_sheet_rows(bank: str, doc: dict, inp: dict) -> list[dict]:
     """One review-sheet line per question of the bank (sheet_io.py export area_questions / foundation_questions)."""
-    names = {a["id"]: a["name"] for a in load_json(AI_AREAS, "ai_areas.json")["ai_areas"]}
+    names = {a["id"]: a["name"] for a in load_json(AI_AREAS)["ai_areas"]}
     ctx = question_context(inp)
     lines = []
     for sid, entry in doc["subcategories"].items():
@@ -374,18 +374,18 @@ def assemble(gen1: Path, eval1: Path, gen2: Path | None, eval2: Path | None, out
     every question and a `complete` verdict per subcategory. A second-round file may fail a question that is unchanged
     and passed round 1 only on the `rechecks` (AI RMF: 6 and 7). A revision (gen2) replaces the subcategories it
     covers."""
-    g1 = load_json(gen1, "generator output")
+    g1 = load_json(gen1)
     if not isinstance(g1, dict):
         sys.exit("[record_bank] ERROR: generator output has the wrong JSON type")
     if bool(gen2) != bool(eval2):
         sys.exit("[record_bank] ERROR: --gen2 and --eval2 go together")
-    f1 = verdict_failures(g1, load_json(eval1, "evaluator verdicts"), "turn 1 verdicts", checks)
+    f1 = verdict_failures(g1, load_json(eval1), "turn 1 verdicts", checks)
     final, last_fail, turns = {sid: v["questions"] for sid, v in g1.items()}, f1, {sid: 1 for sid in g1}
     if gen2:
-        g2 = load_json(gen2, "revision output")
+        g2 = load_json(gen2)
         if not isinstance(g2, dict) or set(g2) - set(final):
             sys.exit("[record_bank] ERROR: revision output must be an object of turn 1 subcategories")
-        f2 = verdict_failures(g2, load_json(eval2, "second evaluation"), "turn 2 verdicts", checks)
+        f2 = verdict_failures(g2, load_json(eval2), "turn 2 verdicts", checks)
         flipped = [f"{sid} Q{n} check {c}" for (sid, n), fails in f2.items() if n
                    and g2[sid]["questions"][n - 1] in g1[sid]["questions"]
                    and (sid, g1[sid]["questions"].index(g2[sid]["questions"][n - 1]) + 1) not in f1
@@ -415,7 +415,7 @@ def stored_bank_problems(bank: str, inp: dict) -> list[str]:
     path = ai_bank_path(bank, AI_BANKS)
     if not path.is_file():
         return [f"{bank} bank: missing"]
-    doc = load_json(path, path.name)
+    doc = load_json(path)
     data = {sid: {"status": e["status"], "turns": e.get("turns", 1), "questions": e["questions"],
                   **({"reasons": e["review_reasons"]} if e.get("review_reasons") else {})}
             for sid, e in doc["subcategories"].items()}
@@ -432,7 +432,7 @@ def restamp_banks(stages: list[tuple[str, bool, str]]) -> tuple[str, bool]:
         return f"not re-stamped, not everything is current: {'; '.join(not_current)}", True
     today = date.today().isoformat()
     for path in [ai_bank_path(b, AI_BANKS) for b in AI_QUESTION_BANKS] + [AI_BANK_EXTERNAL]:
-        doc = load_json(path, path.name)
+        doc = load_json(path)
         doc["built_on"] = today
         path.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
     return f"all AI banks current: built_on set to {today}", False
@@ -449,7 +449,7 @@ def store_questions(data: dict, args, inp: dict) -> tuple[Path, str]:
     today = date.today().isoformat()
     path = ai_bank_path(args.bank, AI_BANKS)
     AI_BANKS.mkdir(parents=True, exist_ok=True)
-    bank = load_json(path, path.name) if path.is_file() else {"bank": args.bank, "subcategories": {}}
+    bank = load_json(path) if path.is_file() else {"bank": args.bank, "subcategories": {}}
     ctx = question_context(inp)
     for sid, entry in data.items():
         bank["subcategories"][sid] = {
@@ -487,7 +487,7 @@ def accept_pilot(note: str | None) -> str:
     recorded = {}
     for bank in AI_QUESTION_BANKS:
         path = ai_bank_path(bank, AI_BANKS)
-        recorded[bank] = len(load_json(path, path.name)["subcategories"]) if path.is_file() else 0
+        recorded[bank] = len(load_json(path)["subcategories"]) if path.is_file() else 0
     if not all(recorded.values()):
         sys.exit(f"[record_bank] ERROR: run the pilot first; recorded subcategories per bank: {recorded}")
     prompts = AI_PROMPTS["questions"]

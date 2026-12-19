@@ -41,15 +41,15 @@ EXTERNAL_TURN_TWO_RECHECKS = {"6"}
 def rules() -> dict:
     """The subcategories External AI covers (external_ai_subcategories.json), questions per subcategory, the text limits
     and the impacts (question_rules.json)."""
-    q = load_json(AI_QUESTION_RULES, "question_rules.json")
-    return {"ids": load_json(AI_EXTERNAL_SUBCATEGORIES, "external_ai_subcategories.json")["ids"],
+    q = load_json(AI_QUESTION_RULES)
+    return {"ids": load_json(AI_EXTERNAL_SUBCATEGORIES)["ids"],
             "questions": q["limits"]["external_questions"], "min_chars": q["limits"]["text"]["min_chars"],
             "threat_min_chars": q["limits"]["text"]["threat_min_chars"], "impacts": list(q["definitions"]["impacts"])}
 
 
 def outcomes() -> dict[str, dict]:
     """Active CSF 2.0 subcategories from csf2_core.json, by id."""
-    return {s["subcategory_id"]: s for s in load_json(CSF_CORE, "csf2_core.json")["subcategories"]
+    return {s["subcategory_id"]: s for s in load_json(CSF_CORE)["subcategories"]
             if s["subcategory_id"] and not s["subcategory_text"].startswith("[Withdrawn")}
 
 
@@ -58,7 +58,7 @@ def load_bank(path: Path | None = None) -> dict:
     if not path.is_file():
         sys.exit(f"[ai_external] ERROR: {path} not found. The External AI bank starts from the threats a person "
                  "decided: add them in the review sheet (sheet_io.py import external_questions).")
-    return load_json(path, path.name)
+    return load_json(path)
 
 
 # ── agent output ────────────────────────────────────────────────────────────

@@ -26,11 +26,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import config  # noqa: E402
 
-FRAMEWORKS = ("csf", "ai_rmf")
-KINDS = ("dependency", "feedback")
-STRENGTHS = ("parallel", "order", "move")
-BASES = ("nist_stated", "own_judgement")
-LEVELS = ("function", "category", "subcategory")   # broadest first
+# The allowed values of a link, as the review sheet offers them (sheet_specs.json dependencies; levels broadest first,
+# frameworks in report order)
+_ALLOWED = {c["key"]: tuple(c["allowed"]) for c in
+            json.loads(config.SHEET_SPECS.read_text(encoding="utf-8"))["sheets"]["dependencies"]["columns"] if "allowed" in c}
+FRAMEWORKS, KINDS, STRENGTHS, BASES, LEVELS = (_ALLOWED[k] for k in ("framework", "kind", "strength", "basis", "level"))
 
 PATTERNS = {
     "csf": {"subcategory": re.compile(r"^[A-Z]{2}\.[A-Z]{2}-\d{2}$"), "category": re.compile(r"^[A-Z]{2}\.[A-Z]{2}$"),

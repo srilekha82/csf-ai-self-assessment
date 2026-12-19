@@ -16,11 +16,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from config import AI_CORE, REPO_ROOT  # noqa: E402
 
-def load_json(path: Path, what: str):
+def load_json(path: Path):
+    """A JSON file the AI bank steps need; exits naming the file if it cannot be read."""
     try:
         return json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
-        sys.exit(f"[ai_bank] ERROR: cannot read {what} ({path}): {e}")
+        sys.exit(f"[ai_bank] ERROR: cannot read {Path(path).name} ({path}): {e}")
 
 
 def row_id(area: str, subcategory: str) -> str:
@@ -43,7 +44,7 @@ def load_inputs() -> dict:
     """Reference data every validator and every prepare mode needs. Fails early with a pointer to the step that creates it."""
     if not AI_CORE.is_file():
         sys.exit(f"[ai_bank] ERROR: {AI_CORE} not found. Run parse_ai_rmf_sources.py first.")
-    core = load_json(AI_CORE, "ai_rmf_core.json")
+    core = load_json(AI_CORE)
     return {"core": core, "subs": {s["subcategory_id"]: s for s in core_subcategories(core)}}
 
 

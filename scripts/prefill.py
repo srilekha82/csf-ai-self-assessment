@@ -47,7 +47,7 @@ import openpyxl
 from openpyxl.styles import PatternFill
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import PREFILL_RULES, QUESTIONNAIRE_LAYOUT, QUESTIONNAIRE_TEXT, run_file  # noqa: E402
+from config import read_json, PREFILL_RULES, QUESTIONNAIRE_LAYOUT, QUESTIONNAIRE_TEXT, run_file  # noqa: E402
 import audit  # noqa: E402
 from cells import put_text  # noqa: E402
 import documents  # noqa: E402
@@ -189,26 +189,23 @@ def readme_line(wb) -> None:
                 return
 
 
-def load(path: Path):
-    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
-
-
 def note(source: str, filled: list, left: list, unmapped: list) -> str:
-    out = ["# Prefill note\n"]
+    """prefill_note.md: the cells prefilled and from what, the cells left as they were, the SoA controls on no row
+    (prefill_rules.json prefill_note)."""
+    n = RULES["prefill_note"]
+    out = [n["title"] + "\n"]
     if not source:
-        return "\n".join(out + ["No SoA was read (read_soa.py), so nothing was prefilled. The Suggested team column is "
-                                "on every row of the questionnaire.\n"])
-    out += ["Each cell listed below was blank and now holds text from " + source + ", shaded light blue: check it. "
-            "Status was not touched. Note, Who and Evidence are the columns Note, Who does it and Evidence; the "
-            "documents the SoA names are on the Documents sheet, with IDs starting Y, and Evidence names them.\n",
-            f"## {SHEET}: {len(filled)} rows prefilled\n"]
-    out += [f"- {rid}: {', '.join(c[0].upper() + c[1:] for c in cols)} (from {'; '.join(src)})" for rid, cols, src in filled]
+        return "\n".join(out + [n["no_soa"] + "\n"])
+    out += [n["intro"].format(source=source, own_prefix=QUESTIONNAIRE_LAYOUT["documents"]["own_prefix"]) + "\n",
+            n["filled"].format(sheet=SHEET, count=len(filled)) + "\n"]
+    out += [n["filled_row"].format(row=rid, columns=", ".join(c[0].upper() + c[1:] for c in cols), sources="; ".join(src))
+            for rid, cols, src in filled]
     out += [""]
     if left:
-        out += [f"## Cells left as they were (they already had text): {len(left)}\n",
-                *[f"- {rid}: {col.capitalize()}" for rid, col in left], ""]
+        out += [n["left"].format(count=len(left)) + "\n",
+                *[n["left_row"].format(row=rid, column=col.capitalize()) for rid, col in left], ""]
     if unmapped:
-        out += [f"## SoA controls on no row of this questionnaire: {len(unmapped)}\n", ", ".join(unmapped)]
+        out += [n["unmapped"].format(count=len(unmapped)) + "\n", ", ".join(unmapped)]
     return "\n".join(out).rstrip() + "\n"
 
 
@@ -226,18 +223,18 @@ def main():
     book = run_file(run_dir, "questionnaire")
     if not book.is_file():
         if run_dir.is_dir():
-            audit.begin(audit.run_log(run_dir), "prefill", {"run_dir": str(run_dir)}).fail(
+            audit.begin(audit.log_in(run_dir), "prefill", {"run_dir": str(run_dir)}).fail(
                 f"[prefill] ERROR: {book} not found. Make the questionnaire first.")
         sys.exit(f"[prefill] ERROR: {book} not found. Make the questionnaire first.")
     parsed, rows_path = run_file(run_dir, "soa_parsed"), run_file(run_dir, "csf_rows")
-    soa_doc = load(parsed)
+    soa_doc = read_json(parsed)
     soa = {c["control_id"]: c for c in soa_doc["controls"]} if soa_doc else {}
-    ev = audit.begin(audit.run_log(run_dir), "prefill", {"run_dir": str(run_dir)})
+    ev = audit.begin(audit.log_in(run_dir), "prefill", {"run_dir": str(run_dir)})
 
     filled, left, seen = [], [], set()
     cells_path = run_file(run_dir, "prefill_cells")
-    cells_written = load(cells_path) or {}
-    rows = load(rows_path) if soa else None
+    cells_written = read_json(cells_path) or {}
+    rows = read_json(rows_path) if soa else None
     wb = openpyxl.load_workbook(book)
     if rows and SHEET in wb.sheetnames and wb[SHEET].sheet_state == "visible":
         crosswalk = documents.crosswalk()

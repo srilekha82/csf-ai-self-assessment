@@ -224,7 +224,7 @@ class QuestionnaireRows(unittest.TestCase):
 
 
 class PriorityData(unittest.TestCase):
-    """The priority method's data (scoring redesign): category profiles, exposure rules, answer levels."""
+    """The priority method's data (wiki: Scoring): category profiles, exposure rules, answer levels."""
 
     @classmethod
     def setUpClass(cls):
@@ -240,13 +240,22 @@ class PriorityData(unittest.TestCase):
         cls.menus.update({c["key"]: {"1"} for c in OPT.INTAKE_CHECKS})
 
     def valid_profile(self, prof: dict, where: str):
-        self.assertTrue(prof["impacts"] and set(prof["impacts"]) <= {"data", "operations", "people", "assets"}, where)
+        import priority as P
+        self.assertTrue(prof["impacts"] and set(prof["impacts"]) <= set(P.IMPACTS), where)
         self.assertIn(prof["directness"], self.rules["directness_steps"], where)
         self.assertIn(prof["reach"], self.rules["reach_caps"], where)
         # harm says how a gap acts on its own: only, and always, for a row that leads to harm by itself
         self.assertEqual("harm" in prof, prof["directness"] == "by_itself", where)
         if "harm" in prof:
             self.assertIn(prof["harm"], {"lets_in", "continues", "continues_unseen"}, where)
+
+    def test_the_impacts_in_the_data_are_the_ones_priority_works_out(self):
+        import priority as P
+        usage = {c["impact"] for c in self.rules["ai_usage_limits"]["columns"].values()}
+        answers = {imp for by_value in self.rules["answer_levels"].values() for e in by_value.values() for imp in e}
+        self.assertEqual(usage, set(P.IMPACTS))
+        self.assertLessEqual(answers, set(P.IMPACTS))
+        self.assertIn(self.rules["assets_starts_from"], P.IMPACTS)
 
     def test_every_category_has_one_valid_profile(self):
         import re
@@ -322,7 +331,7 @@ class PriorityData(unittest.TestCase):
 
 
     # The highest priority each category can reach, with every answer at its worst and every exposure entry holding.
-    # These ceilings are decided on purpose (scoring redesign, "Ceilings, decided on purpose"): inside rows at most
+    # These ceilings are decided on purpose (wiki Scoring, "Ceilings, decided on purpose"): inside rows at most
     # Medium; AI RMF at most High (the MEASURE 2.6 and MANAGE 2.4 watch items included). A change to a profile or an
     # exposure rule that moves one fails here: update this list only when the new ceiling is meant.
     CEILINGS = {
@@ -348,9 +357,9 @@ class PriorityData(unittest.TestCase):
         reached = {}
         for sid in self.core["csf"] + self.core["ai_rmf"]:
             prof, _ = client.profile(sid)
-            worst = {i: 4 for i in ("data", "operations", "people", "assets")}
+            worst = {i: 4 for i in P.IMPACTS}
             for change in effects.get(sid, []):
-                prof, worst = P._apply(prof, worst, change)
+                prof, worst = P._apply(prof, worst, change, rules)
             cat = P.category_of(sid)
             reached[cat] = max(reached.get(cat, 1), P._severity(prof, worst, rules))
         expected = {cat: levels.index(name) + 1 for name, cats in self.CEILINGS.items() for cat in cats}
@@ -479,3 +488,25 @@ class ProfileTemplateOutcomes(unittest.TestCase):
             rows = {str(ws.cell(r, 1).value or "").strip(): ws.cell(r, col).value for r in range(2, ws.max_row + 1)}
             wrong = [sid for sid, text in rows.items() if sid in texts and text != texts[sid]]
             self.assertEqual(wrong, [], f"{spec}: outcome text differs from the core JSON")
+
+
+class EvaluatorChecks(unittest.TestCase):
+    """The checks a question evaluator's verdicts are read against (ai_questions.py, ai_external.py) are the numbered
+    checks its prompt lists, and the round 2 rechecks are among them."""
+
+    @staticmethod
+    def numbered(prompt: str) -> list[str]:
+        """The numbers of the checks under the prompt's "## Fail a question" heading."""
+        import re
+        text = (ROOT / prompt).read_text(encoding="utf-8")
+        section = text.split("## Fail a question", 1)[1].split("\n## ", 1)[0]
+        return re.findall(r"^(\d+)\. \*\*", section, re.M)
+
+    def test_the_scripts_read_the_checks_the_prompts_list(self):
+        import ai_external
+        import ai_questions
+        for script_checks, rechecks, prompt in (
+                (ai_questions.QUESTION_CHECKS, ai_questions.TURN_TWO_RECHECKS, OPT.AI_PROMPTS["questions"][1]),
+                (ai_external.EXTERNAL_CHECKS, ai_external.EXTERNAL_TURN_TWO_RECHECKS, OPT.AI_PROMPTS["external"][1])):
+            self.assertEqual(script_checks, self.numbered(prompt), prompt)
+            self.assertLessEqual(set(rechecks), set(script_checks), prompt)

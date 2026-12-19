@@ -55,7 +55,7 @@ def files(run_dir: Path, kinds: list) -> list:
 def recorded_inputs(run_dir: Path) -> dict:
     """{output path: {input path: its hash then}} from the run's audit.jsonl: for each file a step wrote, the hashes of
     the files it read, as of the last time it was written (paths relative to the run folder)."""
-    log = audit.run_log(run_dir)
+    log = audit.log_in(run_dir)
     found = {}
     if not log.is_file():
         return found
@@ -274,11 +274,6 @@ def new_run_dir(args: list) -> Path:
     return Path(opt.get("--runs-dir", str(RUNS))) / intake.run_folder_name(opt["--org"], day)
 
 
-def check_run(run_dir: Path) -> None:
-    if not run_file(run_dir, "csf_intake").exists():
-        sys.exit(f"[run] ERROR: {TEXTS['no_run'].format(run=run_dir)}")
-
-
 def main(argv=None):
     ap = argparse.ArgumentParser(description="One command over a client run: status, the next steps, accept.")
     sub = ap.add_subparsers(dest="mode", required=True)
@@ -304,7 +299,7 @@ def main(argv=None):
             args = ask_intake() + args
         script("intake.py", "write", *args)
         run_dir = new_run_dir(args)
-        ev = audit.begin(audit.run_log(run_dir), "run", {"mode": "new"})
+        ev = audit.begin(audit.log_in(run_dir), "run", {"mode": "new"})
         a.soa, a.no_soa, a.answered = None, False, False
         try:
             advance(run_dir, a)
@@ -314,8 +309,11 @@ def main(argv=None):
         return
 
     run_dir = a.run_dir
-    check_run(run_dir)
-    ev = audit.begin(audit.run_log(run_dir), "run", {"mode": a.mode})
+    if not run_dir.is_dir():                   # no folder to keep a log in
+        sys.exit(f"[run] ERROR: {TEXTS['no_run'].format(run=run_dir)}")
+    ev = audit.begin(audit.log_in(run_dir), "run", {"mode": a.mode})
+    if not run_file(run_dir, "csf_intake").exists():
+        ev.fail(f"[run] ERROR: {TEXTS['no_run'].format(run=run_dir)}")
     try:
         if a.mode == "status":
             show_status(run_dir)

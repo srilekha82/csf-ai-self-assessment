@@ -40,7 +40,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (AI_AREAS, AI_AREA_LABELS, AI_BANKS, AI_BUILD, AI_WORK, AI_CORE, AI_FUNCTION_ORDER, AI_MAPPING,  # noqa: E402
+from config import (AI_AREAS, AI_AREA_LABELS, AI_BANKS, AI_BUILD, AI_WORK, AI_WORK_FILES, AI_CORE, AI_FUNCTION_ORDER, AI_MAPPING,  # noqa: E402
                      AI_MAPPING_RULES, AI_QUESTION_BANKS as QUESTION_BANKS, AI_QUESTION_RULES,
                      AI_SCOPE_RULES, AI_BANK_EXTERNAL, AI_EXTERNAL_SUBCATEGORIES, AI_USAGE_RULES, CSF_CORE, QUESTIONNAIRE_LAYOUT,
                      ai_bank_path)
@@ -59,7 +59,7 @@ def area_items(inp: dict, chosen: list[str] | None) -> list[dict]:
     """One item per subcategory that has mapping rows, with every area's row on it (so similar rows can share a question).
     Area texts are left out of the rows; area_context() gives them once per batch."""
     rows = {}
-    for area_id, entry in load_json(AI_MAPPING, "mapping.json")["areas"].items():
+    for area_id, entry in load_json(AI_MAPPING)["areas"].items():
         for r in entry["rows"]:
             rows.setdefault(r["subcategory"], []).append({
                 "row_id": row_id(area_id, r["subcategory"]), "area": area_id, "why": r["why"]})
@@ -69,8 +69,8 @@ def area_items(inp: dict, chosen: list[str] | None) -> list[dict]:
 
 def area_context(inp: dict, qrules: dict, items: list[dict]) -> dict:
     """The areas the batch's rows name, each once."""
-    areas = {a["id"]: a for a in load_json(AI_AREAS, "ai_areas.json")["ai_areas"]}
-    scope_rules = load_json(AI_SCOPE_RULES, "scope_rules.json")
+    areas = {a["id"]: a for a in load_json(AI_AREAS)["ai_areas"]}
+    scope_rules = load_json(AI_SCOPE_RULES)
     used = {r["area"] for i in items for r in i["rows"]}
     return {
         "areas": {a: {"name": areas[a]["name"], "applies_to": areas[a]["applies_to"],
@@ -89,8 +89,8 @@ def prepare_batch(inp: dict, bank: str, ids: list[str], function: str | None, ev
     ok, status = mapping_status()
     if not ok:
         sys.exit(f"[prepare_ai_bank] ERROR: the mapping is not accepted as it is now: {status}")
-    qrules = load_json(AI_QUESTION_RULES, "question_rules.json")
-    foundation = foundation_subcategories(load_json(AI_MAPPING_RULES, "mapping_rules.json"), inp)
+    qrules = load_json(AI_QUESTION_RULES)
+    foundation = foundation_subcategories(load_json(AI_MAPPING_RULES), inp)
     if bank == "foundation":
         pool = foundation
     else:
@@ -109,7 +109,7 @@ def prepare_batch(inp: dict, bank: str, ids: list[str], function: str | None, ev
         sys.exit("[prepare_ai_bank] ERROR: give --ids, --function or --all")
     if missing_only:
         bank_path = ai_bank_path(bank, AI_BANKS)
-        done = set(load_json(bank_path, bank_path.name)["subcategories"]) if bank_path.is_file() else set()
+        done = set(load_json(bank_path)["subcategories"]) if bank_path.is_file() else set()
         chosen = [s for s in chosen if s not in done]
     if not chosen:
         sys.exit("[prepare_ai_bank] ERROR: no subcategories selected" + (" (all already recorded)" if missing_only else ""))
@@ -118,30 +118,30 @@ def prepare_batch(inp: dict, bank: str, ids: list[str], function: str | None, ev
                    "criticality_frame": d["criticality_frame"]["text"],
                    "criticality_frame_optional": {"areas": d["criticality_frame"]["optional_areas"]}}
     if bank == "foundation":
-        sheet = {**load_json(AI_USAGE_RULES, "ai_usage_rules.json"), "sheet": QUESTIONNAIRE_LAYOUT["sheets"]["ai_usage"]}
+        sheet = {**load_json(AI_USAGE_RULES), "sheet": QUESTIONNAIRE_LAYOUT["sheets"]["ai_usage"]}
         doc = {"bank": bank, "definitions": definitions,
                "questions_per_subcategory": {"min": fq["min"], "max": fq["max_per_role"],
                                              "producer_only_extra": fq["extra_for_producers"]},
                "ai_system_inventory": {k: sheet[k] for k in ("subcategory", "sheet")},
                "ai_areas": [{**{k: a[k] for k in ("id", "name", "kind", "applies_to", "scope")},
-                             "client_label": load_json(AI_AREA_LABELS, "area_client_labels.json")["labels"][a["id"]]}
-                            for a in load_json(AI_AREAS, "ai_areas.json")["ai_areas"]],
+                             "client_label": load_json(AI_AREA_LABELS)["labels"][a["id"]]}
+                            for a in load_json(AI_AREAS)["ai_areas"]],
                "items": [sub_fields(inp["subs"][s]) for s in chosen]}
     else:
         items = [i for i in items if i["subcategory_id"] in chosen]
         doc = {"bank": bank, "definitions": definitions, **area_context(inp, qrules, items), "items": items}
     name = tag or (function if function else "ids" if ids else "all")
-    out = AI_WORK / f"batch_{bank}_{name}.json"
+    out = AI_WORK / AI_WORK_FILES["batch"].format(bank=bank, tag=name)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
     return out
 
 
 def prepare_mapping(inp: dict, area_id: str) -> Path:
-    areas = {a["id"]: a for a in load_json(AI_AREAS, "ai_areas.json")["ai_areas"]}
+    areas = {a["id"]: a for a in load_json(AI_AREAS)["ai_areas"]}
     if area_id not in areas:
         sys.exit(f"[prepare_ai_bank] ERROR: unknown AI area {area_id!r} (known: {sorted(areas)})")
-    rules = load_json(AI_MAPPING_RULES, "mapping_rules.json")
+    rules = load_json(AI_MAPPING_RULES)
     problems = check_mapping_rules(rules, inp)
     if problems:
         sys.exit("[prepare_ai_bank] ERROR: mapping_rules.json does not match the AI RMF core:\n  - " + "\n  - ".join(problems))
@@ -151,7 +151,7 @@ def prepare_mapping(inp: dict, area_id: str) -> Path:
             subs[s["function"]].append({"id": s["subcategory_id"], "outcome": s["outcome"],
                                         "actions": [trunc(a, rules["drafter_input"]["action_chars"])
                                                     for a in s["suggested_actions"][:rules["drafter_input"]["max_actions"]]]})
-    out = AI_WORK / f"mapping_input_{area_id}.json"
+    out = AI_WORK / AI_WORK_FILES["mapping_input"].format(area=area_id)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({
         "area": drafter_view(areas[area_id]),
@@ -184,7 +184,7 @@ def prepare_external(inp: dict, ids: list[str], missing_only: bool, everything: 
     items = [{"subcategory_id": sid, "outcome": active[sid]["subcategory_text"],
               "implementation_examples": active[sid]["implementation_examples"], "threat": bank[sid]["threat"],
               "impact": bank[sid].get("impact", [])} for sid in chosen]
-    out = AI_WORK / "batch_external.json"
+    out = AI_WORK / AI_WORK_FILES["external"]
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"bank": "external", "questions_per_subcategory": r["questions"], "items": items},
                               indent=2, ensure_ascii=False), encoding="utf-8")
@@ -205,7 +205,7 @@ def main():
     ap.add_argument("--area", help="mapping: the AI area id")
     args = ap.parse_args()
 
-    ev = audit.begin(AI_BUILD / "audit.jsonl", f"prepare_{args.what}",
+    ev = audit.begin(audit.log_in(AI_BUILD), f"prepare_{args.what}",
                      {"bank": args.bank, "ids": args.ids, "function": args.function, "all": args.all, "area": args.area})
     inp = load_inputs()
     if args.what == "external":

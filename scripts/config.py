@@ -25,8 +25,9 @@ DATA = REPO_ROOT / "data"
 QUESTIONNAIRE_TEMPLATE = REPO_ROOT / "templates" / "questionnaire_template.xlsx"   # the questionnaire layout
 SOA_TEMPLATE = REPO_ROOT / "templates" / "soa_template.xlsx"   # the SoA layout a client can fill (read_soa.py reads it)
 METADATA = DATA / "metadata.json"
+AUDIT_FILE = "audit.jsonl"                 # every folder's audit log (audit.log_in)
 RUNS = REPO_ROOT / "runs"                  # one folder per engagement: <Org>_<date>/ (client data)
-DATA_AUDIT = DATA / "audit.jsonl"          # reference data refresh and freshness checks (see audit.py)
+DATA_AUDIT = DATA / AUDIT_FILE          # reference data refresh and freshness checks (see audit.py)
 
 # Shared by both tracks
 COMMON = DATA / "common"
@@ -48,6 +49,8 @@ SCOPE_RULES = CSF / "scope_rules.json"   # state -> question type policy, max qu
 CSF_CROSSWALKS = CSF / "crosswalks"      # olir_iso27001.json, olir_pcidss.json
 CSF_BANKS = CSF / "banks"                # question_bank_<sector>.json (shared, rebuilt when CSET changes)
 BANK_BUILD = CSF / "bank_build"          # kept input: cset_candidates.json; logs
+CSET_CANDIDATES = "cset_candidates.json"   # in BANK_BUILD (or --cache-dir / --output-dir): extract_cset_candidates.py
+CSET_COPY = "~/workstuff/cset"            # where your local CSET copy is, unless --cset-path says otherwise
 
 # AI track
 AI = DATA / "ai"
@@ -58,6 +61,8 @@ AI_SCOPE_RULES = AI / "scope_rules.json"        # engagement-time policy for the
 AI_BANKS = AI / "banks"                  # question_bank_ai_rmf_<foundation|areas>.json
 AI_BUILD = AI / "bank_build"             # kept: mapping_accepted.json, pilot_accepted.json; logs
 AI_WORK = AI_BUILD / "work"              # temporary build files (gitignored; cleared after a build)
+AI_WORK_FILES = {"batch": "batch_{bank}_{tag}.json", "mapping_input": "mapping_input_{area}.json",   # prepare_ai_bank.py
+                 "external": "batch_external.json"}
 AI_AUTHORING = AI / "authoring"          # spreadsheets a person writes or reviews (committed; not source/)
 AI_AREAS_XLSX = AI_AUTHORING / "ai_areas.xlsx"   # AI areas (usage and ecosystem components): the decision, by a person
 AI_AREAS = AI / "ai_areas.json"          # generated from ai_areas.xlsx by sheet_io.py import; scripts read this
@@ -100,6 +105,8 @@ PROFILE_TEMPLATES = {"csf": REPO_ROOT / "templates" / "csf_org_profile_template.
                      "ai_rmf": REPO_ROOT / "templates" / "ai_rmf_profile_template.xlsx"}
 PROFILE_SHEETS = {"csf": "Current and Target Profile", "ai_rmf": "AI RMF Profile"}   # each template's sheet
 REPORT_TEMPLATES = REPO_ROOT / "templates" / "report"   # the report pages: HTML layouts, style, script
+REPORT_LAYOUTS = {k: REPORT_TEMPLATES / n for k, n in (("hub", "hub.html"), ("framework", "framework.html"),
+                                                      ("script", "report.js"), ("style", "report.css"))}
 
 # The roadmap's dependency tree (dependencies.py, record_dependencies.py, /dependencies)
 DEPENDENCIES = COMMON / "dependencies.json"   # the accepted tree, read by roadmap.py and score.py
@@ -201,6 +208,12 @@ def run_identity(run_dir) -> tuple[str, str]:
 def run_file(run_dir, kind: str, **parts) -> Path:
     """A run's own named file (RUN_FILES), carrying the organisation's name (the folder's name without its date)."""
     return Path(run_dir) / RUN_FILES[kind].format(org=run_identity(run_dir)[0], **parts)
+
+
+def read_json(path, default=None):
+    """A JSON file's contents, or default if there is no such file."""
+    path = Path(path)
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else default
 
 
 def load_csf_intake(run_dir) -> dict:

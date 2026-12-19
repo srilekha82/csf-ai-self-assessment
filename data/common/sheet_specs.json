@@ -1,5 +1,7 @@
 {
-  "description": "One entry per spreadsheet that scripts/sheet_io.py converts between XLSX (for people) and JSON (for scripts and agents). Columns, required cells and allowed values live here, not in code. `xlsx`, `json` and `audit` name constants in scripts/config.py. A column with \"in_json\": false is kept in the spreadsheet only. `decision` says which side is the decision: spreadsheet (default) or json (the sheet is exported for review and its edits imported back). `shape` names a converter for a JSON that is not a flat list (mapping, questions: ai_mapping.py, ai_questions.py).",
+  "description": "One entry per spreadsheet that scripts/sheet_io.py converts between XLSX (for people) and JSON (for scripts and agents). Columns, required cells and allowed values live here, not in code. `xlsx`, `json` and `audit` name constants in scripts/config.py. A column with \"in_json\": false is kept in the spreadsheet only. `decision` says which side is the decision: spreadsheet (default) or json (the sheet is exported for review and its edits imported back). `shape` names a converter for a JSON that is not a flat list (mapping, questions: ai_mapping.py, ai_questions.py). workbook: what every exported workbook shares: the Read me sheet's name, the header row's fill and font colours, and the widths of the extra read-only sheets (wide_columns by column number).",
+  "workbook": {"readme_sheet": "Read me", "header_fill": "1A56DB", "header_font": "FFFFFF",
+               "extra_sheet_width": 14, "extra_sheet_wide_columns": {"3": 60}},
   "review_words": {
     "description": "Words the review sheets show (scripts/ai_questions.py, ai_external.py, ai_mapping.py): reasons, notes and the mapping Coverage sheet.",
     "whole_subcategory": "Whole subcategory: ",

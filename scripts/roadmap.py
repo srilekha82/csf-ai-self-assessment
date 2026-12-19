@@ -50,7 +50,7 @@ from config import (DEPENDENCIES, PROFILE_SHEETS, PROFILE_WORDING, REPORT_PAGES,
 import audit  # noqa: E402
 from cells import text  # noqa: E402
 
-FRAMEWORKS = ("csf", "ai_rmf")
+FRAMEWORKS = D.FRAMEWORKS
 
 CSF_SUB, CSF_CAT, CSF_FN = (D.PATTERNS["csf"][k] for k in ("subcategory", "category", "function"))
 AI_SUB, AI_CAT = re.compile(r"^([A-Z]+) (\d+)\.(\d+)$"), re.compile(r"^([A-Za-z]+)\s*(\d+)$")

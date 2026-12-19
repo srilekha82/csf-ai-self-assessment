@@ -19,7 +19,7 @@ Usage: .venv/bin/python ./scripts/check_freshness.py --ai-bank
                where an approval is needed. Needs the Playbook PDF.
   --csf        for the maintainer (/build-csf-bank): the age of NIST's CSF download (data/metadata.json; parsed into
                csf2_core.json and the ISO 27001 and PCI DSS crosswalks), and the CSF banks
-               against CSET (it runs git fetch on your CSET copy, default ~/workstuff/cset, and says so if that fails). The six banks are built
+               against CSET (it runs git fetch on your CSET copy, default config.CSET_COPY, and says so if that fails). The six banks are built
                together, so they share one record of what they were built from, and one line reports them.
 
 Exit 0: everything checked is current. Exit 1: something needs work (listed).
@@ -31,19 +31,15 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (AI_AREAS, AI_AREAS_XLSX, AI_BANK_EXTERNAL, AI_BANKS, AI_CORE, AI_EXTERNAL_XLSX,  # noqa: E402
+from config import (read_json, CSET_COPY, CSF_CORE, AI_AREAS, AI_AREAS_XLSX, AI_BANK_EXTERNAL, AI_BANKS, AI_CORE, AI_EXTERNAL_XLSX,  # noqa: E402
                     AI_PILOT, AI_PLAYBOOK, AI_QUESTIONS_AREAS_XLSX, AI_QUESTIONS_FOUNDATION_XLSX,
                     AI_QUESTION_BANKS, CERT_FILES, CSF_SOURCE, DATA, DATA_AUDIT, SECTORS, METADATA, ai_bank_path,
                     bank_path)
 import audit  # noqa: E402
 from sheet_io import sheet_status  # noqa: E402
-from extract_cset_candidates import DEFAULT_CSET_PATH, git, sql_changed  # noqa: E402
+from extract_cset_candidates import git, sql_changed  # noqa: E402
 from ai_mapping import mapping_status  # noqa: E402
 from ai_questions import pilot_status  # noqa: E402
-
-def load(path: Path):
-    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
-
 
 AI_QUESTIONS_XLSX = {"areas": (AI_QUESTIONS_AREAS_XLSX, "area_questions"),           # review sheet, sheet_io name
                      "foundation": (AI_QUESTIONS_FOUNDATION_XLSX, "foundation_questions")}
@@ -73,10 +69,10 @@ def ai_stages() -> list[tuple[str, bool, str]]:
             return stage, False, "missing"
         return (stage, True, "current") if same else (stage, False, f"stale ({what})")
 
-    core = load(AI_CORE)
+    core = read_json(AI_CORE)
     stages = [verdict("parse", core, core and core["source_sha256_16"] == playbook)]
     for bank in AI_QUESTION_BANKS:
-        doc = load(ai_bank_path(bank, AI_BANKS))
+        doc = read_json(ai_bank_path(bank, AI_BANKS))
         stage, ok, text = verdict(f"bank {bank}", doc, doc and doc["playbook_sha256_16"] == playbook)
         if ok and stages[0][1]:
             ok, text = bank_completeness(bank, doc)
@@ -84,7 +80,7 @@ def ai_stages() -> list[tuple[str, bool, str]]:
             if ok and sheet.is_file() and audit.sha(sheet) != doc.get("source_sha"):
                 ok, text = False, f"review sheet edited but not imported (sheet_io.py import {name})"
         stages.append((stage, ok, text))
-    doc = load(AI_BANK_EXTERNAL)
+    doc = read_json(AI_BANK_EXTERNAL)
     stage, ok, text = verdict("bank external", doc, doc and bool(doc.get("built_on")), "never built")
     if ok and stages[0][1]:
         ok, text = external_completeness(doc)
@@ -129,7 +125,7 @@ def csf_bank_stage(sector: str, cset_path: Path, upstream: tuple | None = None) 
     """(stage line, notes) for the CSF question bank of a sector. Stale = the CSET SQL changed since the bank was built.
     `upstream` is cset_upstream()'s result, so several banks share one fetch; without it this bank fetches itself."""
     stage = f"CSF bank {sector}"
-    bank = load(bank_path(sector))
+    bank = read_json(bank_path(sector))
     if bank is None:
         return (stage, False, "missing"), []
     from build_csf_bank import bank_inputs_sha
@@ -158,7 +154,7 @@ def reference_lines() -> list[tuple[str, bool, str]]:
     refreshed, limit = info.get("last_refreshed"), info.get("refresh_threshold_days")
     if info.get("is_placeholder") or refreshed is None:
         return [(name, False, "never refreshed: download it from NIST")]
-    missing = [f for f in ["csf2_core.json", *CERT_FILES.values()] if f not in info.get("outputs", {})]
+    missing = [f for f in [CSF_CORE.name, *CERT_FILES.values()] if f not in info.get("outputs", {})]
     if missing:
         return [(name, False, f"not parsed into {', '.join(missing)}: run parse_csf_source.py")]
     age = (date.today() - date.fromisoformat(refreshed)).days
@@ -170,7 +166,7 @@ def reference_lines() -> list[tuple[str, bool, str]]:
 def csf_banks_line(cset_path: Path, upstream: tuple) -> tuple[str, bool, str]:
     """One line for the six CSF banks: missing ones, banks built from different records, or the shared record against
     CSET (csf_bank_stage)."""
-    banks = {d: load(bank_path(d)) for d in SECTORS}
+    banks = {d: read_json(bank_path(d)) for d in SECTORS}
     missing = [d for d, b in banks.items() if b is None]
     if missing:
         return "CSF banks", False, f"missing: {', '.join(missing)} (run /build-csf-bank)"
@@ -206,7 +202,7 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--ai-bank", action="store_true", help="the AI RMF build: each part against its sources")
     mode.add_argument("--csf", action="store_true", help="NIST's CSF reference data and every CSF bank against CSET")
-    parser.add_argument("--cset-path", default=DEFAULT_CSET_PATH, help="with --csf: your local CSET copy")
+    parser.add_argument("--cset-path", default=CSET_COPY, help="with --csf: your local CSET copy")
     args = parser.parse_args()
     if args.ai_bank:
         check_ai_bank()

@@ -31,10 +31,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import BANK_BUILD, CSF_BANK_RULES  # noqa: E402
+from config import BANK_BUILD, CSET_CANDIDATES, CSET_COPY, CSF_BANK_RULES  # noqa: E402
 import audit  # noqa: E402
 
-DEFAULT_CSET_PATH = "~/workstuff/cset"
 SQL_SUBPATH = "CSETWebApi/CSETWeb_Api/CSETWebCore.UpgradeLibrary/VersionUpgrader/SQL"
 CSF_GEN_FILE_ID = 692
 CSF2_SET_NAME = "NCSF_V2"   # CSET's own CSF 2.0 standard: one question per subcategory
@@ -335,7 +334,7 @@ def freshness(out_path: Path, cset_path: Path, cset_commit: str) -> str:
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--cset-path", default=DEFAULT_CSET_PATH)
+    parser.add_argument("--cset-path", default=CSET_COPY)
     parser.add_argument("--output-dir", default=str(BANK_BUILD))
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--no-pull", action="store_true")
@@ -343,9 +342,9 @@ def main():
 
     cset_path = Path(args.cset_path).expanduser()
     cset_sql = cset_path / SQL_SUBPATH
-    out_path = Path(args.output_dir) / "cset_candidates.json"
+    out_path = Path(args.output_dir) / CSET_CANDIDATES
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    ev = audit.begin(out_path.parent / "audit.jsonl", "extract_cset_candidates",
+    ev = audit.begin(audit.log_in(out_path.parent), "extract_cset_candidates",
                      {"cset_path": str(cset_path), "force": args.force, "no_pull": args.no_pull})
     if not cset_sql.is_dir():
         ev.fail(f"[extract_cset_candidates] ERROR: CSET SQL folder not found: {cset_sql}")
