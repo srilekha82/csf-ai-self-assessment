@@ -433,9 +433,9 @@ class PriorityRules(unittest.TestCase):
         o = self.client().outcome("ID.RA-01")                        # with another failure, inside: Medium
         self.assertEqual((o["priority"], o["target"]), ("Medium", 2))
         self.assertFalse(any(x.startswith("Aims for") for x in o["detail"]))
-        for answers in ({"sector": "healthcare"}, {"certs": ["iso27001"]}, {"supplier_reliance": ["essential_stops"]}):
-            o = self.client(**answers).outcome("ID.RA-01")
-            self.assertEqual((o["priority"], o["target"]), ("Medium", 3), answers)   # the priority does not move
+        for intake in ({"sector": "healthcare"}, {"certs": ["iso27001"]}, {"supplier_reliance": ["essential_stops"]}):
+            o = self.client(**intake).outcome("ID.RA-01")
+            self.assertEqual((o["priority"], o["target"]), ("Medium", 3), intake)   # the priority does not move
             self.assertTrue(o["detail"][-1].startswith("Aims for at least level 3 (done with records) because: "))
             self.assertEqual(o["detail"][-1], o["plain"][-1])
         o = self.client(sector="healthcare", data_sensitivity=["public"]).outcome("ID.IM-01")
