@@ -72,19 +72,19 @@ import openpyxl
 from openpyxl.styles import PatternFill
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (QUESTIONNAIRE_LAYOUT, AI_AREAS, AI_USAGE_RULES, CATEGORY_PROFILES, CSF_CROSSWALKS,  # noqa: E402
+from config import (QUESTIONNAIRE_LAYOUT, AI_AREAS, AI_USAGE_RULES, CATEGORY_PROFILES,  # noqa: E402
                     EXPOSURE_RULES, PROFILE_SHEETS, PROFILE_TEMPLATES, PROFILE_WORDING, REPORT_STYLE, SCORING_RULES,
                     run_file)
 from cells import put_text, run_folder, text  # noqa: E402
 from check_answers import scorable  # noqa: E402
 import answers as A  # noqa: E402
 import audit  # noqa: E402
+import documents as D  # noqa: E402
 import priority as P  # noqa: E402
 from write_questionnaire import points as row_points  # noqa: E402
 
 AREAS = AI_AREAS
 SYSTEMS_SHEET = AI_USAGE_RULES
-CROSSWALKS = CSF_CROSSWALKS
 PROFILES = {"csf": "csf_profile", "ai": "ai_rmf_profile"}   # score.py's profile keys -> config.py's (RUN_FILES)
 SHEETS = {k: QUESTIONNAIRE_LAYOUT["sheets"][k] for k in ("csf", "ai", "external")}
 ROWS = {k: f"{k}_rows" for k in SHEETS}   # RUN_FILES keys (pick_questions.py writes them)
@@ -164,7 +164,6 @@ def named_documents(scored: dict, docs: dict, texts: dict) -> tuple[str, str]:
     ev = scored.get("evidence")
     if not ev:
         return "", ""
-    import documents as D
     line = lambda i: texts["document"].format(id=i, title=docs[i]["title"])   # noqa: E731
     written = [line(i) for i in ev["ids"] if D.is_written(docs[i]["kind"])]
     other = [line(i) for i in ev["ids"] if not D.is_written(docs[i]["kind"])]
@@ -251,9 +250,8 @@ def load_run(run_dir: Path, book: Path) -> dict:
     ai_intake = load(run_file(run_dir, "ai_intake")) or {}
     rows = {k: {r["row_id"]: r for r in (load(run_file(run_dir, f)) or [])} for k, f in ROWS.items()}
     soa_doc = load(run_file(run_dir, "soa_parsed"))
-    crosswalk = {"iso27001": json.loads((CROSSWALKS / "olir_iso27001.json").read_text(encoding="utf-8"))["csf_to_controls"]}
-    crosswalk["pci"] = json.loads((CROSSWALKS / "olir_pcidss.json").read_text(encoding="utf-8"))["csf_to_controls"] \
-        if "pci_dss" in intake.get("certs", []) else None
+    crosswalk = {"iso27001": D.crosswalk("iso27001"),
+                 "pci": D.crosswalk("pci_dss") if "pci_dss" in intake.get("certs", []) else None}
     wb = openpyxl.load_workbook(book)
     inventory = pr["sheet"]
     usages = read_usages(wb, inventory)

@@ -118,13 +118,12 @@ class Levels(unittest.TestCase):
 
 
 class Risen(unittest.TestCase):
-    def test_only_quick_lines_that_reach_high(self):
-        levels = ["Low", "Medium", "High", "Critical"]
+    def test_only_quick_lines_that_leave_the_grouped_priorities(self):
         lines = [{"id": i, "kind": k} for i, k in (("A", "quick"), ("B", "quick"), ("C", "full"), ("D", "quick"))]
         before = {i: {"priority": "Medium"} for i in "ABCD"}
         after = {"A": {"priority": "High", "usages": [{"name": "Model server"}]}, "B": {"priority": "Medium"},
                  "C": {"priority": "Critical"}, "D": {"priority": "Critical", "usages": []}}
-        self.assertEqual(A.risen(lines, before, after, levels),
+        self.assertEqual(A.risen(lines, before, after),
                          [{"id": "A", "priority": "High", "usages": ["Model server"]},
                           {"id": "D", "priority": "Critical", "usages": []}])
 

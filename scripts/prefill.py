@@ -47,9 +47,10 @@ import openpyxl
 from openpyxl.styles import PatternFill
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import CSF_CROSSWALKS, PREFILL_RULES, QUESTIONNAIRE_LAYOUT, QUESTIONNAIRE_TEXT, run_file  # noqa: E402
+from config import PREFILL_RULES, QUESTIONNAIRE_LAYOUT, QUESTIONNAIRE_TEXT, run_file  # noqa: E402
 import audit  # noqa: E402
 from cells import put_text  # noqa: E402
+import documents  # noqa: E402
 from answers import category_of_header  # noqa: E402
 from priority import category_of  # noqa: E402
 
@@ -239,7 +240,7 @@ def main():
     rows = load(rows_path) if soa else None
     wb = openpyxl.load_workbook(book)
     if rows and SHEET in wb.sheetnames and wb[SHEET].sheet_state == "visible":
-        crosswalk = json.loads((CSF_CROSSWALKS / "olir_iso27001.json").read_text(encoding="utf-8"))["csf_to_controls"]
+        crosswalk = documents.crosswalk()
         shade = PatternFill("solid", start_color=SHADING["color"], end_color=SHADING["color"])
         subs = {r["row_id"]: r["subcategories"] for r in rows}
         ws = wb[SHEET]

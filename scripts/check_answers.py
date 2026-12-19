@@ -28,7 +28,8 @@ Problems, on the cells a line is rated on (answers.py: a blank quick line takes 
   - where the level lacks a document or a record: a cited ID of the client's own with no Kind, and text in Evidence
     besides IDs (only IDs count: add it to the Documents sheet as the client's own document and cite its ID);
   - a quick line rated higher than its category without its own cells (raised_line);
-  - a quick line whose priority, with the AI usage sheet, is now High or Critical when it was not from the intake
+  - a quick line whose priority, with the AI usage sheet, is no longer one rated with its category
+    (questionnaire_layout.json row_kinds group_priorities; so High or Critical) though it was from the intake
     (rose; the same method as score.py, which writes priority_scored.json).
   - a Row kind (hidden column) blank or not one of questionnaire_layout.json row_kinds labels, or a quick line whose
     category row (found by category id, wherever it is on the sheet) is missing.
@@ -134,7 +135,7 @@ def check(wb, rose: dict | None = None) -> tuple[int, int, dict]:
 
 
 def rose_lines(run_dir: Path, wb) -> dict:
-    """{row id: problem line} for the quick lines whose priority with the AI usage sheet is High or Critical when it
+    """{row id: problem line} for the quick lines whose priority with the AI usage sheet left group_priorities when it
     was not from the intake (priority_intake.json); {} without that file or a complete intake."""
     before = (json.loads(run_file(run_dir, "priority_intake").read_text(encoding="utf-8"))
               if run_file(run_dir, "priority_intake").is_file() else {}).get("outcomes")
@@ -159,7 +160,7 @@ def rose_lines(run_dir: Path, wb) -> dict:
             was[line["id"]] = {"priority": max((before.get(s, {}).get("priority", levels[0]) for s in subs[line["id"]]),
                                                key=levels.index)}
     out = {}
-    for r in A.risen(lines, was, after, levels):
+    for r in A.risen(lines, was, after):
         because = (PROBLEMS["rose_because"]["usage"].format(usages=", ".join(r["usages"])) if r["usages"]
                    else PROBLEMS["rose_because"]["rules"])
         out[r["id"]] = PROBLEMS["rose"].format(id=r["id"], priority=r["priority"], because=because)
@@ -172,29 +173,22 @@ def check_usage(wb, ai_intake: dict) -> list[str]:
     if ai_intake.get("ai_in_use") != when:
         return []
     inv, texts = ai_usage_sheet(AI_USAGE_RULES), TEXT["usage"]
-    title = inv["sheet"]
-    if title not in wb.sheetnames or wb[title].sheet_state != "visible":
+    if inv["sheet"] not in wb.sheetnames or wb[inv["sheet"]].sheet_state != "visible":
         return []
-    ws = wb[title]
-    cols = [c.value for c in next(ws.iter_rows(min_row=HEADER_ROW, max_row=HEADER_ROW))]
-    name_col = inv["usage_column"]
-    rows = [dict(zip(cols, values)) for values in ws.iter_rows(min_row=HEADER_ROW + 1, values_only=True)]
-    rows = [r for r in rows if text(r.get(name_col)) and not text(r.get(name_col)).startswith("Example")]
-    if not rows:
+    usages = A.read_usages(wb, inv)            # starter rows left without a name, and the example, are not usages
+    if not usages:
         return [texts["empty"]]
-    out, seen = [], set()
+    out, seen = [], {u["area"] for u in usages if u["area"]}
     lists = {inv["area_column"]: list(inv["areas"].values()), inv["assets_column"]: list(inv["assets"]),
              **inv["criticality"]}
-    for r in rows:
-        name = text(r[name_col])
-        area = text(r.get(inv["area_column"]))
-        seen |= {a for a, label in inv["areas"].items() if label == area}
-        if not area:
+    for u in usages:
+        name, r = u["name"], u["answers"]
+        if not r.get(inv["area_column"]):
             out.append(texts["no_area"].format(name=name))
-        blank = [h for h in inv["criticality"] if not text(r.get(h))]
+        blank = [h for h in inv["criticality"] if not r.get(h)]
         if blank:
             out.append(texts["blank"].format(name=name, columns=", ".join(blank)))
-        bad = [h for h, values in lists.items() if text(r.get(h)) and text(r.get(h)) not in values]
+        bad = [h for h, values in lists.items() if r.get(h) and r.get(h) not in values]
         if bad:
             out.append(texts["invalid"].format(name=name, columns=", ".join(bad)))
     gaps = [a for a in inv["areas"] if a in ai_intake.get("ai_areas", []) and a not in seen]

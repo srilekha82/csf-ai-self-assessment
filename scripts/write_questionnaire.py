@@ -59,7 +59,7 @@ from openpyxl.utils import get_column_letter
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (AI_AREA_LABELS, AI_AREAS, AI_CORE, AI_FUNCTION_ORDER, AI_USAGE_RULES, CERT_LABELS,  # noqa: E402
                     CSF_CORE, CSF_FUNCTION_ORDER, PREFILL_RULES, QUESTIONNAIRE_LAYOUT, QUESTIONNAIRE_TEMPLATE,
-                    QUESTIONNAIRE_TEXT, SECTOR_LABELS, SUGGESTED_TEAMS, ai_usage_sheet, run_file)
+                    QUESTIONNAIRE_TEXT, SCORING_RULES, SECTOR_LABELS, SUGGESTED_TEAMS, ai_usage_sheet, run_file)
 from priority import category_of  # noqa: E402
 import audit  # noqa: E402
 import documents  # noqa: E402
@@ -74,7 +74,7 @@ KINDS = LAYOUT["row_kinds"]
 KIND_LABEL = KINDS["labels"]
 README_SHEET, RUN_SHEET = LAYOUT["readme_sheet"], LAYOUT["run_sheet"]
 WRAP = Alignment(wrap_text=True, vertical="top")
-PRIORITY_ORDER = ["Low", "Medium", "High", "Critical"]
+PRIORITY_ORDER = json.loads(SCORING_RULES.read_text(encoding="utf-8"))["priority_levels"]   # lowest first
 
 
 def headers(framework: str) -> list[str]:

@@ -237,17 +237,17 @@ def read_usages(wb, inventory: dict) -> list[dict]:
     return out
 
 
-def risen(lines: list[dict], before: dict, after: dict, levels: list[str]) -> list[dict]:
-    """The lines rated with their category (a quick line, or a category row's lines) whose priority after the AI usage
-    sheet (after: {subcategory: outcome}) is High or Critical when it was not from the intake (before:
-    priority_intake.json outcomes): [{id, priority, usages (names)}]."""
-    high = set(levels[levels.index("High"):])
+def risen(lines: list[dict], before: dict, after: dict) -> list[dict]:
+    """The quick lines whose priority after the AI usage sheet (after: {row id: outcome}) is no longer one that is
+    rated with its category (row_kinds group_priorities: Low, Medium), though it was from the intake (before:
+    priority_intake.json outcomes): [{id, priority, usages (names)}]. Such a line would be asked on its own now."""
+    grouped = set(LAYOUT["row_kinds"]["group_priorities"])
     out = []
     for line in lines:
         if line["kind"] != "quick":
             continue
         sid = line["id"]
         o, was = after.get(sid), (before.get(sid) or {}).get("priority")
-        if o and o["priority"] in high and was not in high:
+        if o and o["priority"] not in grouped and (was is None or was in grouped):
             out.append({"id": sid, "priority": o["priority"], "usages": [u["name"] for u in o.get("usages", [])]})
     return out
