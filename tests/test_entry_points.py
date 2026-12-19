@@ -2,6 +2,7 @@
 their job end to end in a temp folder. The other unit tests call functions directly, so they miss a command line that
 breaks at start-up (a wrong module name, a file read on import). Everything is written to temp folders."""
 
+import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import json
 import subprocess
 import sys

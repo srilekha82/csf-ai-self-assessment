@@ -3,6 +3,7 @@
 sheet_io.py: spreadsheet <-> JSON for the sheets in data/common/sheet_specs.json. Everything is written to a temp dir;
 the committed ai_areas.xlsx and ai_areas.json are read only."""
 
+import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import json
 import shutil
 import sys
@@ -14,7 +15,7 @@ import openpyxl
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-import ai_fixture  # noqa: E402,F401  (the frozen AI data: tests/fixtures/ai/)
+import ai_fixture  # noqa: E402,F401  (the frozen questionnaire template: tests/fixtures/ai/)
 import sheet_io as S  # noqa: E402
 from config import AI_AREAS, AI_AREAS_XLSX  # noqa: E402
 

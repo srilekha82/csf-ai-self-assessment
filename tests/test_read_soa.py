@@ -3,6 +3,7 @@ CSV, Word tables; ids Excel stored as numbers, values it does not understand, an
 prefill, never a guess). Each test writes its own SoA into a temp folder; tests/fixtures/sample_soa.xlsx is a common
 layout kept as a file."""
 
+import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import json
 import subprocess
 import sys

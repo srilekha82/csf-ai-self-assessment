@@ -1,0 +1,265 @@
+{
+  "description": "Rules for the Stage 2 prefill from the client's ISO 27001 SoA (read_soa.py, prefill.py). soa: the SoA template's sheet and columns, and the header names and words other SoAs are read by. columns: the only columns the prefill writes on the question sheets: the SoA's lines in the Note, its owners in Who does it, and in Evidence the Document IDs of the SoA's documents; on CSF full rows and category headers only (a header gets the controls of its quick lines; quick lines and short rows get nothing), blank cells only, never Status. documents: the SoA's evidence documents are seeded on the Documents sheet (data/common/questionnaire_layout.json documents), each on a new line with the next own ID, its title in the client's title column and have_it (an id of questionnaire_layout.json documents.have_it) in Have it?, its Kind left blank for the person to pick (the SoA does not say it); a document the SoA names twice is seeded once. shading: light blue for what is taken from the SoA, and the Read me line. csf: the wording of a CSF row's SoA lines; the controls with status collapse_status share one line (collapsed_line). soa_texts: every word read_soa.py writes (the names of the tables, how a file was read, why a row was skipped, and soa_read_note.md). prefill_note: the words of prefill_note.md.",
+  "soa": {
+    "sheet": "Statement of Applicability",
+    "header_row": 2,
+    "instructions": "One row per ISO 27001:2022 Annex A control. Fill Applicable and Implementation status; add how it is implemented, the owner and the evidence where you can. Leave a row blank if you do not know.",
+    "columns": {
+      "control": "Control",
+      "applicable": "Applicable",
+      "reason": "Reason (inclusion or exclusion)",
+      "status": "Implementation status",
+      "how": "How it is implemented",
+      "owner": "Owner",
+      "evidence": "Evidence"
+    },
+    "column_notes": {
+      "Control": "The ISO 27001:2022 Annex A control, e.g. A.5.15. Written with 'A.' so Excel keeps it as text.",
+      "Applicable": "Yes if the control applies to you, No if it is excluded.",
+      "Reason (inclusion or exclusion)": "Why the control is included, or why it is excluded.",
+      "Implementation status": "Implemented, Partial, Planned or Not implemented.",
+      "How it is implemented": "What is done in practice, in a sentence or two.",
+      "Owner": "The team or role that owns the control.",
+      "Evidence": "The document or record that shows it, e.g. the access control policy, the quarterly access review."
+    },
+    "applicable_values": [
+      "Yes",
+      "No"
+    ],
+    "status_values": [
+      "Implemented",
+      "Partial",
+      "Planned",
+      "Not implemented"
+    ],
+    "header_synonyms": {
+      "control": [
+        "control",
+        "control id",
+        "control no",
+        "control no.",
+        "control number",
+        "control ref",
+        "ref",
+        "reference",
+        "annex a control",
+        "annex a",
+        "id",
+        "clause"
+      ],
+      "applicable": [
+        "applicable",
+        "applicability",
+        "applicable?",
+        "included",
+        "selected",
+        "in scope",
+        "applicable (yes/no)"
+      ],
+      "reason": [
+        "reason (inclusion or exclusion)",
+        "reason",
+        "justification",
+        "justification for inclusion",
+        "justification for exclusion",
+        "exclusion reason",
+        "reason for exclusion",
+        "reason for inclusion/exclusion",
+        "rationale"
+      ],
+      "status": [
+        "implementation status",
+        "status",
+        "implemented",
+        "implemented?",
+        "implementation",
+        "state"
+      ],
+      "how": [
+        "how it is implemented",
+        "implementation details",
+        "implementation description",
+        "description of implementation",
+        "description",
+        "details",
+        "how implemented",
+        "comments"
+      ],
+      "owner": [
+        "owner",
+        "control owner",
+        "responsible",
+        "responsibility",
+        "accountable"
+      ],
+      "evidence": [
+        "evidence",
+        "evidence / reference",
+        "evidence reference",
+        "reference documents",
+        "documents",
+        "supporting documents",
+        "supporting evidence"
+      ]
+    },
+    "yes_words": [
+      "yes",
+      "y",
+      "applicable",
+      "included",
+      "true",
+      "selected",
+      "in scope",
+      "x",
+      "✓",
+      "✔"
+    ],
+    "no_words": [
+      "no",
+      "n",
+      "not applicable",
+      "excluded",
+      "false",
+      "n/a",
+      "na",
+      "out of scope"
+    ],
+    "status_words": {
+      "Implemented": [
+        "implemented",
+        "fully implemented",
+        "in place",
+        "done",
+        "complete",
+        "completed",
+        "yes",
+        "x",
+        "✓",
+        "✔"
+      ],
+      "Partial": [
+        "partial",
+        "partially implemented",
+        "partially",
+        "in progress",
+        "ongoing"
+      ],
+      "Planned": [
+        "planned",
+        "to do",
+        "scheduled",
+        "not started"
+      ],
+      "Not implemented": [
+        "not implemented",
+        "no",
+        "missing",
+        "none"
+      ]
+    },
+    "status_order": [
+      "Not implemented",
+      "Planned",
+      "Partial",
+      "Implemented"
+    ],
+    "tick_columns": {
+      "excluded": [
+        "applicable",
+        "No"
+      ],
+      "not applicable": [
+        "applicable",
+        "No"
+      ],
+      "not selected": [
+        "applicable",
+        "No"
+      ],
+      "partial": [
+        "status",
+        "Partial"
+      ],
+      "partially implemented": [
+        "status",
+        "Partial"
+      ],
+      "planned": [
+        "status",
+        "Planned"
+      ],
+      "not implemented": [
+        "status",
+        "Not implemented"
+      ]
+    },
+    "tick_words": [
+      "x",
+      "✓",
+      "✔",
+      "yes",
+      "y",
+      "true",
+      "1"
+    ]
+  },
+  "shading": {"color": "DDEBF7",
+              "readme_note": "Light blue cells on the CSF sheet and the Documents sheet were filled in advance from your Statement of Applicability (SoA): check and correct them. Status is always yours to pick."},
+  "columns": {"note": "Note", "who": "Who does it (team)", "evidence": "Evidence (document IDs)"},
+  "documents": {"rows": ["full", "header"], "have_it": "yes"},
+  "csf": {
+    "line": "{control} ({status}): {how}",
+    "line_no_how": "{control} ({status})",
+    "not_applicable": "not applicable",
+    "status_unclear": "status not clear in your SoA: {raw}",
+    "applicability_unclear": "applicability not clear in your SoA: {raw}",
+    "collapse_status": "Implemented",
+    "collapsed_line": "{controls} ({status})",
+    "clause_only": "Covered by your ISO 27001 certification (clauses 4 to 10), not by an Annex A control in your SoA: say how you do it and name the evidence."
+  },
+  "soa_texts": {
+    "tables": {"sheet": "sheet '{title}'", "csv": "the CSV file", "word": "Word table {n}"},
+    "our_template": "our SoA template",
+    "another_layout": "another layout",
+    "layout": "{table}, header row {row}, columns: {columns}",
+    "layout_column": "{field} = '{header}'",
+    "layout_tick": "tick '{header}'",
+    "row": "{table} row {row}",
+    "skipped": "{where}: {problem}",
+    "number_two_controls": "{value} is a number in Excel: it could be {text} or {text}0",
+    "not_a_control": "{value}: not an ISO 27001:2022 control",
+    "listed_twice": "{where}: {control} listed twice; the first is kept",
+    "format_not_read": "{suffix} is not read: only {formats} (a PDF: copy its table into our SoA template)",
+    "no_extension": "no extension",
+    "cannot_open": "could not open it ({error})",
+    "no_header": "no table has a header row with a control column and an applicability, status or tick column (the names are in data/common/prefill_rules.json header_synonyms and tick_columns)",
+    "no_control": "{layouts}: no row had an ISO 27001:2022 control filled in",
+    "note": {
+      "title": "# SoA read: {file}",
+      "not_read": "**Not read: no SoA prefill.** {layout}",
+      "read_as": "Read as: {layout}.",
+      "controls": "- Controls read: {count}",
+      "applicable": "- Applicable: yes {yes}, no {no}, not given or unclear {unclear}",
+      "status": "- Status: {counts}, not given or unclear {unclear}",
+      "status_count": "{status} {count}",
+      "details": "- With how it is implemented: {how}; with an owner: {owner}; with evidence: {evidence}",
+      "missing": "- Annex A controls not in the SoA or not filled in ({count}): {controls}",
+      "none": "none",
+      "unclear": "Values not understood (stored as unknown, with the SoA's words):",
+      "unclear_row": "- {where} {control}: {values}",
+      "unclear_value": "{field} '{raw}'",
+      "skipped": "Rows skipped:",
+      "item": "- {text}"
+    }
+  },
+  "prefill_note": {
+    "title": "# Prefill note",
+    "no_soa": "No SoA was read (read_soa.py), so nothing was prefilled. The Suggested team column is on every row of the questionnaire.",
+    "intro": "Each cell listed below was blank and now holds text from {source}, shaded light blue: check it. Status was not touched. Note, Who and Evidence are the columns Note, Who does it and Evidence; the documents the SoA names are on the Documents sheet, with IDs starting {own_prefix}, and Evidence names them.",
+    "filled": "## {sheet}: {count} rows prefilled",
+    "filled_row": "- {row}: {columns} (from {sources})",
+    "left": "## Cells left as they were (they already had text): {count}",
+    "left_row": "- {row}: {column}",
+    "unmapped": "## SoA controls on no row of this questionnaire: {count}"
+  }
+}

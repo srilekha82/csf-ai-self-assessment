@@ -3,6 +3,7 @@ The dependency tree: dependencies.py (the checks, expansion, cycles) and record_
 accept). Every file is written to a temp dir; the real tree and sheet are never touched.
 """
 
+import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import contextlib
 import io
 import json
@@ -20,7 +21,7 @@ import dependencies as D  # noqa: E402
 import record_dependencies as R  # noqa: E402
 import sheet_io  # noqa: E402
 
-RULES = json.loads((ROOT / "tests/fixtures/sample_run/rules/roadmap_rules.json").read_text(encoding="utf-8"))["dependency_rules"]
+RULES = json.loads(config.ROADMAP_RULES.read_text(encoding="utf-8"))["dependency_rules"]   # the frozen copy
 
 
 def link(pre, dep, framework="csf", kind="dependency", strength="order", basis="own_judgement", **extra):
@@ -79,13 +80,11 @@ class RecordAndAccept(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         t = Path(tmp.name)
         saved = {k: getattr(config, k) for k in ("DEPENDENCIES", "DEPENDENCIES_DRAFT", "DEPENDENCIES_XLSX",
-                                                 "DEPENDENCY_BUILD", "DEPENDENCY_LOG", "DEPENDENCY_WORK",
-                                                 "ROADMAP_RULES")}
+                                                 "DEPENDENCY_BUILD", "DEPENDENCY_LOG", "DEPENDENCY_WORK")}
         self.addCleanup(lambda: [setattr(config, k, v) for k, v in saved.items()])
         config.DEPENDENCIES, config.DEPENDENCIES_DRAFT = t / "dependencies.json", t / "authoring" / "draft.json"
         config.DEPENDENCIES_XLSX, config.DEPENDENCY_BUILD = t / "authoring" / "dependencies.xlsx", t / "build"
         config.DEPENDENCY_LOG, config.DEPENDENCY_WORK = t / "build" / "judgement_log", t / "build" / "work"
-        config.ROADMAP_RULES = ROOT / "tests/fixtures/sample_run/rules/roadmap_rules.json"
         old_log = R.LOG
         R.LOG = t / "build" / "audit.jsonl"
         self.addCleanup(lambda: setattr(R, "LOG", old_log))

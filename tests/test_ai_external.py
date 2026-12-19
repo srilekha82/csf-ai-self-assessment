@@ -2,8 +2,9 @@
 
 The External AI bank (scripts/ai_external.py): recording questions, assembling verdicts, the review sheet, completeness
 and the writer's input. The bank is redirected to a temp dir; the CSF outcomes are the real (read-only) reference file,
-and the subcategories External AI covers come from the frozen question rules (tests/fixtures/ai/)."""
+and the subcategories External AI covers come from the frozen question rules (tests/fixtures/rules/ai/)."""
 
+import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import argparse
 import json
 import sys
@@ -13,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-import ai_fixture  # noqa: E402,F401  (the frozen AI data: tests/fixtures/ai/)
+import ai_fixture  # noqa: E402,F401  (the frozen questionnaire template: tests/fixtures/ai/)
 import ai_external as X  # noqa: E402
 import pick_questions as PQ  # noqa: E402
 import prepare_ai_bank as P  # noqa: E402

@@ -4,6 +4,7 @@ priority_intake.py on the sample run's intake (tests/fixtures/sample_run/), with
 outcome's priority, target and simple line from the intake alone; a second run keeps the file; a changed intake writes
 it again; a missing intake is refused."""
 
+import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import contextlib
 import io
 import json
@@ -15,20 +16,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-import priority  # noqa: E402
 import priority_intake  # noqa: E402
 
 SAMPLE = ROOT / "tests" / "fixtures" / "sample_run"
-RULES = SAMPLE / "rules"
 RUN = "Sample_2026-12-09"
 
 
 class PriorityIntake(unittest.TestCase):
     def setUp(self):
-        priority.SCORING_RULES, priority.PROFILE_WORDING = RULES / "scoring_rules.json", RULES / "profile_sheets.json"
-        priority.EXPOSURE_RULES = RULES / "exposure_rules.json"
-        priority.CATEGORY_PROFILES = {"csf": RULES / "csf_category_profiles.json",
-                                      "ai_rmf": RULES / "ai_category_profiles.json"}
         self.tmp = Path(tempfile.mkdtemp())
         self.run_dir = self.tmp / RUN
         self.run_dir.mkdir()

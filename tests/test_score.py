@@ -6,9 +6,10 @@ row's priority and target must equal the ones worked out by hand from the scorin
 lowered, a finance client with PCI DSS, an AI RMF row and an External AI row not applicable, a prompt above an answer,
 an example AI usage, a workbook from another run or with a blank Status, an intake from an older version, the refusal
 without the filled workbook, a rerun that replaces only the drafts; the AI usage sheet; priority.py's rules one by one;
-and prefill.py saving what it wrote (prefill_cells.json). score.py and priority.py read the frozen rules of
-tests/fixtures/sample_run/rules/ and the frozen AI files (tests/fixtures/ai/); run folders are copied to a temp dir."""
+and prefill.py saving what it wrote (prefill_cells.json). score.py and priority.py read the frozen rule
+files (tests/fixtures/rules/, tests/frozen_rules.py); run folders are copied to a temp dir."""
 
+import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import contextlib
 import io
 import json
@@ -24,16 +25,11 @@ import openpyxl
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
-import ai_fixture  # noqa: E402,F401  (the frozen AI mapping: tests/fixtures/ai/)
-import answers  # noqa: E402
 import config  # noqa: E402
-import documents  # noqa: E402
 import priority  # noqa: E402
 import score  # noqa: E402
 
 SAMPLE = ROOT / "tests" / "fixtures" / "sample_run"
-RULES = SAMPLE / "rules"
-AI = ai_fixture.FIXTURE  # the one frozen copy of the AI rules and labels
 RUN = "Sample_2026-12-09"
 CSF_FINAL, AI_FINAL = "csf_profile_Sample_self_rated.xlsx", "ai_rmf_profile_Sample_self_rated.xlsx"
 CSF_DRAFT, AI_DRAFT = "csf_profile_Sample_self_rated_draft.xlsx", "ai_rmf_profile_Sample_self_rated_draft.xlsx"
@@ -63,20 +59,6 @@ SAMPLE_PRIORITIES = {
 }
 
 
-def frozen():
-    """Point score.py and priority.py at the frozen rules."""
-    score.SCORING_RULES, score.REPORT_STYLE = RULES / "scoring_rules.json", RULES / "report_style.json"
-    score.SYSTEMS_SHEET = AI / "ai_usage_rules.json"
-    score.PROFILE_WORDING, score.EXPOSURE_RULES = RULES / "profile_sheets.json", RULES / "exposure_rules.json"
-    priority.SCORING_RULES, priority.PROFILE_WORDING = RULES / "scoring_rules.json", RULES / "profile_sheets.json"
-    priority.EXPOSURE_RULES, priority.AI_USAGE_RULES = RULES / "exposure_rules.json", AI / "ai_usage_rules.json"
-    priority.CATEGORY_PROFILES = score.CATEGORY_PROFILES = {"csf": RULES / "csf_category_profiles.json",
-                                                            "ai_rmf": RULES / "ai_category_profiles.json"}
-    answers.SCORING_RULES = RULES / "scoring_rules.json"
-    documents.DOCUMENT_CATALOGUE = RULES / "document_catalogue.json"
-    documents.catalogue.cache_clear()
-
-
 def cells(path: Path) -> dict:
     """{(sheet, cell): (value, fill colour or None)} of every cell of a workbook."""
     out = {}
@@ -101,7 +83,6 @@ def run_score(*args) -> tuple[int, str]:
 
 class SampleRun(unittest.TestCase):
     def setUp(self):
-        frozen()
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.run_dir = Path(tmp.name) / RUN
@@ -289,12 +270,11 @@ class AIUsageSheet(unittest.TestCase):
     the intake's), the Notes and profile data name the usages that set the limit, and no usage listed."""
 
     def setUp(self):
-        frozen()
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.run_dir = Path(tmp.name) / RUN
         shutil.copytree(SAMPLE / RUN, self.run_dir)
-        self.inv = config.ai_usage_sheet(AI / "ai_usage_rules.json")
+        self.inv = config.ai_usage_sheet(config.AI_USAGE_RULES)
 
     def usages(self, *rows):
         """Replace the AI usage sheet's rows with these ({column: value})."""
@@ -390,7 +370,6 @@ class PriorityRules(unittest.TestCase):
             "ai_in_use": "none"}
 
     def setUp(self):
-        frozen()
         self.rules = priority.load()
 
     def client(self, usages=(), **answers):

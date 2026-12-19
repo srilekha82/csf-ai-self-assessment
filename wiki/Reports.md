@@ -125,8 +125,8 @@ Each lists up to `max_listed` (`report_pages.json`) ids, then "and n more".
 Phases, the first phase per priority and the dependency rules are in `data/common/roadmap_rules.json`; the phase
 labels, the number of top gaps, the dominance warning, the detail columns and every wording on the pages in
 `data/common/report_pages.json`; the profile columns in `data/common/profile_sheets.json` `columns` (one copy, for
-scoring and the reports); colours, fonts and the heatmap shades in `data/common/report_style.json`; the page layouts in `templates/report/`. The tests read a frozen copy of the rules
-(`tests/fixtures/sample_run/rules/`, with a small dependency tree), so tuning the real files does not break them.
+scoring and the reports); colours, fonts and the heatmap shades in `data/common/report_style.json`; the page layouts in `templates/report/`. The tests read frozen copies of the rules
+(`tests/fixtures/rules/`, with a small dependency tree), so tuning the real files does not break them.
 The tree itself is changed only through review ([Roadmap dependencies](Roadmap-dependencies.md)).
 
 ## Run it

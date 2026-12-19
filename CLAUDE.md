@@ -12,8 +12,9 @@ user, report the scripts' summary lines; do not read the client's intake, SoA or
 ## Running
 - Always use the venv: `.venv/bin/python ./scripts/<script>.py` (create: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`). Run from the repo root.
 - Unit tests (every change; they must pass): `.venv/bin/python -m unittest discover -s tests` (`test_*.py`; their own
-  inputs, stores redirected to a temp dir; keep it that way). The AI tests read a frozen copy of the AI rules, areas
-  and mapping (`tests/fixtures/ai/`, set up by `tests/ai_fixture.py`), so changing the real data does not break them.
+  inputs, stores redirected to a temp dir; keep it that way). They read frozen copies of the rule files, so changing
+  the real data does not break them: every rule and decision file, in `tests/fixtures/rules/` (laid out like
+  `data/`; every test module imports `tests/frozen_rules.py` first; it covers the scripts the tests start too).
 - Data checks (the committed banks and data files; at the end-to-end run, after a rebuild):
   `.venv/bin/python -m unittest discover -s tests -p "check_*.py"`.
 
