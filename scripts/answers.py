@@ -1,0 +1,235 @@
+"""
+The filled questionnaire as the answer check and scoring read it: each line with its row kind, the cells it is rated
+on, and what its level needs that it lacks.
+
+Why:       check_answers.py lists what to complete and score.py lowers a level by the same rules; reading them in one
+           place keeps the two in step. A quick line left blank takes its category's answer, and the evidence rules
+           apply to the cells a line is rated on ("going down is free, going up must be shown").
+Called by: check_answers.py, score.py
+Input:     the workbook (its question sheets, Documents and AI usage sheets); data/common/questionnaire_layout.json
+           (columns, row kinds, drop-downs, Documents sheet); data/common/scoring_rules.json (effective_cells,
+           evidence_lowering); data/common/document_catalogue.json (documents.py: what kind each ID is)
+Output:    none (functions)
+
+Effective cells (scoring_rules.json effective_cells): a quick line with no Status takes its category row's Status,
+Done by, How often, Who, Evidence and Note. A quick line rated the same as its category or lower takes the category's
+cells for the ones it leaves blank. A quick line rated higher (raised_takes_none) takes none: it has to show its own.
+A quick line under a Not applicable category row is Not applicable unless it says otherwise.
+
+Level checks (evidence_lowering), each from its from_level, a failing one keeping the level below it:
+  no_process   Done by and How often, and on a full or External AI row (points_on) What you do;
+  no_evidence  a written document (policy, procedure or plan) by ID, held (Have it? Yes or Partly: an ID marked No
+               does not count; a blank Have it? counts, since naming it in Evidence says it is held), or any text
+               besides IDs (free_text_counts: a statement, as before IDs; a document of the client's own whose Kind
+               is blank counts the same way);
+  no_record    the same for a record;
+  soa_only     Evidence not only what the prefill took from the SoA (score.py passes it);
+  no_owner     Who does it;
+  no_schedule  How often not "No set schedule".
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from config import QUESTIONNAIRE_LAYOUT, SCORING_RULES  # noqa: E402
+from cells import text  # noqa: E402
+import documents  # noqa: E402
+
+LAYOUT = QUESTIONNAIRE_LAYOUT
+COL = LAYOUT["columns"]
+HEADER_ROW = LAYOUT["header_row"]
+NA = LAYOUT["not_applicable"]
+KIND_OF = {label: k for k, label in LAYOUT["row_kinds"]["labels"].items()}
+REQUIRED = {*LAYOUT["row_kinds"]["required"], "external"}
+DOC = LAYOUT["documents"]
+CELL_HEADERS = {"status": COL["status"], "done_by": COL["done_by"], "how_often": COL["how_often"], "who": COL["who"],
+                "evidence": COL["evidence"], "note": COL["note"], "what_you_do": COL["what_you_do"]}
+POINT = re.compile(r"^(?:Ex(\d+):|(\d+)\. )")
+
+
+def header_of(ws) -> list:
+    """The header row's values (also on a workbook opened read-only)."""
+    return list(next(ws.iter_rows(min_row=HEADER_ROW, max_row=HEADER_ROW, values_only=True)))
+
+
+def rules() -> dict:
+    return json.loads(SCORING_RULES.read_text(encoding="utf-8"))
+
+
+def level(status: str) -> int | None:
+    """'3 Done with records (...)' -> 3; Not applicable, blank or anything else -> None."""
+    m = re.match(r"^([0-4])\b", status or "")
+    return int(m.group(1)) if m else None
+
+
+def point_count(cover) -> int:
+    """The numbered points in 'Cover in your answer': NIST's 'Ex1: ...' lines on the CSF sheet, '1. ...' elsewhere."""
+    return sum(1 for line in text(cover).splitlines() if POINT.match(line.strip()))
+
+
+def read_lines(wb, title: str) -> list[dict]:
+    """The lines of a shown question sheet, in order: {id, kind (full, header, quick, short, external), values (the
+    row by header), cells (the client's cells by key), points (how many), header (a quick line's category row)}."""
+    if title not in wb.sheetnames or wb[title].sheet_state != "visible":
+        return []
+    ws = wb[title]
+    cols = header_of(ws)
+    out, header = [], None
+    for values in ws.iter_rows(min_row=HEADER_ROW + 1, values_only=True):
+        row = dict(zip(cols, values))
+        rid = text(row.get("Subcategory"))
+        if not rid:
+            continue
+        kind = KIND_OF.get(text(row.get(COL["kind"])), "full")
+        line = {"id": rid, "kind": kind, "values": row, "points": point_count(row.get("Cover in your answer")),
+                "cells": {k: text(row.get(h)) for k, h in CELL_HEADERS.items()}, "header": None}
+        if kind == "header":
+            header = line
+        elif kind == "quick":
+            line["header"] = header
+        else:
+            header = None
+        out.append(line)
+    return out
+
+
+def effective(line: dict, scoring: dict | None = None) -> tuple[dict, str]:
+    """(the cells the line is rated on, how: "own" or "with_category"). Only a quick line can take its category's."""
+    own = line["cells"]
+    header = line.get("header")
+    if line["kind"] != "quick" or header is None:
+        return own, "own"
+    keys = (scoring or rules())["effective_cells"]["cells"]
+    theirs = header["cells"]
+    if not own["status"]:
+        return {**own, **{k: theirs[k] for k in keys}}, "with_category"
+    if raised(line):
+        return own, "own"
+    return {**own, **{k: own[k] or theirs[k] for k in keys}}, "own"
+
+
+def raised(line: dict) -> bool:
+    """A quick line rated higher than its category row (going up must be shown)."""
+    header = line.get("header")
+    if line["kind"] != "quick" or header is None or not line["cells"]["status"]:
+        return False
+    mine, theirs = level(line["cells"]["status"]), level(header["cells"]["status"])
+    if mine is None:
+        return False
+    if theirs is None:
+        return header["cells"]["status"] == NA      # a level under a Not applicable category
+    return mine > theirs
+
+
+def documents_sheet(wb) -> dict:
+    """{Document ID: {kind (policy, procedure, plan, record or None), have (yes, partly, no or None), title}} from the
+    Documents sheet; a catalogue ID keeps its catalogue kind when the sheet's Kind is blank."""
+    title = LAYOUT["sheets"]["documents"]
+    if title not in wb.sheetnames:
+        return {}
+    ws = wb[title]
+    cols = header_of(ws)
+    kinds = {v: k for k, v in DOC["kinds"].items()}
+    have = {v: k for k, v in DOC["have_it"].items()}
+    catalogue = {e["id"]: e["kind"] for e in documents.entries()}
+    out = {}
+    for values in ws.iter_rows(min_row=HEADER_ROW + 1, values_only=True):
+        row = dict(zip(cols, values))
+        doc_id = text(row.get(DOC["columns"][0])).upper()
+        if not doc_id:
+            continue
+        out[doc_id] = {"kind": kinds.get(text(row.get(DOC["columns"][2]))) or catalogue.get(doc_id),
+                       "have": have.get(text(row.get(DOC["columns"][3]))),
+                       "title": text(row.get(DOC["columns"][4])) or text(row.get(DOC["columns"][1]))}
+    return out
+
+
+def evidence(value: str, docs: dict) -> dict:
+    """What an Evidence cell shows: {written, record (bool: one counts), free_text, unknown (IDs not on the Documents
+    sheet), not_held (IDs marked No), ids (the ones that count)}."""
+    ids = documents.ids_in(value)
+    rest = documents.ID_IN_TEXT.sub("", text(value).upper())
+    free = bool(re.search(r"[A-Z0-9]", rest))
+    unknown = [i for i in ids if i not in docs]
+    not_held = [i for i in ids if i in docs and docs[i]["have"] == "no"]
+    held = [i for i in ids if i in docs and docs[i]["have"] != "no"]
+    kinds = [docs[i]["kind"] for i in held]
+    unsure = any(k is None for k in kinds)        # a document of the client's own with no Kind: as free text
+    return {"written": any(documents.is_written(k) for k in kinds) or free or unsure,
+            "record": any(documents.is_record(k) for k in kinds) or free or unsure,
+            "free_text": free, "unknown": unknown, "not_held": not_held, "ids": held}
+
+
+def bad_points(value: str, points: int) -> bool:
+    """What you do is not 'All' and not only point numbers of this row."""
+    value = text(value)
+    if not value or value.strip().lower() == LAYOUT["what_you_do_all"].lower():
+        return False
+    parts = [p for p in re.split(r"[,;\s]+|\band\b", value) if p]
+    return not parts or any(not p.isdigit() or not 1 <= int(p) <= points for p in parts)
+
+
+def check(line: dict, cells: dict, docs: dict, scoring: dict | None = None, soa_evidence: str = "") -> dict:
+    """The line's level on its effective cells: {na, claimed, level, fails (the evidence_lowering checks that lowered
+    it), missing (every check it fails, whatever the level), evidence (evidence())}. claimed is None for a blank or
+    invalid Status."""
+    scoring = scoring or rules()
+    status = cells["status"]
+    if status == NA:
+        return {"na": True, "claimed": None, "level": None, "fails": [], "missing": [], "evidence": None}
+    claimed = level(status) if status in LAYOUT["status_values"] else None
+    ev = evidence(cells["evidence"], docs)
+    checks = scoring["evidence_lowering"]
+    points_on = line["kind"] in checks["no_process"]["points_on"] and line["points"] > 0
+    failed = {
+        "no_process": any(not cells[k] for k in checks["no_process"]["needs"]) or (points_on and not cells["what_you_do"]),
+        "no_evidence": not ev["written"],
+        "no_record": not ev["record"],
+        "soa_only": bool(cells["evidence"]) and cells["evidence"] == text(soa_evidence),
+        "no_owner": not cells["who"],
+        "no_schedule": cells["how_often"] == LAYOUT["how_often"][checks["no_schedule"]["how_often"]],
+    }
+    missing = [k for k, f in failed.items() if f and claimed is not None and claimed >= checks[k]["from_level"]]
+    if claimed is None:
+        return {"na": False, "claimed": None, "level": None, "fails": [], "missing": missing, "evidence": ev}
+    fails = list(missing)
+    lvl = min([claimed] + [checks[k]["from_level"] - 1 for k in fails])
+    return {"na": False, "claimed": claimed, "level": lvl, "fails": fails, "missing": missing, "evidence": ev}
+
+
+def read_usages(wb, inventory: dict) -> list[dict]:
+    """The AI usage sheet as priority.py takes it: one usage per row, {name, area (its AI area id), answers (each
+    column's value as written)}. A row with no name (a starter row left as it was), or a name starting with
+    "Example", is skipped."""
+    if inventory["sheet"] not in wb.sheetnames:
+        return []
+    ws = wb[inventory["sheet"]]
+    cols = header_of(ws)
+    area_of = {label: a for a, label in inventory["areas"].items()}
+    out = []
+    for values in ws.iter_rows(min_row=HEADER_ROW + 1, values_only=True):
+        row = dict(zip(cols, values))
+        name = text(row.get(inventory["usage_column"]))
+        if not name or name.startswith("Example"):
+            continue
+        out.append({"name": name, "area": area_of.get(text(row.get(inventory["area_column"]))),
+                    "answers": {h: text(v) for h, v in row.items() if h}})
+    return out
+
+
+def risen(lines: list[dict], before: dict, after: dict, levels: list[str]) -> list[dict]:
+    """The lines rated with their category (a quick line, or a category row's lines) whose priority after the AI usage
+    sheet (after: {subcategory: outcome}) is High or Critical when it was not from the intake (before:
+    priority_intake.json outcomes): [{id, priority, usages (names)}]."""
+    high = set(levels[levels.index("High"):])
+    out = []
+    for line in lines:
+        if line["kind"] != "quick":
+            continue
+        sid = line["id"]
+        o, was = after.get(sid), (before.get(sid) or {}).get("priority")
+        if o and o["priority"] in high and was not in high:
+            out.append({"id": sid, "priority": o["priority"], "usages": [u["name"] for u in o.get("usages", [])]})
+    return out
