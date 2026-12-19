@@ -197,20 +197,20 @@ def line_values(framework: str, line: dict, builds: bool) -> dict:
         members = line["rows"]
         subs = [s for r in members for s in r.get("subcategories", [])]
         team = suggested_team(framework, members[0], builds)
-        return {"Subcategory": KINDS["header_id"].format(category=line["category"]),
+        return {COL["id"]: KINDS["header_id"].format(category=line["category"]),
                 label: ", ".join(dict.fromkeys(r.get("label", "") for r in members if r.get("label"))),
                 COL["priority"]: line["priority"],
-                "Question": f"{TEXT['header']['lead_in']}\n{category_text(framework, line['category'])}",
-                "Cover in your answer": cover(framework, {"subcategories": subs}, "header", line["why"], team),
+                COL["question"]: f"{TEXT['header']['lead_in']}\n{category_text(framework, line['category'])}",
+                COL["cover"]: cover(framework, {"subcategories": subs}, "header", line["why"], team),
                 COL["kind"]: KIND_LABEL["header"], COL["team"]: team}
     row = line["row"]
     team = suggested_team(framework, row, builds)
-    return {"Subcategory": row.get("row_id", ""), label: row.get("label", ""), COL["priority"]: line["priority"],
-            "Question": row.get("question", ""),
-            "Cover in your answer": cover(framework, row, line["kind"], line["why"], team),
+    return {COL["id"]: row.get("row_id", ""), label: row.get("label", ""), COL["priority"]: line["priority"],
+            COL["question"]: row.get("question", ""),
+            COL["cover"]: cover(framework, row, line["kind"], line["why"], team),
             COL["kind"]: KIND_LABEL[line["kind"]], COL["team"]: team,
-            "Question type": TEXT["question_type_labels"].get(row.get("question_type", ""), row.get("question_type", "")),
-            "Confidence": row.get("confidence", ""), "Source": row.get("source", "")}
+            COL["question_type"]: TEXT["question_type_labels"].get(row.get("question_type", ""), row.get("question_type", "")),
+            COL["confidence"]: row.get("confidence", ""), COL["source"]: row.get("source", "")}
 
 
 def fill_questions(ws, framework: str, rows: list[dict], intake: dict, no_ai: bool = False,
@@ -230,7 +230,7 @@ def fill_questions(ws, framework: str, rows: list[dict], intake: dict, no_ai: bo
     counts: dict[str, int] = {}
     for n, line in enumerate(lines, HEADER_ROW + 1):
         counts[line["kind"]] = counts.get(line["kind"], 0) + 1
-        style = {"header": "Category row", "quick": "Quick line"}.get(line["kind"])
+        style = KINDS["styles"].get(line["kind"])
         for header, value in line_values(framework, line, builds).items():
             cell = ws.cell(row=n, column=columns[header], value=value)
             if style:
@@ -417,7 +417,8 @@ def show_inventory(wb, rows: list[dict], ai_intake: dict) -> str:
     for r in range(HEADER_ROW + 1, HEADER_ROW + 1 + inv["rows"]):
         for c in heads.values():
             ws.cell(row=r, column=c).value = None
-    example = {inv["usage_column"]: inv["example"]["usage"], **inv["example"]["values"]}
+    example = {inv["usage_column"]: inv["example"]["usage"].format(marker=inv["example"]["marker"]),
+               **inv["example"]["values"]}
     first = HEADER_ROW + 1
     for h, v in example.items():
         ws.cell(row=first, column=heads[h], value=v).font = Font(italic=True, color="808080")

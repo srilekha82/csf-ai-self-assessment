@@ -97,11 +97,11 @@ def read_lines(wb, title: str) -> list[dict]:
     out = []
     for values in ws.iter_rows(min_row=HEADER_ROW + 1, values_only=True):
         row = dict(zip(cols, values))
-        rid = text(row.get("Subcategory"))
+        rid = text(row.get(COL["id"]))
         if not rid:
             continue
         kind = KIND_OF.get(text(row.get(COL["kind"])))
-        out.append({"id": rid, "kind": kind, "values": row, "points": point_count(row.get("Cover in your answer")),
+        out.append({"id": rid, "kind": kind, "values": row, "points": point_count(row.get(COL["cover"])),
                     "cells": {k: text(row.get(h)) for k, h in CELL_HEADERS.items()}, "header": None,
                     "category": category_of_header(rid) if kind == "header" else category_of(rid)})
     headers = {line["category"]: line for line in out if line["kind"] == "header"}
@@ -162,7 +162,7 @@ def documents_sheet(wb) -> dict:
     return out
 
 
-def evidence(value: str, docs: dict, held=("yes", "partly")) -> dict:
+def evidence(value: str, docs: dict, held) -> dict:
     """What an Evidence cell shows: {written, record (bool: a held ID of that kind is cited), free_text (text besides
     the IDs: kept as written, never counted), unknown (IDs not on the Documents sheet), not_held (IDs whose Have it?
     is not one of held: No, or left blank), no_kind (held IDs with no Kind), ids (the held IDs)}. Only the kinds of
@@ -199,7 +199,7 @@ def check(line: dict, cells: dict, docs: dict, scoring: dict | None = None, soa_
         return {"na": True, "claimed": None, "level": None, "fails": [], "missing": [], "evidence": None}
     claimed = level(status) if status in LAYOUT["status_values"] else None
     checks = scoring["evidence_lowering"]
-    ev = evidence(cells["evidence"], docs, checks["no_evidence"].get("held", ("yes", "partly")))
+    ev = evidence(cells["evidence"], docs, checks["no_evidence"]["held"])
     points_on = line["kind"] in checks["no_process"]["points_on"] and line["points"] > 0
     failed = {
         "no_process": any(not cells[k] for k in checks["no_process"]["needs"]) or (points_on and not cells["what_you_do"]),
@@ -219,8 +219,8 @@ def check(line: dict, cells: dict, docs: dict, scoring: dict | None = None, soa_
 
 def read_usages(wb, inventory: dict) -> list[dict]:
     """The AI usage sheet as priority.py takes it: one usage per row, {name, area (its AI area id), answers (each
-    column's value as written)}. A row with no name (a starter row left as it was), or a name starting with
-    "Example", is skipped."""
+    column's value as written)}. A row with no name (a starter row left as it was), or the worked example
+    (its name starts with the example's marker, questionnaire_text.json ai_usage example), is skipped."""
     if inventory["sheet"] not in wb.sheetnames:
         return []
     ws = wb[inventory["sheet"]]
@@ -230,7 +230,7 @@ def read_usages(wb, inventory: dict) -> list[dict]:
     for values in ws.iter_rows(min_row=HEADER_ROW + 1, values_only=True):
         row = dict(zip(cols, values))
         name = text(row.get(inventory["usage_column"]))
-        if not name or name.startswith("Example"):
+        if not name or name.startswith(inventory["example"]["marker"]):
             continue
         out.append({"name": name, "area": area_of.get(text(row.get(inventory["area_column"]))),
                     "answers": {h: text(v) for h, v in row.items() if h}})

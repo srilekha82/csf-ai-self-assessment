@@ -24,11 +24,12 @@ def tearDownModule():
 
 S = {int(v[0]) if v[0].isdigit() else v: v for v in L["status_values"]}
 STAFF, MONTHLY, NONE = L["done_by"]["staff"], L["how_often"]["monthly"], L["how_often"]["none"]
+HELD = ["yes", "partly"]
 RULES = {"effective_cells": {"cells": ["status", "done_by", "how_often", "who", "evidence", "note"],
                              "raised_takes_none": True},
          "evidence_lowering": {"no_process": {"from_level": 2, "needs": ["done_by", "how_often"],
                                               "points_on": ["full", "external"]},
-                               "no_evidence": {"from_level": 2}, "no_record": {"from_level": 3},
+                               "no_evidence": {"from_level": 2, "held": HELD}, "no_record": {"from_level": 3, "held": HELD},
                                "soa_only": {"from_level": 3}, "no_owner": {"from_level": 3},
                                "no_schedule": {"from_level": 3, "how_often": "none"}}}
 DOCS = {"D01": {"kind": "policy", "have": "yes", "title": ""}, "R01": {"kind": "record", "have": "partly", "title": ""},
@@ -88,15 +89,15 @@ class Levels(unittest.TestCase):
     def test_only_held_document_ids_count_never_text(self):
         docs = {**DOCS, "D05": {"kind": "policy", "have": "yes", "title": ""},
                 "D07": {"kind": "procedure", "have": "partly", "title": ""}}
-        shown = lambda value: (lambda ev: (ev["written"], ev["record"]))(A.evidence(value, docs))   # noqa: E731
+        shown = lambda value: (lambda ev: (ev["written"], ev["record"]))(A.evidence(value, docs, HELD))   # noqa: E731
         for value in ("D05", "D05, D07", "D05 and D07", "see D05", "D05 (2025)"):
             self.assertEqual(shown(value), (True, False), value)
         self.assertEqual(shown("D02 policy"), (False, False))                  # D02 marked No: the text adds nothing
         self.assertEqual(shown("the wiki"), (False, False))
         self.assertEqual(shown("R01"), (False, True))                          # a held record
         self.assertEqual(shown("Y01"), (False, False))                         # its own, Kind blank
-        self.assertEqual(A.evidence("Y01", docs)["no_kind"], ["Y01"])
-        ev = A.evidence("D01, D77 and the wiki", DOCS)
+        self.assertEqual(A.evidence("Y01", docs, HELD)["no_kind"], ["Y01"])
+        ev = A.evidence("D01, D77 and the wiki", DOCS, HELD)
         self.assertEqual((ev["unknown"], ev["ids"], ev["free_text"]), (["D77"], ["D01"], True))
         full = dict(status=S[3], done_by=STAFF, how_often=MONTHLY, who="IT")
         self.assertEqual(self.check(**full, evidence="Quarterly access review sheet")["level"], 1)
@@ -104,9 +105,9 @@ class Levels(unittest.TestCase):
 
     def test_a_blank_have_it_does_not_count(self):
         docs = {**DOCS, "D03": {"kind": "policy", "have": None, "title": ""}}
-        ev = A.evidence("D03", docs)
+        ev = A.evidence("D03", docs, HELD)
         self.assertEqual((ev["written"], ev["not_held"], ev["ids"]), (False, ["D03"], []))
-        self.assertEqual(A.evidence("R01", DOCS)["ids"], ["R01"])                    # Partly counts
+        self.assertEqual(A.evidence("R01", DOCS, HELD)["ids"], ["R01"])                    # Partly counts
 
     def test_what_you_do(self):
         self.assertFalse(A.bad_points("1, 3", 3))

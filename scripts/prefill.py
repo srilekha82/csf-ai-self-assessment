@@ -164,7 +164,7 @@ def sheet_rows(ws, cols: dict, subs: dict) -> list[tuple[int, str, list[str]]]:
     kind_col = cols[QUESTIONNAIRE_LAYOUT["columns"]["kind"]]
     out, headers, quick = [], {}, []
     for n in range(HEADER_ROW + 1, ws.max_row + 1):
-        rid, kind = ws.cell(n, cols["Subcategory"]).value, kinds.get(ws.cell(n, kind_col).value)
+        rid, kind = ws.cell(n, cols[QUESTIONNAIRE_LAYOUT["columns"]["id"]]).value, kinds.get(ws.cell(n, kind_col).value)
         if kind == "header":
             headers[category_of_header(rid)] = (n, rid, [])
             out.append(headers[category_of_header(rid)])
