@@ -32,19 +32,23 @@ own (never compare items with each other):
    (documents, records, logs), or is a practice ("staff review it regularly").
 4. **Audience.** In `as_seen`, a client reads something that does not fit it: "uses AI" or "no AI" reads about
    building, training, tuning, developing or releasing its own AI (a vendor training on the client's data, and staff
-   training, are fine); "no AI" is asked as if it had AI or an AI policy; a bullet a user gets is only about building,
-   or a builder gets a bullet only about AI bought from others.
+   training, are fine); "no AI" is asked as if it had AI or an AI policy; a bullet a user gets is only about building.
+   A builder reading a bullet about AI bought from others is fine (builders use others' AI too).
 5. **Function verb.** A bullet asks for the wrong kind of practice for its row's function. GOVERN: a policy, process,
    forum or role exists. MAP: something is identified and documented. MEASURE: it is tested or measured. MANAGE: it is
    acted on.
-6. **Stands alone.** A line under "Cover in your answer" does not read on its own as a point to cover (a fragment
-   whose meaning depends on another line, cut short, or a question in a list of phrases); a theme's title does not fit
-   its bullets; a theme of one bullet whose text does not stand alone.
-7. **No repeats.** Two bullets of the row (or of the rows joined into it) ask the same practice; a bullet repeats the
-   core question; a bullet asks only general security that is not about AI (logging, access control, incident
-   response, asset inventory: the CSF sheet asks those).
-8. **Plain and short.** The client reads an AI RMF id, a Playbook reference or jargon; a bullet over about 25 words, or
-   one listing several asks ("A, B and C, and how D").
+6. **Stands alone.** A bullet is read under its core question, as a short point that completes "Cover in your
+   answer:"; a short phrase is fine. Fail only when, even read under the core question, a line does not make sense:
+   a word ("it", "its", "their", "the decision") that points to nothing in the line or the core question; a line cut
+   short; a question in a list of phrases. Also fail a theme whose title does not fit its bullets, or a theme of one
+   bullet whose text does not make sense alone.
+7. **No repeats.** Two bullets of the row (or of the rows joined into it) ask the same practice; a bullet asks only
+   general security that is not about AI (logging, access control, incident response, asset inventory: the CSF sheet
+   asks those). Not a fail: a bullet that repeats part of the core question as a point to cover, or a bullet close to
+   one of another AI RMF row (each row is judged on its own).
+8. **Plain and short.** The client reads an AI RMF id, a Playbook reference or jargon (a technical term a manager
+   would not know, or one cut from a longer term); a bullet over about 25 words. A short list of related asks in one
+   bullet ("A, B and C") is fine within that length.
 
 ## Output
 ONE JSON object to the output path, keyed by item (exactly the keys of `items`), with a verdict on every check:
