@@ -16,6 +16,9 @@ Usage: .venv/bin/python ./scripts/harness.py <command> <harness> [options]
                        prepares the drafter's input in work/<h>/<T>/
   start <h> --tag T --eval --evaluator-model M
                        an eval run: the evaluator judges the eval set's cases (it is not told which are planted)
+  start <h> --tag T --check [ID ...] --evaluator-model M
+                       check only: the evaluator judges what is stored (all items, or the ids), no drafter; what it
+                       fails waits in the review sheet as stored (pass or redraft); nothing stored changes
   next <h> --tag T     the next step. Script steps are done here; the agent steps still to do are printed as JSON
                        ({"step": "agents", "tasks": [{"role", "prompt", "inputs", "output", "model", "instruction"}]})
                        and the command stops: run every task (each a fresh agent; they can run side by side), then
@@ -152,6 +155,8 @@ def start(h: Harness, args) -> None:
         print(f"[harness] eval run {args.tag}: {len(cases)} cases → {rel(d)}; next: `next {h.name} --tag {args.tag}`")
         return
 
+    if args.check is not None:
+        return start_check(h, args, ev, d)
     pending = h.pending()
     notes = {}
     if args.redraft:
@@ -186,6 +191,35 @@ def start(h: Harness, args) -> None:
     ev.finish(outputs=[d / "batch.json"], detail=f"{len(ids)} items")
     print(f"[harness] {h.name} {args.tag}: {len(ids)} items prepared → {rel(d / 'batch.json')}; "
           f"next: `next {h.name} --tag {args.tag}`")
+
+
+def start_check(h: Harness, args, ev, d: Path) -> None:
+    """Check only: the evaluator judges what is stored, with no drafter; what it fails waits in the review sheet.
+    Nothing stored changes. Items already waiting for review are left out (their draft is what you will decide)."""
+    ids = args.check or h.module.all_ids()
+    unknown = sorted(set(ids) - set(h.module.all_ids()))
+    if unknown:
+        ev.fail(f"[harness] ERROR: not items of {h.name}: {', '.join(unknown)}")
+    waiting = set(h.pending())
+    ids = [i for i in ids if h.module.current(i)[0] is not None and i not in waiting]
+    if not ids:
+        ev.finish(detail="nothing to check")
+        print(f"[harness] {h.name}: nothing to check")
+        return
+    batch = h.module.prepare(ids)
+    stored = {i: h.module.current(i)[0] for i in ids}
+    seen = h.module.views(batch, stored)
+    d.mkdir(parents=True)
+    dump(d / "batch.json", batch)
+    dump(d / "evalin.json", {"context": batch["context"], "checks": h.cfg["checks"],
+                             "items": {i: {"input": batch["items"][i], "draft": stored[i], "as_seen": seen[i]}
+                                       for i in ids}})
+    dump(d / "state.json", {"harness": h.name, "mode": "check", "evaluator_model": args.evaluator_model,
+                            "ids": ids, "attempts": {}})
+    ev.finish(outputs=[d / "evalin.json"], detail=f"check only: {len(ids)} items")
+    left = f" ({len(waiting)} waiting for your review left out)" if waiting else ""
+    print(f"[harness] {h.name} {args.tag}: check only, {len(ids)} stored items{left}; next: "
+          f"`next {h.name} --tag {args.tag}`")
 
 
 # ── the checks of an agent's file ───────────────────────────────────────────
@@ -295,6 +329,8 @@ def next_step(h: Harness, tag: str) -> None:
     batch = load(d / "batch.json")
     if state["mode"] == "eval":
         return next_eval(h, d, state)
+    if state["mode"] == "check":
+        return next_check(h, d, state)
     size = h.cfg["batch_size"]
     check_draft = lambda inp, out: draft_problems(h, batch, out, list(inp["items"]))  # noqa: E731
     check_verdicts = lambda inp, out: verdict_problems(h, inp, out)  # noqa: E731
@@ -379,6 +415,47 @@ def finish_build(h: Harness, d: Path, state: dict, record_path: Path) -> None:
     shutil.rmtree(d)   # temporary files: the judgement record keeps what was handed in
     stored = any(e["status"] == "pass" for e in data.values())
     emit({"step": "done", "summary": summary, **({"then": h.cfg.get("after_store", [])} if stored else {})})
+
+
+def next_check(h: Harness, d: Path, state: dict) -> None:
+    evalin = load(d / "evalin.json")
+    parts = [{"context": evalin["context"], "checks": evalin["checks"], "items": {i: evalin["items"][i] for i in c}}
+             for c in chunks(list(evalin["items"]), h.cfg["batch_size"])]
+    verdicts = stage(h, d, state, "eval1", "evaluator", state["evaluator_model"], parts,
+                     lambda inp, out: verdict_problems(h, inp, out))
+    if verdicts is None:
+        return
+    failed = failures(verdicts)
+    record = {i: {"value": evalin["items"][i]["draft"], "status": "needs_human_review" if i in failed else "pass",
+                  **({"reasons": failed[i]} if i in failed else {})} for i in evalin["items"]}
+    record_path = dump(d / "record.json", record)
+
+    def validate(data):
+        return [f"{i}: changed since the check started" for i, e in data.items()
+                if e["value"] != h.module.current(i)[0]]
+
+    def store(data):   # nothing stored changes: what failed waits for you, as stored, beside its reasons
+        pending = h.pending()
+        for i, e in data.items():
+            if e["status"] != "pass":
+                pending[i] = {"value": e["value"], "status": e["status"], "reasons": e["reasons"], "turns": 0,
+                              "check": True, "decided_by": h.module.current(i)[1],
+                              "recorded": date.today().isoformat(), "decision": None, "note": None}
+        h.save_pending(pending)
+        return h.review_file, f"{sum(e['status'] == 'pass' for e in data.values())} pass, " \
+                              f"{sum(e['status'] != 'pass' for e in data.values())} waiting for your review"
+
+    with contextlib.redirect_stdout(sys.stderr):
+        audit.record_agent_output(log_path=h.log, log_dir=h.log_dir, step=f"harness_check_{h.name}",
+                                  args={"tag": d.name}, file=record_path, validate=validate, store=store,
+                                  model=state["evaluator_model"], prompts=[h.cfg["prompts"]["evaluator"]],
+                                  log_name=f"{h.name}_check", extra_inputs=[d / "batch.json"])
+        if failed:
+            export_sheet(h, force=True)
+    summary = (f"check only: {len(record) - len(failed)} of {len(record)} stored items pass; {len(failed)} more "
+               f"waiting for your review ({len(h.pending())} in all) in {rel(h.sheet)}")
+    shutil.rmtree(d)
+    emit({"step": "done", "summary": summary})
 
 
 # ── eval runs ───────────────────────────────────────────────────────────────
@@ -491,7 +568,8 @@ def export_sheet(h: Harness, force: bool = False) -> Path:
             continue   # waiting for the drafter, not for you
         reasons = "\n".join(TEXTS["reason"].format(check=c, name=h.cfg["checks"].get(c, ""), reason=r)
                             for c, r in e["reasons"].items())
-        ws.append([item, h.module.show(e["value"]), h.module.show(h.module.current(item)[0]), e["status"], reasons,
+        draft = TEXTS["checked"] if e.get("check") else h.module.show(e["value"])
+        ws.append([item, draft, h.module.show(h.module.current(item)[0]), e["status"], reasons,
                    e["decided_by"], None, None])
     dv = DataValidation(type="list", formula1='"' + ",".join(REGISTRY["decisions"]) + '"', allow_blank=True,
                         showErrorMessage=True)
@@ -534,6 +612,9 @@ def import_sheet(h: Harness) -> None:
                 problems.append(f"{i}: not waiting for review")
             if e["decision"] not in REGISTRY["decisions"]:
                 problems.append(f"{i}: decision must be one of {list(REGISTRY['decisions'])}")
+            if i in pending and pending[i].get("check") and e["decision"] == "keep_old":
+                problems.append(f"{i}: checked as stored, there is no draft to drop: pass (it is fine as it is) "
+                                f"or redraft")
             if e["decision"] == "redraft" and not e["note"]:
                 problems.append(f"{i}: a redraft needs your note (your instruction to the drafter)")
         return problems
@@ -590,6 +671,8 @@ def parser() -> argparse.ArgumentParser:
     g.add_argument("--all", action="store_true")
     g.add_argument("--redraft", action="store_true", help="the items you sent back with a note in the review sheet")
     g.add_argument("--eval", action="store_true", help="an eval run: the evaluator judges the eval set")
+    g.add_argument("--check", nargs="*", metavar="ID",
+                   help="check only: the evaluator judges what is stored (these ids, else all), no drafter")
     p.add_argument("--drafter-model")
     p.add_argument("--evaluator-model", required=True)
     p.add_argument("--replace-human", action="store_true", help="only when the person agreed to replace their decisions")
@@ -613,7 +696,7 @@ def main():
         return
     h = Harness(args.harness)
     if args.command == "start":
-        if not args.eval and not args.drafter_model:
+        if not args.eval and args.check is None and not args.drafter_model:
             sys.exit("[harness] ERROR: --drafter-model is needed (the model id of the drafter)")
         start(h, args)
     elif args.command == "next":

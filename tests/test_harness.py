@@ -108,7 +108,7 @@ class HarnessRun(unittest.TestCase):
         batch = R.prepare(ROWS)
         self.assertEqual(R.validate(batch, {i: R.current(i)[0] for i in ROWS}), [])
         self.assertEqual(set(batch["items"]["GOVERN 1.3"]["subcategories"]), {"GOVERN 1.3", "GOVERN 4.2"})
-        self.assertEqual(R.current("GOVERN 1.1")[1], "human")   # written before the harness: a person's
+        self.assertEqual(R.current("GOVERN 1.1")[1], "human")
 
     def test_the_script_refuses_a_lost_bank_question_and_building_words_for_users(self):
         batch = R.prepare(["GOVERN 1.1"])
@@ -229,6 +229,33 @@ class HarnessRun(unittest.TestCase):
         run("review", "import", "questionnaire_rows")
         self.assertEqual(self.stored()["MAP 1.1"]["decided_by"], "human")
         self.assertEqual(json.loads((config.AI_BUILD / "review" / "questionnaire_rows.json").read_text()), {})
+
+    def test_check_only_judges_what_is_stored_and_changes_nothing(self):
+        before = (self.tmp / "rows.json").read_text(encoding="utf-8")
+        H.REGISTRY["harnesses"]["questionnaire_rows"]["batch_size"] = 2
+        run("start", "questionnaire_rows", "--tag", "c", "--check", "--evaluator-model", "e")
+        s = step("c")
+        self.assertEqual([t["role"] for t in s["tasks"]], ["evaluator", "evaluator"])   # no drafter
+        evalin = {i: v for t in s["tasks"] for i, v in json.loads(Path(t["inputs"][0]).read_text())["items"].items()}
+        self.assertEqual(set(evalin), set(ROWS))
+        self.assertEqual(evalin["MAP 1.1"]["draft"], R.current("MAP 1.1")[0])
+        answer(s, lambda inp: verdicts(inp["items"], {"MAP 1.1": {"6": "'it' points to nothing"}}))
+        s = step("c")
+        self.assertEqual(s["step"], "done")
+        self.assertNotIn("then", s)                                     # nothing stored: no data checks to run
+        self.assertEqual((self.tmp / "rows.json").read_text(encoding="utf-8"), before)
+        pending = json.loads((config.AI_BUILD / "review" / "questionnaire_rows.json").read_text(encoding="utf-8"))
+        self.assertEqual(list(pending), ["MAP 1.1"])
+        self.assertEqual((pending["MAP 1.1"]["check"], pending["MAP 1.1"]["decided_by"]), (True, "human"))
+        wb = openpyxl.load_workbook(config.AI_ROWS_REVIEW_XLSX)
+        self.assertEqual(wb["Review"]["B2"].value, H.TEXTS["checked"])
+        wb["Review"]["G2"] = "keep_old"                                 # no draft to drop: refused
+        wb.save(config.AI_ROWS_REVIEW_XLSX)
+        with self.assertRaises(SystemExit):
+            run("review", "import", "questionnaire_rows")
+        run("start", "questionnaire_rows", "--tag", "c2", "--check", "--evaluator-model", "e")   # waiting: left out
+        evalin = json.loads((config.AI_BUILD / "work" / "questionnaire_rows" / "c2" / "evalin.json").read_text())
+        self.assertEqual(set(evalin["items"]), set(ROWS) - {"MAP 1.1"})
 
     def test_an_eval_run_is_scored_against_the_eval_set(self):
         R.CONFIG.update(eval_accepted=1, eval_planted_per_kind=1)

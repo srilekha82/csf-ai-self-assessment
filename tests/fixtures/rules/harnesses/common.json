@@ -28,8 +28,9 @@
     "sheet": "Review",
     "readme_sheet": "Read me",
     "readme_title": "Review: {harness}",
-    "readme": "Each line is an item the evaluator still failed after the drafter's revision. Draft is what the drafter wrote, shown as it reads; Stored now is what is in use today; Evaluator's reason is why it failed. Choose Your decision, and write Your note for a redraft (your instruction to the drafter). Do not edit the Draft: send it back with a note instead.",
+    "readme": "Each line is an item the evaluator still failed after the drafter's revision, or, from a check-only run, a stored item it failed (no draft: pass or redraft). Draft is what the drafter wrote, shown as it reads; Stored now is what is in use today; Evaluator's reason is why it failed. Choose Your decision, and write Your note for a redraft (your instruction to the drafter). Do not edit the Draft: send it back with a note instead.",
     "reason": "check {check} ({name}): {reason}",
-    "after_store": "stored: now run the data checks: {commands}"
+    "after_store": "stored: now run the data checks: {commands}",
+    "checked": "No draft: the evaluator checked what is stored now (Stored now). Decide pass (it is fine as it is) or redraft."
   }
 }

@@ -140,10 +140,16 @@ row kinds and required items.
 .venv/bin/python ./scripts/harness.py start questionnaire_rows --tag t1 --ids "MAP 1.1" \
     --drafter-model <model id> --evaluator-model <model id> --replace-human
 .venv/bin/python ./scripts/harness.py next questionnaire_rows --tag t1      # repeat after each agent step
+.venv/bin/python ./scripts/harness.py start questionnaire_rows --tag c1 --check --evaluator-model <model id>
 .venv/bin/python ./scripts/harness.py review import questionnaire_rows       # after you saved the sheet
 .venv/bin/python ./scripts/harness.py eval-build questionnaire_rows
 ```
 In Claude Code: `/harness questionnaire_rows MAP 1.1`, `/harness-eval questionnaire_rows`.
+
+**Check only** (`--check`, all items or the ids named): the evaluator judges what is stored, with no drafter, to audit
+items that were never through the harness. Nothing stored changes. What it fails joins the review sheet with no draft
+(the Draft cell says so) beside its reasons; you decide pass (it is fine as it is: stored as yours) or redraft (your
+note goes to the drafter with `--redraft`). Items already waiting for your review are left out.
 
 ## Adding a harness
 1. Its file, `data/harnesses/<harness>.json`: its module, item, prompts, checks, batch size, folders (constants in
