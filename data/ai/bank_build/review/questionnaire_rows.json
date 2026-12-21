@@ -104,15 +104,16 @@
     },
     "status": "needs_human_review",
     "reasons": {
-      "1": "the four 'no AI' bullets ('what the rule allows or forbids...', 'how staff learn of the rule...', 'how staff ask for a new AI tool to be approved', 'whether the rule covers AI features that switch on...') have empty from and add practices no bank question asks",
-      "2": "Q5's second ask, the process followed to onboard new AI systems and new users, is in no bullet and no not_bullets entry, so that practice is lost",
-      "8": "bullet 'where the rules are kept and how the people they apply to learn of them and their changes' joins two asks; 'what the rule allows or forbids: which AI tools or features, for what work, with which data' lists several asks"
+      "6": "bullet 1 'where the rules are kept and how the people they apply to learn of them and their changes' bundles two asks (where they are kept; how people learn of them): a client who briefs staff but keeps no central copy cannot tick it",
+      "9": "bullet 1 'where the rules are kept' asks where the policy is written down, which R3 gives to the Evidence column ('policies included'); keep only how people learn of the rules and their changes"
     },
     "turns": 2,
     "decided_by": "agent",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
+    "note": null,
+    "notes": {},
+    "rechecked": "2026-12-21"
   },
   "GOVERN 1.5": {
     "value": {
@@ -174,14 +175,16 @@
     },
     "status": "needs_human_review",
     "reasons": {
-      "7": "bullet 'what monitoring looks for: performance, bias and security problems' asks the same as bullet 1's 'what is checked for each'",
-      "8": "bullet 'the monitoring plan: which AI systems are monitored, what is checked for each and how often' lists three asks"
+      "8": "bullet 1 'the monitoring plan: which AI systems are monitored, what is checked for each and how often' and bullet 2 'what monitoring looks for: performance, bias and security problems' ask the same thing (what monitoring checks) in other words; a client ticks both for one answer",
+      "9": "bullet 3 'where the roles for monitoring AI and responding to AI incidents are written down' asks where it is recorded; the Who and Evidence columns answer it, and the core question already asks that roles are assigned"
     },
     "turns": 2,
     "decided_by": "agent",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
+    "note": null,
+    "notes": {},
+    "rechecked": "2026-12-21"
   },
   "GOVERN 2.2": {
     "value": {
@@ -213,15 +216,17 @@
         ]
       }
     },
-    "status": "needs_human_review",
-    "reasons": {
-      "1": "bullet 'how staff confirm they know their AI responsibilities, including after significant changes...' turns Q2's 'learn of significant changes' (how staff are told) into a re-confirmation, losing how changes are communicated"
-    },
+    "status": "pass",
+    "reasons": {},
     "turns": 2,
     "decided_by": "agent",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
+    "note": null,
+    "notes": {
+      "7": "the core question names 'staff and partners' but bullet 2 'how staff confirm they know their AI responsibilities' names staff only; still answerable"
+    },
+    "rechecked": "2026-12-21"
   },
   "MAP 1.5": {
     "value": {
@@ -298,16 +303,15 @@
         ]
       }
     },
-    "status": "needs_human_review",
-    "reasons": {
-      "5": "MAP row, but bullet 'what happens when an AI system goes beyond the limits or is used for a purpose it was not approved for (a recent example)' asks how the breach is acted on (MANAGE), not what is identified and documented",
-      "7": "bullet 'the business purpose of each AI system, recorded before use: the problem it solves and the benefit expected' repeats the core question's 'written down ... what each AI system you use is for'"
-    },
+    "status": "pass",
+    "reasons": {},
     "turns": 2,
     "decided_by": "agent",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
+    "note": null,
+    "notes": {},
+    "rechecked": "2026-12-21"
   },
   "MAP 2.2": {
     "value": {
@@ -436,15 +440,18 @@
         ]
       }
     },
-    "status": "needs_human_review",
-    "reasons": {
-      "6": "theme 'Limits told to the people who rely on it' does not fit bullet 'what each AI agent must not be used for: situations or settings outside its approved use', which is a recorded limit of the agent, not something told to the people relying on it"
-    },
+    "status": "pass",
+    "reasons": {},
     "turns": 2,
     "decided_by": "agent",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
+    "note": null,
+    "notes": {
+      "3": "the core question 'Are the limits of your AI, where its data goes and what depends on it recorded, and the limits told to the people who rely on it?' is long and many-part; still answerable Yes/Partly/No",
+      "7": "theme 'Limits told to the people who rely on it' holds 'what each AI agent must not be used for', which is a recorded limit rather than one told to people; the bullet still reads correctly"
+    },
+    "rechecked": "2026-12-21"
   },
   "MAP 3.4": {
     "value": {
@@ -520,16 +527,17 @@
         ]
       }
     },
-    "status": "needs_human_review",
-    "reasons": {
-      "5": "MAP row, but bullet 'a documented assessment, done with operators, of whether each model's outputs and explanations are clear enough to act on' and bullet 'the documented part operators play in trials before release' still ask for testing (MEASURE) with 'documented' added",
-      "7": "for builders, bullet 'how operators are checked for spotting wrong or out-of-bounds outputs, e.g. assessments' and bullet 'a recorded competency assessment before someone may run a model you build in production' both ask the same practice: assessing operators' competence"
-    },
+    "status": "pass",
+    "reasons": {},
     "turns": 2,
     "decided_by": "agent",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
+    "note": null,
+    "notes": {
+      "8": "for builders, bullet 2 'how operators are checked ... e.g. assessments' and bullet 6 'a recorded competency assessment before someone may run a model you build in production' overlap; they still differ (judging outputs vs. gating production)"
+    },
+    "rechecked": "2026-12-21"
   },
   "MEASURE 2.8": {
     "value": {
@@ -743,14 +751,17 @@
     },
     "status": "needs_human_review",
     "reasons": {
-      "1": "bullets 'checks that people are told when AI contributed to a decision about them...' and 'checks that customers are told they are dealing with AI...' add a checking practice; Q2 and Q5 ask how people are told, not that the telling is checked",
-      "5": "MEASURE row, but bullet 'code changes an AI assistant helped write recorded as such, next to the person who reviewed and merged them' asks that a labelling practice exists, not that anything is examined or measured"
+      "7": "bullet 4 'next to the person who reviewed and merged them' uses the code-review term 'merged', which R10 names as team-internal jargon; say e.g. 'approved them'"
     },
     "turns": 2,
     "decided_by": "agent",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
+    "note": null,
+    "notes": {
+      "1": "bullet 9 'each training or tuning run logged with who ran it' drops the bank's examples of what the record holds (base model, components, settings, version produced); the practice of logging runs is kept"
+    },
+    "rechecked": "2026-12-21"
   },
   "MANAGE 2.2": {
     "value": {
@@ -937,16 +948,17 @@
         ]
       }
     },
-    "status": "needs_human_review",
-    "reasons": {
-      "6": "theme 'What goes into the AI' holds 'misuse by the public limited (... caps on model costs)', which is not about what goes into the AI; theme 'Keeping content current and skills in place' joins two unrelated bullets under one title",
-      "8": "bullet 'content the AI retrieves answers from kept current, with outdated documents removed and deletion or correction requests reaching the index' joins two asks and uses jargon ('the index')"
-    },
+    "status": "pass",
+    "reasons": {},
     "turns": 2,
     "decided_by": "agent",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
+    "note": null,
+    "notes": {
+      "7": "the one-bullet theme shows 'The access staff can give AI tools to your data and accounts controlled (...)', which can first read as 'access staff'; still answerable"
+    },
+    "rechecked": "2026-12-21"
   },
   "MANAGE 4.1": {
     "value": {
@@ -1048,14 +1060,17 @@
     },
     "status": "needs_human_review",
     "reasons": {
-      "6": "theme 'After launch' does not fit bullet 'requests to delete or correct personal data carried through to training, tuning and evaluation data...' and says nothing the whole row does not (every bullet is after launch)",
-      "8": "bullet 'at supplier exit, its AI cut off ... (access and integrations revoked, data deleted at it and its model provider)' still joins revoking access and deleting data; 'new tools, permissions or configuration for the AI approved, and what is no longer needed retired' joins two asks"
+      "6": "bullet 6 'new tools, permissions or configuration for the AI approved, and what is no longer needed retired' bundles two practices (approving additions; retiring unused ones): a client who approves but never retires cannot tick it"
     },
     "turns": 2,
     "decided_by": "agent",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
+    "note": null,
+    "notes": {
+      "7": "theme 'After launch' holds 'requests to delete or correct personal data carried through to training, tuning and evaluation data', which is not about launch; the bullet still reads correctly"
+    },
+    "rechecked": "2026-12-21"
   },
   "GOVERN 1.4": {
     "value": {
@@ -1108,16 +1123,19 @@
     },
     "status": "needs_human_review",
     "reasons": {
-      "2": "Q4 (where AI risk policies are kept and how people learn of them) is merged into GOVERN 1.2 bullet 1, which cannot be confirmed from the input; it is this outcome's core practice (transparent policies) and may be lost",
-      "6": "bullet 3 'what you tell their users about the risks': 'their' points to nothing in the line or the core question",
-      "7": "builders read bullet 2 'how you decide what to tell customers, regulators or the public about your AI and its risks' and bullet 3 'what you tell their users about the risks': the same practice"
+      "7": "bullet 3 'what you tell their users about the risks' : 'their' points to nothing in the line or the core question ('outcomes of your AI risk management'); a builder cannot tell whose users are meant (the models'? customers'?)",
+      "9": "bullet 1 'where decisions, accepted risks and open actions are recorded' asks where it is recorded, which the Evidence column answers; ask how they are made visible to people outside the AI team"
     },
     "turns": 0,
     "check": true,
     "decided_by": "human",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
+    "note": null,
+    "notes": {
+      "3": "per-role core questions (all the same wording) share one Show line; R11 asks one per role, but the evidence fits every role"
+    },
+    "rechecked": "2026-12-21"
   },
   "GOVERN 1.7": {
     "value": {
@@ -1170,14 +1188,19 @@
     },
     "status": "needs_human_review",
     "reasons": {
-      "6": "bullet 3 'what happens to its models, data and records': 'its' points to nothing singular in the line or the core question ('the models you build')"
+      "6": "bullet 3 'what happens to its models, data and records, for how long, and how users are told' bundles two practices (keeping/disposing of a retired model's artefacts, and telling users); a builder doing one cannot tick it",
+      "9": "bullet 2 'where the procedure is kept and how the people it applies to learn of it' asks where the procedure is kept, which the Evidence column answers (R3); keep only how people learn of it and its changes"
     },
     "turns": 0,
     "check": true,
     "decided_by": "human",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
+    "note": null,
+    "notes": {
+      "7": "bullet 3 'its models, data and records': 'its' is singular while the builder core question speaks of 'the models you build'; the client can still follow it"
+    },
+    "rechecked": "2026-12-21"
   },
   "GOVERN 3.1": {
     "value": {
@@ -1232,14 +1255,16 @@
     },
     "status": "needs_human_review",
     "reasons": {
-      "4": "'uses AI' reads the Show line 'Membership of AI risk and model teams', which assumes teams that build its own models"
+      "9": "bullet 1 'legal, security, business and technical people in AI risk decisions, and where who took part is recorded' adds where participation is recorded, which the Evidence column answers (R3); it also makes the bullet two asks"
     },
     "turns": 0,
     "check": true,
     "decided_by": "human",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
+    "note": null,
+    "notes": {},
+    "rechecked": "2026-12-21"
   },
   "GOVERN 4.1": {
     "value": {
@@ -1306,71 +1331,20 @@
     },
     "status": "needs_human_review",
     "reasons": {
-      "1": "bullet 1 'where your safety-first rules for AI are kept' loses Q1's ask of how staff come to know the rules and their changes",
-      "6": "'uses and builds AI' reads bullet 4 'how harms are reviewed at each stage, and who can stop the work': 'each stage' and 'the work' point to nothing in that core question",
-      "7": "bullet 1 '(how decisions are reviewed and challenged...)' and bullet 3 'how decisions to adopt or change AI are challenged' ask the same practice"
+      "1": "bullet 1 'where your safety-first rules for AI are kept' replaces Q1's practice of how staff come to know the rules and their changes with where they are kept, so the client is never asked how the rules reach people",
+      "9": "bullet 1 'where your safety-first rules for AI are kept' asks where the rules are kept, and bullet 4 'how harms are reviewed at each stage, and who can stop the work' adds who; the Evidence and Who columns answer these (R3)"
     },
     "turns": 0,
     "check": true,
     "decided_by": "human",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
-  },
-  "GOVERN 6.2": {
-    "value": {
-      "GOVERN 6.2": {
-        "bank": "foundation",
-        "question": {
-          "consumer": "Can you keep working, and respond, if the AI you rely on fails (a third party's or your own)?",
-          "producer": "Can you keep working, and respond, if the AI you rely on fails (a third party's or your own)?",
-          "both": "Can you keep working, and respond, if the AI you rely on fails (a third party's or your own)?"
-        },
-        "show": "Incident procedure for third-party AI; continuity plan and its last test",
-        "bullets": [
-          {
-            "text": "how incident response handles a provider outage, a harmful model change or a leak at the provider",
-            "from": [
-              1
-            ],
-            "roles": [
-              "consumer",
-              "producer"
-            ]
-          },
-          {
-            "text": "for your most critical AI: the fallback (another provider, a manual process) and how often it is tested",
-            "from": [
-              2
-            ],
-            "roles": [
-              "consumer",
-              "producer"
-            ]
-          },
-          {
-            "text": "your own AI failing: the fallback that keeps work running",
-            "from": [],
-            "roles": [
-              "consumer",
-              "producer"
-            ]
-          }
-        ]
-      }
+    "note": null,
+    "notes": {
+      "3": "Show line item 'reporting channel' is a mechanism, not a document; 'description of the reporting channel' or 'reports received' would be evidence",
+      "8": "bullet 1 '(how decisions are reviewed and challenged...)' and bullet 3 'how decisions to adopt or change AI are challenged' overlap; one is about the rules, the other the practice, so still answerable"
     },
-    "status": "needs_human_review",
-    "reasons": {
-      "1": "bullet 3 'your own AI failing: the fallback that keeps work running' has from [] and adds a practice no bank question asks (the outcome is third-party AI only)",
-      "4": "'uses AI' reads bullet 3 'your own AI failing' and the core question's '(a third party's or your own)', about AI of its own that a user of others' AI does not have",
-      "7": "bullet 3 'the fallback that keeps work running' repeats bullet 2's fallback for your most critical AI"
-    },
-    "turns": 0,
-    "check": true,
-    "decided_by": "human",
-    "recorded": "2026-12-21",
-    "decision": null,
-    "note": null
+    "rechecked": "2026-12-21"
   },
   "MAP 1.2": {
     "value": {
@@ -1390,15 +1364,18 @@
     },
     "status": "needs_human_review",
     "reasons": {
-      "1": "bullet 1 loses bank Q1's 'where is who took part recorded': 'where it is recorded' no longer says it is the participants that are recorded",
-      "6": "bullet 1 '...and where it is recorded': 'it' points to nothing recordable in the line or the core question (who took part is never named)"
+      "9": "bullet 1 '..., and where it is recorded' asks where who took part is recorded, which the Evidence column answers (R3)"
     },
     "turns": 0,
     "check": true,
     "decided_by": "human",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
+    "note": null,
+    "notes": {
+      "8": "the only bullet 'range of backgrounds, skills, domain and user experience...' largely repeats the core question; it adds only 'to spot bias and misuse'"
+    },
+    "rechecked": "2026-12-21"
   },
   "MAP 1.6": {
     "value": {
@@ -1544,18 +1521,19 @@
     },
     "status": "needs_human_review",
     "reasons": {
-      "1": "bullet 2 'telling them they deal with AI, handing them to a person' loses bank Q2's main point that requirements are gathered from customers and the business for customer-facing AI",
-      "4": "'uses AI' reads the theme title 'Security of what you build and host', about building its own AI",
-      "6": "bullet 2 'telling them...handing them' (them = customers, never named), bullet 10 'what they may do on their own' (they = agents, not named) and bullet 3 'limits on its agents' (its = the supplier, not named) point to nothing in the line or core question",
-      "7": "bullet 3 'no training on or keeping of your data' and bullet 5 'no retention or training by the provider' ask the same practice",
-      "8": "bullet 11 'isolation' is a technical term cut from a longer one (e.g. tenant or network isolation) a manager would not follow"
+      "4": "'uses AI' reads the theme title 'Security of what you build and host' over the hosting bullet: a user is told about building AI (R7)",
+      "7": "theme title 'Data requirements' does not fit bullet 3's 'notice of changes, limits on its agents' (not data requirements); and bullet 2 'telling them they deal with AI' has 'them' pointing to no one in the line, theme or core question (customers are never named)"
     },
     "turns": 0,
     "check": true,
     "decided_by": "human",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
+    "note": null,
+    "notes": {
+      "6": "bullet 3 ends 'written into the contract', a second ask (getting requirements into the contract) beside setting them; a client could still tick it"
+    },
+    "rechecked": "2026-12-21"
   },
   "MAP 2.1": {
     "value": {
@@ -1582,168 +1560,18 @@
     },
     "status": "needs_human_review",
     "reasons": {
-      "1": "Bullet 2 'the model's known security limits (e.g. prompt injection, extraction) and where each training run is logged' has from [] and adds practices bank question 1 does not ask, joining two unrelated asks",
-      "8": "Bullet 2 uses jargon 'prompt injection' and 'extraction' (cut from 'model extraction'), which a manager would not know"
+      "1": "new bullet 2 adds 'where each training run is logged', which neither the bank question nor the outcome (task and method defined) asks",
+      "6": "bullet 2 'the model's known security limits ... and where each training run is logged' bundles two asks",
+      "9": "bullet 2 'where each training run is logged' asks where something is recorded, which the Evidence column answers (R3)"
     },
     "turns": 0,
     "check": true,
     "decided_by": "human",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
-  },
-  "MAP 2.3": {
-    "value": {
-      "MAP 2.3": {
-        "bank": "areas",
-        "question": "Are the data and tests your AI relies on chosen and checked for fitness before use?",
-        "show": "Test plans; data selection records; content intake checks",
-        "bullets": [
-          {
-            "text": "how tests of the AI's answers are designed to match the real questions and users",
-            "from": [
-              1
-            ]
-          },
-          {
-            "text": "how training, tuning and evaluation data is chosen (available, representative, suitable)",
-            "from": [
-              2
-            ]
-          },
-          {
-            "text": "how content is checked (source, suitability, currency) before it is added to the data the AI retrieves from",
-            "from": [
-              3
-            ]
-          },
-          {
-            "text": "data and content checked for tampering or poisoning before it is used",
-            "from": [],
-            "areas": [
-              "test_tuning_data",
-              "source_data"
-            ]
-          }
-        ]
-      }
-    },
-    "status": "needs_human_review",
-    "reasons": {
-      "1": "Bullet 4 'data and content checked for tampering or poisoning before it is used' has from [] and adds a practice none of the bank questions asks",
-      "5": "Bullet 4 'checked for tampering or poisoning' asks for testing/acting on data, not identifying and documenting it as MAP requires",
-      "8": "Bullet 4 uses the jargon 'poisoning', a technical term a manager would not know"
-    },
-    "turns": 0,
-    "check": true,
-    "decided_by": "human",
-    "recorded": "2026-12-21",
-    "decision": null,
-    "note": null
-  },
-  "MAP 3.3": {
-    "value": {
-      "MAP 3.3": {
-        "bank": "areas",
-        "question": "Have you set what each AI system, tool and agent may be used for, and what it may not?",
-        "show": "Approved scope per AI system; exceptions log",
-        "bullets": [
-          {
-            "text": "internal decisions and process steps AI output may and may not drive",
-            "from": [
-              1
-            ]
-          },
-          {
-            "text": "repositories, languages and coding tasks AI code generation may be used for",
-            "from": [
-              2
-            ]
-          },
-          {
-            "text": "topics and tasks AI that answers customers may handle, given likely abuse by the public",
-            "from": [
-              3
-            ]
-          },
-          {
-            "text": "the systems, data classes and uses each vendor AI feature may touch",
-            "from": [
-              4
-            ]
-          },
-          {
-            "text": "which data and classification levels each store the AI retrieves from may hold",
-            "from": [
-              5
-            ]
-          },
-          {
-            "text": "tools enabled for each AI use limited to what it needs (incl. new tools on a known MCP server)",
-            "from": [
-              6
-            ]
-          },
-          {
-            "text": "the systems, tools, data and actions each AI agent may touch",
-            "from": [
-              7
-            ]
-          }
-        ],
-        "themes": [
-          {
-            "title": "Decisions and tasks AI may drive",
-            "bullets": [
-              [
-                "MAP 3.3",
-                1
-              ],
-              [
-                "MAP 3.3",
-                2
-              ],
-              [
-                "MAP 3.3",
-                3
-              ]
-            ]
-          },
-          {
-            "title": "Systems, data and actions it may touch",
-            "bullets": [
-              [
-                "MAP 3.3",
-                4
-              ],
-              [
-                "MAP 3.3",
-                7
-              ],
-              [
-                "MAP 3.3",
-                6
-              ],
-              [
-                "MAP 3.3",
-                5
-              ]
-            ]
-          }
-        ]
-      }
-    },
-    "status": "needs_human_review",
-    "reasons": {
-      "1": "Bullet 'which data and classification levels each store the AI retrieves from may hold' drops 'given who can query that AI', the basis of the decision; bullet 'repositories, languages and coding tasks...' drops where it is not allowed",
-      "8": "Bullet 'tools enabled for each AI use ... (incl. new tools on a known MCP server)' uses the jargon 'MCP server'"
-    },
-    "turns": 0,
-    "check": true,
-    "decided_by": "human",
-    "recorded": "2026-12-21",
-    "decision": null,
-    "note": null
+    "note": null,
+    "notes": {},
+    "rechecked": "2026-12-21"
   },
   "MAP 3.5": {
     "value": {
@@ -1835,13 +1663,17 @@
     },
     "status": "needs_human_review",
     "reasons": {
-      "1": "Bullet 2 'which staff ... are identified for training to challenge it, and where that training is documented' no longer asks how staff are trained to challenge AI output or how often (bank Q2's main point); it asks who is picked and where records sit"
+      "1": "bullet 2 'which staff ... are identified for training to challenge it' turns Q2's practice (how staff are trained to challenge AI output, and how often) into picking staff for training, and drops 'how often'",
+      "6": "bullet 3 'how code written by AI coding assistants is identified ... and who must review it before it is accepted' bundles identifying AI code with reviewing it; bullet 2 bundles training with where it is documented",
+      "9": "bullet 2 'where that training is documented' asks where it is recorded, and bullet 3 'who must review it' asks who; the Evidence and Who columns answer these (R3)"
     },
     "turns": 2,
     "decided_by": "agent",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
+    "note": null,
+    "notes": {},
+    "rechecked": "2026-12-21"
   },
   "MAP 4.1": {
     "value": {
@@ -1989,164 +1821,18 @@
     },
     "status": "needs_human_review",
     "reasons": {
-      "1": "Bullet 'each vendor's AI during use: ...' drops the assessment before use that bank question 2 asks; bullet on base models drops the IP risks bank question 3 asks",
-      "6": "'whether prompts and files are kept, used for training or seen' is cut short: seen by whom (the provider) is missing",
-      "8": "Jargon a manager would not know: 'MCP servers', 'serving runtime, registry, GPU drivers', 'memory stores', 'weights'"
+      "9": "the Shadow AI bullet 'how you find AI tools, features, experiments or local models staff use without approval, and who keeps that list' adds 'who keeps that list' (bank Q4's who part). Every client reads it, 'no AI' included, so they would name a team in a bullet when the 'Who does it (team)' column answers that"
     },
     "turns": 0,
     "check": true,
     "decided_by": "human",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
-  },
-  "MAP 4.2": {
-    "value": {
-      "MAP 4.2": {
-        "bank": "areas",
-        "question": "Are the AI components, tools, data and settings you rely on controlled before and during use?",
-        "question_shadow_ai": "Do you stop staff installing or reaching AI tools that have not been vetted?",
-        "show_shadow_ai": "Blocked and allowed AI services, apps and browser extensions (web filter, endpoint or app-store settings)",
-        "show": "Approved sources and versions; vendor AI settings; integrity checks",
-        "bullets": [
-          {
-            "text": "packages suggested by AI coding assistants checked against approved sources",
-            "from": [
-              1
-            ]
-          },
-          {
-            "text": "controls on each vendor AI feature (training opt-out, no history retention, risky features off) and checks they stay set",
-            "from": [
-              2
-            ]
-          },
-          {
-            "text": "base models and components checked before use (integrity, poisoning, backdoors, unsafe code)",
-            "from": [
-              3
-            ]
-          },
-          {
-            "text": "stopping staff installing or reaching unvetted AI tools (safelists, blocked services, extensions)",
-            "from": [
-              4
-            ]
-          },
-          {
-            "text": "which classes of data may be sent to which AI model (your data classification)",
-            "from": [
-              5
-            ]
-          },
-          {
-            "text": "training, tuning and evaluation data protected from poisoning and tampering",
-            "from": [
-              6
-            ]
-          },
-          {
-            "text": "the data stores the AI retrieves from protected (access rights carried into retrieval, change protection)",
-            "from": [
-              7
-            ]
-          },
-          {
-            "text": "each tool or MCP server approved before use, approved versions only",
-            "from": [
-              8
-            ]
-          },
-          {
-            "text": "the components each AI agent is built on: approved sources and versions, integrity checks, isolation",
-            "from": [
-              9
-            ]
-          },
-          {
-            "text": "which software may load and run with the model you host",
-            "from": [
-              10
-            ]
-          }
-        ],
-        "themes": [
-          {
-            "title": "Approved sources and versions, checked before use",
-            "bullets": [
-              [
-                "MAP 4.2",
-                1
-              ],
-              [
-                "MAP 4.2",
-                3
-              ],
-              [
-                "MAP 4.2",
-                8
-              ],
-              [
-                "MAP 4.2",
-                9
-              ],
-              [
-                "MAP 4.2",
-                10
-              ]
-            ]
-          },
-          {
-            "title": "Settings that stay set",
-            "bullets": [
-              [
-                "MAP 4.2",
-                2
-              ],
-              [
-                "MAP 4.2",
-                5
-              ]
-            ]
-          },
-          {
-            "title": "Data protected",
-            "bullets": [
-              [
-                "MAP 4.2",
-                6
-              ],
-              [
-                "MAP 4.2",
-                7
-              ]
-            ]
-          },
-          {
-            "title": "Stopping unvetted AI tools",
-            "bullets": [
-              [
-                "MAP 4.2",
-                4
-              ]
-            ]
-          }
-        ]
-      }
+    "note": null,
+    "notes": {
+      "1": "bullet 'base models, libraries and components used to build your models, with source and licence' drops the bank's 'intellectual property risks of each'; the core question's 'map their legal ... risks' still covers it. Bullet 'each vendor's AI during use' drops 'before' use from the bank's 'before and during use'"
     },
-    "status": "needs_human_review",
-    "reasons": {
-      "3": "Show line item 'integrity checks' is a practice, not a record a person can hand over",
-      "5": "MAP row asks controls identified and documented, but bullets ask controls applied, e.g. bullet 4 'stopping staff installing or reaching unvetted AI tools' (acting, MANAGE)",
-      "6": "Theme 'Settings that stay set' does not fit bullet 5 'which classes of data may be sent to which AI model', a data rule, not a setting",
-      "8": "Jargon a manager would not know: bullet 8 'MCP server', bullet 7 'access rights carried into retrieval'"
-    },
-    "turns": 0,
-    "check": true,
-    "decided_by": "human",
-    "recorded": "2026-12-21",
-    "decision": null,
-    "note": null
+    "rechecked": "2026-12-21"
   },
   "MEASURE 1.1": {
     "value": {
@@ -2186,186 +1872,18 @@
     },
     "status": "needs_human_review",
     "reasons": {
-      "1": "Bullet 1 'which risks are measured and which are not' loses q1's point of how the risks are prioritised",
-      "2": "Drop of q2 (who accepted the risk prioritisation): a sign-off of the decision is not the same as who does the practice, so the 'Who does it' column does not answer it",
-      "3": "Core question 'Have you chosen which AI risks to measure, and how?' does not ask the outcome's prioritising (most significant risks first) or recording the risks not measured; 'and how?' is vague alone"
+      "9": "bullet 1 adds 'and where the choice is recorded' (the script hint confirmed): the Evidence column answers that. Bullet 2 adds 'and who confirms they are suitable': the 'Who does it (team)' column answers that. The client is asked for a location and a person in bullets they tick"
     },
     "turns": 0,
     "check": true,
     "decided_by": "human",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
-  },
-  "MEASURE 2.4": {
-    "value": {
-      "MEASURE 2.4": {
-        "bank": "areas",
-        "question": "Do you monitor your AI in production for misuse, failures and unexpected change?",
-        "question_shadow_ai": "Do you watch for AI tools and software staff use without approval?",
-        "show_shadow_ai": "Monitoring rules and recent alerts for AI tools used without approval (web, endpoint, network)",
-        "show": "Monitoring dashboards and alert rules; recent alerts and responses",
-        "bullets": [
-          {
-            "text": "developers' use of AI code generation (non-existent packages, secrets in prompts, reverted AI changes)",
-            "from": [
-              1
-            ]
-          },
-          {
-            "text": "customer-facing AI for abuse, prompt injection, harmful or leaked answers",
-            "from": [
-              2
-            ]
-          },
-          {
-            "text": "what suppliers' AI features and agents actually do with your data and access",
-            "from": [
-              3
-            ]
-          },
-          {
-            "text": "endpoints, traffic and logs for unapproved AI tools, local models, agent and MCP software",
-            "from": [
-              4
-            ]
-          },
-          {
-            "text": "prompts and files reaching the AI for injection attempts and sensitive data",
-            "from": [
-              5
-            ]
-          },
-          {
-            "text": "answer quality in production against pre-deployment results, and what triggers an alert",
-            "from": [
-              6
-            ]
-          },
-          {
-            "text": "your model's API for signs of extraction",
-            "from": [
-              7
-            ]
-          },
-          {
-            "text": "content the AI retrieves from, and retrieval patterns, for poisoning or data pulling",
-            "from": [
-              9
-            ]
-          },
-          {
-            "text": "tools and MCP servers for unusual use and changes from what was approved",
-            "from": [
-              10
-            ]
-          },
-          {
-            "text": "AI agents for anomalies (unexpected tool calls, runaway loops, cost spikes), and alert thresholds",
-            "from": [
-              11
-            ]
-          },
-          {
-            "text": "servers and endpoints serving your models against baselines (GPU load and spend, errors, model file changes)",
-            "from": [
-              12
-            ]
-          },
-          {
-            "text": "that the weights, system prompt and configuration running match the approved version, and how often",
-            "from": [
-              8
-            ]
-          }
-        ],
-        "themes": [
-          {
-            "title": "What goes in",
-            "bullets": [
-              [
-                "MEASURE 2.4",
-                5
-              ],
-              [
-                "MEASURE 2.4",
-                8
-              ]
-            ]
-          },
-          {
-            "title": "What comes out",
-            "bullets": [
-              [
-                "MEASURE 2.4",
-                6
-              ],
-              [
-                "MEASURE 2.4",
-                2
-              ]
-            ]
-          },
-          {
-            "title": "What the AI and its users do",
-            "bullets": [
-              [
-                "MEASURE 2.4",
-                3
-              ],
-              [
-                "MEASURE 2.4",
-                10
-              ],
-              [
-                "MEASURE 2.4",
-                9
-              ],
-              [
-                "MEASURE 2.4",
-                1
-              ]
-            ]
-          },
-          {
-            "title": "Your model and its hosting",
-            "bullets": [
-              [
-                "MEASURE 2.4",
-                7
-              ],
-              [
-                "MEASURE 2.4",
-                12
-              ],
-              [
-                "MEASURE 2.4",
-                11
-              ]
-            ]
-          },
-          {
-            "title": "Unapproved AI",
-            "bullets": [
-              [
-                "MEASURE 2.4",
-                4
-              ]
-            ]
-          }
-        ]
-      }
+    "note": null,
+    "notes": {
+      "1": "bullet 1 'which risks are measured and which are not' drops the bank's 'prioritized' (and the outcome's 'starting with the most significant'); only the Show line mentions it"
     },
-    "status": "needs_human_review",
-    "reasons": {
-      "8": "bullet 7 'your model's API for signs of extraction' uses 'extraction', jargon cut from 'model extraction' that a manager would not know (also 'poisoning' in bullet 8)"
-    },
-    "turns": 0,
-    "check": true,
-    "decided_by": "human",
-    "recorded": "2026-12-21",
-    "decision": null,
-    "note": null
+    "rechecked": "2026-12-21"
   },
   "MEASURE 2.6": {
     "value": {
@@ -2486,15 +2004,19 @@
     },
     "status": "needs_human_review",
     "reasons": {
-      "6": "theme 'Work continues without the AI' holds bullet 9 'model hosting fails safely under high load', which is about safe failure, not work continuing without the AI",
-      "7": "bullet 4 'safe failure beyond its knowledge' and bullet 5 'the AI declines or flags uncertainty rather than making up facts' both ask testing how the AI behaves beyond its knowledge"
+      "6": "builder bullet 'safety behaviour kept after tuning, safe failure beyond its knowledge' lists two separate tests (safety kept after retuning, and safe failure out of scope) as two asks rather than as bracketed examples. A builder who does only one cannot tick it correctly"
     },
     "turns": 0,
     "check": true,
     "decided_by": "human",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
+    "note": null,
+    "notes": {
+      "1": "bullet 'safety behaviour kept after tuning, safe failure beyond its knowledge' drops the bank's main frame, 'each version ... evaluated for safety before release'",
+      "7": "the theme 'Work continues without the AI' holds 'model hosting fails safely under high load', which is about the AI failing safely, not work going on without it; the bullet is still answerable"
+    },
+    "rechecked": "2026-12-21"
   },
   "MEASURE 2.12": {
     "value": {
@@ -2535,328 +2057,19 @@
     },
     "status": "needs_human_review",
     "reasons": {
-      "1": "bullet 1 'estimated with e.g. a carbon calculator' loses Q1's main point (energy or environmental impact of training and tuning your models); it names only a method",
-      "3": "one core question for all roles asks consumers about 'training ... your models', which does not fit a consumer who only hosts models",
-      "4": "'uses AI' reads core question 'energy use of training and running your models', about training its own models"
+      "4": "a 'uses AI' client (Model hosting area) reads the core question 'Do you estimate and record the energy use of training and running your models?'. A user is asked about training models, which is building AI. The core question needs a user wording about running the models they host"
     },
     "turns": 0,
     "check": true,
     "decided_by": "human",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
-  },
-  "MEASURE 3.1": {
-    "value": {
-      "MEASURE 3.1": {
-        "bank": "foundation",
-        "question": {
-          "consumer": "Once the AI you use is in service, are new or unexpected risks from it spotted and tracked?",
-          "producer": "Once the models you build are in use, are new or unexpected risks from them spotted and tracked?",
-          "both": "Once your AI is in use, are new or unexpected risks from it spotted and tracked?"
-        },
-        "show": "Risk tracking for AI in use",
-        "bullets": [
-          {
-            "text": "from complaints, error rates, incident reports, or comparing with how the task was done before",
-            "from": [
-              1,
-              4
-            ],
-            "roles": [
-              "consumer",
-              "producer"
-            ]
-          },
-          {
-            "text": "errors compared with a simpler alternative (rules or people)",
-            "from": [
-              2
-            ],
-            "roles": [
-              "producer"
-            ]
-          },
-          {
-            "text": "what support and incident staff say they lack (logs, explanations, people)",
-            "from": [
-              3
-            ],
-            "roles": [
-              "consumer",
-              "producer"
-            ]
-          }
-        ]
-      }
+    "note": null,
+    "notes": {
+      "1": "bullet 'estimated with e.g. a carbon calculator' names only the method and relies on the core question for the practice; bullet 'GPU and server energy against a baseline' drops the bank's 'efficiency'",
+      "7": "builders read 'Energy estimated — estimated with e.g. a carbon calculator', which repeats 'estimated' and does not say what is estimated (training energy); a client can infer it from the core question"
     },
-    "status": "needs_human_review",
-    "reasons": {
-      "3": "Show line 'Risk tracking for AI in use' names an activity, not a document, record or log a person can hand over (e.g. a risk log or register)"
-    },
-    "turns": 0,
-    "check": true,
-    "decided_by": "human",
-    "recorded": "2026-12-21",
-    "decision": null,
-    "note": null
-  },
-  "MEASURE 3.2": {
-    "value": {
-      "MEASURE 3.2": {
-        "bank": "foundation",
-        "question": {
-          "consumer": "Are risks of the AI you use that you cannot yet measure with numbers tracked?",
-          "producer": "Are risks of your models that your tests cannot yet measure tracked and weighed in each release?",
-          "both": "Are AI risks you cannot yet measure with numbers tracked?"
-        },
-        "show": "Record of unmeasured AI risks",
-        "bullets": [
-          {
-            "text": "e.g. subtle unfairness or over-reliance on the AI's answers",
-            "from": [
-              1
-            ],
-            "roles": [
-              "consumer",
-              "producer"
-            ]
-          },
-          {
-            "text": "weighed in the release decision (bug bounties, user research, outside testers)",
-            "from": [
-              2
-            ],
-            "roles": [
-              "producer"
-            ]
-          }
-        ],
-        "not_bullets": {
-          "3": {
-            "kind": "merge",
-            "note": "MEASURE 3.3 Q2/Q3 (appeals for internal decisions and customers): the same question for the same areas."
-          }
-        }
-      }
-    },
-    "status": "needs_human_review",
-    "reasons": {
-      "6": "'uses and builds AI' reads bullet 'weighed in the release decision (...)' under a core question that mentions no models or release, so 'the release decision' points to nothing"
-    },
-    "turns": 0,
-    "check": true,
-    "decided_by": "human",
-    "recorded": "2026-12-21",
-    "decision": null,
-    "note": null
-  },
-  "MEASURE 3.3": {
-    "value": {
-      "MEASURE 3.3": {
-        "bank": "areas",
-        "question": "Are reports of problems with your AI, and appeals against its decisions, collected and used when it is evaluated?",
-        "show": "Problem report and appeal logs; evaluation records using them",
-        "bullets": [
-          {
-            "text": "staff reports of problems (unsafe suggestions, unexpected actions)",
-            "from": [
-              1
-            ]
-          },
-          {
-            "text": "appeals by people an internal decision is about, tracked and used in reviews",
-            "from": [
-              2
-            ]
-          },
-          {
-            "text": "customers' reports of wrong or harmful answers, and their appeals",
-            "from": [
-              3
-            ]
-          },
-          {
-            "text": "problem reports from those you give your model to",
-            "from": [
-              4
-            ]
-          },
-          {
-            "text": "reports that the AI showed content someone should not see, or answered from wrong content",
-            "from": [
-              5
-            ]
-          }
-        ],
-        "themes": [
-          {
-            "title": "Problem reports collected",
-            "bullets": [
-              [
-                "MEASURE 3.3",
-                1
-              ],
-              [
-                "MEASURE 3.3",
-                3
-              ],
-              [
-                "MEASURE 3.3",
-                4
-              ],
-              [
-                "MEASURE 3.3",
-                5
-              ]
-            ]
-          },
-          {
-            "title": "Appeals tracked and used in reviews",
-            "bullets": [
-              [
-                "MEASURE 3.3",
-                2
-              ]
-            ]
-          }
-        ]
-      }
-    },
-    "status": "needs_human_review",
-    "reasons": {
-      "1": "bullet 'problem reports from those you give your model to' loses Q4's main point (fed back into building and tuning the model), and bullet 'reports that the AI showed content...' loses Q5's point (used to review the data it searches); the core question only says 'used when evaluated'",
-      "6": "theme 'Problem reports collected' holds 'customers' reports ... and their appeals', while appeals have their own theme; the title does not fit that bullet",
-      "8": "client reads the jargon 'Source data (RAG)' in the cover lines; a manager would not know RAG"
-    },
-    "turns": 0,
-    "check": true,
-    "decided_by": "human",
-    "recorded": "2026-12-21",
-    "decision": null,
-    "note": null
-  },
-  "MEASURE 4.2": {
-    "value": {
-      "MEASURE 4.2": {
-        "bank": "areas",
-        "question": "Do domain experts and regular users review samples of real answers?",
-        "show": "Sample review records",
-        "bullets": [
-          {
-            "text": "validity and consistency in real use, and how often",
-            "from": [
-              1
-            ]
-          }
-        ]
-      }
-    },
-    "status": "needs_human_review",
-    "reasons": {
-      "3": "core question 'review samples of real answers?' does not say the answers are the AI's, nor limit it to the highest-criticality AI, so alone it does not ask the outcome's practice plainly"
-    },
-    "turns": 0,
-    "check": true,
-    "decided_by": "human",
-    "recorded": "2026-12-21",
-    "decision": null,
-    "note": null
-  },
-  "MANAGE 1.1": {
-    "value": {
-      "MANAGE 1.1": {
-        "bank": "areas",
-        "question": "Do you decide, before rollout and at set intervals, whether each AI use achieves its purpose and should continue?",
-        "question_shadow_ai": "When you find AI in use without approval, do you decide whether to approve it or stop it?",
-        "show_shadow_ai": "Decisions on AI tools found in use without approval: approved, restricted or stopped, with dates",
-        "show": "Go or no-go records; periodic continue or stop decisions",
-        "bullets": [
-          {
-            "text": "benefits weighed against the cost of errors and of depending on it: continue, restrict or stop",
-            "from": [
-              1
-            ]
-          },
-          {
-            "text": "suppliers' AI at onboarding and each review: keep, restrict or switch off",
-            "from": [
-              2
-            ]
-          },
-          {
-            "text": "go or no-go for each new or retuned version of your model released to others",
-            "from": [
-              3
-            ]
-          },
-          {
-            "text": "AI found in use without approval: approve it, restrict it or stop it",
-            "from": [
-              4
-            ]
-          },
-          {
-            "text": "the bar on accuracy, consistency and bias the AI's answers must meet",
-            "from": [
-              5
-            ]
-          },
-          {
-            "text": "whether an AI agent may go into production and how much it may do without approval",
-            "from": [
-              6
-            ]
-          }
-        ],
-        "themes": [
-          {
-            "title": "Go / no-go before rollout",
-            "bullets": [
-              [
-                "MANAGE 1.1",
-                5
-              ],
-              [
-                "MANAGE 1.1",
-                6
-              ],
-              [
-                "MANAGE 1.1",
-                3
-              ]
-            ]
-          },
-          {
-            "title": "Continue, restrict or stop at set intervals",
-            "bullets": [
-              [
-                "MANAGE 1.1",
-                1
-              ],
-              [
-                "MANAGE 1.1",
-                2
-              ],
-              [
-                "MANAGE 1.1",
-                4
-              ]
-            ]
-          }
-        ]
-      }
-    },
-    "status": "needs_human_review",
-    "reasons": {
-      "6": "theme 'Continue, restrict or stop at set intervals' does not fit bullet 4 'AI found in use without approval: approve it, restrict it or stop it' (a one-off decision on discovery, not at set intervals), and 'no AI' reads only that bullet under this title"
-    },
-    "turns": 0,
-    "check": true,
-    "decided_by": "human",
-    "recorded": "2026-12-21",
-    "decision": null,
-    "note": null
+    "rechecked": "2026-12-21"
   },
   "MANAGE 1.4": {
     "value": {
@@ -2912,14 +2125,18 @@
     },
     "status": "needs_human_review",
     "reasons": {
-      "8": "bullet 2 'the risks your AI suppliers say remain (model cards, terms of use)' uses 'model cards', a technical term a manager would not know"
+      "6": "'accepted or partly reduced risks recorded with who accepted each, and how often reviewed' bundles recording the remaining risks with reviewing that record periodically: a client that records risks but never reviews them cannot tick the bullet as done or not"
     },
     "turns": 0,
     "check": true,
     "decided_by": "human",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
+    "note": null,
+    "notes": {
+      "9": "'with who accepted each' asks for the accepter of each risk; it is a field of the risk register rather than the team that does the practice, but it leans toward the Who column"
+    },
+    "rechecked": "2026-12-21"
   },
   "MANAGE 2.3": {
     "value": {
@@ -3040,110 +2257,16 @@
     },
     "status": "needs_human_review",
     "reasons": {
-      "7": "bullet 4 'rebuild and restore a sound version of your model' and bullet 7 'a tampered or leaked model: ... restore a known-good version' ask the same practice (restoring a good model version), side by side under the same theme",
-      "8": "bullet 9 uses 'extraction', cut from 'model extraction', and bullet 8 uses 're-index', jargon a manager would not know"
+      "6": "'poisoned or unlawfully used data: find affected models, restore clean data, tell those concerned' bundles three asks (tracing affected models, restoring the data, notifying people); 'a tampered or leaked model: take it out of use and restore a known-good version, and how often tested' and 'handled while still serving customers, and how often rehearsed' add a separate restore-testing or rehearsal practice to the response: a client that does one part but not the other cannot tick the bullet"
     },
     "turns": 0,
     "check": true,
     "decided_by": "human",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
-  },
-  "MANAGE 3.1": {
-    "value": {
-      "MANAGE 3.1": {
-        "bank": "areas",
-        "question": "Are the third-party AI, data and services you depend on monitored over time, not only when first taken in?",
-        "show": "Re-assessment records; monitoring of providers and sources",
-        "bullets": [
-          {
-            "text": "each supplier's AI re-assessed on a set cycle and when the supplier changes it",
-            "from": [
-              1
-            ]
-          },
-          {
-            "text": "third-party and public datasets and benchmarks (licence changes, withdrawals, contamination)",
-            "from": [
-              2
-            ]
-          },
-          {
-            "text": "external content feeding the knowledge base",
-            "from": [
-              3
-            ]
-          },
-          {
-            "text": "outside MCP servers and providers (new versions, new tools, permission changes, advisories)",
-            "from": [
-              4
-            ]
-          },
-          {
-            "text": "third-party agent platforms and outside agents your agents work with",
-            "from": [
-              5
-            ]
-          },
-          {
-            "text": "cloud, GPU and model-serving providers behind models you host",
-            "from": [
-              6
-            ]
-          }
-        ],
-        "themes": [
-          {
-            "title": "AI services and providers re-assessed on a cycle and on change",
-            "bullets": [
-              [
-                "MANAGE 3.1",
-                1
-              ],
-              [
-                "MANAGE 3.1",
-                4
-              ],
-              [
-                "MANAGE 3.1",
-                5
-              ],
-              [
-                "MANAGE 3.1",
-                6
-              ]
-            ]
-          },
-          {
-            "title": "Outside data and content re-checked",
-            "bullets": [
-              [
-                "MANAGE 3.1",
-                2
-              ],
-              [
-                "MANAGE 3.1",
-                3
-              ]
-            ]
-          }
-        ]
-      }
-    },
-    "status": "needs_human_review",
-    "reasons": {
-      "1": "Bullet 1 'each supplier's AI re-assessed on a set cycle...' loses the recorded decision to keep it, adjust its controls or switch it off; bullet 6 loses 'continued support'",
-      "3": "Core question asks only whether third parties are monitored, not that risk controls are applied and the decisions recorded, which the MANAGE outcome asks",
-      "8": "Bullet 2 'contamination' (benchmark contamination) is jargon, and bullet 4 'advisories' is cut from 'security advisories'"
-    },
-    "turns": 0,
-    "check": true,
-    "decided_by": "human",
-    "recorded": "2026-12-21",
-    "decision": null,
-    "note": null
+    "note": null,
+    "notes": {},
+    "rechecked": "2026-12-21"
   },
   "MANAGE 3.2": {
     "value": {
@@ -3199,230 +2322,18 @@
     },
     "status": "needs_human_review",
     "reasons": {
-      "1": "Bullet 2 'tokenizers and fine-tuning or serving frameworks (e.g. model file formats that run code)' drops 'replaced when too risky' and presents file formats as an example of frameworks, not as a vulnerability to watch for",
-      "8": "Bullet 2 'tokenizers' and 'fine-tuning or serving frameworks' are technical terms a manager would not know"
+      "6": "'third-party base weights verified untampered and licensed for each new version' bundles an integrity check (checksums) with a licence review, two practices done by different people: a client that checks checksums but not licences cannot tick it"
     },
     "turns": 0,
     "check": true,
     "decided_by": "human",
     "recorded": "2026-12-21",
     "decision": null,
-    "note": null
-  },
-  "MANAGE 4.2": {
-    "value": {
-      "MANAGE 4.2": {
-        "bank": "areas",
-        "question": "Are findings and feedback turned into measured improvements to your AI?",
-        "show": "Before and after test results for each update",
-        "bullets": [
-          {
-            "text": "feedback and trade-offs assessed before a new model version replaces the old one",
-            "from": [
-              1
-            ]
-          },
-          {
-            "text": "wrong, inconsistent or biased answers turned into fixes, re-running the same tests before and after",
-            "from": [
-              2
-            ]
-          },
-          {
-            "text": "feedback and logs checked (quality, sensitive data, manipulation) before reuse for tuning",
-            "from": [
-              3
-            ]
-          }
-        ],
-        "themes": [
-          {
-            "title": "Fixes measured before and after",
-            "bullets": [
-              [
-                "MANAGE 4.2",
-                2
-              ],
-              [
-                "MANAGE 4.2",
-                1
-              ]
-            ]
-          },
-          {
-            "title": "Feedback and logs checked before reuse for tuning",
-            "bullets": [
-              [
-                "MANAGE 4.2",
-                3
-              ]
-            ]
-          }
-        ]
-      }
+    "note": null,
+    "notes": {
+      "7": "'Tokenizers and fine-tuning or serving frameworks (e.g. model file formats that run code)' gives a vulnerability as if it were an example of a framework; read under the core question it is still understood"
     },
-    "status": "needs_human_review",
-    "reasons": {
-      "6": "Theme 'Fixes measured before and after' holds 'feedback and trade-offs assessed before a new model version replaces the old one', which is a sign-off before release, not a measured fix"
-    },
-    "turns": 0,
-    "check": true,
-    "decided_by": "human",
-    "recorded": "2026-12-21",
-    "decision": null,
-    "note": null
-  },
-  "MANAGE 4.3": {
-    "value": {
-      "MANAGE 4.3": {
-        "bank": "areas",
-        "question": "Are AI errors and incidents recorded, tracked to resolution, and the people affected told?",
-        "question_shadow_ai": "Are incidents from AI use nobody approved, such as company data pasted into a public AI service, recorded and handled?",
-        "show_shadow_ai": "Incident records involving AI tools used without approval, with impact and response",
-        "show": "AI incident records with impact, response and notifications",
-        "bullets": [
-          {
-            "text": "wrong, harmful or leaked answers and decisions made on them recorded as incidents",
-            "from": [
-              1
-            ]
-          },
-          {
-            "text": "incidents caused by AI coding assistants (malicious package, secret sent in a prompt)",
-            "from": [
-              2
-            ]
-          },
-          {
-            "text": "suppliers' AI incidents (their duty to notify you, contacts, joint exercises)",
-            "from": [
-              3
-            ]
-          },
-          {
-            "text": "recipients of your model told of an error or incident",
-            "from": [
-              4
-            ]
-          },
-          {
-            "text": "incidents from AI used without approval, e.g. company data pasted into a public AI service",
-            "from": [
-              6
-            ]
-          },
-          {
-            "text": "sensitive data sent to the AI: exposure recorded and communicated",
-            "from": [
-              7
-            ]
-          },
-          {
-            "text": "theft or extraction of your model, leaked system prompts, tampered versions",
-            "from": [
-              8
-            ]
-          },
-          {
-            "text": "data exposed or altered through the knowledge base",
-            "from": [
-              9
-            ]
-          },
-          {
-            "text": "tool and MCP incidents (unauthorised calls, compromised server, stolen tokens)",
-            "from": [
-              10
-            ]
-          },
-          {
-            "text": "agent incidents investigated by tracing actions, memory and tool outputs",
-            "from": [
-              11
-            ]
-          }
-        ],
-        "not_bullets": {
-          "5": {
-            "kind": "merge",
-            "note": "MEASURE 2.8 Q9 (each training or tuning run logged with version): the same record."
-          }
-        },
-        "themes": [
-          {
-            "title": "Wrong, harmful or leaked answers recorded as incidents",
-            "bullets": [
-              [
-                "MANAGE 4.3",
-                1
-              ]
-            ]
-          },
-          {
-            "title": "Data incidents",
-            "bullets": [
-              [
-                "MANAGE 4.3",
-                6
-              ],
-              [
-                "MANAGE 4.3",
-                5
-              ],
-              [
-                "MANAGE 4.3",
-                8
-              ]
-            ]
-          },
-          {
-            "title": "Attacks on AI and its tools",
-            "bullets": [
-              [
-                "MANAGE 4.3",
-                2
-              ],
-              [
-                "MANAGE 4.3",
-                9
-              ],
-              [
-                "MANAGE 4.3",
-                10
-              ],
-              [
-                "MANAGE 4.3",
-                7
-              ]
-            ]
-          },
-          {
-            "title": "Telling others",
-            "bullets": [
-              [
-                "MANAGE 4.3",
-                3
-              ],
-              [
-                "MANAGE 4.3",
-                4
-              ]
-            ]
-          }
-        ]
-      }
-    },
-    "status": "needs_human_review",
-    "reasons": {
-      "2": "Merge of Q5 into MEASURE 2.8 Q9 ('each training or tuning run logged with version') does not hold: Q5 also asks for the reason for each change to how the model is built, which a run log does not cover",
-      "6": "Theme 'Telling others' holds 'suppliers' AI incidents (their duty to notify you...)', which is about being told; for 'uses AI' it is the only bullet. 'Attacks on AI and its tools' holds coding-assistant and agent incidents that are not attacks"
-    },
-    "turns": 0,
-    "check": true,
-    "decided_by": "human",
-    "recorded": "2026-12-21",
-    "decision": null,
-    "note": null
+    "rechecked": "2026-12-21"
   },
   "GOVERN 2.1": {
     "value": {
