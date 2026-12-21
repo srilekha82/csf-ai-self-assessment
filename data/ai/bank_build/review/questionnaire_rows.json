@@ -3423,5 +3423,990 @@
     "recorded": "2026-12-21",
     "decision": null,
     "note": null
+  },
+  "GOVERN 2.1": {
+    "value": {
+      "GOVERN 2.1": {
+        "bank": "foundation",
+        "question": "Are responsibilities for AI risk assigned and written down?",
+        "show": "RACI or role descriptions for AI; AI risk reports to management",
+        "bullets": [
+          {
+            "text": "who approves a new AI system, who monitors it, who acts when it goes wrong",
+            "from": [
+              1
+            ],
+            "roles": [
+              "consumer",
+              "producer"
+            ]
+          },
+          {
+            "text": "how people learn their responsibilities and changes to them",
+            "from": [
+              2
+            ],
+            "roles": [
+              "consumer",
+              "producer"
+            ]
+          },
+          {
+            "text": "how AI risks and issues reach senior management, and how often",
+            "from": [
+              3
+            ],
+            "roles": [
+              "consumer",
+              "producer"
+            ]
+          },
+          {
+            "text": "how testing stays independent of the builders, and who can stop a release",
+            "from": [
+              4
+            ],
+            "roles": [
+              "producer"
+            ]
+          }
+        ]
+      }
+    },
+    "status": "needs_human_review",
+    "reasons": {
+      "6": "builder bullet 'how testing stays independent of the builders, and who can stop a release' bundles two practices: independent testing, and an authority to stop a release (also a 'who' ask the Who column answers, R3). A builder with independent testers but no release-stop authority cannot tick it."
+    },
+    "turns": 0,
+    "notes": {
+      "1": "bullet 3 'how AI risks and issues reach senior management' drops Q3's sharing among the people involved ('with each other'); the main ask (reporting up) is kept"
+    },
+    "check": true,
+    "decided_by": "human",
+    "recorded": "2026-12-21",
+    "decision": null,
+    "note": null
+  },
+  "GOVERN 2.3": {
+    "value": {
+      "GOVERN 2.3": {
+        "bank": "foundation",
+        "question": {
+          "consumer": "Is a named executive accountable for decisions on the AI you use, with leadership reviewing high-risk AI?",
+          "producer": "Is a named executive accountable for building and releasing your models, with leadership setting their limits?",
+          "both": "Is a named executive accountable for decisions on the AI you use and build, with leadership reviewing high-risk AI?"
+        },
+        "show": "Named accountable executive; board or committee minutes on AI risk",
+        "bullets": [
+          {
+            "text": "which executive, and how that is shown when an AI system is approved for use",
+            "from": [
+              1,
+              3
+            ],
+            "roles": [
+              "consumer",
+              "producer"
+            ]
+          },
+          {
+            "text": "how often leadership or a board committee reviews AI risks and approves high-risk use",
+            "from": [
+              2
+            ],
+            "roles": [
+              "consumer",
+              "producer"
+            ]
+          },
+          {
+            "text": "the limits leadership has set (training data, permitted uses), and how often revisited",
+            "from": [
+              4
+            ],
+            "roles": [
+              "producer"
+            ]
+          }
+        ]
+      }
+    },
+    "status": "needs_human_review",
+    "reasons": {
+      "6": "bullet 1 'which executive, and how that is shown when an AI system is approved for use' bundles a 'who' ask (naming the executive, which the core question and the Who column already cover, R3) with a practice (how accountability is shown at approval). A client with a named executive whose accountability is not shown at approvals cannot tell whether to tick it."
+    },
+    "turns": 0,
+    "notes": {
+      "1": "bullet 1 'how that is shown when an AI system is approved for use' drops Q3's 'or release' for builders",
+      "7": "bullet 1 'how that is shown': 'that' points loosely to the accountability in the core question; still answerable"
+    },
+    "check": true,
+    "decided_by": "human",
+    "recorded": "2026-12-21",
+    "decision": null,
+    "note": null
+  },
+  "GOVERN 3.2": {
+    "value": {
+      "GOVERN 3.2": {
+        "bank": "foundation",
+        "question": "Are the roles of the people who use, oversee or override AI written down, with the authority and time to do it?",
+        "show": "Role descriptions for AI oversight; records of how people were told of their roles and changes; log of problems in how people work with AI",
+        "bullets": [
+          {
+            "text": "where these roles are written down, and how people learn them and any changes to them",
+            "from": [
+              1
+            ],
+            "roles": [
+              "consumer",
+              "producer"
+            ]
+          },
+          {
+            "text": "how reviewers get the authority and time to override AI outputs",
+            "from": [
+              2
+            ],
+            "roles": [
+              "consumer",
+              "producer"
+            ]
+          },
+          {
+            "text": "how problems such as over-reliance or confusing screens are captured and tracked",
+            "from": [
+              3
+            ],
+            "roles": [
+              "consumer",
+              "producer"
+            ]
+          }
+        ],
+        "not_bullets": {}
+      }
+    },
+    "status": "needs_human_review",
+    "reasons": {
+      "6": "bullet 1 'where these roles are written down, and how people learn them and any changes to them' bundles two asks: where the roles are written down (the Who and Evidence columns answer it, R3; the worked example for GOVERN 3.2 says it is no bullet) and how people learn their roles and changes. A client whose roles are written but not communicated cannot tick it."
+    },
+    "turns": 0,
+    "notes": {},
+    "check": true,
+    "decided_by": "agent",
+    "recorded": "2026-12-21",
+    "decision": null,
+    "note": null
+  },
+  "GOVERN 4.3": {
+    "value": {
+      "GOVERN 4.3": {
+        "bank": "foundation",
+        "question": {
+          "consumer": "Can your people test the AI you use, report problems with it, and decide what to tell outsiders about an AI incident?",
+          "producer": "Can your teams test the models you build before release, report problems with them, and decide what to tell outsiders about an incident?",
+          "both": "Can your people test the AI you use and build, report AI problems, and decide what to tell outsiders about an AI incident?"
+        },
+        "show": "Test environment and data for AI; AI problem reports; incident disclosure decisions",
+        "bullets": [
+          {
+            "text": "what testers get (time, test data, a safe place to try it, authority to stop it going into use)",
+            "from": [
+              1,
+              5
+            ],
+            "roles": [
+              "consumer",
+              "producer"
+            ]
+          },
+          {
+            "text": "how staff report an AI problem (harmful answer, data sent by mistake, a vendor AI failing) and who handles it",
+            "from": [
+              2,
+              6
+            ],
+            "roles": [
+              "consumer",
+              "producer"
+            ]
+          },
+          {
+            "text": "how you decide whether to tell customers, regulators or suppliers about an AI incident",
+            "from": [
+              4
+            ],
+            "roles": [
+              "consumer",
+              "producer"
+            ]
+          },
+          {
+            "text": "a process for passing the known limits of the AI you use to the staff who rely on it",
+            "from": [
+              3
+            ],
+            "roles": [
+              "consumer"
+            ]
+          },
+          {
+            "text": "a process for sharing limits found while building and testing with the teams and users who rely on the model",
+            "from": [
+              7
+            ],
+            "roles": [
+              "producer"
+            ]
+          }
+        ]
+      }
+    },
+    "status": "needs_human_review",
+    "reasons": {
+      "6": "bullet 2 'how staff report an AI problem (...) and who handles it' bundles reporting a problem with who handles it (a 'who' ask the Who column answers, R3, and a separate handling practice). A client with a reporting route but no set handler cannot tell whether to tick it."
+    },
+    "turns": 0,
+    "notes": {
+      "1": "bullet 2's examples ('harmful answer, data sent by mistake, a vendor AI failing') drop Q6's builder examples (a model behaving differently after an update, misuse reported by users); a builder still answers"
+    },
+    "check": true,
+    "decided_by": "human",
+    "recorded": "2026-12-21",
+    "decision": null,
+    "note": null
+  },
+  "GOVERN 5.1": {
+    "value": {
+      "GOVERN 5.1": {
+        "bank": "foundation",
+        "question": {
+          "consumer": "Do you collect feedback on the AI you use from staff, users and people affected, and turn it into changes?",
+          "producer": "Do you collect feedback on the models you build from users, testers and people affected, and feed it into design and training?",
+          "both": "Do you collect feedback on the AI you use and build, and turn it into changes?"
+        },
+        "show": "Feedback log; user research or outside testing records",
+        "bullets": [
+          {
+            "text": "how feedback is collected from users, customers, affected people, outside testers or a bug bounty, and where it is recorded",
+            "from": [
+              1,
+              3
+            ],
+            "roles": [
+              "consumer",
+              "producer"
+            ]
+          },
+          {
+            "text": "how future users and affected people are involved in design and testing",
+            "from": [
+              4
+            ],
+            "roles": [
+              "producer"
+            ]
+          }
+        ],
+        "not_bullets": {
+          "2": {
+            "kind": "merge",
+            "note": "GOVERN 5.2 Q2: reviewing feedback and deciding changes."
+          },
+          "5": {
+            "kind": "merge",
+            "note": "GOVERN 5.2 Q4: feeding feedback into training and design."
+          }
+        }
+      },
+      "GOVERN 5.2": {
+        "bank": "foundation",
+        "joined_into": "GOVERN 5.1",
+        "bullets": [
+          {
+            "text": "how feedback from staff and others who work with the AI is gathered and reviewed",
+            "from": [
+              1
+            ],
+            "roles": [
+              "consumer"
+            ]
+          },
+          {
+            "text": "how it becomes changes in setup and use (instructions, settings, more human oversight, a request to the vendor)",
+            "from": [
+              2
+            ],
+            "roles": [
+              "consumer"
+            ]
+          },
+          {
+            "text": "how it feeds design and training (new test cases, data or design changes)",
+            "from": [
+              4
+            ],
+            "roles": [
+              "producer"
+            ]
+          }
+        ],
+        "not_bullets": {
+          "3": {
+            "kind": "merge",
+            "note": "GOVERN 5.1 bullet 1 (collecting feedback on the models you build): the same question."
+          }
+        }
+      }
+    },
+    "status": "needs_human_review",
+    "reasons": {
+      "6": "GOVERN 5.1 bullet 1 'how feedback is collected from users, ... or a bug bounty, and where it is recorded' bundles collecting feedback with where it is recorded (the Evidence column answers where, R3; script hint). A client that collects feedback but keeps no log cannot tell whether to tick it."
+    },
+    "turns": 0,
+    "notes": {
+      "1": "builders see no bullet on reviewing or prioritising outside feedback (GOVERN 5.1 Q2 and 5.2 Q1's review are consumer-only); the core question 'feed it into design and training' still covers the outcome"
+    },
+    "check": true,
+    "decided_by": "human",
+    "recorded": "2026-12-21",
+    "decision": null,
+    "note": null
+  },
+  "GOVERN 6.1": {
+    "value": {
+      "GOVERN 6.1": {
+        "bank": "foundation",
+        "question": {
+          "consumer": "Do you have rules for AI you obtain from third parties, and assess it before use?",
+          "producer": "Do you have rules for the third-party data, code and models you build on, and confirm you may use them?",
+          "both": "Do you have rules for AI, data and models you obtain from third parties, and assess them before use?"
+        },
+        "show": "Third-party AI rules; supplier AI assessments; licence and IP checks",
+        "bullets": [
+          {
+            "text": "where the rules for third-party AI (services, data, AI features in products) are kept and how buyers and users learn of them",
+            "from": [
+              1
+            ],
+            "roles": [
+              "consumer",
+              "producer"
+            ]
+          },
+          {
+            "text": "how a third-party AI service or data source is assessed before use (what it was trained on, limits, testing)",
+            "from": [
+              2
+            ],
+            "roles": [
+              "consumer",
+              "producer"
+            ]
+          },
+          {
+            "text": "how you check it and its outputs do not infringe others' IP or rights (licence terms, warranties)",
+            "from": [
+              3
+            ],
+            "roles": [
+              "consumer"
+            ]
+          },
+          {
+            "text": "confirming you may train on others' data, code or models",
+            "from": [
+              4
+            ],
+            "roles": [
+              "producer"
+            ]
+          }
+        ]
+      }
+    },
+    "status": "needs_human_review",
+    "reasons": {
+      "6": "bullet 1 'where the rules for third-party AI (...) are kept and how buyers and users learn of them' bundles where the rules are kept (the Evidence column answers it, R3) with how buyers and users learn of them. A client with written rules that are not communicated cannot tick it."
+    },
+    "turns": 0,
+    "notes": {},
+    "check": true,
+    "decided_by": "human",
+    "recorded": "2026-12-21",
+    "decision": null,
+    "note": null
+  },
+  "MAP 3.1": {
+    "value": {
+      "MAP 3.1": {
+        "bank": "areas",
+        "question": "Do you assess the benefit you expect from each use of AI, and check it is delivered?",
+        "show": "Benefit assessments; reviews of expected against actual benefit",
+        "bullets": [
+          {
+            "text": "expected against actual benefit (productivity, quality), and how often reviewed",
+            "from": [
+              1
+            ]
+          },
+          {
+            "text": "what benefit customers get, weighed against the harms",
+            "from": [
+              2
+            ]
+          },
+          {
+            "text": "the benefit expected before switching it on or giving it access",
+            "from": [
+              3
+            ]
+          },
+          {
+            "text": "the benefit against the data it exposes",
+            "from": [
+              5
+            ]
+          },
+          {
+            "text": "whether the benefit justifies the autonomy (time saved, error rate against a person), and how often checked",
+            "from": [
+              6
+            ]
+          }
+        ],
+        "not_bullets": {
+          "4": {
+            "kind": "merge",
+            "note": "MAP 5.2 (asking staff which AI tools they use and why): the same question."
+          }
+        },
+        "themes": [
+          {
+            "title": "Expected benefit, before switching on or connecting",
+            "bullets": [
+              [
+                "MAP 3.1",
+                3
+              ],
+              [
+                "MAP 3.1",
+                2
+              ],
+              [
+                "MAP 3.1",
+                4
+              ]
+            ]
+          },
+          {
+            "title": "Benefit checked afterwards, and how often",
+            "bullets": [
+              [
+                "MAP 3.1",
+                1
+              ],
+              [
+                "MAP 3.1",
+                5
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "status": "needs_human_review",
+    "reasons": {
+      "7": "The theme 'Expected benefit, before switching on or connecting' holds 'what benefit customers get, weighed against the harms', but bank Q2 asks how you find out the benefit customers actually get, e.g. by asking them what they value. Under this title a client reads it as an estimate made before launch. They would tick it for a pre-launch business case and never be asked whether they check with customers. The bullet belongs under 'Benefit checked afterwards', or the title must fit it (R8). Also minor: in 'the benefit against the data it exposes', 'it' leans on the theme's 'connecting' and the [Source data (RAG)] tag. 'connecting a data store' would read better."
+    },
+    "turns": 0,
+    "notes": {
+      "2": "Q4 is merged into MAP 5.2 ('the needs behind the AI tools and experiments staff report'), which covers why staff turn to unapproved tools; the bank's check 'whether an approved alternative could meet that need' is not asked there. It is worded as a 'who' question, so the note mostly holds, but the note could say the alternative check is left out."
+    },
+    "check": true,
+    "decided_by": "human",
+    "recorded": "2026-12-21",
+    "decision": null,
+    "note": null
+  },
+  "MEASURE 2.9": {
+    "value": {
+      "MEASURE 2.9": {
+        "bank": "areas",
+        "question": "Are AI answers shown with enough context for people to judge how far to trust them?",
+        "show": "Example answers showing sources or confidence; audit records",
+        "bullets": [
+          {
+            "text": "sources used, a confidence level or known limits, and where the basis for each answer is kept",
+            "from": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    "status": "needs_human_review",
+    "reasons": {
+      "6": "the only bullet 'sources used, a confidence level or known limits, and where the basis for each answer is kept' bundles two asks: showing context with each answer, and keeping the basis of each answer for audit. A client that shows sources but keeps no audit basis cannot tick it. 'where ... is kept' also asks where something is recorded, which the Evidence column answers (R3); say 'the basis for each answer kept for audit' as its own bullet"
+    },
+    "turns": 0,
+    "notes": {},
+    "check": true,
+    "decided_by": "human",
+    "recorded": "2026-12-21",
+    "decision": null,
+    "note": null
+  },
+  "MEASURE 2.10": {
+    "value": {
+      "MEASURE 2.10": {
+        "bank": "areas",
+        "question": "Do you examine the privacy risk of your AI and check what personal data goes into and comes out of it?",
+        "question_shadow_ai": "Do you check whether personal or sensitive data is sent to AI tools nobody approved?",
+        "show_shadow_ai": "Data-leak prevention (DLP) rules and results for data sent to AI tools",
+        "show": "Privacy assessments (DPIA) for AI; data-leak monitoring results",
+        "bullets": [
+          {
+            "text": "profiling, use of their data beyond the decision, staff looking people up",
+            "from": [
+              1
+            ]
+          },
+          {
+            "text": "monitoring for personal or confidential data leaking in answers",
+            "from": [
+              2
+            ]
+          },
+          {
+            "text": "personal or sensitive data sent to unapproved AI tools",
+            "from": [
+              3
+            ]
+          },
+          {
+            "text": "personal or sensitive data in prompts and files: where it ends up at the provider or in logs",
+            "from": [
+              4
+            ]
+          },
+          {
+            "text": "personal data found and removed or minimised in training and tuning data",
+            "from": [
+              5
+            ]
+          },
+          {
+            "text": "personal data in the content the AI retrieves from, and the risk of it appearing in answers",
+            "from": [
+              6
+            ]
+          },
+          {
+            "text": "personal data each tool can read or send out, and tool calls watched for it leaving",
+            "from": [
+              7,
+              8
+            ]
+          },
+          {
+            "text": "personal data AI agents keep in memory or move between systems",
+            "from": [
+              9
+            ]
+          }
+        ],
+        "themes": [
+          {
+            "title": "Personal data going in",
+            "bullets": [
+              [
+                "MEASURE 2.10",
+                4
+              ],
+              [
+                "MEASURE 2.10",
+                3
+              ],
+              [
+                "MEASURE 2.10",
+                7
+              ]
+            ]
+          },
+          {
+            "title": "Personal data the AI holds",
+            "bullets": [
+              [
+                "MEASURE 2.10",
+                5
+              ],
+              [
+                "MEASURE 2.10",
+                6
+              ],
+              [
+                "MEASURE 2.10",
+                8
+              ]
+            ]
+          },
+          {
+            "title": "Personal data coming out, and decisions about people",
+            "bullets": [
+              [
+                "MEASURE 2.10",
+                2
+              ],
+              [
+                "MEASURE 2.10",
+                1
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "status": "needs_human_review",
+    "reasons": {
+      "6": "'personal data each tool can read or send out, and tool calls watched for it leaving' bundles bank Q7 and Q8, two practices: working out which personal data each tool can reach with its credentials, and monitoring tool calls for personal data leaving. A client that maps tool access but does not watch tool calls cannot tick it",
+      "7": "'profiling, use of their data beyond the decision, staff looking people up': 'their' and 'the decision' point to nothing in the line; only the theme title's 'decisions about people' gives them a referent, and a client with Internal process but not Customer-facing AI gets a one-bullet theme, which shows only the bullet (R8), so it must read alone and does not. Also the theme 'Personal data going in' holds the tools bullet about data the tool can 'send out' and 'leaving', which is data going out, so the title does not fit all its bullets (R8)"
+    },
+    "turns": 0,
+    "notes": {},
+    "check": true,
+    "decided_by": "human",
+    "recorded": "2026-12-21",
+    "decision": null,
+    "note": null
+  },
+  "MEASURE 2.11": {
+    "value": {
+      "MEASURE 2.11": {
+        "bank": "areas",
+        "question": "Are the AI's answers tested for treating people or groups unequally?",
+        "show": "Fairness test results per group",
+        "bullets": [
+          {
+            "text": "results recorded per group, and who reviews them",
+            "from": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    "status": "needs_human_review",
+    "reasons": {
+      "6": "the only bullet 'results recorded per group, and who reviews them' bundles two asks (recording results per group; review of the results), and 'who reviews them' asks who, which the 'Who does it (team)' column answers (R3). A client recording per-group results without a named reviewer cannot tick it; keep 'results recorded per group' (or 'results recorded per group and reviewed')"
+    },
+    "turns": 0,
+    "notes": {},
+    "check": true,
+    "decided_by": "human",
+    "recorded": "2026-12-21",
+    "decision": null,
+    "note": null
+  },
+  "MEASURE 4.1": {
+    "value": {
+      "MEASURE 4.1": {
+        "bank": "foundation",
+        "question": {
+          "consumer": "Do the staff and domain experts who use the AI help decide how its quality is judged?",
+          "producer": "Do future users and domain experts help decide how the models you build are tested?",
+          "both": "Do users and domain experts help decide how the quality of your AI is judged?"
+        },
+        "show": "Quality criteria with who defined them; user-feedback comparisons",
+        "bullets": [
+          {
+            "text": "how users and domain experts define what counts as a wrong answer or write test cases, and where recorded",
+            "from": [
+              1,
+              2
+            ],
+            "roles": [
+              "consumer",
+              "producer"
+            ]
+          },
+          {
+            "text": "how what users say is compared with the measures you track",
+            "from": [
+              3
+            ],
+            "roles": [
+              "consumer",
+              "producer"
+            ]
+          }
+        ]
+      }
+    },
+    "status": "needs_human_review",
+    "reasons": {
+      "6": "bullet 1 'how users and domain experts define what counts as a wrong answer or write test cases, and where recorded' adds a second ask, 'and where recorded', which the Evidence column answers (R3); a client whose experts define errors but who records it nowhere specific cannot tell whether to tick it. Drop 'and where recorded'"
+    },
+    "turns": 0,
+    "notes": {},
+    "check": true,
+    "decided_by": "human",
+    "recorded": "2026-12-21",
+    "decision": null,
+    "note": null
+  },
+  "MEASURE 4.3": {
+    "value": {
+      "MEASURE 4.3": {
+        "bank": "areas",
+        "question": "For your most critical AI, do you measure the quality of its answers against a kept baseline after each change to the model, prompts or data?",
+        "show": "Quality baseline; before-and-after test results for each change",
+        "bullets": [
+          {
+            "text": "who reviews the before-and-after quality results for each change",
+            "from": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    "status": "needs_human_review",
+    "reasons": {
+      "1": "the only bullet 'who reviews the before-and-after quality results for each change' keeps only the 'who' part of the bank question, which R3 gives to the 'Who does it (team)' column, so the client is asked the column's question again. Reword to the practice, e.g. 'before-and-after quality results reviewed for each change'"
+    },
+    "turns": 0,
+    "notes": {},
+    "check": true,
+    "decided_by": "agent",
+    "recorded": "2026-12-21",
+    "decision": null,
+    "note": null
+  },
+  "MANAGE 2.1": {
+    "value": {
+      "MANAGE 2.1": {
+        "bank": "foundation",
+        "question": "Before using AI, do you check you have the people, skills and budget to manage its risks, and consider non-AI options?",
+        "show": "Resourcing decision; alternatives considered; lessons-learned record",
+        "bullets": [
+          {
+            "text": "staff, skills and budget to manage the risks",
+            "from": [
+              1
+            ],
+            "roles": [
+              "consumer",
+              "producer"
+            ]
+          },
+          {
+            "text": "a non-AI or manual alternative considered, and where the decision is recorded",
+            "from": [
+              2
+            ],
+            "roles": [
+              "consumer",
+              "producer"
+            ]
+          },
+          {
+            "text": "past AI failures used to avoid repeating them (a recent example)",
+            "from": [
+              3
+            ],
+            "roles": [
+              "consumer",
+              "producer"
+            ]
+          },
+          {
+            "text": "outside expertise brought in where your team lacks it (a recent example)",
+            "from": [
+              4
+            ],
+            "roles": [
+              "consumer",
+              "producer"
+            ]
+          }
+        ]
+      }
+    },
+    "status": "needs_human_review",
+    "reasons": {
+      "6": "bullet 2 'a non-AI or manual alternative considered, and where the decision is recorded' adds a second ask, 'where the decision is recorded', which the Evidence column answers (R3); a client that considers alternatives but has no set record cannot tell whether to tick it. Drop 'and where the decision is recorded'"
+    },
+    "turns": 0,
+    "notes": {},
+    "check": true,
+    "decided_by": "human",
+    "recorded": "2026-12-21",
+    "decision": null,
+    "note": null
+  },
+  "MANAGE 2.4": {
+    "value": {
+      "MANAGE 2.4": {
+        "bank": "areas",
+        "question": "Can you quickly switch off or cut off an AI system, tool or access when it misbehaves, while keeping work running?",
+        "question_shadow_ai": "Can you quickly remove or block AI software nobody approved?",
+        "show_shadow_ai": "Procedure for blocking or removing AI software nobody approved; when it was last used",
+        "show": "Switch-off procedures and thresholds; last use or test",
+        "bullets": [
+          {
+            "text": "set thresholds and a manual or backup route when AI behaves outside its intended use",
+            "from": [
+              1
+            ]
+          },
+          {
+            "text": "disabling an AI coding assistant or withdrawing its repository and credential access",
+            "from": [
+              2
+            ]
+          },
+          {
+            "text": "switching off a supplier's AI feature or revoking the access its agents use",
+            "from": [
+              3
+            ]
+          },
+          {
+            "text": "withdrawing or replacing a released version of your model",
+            "from": [
+              4
+            ]
+          },
+          {
+            "text": "removing or blocking unapproved AI software (tools, extensions, agent frameworks, MCP servers)",
+            "from": [
+              5
+            ]
+          },
+          {
+            "text": "revoking access leavers gave AI tools (OAuth consents, tokens)",
+            "from": [
+              6
+            ]
+          },
+          {
+            "text": "blocking an input route (file uploads, a provider) when it leaks data or carries injection",
+            "from": [
+              7
+            ]
+          },
+          {
+            "text": "pulling a poisoned or unlawful dataset and rolling back models built with it",
+            "from": [
+              8
+            ]
+          },
+          {
+            "text": "disconnecting a knowledge base or part of it",
+            "from": [
+              9
+            ]
+          },
+          {
+            "text": "disabling a tool or MCP server and revoking its tokens and sessions",
+            "from": [
+              10
+            ]
+          },
+          {
+            "text": "taking a hosted model endpoint offline and revoking its keys when thresholds are crossed",
+            "from": [
+              11
+            ]
+          },
+          {
+            "text": "restoring a hosted endpoint from a known-good copy, and how often tested",
+            "from": [
+              12
+            ]
+          }
+        ],
+        "themes": [
+          {
+            "title": "Thresholds and a manual or backup route",
+            "bullets": [
+              [
+                "MANAGE 2.4",
+                1
+              ]
+            ]
+          },
+          {
+            "title": "Switching off or cutting access",
+            "bullets": [
+              [
+                "MANAGE 2.4",
+                2
+              ],
+              [
+                "MANAGE 2.4",
+                3
+              ],
+              [
+                "MANAGE 2.4",
+                10
+              ],
+              [
+                "MANAGE 2.4",
+                7
+              ],
+              [
+                "MANAGE 2.4",
+                9
+              ],
+              [
+                "MANAGE 2.4",
+                11
+              ],
+              [
+                "MANAGE 2.4",
+                5
+              ],
+              [
+                "MANAGE 2.4",
+                6
+              ]
+            ]
+          },
+          {
+            "title": "Withdrawing and rolling back",
+            "bullets": [
+              [
+                "MANAGE 2.4",
+                4
+              ],
+              [
+                "MANAGE 2.4",
+                8
+              ],
+              [
+                "MANAGE 2.4",
+                12
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "status": "needs_human_review",
+    "reasons": {
+      "6": "bullet 1 'set thresholds and a manual or backup route when AI behaves outside its intended use' bundles two practices: thresholds that trigger the switch-off, and a manual or backup route that keeps work running. A client with thresholds but no fallback (or the reverse) cannot tick it. (Bullet 12 'restoring a hosted endpoint from a known-good copy, and how often tested' is read as one point, a restore and how often it is tested, so it is not failed here.)"
+    },
+    "turns": 0,
+    "notes": {
+      "7": "bullet 1 opens with the imperative 'set thresholds' where every other bullet is a practice ('disabling', 'switching off'); bullet 7 lists 'a provider' as an 'input route', which reads oddly (the bank means sending prompts to the provider); for users the one-bullet theme 'Withdrawing and rolling back' sits over 'restoring a hosted endpoint from a known-good copy', which is neither withdrawing nor quite rolling back. All still answerable."
+    },
+    "check": true,
+    "decided_by": "human",
+    "recorded": "2026-12-21",
+    "decision": null,
+    "note": null
   }
 }
