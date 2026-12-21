@@ -89,6 +89,10 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
     checklist in the same PR.
 
 ## Harnesses
+0. **When a harness is needed:** judgement no fixed rule can make, on generic content made at maintenance time and
+   reused for every client, with enough items, redone often enough, that a second check and an eval set pay off.
+   Not for what a person decides directly in a sheet, a one-off data edit the data checks guard, content copied word
+   for word, or anything in a client run (wiki: Harnesses, When a harness is needed).
 1. **One process for every harness** (`scripts/harness.py`; `data/common/harnesses.json`; wiki: Harnesses): drafter,
    the script's checks, evaluator in a fresh context with a verdict on every check of every item, one revision of the
    failed items, record through `audit.record_agent_output`, and the same review sheet for what still fails. A

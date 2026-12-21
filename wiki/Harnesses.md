@@ -9,6 +9,27 @@ person who decides what still fails. Today the questionnaire rows run on it; the
 questions and the dependency tree are moved onto it next, one at a time, then the category profiles and exposure
 rules join as new harnesses.
 
+## When a harness is needed
+Use a harness when **all** of these hold:
+- **It needs judgement.** Writing or deciding content that no fixed rule can produce: a question, a row's bullets, a
+  mapping row, a dependency link, a category's profile. If a script can decide it (parse, look up, count, compare),
+  it is a script, not a harness.
+- **It is generic content, made at maintenance time and reused for every client:** banks, rows, rules and profiles.
+  A client run never uses a harness: what seems to need judgement there is turned into rules built here, or left to
+  a person.
+- **There are enough items that a second check pays off,** and they will be redone (a source or rule changes, a bank
+  is rebuilt), so the same steps and the eval set are worth keeping.
+
+No harness when:
+- **A person decides it directly** and the spreadsheet or file is the decision: the AI areas (`ai_areas.xlsx`), the
+  External AI threats and impacts, the list of External AI subcategories. An agent may suggest; the person decides.
+- **It is a small, one-off edit** to a data file (a wording, a limit, one exception): the maintainer makes it, and the
+  data checks guard it.
+- **The content is copied, not written:** the CSF questions are CSET's own, word for word, built by scripts.
+
+Before adding one, ask: what would the evaluator's checks be, and could I plant a mistake for each? If you cannot
+name the checks, the task is not yet clear enough for a harness.
+
 ## The process
 ```mermaid
 flowchart LR
