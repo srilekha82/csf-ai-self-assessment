@@ -14,7 +14,7 @@ Output:    the harness's store (through its module), review/<harness>.json and i
 Usage: .venv/bin/python ./scripts/harness.py <command> <harness> [options]
   start <h> --tag T (--ids ID ... | --missing | --all | --redraft) --drafter-model M --evaluator-model M [--replace-human]
                        prepares the drafter's input in work/<h>/<T>/
-  start <h> --tag T --eval [--quick] --evaluator-model M
+  start <h> --tag T --eval [--quick] [--batch-size N] --evaluator-model M
                        an eval run: the evaluator judges the eval set's cases (it is not told which are planted);
                        --quick: only the harness's quick subset (eval_quick), for tuning a prompt
   start <h> --tag T --check [ID ...] --evaluator-model M
@@ -156,6 +156,7 @@ def start(h: Harness, args) -> None:
                             for c in cases}}
         dump(d / "evalin.json", evalin)
         state = {"harness": h.name, "mode": "eval", "evaluator_model": args.evaluator_model, "quick": bool(args.quick),
+                 "batch_size": args.batch_size,
                  "case_ids": [c["id"] for c in cases], "cases_sha": audit.sha(h.cases_file()), "attempts": {}}
         dump(d / "state.json", state)
         size = "quick" if args.quick else "full"
@@ -459,7 +460,7 @@ def finish_build(h: Harness, d: Path, state: dict, record_path: Path) -> None:
 def next_check(h: Harness, d: Path, state: dict) -> None:
     evalin = load(d / "evalin.json")
     parts = [{"context": evalin["context"], "checks": evalin["checks"], "items": {i: evalin["items"][i] for i in c}}
-             for c in chunks(list(evalin["items"]), h.cfg["batch_size"])]
+             for c in chunks(list(evalin["items"]), state.get("batch_size") or h.cfg["batch_size"])]
     verdicts = stage(h, d, state, "eval1", "evaluator", state["evaluator_model"], parts,
                      lambda inp, out: verdict_problems(h, inp, out))
     if verdicts is None:
@@ -503,7 +504,7 @@ def next_check(h: Harness, d: Path, state: dict) -> None:
 def next_eval(h: Harness, d: Path, state: dict) -> None:
     evalin = load(d / "evalin.json")
     parts = [{"context": evalin["context"], "checks": evalin["checks"], "items": {i: evalin["items"][i] for i in c}}
-             for c in chunks(list(evalin["items"]), h.cfg["batch_size"])]
+             for c in chunks(list(evalin["items"]), state.get("batch_size") or h.cfg["batch_size"])]
     if stage(h, d, state, "eval1", "evaluator", state["evaluator_model"], parts,
              lambda inp, out: verdict_problems(h, inp, out)) is None:
         return
@@ -752,6 +753,7 @@ def parser() -> argparse.ArgumentParser:
     g.add_argument("--redraft", action="store_true", help="the items you sent back with a note in the review sheet")
     g.add_argument("--eval", action="store_true", help="an eval run: the evaluator judges the eval set")
     p.add_argument("--quick", action="store_true", help="with --eval: only the quick subset, for tuning a prompt")
+    p.add_argument("--batch-size", type=int, help="with --eval: items per evaluator (default: the harness's batch_size)")
     g.add_argument("--check", nargs="*", metavar="ID",
                    help="check only: the evaluator judges what is stored (these ids, else all), no drafter")
     p.add_argument("--drafter-model")
@@ -777,8 +779,8 @@ def main():
         return
     h = Harness(args.harness)
     if args.command == "start":
-        if args.quick and not args.eval:
-            sys.exit("[harness] ERROR: --quick goes with --eval")
+        if (args.quick or args.batch_size) and not args.eval:
+            sys.exit("[harness] ERROR: --quick and --batch-size go with --eval")
         if not args.eval and args.check is None and not args.drafter_model:
             sys.exit("[harness] ERROR: --drafter-model is needed (the model id of the drafter)")
         start(h, args)
