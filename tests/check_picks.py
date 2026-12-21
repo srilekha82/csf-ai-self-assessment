@@ -331,6 +331,9 @@ class Picks(unittest.TestCase):
                 self.assertEqual([p for p in picked if p not in merged], [w for w in want if w not in merged])
                 ext = load(run / "external_rows.json")
                 self.assertTrue(ext and all(r["picked"] for r in ext), "no External AI questions")
+                pointed = {s: n for r in load(run / "csf_rows.json") for s, n in r["ai_threats"].items()}
+                csf_ids = {s for r in load(run / "csf_rows.json") for s in r["subcategories"]}
+                self.assertEqual(pointed, {r["row_id"]: r["label"] for r in ext if r["row_id"] in csf_ids})
 
     def test_the_clients_differ(self):
         # guard against a check that passes on anything: the five clients really get different questionnaires
