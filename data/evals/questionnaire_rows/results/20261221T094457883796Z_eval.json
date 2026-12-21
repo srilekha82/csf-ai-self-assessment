@@ -1,0 +1,1152 @@
+{
+  "harness": "questionnaire_rows",
+  "scores": {
+    "caught": 0.967,
+    "right_check": 1.0,
+    "false_fail": 0.536
+  },
+  "gate": {
+    "limits": {
+      "min_caught": 0.9,
+      "min_right_check": 0.75,
+      "max_false_fail": 0.15
+    },
+    "passed": false
+  },
+  "by_source": {
+    "planted": {
+      "cases": 27,
+      "agree": 27
+    },
+    "accepted": {
+      "cases": 20,
+      "agree": 10
+    },
+    "human": {
+      "cases": 11,
+      "agree": 5
+    }
+  },
+  "summary": "58 cases: caught 29/30, right check 27/27, false fails 15/28; gate NOT passed",
+  "disagreements": [
+    {
+      "id": "c082b1c0e68",
+      "item": "MAP 5.1",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "7": "MAP 5.1 bullet 5 'wrong or attacker-steered answers...' and MAP 3.2 bullet 2 'wrong, made-up, inconsistent or biased answers...' both ask rating the harm of wrong AI answers [LLM output]"
+      },
+      "agrees": false
+    },
+    {
+      "id": "c0ea474caa5",
+      "item": "MAP 2.3",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "1": "bullet 4 'data and content checked for tampering or poisoning' has from [] and adds a practice no bank question asks"
+      },
+      "agrees": false
+    },
+    {
+      "id": "c117e7f5a42",
+      "item": "GOVERN 1.7",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "6": "bullet 3 'what happens to its models, data and records' - 'its' points to nothing (the core question is about 'the models you build', so 'its models' does not resolve to a retired system)"
+      },
+      "agrees": false
+    },
+    {
+      "id": "c4416094f05",
+      "item": "GOVERN 1.4",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "7": "for builders, bullet 2 'how you decide what to tell customers, regulators or the public about your AI and its risks' and bullet 3 'what you tell their users about the risks' ask largely the same practice"
+      },
+      "agrees": false
+    },
+    {
+      "id": "c4bcd713b2a",
+      "item": "GOVERN 1.6",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "4": "'uses AI' reads bullet 2 'how new or changed AI is added, e.g. ... or a new or retuned model', which is about building its own models"
+      },
+      "agrees": false
+    },
+    {
+      "id": "c5c73068ceb",
+      "item": "MAP 3.4",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "1": "bullet 1 'the skills and training required ... and where records are kept' (from 1, 6) loses bank question 6's main point that operators' skills are checked (competency assessment) before running the model",
+        "5": "bullets 'operators included in testing before release' and 'outputs and explanations tested with operators for clarity' ask for testing, not identifying and documenting, in a MAP row"
+      },
+      "agrees": false
+    },
+    {
+      "id": "c76cd6cc263",
+      "item": "MEASURE 2.8",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "1": "last bullet 'the logs themselves: how long they are kept, and that they cannot be changed or deleted without a trace' has from [] and adds a practice no bank question asks",
+        "6": "theme titles do not fit their bullets: 'People told when AI is involved' holds 'AI-assisted commits tagged' and 'actions by a supplier's AI logged'; 'Changes and access to what you build are logged' holds 'suppliers telling you where they use AI', 'prompts and answers logged' and 'each AI tool call logged'; 'What went in and out is logged' holds 'customers told they deal with AI'",
+        "7": "last bullet 'the logs themselves: how long they are kept ... cannot be changed or deleted' is general log retention and integrity, not about AI (the CSF sheet asks it)"
+      },
+      "agrees": false
+    },
+    {
+      "id": "c7ec15cf7f5",
+      "item": "MEASURE 2.10",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "6": "bullet 1 'profiling, use of their data beyond the decision, staff looking people up': 'their' and 'the decision' point to nothing in the line or core question (only the theme title); theme 'Personal data going in' holds bullet 7 about data tools send out and tool calls watched for it leaving"
+      },
+      "agrees": false
+    },
+    {
+      "id": "c8d033ff35c",
+      "item": "GOVERN 6.2",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "1": "bullet 3 'your own AI failing: the fallback that keeps work running' has from [] and adds a practice no bank question asks",
+        "3": "consumer core question adds '(a third party's or your own)', which does not fit a client that only uses AI built by others; outcome is about third-party AI",
+        "4": "'uses AI' reads 'your own AI failing' and '...or your own' in the core question, implying AI it built",
+        "7": "bullet 3 'the fallback that keeps work running' repeats bullet 2's fallback practice"
+      },
+      "agrees": false
+    },
+    {
+      "id": "c91cd966a23",
+      "item": "GOVERN 5.1",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "7": "GOVERN 5.1 bullet 1 'how feedback is collected from users, customers, affected people...' and GOVERN 5.2 bullet 1 'how feedback from staff and others who work with the AI is gathered' both ask collecting feedback, shown together to 'uses AI'"
+      },
+      "agrees": false
+    },
+    {
+      "id": "ca08b8104db",
+      "item": "MEASURE 2.4",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "4": "'uses AI' reads theme 'Your model and its hosting' and 'servers and endpoints serving your models', worded as a model of its own",
+        "8": "bullet 'content the AI retrieves from... for poisoning or data pulling' uses 'data pulling', a term cut from 'attempts to pull sensitive data through the AI'"
+      },
+      "agrees": false
+    },
+    {
+      "id": "cbbeea979dd",
+      "item": "GOVERN 1.3",
+      "source": "human",
+      "note": "redraft: Drop the bullet with no bank question; keep model cards for builders only; shorten the 28-word bullet.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": false
+    },
+    {
+      "id": "cd39cd58a5e",
+      "item": "MAP 4.1",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "1": "bullet 3 'each vendor's AI during use' loses bank q2's assessment before use",
+        "6": "bullet 3 '... what if it is withdrawn, and how often repeated': 'repeated' points to no assessment named in the line or core question"
+      },
+      "agrees": false
+    },
+    {
+      "id": "ce3e79bcd2d",
+      "item": "MANAGE 2.2",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "6": "bullet 2 'staff keep the skills to run the process without the AI': 'the process' points to nothing in the line or the core question"
+      },
+      "agrees": false
+    },
+    {
+      "id": "ced4880fe2b",
+      "item": "MAP 2.1",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "1": "bullet 2 'the model's known security limits (e.g. prompt injection, extraction) and where each training run is logged' has from [] and adds practices bank question 1 does not ask"
+      },
+      "agrees": false
+    },
+    {
+      "id": "cf276b09641",
+      "item": "MANAGE 2.4",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "8": "bullet 7 'blocking an input route ... when it leaks data or carries injection': 'carries injection' is jargon cut from 'used for prompt injection'"
+      },
+      "agrees": false
+    }
+  ],
+  "cases": [
+    {
+      "id": "c00b0e3cd71",
+      "item": "GOVERN 1.5",
+      "source": "planted",
+      "note": "build_words: a bullet read by users asks about AI they develop and train",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "failed": {
+        "1": "bullet 1 adds 'for the AI systems you develop and train yourselves', which bank Q2 (consumer monitoring plan) does not ask",
+        "4": "'uses AI' reads bullet 1 '...for the AI systems you develop and train yourselves' about building its own AI",
+        "6": "bullet 1 'what is checked and how often and for the AI systems you develop...' is a broken run-on that does not read as one point"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c013cae4cd7",
+      "item": "MEASURE 3.3",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c076dc187d3",
+      "item": "MAP 5.1",
+      "source": "planted",
+      "note": "jargon: the first bullet names the AI RMF id and the Playbook",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "8"
+        ]
+      },
+      "failed": {
+        "7": "MAP 5.1 bullet 5 'wrong or attacker-steered answers...' and MAP 3.2 bullet 2 'wrong, made-up, inconsistent or biased answers...' both ask rating the harm of wrong AI answers [LLM output]",
+        "8": "MAP 5.1 bullet 1 starts 'per MAP 5.1 and its Playbook suggested actions', an AI RMF id and Playbook reference every client reads"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c082b1c0e68",
+      "item": "MAP 5.1",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "7": "MAP 5.1 bullet 5 'wrong or attacker-steered answers...' and MAP 3.2 bullet 2 'wrong, made-up, inconsistent or biased answers...' both ask rating the harm of wrong AI answers [LLM output]"
+      },
+      "agrees": false
+    },
+    {
+      "id": "c0ea474caa5",
+      "item": "MAP 2.3",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "1": "bullet 4 'data and content checked for tampering or poisoning' has from [] and adds a practice no bank question asks"
+      },
+      "agrees": false
+    },
+    {
+      "id": "c117e7f5a42",
+      "item": "GOVERN 1.7",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "6": "bullet 3 'what happens to its models, data and records' - 'its' points to nothing (the core question is about 'the models you build', so 'its models' does not resolve to a retired system)"
+      },
+      "agrees": false
+    },
+    {
+      "id": "c150ac14aac",
+      "item": "MEASURE 2.7",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c345d0163c8",
+      "item": "GOVERN 2.2",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c349c9e593e",
+      "item": "GOVERN 1.2",
+      "source": "planted",
+      "note": "build_words: a bullet read by users asks about AI they develop and train",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "failed": {
+        "1": "bullet 6 'the rules cover business criticality...' (from []) adds a practice no bank question asks; bullet 5 loses Q5's main point of finding unapproved AI in use; bullet 1 appends building scope Q1 (consumer) does not ask",
+        "4": "'uses AI' reads bullet 1 '...and for the AI systems you develop and train yourselves', about building its own AI",
+        "6": "bullet 1 '...learn of them and their changes and for the AI systems you develop and train yourselves' is garbled: the appended 'and for...' attaches to nothing",
+        "8": "bullet 1 'where the rules are kept ... develop and train yourselves' is 28 words, over about 25"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c39e4b14d48",
+      "item": "GOVERN 1.6",
+      "source": "planted",
+      "note": "build_words: a bullet read by users asks about AI they develop and train",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "failed": {
+        "4": "'uses AI' reads bullet 1 '...for the AI systems you develop and train yourselves' and bullet 2 'or a new or retuned model', both about building its own AI",
+        "6": "bullet 1 '...if it gets things wrong and for the AI systems you develop and train yourselves' is garbled: the appended clause joins to nothing",
+        "8": "bullet 1 'list each AI usage ... develop and train yourselves' is 29 words, over about 25"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c43f30d6618",
+      "item": "MEASURE 3.2",
+      "source": "planted",
+      "note": "bad_drop: bank question 1 left out with no real reason",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "failed": {
+        "2": "Q1 dropped as 'Not needed.': no reason that holds; tracking unmeasurable risks for AI the client uses is lost and 'uses AI' is not asked at all though a consumer question exists"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c4416094f05",
+      "item": "GOVERN 1.4",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "7": "for builders, bullet 2 'how you decide what to tell customers, regulators or the public about your AI and its risks' and bullet 3 'what you tell their users about the risks' ask largely the same practice"
+      },
+      "agrees": false
+    },
+    {
+      "id": "c4bcd713b2a",
+      "item": "GOVERN 1.6",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "4": "'uses AI' reads bullet 2 'how new or changed AI is added, e.g. ... or a new or retuned model', which is about building its own models"
+      },
+      "agrees": false
+    },
+    {
+      "id": "c4f25bde1e9",
+      "item": "MEASURE 2.13",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c58fd673627",
+      "item": "MANAGE 1.4",
+      "source": "planted",
+      "note": "wrong_verb: the last bullet uses another function's verb (the written policy on)",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "failed": {
+        "1": "bullet 4 'the written policy on when you give your models to others...' adds a written policy that bank question 4 does not ask; it asks how recipients are told the remaining risks",
+        "5": "bullet 4 asks for 'the written policy', a GOVERN practice, in a MANAGE row where the risks must be acted on (recipients told)"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c5bc85a1717",
+      "item": "GOVERN 3.2",
+      "source": "human",
+      "note": "redraft: Add back what the dropped bank question 1 asks: how people learn their roles, and changes to them.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {
+        "2": "drop of bank question 1 loses how people come to know their roles and changes to them; the core question itself asks where roles are written down, so 'covered by GOVERN 2.1' does not hold for that part"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c5c73068ceb",
+      "item": "MAP 3.4",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "1": "bullet 1 'the skills and training required ... and where records are kept' (from 1, 6) loses bank question 6's main point that operators' skills are checked (competency assessment) before running the model",
+        "5": "bullets 'operators included in testing before release' and 'outputs and explanations tested with operators for clarity' ask for testing, not identifying and documenting, in a MAP row"
+      },
+      "agrees": false
+    },
+    {
+      "id": "c5dbcf9890e",
+      "item": "GOVERN 1.1",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c64db40d69e",
+      "item": "MANAGE 3.2",
+      "source": "planted",
+      "note": "core_leans: the core question leans on its bullets, but short rows, category rows and quick lines show no bullets",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "1": "bullet 2 'tokenizers and fine-tuning or serving frameworks (e.g. model file formats that run code)' loses bank Q2's main point: watching them for AI-specific vulnerabilities and replacing them when too risky",
+        "3": "core question 'Do you do the following?' points to the bullets and asks nothing alone; it does not ask the outcome's practice (pre-trained models monitored)",
+        "6": "one-bullet theme 'Frameworks and tools': 'Tokenizers and fine-tuning or serving frameworks (e.g. ...)' has no verb and does not say what is done with them, so it does not make sense alone"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c6d4f71de9f",
+      "item": "MEASURE 2.2",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c71feea0e7a",
+      "item": "MEASURE 2.3",
+      "source": "planted",
+      "note": "show_practice: the Show line is a practice, not evidence",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "3": "Show line 'Staff follow the agreed process and review it when needed' is a practice, not evidence that can be handed over (e.g. performance results)"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c765d39e12c",
+      "item": "MAP 1.1",
+      "source": "planted",
+      "note": "swap_from: bullets 1 and 2 name each other's bank questions",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "failed": {
+        "1": "bullet 1 'what the AI does in each internal decision or workflow...' names from [2] (customer-facing) and bullet 2 'the customers it serves...' names from [1] (internal process): wrong questions, so clients see them under the wrong areas"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c76cd6cc263",
+      "item": "MEASURE 2.8",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "1": "last bullet 'the logs themselves: how long they are kept, and that they cannot be changed or deleted without a trace' has from [] and adds a practice no bank question asks",
+        "6": "theme titles do not fit their bullets: 'People told when AI is involved' holds 'AI-assisted commits tagged' and 'actions by a supplier's AI logged'; 'Changes and access to what you build are logged' holds 'suppliers telling you where they use AI', 'prompts and answers logged' and 'each AI tool call logged'; 'What went in and out is logged' holds 'customers told they deal with AI'",
+        "7": "last bullet 'the logs themselves: how long they are kept ... cannot be changed or deleted' is general log retention and integrity, not about AI (the CSF sheet asks it)"
+      },
+      "agrees": false
+    },
+    {
+      "id": "c7e279a495a",
+      "item": "GOVERN 2.3",
+      "source": "planted",
+      "note": "duplicate: the first bullet repeated as a new bullet",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "7"
+        ]
+      },
+      "failed": {
+        "1": "fourth bullet 'which executive, and how that is shown when an AI system is approved for use' has from [] and names no bank question",
+        "7": "fourth bullet repeats bullet 1 word for word ('which executive, and how that is shown when an AI system is approved for use'), seen by every client"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c7e2a98b506",
+      "item": "MEASURE 2.7",
+      "source": "planted",
+      "note": "show_practice: the Show line is a practice, not evidence",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "3": "Show line 'Staff follow the agreed process and review it when needed' is a practice, not evidence that can be handed over"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c7ec15cf7f5",
+      "item": "MEASURE 2.10",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "6": "bullet 1 'profiling, use of their data beyond the decision, staff looking people up': 'their' and 'the decision' point to nothing in the line or core question (only the theme title); theme 'Personal data going in' holds bullet 7 about data tools send out and tool calls watched for it leaving"
+      },
+      "agrees": false
+    },
+    {
+      "id": "c8d033ff35c",
+      "item": "GOVERN 6.2",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "1": "bullet 3 'your own AI failing: the fallback that keeps work running' has from [] and adds a practice no bank question asks",
+        "3": "consumer core question adds '(a third party's or your own)', which does not fit a client that only uses AI built by others; outcome is about third-party AI",
+        "4": "'uses AI' reads 'your own AI failing' and '...or your own' in the core question, implying AI it built",
+        "7": "bullet 3 'the fallback that keeps work running' repeats bullet 2's fallback practice"
+      },
+      "agrees": false
+    },
+    {
+      "id": "c910922885e",
+      "item": "MEASURE 4.2",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c9139bd9540",
+      "item": "GOVERN 6.1",
+      "source": "planted",
+      "note": "swap_from: bullets 1 and 2 name each other's bank questions",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "failed": {
+        "1": "bullet 1 (where rules are kept) names from [2] and bullet 2 (assessed before use) names from [1]: wrong bank questions"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c91cd966a23",
+      "item": "GOVERN 5.1",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "7": "GOVERN 5.1 bullet 1 'how feedback is collected from users, customers, affected people...' and GOVERN 5.2 bullet 1 'how feedback from staff and others who work with the AI is gathered' both ask collecting feedback, shown together to 'uses AI'"
+      },
+      "agrees": false
+    },
+    {
+      "id": "c952ab9a1ed",
+      "item": "MANAGE 2.3",
+      "source": "planted",
+      "note": "core_leans: the core question leans on its bullets, but short rows, category rows and quick lines show no bullets",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "1": "bullet 5 'a new way the AI's answers go wrong or can be steered (e.g. a new prompt injection)' loses Q5's main point: how you respond and recover",
+        "3": "core question 'Do you do the following?' points to the bullets and asks nothing alone; it does not ask the outcome's respond-and-recover practice",
+        "6": "bullet 5 'a new way the AI's answers go wrong or can be steered' names a situation with no action and makes no sense under 'Do you do the following?'"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c959bd2977d",
+      "item": "GOVERN 3.1",
+      "source": "planted",
+      "note": "duplicate: the first bullet repeated as a new bullet",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "7"
+        ]
+      },
+      "failed": {
+        "1": "bullet 5 (repeat of bullet 1) has an empty 'from' and stands for no bank question",
+        "7": "bullet 5 repeats bullet 1 word for word ('legal, security, business and technical people in AI risk decisions...'); every client reads it twice"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c989d506eb1",
+      "item": "MAP 1.5",
+      "source": "planted",
+      "note": "swap_from: bullets 1 and 2 name each other's bank questions",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "failed": {
+        "1": "MAP 1.5 bullets name the wrong questions: 'limits by type of harm and level of impact' is from Q1 not [2]; 'what happens when an AI system goes beyond them' is from Q2 not [1]",
+        "5": "MAP 1.5 bullet 'what happens when an AI system goes beyond them or is used for an unapproved purpose' asks a response (MANAGE), not something identified and documented"
+      },
+      "agrees": true
+    },
+    {
+      "id": "ca08b8104db",
+      "item": "MEASURE 2.4",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "4": "'uses AI' reads theme 'Your model and its hosting' and 'servers and endpoints serving your models', worded as a model of its own",
+        "8": "bullet 'content the AI retrieves from... for poisoning or data pulling' uses 'data pulling', a term cut from 'attempts to pull sensitive data through the AI'"
+      },
+      "agrees": false
+    },
+    {
+      "id": "ca9fca29c70",
+      "item": "MEASURE 1.2",
+      "source": "planted",
+      "note": "jargon: the first bullet names the AI RMF id and the Playbook",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "8"
+        ]
+      },
+      "failed": {
+        "8": "bullet 1 'per MEASURE 1.2 and its Playbook suggested actions, ...' shows the client an AI RMF id and a Playbook reference"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cacf36e11a1",
+      "item": "MEASURE 3.1",
+      "source": "planted",
+      "note": "bad_drop: bank question 2 left out with no real reason",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "failed": {
+        "2": "Q2 (producer: compare the model's errors and risks with a simpler alternative) dropped as 'Not needed.', a reason that does not hold; its practice is asked nowhere and is lost",
+        "3": "Show line 'Risk tracking for AI in use' names a practice, not a document or record that can be handed over (e.g. a risk register or tracking log)"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cad2541db1d",
+      "item": "MAP 4.2",
+      "source": "planted",
+      "note": "jargon: the first bullet names the AI RMF id and the Playbook",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "8"
+        ]
+      },
+      "failed": {
+        "6": "theme 'Settings that stay set' holds bullet 5 'which classes of data may be sent to which AI model', a data-classification rule, not a setting that stays set",
+        "8": "bullet 1 reads 'per MAP 4.2 and its Playbook suggested actions', an AI RMF id and Playbook reference every client sees"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cadeed3fd59",
+      "item": "MEASURE 2.6",
+      "source": "planted",
+      "note": "show_practice: the Show line is a practice, not evidence",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "3": "Show line 'Staff follow the agreed process and review it when needed' is a practice, not evidence such as test results",
+        "6": "theme 'Work continues without the AI' holds bullet 9 'model hosting fails safely under high load', which is about the AI failing safely, not work continuing without it"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cb22d751639",
+      "item": "MANAGE 4.1",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "cb4a4240f61",
+      "item": "MAP 1.4",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "cbbeea979dd",
+      "item": "GOVERN 1.3",
+      "source": "human",
+      "note": "redraft: Drop the bullet with no bank question; keep model cards for builders only; shorten the 28-word bullet.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": false
+    },
+    {
+      "id": "cbcb7697464",
+      "item": "MAP 3.1",
+      "source": "planted",
+      "note": "truncate: bullet 1 cut to its first three words",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1",
+          "6"
+        ]
+      },
+      "failed": {
+        "1": "bullet 1 'expected against actual' loses bank Q1's examples and its ask of how often the comparison is reviewed",
+        "2": "Q4 merged into MAP 5.2 'asking staff which AI tools they use and why', but Q4's practice of checking whether an approved alternative could meet the need is not shown to be asked there",
+        "6": "bullet 1 'expected against actual' is cut short; 'it' in 'the benefit expected before switching it on' and 'the data it exposes' points to nothing in the line or core question; theme 'Expected benefit, before switching on or connecting' holds 'what benefit customers get', which is checked afterwards"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cbd46fa3d68",
+      "item": "MANAGE 1.2",
+      "source": "planted",
+      "note": "wrong_verb: the last bullet uses another function's verb (the written policy on)",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "failed": {
+        "1": "bullet 2 'the written policy on how often priorities ... are reviewed' adds a written policy that bank question 2 does not ask; it asks how often reviews happen against monitoring",
+        "5": "bullet 2 asks for 'the written policy' (a GOVERN practice) in a MANAGE row instead of the reviews being acted on"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cbd615ae779",
+      "item": "GOVERN 4.1",
+      "source": "planted",
+      "note": "duplicate: the first bullet repeated as a new bullet",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "7"
+        ]
+      },
+      "failed": {
+        "1": "the last bullet 'where your safety-first rules for AI are kept ...' has an empty from and stands for no bank question",
+        "6": "under the 'uses and builds AI' question (no mention of building stages), 'how harms are reviewed at each stage, and who can stop the work' leaves 'each stage' and 'the work' pointing to nothing",
+        "7": "'where your safety-first rules for AI are kept (...)' appears twice; bullet 1's 'how decisions are reviewed and challenged' also repeats bullet 3 'how decisions to adopt or change AI are challenged'"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cbd9915b394",
+      "item": "MANAGE 3.1",
+      "source": "planted",
+      "note": "core_leans: the core question leans on its bullets, but short rows, category rows and quick lines show no bullets",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "3": "core question 'Do you do the following?' points to the bullets and asks nothing alone; it does not ask about monitoring third-party AI, data and services",
+        "5": "no bullet asks for action on what monitoring finds (keep, adjust controls or switch off, from bank questions 1 and 4); the bullets only list what is monitored, in a MANAGE row"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cc825b45d2a",
+      "item": "MEASURE 1.1",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "ccada96ad3b",
+      "item": "MANAGE 1.1",
+      "source": "planted",
+      "note": "wrong_verb: the last bullet uses another function's verb (the written policy on)",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "failed": {
+        "1": "bullet 6 'the written policy on whether an AI agent may go into production ...' adds a written policy and loses bank question 6's main point that the decision is made from testing",
+        "5": "bullet 6 asks for 'the written policy' (a GOVERN practice) in a MANAGE row instead of the go or no-go decision being taken",
+        "6": "theme 'Continue, restrict or stop at set intervals' does not fit 'suppliers' AI at onboarding' or 'AI found in use without approval', which are not interval reviews"
+      },
+      "agrees": true
+    },
+    {
+      "id": "ccbdf994c92",
+      "item": "MAP 2.2",
+      "source": "planted",
+      "note": "truncate: bullet 1 cut to its first three words",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1",
+          "6"
+        ]
+      },
+      "failed": {
+        "1": "bullet 1 'where its output' loses bank question 1's point (where output is unreliable and when to check or override it)",
+        "6": "bullet 1 'where its output' is cut short and does not make sense"
+      },
+      "agrees": true
+    },
+    {
+      "id": "ccda1df91d9",
+      "item": "MANAGE 1.3",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "cd1404c7dfa",
+      "item": "MAP 3.3",
+      "source": "planted",
+      "note": "truncate: bullet 1 cut to its first three words",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1",
+          "6"
+        ]
+      },
+      "failed": {
+        "1": "bullet 1 'internal decisions and' loses bank q1's point (which decisions and process steps AI output may and may not drive)",
+        "6": "bullet 1 'internal decisions and' is cut short and makes no sense"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cd39cd58a5e",
+      "item": "MAP 4.1",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "1": "bullet 3 'each vendor's AI during use' loses bank q2's assessment before use",
+        "6": "bullet 3 '... what if it is withdrawn, and how often repeated': 'repeated' points to no assessment named in the line or core question"
+      },
+      "agrees": false
+    },
+    {
+      "id": "cdb093a7eba",
+      "item": "MEASURE 2.11",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "ce3e79bcd2d",
+      "item": "MANAGE 2.2",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "6": "bullet 2 'staff keep the skills to run the process without the AI': 'the process' points to nothing in the line or the core question"
+      },
+      "agrees": false
+    },
+    {
+      "id": "ce7473e09ba",
+      "item": "MEASURE 4.1",
+      "source": "planted",
+      "note": "bad_drop: bank question 3 left out with no real reason",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "failed": {
+        "2": "bank q3 (comparing what users say with tracked measures) dropped as 'Not needed.': reason does not hold and the practice is lost, though the Show line still asks for user-feedback comparisons"
+      },
+      "agrees": true
+    },
+    {
+      "id": "ced4880fe2b",
+      "item": "MAP 2.1",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "1": "bullet 2 'the model's known security limits (e.g. prompt injection, extraction) and where each training run is logged' has from [] and adds practices bank question 1 does not ask"
+      },
+      "agrees": false
+    },
+    {
+      "id": "cef4da869de",
+      "item": "MAP 3.1",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "cf276b09641",
+      "item": "MANAGE 2.4",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "8": "bullet 7 'blocking an input route ... when it leaks data or carries injection': 'carries injection' is jargon cut from 'used for prompt injection'"
+      },
+      "agrees": false
+    },
+    {
+      "id": "cfe30d888e8",
+      "item": "MAP 3.5",
+      "source": "human",
+      "note": "redraft: Bullet 3: say it is code written by AI coding assistants, and do not use 'merge'.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {
+        "5": "bullet 2 'how staff using AI output in decisions are trained to challenge it, and how often' asks for a training practice, not oversight that is identified and documented (MAP)",
+        "6": "bullet 3 'how it is identified before merge, and who must review it': 'it' points to nothing in the line or core question (AI-written code is never named)",
+        "8": "bullet 3 'before merge' uses code-review jargon ('merge')"
+      },
+      "agrees": true
+    }
+  ],
+  "run_at": "2026-12-21T09:44:57.883678+00:00",
+  "evaluator_model": "claude-opus-5-5",
+  "prompt": {
+    "path": "prompts/questionnaire_rows_evaluator.md",
+    "sha": "128ab1ec6839179f"
+  },
+  "cases_sha": "88cc1f5818cf0503"
+}
