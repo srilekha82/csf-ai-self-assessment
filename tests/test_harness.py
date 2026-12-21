@@ -310,6 +310,7 @@ class HarnessRun(unittest.TestCase):
         s = step("m")
         self.assertEqual(s["tasks"][0]["inputs"][1], R.CONFIG["prompts"]["rules"])
         items = json.loads(Path(s["tasks"][0]["inputs"][0]).read_text())["items"]
+        self.assertFalse(any("stored" in it["input"] for it in items.values()))   # never shown beside the draft
         self.assertIn("script_hints", items["GOVERN 1.1"])
         self.assertNotIn("script_hints", items["MAP 1.1"])
         answer(s, lambda inp: verdicts(inp["items"], {"GOVERN 1.1": {"7": ("wording", "minor")},

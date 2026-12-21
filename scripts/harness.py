@@ -77,6 +77,9 @@ def load_registry() -> dict:
 
 
 REGISTRY = load_registry()
+# what only the drafter gets: the stored item (beside a planted copy it would show the evaluator what was changed) and
+# your note on a redraft (the evaluator judges the draft, not the instruction)
+DRAFTER_ONLY = ("stored", "your_note", "previous_draft")
 TEXTS = REGISTRY["texts"]   # every wording this script writes
 
 
@@ -291,7 +294,8 @@ def eval_item(h: Harness, item_input: dict, value, seen) -> dict:
     """One item as the evaluator gets it: its input, the value to judge, how each kind of reader sees it, and what the
     module's script flagged but cannot decide (script_hints, when it has a `hints` hook)."""
     hints = h.module.hints(value) if hasattr(h.module, "hints") else []
-    return {"input": item_input, "draft": value, "as_seen": seen, **({"script_hints": hints} if hints else {})}
+    shown = {k: v for k, v in item_input.items() if k not in DRAFTER_ONLY}
+    return {"input": shown, "draft": value, "as_seen": seen, **({"script_hints": hints} if hints else {})}
 
 
 def dump_compact(path: Path, data) -> Path:

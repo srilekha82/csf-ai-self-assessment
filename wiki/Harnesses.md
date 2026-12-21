@@ -132,7 +132,9 @@ on the same cases.
 
 `eval-build` makes the accepted and planted cases again each time and keeps yours. A planted copy the script's own
 checks already refuse is skipped: the eval set measures the evaluator, not the script. Case ids come from their
-content and the cases are sorted by id, so nothing tells the evaluator which are planted.
+content and the cases are sorted by id, so nothing tells the evaluator which are planted. Nor does its input: the stored item, your
+note and the draft you sent back go to the drafter only, never beside the draft the evaluator judges (beside a
+planted copy, the stored item would show what was changed).
 
 `/harness-eval <h>` runs the evaluator on the eval set and scores it: **caught** (planted or sent-back cases it
 fails), **right check** (failed on one of the expected checks), **false fail** (accepted or passed cases it fails).
