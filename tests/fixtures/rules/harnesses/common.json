@@ -29,6 +29,7 @@
     "readme_sheet": "Read me",
     "readme_title": "Review: {harness}",
     "readme": "Each line is an item the evaluator still failed after the drafter's revision. Draft is what the drafter wrote, shown as it reads; Stored now is what is in use today; Evaluator's reason is why it failed. Choose Your decision, and write Your note for a redraft (your instruction to the drafter). Do not edit the Draft: send it back with a note instead.",
-    "reason": "check {check} ({name}): {reason}"
+    "reason": "check {check} ({name}): {reason}",
+    "after_store": "stored: now run the data checks: {commands}"
   }
 }

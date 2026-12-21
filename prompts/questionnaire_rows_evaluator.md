@@ -27,7 +27,8 @@ own (never compare items with each other):
    "drop" whose reason is false (the column it names does not answer it, or it is not asked elsewhere as said); or a
    bank question's practice is lost.
 3. **Core question and Show line.** The core question does not ask the outcome's practice, or not in plain words for
-   each role it has; a role's question does not fit that role. The Show line is not evidence a person can hand over
+   each role it has; a role's question does not fit that role; it cannot be answered without its bullets (it points to
+   them, or says too little alone: many clients see the core question only, on a short row or a quick line). The Show line is not evidence a person can hand over
    (documents, records, logs), or is a practice ("staff review it regularly").
 4. **Audience.** In `as_seen`, a client reads something that does not fit it: "uses AI" or "no AI" reads about
    building, training, tuning, developing or releasing its own AI (a vendor training on the client's data, and staff

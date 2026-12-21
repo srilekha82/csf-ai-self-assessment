@@ -178,6 +178,7 @@ class HarnessRun(unittest.TestCase):
         s = step(tag)
         self.assertEqual(s["step"], "done")
         self.assertIn("1 of 2 items stored; 1 waiting", s["summary"])
+        self.assertEqual(s["then"], H.REGISTRY["harnesses"]["questionnaire_rows"]["after_store"])   # the data checks
         self.assertEqual(self.stored()["GOVERN 1.1"]["decided_by"], "agent")
         self.assertNotIn("decided_by", self.stored()["MAP 1.1"])           # unchanged: still the person's
         self.assertFalse((config.AI_BUILD / "work" / "questionnaire_rows" / tag).exists())

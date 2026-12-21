@@ -1,5 +1,5 @@
 {
-  "description": "The questionnaire rows harness (scripts/rows_harness.py; wiki: Harnesses). How the AI RMF sheet shows the bank questions (data/ai/questionnaire_rows.json, ai_rmf): per subcategory, the core question per role, the Show line, the bullets with the bank questions each stands for, the bank questions left out and why, and the themes. One item is one row as the client sees it: a subcategory, with the subcategories joined into it. `module`: its hooks; `item`: one item; `prompts`; `checks`: the evaluator's checks by number (its prompt lists the same); `batch_size`: items per agent; `build`, `review_sheet`, `store`: constants in scripts/config.py; `eval_set`: its folder under data/evals/; `eval_gate`: the scores an evaluator must reach on it. Its own: `personas`, the kinds of client the evaluator sees a row as; `show_labels`, how the review sheet shows a row; `planted`, the mistakes put into accepted rows for the eval set, with the checks that should fail; `build_words`; `eval_accepted` and `eval_planted_per_kind`, the eval set's size.",
+  "description": "The questionnaire rows harness (scripts/rows_harness.py; wiki: Harnesses). How the AI RMF sheet shows the bank questions (data/ai/questionnaire_rows.json, ai_rmf): per subcategory, the core question per role, the Show line, the bullets with the bank questions each stands for, the bank questions left out and why, and the themes. One item is one row as the client sees it: a subcategory, with the subcategories joined into it. `module`: its hooks; `item`: one item; `prompts`; `checks`: the evaluator's checks by number (its prompt lists the same); `batch_size`: items per agent; `build`, `review_sheet`, `store`: constants in scripts/config.py; `eval_set`: its folder under data/evals/; `eval_gate`: the scores an evaluator must reach on it. Its own: `personas`, the kinds of client the evaluator sees a row as; `show_labels`, how the review sheet shows a row; `planted`, the mistakes put into accepted rows for the eval set, with the checks that should fail; `build_words`; `eval_accepted` and `eval_planted_per_kind`, the eval set's size. `after_store`: the commands to run once anything was stored (the data checks: the rows' own checks, and tests/check_picks.py, which pins each typical client's rows, row kinds and the limit of required items).",
   "module": "rows_harness",
   "item": "an AI RMF row (a subcategory and those joined into it)",
   "prompts": {
@@ -128,6 +128,16 @@
         "MANAGE": "the written policy on "
       },
       "note": "the last bullet uses another function's verb ({verb})"
+    },
+    "core_leans": {
+      "checks": [
+        "3"
+      ],
+      "text": "Do you do the following?",
+      "note": "the core question leans on its bullets, but short rows, category rows and quick lines show no bullets"
     }
-  }
+  },
+  "after_store": [
+    ".venv/bin/python -m unittest discover -s tests -p \"check_*.py\""
+  ]
 }

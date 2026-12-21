@@ -365,9 +365,18 @@ def _wrong_verb(sid, spec, fn, p):
     return p["note"].format(verb=p["text"][fn].strip())
 
 
+def _core_leans(sid, spec, fn, p):
+    q = spec.get("question")
+    if not q:
+        return None
+    spec["question"] = {k: p["text"] for k in q} if isinstance(q, dict) else p["text"]
+    return p["note"]
+
+
 # how each planted mistake (data: CONFIG["planted"]) is made
 MAKE = {"build_words": _build_words, "duplicate": _duplicate, "swap_from": _swap_from, "truncate": _truncate,
-        "jargon": _jargon, "show_practice": _show_practice, "bad_drop": _bad_drop, "wrong_verb": _wrong_verb}
+        "jargon": _jargon, "show_practice": _show_practice, "bad_drop": _bad_drop, "wrong_verb": _wrong_verb,
+        "core_leans": _core_leans}
 
 
 def eval_cases() -> list[dict]:

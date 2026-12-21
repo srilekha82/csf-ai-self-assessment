@@ -26,10 +26,11 @@ Run `.venv/bin/python ./scripts/harness.py next <h> --tag <t>` and act on the JS
 - `"step": "agents"`: for each of its `tasks`, start a fresh subagent (subagent_type general-purpose), all of them in
   one message so they run side by side: "Follow `<prompt>`. Your input: `<inputs>`. Write only the JSON the prompt
   asks for to `<output>`. `<instruction>`" When all are done, run `next` again.
-- `"step": "done"`: go to 3.
+- `"step": "done"`: run each command in its `then` (the data checks, which also pin each typical client's rows,
+  row kinds and required items) and show any failure; never fix a failure inline. Then go to 3.
 - `"step": "stopped"`, or `next` exits with an error: show the reason and problems, and stop.
 
 ## 3 — Report
 The summary line. If items wait for review, point the user to the review sheet it names: for each line choose pass,
-redraft (with a note, your instruction to the drafter) or keep_old, save, and tell you. Then import it (above); for
-redrafts, run this command again with `--redraft`.
+redraft (with a note, your instruction to the drafter) or keep_old, save, and tell you. Then import it (above) and, when
+it says so, run the data checks again; for redrafts, run this command again with `--redraft`.

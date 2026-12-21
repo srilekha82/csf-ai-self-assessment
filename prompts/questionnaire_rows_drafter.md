@@ -33,7 +33,10 @@ When the input has `"revise": true`, each item also carries `turn1_draft` (your 
    ?"), the bullets saying what a full answer covers. Organisation-wide rows (`foundation`) have one core question per
    role: `{"consumer": ..., "producer": ..., "both": ...}`, plus `none` when the row is asked of an organisation with
    no AI (then some bullets carry the role `none`, and the `none` question assumes no AI and no AI policy). A row
-   whose bank questions are all for one kind of reader may have one question as text.
+   whose bank questions are all for one kind of reader may have one question as text. **The core question must stand
+   on its own:** most clients see a row without its bullets (a Low or Medium outcome is a short row, or a quick line
+   under its category's row, showing only the core question), so it never leans on them ("Do you do the following?",
+   "the points below") and says enough to be answered alone.
 4. **The Show line** names the evidence a person would hand over: documents and records ("AI policy; approval
    checklist; review minutes"), never a practice. One per role when the core question is per role.
 5. **Roles** (organisation-wide rows): every bullet lists who gets it. A general bullet goes to users and builders

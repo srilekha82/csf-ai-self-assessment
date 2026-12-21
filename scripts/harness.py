@@ -19,7 +19,8 @@ Usage: .venv/bin/python ./scripts/harness.py <command> <harness> [options]
   next <h> --tag T     the next step. Script steps are done here; the agent steps still to do are printed as JSON
                        ({"step": "agents", "tasks": [{"role", "prompt", "inputs", "output", "model", "instruction"}]})
                        and the command stops: run every task (each a fresh agent; they can run side by side), then
-                       `next` again. {"step": "done"} or {"step": "stopped"} ends the run.
+                       `next` again. {"step": "done"} or {"step": "stopped"} ends the run; "done"
+                       carries "then", the harness's after_store commands, when anything was stored: run them.
   review export <h> [--force]   review/<h>.json -> the review sheet (one line per item waiting for you)
   review import <h>             your decisions in the sheet -> stored (pass), dropped (keep_old), or waiting for a
                                 redraft with your note (redraft: start --redraft); each decision joins the eval set
@@ -376,7 +377,8 @@ def finish_build(h: Harness, d: Path, state: dict, record_path: Path) -> None:
     summary = (f"{sum(e['status'] == 'pass' for e in data.values())} of {len(data)} items stored; "
                f"{waiting} waiting for your review" + (f" in {rel(h.sheet)}" if waiting else ""))
     shutil.rmtree(d)   # temporary files: the judgement record keeps what was handed in
-    emit({"step": "done", "summary": summary})
+    stored = any(e["status"] == "pass" for e in data.values())
+    emit({"step": "done", "summary": summary, **({"then": h.cfg.get("after_store", [])} if stored else {})})
 
 
 # ── eval runs ───────────────────────────────────────────────────────────────
@@ -560,6 +562,8 @@ def import_sheet(h: Harness) -> None:
                               log_name=f"{h.name}_review")
     work.unlink()
     export_sheet(h, force=True)
+    if any(d == "pass" for d, _ in decisions.values()) and h.cfg.get("after_store"):
+        print("[harness] " + TEXTS["after_store"].format(commands="; ".join(h.cfg["after_store"])))
 
 
 def add_human_cases(h: Harness, new_cases: list) -> None:
