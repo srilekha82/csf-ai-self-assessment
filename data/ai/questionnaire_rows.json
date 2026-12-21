@@ -108,19 +108,18 @@
   "GOVERN 1.3": {
    "bank": "foundation",
    "question": {
-    "consumer": "Do you have a method for rating the risk and potential harm of the AI you use, that decides how much oversight each system gets?",
-    "producer": "Do you have a method for rating the risk and potential harm of the models you build, that decides how much testing each gets before release?",
-    "both": "Do you have a method for rating the risk and potential harm of the AI you use and build, that decides how much oversight and testing each gets?"
+    "consumer": "Do you rate the risk of each AI system you use, and let that rating decide how much assessment and oversight it gets before use?",
+    "producer": "Do you rate the risk of each model you build or tune, and let that rating decide how much assessment and testing it gets before use or release?",
+    "both": "Do you rate the risk of the AI you use and the models you build, and let that rating decide how much assessment, testing and oversight each gets before use?"
    },
-   "show": "AI risk rating method; ratings and impact assessments per AI system with review dates",
+   "show": {
+    "consumer": "AI risk rating method; risk ratings and harm assessments per AI system with review dates; record of who the results were shared with",
+    "producer": "AI risk rating method; risk ratings and harm assessments per model (e.g. model cards) with review dates; record of who the results were shared with",
+    "both": "AI risk rating method; risk ratings and harm assessments per AI system and model (e.g. model cards) with review dates; record of who the results were shared with"
+   },
    "bullets": [
     {
-     "text": "how the rating is produced: the criteria (impact, likelihood, business criticality), the method and who gives input",
-     "from": [],
-     "roles": ["consumer", "producer"]
-    },
-    {
-     "text": "how the rating sets the level of assessment, testing and oversight before an AI system goes into use",
+     "text": "what the rating weighs, e.g. the possible impact of the AI and its likelihood",
      "from": [1, 3],
      "roles": ["consumer", "producer"]
     },
@@ -130,11 +129,12 @@
      "roles": ["consumer", "producer"]
     },
     {
-     "text": "when a rating or harm assessment is revisited: before use, and after a change in how it is used or in the AI itself (e.g. a new version)",
+     "text": "when a rating is revisited after the AI or the way it is used changes",
      "from": [2, 4],
      "roles": ["consumer", "producer"]
     }
-   ]
+   ],
+   "decided_by": "agent"
   },
   "GOVERN 1.4": {
    "bank": "foundation",
@@ -423,21 +423,27 @@
    "joined_into": "GOVERN 1.3",
    "bullets": [
     {
-     "text": "where the results are recorded (e.g. model cards) and who they are shared with (leadership, affected users, customers)",
-     "from": [2, 3, 5, 6],
+     "text": "how the potential harm of an AI system is assessed before use and again when it changes",
+     "from": [1, 4],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how harm assessment results feed your overall view of AI risk",
+     "from": [2],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "where the known risks and assessed impacts of your models are recorded, e.g. model cards or design records",
+     "from": [5],
+     "roles": ["producer"]
+    },
+    {
+     "text": "how assessed impacts are shared beyond the team that assessed them, e.g. with leadership, affected users or customers",
+     "from": [3, 6],
      "roles": ["consumer", "producer"]
     }
    ],
-   "not_bullets": {
-    "1": {
-     "kind": "merge",
-     "note": "GOVERN 1.3 bullet 'when a rating or harm assessment is revisited' (same row)."
-    },
-    "4": {
-     "kind": "merge",
-     "note": "GOVERN 1.3 bullet 'when a rating or harm assessment is revisited' (same row)."
-    }
-   }
+   "decided_by": "agent"
   },
   "GOVERN 4.3": {
    "bank": "foundation",
@@ -1366,14 +1372,15 @@
   },
   "MAP 5.2": {
    "bank": "areas",
-   "question": "Do you regularly ask staff which AI tools and experiments they use, and why?",
-   "show": "Staff survey or review results",
+   "question": "Do you regularly ask staff which AI tools and experiments they use, and record what they tell you?",
+   "show": "Staff survey or interview results; list of AI tools staff reported",
    "bullets": [
     {
-     "text": "the needs behind the AI tools staff use, and how often you ask",
+     "text": "the needs behind the AI tools and experiments staff report",
      "from": [1]
     }
-   ]
+   ],
+   "decided_by": "agent"
   },
   "MEASURE 1.1": {
    "bank": "foundation",
@@ -1422,11 +1429,11 @@
   },
   "MEASURE 1.3": {
    "bank": "areas",
-   "question": "Are the checks and tests of your AI done or reviewed by people independent of the people responsible for it?",
-   "show": "Independent review or audit reports",
+   "question": "For your most critical AI, are its checks and tests done or reviewed by people independent of those who set it up?",
+   "show": "Independent review or audit reports; test reviews by independent assessors",
    "bullets": [
     {
-     "text": "internal audit or others reviewing whether staff really check and override AI in high-impact decisions",
+     "text": "independent review, such as by internal audit, of whether staff really check and override the AI's output in high-impact decisions",
      "from": [1]
     },
     {
@@ -1434,7 +1441,7 @@
      "from": [2]
     },
     {
-     "text": "evaluation sets held or reviewed outside the developers' control",
+     "text": "evaluation sets and test cases held or reviewed by a team outside the developers' control",
      "from": [3]
     }
    ],
@@ -1452,7 +1459,8 @@
       ["MEASURE 1.3", 3]
      ]
     }
-   ]
+   ],
+   "decided_by": "agent"
   },
   "MEASURE 2.1": {
    "bank": "areas",
@@ -1617,22 +1625,23 @@
   },
   "MEASURE 2.5": {
    "bank": "areas",
-   "question": "Is it shown before deployment that the AI is accurate, consistent and stays within its limits?",
-   "show": "Validation results; recorded limits of what was tested",
+   "question": "Before deploying your most critical AI, do you test that it is reliable, and record the conditions the tests did not cover?",
+   "show": "Validation test results; recorded limits of what was tested",
    "bullets": [
     {
-     "text": "accuracy and consistency of answers (same question, same answer), and the limits of what was tested",
+     "text": "answers tested for accuracy and consistency, e.g. the same question gives the same answer",
      "from": [1]
     },
     {
-     "text": "test cases measure what they claim (no overlap with training data)",
+     "text": "test cases checked to measure what they claim, such as evaluation questions not overlapping the training data",
      "from": [2]
     },
     {
-     "text": "AI agents complete tasks within their autonomy limits under realistic conditions",
+     "text": "AI agents tested under realistic conditions against the recorded limits of what they may do on their own",
      "from": [3]
     }
-   ]
+   ],
+   "decided_by": "agent"
   },
   "MEASURE 2.6": {
    "bank": "areas",
@@ -2154,14 +2163,15 @@
   },
   "MEASURE 4.3": {
    "bank": "areas",
-   "question": "Is answer quality measured against a kept baseline after each change to the model, prompts or data?",
-   "show": "Before and after test results",
+   "question": "For your most critical AI, do you measure the quality of its answers against a kept baseline after each change to the model, prompts or data?",
+   "show": "Quality baseline; before-and-after test results for each change",
    "bullets": [
     {
-     "text": "who reviews the results",
+     "text": "who reviews the before-and-after quality results for each change",
      "from": [1]
     }
-   ]
+   ],
+   "decided_by": "agent"
   },
   "MANAGE 1.1": {
    "bank": "areas",
