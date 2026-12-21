@@ -71,8 +71,13 @@ def answer(agents_step: dict, make) -> None:
 
 
 def verdicts(items, fail: dict | None = None) -> dict:
+    """Every check passes but those in fail: {item: {check: reason}}, or {check: (reason, severity)}."""
     fail = fail or {}
-    return {i: {"checks": {c: ({"verdict": "fail", "reason": fail[i][c]} if c in fail.get(i, {}) else {"verdict": "pass"})
+
+    def one(f):
+        reason, severity = f if isinstance(f, tuple) else (f, None)
+        return {"verdict": "fail", "reason": reason, **({"severity": severity} if severity else {})}
+    return {i: {"checks": {c: (one(fail[i][c]) if c in fail.get(i, {}) else {"verdict": "pass"})
                            for c in H.REGISTRY["harnesses"]["questionnaire_rows"]["checks"]}} for i in items}
 
 
@@ -118,6 +123,27 @@ class HarnessRun(unittest.TestCase):
         problems = R.validate(batch, {"GOVERN 1.1": value})
         self.assertTrue(any("bank questions" in p for p in problems), problems)
         self.assertTrue(any("building AI" in p for p in problems), problems)
+
+    def test_the_script_refuses_ids_tags_long_cut_short_and_twice(self):
+        batch = R.prepare(["GOVERN 1.1"])
+        value = copy.deepcopy(R.current("GOVERN 1.1")[0])
+        bs = value["GOVERN 1.1"]["bullets"]
+        bs[0]["text"] = "as tested in MEASURE 2.6 " + bs[0]["text"]
+        bs[1]["text"] = "[you use AI] " + bs[1]["text"]
+        bs[2]["text"] = " ".join(["word"] * 26)
+        bs[3]["text"] = bs[3]["text"] + " and"
+        bs.append({**bs[4], "from": []})
+        problems = " | ".join(R.validate(batch, {"GOVERN 1.1": value}))
+        for what in ("'MEASURE 2.6'", "'[you use AI]'", "26 words", "cut short", "the same bullet twice"):
+            self.assertIn(what, problems)
+
+    def test_the_script_flags_what_it_cannot_decide(self):
+        value = copy.deepcopy(R.current("GOVERN 1.1")[0])
+        self.assertEqual(R.hints(value), [])
+        value["GOVERN 1.1"]["bullets"][0]["text"] = "who owns the register of AI laws"
+        hints = R.hints(value)
+        self.assertEqual(len(hints), 1)
+        self.assertIn("who does it", hints[0])
 
     def test_each_kind_of_client_sees_its_own_row(self):
         batch = R.prepare(["GOVERN 1.1"])
@@ -262,6 +288,52 @@ class HarnessRun(unittest.TestCase):
         run("start", "questionnaire_rows", "--tag", "c2", "--check", "--evaluator-model", "e")   # waiting: left out
         evalin = json.loads((config.AI_BUILD / "work" / "questionnaire_rows" / "c2" / "evalin.json").read_text())
         self.assertEqual(set(evalin["items"]), set(ROWS) - {"MAP 1.1"})
+
+    def test_a_minor_finding_is_a_note_never_a_fail(self):
+        h = H.Harness("questionnaire_rows")
+        v = verdicts(["A", "B"], {"A": {"7": ("could read better", "minor")}, "B": {"3": ("no main practice", "must_fix"),
+                                                                                  "8": "no severity: must fix"}})
+        self.assertEqual(H.failures(v), {"B": {"3": "no main practice", "8": "no severity: must fix"}})
+        self.assertEqual(H.notes(v), {"A": {"7": "could read better"}})
+        bad = verdicts(["A"], {"A": {"7": ("x", "serious")}})
+        self.assertTrue(any("severity" in p for p in H.verdict_problems(h, {"items": {"A": {}}}, bad)))
+        # in a run: the rules file goes to the evaluator, a bullet the script flags comes as a hint, and an item with
+        # only a minor finding is not waiting for review; the note stays beside an item that waits
+        rows = json.loads((self.tmp / "rows.json").read_text(encoding="utf-8"))
+        rows["ai_rmf"]["GOVERN 1.1"]["bullets"][0]["text"] = "who owns the register of AI laws"
+        (self.tmp / "rows.json").write_text(R.dumps(rows), encoding="utf-8")
+        run("start", "questionnaire_rows", "--tag", "m", "--check", "--evaluator-model", "e")
+        s = step("m")
+        self.assertEqual(s["tasks"][0]["inputs"][1], R.CONFIG["prompts"]["rules"])
+        items = json.loads(Path(s["tasks"][0]["inputs"][0]).read_text())["items"]
+        self.assertIn("script_hints", items["GOVERN 1.1"])
+        self.assertNotIn("script_hints", items["MAP 1.1"])
+        answer(s, lambda inp: verdicts(inp["items"], {"GOVERN 1.1": {"7": ("wording", "minor")},
+                                                      "MAP 1.1": {"6": ("bundles two asks", "must_fix"),
+                                                                  "7": ("a better example", "minor")}}))
+        self.assertEqual(step("m")["step"], "done")
+        pending = json.loads((config.AI_BUILD / "review" / "questionnaire_rows.json").read_text(encoding="utf-8"))
+        self.assertEqual(list(pending), ["MAP 1.1"])
+        self.assertEqual(pending["MAP 1.1"]["notes"], {"7": "a better example"})
+        reason = openpyxl.load_workbook(config.AI_ROWS_REVIEW_XLSX)["Review"]["E2"].value
+        self.assertIn("bundles two asks", reason)
+        self.assertIn("minor, check 7", reason)
+
+    def test_the_quick_eval_takes_one_case_of_each_planted_kind(self):
+        R.CONFIG.update(eval_accepted=2, eval_planted_per_kind=2)
+        run("eval-build", "questionnaire_rows")
+        cases = json.loads((config.EVALS / "questionnaire_rows" / "cases.json").read_text(encoding="utf-8"))["cases"]
+        self.assertTrue(all(c.get("covers") for c in cases if c["source"] == "accepted"))
+        h = H.Harness("questionnaire_rows")
+        h.cfg["eval_quick"] = {"planted_per_kind": 1, "accepted": 1, "human": 1}
+        quick = H.quick_cases(h, cases)
+        kinds = [c["kind"] for c in quick if c["source"] == "planted"]
+        self.assertEqual(sorted(kinds), sorted({c["kind"] for c in cases if c["source"] == "planted"}))
+        self.assertEqual(sum(c["source"] == "accepted" for c in quick), 1)
+        run("start", "questionnaire_rows", "--tag", "q", "--eval", "--quick", "--evaluator-model", "e")
+        s = step("q")
+        shown = {i for t in s["tasks"] for i in json.loads(Path(t["inputs"][0]).read_text(encoding="utf-8"))["items"]}
+        self.assertEqual(shown, {c["id"] for c in H.quick_cases(H.Harness("questionnaire_rows"), cases)})
 
     def test_an_eval_run_is_scored_against_the_eval_set(self):
         R.CONFIG.update(eval_accepted=1, eval_planted_per_kind=1)

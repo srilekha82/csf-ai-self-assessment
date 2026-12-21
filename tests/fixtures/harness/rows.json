@@ -63,7 +63,7 @@
      "roles": ["consumer", "producer"]
     },
     {
-     "text": "when a rating or harm assessment is revisited: before use, and after a change in how it is used or in the AI itself (e.g. a new version)",
+     "text": "when a rating or harm assessment is revisited: before use, after a change in use, or a new AI version",
      "from": [2, 4],
      "roles": ["consumer", "producer"]
     }

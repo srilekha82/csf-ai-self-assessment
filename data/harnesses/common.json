@@ -1,9 +1,13 @@
 {
-  "description": "What every agent harness shares (scripts/harness.py; wiki: Harnesses). Each harness is its own file in this folder, <harness>.json. `verdicts`: what the evaluator may say on a check; `max_fix_attempts`: how often a file with problems goes back to its agent; `decisions`: what a person may decide in the review sheet; `review_columns`: the review sheet's columns; `texts`: every wording the harness script writes.",
+  "description": "What every agent harness shares (scripts/harness.py; wiki: Harnesses). Each harness is its own file in this folder, <harness>.json. `verdicts`: what the evaluator may say on a check; `severities`: how bad a fail is (must_fix fails the item; minor is a note, never a fail; a fail with none is must_fix); `max_fix_attempts`: how often a file with problems goes back to its agent; `decisions`: what a person may decide in the review sheet; `review_columns`: the review sheet's columns; `texts`: every wording the harness script writes.",
   "verdicts": [
     "pass",
     "fail",
     "n/a"
+  ],
+  "severities": [
+    "must_fix",
+    "minor"
   ],
   "max_fix_attempts": 2,
   "decisions": {
@@ -28,9 +32,10 @@
     "sheet": "Review",
     "readme_sheet": "Read me",
     "readme_title": "Review: {harness}",
-    "readme": "Each line is an item the evaluator still failed after the drafter's revision, or, from a check-only run, a stored item it failed (no draft: pass or redraft). Draft is what the drafter wrote, shown as it reads; Stored now is what is in use today; Evaluator's reason is why it failed. Choose Your decision, and write Your note for a redraft (your instruction to the drafter). Do not edit the Draft: send it back with a note instead.",
+    "readme": "Each line is an item the evaluator still failed after the drafter's revision, or, from a check-only run, a stored item it failed (no draft: pass or redraft). Draft is what the drafter wrote, shown as it reads; Stored now is what is in use today; Evaluator's reason is why it failed (lines marked minor are notes: they did not fail it). Choose Your decision, and write Your note for a redraft (your instruction to the drafter). Do not edit the Draft: send it back with a note instead.",
     "reason": "check {check} ({name}): {reason}",
     "after_store": "stored: now run the data checks: {commands}",
-    "checked": "No draft: the evaluator checked what is stored now (Stored now). Decide pass (it is fine as it is) or redraft."
+    "checked": "No draft: the evaluator checked what is stored now (Stored now). Decide pass (it is fine as it is) or redraft.",
+    "note": "minor, check {check} ({name}): {reason}"
   }
 }

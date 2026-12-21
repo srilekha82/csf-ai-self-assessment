@@ -4,8 +4,10 @@ ai_rmf), drafted and checked by agents through the one harness process (harness.
 
 Why:       a row turns a subcategory's bank questions into what a client reads: a core question per role, a Show line,
            bullets, themes, and the bank questions left out with why. That is judgement, so an agent drafts it and a
-           second checks it; the checks a script can do (every bank question accounted for once, the shape, words
-           about building AI where a user reads them) are here, once, also used by tests/check_data.py.
+           second checks it, both by one rules file (prompts/questionnaire_rows_rules.md); the checks a script can do
+           (every bank question accounted for once, the shape, words about building AI where a user reads them, a
+           bullet over the word limit, ids or role tags in client text, the same bullet twice, a line cut short) are
+           here, once, also used by tests/check_data.py, so the evaluator judges only meaning.
 Called by: harness.py (imported, never run); tests/check_data.py, tests/check_picks.py
 Input:     data/ai/questionnaire_rows.json, the two AI RMF banks, data/ai/ai_rmf_core.json, the AI areas and labels,
            data/ai/scope_rules.json, data/ai/question_rules.json
@@ -16,7 +18,7 @@ value is {subcategory: its entry in questionnaire_rows.json} for the row and tho
 carries decided_by: agent (stored because it passed the evaluator) or human (a person decided it); a data check
 fails an entry without it. Only rows a person decided are the eval set's gold (accepted cases and planted bases).
 
-The hooks harness.py calls: all_ids, missing_ids, prepare, validate, views, show, current, store, eval_cases.
+The hooks harness.py calls: all_ids, missing_ids, prepare, validate, views, show, current, store, eval_cases, hints.
 """
 
 import copy
@@ -37,6 +39,10 @@ PER_ROLE = {"consumer", "producer", "both"}
 PERSONAS = CONFIG["personas"]   # the kinds of client the evaluator sees each row as (views)
 LABELS = CONFIG["show_labels"]   # how the review sheet shows a row (show)
 PLANT = CONFIG["planted"]   # the mistakes put into accepted rows for the eval set
+TEXT = CONFIG["client_text"]   # what a script checks in the text a client reads
+IDS_OR_TAGS = re.compile(TEXT["ids_or_tags"])   # an AI RMF or CSF id, or a role tag ("[you use AI]")
+CUT_SHORT = re.compile(TEXT["cut_short"], re.I)   # a line ending on "and", "the", a comma ...
+HINTS = {k: re.compile(v, re.I) for k, v in CONFIG["hints"].items()}   # flagged for the evaluator, never failed
 
 SCALAR = r'(?:"[^"\n]*"|-?\d+(?:\.\d+)?|true|false|null)'
 SHORT_LIST = re.compile(rf'\[\s*\n\s*((?:{SCALAR}\s*,\s*\n\s*)*{SCALAR})\s*\n\s*\]')
@@ -158,6 +164,7 @@ def row_problems(sid: str, spec: dict, lay: dict, bk: dict, roles: set) -> list[
             problems.append(f"{sid}: an organisation-wide bullet needs its roles: {b['text'][:40]}")
         if not b["from"] and bank == "areas" and not b.get("areas"):
             problems.append(f"{sid}: a new area bullet needs its areas: {b['text'][:40]}")
+    problems += text_problems(sid, spec)
     if "joined_into" in spec:
         if spec["joined_into"] not in lay or "joined_into" in lay[spec["joined_into"]]:
             problems.append(f"{sid}: joined into {spec['joined_into']}, which is not a row")
@@ -178,6 +185,42 @@ def row_problems(sid: str, spec: dict, lay: dict, bk: dict, roles: set) -> list[
         if sorted(items) != sorted(want) or not all(th.get("title") for th in spec["themes"]):
             problems.append(f"{sid}: every bullet of the row must be in exactly one theme, and each theme needs a title")
     return problems
+
+
+def client_texts(spec: dict) -> list[tuple[str, str]]:
+    """(where, text) of everything a client reads in one entry: core questions, Show lines, theme titles, bullets."""
+    out = []
+    for key in ("question", "show", "question_shadow_ai", "show_shadow_ai"):
+        v = spec.get(key)
+        out += [(f"{key} ({r})", t) for r, t in v.items()] if isinstance(v, dict) else ([(key, v)] if v else [])
+    out += [(f"theme '{th.get('title', '')}'", th.get("title", "")) for th in spec.get("themes", [])]
+    out += [(f"bullet {i}", b["text"]) for i, b in enumerate(spec.get("bullets", []), 1)]
+    return out
+
+
+def text_problems(sid: str, spec: dict) -> list[str]:
+    """The rules a script can decide on the client's text (rules file R9, R10, R12): no AI RMF or CSF id and no role
+    tag; a bullet at most max_bullet_words words and not cut short; no bullet twice in one subcategory."""
+    problems = [f"{sid}: {where} shows an id or a role tag ({m.group(0)!r}); say it in words"
+                for where, t in client_texts(spec) if (m := IDS_OR_TAGS.search(t))]
+    texts = [b["text"] for b in spec.get("bullets", [])]
+    for i, t in enumerate(texts, 1):
+        if len(t.split()) > TEXT["max_bullet_words"]:
+            problems.append(f"{sid}: bullet {i} has {len(t.split())} words, over {TEXT['max_bullet_words']}: "
+                            f"split it or keep its main ask")
+        if CUT_SHORT.search(t):
+            problems.append(f"{sid}: bullet {i} is cut short ('...{t[-25:]}')")
+    dup = sorted({t for t in texts if texts.count(t) > 1})
+    problems += [f"{sid}: the same bullet twice: {t[:50]}" for t in dup]
+    return problems
+
+
+def hints(value: dict) -> list[str]:
+    """What the script flags but cannot decide, for the evaluator to judge (never a fail by itself): a bullet that
+    may ask who does it or where it is recorded (the columns answer those)."""
+    return [f"{sid} bullet {i} may ask {what}: '{b['text']}'"
+            for sid, spec in value.items() for i, b in enumerate(spec.get("bullets", []), 1)
+            for what, rx in HINTS.items() if rx.search(b["text"])]
 
 
 def build_word_problems(sid: str, spec: dict) -> list[str]:
@@ -305,14 +348,31 @@ def _build_words(sid, spec, fn, p):
     return p["note"]
 
 
-def _duplicate(sid, spec, fn, p):
+def _near_duplicate(sid, spec, fn, p):
     if spec["bank"] != "foundation" or not spec["bullets"]:
         return None
     b = spec["bullets"][0]
-    spec["bullets"].append({"text": b["text"], "from": [], "roles": b["roles"]})
+    spec["bullets"].append({"text": p["text"] + b["text"], "from": [], "roles": b["roles"]})
     if "themes" in spec:
         spec["themes"][0]["bullets"].append([sid, len(spec["bullets"])])
     return p["note"]
+
+
+def _bundle(sid, spec, fn, p):
+    if "themes" in spec:
+        return None
+    bs = spec["bullets"]
+    pair = next(((i, j) for i in range(len(bs)) for j in range(i + 1, len(bs))
+                 if bs[i]["from"] and bs[j]["from"] and bs[i].get("roles") == bs[j].get("roles")
+                 and bs[i].get("areas") == bs[j].get("areas")
+                 and len(bs[i]["text"].split()) + len(bs[j]["text"].split()) + 1 <= CONFIG["client_text"]["max_bullet_words"]),
+                None)
+    if not pair:
+        return None
+    i, j = pair
+    b = bs.pop(j)
+    bs[i] = {**bs[i], "text": bs[i]["text"] + p["text"] + b["text"], "from": bs[i]["from"] + b["from"]}
+    return p["note"].format(i=i + 1, j=j + 1)
 
 
 def _swap_from(sid, spec, fn, p):
@@ -374,22 +434,53 @@ def _core_leans(sid, spec, fn, p):
 
 
 # how each planted mistake (data: CONFIG["planted"]) is made
-MAKE = {"build_words": _build_words, "duplicate": _duplicate, "swap_from": _swap_from, "truncate": _truncate,
-        "jargon": _jargon, "show_practice": _show_practice, "bad_drop": _bad_drop, "wrong_verb": _wrong_verb,
-        "core_leans": _core_leans}
+MAKE = {"build_words": _build_words, "near_duplicate": _near_duplicate, "bundle": _bundle, "swap_from": _swap_from,
+        "truncate": _truncate, "jargon": _jargon, "show_practice": _show_practice, "bad_drop": _bad_drop,
+        "wrong_verb": _wrong_verb, "core_leans": _core_leans}
+
+
+def covers(item: str, value: dict) -> list[str]:
+    """The kinds of row one row is, for an eval set that holds each kind (its function, bank, joined, themes ...)."""
+    spec, cr = value[item], core()
+    q = spec.get("question")
+    kinds = {f"function {cr[item]['function']}", f"bank {spec.get('bank')}"}
+    kinds |= {k for k, on in (("core question per role", isinstance(q, dict)),
+                              ("core question for no AI", isinstance(q, dict) and "none" in q),
+                              ("joined row", len(value) > 1), ("themes", "themes" in spec),
+                              ("Shadow AI question", "question_shadow_ai" in spec),
+                              ("new bullet (from: [])", any(not b["from"] for s in value.values()
+                                                            for b in s.get("bullets", [])))) if on}
+    return sorted(kinds)
+
+
+def pick_accepted(ids: list[str], n: int) -> list[str]:
+    """n rows that between them are every kind of row (covers): first the row adding most kinds not yet held, then
+    rows spread evenly over the functions."""
+    kinds = {i: set(covers(i, current(i)[0])) for i in ids}
+    picked, held = [], set()
+    while len(picked) < n:
+        best = max((i for i in ids if i not in picked), key=lambda i: len(kinds[i] - held), default=None)
+        if best is None or not kinds[best] - held:
+            break
+        picked.append(best)
+        held |= kinds[best]
+    rest = [i for i in ids if i not in picked]
+    need = n - len(picked)
+    picked += list(dict.fromkeys(rest[k * len(rest) // need] for k in range(need))) if need > 0 and rest else []
+    return picked
 
 
 def eval_cases() -> list[dict]:
-    """The eval set's cases a script makes: rows as accepted (expected to pass), spread over the functions, and copies
-    of other accepted rows with one planted mistake each (expected to fail on the named checks). Only rows a person
+    """The eval set's cases a script makes: rows as accepted (expected to pass), chosen so that between them they are
+    every kind of row (covers), and copies of other accepted rows with one planted mistake each (expected to fail on
+    the named checks). Only rows a person
     decided are used: a row an agent stored joins once a person passes it in the review sheet. A planted copy the
     script's own checks already refuse is skipped: the eval set tests the evaluator, not the script."""
     ids = [i for i in all_ids() if current(i)[1] == "human"]
-    n_ok = min(CONFIG["eval_accepted"], len(ids))
-    accepted = list(dict.fromkeys(ids[i * len(ids) // n_ok] for i in range(n_ok)))   # evenly over the functions
+    accepted = pick_accepted(ids, min(CONFIG["eval_accepted"], len(ids)))
     cr = core()
     cases = [{"item": i, "value": current(i)[0], "expected": {"verdict": "pass", "checks": []}, "source": "accepted",
-              "note": "as accepted"} for i in accepted]
+              "note": "as accepted", "covers": covers(i, current(i)[0])} for i in accepted]
     others = [i for i in ids if i not in accepted]
     batch = prepare(others)
     for n, (kind, p) in enumerate(PLANT.items()):
@@ -402,7 +493,7 @@ def eval_cases() -> list[dict]:
             if note is None or validate(batch, {item: value}):
                 continue
             cases.append({"item": item, "value": value, "expected": {"verdict": "fail", "checks": p["checks"]},
-                          "source": "planted", "note": f"{kind}: {note}"})
+                          "source": "planted", "kind": kind, "note": f"{kind}: {note}"})
             made += 1
             if made == CONFIG["eval_planted_per_kind"]:
                 break

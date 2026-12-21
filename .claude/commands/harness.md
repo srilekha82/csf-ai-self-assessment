@@ -6,8 +6,9 @@ list`), and optionally the items. How it works: `wiki/Harnesses.md` (read only i
 
 Tools: Bash, Read, Agent. Working directory: repo root. Say little: the script summary lines and the final report.
 - The steps come from `scripts/harness.py next`; never draft, check, assemble or store anything inline.
-- Every agent is a fresh subagent given only the prompt and the input paths the step names; the evaluator never sees
-  the drafter's prompt or work beyond its input file.
+- Every agent is a fresh subagent given only the prompt and the input paths the step names (they include the
+  harness's rules file, which both agents read); the evaluator never sees the drafter's prompt or work beyond its
+  input file.
 - `<drafter model id>`, `<evaluator model id>`: the model ids of the subagents you will run.
 - **The review sheet**: when the user says it is saved, run `.venv/bin/python ./scripts/harness.py review import <h>`
   and show what it reports. Never edit the sheet or the JSON behind it yourself.

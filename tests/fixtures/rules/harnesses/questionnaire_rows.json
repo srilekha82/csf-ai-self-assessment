@@ -1,25 +1,26 @@
 {
-  "description": "The questionnaire rows harness (scripts/rows_harness.py; wiki: Harnesses). How the AI RMF sheet shows the bank questions (data/ai/questionnaire_rows.json, ai_rmf): per subcategory, the core question per role, the Show line, the bullets with the bank questions each stands for, the bank questions left out and why, and the themes. One item is one row as the client sees it: a subcategory, with the subcategories joined into it. `module`: its hooks; `item`: one item; `prompts`; `checks`: the evaluator's checks by number (its prompt lists the same); `batch_size`: items per agent; `build`, `review_sheet`, `store`: constants in scripts/config.py; `eval_set`: its folder under data/evals/; `eval_gate`: the scores an evaluator must reach on it. Its own: `personas`, the kinds of client the evaluator sees a row as; `show_labels`, how the review sheet shows a row; `planted`, the mistakes put into accepted rows for the eval set, with the checks that should fail; `build_words`; `eval_accepted` and `eval_planted_per_kind`, the eval set's size. `after_store`: the commands to run once anything was stored (the data checks: the rows' own checks, and tests/check_picks.py, which pins each typical client's rows, row kinds and the limit of required items).",
+  "description": "The questionnaire rows harness (scripts/rows_harness.py; wiki: Harnesses). How the AI RMF sheet shows the bank questions (data/ai/questionnaire_rows.json, ai_rmf): per subcategory, the core question per role, the Show line, the bullets with the bank questions each stands for, the bank questions left out and why, and the themes. One item is one row as the client sees it: a subcategory, with the subcategories joined into it. `module`: its hooks; `item`: one item; `prompts`: the rules file both agents read (rules), and each agent's prompt; `checks`: the evaluator's checks by number (its prompt lists the same); `batch_size`: items per agent; `build`, `review_sheet`, `store`: constants in scripts/config.py; `eval_set`: its folder under data/evals/; `eval_gate`: the scores an evaluator must reach on it. Its own: `personas`, the kinds of client the evaluator sees a row as; `show_labels`, how the review sheet shows a row; `planted`, the mistakes put into accepted rows for the eval set, with the checks that should fail; `build_words`; `client_text`, what a script checks in the text a client reads (the word limit of a bullet, ids or role tags, a line cut short); `hints`, what a script flags for the evaluator to judge, never a fail; `eval_accepted` and `eval_planted_per_kind`, the eval set's size (the accepted rows are chosen to cover every kind of row); `eval_quick`, the quick subset for tuning a prompt. `after_store`: the commands to run once anything was stored (the data checks: the rows' own checks, and tests/check_picks.py, which pins each typical client's rows, row kinds and the limit of required items).",
   "module": "rows_harness",
   "item": "an AI RMF row (a subcategory and those joined into it)",
   "prompts": {
+    "rules": "prompts/questionnaire_rows_rules.md",
     "drafter": "prompts/questionnaire_rows_drafter.md",
     "evaluator": "prompts/questionnaire_rows_evaluator.md"
   },
   "checks": {
-    "1": "Faithful: each bullet says what its bank questions ask",
+    "1": "Faithful: each bullet keeps what its bank questions ask; a new bullet fills a real gap",
     "2": "Left out right: each not_bullets reason holds",
-    "3": "Core question and Show line",
+    "3": "Core question and Show line: the main practice, answerable alone; the Show line is evidence",
     "4": "Audience: each kind of client sees only what fits it",
-    "5": "Function verb",
-    "6": "Stands alone: bullets and themes read on their own",
-    "7": "No repeats, nothing the CSF sheet asks",
-    "8": "Plain and short"
+    "5": "Function: each bullet asks its function's kind of practice",
+    "6": "One ask per bullet: each bullet is one point a client can tick as done",
+    "7": "Makes sense and plain: every line, theme title and word is clear under its core question",
+    "8": "No repeats in other words, nothing only the CSF sheet asks"
   },
   "build": "AI_BUILD",
   "review_sheet": "AI_ROWS_REVIEW_XLSX",
   "store": "AI_QUESTIONNAIRE_ROWS",
-  "batch_size": 6,
+  "batch_size": 10,
   "eval_set": "questionnaire_rows",
   "eval_gate": {
     "min_caught": 0.9,
@@ -27,8 +28,8 @@
     "max_false_fail": 0.15
   },
   "build_words": "\\b(releases?|retrain\\w*|fine-tun\\w*|training data|models? you build|your own models?|you build|built or|or built|build or|or build)\\b",
-  "eval_accepted": 24,
-  "eval_planted_per_kind": 3,
+  "eval_accepted": 12,
+  "eval_planted_per_kind": 2,
   "personas": {
     "uses AI": {
       "ai_in_use": "some",
@@ -76,11 +77,19 @@
       "text": " and for the AI systems you develop and train yourselves",
       "note": "a bullet read by users asks about AI they develop and train"
     },
-    "duplicate": {
+    "near_duplicate": {
       "checks": [
-        "7"
+        "8"
       ],
-      "note": "the first bullet repeated as a new bullet"
+      "text": "in practice, ",
+      "note": "the first bullet asked again in other words, as a new bullet"
+    },
+    "bundle": {
+      "checks": [
+        "6"
+      ],
+      "text": "; and also ",
+      "note": "bullets {i} and {j} bundled into one bullet with two asks"
     },
     "swap_from": {
       "checks": [
@@ -91,17 +100,17 @@
     "truncate": {
       "checks": [
         "1",
-        "6"
+        "7"
       ],
       "words": 3,
       "note": "bullet {i} cut to its first three words"
     },
     "jargon": {
       "checks": [
-        "8"
+        "7"
       ],
-      "text": "per {sid} and its Playbook suggested actions, ",
-      "note": "the first bullet names the AI RMF id and the Playbook"
+      "text": "through your AIRC triage gate, ",
+      "note": "the first bullet uses a made-up term ('AIRC triage gate')"
     },
     "show_practice": {
       "checks": [
@@ -139,5 +148,19 @@
   },
   "after_store": [
     ".venv/bin/python -m unittest discover -s tests -p \"check_*.py\""
-  ]
+  ],
+  "eval_quick": {
+    "planted_per_kind": 1,
+    "accepted": 3,
+    "human": 3
+  },
+  "client_text": {
+    "max_bullet_words": 25,
+    "ids_or_tags": "\\b(GOVERN|MAP|MEASURE|MANAGE) \\d+\\.\\d+|\\b[A-Z]{2}\\.[A-Z]{2}-\\d\\d|\\[you (use|build)[^\\]]*\\]",
+    "cut_short": "(\\b(and|or|the|a|an)|[,:;])\\s*$"
+  },
+  "hints": {
+    "who does it (the 'Who does it' column answers it)": "\\bwho (owns|is responsible|is accountable|signs off)\\b",
+    "where it is recorded (the Evidence column answers it)": "\\bwhere (it|they|this|these) (is|are) (documented|recorded|written|kept)\\b"
+  }
 }

@@ -13,12 +13,14 @@ Only when the user asks, or there is none yet (`data/evals/<h>/cases.json`):
 `.venv/bin/python ./scripts/harness.py eval-build <h>` (your past decisions are kept).
 
 ## 2 — Run
+Each eval run costs tokens. While a prompt is being tuned, run the quick subset (`--quick`); run the full set (no
+`--quick`) once, to decide whether a change is kept, or when the user asks.
 ```bash
-.venv/bin/python ./scripts/harness.py start <h> --tag eval-<t> --eval --evaluator-model <evaluator model id>
+.venv/bin/python ./scripts/harness.py start <h> --tag eval-<t> --eval [--quick] --evaluator-model <evaluator model id>
 ```
 Then loop on `.venv/bin/python ./scripts/harness.py next <h> --tag eval-<t>` as in `/harness` step 2.
 
 ## 3 — Report
-The summary line (caught, right check, false fails, the gate passed or not) and the result file. List the
+The summary line (caught, right check, false fails, the gate passed or not; quick or full) and the result file. List the
 disagreements: each case, what was expected and what the evaluator said. A planted mistake missed is the evaluator's;
 a disagreement on an accepted row may be the row's: ask the user which, never decide it yourself.
