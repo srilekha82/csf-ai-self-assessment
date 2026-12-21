@@ -434,7 +434,16 @@ def _core_leans(sid, spec, fn, p):
 
 
 # how each planted mistake (data: CONFIG["planted"]) is made
-MAKE = {"build_words": _build_words, "near_duplicate": _near_duplicate, "bundle": _bundle, "swap_from": _swap_from,
+def _who_where(sid, spec, fn, p):
+    limit = CONFIG["client_text"]["max_bullet_words"] - len(p["text"].split())
+    i = _first(spec, lambda b: len(b["text"].split()) <= limit)
+    if i is None:
+        return None
+    spec["bullets"][i]["text"] += p["text"]
+    return p["note"].format(i=i + 1)
+
+
+MAKE = {"who_where": _who_where, "build_words": _build_words, "near_duplicate": _near_duplicate, "bundle": _bundle, "swap_from": _swap_from,
         "truncate": _truncate, "jargon": _jargon, "show_practice": _show_practice, "bad_drop": _bad_drop,
         "wrong_verb": _wrong_verb, "core_leans": _core_leans}
 

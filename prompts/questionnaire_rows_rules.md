@@ -25,7 +25,8 @@ The client answers once per row, with a Status (0–4) and the numbers of the bu
 - It **makes sense with no bullets.** Most clients see a row as a quick line or a short row: the core question alone.
 - Organisation-wide rows have one wording each for users, builders, "both", and sometimes no AI.
 
-**R3. The columns answer who and where it is recorded:** "Who does it (team)" and Evidence.
+**R3. The columns answer who and where it is recorded:** "Who does it (team)" and Evidence. *(script: flags
+likely wording as a hint)*
 - No bullet asks who owns something or where it is written down.
 - A bank question that only asks "who" is left out (`drop`).
 - "How often" stays in the bullets.
@@ -102,6 +103,8 @@ miss or be unable to answer:
 7. A word points to nothing, a line or theme title makes no sense, or a term is made up or team-internal, even when
    a client could guess it (R8, R10).
 8. Two bullets of a subcategory ask the same practice in other words, or a bullet asks only general security (R9).
+9. A bullet asks who does it or where it is recorded or written down, alone or added to another ask: the "Who does it
+   (team)" and Evidence columns answer those (R3). "How often" is fine.
 
 A **minor** finding is everything else that could read better while the client still answers correctly: awkward
 wording, a better example, mild overlap. It is a note and never fails the row.

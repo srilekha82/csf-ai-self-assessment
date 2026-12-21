@@ -15,7 +15,8 @@
     "5": "Function: each bullet asks its function's kind of practice",
     "6": "One ask per bullet: each bullet is one point a client can tick as done",
     "7": "Makes sense and plain: every line, theme title and word is clear under its core question",
-    "8": "No repeats in other words, nothing only the CSF sheet asks"
+    "8": "No repeats in other words, nothing only the CSF sheet asks",
+    "9": "Columns, not bullets: no bullet asks who does it or where it is recorded"
   },
   "build": "AI_BUILD",
   "review_sheet": "AI_ROWS_REVIEW_XLSX",
@@ -144,6 +145,14 @@
       ],
       "text": "Do you do the following?",
       "note": "the core question leans on its bullets, but short rows, category rows and quick lines show no bullets"
+    },
+    "who_where": {
+      "checks": [
+        "9",
+        "6"
+      ],
+      "text": ", and who owns it and where it is recorded",
+      "note": "bullet {i} also asks who owns it and where it is recorded"
     }
   },
   "after_store": [
@@ -160,7 +169,7 @@
     "cut_short": "(\\b(and|or|the|a|an)|[,:;])\\s*$"
   },
   "hints": {
-    "who does it (the 'Who does it' column answers it)": "\\bwho (owns|is responsible|is accountable|signs off)\\b",
-    "where it is recorded (the Evidence column answers it)": "\\bwhere (it|they|this|these) (is|are) (documented|recorded|written|kept)\\b"
+    "who does it (the 'Who does it' column answers it)": "\\b(who (owns|is responsible|is accountable|signs off|handles|reviews|decides|can)|which (executive|team|role)\\b)",
+    "where it is recorded (the Evidence column answers it)": "\\bwhere\\b[^,;]{0,50}\\b(is|are) (documented|recorded|written( down)?|kept|stored)\\b"
   }
 }

@@ -19,7 +19,7 @@ own (never compare items with each other):
 - `as_seen`: what each kind of client reads ("uses AI", "builds AI", "uses and builds AI", "no AI"): the core question,
   the Show line and the lines under "Cover in your answer", or "not asked". Judge checks 4, 6 and 7 on these.
 - `script_hints`, when present: what the script flagged but cannot decide (a bullet that may ask who or where it is
-  recorded). Judge each one; it is not a fail by itself.
+  recorded). Judge each one on check 9; it is not a fail by itself.
 - In turn 2 only: `turn1_draft` and `turn1_failures`, the earlier draft and why it failed. Judge the new draft in full.
 
 ## The checks (the rules file's "Must fix" list, by number)
@@ -31,6 +31,7 @@ own (never compare items with each other):
 6. **One ask per bullet** (R12)
 7. **Makes sense and plain** (R8, R10)
 8. **No repeats in other words** (R9)
+9. **Columns, not bullets** (R3)
 
 For each check, give `pass`, `fail` or `n/a` (only when it cannot apply, e.g. check 2 with nothing left out). A fail
 has a `reason` that **quotes the words** and says what a client would misread, miss or be unable to answer, and a
@@ -50,5 +51,5 @@ ONE JSON object to the output path, keyed by item (exactly the keys of `items`),
   "4": {"verdict": "fail", "severity": "must_fix", "reason": "'uses AI' reads bullet 4 'the models you train': a user is asked about building AI"},
   "5": {"verdict": "pass"}, "6": {"verdict": "pass"},
   "7": {"verdict": "fail", "severity": "minor", "reason": "bullet 2 'rules on data' could name the kind of data; still answerable"},
-  "8": {"verdict": "pass"}}}}
+  "8": {"verdict": "pass"}, "9": {"verdict": "pass"}}}}
 ```

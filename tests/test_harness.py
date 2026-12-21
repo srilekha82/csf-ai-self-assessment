@@ -139,8 +139,12 @@ class HarnessRun(unittest.TestCase):
 
     def test_the_script_flags_what_it_cannot_decide(self):
         value = copy.deepcopy(R.current("GOVERN 1.1")[0])
+        bs = value["GOVERN 1.1"]["bullets"]
+        bs[1]["text"] = "where the requirements are recorded, linked to the AI systems they affect"
+        self.assertEqual([h[:40] for h in R.hints(value)], ["GOVERN 1.1 bullet 2 may ask where it is "])
+        bs[1]["text"] = "how the requirements are linked to the AI systems they affect"
         self.assertEqual(R.hints(value), [])
-        value["GOVERN 1.1"]["bullets"][0]["text"] = "who owns the register of AI laws"
+        bs[0]["text"] = "who owns the register of AI laws"
         hints = R.hints(value)
         self.assertEqual(len(hints), 1)
         self.assertIn("who does it", hints[0])

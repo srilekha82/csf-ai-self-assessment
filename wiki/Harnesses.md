@@ -111,7 +111,7 @@ content only (rows, questions, profiles), never client data; a data check refuse
 | Source | What | Expected |
 |---|---|---|
 | accepted | an item as accepted, chosen so that between them they are every kind of item (the module's `covers`) | pass |
-| planted | an accepted item with one mistake put in (`planted` in its file: words about building AI for users, a bullet asked again in other words, two asks bundled in one bullet, bullets naming each other's bank questions, a bullet cut short, a made-up term, a Show line that is a practice, a bank question dropped for no reason, another function's verb, a core question that leans on its bullets) | fail, on the named checks |
+| planted | an accepted item with one mistake put in (`planted` in its file: words about building AI for users, a bullet asked again in other words, two asks bundled in one bullet, a bullet that also asks who owns it and where it is recorded, bullets naming each other's bank questions, a bullet cut short, a made-up term, a Show line that is a practice, a bank question dropped for no reason, another function's verb, a core question that leans on its bullets) | fail, on the named checks |
 | human | your decision in the review sheet | pass, or fail for redraft and keep_old |
 
 **The gold is what a person decided.** Every stored item says who decided it (`decided_by`: human, or agent when it
@@ -147,7 +147,7 @@ One item is one AI RMF row as the client sees it: a subcategory, with the subcat
 (`questionnaire_rows.json`, `ai_rmf`). The drafter turns the bank questions into the core question per role, the Show
 line, the bullets (each naming the bank questions it stands for), the bank questions left out and why, and the themes.
 The evaluator sees each row as four kinds of client see it (uses AI, builds AI, both, no AI), from the real picker
-(`pick_questions.ai_rows`), and judges eight checks of meaning (`data/harnesses/questionnaire_rows.json`; the prompt
+(`pick_questions.ai_rows`), and judges nine checks of meaning (`data/harnesses/questionnaire_rows.json`; the prompt
 lists the same numbers, a data check keeps them equal). Both agents read the rules file,
 `prompts/questionnaire_rows_rules.md`: rules R1–R12 as the person decided them (in the design sessions and
 `DESIGN_RULES.md`, "The questionnaire"), the must-fix list and worked examples. The person's review decisions are not
