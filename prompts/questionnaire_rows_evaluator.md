@@ -22,7 +22,8 @@ own (never compare items with each other):
 
 ## The checks (fail when ANY is true; fail when unsure)
 1. **Faithful.** A bullet does not say what its `from` bank questions ask: it adds a practice none of them asks, loses
-   the main point of one, names the wrong questions, or joins questions that ask different practices.
+   the main point of one, names the wrong questions, or joins questions that ask different practices. A new bullet
+   (`from: []`) is allowed: fail it only when the outcome (NIST's text) does not ask its practice either.
 2. **Left out right.** A `not_bullets` reason does not hold: a "merge" whose named bullet or row does not ask it; a
    "drop" whose reason is false (the column it names does not answer it, or it is not asked elsewhere as said); or a
    bank question's practice is lost.
@@ -36,21 +37,24 @@ own (never compare items with each other):
    A builder reading a bullet about AI bought from others is fine (builders use others' AI too).
 5. **Function verb.** A bullet asks for the wrong kind of practice for its row's function. GOVERN: a policy, process,
    forum or role exists. MAP: something is identified and documented. MEASURE: it is tested or measured. MANAGE: it is
-   acted on.
+   acted on. Not a fail: a bullet that asks the practice its own bank question asks (the bank question decides what
+   is asked; check 1 judges that), such as a MAP bullet on how staff are trained when its bank question asks that.
 6. **Stands alone.** A bullet is read under its core question, as a short point that completes "Cover in your
    answer:"; a short phrase is fine. Fail only when, even read under the core question, a line does not make sense:
    a word ("it", "its", "their", "the decision") that points to nothing in the line, the core question, the row's
    subject (the AI use it is about) or the reader's role (on a builder-only bullet, "its users" are the model's
    users); a line cut short; a question in a list of phrases. Also fail a theme whose title does not fit its bullets, or a theme of one
    bullet whose text does not make sense alone.
-7. **No repeats.** Two bullets of the row (or of the rows joined into it) ask the same practice; a bullet asks only
+7. **No repeats.** Two bullets of the same subcategory ask the same practice; a bullet asks only
    general security that is not about AI (logging, access control, incident response, asset inventory: the CSF sheet
-   asks those). Not a fail: a bullet that repeats part of the core question as a point to cover, or a bullet close to
-   one of another AI RMF row (each row is judged on its own).
+   asks those). Not a fail: a bullet that repeats part of the core question as a point to cover; a bullet close to one
+   of a subcategory joined into the row (each subcategory asks from its own outcome, and the client sees them
+   together on purpose); a bullet close to one of another AI RMF row (each row is judged on its own).
 8. **Plain and short.** The client reads an AI RMF id, a Playbook reference or jargon; a bullet over about 25 words.
    The readers are IT and security staff: established terms are fine (red teaming, prompt injection, jailbreak, tool
-   or memory poisoning, MCP server, OAuth, model endpoint). Jargon is a term cut from a longer one ("carries
-   injection"), made up, or from inside a specialist team (a code-review "merge"). A short list of related asks in one
+   or memory poisoning, MCP server, OAuth, model endpoint), and so are their short forms in context ("carries
+   injection" next to data leaking). Jargon is a term made up, or from inside a specialist team (a code-review
+   "merge"). A short list of related asks in one
    bullet ("A, B and C") is fine within that length.
 
 ## Output
