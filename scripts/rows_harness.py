@@ -486,7 +486,8 @@ def eval_cases() -> list[dict]:
     decided are used: a row an agent stored joins once a person passes it in the review sheet. A planted copy the
     script's own checks already refuse is skipped: the eval set tests the evaluator, not the script."""
     ids = [i for i in all_ids() if current(i)[1] == "human"]
-    accepted = pick_accepted(ids, min(CONFIG["eval_accepted"], len(ids)))
+    clean = [i for i in ids if not hints(current(i)[0])]   # an accepted case must not carry wording the rules now fail
+    accepted = pick_accepted(clean, min(CONFIG["eval_accepted"], len(clean)))
     cr = core()
     cases = [{"item": i, "value": current(i)[0], "expected": {"verdict": "pass", "checks": []}, "source": "accepted",
               "note": "as accepted", "covers": covers(i, current(i)[0])} for i in accepted]

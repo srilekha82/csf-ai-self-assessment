@@ -27,7 +27,9 @@ The client answers once per row, with a Status (0–4) and the numbers of the bu
 
 **R3. The columns answer who and where it is recorded:** "Who does it (team)" and Evidence. *(script: flags
 likely wording as a hint)*
-- No bullet asks who owns something or where it is written down.
+- No bullet asks who owns something or where it is written down, policies included: ask how people learn of the
+  rules, not where they are kept. (This replaces the 3 Dec pattern "where it is kept and how people learn of it";
+  the person's later decision wins.)
 - A bank question that only asks "who" is left out (`drop`).
 - "How often" stays in the bullets.
 
