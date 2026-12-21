@@ -15,6 +15,32 @@
 
 Before hand-over: 1–6, about 5–7 days. Nice to have: 7–9. Sharing: 10.
 
+## Notes for item 3 (next harnesses: design agreed, not built)
+Category profiles and exposure rules: two harnesses (their own file, prompts and eval set) in one PR, built after the
+rows harness test is settled.
+- **category_profiles**: one item per category, CSF or AI RMF (41), with its exceptions. The drafter gets the NIST text
+  of the category and its subcategories (`csf2_core.json`, `ai_rmf_core.json`). The evaluator also sees the result as
+  a client gets it: the category's highest possible priority and its priority for each typical client. Script checks:
+  today's data check (allowed values, harm only for by_itself, placeholders only for protected impacts, a reason on
+  every exception). Evaluator checks: impacts, directness, harm, reach, the line, exceptions, consistent across the two
+  frameworks. Planted: directness made more direct, reach raised, an impact added or dropped, a harm that does not
+  fit, a line in jargon, a needed exception removed, an exception with a made-up reason.
+- **exposure_rules**: one item per entry (10). The drafter gets the intake options, the AI usage sheet's areas and
+  columns, and the NIST text of the protections named. Script checks: today's data check. Evaluator checks: the
+  condition matches the name, the right protections, raise or only explain, belongs here (always applies: category
+  profile), the reason, no overlap between entries. Planted: an unrelated protection, a reason-only effect turned into
+  a raise, a condition value swapped, a vague reason, an effect copied from another entry.
+- Eval sets: every committed item as an accepted case, 3 planted cases of each kind, review decisions added as made.
+
+Decided:
+1. **Every change goes to review** (`always_review` in the harness file): a passing draft is not stored by the agent;
+   the evaluator's verdict is advice in the review sheet.
+2. **A ceiling that moves** (a category's highest possible priority): the script marks the draft and the review
+   sheet shows the old and new ceiling; the ceiling list in `tests/check_data.py` changes only on a pass.
+3. **Check only**: a mode of the shared process where the evaluator judges the stored items, with no drafter, and
+   what fails goes to review (also for the rows).
+4. **Order**: 1 and 3 are added to the shared process after the rows harness test on PR #154 is fixed.
+
 ## Notes for item 10 (GitHub Pages)
 For a lay reader, served from main, light to maintain. Ideas: why security matters more now (speed and scale;
 preventing and managing loss, balanced against doing business); what AI changes (faster attacks and analysis, always-on
