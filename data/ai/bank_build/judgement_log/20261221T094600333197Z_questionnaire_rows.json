@@ -1,0 +1,267 @@
+{
+  "recorded_at": "2026-12-21T09:46:00.332849+00:00",
+  "step": "harness_questionnaire_rows",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/questionnaire_rows_drafter.md",
+      "sha": "a0ffece36bfbeb5d"
+    },
+    {
+      "path": "prompts/questionnaire_rows_evaluator.md",
+      "sha": "128ab1ec6839179f"
+    }
+  ],
+  "input_file": {
+    "path": "/home/user/csf-ai-self-assessment/data/ai/bank_build/work/questionnaire_rows/redraft1/record.json",
+    "sha": "abf1690690aea3a9"
+  },
+  "store": {
+    "path": "data/ai/questionnaire_rows.json",
+    "sha": "728d77a7f9d59f8c"
+  },
+  "output_snapshot": {
+    "GOVERN 1.3": {
+      "value": {
+        "GOVERN 1.3": {
+          "bank": "foundation",
+          "question": {
+            "consumer": "Do you rate the risk of each AI system you use, and let that rating decide how much assessment and oversight it gets before use?",
+            "producer": "Do you rate the risk of each model you build or tune, and let that rating decide how much assessment and testing it gets before use or release?",
+            "both": "Do you rate the risk of the AI you use and the models you build, and let that rating decide how much assessment, testing and oversight each gets before use?"
+          },
+          "show": {
+            "consumer": "AI risk rating method; risk ratings and harm assessments per AI system with review dates; record of who the results were shared with",
+            "producer": "AI risk rating method; risk ratings and harm assessments per model (e.g. model cards) with review dates; record of who the results were shared with",
+            "both": "AI risk rating method; risk ratings and harm assessments per AI system, and per model (e.g. model cards), with review dates; record of who the results were shared with"
+          },
+          "bullets": [
+            {
+              "text": "what the rating weighs, e.g. the possible impact of the AI and its likelihood",
+              "from": [
+                1,
+                3
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ]
+            },
+            {
+              "text": "how ratings are kept comparable across AI systems",
+              "from": [
+                2
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ]
+            },
+            {
+              "text": "when a rating is revisited after the AI or the way it is used changes",
+              "from": [
+                2,
+                4
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ]
+            }
+          ],
+          "not_bullets": {}
+        },
+        "GOVERN 4.2": {
+          "bank": "foundation",
+          "joined_into": "GOVERN 1.3",
+          "bullets": [
+            {
+              "text": "how the potential harm of an AI system is assessed before use and again when it changes",
+              "from": [
+                1,
+                4
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ]
+            },
+            {
+              "text": "how harm assessment results feed your overall view of AI risk",
+              "from": [
+                2
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ]
+            },
+            {
+              "text": "where your models' known risks and assessed impacts are recorded, e.g. model cards",
+              "from": [
+                5
+              ],
+              "roles": [
+                "producer"
+              ]
+            },
+            {
+              "text": "how assessed impacts are shared beyond the team, e.g. with leadership or customers",
+              "from": [
+                3,
+                6
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ]
+            }
+          ],
+          "not_bullets": {}
+        }
+      },
+      "status": "pass",
+      "turns": 1
+    },
+    "GOVERN 3.2": {
+      "value": {
+        "GOVERN 3.2": {
+          "bank": "foundation",
+          "question": "Are the roles of the people who use, oversee or override AI written down, with the authority and time to do it?",
+          "show": "Role descriptions for AI oversight; records of how people were told of their roles and changes; log of problems in how people work with AI",
+          "bullets": [
+            {
+              "text": "where these roles are written down, and how people learn them and any changes to them",
+              "from": [
+                1
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ]
+            },
+            {
+              "text": "how reviewers get the authority and time to override AI outputs",
+              "from": [
+                2
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ]
+            },
+            {
+              "text": "how problems such as over-reliance or confusing screens are captured and tracked",
+              "from": [
+                3
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ]
+            }
+          ],
+          "not_bullets": {}
+        }
+      },
+      "status": "pass",
+      "turns": 1
+    },
+    "MAP 3.5": {
+      "value": {
+        "MAP 3.5": {
+          "bank": "areas",
+          "question": "Have you decided which AI outputs and actions need a person to review or approve them?",
+          "show": "Human review rules; approval records",
+          "bullets": [
+            {
+              "text": "which AI outputs used in internal decisions a person must sign off (e.g. HR, finance)",
+              "from": [
+                1
+              ]
+            },
+            {
+              "text": "which staff using AI output in decisions are identified for training to challenge it, and where that training is documented",
+              "from": [
+                2
+              ]
+            },
+            {
+              "text": "how code written by AI coding assistants is identified (e.g. tagged commits or pull requests) and who must review it before it is accepted",
+              "from": [
+                3
+              ]
+            },
+            {
+              "text": "how high-impact answers to customers are caught for review or handed to a person",
+              "from": [
+                4
+              ]
+            },
+            {
+              "text": "which actions a supplier's AI may take on your systems or data only with a person's approval (e.g. admin changes, bulk data access)",
+              "from": [
+                5
+              ]
+            },
+            {
+              "text": "actions the AI or agent takes on its own (writes, deletes, payments) that need a person's approval first",
+              "from": [
+                6
+              ]
+            }
+          ],
+          "not_bullets": {},
+          "themes": [
+            {
+              "title": "Outputs a person must review",
+              "bullets": [
+                [
+                  "MAP 3.5",
+                  1
+                ],
+                [
+                  "MAP 3.5",
+                  3
+                ],
+                [
+                  "MAP 3.5",
+                  4
+                ]
+              ]
+            },
+            {
+              "title": "Actions that need approval first",
+              "bullets": [
+                [
+                  "MAP 3.5",
+                  5
+                ],
+                [
+                  "MAP 3.5",
+                  6
+                ]
+              ]
+            },
+            {
+              "title": "Staff trained to challenge AI output",
+              "bullets": [
+                [
+                  "MAP 3.5",
+                  2
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "status": "needs_human_review",
+      "turns": 2,
+      "reasons": {
+        "1": "Bullet 2 'which staff ... are identified for training to challenge it, and where that training is documented' no longer asks how staff are trained to challenge AI output or how often (bank Q2's main point); it asks who is picked and where records sit"
+      }
+    }
+  }
+}
