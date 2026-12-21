@@ -1,0 +1,120 @@
+# Harnesses
+
+Covers: `scripts/harness.py`, `scripts/rows_harness.py`, `data/common/harnesses.json`, `.claude/commands/harness.md`,
+`.claude/commands/harness-eval.md`, `prompts/questionnaire_rows_*.md`, `data/evals/`
+
+For the maintainer: the one process every agent harness follows, and the eval sets that measure the agents. A
+**harness** is an agent that drafts an item (a row, a question, a profile), a second agent that checks it, and a
+person who decides what still fails. Today the questionnaire rows run on it; the mapping, the AI and External AI
+questions and the dependency tree are moved onto it next, one at a time, then the category profiles and exposure
+rules join as new harnesses.
+
+## The process
+```mermaid
+flowchart LR
+    ST["harness.py start"]:::script --> D["drafter<br/><small>in parts</small>"]:::agent
+    D --> C1{"script's checks"}:::script
+    C1 -- problems --> D
+    C1 --> E["evaluator<br/><small>fresh context</small>"]:::agent
+    E --> C2{"a verdict on<br/>every check?"}:::script
+    C2 -- no --> E
+    C2 -- "fails" --> D2["drafter revises<br/><small>turn 2, failed items only</small>"]:::agent
+    D2 --> E2["evaluator"]:::agent
+    C2 -- "all pass" --> R["record"]:::script
+    E2 --> R
+    R --> S([store: decided_by agent]):::file
+    R --> RV([review sheet]):::file
+    RV --> P["you: pass, redraft, keep_old"]:::you
+    P --> S2([store: decided_by human]):::file
+    P -- "redraft + note" --> ST
+    P --> EV([eval set]):::file
+
+    classDef script fill:#dbeafe,stroke:#2563eb,color:#111
+    classDef agent fill:#ffedd5,stroke:#ea580c,color:#111
+    classDef you fill:#dcfce7,stroke:#16a34a,color:#111
+    classDef file fill:#f9fafb,stroke:#9ca3af,color:#111
+```
+
+- **The steps live in a script.** `harness.py next <h> --tag <t>` does every script step itself and prints the agent
+  steps still to do as JSON (`{"step": "agents", "tasks": [...]}`): the prompt, the input file, where to write. Each
+  task is a fresh agent with only its prompt and its input. `/harness` follows it with Claude subagents; another agent
+  tool, or a small driver calling a model API, can follow the same JSON later without changing the harness.
+- **Parts.** An agent is given `batch_size` items at a time (compact JSON); the parts of a step run side by side and
+  the script merges them.
+- **Two turns.** The evaluator gives a verdict (pass, fail, n/a) on every check of every item, with a reason on every
+  fail. The drafter revises only the failed items once; the evaluator judges the revision. An item passes when its
+  last verdict fails nothing.
+- **The script checks first.** What a script can check (the module's `validate`) is checked before the evaluator sees
+  a draft; a part with problems goes back to its agent, at most `max_fix_attempts` times, then the run stops.
+- **One door.** The run is recorded through `audit.record_agent_output` (a write-once record in the build folder's
+  `judgement_log/`: the models, the prompts' hashes, what was handed in). Passing items are stored, `decided_by`
+  agent. An item a person decided is never overwritten unless the run is started with `--replace-human`, which the
+  person must agree to.
+- **What still fails waits for you** in `review/<harness>.json` and the review sheet. It is never stored before you
+  decide.
+
+## The review sheet
+The same for every harness: one line per item waiting for you.
+
+| Item | Draft | Stored now | Status | Evaluator's reason | Decided by | Your decision | Your note |
+|---|---|---|---|---|---|---|---|
+
+Draft and Stored now are read-only text (the module's `show`): you do not edit the draft. Your decision:
+- **pass**: stored as decided by you; no agent overwrites it.
+- **redraft**: your note is the drafter's instruction; `/harness <h>` with `--redraft` redrafts it and the evaluator
+  checks it again.
+- **keep_old**: the draft is dropped; what is stored stays.
+
+`harness.py review import <h>` reads your decisions (it refuses a redraft without a note) and records them, as a
+person's, in the judgement log. Each decision also joins the eval set.
+
+## Eval sets
+`data/evals/<harness>/cases.json`: items the evaluator is asked to judge, each with the verdict expected. Generic
+content only (rows, questions, profiles), never client data; a data check refuses anything from a run.
+
+| Source | What | Expected |
+|---|---|---|
+| accepted | an item as accepted, spread over the functions | pass |
+| planted | an accepted item with one mistake put in (`planted` in the registry: words about building AI for users, a repeated bullet, bullets naming each other's bank questions, a bullet cut short, an AI RMF id, a Show line that is a practice, a bank question dropped for no reason, another function's verb) | fail, on the named checks |
+| human | your decision in the review sheet | pass, or fail for redraft and keep_old |
+
+`eval-build` makes the accepted and planted cases again each time and keeps yours. A planted copy the script's own
+checks already refuse is skipped: the eval set measures the evaluator, not the script. Case ids come from their
+content and the cases are sorted by id, so nothing tells the evaluator which are planted.
+
+`/harness-eval <h>` runs the evaluator on the eval set and scores it: **caught** (planted or sent-back cases it
+fails), **right check** (failed on one of the expected checks), **false fail** (accepted or passed cases it fails).
+Each run is kept in `data/evals/<harness>/results/` (write-once, with the model and the prompt's hash) and checked
+against the harness's `eval_gate`. Run it after changing an evaluator prompt or to try a new model, before trusting
+it. A disagreement on an accepted item may be the item's fault, not the evaluator's: you decide which.
+
+The drafter is measured as the decisions come in: your redrafts and keeps against your passes.
+
+## The questionnaire rows harness
+One item is one AI RMF row as the client sees it: a subcategory, with the subcategories joined into it
+(`questionnaire_rows.json`, `ai_rmf`). The drafter turns the bank questions into the core question per role, the Show
+line, the bullets (each naming the bank questions it stands for), the bank questions left out and why, and the themes.
+The evaluator sees each row as four kinds of client see it (uses AI, builds AI, both, no AI), from the real picker
+(`pick_questions.ai_rows`), and judges eight checks (`harnesses.json`; the prompt lists the same numbers, a data check
+keeps them equal). The script's checks (`rows_harness.row_problems`, `build_word_problems`) are the ones the data
+checks run on the committed file.
+
+## Run it
+```bash
+.venv/bin/python ./scripts/harness.py list
+.venv/bin/python ./scripts/harness.py start questionnaire_rows --tag t1 --ids "MAP 1.1" \
+    --drafter-model <model id> --evaluator-model <model id> --replace-human
+.venv/bin/python ./scripts/harness.py next questionnaire_rows --tag t1      # repeat after each agent step
+.venv/bin/python ./scripts/harness.py review import questionnaire_rows       # after you saved the sheet
+.venv/bin/python ./scripts/harness.py eval-build questionnaire_rows
+```
+In Claude Code: `/harness questionnaire_rows MAP 1.1`, `/harness-eval questionnaire_rows`.
+
+## Adding a harness
+1. An entry in `data/common/harnesses.json`: its module, item, prompts, checks, batch size, folders (constants in
+   `scripts/config.py`), eval set and gate.
+2. A module with the hooks: `all_ids`, `missing_ids`, `current` (the stored value and who decided it), `prepare` (the
+   drafter's input), `validate` (the script's checks), `views` (what the evaluator sees beside the draft), `show` (the
+   review sheet's text), `store`, `eval_cases`.
+3. The drafter's and evaluator's prompts; the evaluator's `## The checks` numbered as in the registry.
+4. Its eval set (`eval-build`), a first eval run, and the tests.

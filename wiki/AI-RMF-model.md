@@ -117,7 +117,8 @@ Two banks of every possible question; a client run only filters them.
 - **Show lines:** what the client is asked to show is the Show line of its row in `questionnaire_rows.json`. Bank
   questions have none; a subcategory the layout has no row for yet (a bank rebuilt since; the data check fails until
   the layout is updated) is asked with a blank Show line.
-- How bank questions become one row per subcategory with bullets and themes: `questionnaire_rows.json`
+- How bank questions become one row per subcategory with bullets and themes: `questionnaire_rows.json`, drafted and
+  checked by the [rows harness](Harnesses.md#the-questionnaire-rows-harness)
   ([The questionnaire](The-questionnaire.md#how-rows-are-built)).
 
 ## A worked example

@@ -1,0 +1,260 @@
+"""The one harness process (scripts/harness.py) with the questionnaire rows harness (scripts/rows_harness.py): a run
+from start to record with stand-in agents, the script's checks sending a file back, the review sheet and its import,
+a person's decisions kept, and an eval run scored. Every store is a temp folder; the banks are small ones made here
+from three frozen rows (tests/fixtures/harness/rows.json), so the real banks and rows are never read or written."""
+import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
+import contextlib
+import copy
+import io
+import json
+import shutil
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import config  # noqa: E402
+import harness as H  # noqa: E402
+import rows_harness as R  # noqa: E402
+import openpyxl  # noqa: E402
+
+ROWS = ["GOVERN 1.1", "GOVERN 1.3", "MAP 1.1"]   # a foundation row, one with a row joined into it, a themed area row
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "harness" / "rows.json"   # those rows, copied once
+
+
+def make_store(tmp: Path) -> None:
+    """questionnaire_rows.json with three rows (and what is joined into them), and banks with as many questions as
+    each row accounts for: roles from the bullets that use them, every area question on one area."""
+    full = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    lay = full["ai_rmf"]
+    banks = {"foundation": {}, "areas": {}}
+    for sid, spec in lay.items():
+        n = max([x for b in spec["bullets"] for x in b["from"]] + [int(k) for k in spec.get("not_bullets", {})])
+        qs = []
+        for i in range(1, n + 1):
+            roles = sorted({r for b in spec["bullets"] if i in b["from"] for r in b.get("roles", [])} - {"none"})
+            q = {"question_text": f"How do you handle point {i} of {sid}?", "playbook_refs": [f"{sid} — suggested action 1"],
+                 "roles": roles or ["consumer", "producer"], "producer_flags": []}
+            if spec["bank"] == "areas":
+                q["rows"] = [f"internal_process|{sid}"]
+            qs.append(q)
+        entry = {"status": "pass", "turns": 1, "questions": qs}
+        if spec["bank"] == "areas":
+            entry["rows"] = {f"internal_process|{sid}": {"area": "internal_process"}}
+        banks[spec["bank"]][sid] = entry
+    (tmp / "banks").mkdir()
+    for b, subs in banks.items():
+        (tmp / "banks" / f"question_bank_ai_rmf_{b}.json").write_text(json.dumps({"bank": b, "subcategories": subs}),
+                                                                       encoding="utf-8")
+    (tmp / "rows.json").write_text(R.dumps({"description": full["description"], "ai_rmf": lay, "external": {}}),
+                                   encoding="utf-8")
+
+
+def run(*argv) -> str:
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        sys.argv = ["harness.py", *argv]
+        H.main()
+    return out.getvalue()
+
+
+def step(tag: str) -> dict:
+    return json.loads(run("next", "questionnaire_rows", "--tag", tag))
+
+
+def answer(agents_step: dict, make) -> None:
+    """Stand in for every agent of an "agents" step: its output made from its input."""
+    for t in agents_step["tasks"]:
+        inp = json.loads(Path(t["inputs"][0]).read_text(encoding="utf-8"))
+        Path(t["output"]).write_text(json.dumps(make(inp)), encoding="utf-8")
+
+
+def verdicts(items, fail: dict | None = None) -> dict:
+    fail = fail or {}
+    return {i: {"checks": {c: ({"verdict": "fail", "reason": fail[i][c]} if c in fail.get(i, {}) else {"verdict": "pass"})
+                           for c in H.REGISTRY["harnesses"]["questionnaire_rows"]["checks"]}} for i in items}
+
+
+class HarnessRun(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        make_store(self.tmp)
+        self.saved = {"rows": R.AI_QUESTIONNAIRE_ROWS, "banks": R.AI_BANKS, "build": config.AI_BUILD,
+                      "sheet": config.AI_ROWS_REVIEW_XLSX, "evals": config.EVALS, "cfg": copy.deepcopy(R.CONFIG),
+                      "registry": copy.deepcopy(H.REGISTRY)}
+        R.AI_QUESTIONNAIRE_ROWS, R.AI_BANKS = self.tmp / "rows.json", self.tmp / "banks"
+        config.AI_BUILD, config.AI_ROWS_REVIEW_XLSX = self.tmp / "build", self.tmp / "review.xlsx"
+        config.EVALS = self.tmp / "evals"
+
+    def tearDown(self):
+        R.AI_QUESTIONNAIRE_ROWS, R.AI_BANKS = self.saved["rows"], self.saved["banks"]
+        config.AI_BUILD, config.AI_ROWS_REVIEW_XLSX = self.saved["build"], self.saved["sheet"]
+        config.EVALS = self.saved["evals"]
+        R.CONFIG.clear()
+        R.CONFIG.update(self.saved["cfg"])
+        H.REGISTRY.clear()
+        H.REGISTRY.update(self.saved["registry"])
+        shutil.rmtree(self.tmp)
+
+    def write(self, agent_step: dict, data) -> None:
+        (H.config.REPO_ROOT / agent_step["output"]).write_text(json.dumps(data), encoding="utf-8") \
+            if not Path(agent_step["output"]).is_absolute() else Path(agent_step["output"]).write_text(json.dumps(data))
+
+    def stored(self) -> dict:
+        return json.loads((self.tmp / "rows.json").read_text(encoding="utf-8"))["ai_rmf"]
+
+    def test_the_mechanics_of_the_stored_rows_pass(self):
+        batch = R.prepare(ROWS)
+        self.assertEqual(R.validate(batch, {i: R.current(i)[0] for i in ROWS}), [])
+        self.assertEqual(set(batch["items"]["GOVERN 1.3"]["subcategories"]), {"GOVERN 1.3", "GOVERN 4.2"})
+        self.assertEqual(R.current("GOVERN 1.1")[1], "human")   # written before the harness: a person's
+
+    def test_the_script_refuses_a_lost_bank_question_and_building_words_for_users(self):
+        batch = R.prepare(["GOVERN 1.1"])
+        value = copy.deepcopy(R.current("GOVERN 1.1")[0])
+        value["GOVERN 1.1"]["bullets"].pop()
+        value["GOVERN 1.1"]["bullets"][0]["text"] += " for the models you build"
+        problems = R.validate(batch, {"GOVERN 1.1": value})
+        self.assertTrue(any("bank questions" in p for p in problems), problems)
+        self.assertTrue(any("building AI" in p for p in problems), problems)
+
+    def test_each_kind_of_client_sees_its_own_row(self):
+        batch = R.prepare(["GOVERN 1.1"])
+        seen = R.views(batch, {"GOVERN 1.1": R.current("GOVERN 1.1")[0]})["GOVERN 1.1"]
+        self.assertEqual(set(seen), set(R.PERSONAS))
+        spec = R.current("GOVERN 1.1")[0]["GOVERN 1.1"]
+        self.assertEqual(seen["uses AI"]["question"], spec["question"]["consumer"])
+        builder_only = [b["text"] for b in spec["bullets"] if b["roles"] == ["producer"]]
+        self.assertTrue(builder_only)
+        self.assertFalse(set(builder_only) & set(seen["uses AI"]["cover_in_your_answer"]))
+
+    def test_a_person_s_row_is_refused_without_their_agreement(self):
+        with self.assertRaises(SystemExit) as e:
+            run("start", "questionnaire_rows", "--tag", "t", "--ids", "GOVERN 1.1", "--drafter-model", "d",
+                "--evaluator-model", "e")
+        self.assertIn("decided by a person", str(e.exception))
+
+    def test_a_whole_run_then_the_review(self):
+        tag = "t1"
+        H.REGISTRY["harnesses"]["questionnaire_rows"]["batch_size"] = 1   # one item per agent: two parts per step
+        run("start", "questionnaire_rows", "--tag", tag, "--ids", "GOVERN 1.1", "MAP 1.1", "--drafter-model", "d",
+            "--evaluator-model", "e", "--replace-human")
+        good = {i: R.current(i)[0] for i in ("GOVERN 1.1", "MAP 1.1")}
+
+        s = step(tag)
+        self.assertEqual(s["step"], "agents")
+        self.assertEqual([t["role"] for t in s["tasks"]], ["drafter", "drafter"])
+        bad = copy.deepcopy(good)
+        bad["GOVERN 1.1"]["GOVERN 1.1"]["bullets"].pop()
+        answer(s, lambda inp: {i: bad[i] for i in inp["items"]})
+
+        s = step(tag)   # the script's checks send one part back, with its problems
+        self.assertEqual(len(s["tasks"]), 1)
+        self.assertTrue(any(p.endswith("gen1_1_problems.json") for p in s["tasks"][0]["inputs"]))
+        Path(s["tasks"][0]["output"]).write_text(json.dumps({"GOVERN 1.1": good["GOVERN 1.1"]}), encoding="utf-8")
+
+        s = step(tag)
+        self.assertEqual([t["role"] for t in s["tasks"]], ["evaluator", "evaluator"])
+        evalin = json.loads(Path(s["tasks"][1]["inputs"][0]).read_text(encoding="utf-8"))
+        self.assertEqual(list(evalin["items"]), ["MAP 1.1"])
+        self.assertIn("as_seen", evalin["items"]["MAP 1.1"])
+        answer(s, lambda inp: {i: {"checks": {}} for i in inp["items"]})
+
+        s = step(tag)   # verdicts missing on most checks: both parts back to the evaluator
+        self.assertEqual(len(s["tasks"]), 2)
+        answer(s, lambda inp: verdicts(inp["items"], {"MAP 1.1": {"6": "theme 2 reads as a fragment"}}))
+
+        s = step(tag)   # turn 2: only the failed item
+        self.assertEqual(len(s["tasks"]), 1)
+        inp = json.loads(Path(s["tasks"][0]["inputs"][0]).read_text(encoding="utf-8"))
+        self.assertEqual((list(inp["items"]), inp["revise"]), (["MAP 1.1"], True))
+        self.assertEqual(inp["items"]["MAP 1.1"]["turn1_failures"], {"6": "theme 2 reads as a fragment"})
+        answer(s, lambda inp: {"MAP 1.1": good["MAP 1.1"]})
+        s = step(tag)
+        self.assertEqual(s["tasks"][0]["role"], "evaluator")
+        answer(s, lambda inp: verdicts(inp["items"], {"MAP 1.1": {"6": "still a fragment"}}))
+
+        s = step(tag)
+        self.assertEqual(s["step"], "done")
+        self.assertIn("1 of 2 items stored; 1 waiting", s["summary"])
+        self.assertEqual(self.stored()["GOVERN 1.1"]["decided_by"], "agent")
+        self.assertNotIn("decided_by", self.stored()["MAP 1.1"])           # unchanged: still the person's
+        self.assertFalse((config.AI_BUILD / "work" / "questionnaire_rows" / tag).exists())
+        self.assertTrue(list((config.AI_BUILD / "judgement_log").glob("*_questionnaire_rows.json")))
+
+        wb = openpyxl.load_workbook(config.AI_ROWS_REVIEW_XLSX)
+        ws = wb["Review"]
+        self.assertEqual([c.value for c in ws[1]], H.REGISTRY["review_columns"])
+        self.assertEqual(ws["A2"].value, "MAP 1.1")
+        self.assertIn("check 6", ws["E2"].value)
+        ws["G2"] = "redraft"
+        wb.save(config.AI_ROWS_REVIEW_XLSX)
+        with self.assertRaises(SystemExit):   # a redraft needs your note
+            run("review", "import", "questionnaire_rows")
+        wb = openpyxl.load_workbook(config.AI_ROWS_REVIEW_XLSX)
+        wb["Review"]["G2"], wb["Review"]["H2"] = "redraft", "join themes 2 and 3"
+        wb.save(config.AI_ROWS_REVIEW_XLSX)
+        run("review", "import", "questionnaire_rows")
+        pending = json.loads((config.AI_BUILD / "review" / "questionnaire_rows.json").read_text(encoding="utf-8"))
+        self.assertEqual((pending["MAP 1.1"]["decision"], pending["MAP 1.1"]["note"]), ("redraft", "join themes 2 and 3"))
+        cases = json.loads((config.EVALS / "questionnaire_rows" / "cases.json").read_text(encoding="utf-8"))["cases"]
+        self.assertEqual([(c["source"], c["expected"]["verdict"]) for c in cases], [("human", "fail")])
+
+        run("start", "questionnaire_rows", "--tag", "t2", "--redraft", "--drafter-model", "d", "--evaluator-model", "e")
+        batch = json.loads((config.AI_BUILD / "work" / "questionnaire_rows" / "t2" / "batch.json").read_text())
+        self.assertEqual(batch["items"]["MAP 1.1"]["your_note"], "join themes 2 and 3")
+
+    def test_a_part_still_wrong_after_its_attempts_stops_the_run(self):
+        run("start", "questionnaire_rows", "--tag", "t", "--ids", "MAP 1.1", "--drafter-model", "d",
+            "--evaluator-model", "e", "--replace-human")
+        for _ in range(H.REGISTRY["max_fix_attempts"] + 1):
+            s = step("t")
+            Path(s["tasks"][0]["output"]).write_text("not json", encoding="utf-8")
+        self.assertEqual(step("t")["step"], "stopped")
+
+    def test_a_pass_in_the_review_is_stored_as_the_person_s(self):
+        pending = {"MAP 1.1": {"value": R.current("MAP 1.1")[0], "status": "needs_human_review",
+                               "reasons": {"8": "long"}, "turns": 2, "decided_by": "agent", "recorded": "2026-12-21",
+                               "decision": None, "note": None}}
+        (config.AI_BUILD / "review").mkdir(parents=True)
+        (config.AI_BUILD / "review" / "questionnaire_rows.json").write_text(json.dumps(pending), encoding="utf-8")
+        run("review", "export", "questionnaire_rows")
+        wb = openpyxl.load_workbook(config.AI_ROWS_REVIEW_XLSX)
+        wb["Review"]["G2"] = "pass"
+        wb.save(config.AI_ROWS_REVIEW_XLSX)
+        with self.assertRaises(SystemExit):   # decisions not imported yet
+            run("review", "export", "questionnaire_rows")
+        run("review", "import", "questionnaire_rows")
+        self.assertEqual(self.stored()["MAP 1.1"]["decided_by"], "human")
+        self.assertEqual(json.loads((config.AI_BUILD / "review" / "questionnaire_rows.json").read_text()), {})
+
+    def test_an_eval_run_is_scored_against_the_eval_set(self):
+        R.CONFIG.update(eval_accepted=1, eval_planted_per_kind=1)
+        run("eval-build", "questionnaire_rows")
+        cases = json.loads((config.EVALS / "questionnaire_rows" / "cases.json").read_text(encoding="utf-8"))["cases"]
+        planted = [c for c in cases if c["source"] == "planted"]
+        self.assertTrue(planted and any(c["source"] == "accepted" for c in cases))
+        self.assertEqual(cases, sorted(cases, key=lambda c: c["id"]))
+
+        run("start", "questionnaire_rows", "--tag", "ev", "--eval", "--evaluator-model", "e")
+        s = step("ev")
+        shown = {i for t in s["tasks"] for i in json.loads(Path(t["inputs"][0]).read_text(encoding="utf-8"))["items"]}
+        self.assertEqual(shown, {c["id"] for c in cases})
+        self.assertNotIn("planted", "".join(Path(t["inputs"][0]).read_text(encoding="utf-8") for t in s["tasks"]))
+        # catches every planted mistake on its check but one, which it fails on another check
+        fail = {c["id"]: {c["expected"]["checks"][0]: "found"} for c in planted}
+        fail[planted[0]["id"]] = {"8" if planted[0]["expected"]["checks"][0] != "8" else "1": "other"}
+        answer(s, lambda inp: verdicts(inp["items"], fail))
+        s = step("ev")
+        self.assertEqual(s["step"], "done")
+        result = json.loads(next((config.EVALS / "questionnaire_rows" / "results").glob("*_eval.json")).read_text())
+        n = len(planted)
+        self.assertEqual(result["scores"]["caught"], 1.0)
+        self.assertEqual(result["scores"]["right_check"], round((n - 1) / n, 3))
+        self.assertEqual(result["scores"]["false_fail"], 0.0)
+        self.assertEqual([d["id"] for d in result["disagreements"]], [planted[0]["id"]])
+
+
+if __name__ == "__main__":
+    unittest.main()

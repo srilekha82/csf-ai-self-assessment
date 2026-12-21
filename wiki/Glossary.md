@@ -15,9 +15,11 @@ The one place each term is defined. Other pages link here.
 | **Cover in your answer** | The column listing what a full answer covers, ending with "Show: …" (the evidence; on the CSF sheet "Examples: …", NIST's implementation examples). A guide, not a checklist. |
 | **CSET, OLIR, Playbook** | CSET: CISA's assessment tool, the source of the CSF questions. OLIR: NIST's mappings between frameworks. Playbook: the AI RMF's suggested actions. |
 | **Decided by a person** | A line changed in a review sheet (`decided_by: human`); later agent runs never overwrite it. |
+| **Eval set** | Per harness, items its evaluator is asked to judge with the verdict expected: accepted items, copies with a planted mistake, and your review decisions (`data/evals/`). See [Harnesses](Harnesses.md#eval-sets). |
 | **External AI** | Unknown AI outside the organisation coming in after its information, directly or through its people. Asked of every client; no AI area, a threat and impact per CSF subcategory. See [External AI](External-AI.md). |
 | **Foundation** | GOVERN and 12 other AI RMF subcategories asked once for the organisation, never per area (31 in all). |
 | **Generator / evaluator** | In bank building, one agent writes and a second, separate agent checks. One revision turn at most. |
+| **Harness** | An agent that drafts items, a second agent that checks them, and a person who decides what still fails, run by one process (`scripts/harness.py`). See [Harnesses](Harnesses.md). |
 | **Impact** | What a failure harms: `data`, `operations`, `people`, `assets`. Each has a worst case for the client, 1 to 4, from the intake (and the AI usage sheet for AI RMF rows); a category profile says which impacts a gap harms. Not asked per row. |
 | **Joined rows** | Four fixed pairs of AI RMF subcategories shown as one row with one answer (GOVERN 1.3 + 4.2, GOVERN 5.1 + 5.2, MAP 1.5 + 1.3, MAP 5.1 + 3.2). |
 | **Mapping row** | One AI area × one MAP, MEASURE or MANAGE subcategory: why it matters for the area. All rows: the mapping (`data/ai/mapping.json`). |

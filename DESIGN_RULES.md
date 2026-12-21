@@ -52,6 +52,8 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    enforces it); two turns at most; what still fails goes to a person (a review sheet), whose decisions are never
    overwritten. An evaluator is never the same conversation that generated the draft. Exception: the dependency tree
    has one evaluator pass and no revision turn, because the maintainer reviews every flagged link in the sheet.
+   **New harnesses use the one process** (`scripts/harness.py`, Harnesses below); the older ones move onto it one at
+   a time.
    **Questions are reviewed once, when a bank is built, never per client run.** A client run only picks from the banks
    by fixed rules, so the picks are verified by a data check (`tests/check_picks.py`, typical clients against the
    committed banks, run after a rebuild), not on every run. Never edit a run's drafts by hand: re-run the step that wrote them.
@@ -85,6 +87,22 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
 13. **Reviews against these rules.** GitHub Copilot reviews each PR against a short checklist of these rules
     (`.github/copilot-instructions.md`, and `.github/instructions/` per folder). When a rule here changes, change the
     checklist in the same PR.
+
+## Harnesses
+1. **One process for every harness** (`scripts/harness.py`; `data/common/harnesses.json`; wiki: Harnesses): drafter,
+   the script's checks, evaluator in a fresh context with a verdict on every check of every item, one revision of the
+   failed items, record through `audit.record_agent_output`, and the same review sheet for what still fails. A
+   harness adds only a registry entry, a module with the hooks, two prompts and its eval set; the steps are never
+   copied into a harness's own code or command.
+2. **The steps are the script's, not the agent tool's.** `harness.py next` prints the agent steps as JSON; any agent
+   tool, or a driver calling a model API, can follow it. Commands only loop over it (`/harness`, `/harness-eval`).
+   Every agent step is split into parts of `batch_size` items, each part a fresh agent with only its part's input.
+3. **A person decides what still fails, without editing the draft:** pass (stored as decided by a person), redraft
+   with a note (the drafter's instruction), or keep_old. A draft waiting for review is never stored. A person's
+   decision is never overwritten unless they agree (`--replace-human`).
+4. **Every harness has an eval set** (`data/evals/<harness>/`: accepted items, accepted items with a planted mistake,
+   and the person's review decisions; generic content only, never client data). An evaluator prompt change or a new
+   model is run on it (`/harness-eval`) and checked against the harness's gate before it is trusted.
 
 ## The questionnaire (all three sheets)
 The layout is `data/ai/questionnaire_rows.json` (AI RMF and

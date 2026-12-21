@@ -1,0 +1,621 @@
+"""
+One process for every agent harness: a drafter writes items, a second agent in a fresh context (the evaluator) gives a
+verdict on every check of every item, the drafter revises what failed once, the evaluator judges the revision, and a
+person decides what still fails, in one review sheet whose layout is the same for every harness.
+
+Why:       every harness follows the same steps, so the steps live here once, in a script any agent can follow: `next`
+           does the script steps itself and prints the one agent step to do, as JSON. Claude Code follows it with
+           subagents (/harness); another agent, or a driver calling a model API, can follow the same output later.
+Called by: /harness, /harness-eval (maintenance only; never in a client run)
+Input:     data/common/harnesses.json (the harnesses), each harness's module (its hooks), the agents' files
+Output:    the harness's store (through its module), review/<harness>.json and its review sheet, judgement_log/ records,
+           data/evals/<harness>/ (the eval set and the results of each eval run)
+
+Usage: .venv/bin/python ./scripts/harness.py <command> <harness> [options]
+  start <h> --tag T (--ids ID ... | --missing | --all | --redraft) --drafter-model M --evaluator-model M [--replace-human]
+                       prepares the drafter's input in work/<h>/<T>/
+  start <h> --tag T --eval --evaluator-model M
+                       an eval run: the evaluator judges the eval set's cases (it is not told which are planted)
+  next <h> --tag T     the next step. Script steps are done here; the agent steps still to do are printed as JSON
+                       ({"step": "agents", "tasks": [{"role", "prompt", "inputs", "output", "model", "instruction"}]})
+                       and the command stops: run every task (each a fresh agent; they can run side by side), then
+                       `next` again. {"step": "done"} or {"step": "stopped"} ends the run.
+  review export <h> [--force]   review/<h>.json -> the review sheet (one line per item waiting for you)
+  review import <h>             your decisions in the sheet -> stored (pass), dropped (keep_old), or waiting for a
+                                redraft with your note (redraft: start --redraft); each decision joins the eval set
+  eval-build <h>       (re)makes the eval set's script cases (accepted and planted); your decisions are kept
+  list                 the harnesses
+
+The steps of a run (`next`), in order: drafter (turn 1) → the script's checks on the draft (problems go back to the
+drafter, at most max_fix_attempts times) → the evaluator's input (the items as each kind of reader sees them, the
+module's views) → evaluator → the verdicts' checks (a verdict on every check of every item) → when anything failed,
+the drafter revises only those items (turn 2) and the evaluator judges them → assemble (an item passes iff the last
+verdict fails nothing) → record: the passing items are stored through the module (decided_by agent), the others wait
+in review/<h>.json for you, and the review sheet is exported. An item a person decided is never overwritten unless the
+run was started with --replace-human. The record goes through audit.record_agent_output (one write-once record).
+Every agent step is split into parts of the harness's batch_size items, each part a separate agent with only its
+part's input (compact JSON); the script merges the parts.
+
+The files of one run, in work/<h>/<T>/: state.json, batch.json; per agent step (gen1, eval1, gen2, eval2) the parts'
+inputs <step>_in<k>.json and outputs <step>_<k>.json, the merged <step>.json, and <step>_<k>_problems.json with
+<step>_<k>_rejected<n>.json for a part sent back; record.json. The folder is deleted when the run ends. The verdict
+format, the same for every harness: {"<item>": {"checks": {"<check>": {"verdict": "pass" | "fail" | "n/a",
+"reason": "..."}}}}, a reason on every fail. A draft: {"<item>": <value>}, only the items it writes.
+"""
+
+import argparse
+import contextlib
+import importlib
+import json
+import shutil
+import sys
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+import openpyxl
+from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.worksheet.datavalidation import DataValidation
+
+sys.path.insert(0, str(Path(__file__).parent))
+import config  # noqa: E402
+import audit  # noqa: E402
+
+REGISTRY = json.loads(config.HARNESSES.read_text(encoding="utf-8"))
+TEXTS = REGISTRY["texts"]   # every wording this script writes
+
+
+# ── the harness ─────────────────────────────────────────────────────────────
+
+class Harness:
+    def __init__(self, name: str):
+        if name not in REGISTRY["harnesses"]:
+            sys.exit(f"[harness] ERROR: no harness {name!r} (known: {', '.join(REGISTRY['harnesses'])})")
+        self.name, self.cfg = name, REGISTRY["harnesses"][name]
+        self.module = importlib.import_module(self.cfg["module"])
+        self.build = Path(getattr(config, self.cfg["build"]))
+        self.work = self.build / config.HARNESS_WORK / name
+        self.review_file = self.build / config.HARNESS_REVIEW / f"{name}.json"
+        self.sheet = Path(getattr(config, self.cfg["review_sheet"]))
+        self.log = audit.log_in(self.build)
+        self.log_dir = self.build / config.HARNESS_LOG
+        self.evals = config.EVALS / self.cfg["eval_set"]
+        self.checks = list(self.cfg["checks"])
+        self.prompts = [self.cfg["prompts"]["drafter"], self.cfg["prompts"]["evaluator"]]
+
+    def run_dir(self, tag: str) -> Path:
+        return self.work / tag
+
+    def pending(self) -> dict:
+        return load(self.review_file) if self.review_file.is_file() else {}
+
+    def save_pending(self, data: dict) -> None:
+        self.review_file.parent.mkdir(parents=True, exist_ok=True)
+        dump(self.review_file, data)
+
+    def cases_file(self) -> Path:
+        return self.evals / "cases.json"
+
+
+def load(path: Path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def dump(path: Path, data) -> Path:
+    Path(path).write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return Path(path)
+
+
+def emit(obj: dict) -> None:
+    print(json.dumps(obj, indent=2, ensure_ascii=False))
+
+
+def rel(path: Path) -> str:
+    try:
+        return str(Path(path).resolve().relative_to(config.REPO_ROOT))
+    except ValueError:
+        return str(path)
+
+
+# ── start ───────────────────────────────────────────────────────────────────
+
+def start(h: Harness, args) -> None:
+    ev = audit.begin(h.log, f"harness_start_{h.name}", {"tag": args.tag, "eval": args.eval})
+    d = h.run_dir(args.tag)
+    if d.exists():
+        ev.fail(f"[harness] ERROR: {rel(d)} exists: carry on with `next {h.name} --tag {args.tag}`, or delete it to "
+                f"start again")
+    if args.eval:
+        if not h.cases_file().is_file():
+            ev.fail(f"[harness] ERROR: no eval set at {rel(h.cases_file())}: run `eval-build {h.name}` first")
+        cases = load(h.cases_file())["cases"]
+        batch = h.module.prepare(sorted({c["item"] for c in cases}))
+        d.mkdir(parents=True)
+        dump(d / "batch.json", batch)
+        evalin = {"context": batch["context"], "checks": h.cfg["checks"],
+                  "items": {c["id"]: {"input": batch["items"][c["item"]],
+                                      "draft": c["value"],
+                                      "as_seen": h.module.views(batch, {c["item"]: c["value"]})[c["item"]]}
+                            for c in cases}}
+        dump(d / "evalin.json", evalin)
+        state = {"harness": h.name, "mode": "eval", "evaluator_model": args.evaluator_model,
+                 "cases_sha": audit.sha(h.cases_file()), "attempts": {}}
+        dump(d / "state.json", state)
+        ev.finish(outputs=[d / "evalin.json"], detail=f"eval run {args.tag}: {len(cases)} cases")
+        print(f"[harness] eval run {args.tag}: {len(cases)} cases → {rel(d)}; next: `next {h.name} --tag {args.tag}`")
+        return
+
+    pending = h.pending()
+    notes = {}
+    if args.redraft:
+        notes = {i: e for i, e in pending.items() if e.get("decision") == "redraft"}
+        ids = list(notes)
+    elif args.missing:
+        ids = h.module.missing_ids()
+    elif args.all:
+        ids = h.module.all_ids()
+    else:
+        ids = args.ids or []
+    unknown = sorted(set(ids) - set(h.module.all_ids()))
+    if unknown:
+        ev.fail(f"[harness] ERROR: not items of {h.name}: {', '.join(unknown)}")
+    human = [i for i in ids if h.module.current(i)[1] == "human"]
+    if human and not args.replace_human and not args.redraft:
+        ev.fail(f"[harness] ERROR: decided by a person: {', '.join(human)}. Leave them out, or add --replace-human "
+                f"only when they agreed")
+    if not ids:
+        ev.finish(detail="nothing to draft")
+        print(f"[harness] {h.name}: nothing to draft")
+        return
+    batch = h.module.prepare(ids)
+    for i, e in notes.items():   # your note is the drafter's instruction; it sees the draft you sent back
+        batch["items"][i]["your_note"] = e["note"]
+        batch["items"][i]["previous_draft"] = e["value"]
+    d.mkdir(parents=True)
+    dump(d / "batch.json", batch)
+    dump(d / "state.json", {"harness": h.name, "mode": "build", "drafter_model": args.drafter_model,
+                            "evaluator_model": args.evaluator_model, "replace_human": bool(args.replace_human or args.redraft),
+                            "ids": ids, "attempts": {}})
+    ev.finish(outputs=[d / "batch.json"], detail=f"{len(ids)} items")
+    print(f"[harness] {h.name} {args.tag}: {len(ids)} items prepared → {rel(d / 'batch.json')}; "
+          f"next: `next {h.name} --tag {args.tag}`")
+
+
+# ── the checks of an agent's file ───────────────────────────────────────────
+
+def verdict_problems(h: Harness, evalin: dict, verdicts) -> list[str]:
+    """A verdict on every check of every item, pass, fail or n/a, and a reason on every fail."""
+    if not isinstance(verdicts, dict):
+        return ["the verdicts must be an object of items"]
+    problems = [f"{i}: no verdicts" for i in evalin["items"] if i not in verdicts]
+    problems += [f"{i}: not an item of this input" for i in verdicts if i not in evalin["items"]]
+    for i, v in verdicts.items():
+        if i not in evalin["items"]:
+            continue
+        checks = v.get("checks") if isinstance(v, dict) else None
+        if not isinstance(checks, dict) or set(checks) != set(h.checks):
+            problems.append(f"{i}: needs a verdict on every check {h.checks}")
+            continue
+        for c, cv in checks.items():
+            if not isinstance(cv, dict) or cv.get("verdict") not in REGISTRY["verdicts"]:
+                problems.append(f"{i} check {c}: verdict must be one of {REGISTRY['verdicts']}")
+            elif cv["verdict"] == "fail" and not cv.get("reason"):
+                problems.append(f"{i} check {c}: a fail needs its reason")
+    return problems
+
+
+def failures(verdicts: dict) -> dict:
+    """{item: {check: reason}} for every failed check."""
+    return {i: {c: cv.get("reason", "") for c, cv in v["checks"].items() if cv["verdict"] == "fail"}
+            for i, v in verdicts.items() if any(cv["verdict"] == "fail" for cv in v["checks"].values())}
+
+
+def draft_problems(h: Harness, batch: dict, draft, allowed: list) -> list[str]:
+    if not isinstance(draft, dict) or not draft:
+        return ["the draft must be an object of items"]
+    extra = [i for i in draft if i not in allowed]
+    if extra:
+        return [f"{i}: not an item to write here (items: {', '.join(allowed)})" for i in extra]
+    return h.module.validate(batch, draft)
+
+
+# ── next ────────────────────────────────────────────────────────────────────
+
+def dump_compact(path: Path, data) -> Path:
+    """An agent's input: compact JSON (its tokens are paid for)."""
+    Path(path).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return Path(path)
+
+
+def chunks(ids: list, size: int) -> list[list]:
+    return [ids[i:i + size] for i in range(0, len(ids), size)]
+
+
+def task(h: Harness, role: str, inputs: list, output: Path, model: str, instruction: str = "") -> dict:
+    return {"role": role, "prompt": h.cfg["prompts"][role], "inputs": [rel(p) for p in inputs], "output": rel(output),
+            "model": model,
+            "instruction": instruction or TEXTS["task"]}
+
+
+def stage(h: Harness, d: Path, state: dict, name: str, role: str, model: str, part_inputs: list, check):
+    """One agent step, in parts of batch_size items: writes each part's input (<name>_in<k>.json), and when every part's
+    output (<name>_<k>.json) is there and passes `check`, merges them into <name>.json and returns the merged data.
+    Otherwise prints the agent steps still to do (all parts at once: they can run side by side) and returns None. A
+    part with problems goes back to its agent with them, at most max_fix_attempts times."""
+    tasks, merged = [], {}
+    for k, inp in enumerate(part_inputs, 1):
+        fin, fout, pfile = d / f"{name}_in{k}.json", d / f"{name}_{k}.json", d / f"{name}_{k}_problems.json"
+        if not fin.is_file():
+            dump_compact(fin, inp)
+        attempts = state["attempts"].get(fout.name, 0)
+        if fout.is_file():
+            try:
+                out = load(fout)
+            except ValueError as e:
+                out, problems = None, [f"not JSON: {e}"]
+            else:
+                problems = check(inp, out)
+            if not problems:
+                pfile.unlink(missing_ok=True)
+                merged.update(out)
+                continue
+            if attempts >= REGISTRY["max_fix_attempts"]:
+                emit({"step": "stopped", "reason": f"{fout.name} still has problems after {attempts} attempts",
+                      "problems": problems[:20]})
+                return None
+            state["attempts"][fout.name] = attempts + 1
+            dump(d / "state.json", state)
+            fout.rename(d / f"{name}_{k}_rejected{attempts + 1}.json")
+            dump(pfile, problems)
+        if pfile.is_file():
+            rejected = d / f"{name}_{k}_rejected{state['attempts'][fout.name]}.json"
+            tasks.append(task(h, role, [fin, rejected, pfile], fout, model,
+                              TEXTS["fix"].format(rejected=rejected.name, problems=pfile.name)))
+        else:
+            tasks.append(task(h, role, [fin], fout, model))
+    if tasks:
+        emit({"step": "agents", "tasks": tasks})
+        return None
+    dump(d / f"{name}.json", merged)
+    return merged
+
+
+def next_step(h: Harness, tag: str) -> None:
+    d = h.run_dir(tag)
+    if not (d / "state.json").is_file():
+        sys.exit(f"[harness] ERROR: no run {tag} of {h.name}: `start` it first")
+    state = load(d / "state.json")
+    batch = load(d / "batch.json")
+    if state["mode"] == "eval":
+        return next_eval(h, d, state)
+    size = h.cfg["batch_size"]
+    check_draft = lambda inp, out: draft_problems(h, batch, out, list(inp["items"]))  # noqa: E731
+    check_verdicts = lambda inp, out: verdict_problems(h, inp, out)  # noqa: E731
+    for turn in (1, 2):
+        if turn == 1:
+            ids = list(batch["items"])
+            parts = [{"context": batch["context"], "items": {i: batch["items"][i] for i in c}} for c in chunks(ids, size)]
+        else:
+            f1, g1 = failures(load(d / "eval1.json")), load(d / "gen1.json")
+            ids = sorted(f1)
+            if not ids:
+                break
+            parts = [{"context": batch["context"], "revise": True,
+                      "items": {i: {**batch["items"][i], "turn1_draft": g1[i], "turn1_failures": f1[i]} for i in c}}
+                     for c in chunks(ids, size)]
+        draft = stage(h, d, state, f"gen{turn}", "drafter", state["drafter_model"], parts, check_draft)
+        if draft is None:
+            return
+        seen = h.module.views(batch, draft)
+        items = {i: {"input": batch["items"][i], "draft": draft[i], "as_seen": seen[i],
+                     **({"turn1_draft": load(d / "gen1.json")[i],
+                         "turn1_failures": failures(load(d / "eval1.json"))[i]} if turn == 2 else {})}
+                 for i in draft}
+        parts = [{"context": batch["context"], "checks": h.cfg["checks"], "items": {i: items[i] for i in c}}
+                 for c in chunks(list(items), size)]
+        if stage(h, d, state, f"eval{turn}", "evaluator", state["evaluator_model"], parts, check_verdicts) is None:
+            return
+    finish_build(h, d, state, assemble(d))
+
+
+def assemble(d: Path) -> Path:
+    """An item passes iff the last verdict on it fails nothing (no judgement here)."""
+    final, last, turns = dict(load(d / "gen1.json")), failures(load(d / "eval1.json")), {}
+    turns = {i: 1 for i in final}
+    if (d / "gen2.json").is_file():
+        g2, f2 = load(d / "gen2.json"), failures(load(d / "eval2.json"))
+        for i in g2:
+            final[i], turns[i] = g2[i], 2
+            last.pop(i, None)
+        last.update(f2)
+    record = {i: {"value": v, "status": "needs_human_review" if i in last else "pass", "turns": turns[i],
+                  **({"reasons": last[i]} if i in last else {})} for i, v in final.items()}
+    return dump(d / "record.json", record)
+
+
+def finish_build(h: Harness, d: Path, state: dict, record_path: Path) -> None:
+    batch = load(d / "batch.json")
+
+    def validate(data):
+        problems = [f"{i}: status must be pass or needs_human_review" for i, e in data.items()
+                    if e.get("status") not in ("pass", "needs_human_review")]
+        problems += h.module.validate(batch, {i: e["value"] for i, e in data.items()})
+        if not state["replace_human"]:
+            problems += [f"{i}: decided by a person" for i in data if h.module.current(i)[1] == "human"]
+        return problems
+
+    def store(data):
+        passed = {i: {"value": e["value"], "decided_by": "agent"} for i, e in data.items() if e["status"] == "pass"}
+        path = h.module.store(passed) if passed else Path(getattr(config, h.cfg["store"]))
+        pending = h.pending()
+        for i in passed:
+            pending.pop(i, None)
+        for i, e in data.items():
+            if e["status"] != "pass":
+                pending[i] = {"value": e["value"], "status": e["status"], "reasons": e["reasons"], "turns": e["turns"],
+                              "decided_by": "agent", "recorded": date.today().isoformat(), "decision": None,
+                              "note": None}
+        h.save_pending(pending)
+        return path, f"{len(passed)} stored, {len(data) - len(passed)} waiting for your review"
+
+    with contextlib.redirect_stdout(sys.stderr):   # `next` prints only its JSON on stdout
+        audit.record_agent_output(log_path=h.log, log_dir=h.log_dir, step=f"harness_{h.name}", args={"tag": d.name},
+                                  file=record_path, validate=validate, store=store, model=state["drafter_model"],
+                                  session=f"evaluator={state['evaluator_model']}", prompts=h.prompts,
+                                  log_name=h.name, extra_inputs=[d / "batch.json"])
+        waiting = len(h.pending())
+        if waiting:
+            export_sheet(h, force=True)
+    data = load(record_path)
+    summary = (f"{sum(e['status'] == 'pass' for e in data.values())} of {len(data)} items stored; "
+               f"{waiting} waiting for your review" + (f" in {rel(h.sheet)}" if waiting else ""))
+    shutil.rmtree(d)   # temporary files: the judgement record keeps what was handed in
+    emit({"step": "done", "summary": summary})
+
+
+# ── eval runs ───────────────────────────────────────────────────────────────
+
+def next_eval(h: Harness, d: Path, state: dict) -> None:
+    evalin = load(d / "evalin.json")
+    parts = [{"context": evalin["context"], "checks": evalin["checks"], "items": {i: evalin["items"][i] for i in c}}
+             for c in chunks(list(evalin["items"]), h.cfg["batch_size"])]
+    if stage(h, d, state, "eval1", "evaluator", state["evaluator_model"], parts,
+             lambda inp, out: verdict_problems(h, inp, out)) is None:
+        return
+    result = score(h, load(h.cases_file())["cases"], load(d / "eval1.json"))
+    result.update({"run_at": datetime.now(timezone.utc).isoformat(), "evaluator_model": state["evaluator_model"],
+                   "prompt": {"path": h.cfg["prompts"]["evaluator"],
+                              "sha": audit.sha(config.REPO_ROOT / h.cfg["prompts"]["evaluator"])},
+                   "cases_sha": state["cases_sha"]})
+    out = audit.write_once_record(h.evals / "results", "eval", result)
+    audit.begin(h.log, f"harness_eval_{h.name}", {"tag": d.name}, actor="agent").finish(
+        inputs=[h.cases_file()], outputs=[out], detail=result["summary"])
+    shutil.rmtree(d)
+    emit({"step": "done", "summary": f"{result['summary']} → {rel(out)}", "gate": result["gate"], "disagreements": result["disagreements"]})
+
+
+def score(h: Harness, cases: list, verdicts: dict) -> dict:
+    """How the evaluator's verdicts agree with the eval set: caught (a case expected to fail that it fails), right
+    check (failed on one of the expected checks), false fail (a case expected to pass that it fails)."""
+    fails = failures(verdicts)
+    per_case, by_source = [], {}
+    exp_fail = [c for c in cases if c["expected"]["verdict"] == "fail"]
+    exp_pass = [c for c in cases if c["expected"]["verdict"] == "pass"]
+    caught = [c for c in exp_fail if c["id"] in fails]
+    with_checks = [c for c in exp_fail if c["expected"]["checks"]]
+    right = [c for c in with_checks if set(fails.get(c["id"], {})) & set(c["expected"]["checks"])]
+    false_fail = [c for c in exp_pass if c["id"] in fails]
+    for c in cases:
+        got = fails.get(c["id"], {})
+        ok = (bool(got) == (c["expected"]["verdict"] == "fail")
+              and (not got or not c["expected"]["checks"] or bool(set(got) & set(c["expected"]["checks"]))))
+        per_case.append({"id": c["id"], "item": c["item"], "source": c["source"], "note": c["note"],
+                         "expected": c["expected"], "failed": got, "agrees": ok})
+        s = by_source.setdefault(c["source"], {"cases": 0, "agree": 0})
+        s["cases"] += 1
+        s["agree"] += ok
+    rate = lambda a, b: round(len(a) / len(b), 3) if b else None  # noqa: E731
+    scores = {"caught": rate(caught, exp_fail), "right_check": rate(right, with_checks),
+              "false_fail": rate(false_fail, exp_pass)}
+    gate = h.cfg["eval_gate"]
+    passed = ((scores["caught"] is None or scores["caught"] >= gate["min_caught"])
+              and (scores["right_check"] is None or scores["right_check"] >= gate["min_right_check"])
+              and (scores["false_fail"] is None or scores["false_fail"] <= gate["max_false_fail"]))
+    summary = (f"{len(cases)} cases: caught {len(caught)}/{len(exp_fail)}, right check {len(right)}/{len(with_checks)}, "
+               f"false fails {len(false_fail)}/{len(exp_pass)}; gate {'passed' if passed else 'NOT passed'}")
+    return {"harness": h.name, "scores": scores, "gate": {"limits": gate, "passed": passed}, "by_source": by_source,
+            "summary": summary, "disagreements": [p for p in per_case if not p["agrees"]], "cases": per_case}
+
+
+def eval_build(h: Harness) -> None:
+    """The eval set: the module's cases (accepted and planted, made again each time) and your decisions (kept). Each
+    case gets an id from its content, and the cases are sorted by id, so nothing in the order tells which are planted."""
+    ev = audit.begin(h.log, f"harness_eval_build_{h.name}", {})
+    kept = [c for c in (load(h.cases_file())["cases"] if h.cases_file().is_file() else []) if c["source"] == "human"]
+    made = h.module.eval_cases()
+    for c in made:
+        c["id"] = "c" + audit.json_sha({k: c[k] for k in ("item", "value", "expected")})[:10]
+    cases = sorted({c["id"]: c for c in made + kept}.values(), key=lambda c: c["id"])
+    h.evals.mkdir(parents=True, exist_ok=True)
+    dump(h.cases_file(), {"description": TEXTS["eval_set"].format(harness=h.name),
+                          "harness": h.name, "built_on": date.today().isoformat(), "cases": cases})
+    counts = {s: sum(c["source"] == s for c in cases) for s in ("accepted", "planted", "human")}
+    ev.finish(outputs=[h.cases_file()], detail=str(counts))
+    print(f"[harness] eval set {h.name}: {len(cases)} cases ({', '.join(f'{k} {v}' for k, v in counts.items())}) "
+          f"→ {rel(h.cases_file())}")
+
+
+# ── the review sheet ────────────────────────────────────────────────────────
+
+def sheet_decisions(path: Path) -> dict:
+    """{item: (decision, note)} of the lines of a review sheet that have a decision."""
+    ws = openpyxl.load_workbook(path)[h_sheet_name()]
+    cols = {c.value: i for i, c in enumerate(ws[1])}
+    out = {}
+    for row in ws.iter_rows(min_row=2, values_only=True):
+        item = row[cols["Item"]]
+        decision = (row[cols["Your decision"]] or "").strip() if isinstance(row[cols["Your decision"]], str) else ""
+        note = row[cols["Your note"]]
+        if item and (decision or note):
+            out[str(item)] = (decision, (str(note).strip() if note else ""))
+    return out
+
+
+def h_sheet_name() -> str:
+    return TEXTS["sheet"]
+
+
+def export_sheet(h: Harness, force: bool = False) -> Path:
+    if h.sheet.is_file() and not force and sheet_decisions(h.sheet):
+        sys.exit(f"[harness] ERROR: {rel(h.sheet)} has decisions not imported yet: `review import {h.name}` first "
+                 f"(or --force to lose them)")
+    pending = h.pending()
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = h_sheet_name()
+    cols = REGISTRY["review_columns"]
+    ws.append(cols)
+    head = PatternFill("solid", fgColor="1A56DB")
+    for c in ws[1]:
+        c.fill, c.font = head, Font(bold=True, color="FFFFFF")
+    for item, e in pending.items():
+        if e.get("decision") == "redraft":
+            continue   # waiting for the drafter, not for you
+        reasons = "\n".join(TEXTS["reason"].format(check=c, name=h.cfg["checks"].get(c, ""), reason=r)
+                            for c, r in e["reasons"].items())
+        ws.append([item, h.module.show(e["value"]), h.module.show(h.module.current(item)[0]), e["status"], reasons,
+                   e["decided_by"], None, None])
+    dv = DataValidation(type="list", formula1='"' + ",".join(REGISTRY["decisions"]) + '"', allow_blank=True,
+                        showErrorMessage=True)
+    ws.add_data_validation(dv)
+    dv.add(f"G2:G{max(2, ws.max_row)}")
+    for letter, width in zip("ABCDEFGH", (14, 70, 50, 18, 50, 12, 14, 40)):
+        ws.column_dimensions[letter].width = width
+    for row in ws.iter_rows(min_row=2):
+        for c in row:
+            c.alignment = Alignment(wrap_text=True, vertical="top")
+    ws.freeze_panes = "B2"
+    readme = wb.create_sheet(TEXTS["readme_sheet"], 0)
+    readme.append([TEXTS["readme_title"].format(harness=h.name)])
+    readme.append([h.cfg["description"]])
+    readme.append([TEXTS["readme"]])
+    for d, what in REGISTRY["decisions"].items():
+        readme.append([d, what])
+    readme.column_dimensions["A"].width = 16
+    readme.column_dimensions["B"].width = 110
+    h.sheet.parent.mkdir(parents=True, exist_ok=True)
+    wb.save(h.sheet)
+    print(f"[harness] review sheet: {sum(1 for e in pending.values() if e.get('decision') != 'redraft')} items → "
+          f"{rel(h.sheet)}")
+    return h.sheet
+
+
+def import_sheet(h: Harness) -> None:
+    if not h.sheet.is_file():
+        sys.exit(f"[harness] ERROR: no review sheet at {rel(h.sheet)}")
+    decisions = sheet_decisions(h.sheet)
+    pending = h.pending()
+    work = h.work / "review_import.json"
+    work.parent.mkdir(parents=True, exist_ok=True)
+    dump(work, {i: {"decision": d, "note": n} for i, (d, n) in decisions.items()})
+
+    def validate(data):
+        problems = []
+        for i, e in data.items():
+            if i not in pending:
+                problems.append(f"{i}: not waiting for review")
+            if e["decision"] not in REGISTRY["decisions"]:
+                problems.append(f"{i}: decision must be one of {list(REGISTRY['decisions'])}")
+            if e["decision"] == "redraft" and not e["note"]:
+                problems.append(f"{i}: a redraft needs your note (your instruction to the drafter)")
+        return problems
+
+    def store(data):
+        passed = {i: {"value": pending[i]["value"], "decided_by": "human"} for i, e in data.items()
+                  if e["decision"] == "pass"}
+        path = h.module.store(passed) if passed else h.review_file
+        new_cases = []
+        for i, e in data.items():
+            p = pending[i]
+            new_cases.append({"item": i, "value": p["value"], "source": "human",
+                              "expected": {"verdict": "pass" if e["decision"] == "pass" else "fail", "checks": []},
+                              "note": f"{e['decision']}: {e['note']}" if e["note"] else e["decision"]})
+            if e["decision"] == "redraft":
+                p.update(decision="redraft", note=e["note"])
+            else:
+                pending.pop(i)
+        h.save_pending(pending)
+        add_human_cases(h, new_cases)
+        counts = {d: sum(e["decision"] == d for e in data.values()) for d in REGISTRY["decisions"]}
+        return path, ", ".join(f"{k} {v}" for k, v in counts.items())
+
+    audit.record_agent_output(log_path=h.log, log_dir=h.log_dir, step=f"harness_review_{h.name}", args={},
+                              file=work, validate=validate, store=store, model="human", decided_by="human",
+                              log_name=f"{h.name}_review")
+    work.unlink()
+    export_sheet(h, force=True)
+
+
+def add_human_cases(h: Harness, new_cases: list) -> None:
+    """Your decisions join the eval set: what you passed the evaluator should pass, what you sent back it should fail."""
+    doc = load(h.cases_file()) if h.cases_file().is_file() else {"harness": h.name, "cases": []}
+    for c in new_cases:
+        c["id"] = "c" + audit.json_sha({k: c[k] for k in ("item", "value", "expected")})[:10]
+    doc["cases"] = sorted({c["id"]: c for c in doc["cases"] + new_cases}.values(), key=lambda c: c["id"])
+    h.evals.mkdir(parents=True, exist_ok=True)
+    dump(h.cases_file(), doc)
+
+
+# ── main ────────────────────────────────────────────────────────────────────
+
+def parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("start")
+    p.add_argument("harness")
+    p.add_argument("--tag", required=True)
+    g = p.add_mutually_exclusive_group(required=True)
+    g.add_argument("--ids", nargs="+")
+    g.add_argument("--missing", action="store_true")
+    g.add_argument("--all", action="store_true")
+    g.add_argument("--redraft", action="store_true", help="the items you sent back with a note in the review sheet")
+    g.add_argument("--eval", action="store_true", help="an eval run: the evaluator judges the eval set")
+    p.add_argument("--drafter-model")
+    p.add_argument("--evaluator-model", required=True)
+    p.add_argument("--replace-human", action="store_true", help="only when the person agreed to replace their decisions")
+    p = sub.add_parser("next")
+    p.add_argument("harness")
+    p.add_argument("--tag", required=True)
+    p = sub.add_parser("review")
+    p.add_argument("action", choices=["export", "import"])
+    p.add_argument("harness")
+    p.add_argument("--force", action="store_true")
+    sub.add_parser("eval-build").add_argument("harness")
+    sub.add_parser("list")
+    return ap
+
+
+def main():
+    args = parser().parse_args()
+    if args.command == "list":
+        for name, cfg in REGISTRY["harnesses"].items():
+            print(f"{name}: {cfg['item']}")
+        return
+    h = Harness(args.harness)
+    if args.command == "start":
+        if not args.eval and not args.drafter_model:
+            sys.exit("[harness] ERROR: --drafter-model is needed (the model id of the drafter)")
+        start(h, args)
+    elif args.command == "next":
+        next_step(h, args.tag)
+    elif args.command == "review":
+        if args.action == "export":
+            ev = audit.begin(h.log, f"harness_review_export_{h.name}", {})
+            ev.finish(outputs=[export_sheet(h, args.force)])
+        else:
+            import_sheet(h)
+    elif args.command == "eval-build":
+        eval_build(h)
+
+
+if __name__ == "__main__":
+    main()

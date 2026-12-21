@@ -67,7 +67,8 @@ Two banks, foundation and areas, in batches (one per AI RMF function, or the sub
 
 ## Show lines
 Bank questions carry no evidence line. What the client is asked to show is the "Show:" line of its row in
-`questionnaire_rows.json`, written with the row.
+`questionnaire_rows.json`, written with the row. After a rebuild, rows for new subcategories are drafted by
+`/harness questionnaire_rows` (`--missing`; changed ones by id, with your agreement to replace them) ([Harnesses](Harnesses.md)).
 
 ## External AI
 You decide each threat and its impact in `questions_external.xlsx`; agents write questions only for threats set to

@@ -41,6 +41,8 @@ Maintainer and other commands:
   only the one page that answers; never the whole wiki). `/how-to` alone lists what you can do.
 - **Has the wiki drifted from the code?** `/docs-check` (reports only).
 - **The same client run as Python steps:** `wiki/Making-a-questionnaire.md`, "With Python".
+- **An agent harness (draft, check, review what fails), e.g. the AI RMF rows:** `/harness <name> [items]`
+  (`scripts/harness.py list`); measure its evaluator on the eval set: `/harness-eval <name>` (`wiki/Harnesses.md`).
 - **The roadmap's dependency tree (what comes first):** `/dependencies <csf|ai_rmf>` drafts it for you to review in
   `data/common/authoring/dependencies.xlsx` and accept (rarely redone).
 
