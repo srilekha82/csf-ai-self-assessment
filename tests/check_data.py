@@ -489,8 +489,8 @@ class EvaluatorChecks(unittest.TestCase):
 
 
 class Harnesses(unittest.TestCase):
-    """Every harness of data/common/harnesses.json (harness.py) is whole: its module has the hooks, its prompts exist,
-    its evaluator prompt lists exactly the registry's checks, and its eval set holds only valid cases of generic
+    """Every harness of data/harnesses/ (harness.py) is whole: its module has the hooks, its prompts exist,
+    its evaluator prompt lists exactly the checks of its file, and its eval set holds only valid cases of generic
     content: real items, known sources, expected checks among the harness's, nothing from a client run."""
 
     HOOKS = ("all_ids", "missing_ids", "prepare", "validate", "views", "show", "current", "store", "eval_cases")
@@ -498,7 +498,8 @@ class Harnesses(unittest.TestCase):
     def test_each_harness_is_whole_and_its_eval_set_valid(self):
         import importlib
         import re
-        registry = json.loads(OPT.HARNESSES.read_text(encoding="utf-8"))
+        import harness
+        registry = harness.load_registry()
         for name, cfg in registry["harnesses"].items():
             module = importlib.import_module(cfg["module"])
             self.assertEqual([h for h in self.HOOKS if not callable(getattr(module, h, None))], [], name)

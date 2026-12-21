@@ -1,6 +1,6 @@
 # Harnesses
 
-Covers: `scripts/harness.py`, `scripts/rows_harness.py`, `data/common/harnesses.json`, `.claude/commands/harness.md`,
+Covers: `scripts/harness.py`, `scripts/rows_harness.py`, `data/harnesses/`, `.claude/commands/harness.md`,
 `.claude/commands/harness-eval.md`, `prompts/questionnaire_rows_*.md`, `data/evals/`
 
 For the maintainer: the one process every agent harness follows, and the eval sets that measure the agents. A
@@ -96,7 +96,7 @@ content only (rows, questions, profiles), never client data; a data check refuse
 | Source | What | Expected |
 |---|---|---|
 | accepted | an item as accepted, spread over the functions | pass |
-| planted | an accepted item with one mistake put in (`planted` in the registry: words about building AI for users, a repeated bullet, bullets naming each other's bank questions, a bullet cut short, an AI RMF id, a Show line that is a practice, a bank question dropped for no reason, another function's verb) | fail, on the named checks |
+| planted | an accepted item with one mistake put in (`planted` in its file: words about building AI for users, a repeated bullet, bullets naming each other's bank questions, a bullet cut short, an AI RMF id, a Show line that is a practice, a bank question dropped for no reason, another function's verb) | fail, on the named checks |
 | human | your decision in the review sheet | pass, or fail for redraft and keep_old |
 
 `eval-build` makes the accepted and planted cases again each time and keeps yours. A planted copy the script's own
@@ -116,7 +116,7 @@ One item is one AI RMF row as the client sees it: a subcategory, with the subcat
 (`questionnaire_rows.json`, `ai_rmf`). The drafter turns the bank questions into the core question per role, the Show
 line, the bullets (each naming the bank questions it stands for), the bank questions left out and why, and the themes.
 The evaluator sees each row as four kinds of client see it (uses AI, builds AI, both, no AI), from the real picker
-(`pick_questions.ai_rows`), and judges eight checks (`harnesses.json`; the prompt lists the same numbers, a data check
+(`pick_questions.ai_rows`), and judges eight checks (`data/harnesses/questionnaire_rows.json`; the prompt lists the same numbers, a data check
 keeps them equal). The script's checks (`rows_harness.row_problems`, `build_word_problems`) are the ones the data
 checks run on the committed file.
 
@@ -132,10 +132,10 @@ checks run on the committed file.
 In Claude Code: `/harness questionnaire_rows MAP 1.1`, `/harness-eval questionnaire_rows`.
 
 ## Adding a harness
-1. An entry in `data/common/harnesses.json`: its module, item, prompts, checks, batch size, folders (constants in
+1. Its file, `data/harnesses/<harness>.json`: its module, item, prompts, checks, batch size, folders (constants in
    `scripts/config.py`), eval set and gate.
 2. A module with the hooks: `all_ids`, `missing_ids`, `current` (the stored value and who decided it), `prepare` (the
    drafter's input), `validate` (the script's checks), `views` (what the evaluator sees beside the draft), `show` (the
    review sheet's text), `store`, `eval_cases`.
-3. The drafter's and evaluator's prompts; the evaluator's `## The checks` numbered as in the registry.
+3. The drafter's and evaluator's prompts; the evaluator's `## The checks` numbered as in its file.
 4. Its eval set (`eval-build`), a first eval run, and the tests.

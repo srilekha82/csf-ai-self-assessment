@@ -1,6 +1,6 @@
 """
 The questionnaire rows harness's hooks: how the AI RMF sheet shows the bank questions (data/ai/questionnaire_rows.json,
-ai_rmf), drafted and checked by agents through the one harness process (harness.py; data/common/harnesses.json).
+ai_rmf), drafted and checked by agents through the one harness process (harness.py; data/harnesses/questionnaire_rows.json).
 
 Why:       a row turns a subcategory's bank questions into what a client reads: a core question per role, a Show line,
            bullets, themes, and the bank questions left out with why. That is judgement, so an agent drafts it and a
@@ -30,7 +30,7 @@ from config import (AI_AREA_LABELS, AI_AREAS, AI_BANKS, AI_CORE, AI_QUESTION_BAN
 from ai_bank_common import core_subcategories  # noqa: E402
 
 NAME = "questionnaire_rows"
-CONFIG = json.loads(HARNESSES.read_text(encoding="utf-8"))["harnesses"][NAME]
+CONFIG = json.loads((HARNESSES / f"{NAME}.json").read_text(encoding="utf-8"))
 BUILD_WORDS = re.compile(CONFIG["build_words"], re.I)   # words about building AI a user or a no-AI client must not read
 PER_ROLE = {"consumer", "producer", "both"}
 PERSONAS = CONFIG["personas"]   # the kinds of client the evaluator sees each row as (views)

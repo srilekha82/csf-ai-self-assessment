@@ -36,7 +36,7 @@ import openpyxl  # noqa: E402
 
 SHADOW_LABEL = json.loads((REPO / "data/ai/area_client_labels.json").read_text(encoding="utf-8"))["short_labels"]["invisible_usage"]
 # words about building AI a client who only uses it (or has none) must not see; a vendor training on your data, staff
-# training and an agent built from components are fine (one copy: data/common/harnesses.json, rows_harness.py)
+# training and an agent built from components are fine (one copy: data/harnesses/questionnaire_rows.json, rows_harness.py)
 from rows_harness import BUILD_WORDS  # noqa: E402
 DETAIL_WORDS = {"built_on_existing_model": "built on an existing model", "given_to_others": "given to others"}
 

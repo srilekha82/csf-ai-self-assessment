@@ -93,10 +93,10 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    reused for every client, with enough items, redone often enough, that a second check and an eval set pay off.
    Not for what a person decides directly in a sheet, a one-off data edit the data checks guard, content copied word
    for word, or anything in a client run (wiki: Harnesses, When a harness is needed).
-1. **One process for every harness** (`scripts/harness.py`; `data/common/harnesses.json`; wiki: Harnesses): drafter,
+1. **One process for every harness** (`scripts/harness.py`; `data/harnesses/`; wiki: Harnesses): drafter,
    the script's checks, evaluator in a fresh context with a verdict on every check of every item, one revision of the
    failed items, record through `audit.record_agent_output`, and the same review sheet for what still fails. A
-   harness adds only a registry entry, a module with the hooks, two prompts and its eval set; the steps are never
+   harness adds only its file in `data/harnesses/`, a module with the hooks, two prompts and its eval set; the steps are never
    copied into a harness's own code or command.
 2. **The steps are the script's, not the agent tool's.** `harness.py next` prints the agent steps as JSON; any agent
    tool, or a driver calling a model API, can follow it. Commands only loop over it (`/harness`, `/harness-eval`).

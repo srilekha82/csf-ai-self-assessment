@@ -42,7 +42,7 @@ lines); this page says where to look.
 | `common/dependency_build/` | `judgement_log/` (each draft as handed in, each accept; write-once) and `audit.jsonl`; `work/` (the drafter's input, built from the core JSON) is temporary |
 | `common/run_steps.json` | `run.py`: the client steps in order, the files each makes and reads, and its wording ([Running a client](Running-a-client.md#with-runpy)) |
 | `common/report_style.json` | Colours, fills and fonts of the profiles and the report pages |
-| `common/harnesses.json` | Every agent harness: its module, prompts, checks, batch size, folders, eval set and gate, and the wordings ([Harnesses](Harnesses.md)) |
+| `harnesses/` | The agent harnesses: `common.json` (what all share: verdicts, decisions, the review sheet, wordings) and one file per harness (its module, prompts, checks, batch size, folders, eval set and gate) ([Harnesses](Harnesses.md)) |
 | `evals/<harness>/` | Each harness's eval set (`cases.json`) and its eval runs (`results/`, write-once); generic content only ([Harnesses](Harnesses.md#eval-sets)) |
 | `common/prefill_rules.json` | Stage 2 prefill: the SoA template's columns and how other SoAs (Excel, CSV, Word) are read; what lands on a CSF row from the SoA, and the shading |
 

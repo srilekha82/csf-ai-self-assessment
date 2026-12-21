@@ -7,7 +7,7 @@ Why:       every harness follows the same steps, so the steps live here once, in
            does the script steps itself and prints the one agent step to do, as JSON. Claude Code follows it with
            subagents (/harness); another agent, or a driver calling a model API, can follow the same output later.
 Called by: /harness, /harness-eval (maintenance only; never in a client run)
-Input:     data/common/harnesses.json (the harnesses), each harness's module (its hooks), the agents' files
+Input:     data/harnesses/ (common.json and one file per harness), each harness's module (its hooks), the agents' files
 Output:    the harness's store (through its module), review/<harness>.json and its review sheet, judgement_log/ records,
            data/evals/<harness>/ (the eval set and the results of each eval run)
 
@@ -60,7 +60,14 @@ sys.path.insert(0, str(Path(__file__).parent))
 import config  # noqa: E402
 import audit  # noqa: E402
 
-REGISTRY = json.loads(config.HARNESSES.read_text(encoding="utf-8"))
+def load_registry() -> dict:
+    """common.json, with every other file of data/harnesses/ as one harness under "harnesses" (named by its file)."""
+    common = json.loads(config.HARNESS_COMMON.read_text(encoding="utf-8"))
+    return {**common, "harnesses": {p.stem: json.loads(p.read_text(encoding="utf-8"))
+                                    for p in sorted(config.HARNESSES.glob("*.json")) if p != config.HARNESS_COMMON}}
+
+
+REGISTRY = load_registry()
 TEXTS = REGISTRY["texts"]   # every wording this script writes
 
 

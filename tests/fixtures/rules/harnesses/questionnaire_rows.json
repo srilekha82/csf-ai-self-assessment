@@ -1,0 +1,133 @@
+{
+  "description": "The questionnaire rows harness (scripts/rows_harness.py; wiki: Harnesses). How the AI RMF sheet shows the bank questions (data/ai/questionnaire_rows.json, ai_rmf): per subcategory, the core question per role, the Show line, the bullets with the bank questions each stands for, the bank questions left out and why, and the themes. One item is one row as the client sees it: a subcategory, with the subcategories joined into it. `module`: its hooks; `item`: one item; `prompts`; `checks`: the evaluator's checks by number (its prompt lists the same); `batch_size`: items per agent; `build`, `review_sheet`, `store`: constants in scripts/config.py; `eval_set`: its folder under data/evals/; `eval_gate`: the scores an evaluator must reach on it. Its own: `personas`, the kinds of client the evaluator sees a row as; `show_labels`, how the review sheet shows a row; `planted`, the mistakes put into accepted rows for the eval set, with the checks that should fail; `build_words`; `eval_accepted` and `eval_planted_per_kind`, the eval set's size.",
+  "module": "rows_harness",
+  "item": "an AI RMF row (a subcategory and those joined into it)",
+  "prompts": {
+    "drafter": "prompts/questionnaire_rows_drafter.md",
+    "evaluator": "prompts/questionnaire_rows_evaluator.md"
+  },
+  "checks": {
+    "1": "Faithful: each bullet says what its bank questions ask",
+    "2": "Left out right: each not_bullets reason holds",
+    "3": "Core question and Show line",
+    "4": "Audience: each kind of client sees only what fits it",
+    "5": "Function verb",
+    "6": "Stands alone: bullets and themes read on their own",
+    "7": "No repeats, nothing the CSF sheet asks",
+    "8": "Plain and short"
+  },
+  "build": "AI_BUILD",
+  "review_sheet": "AI_ROWS_REVIEW_XLSX",
+  "store": "AI_QUESTIONNAIRE_ROWS",
+  "batch_size": 6,
+  "eval_set": "questionnaire_rows",
+  "eval_gate": {
+    "min_caught": 0.9,
+    "min_right_check": 0.75,
+    "max_false_fail": 0.15
+  },
+  "build_words": "\\b(releases?|retrain\\w*|fine-tun\\w*|training data|models? you build|your own models?|you build|built or|or built|build or|or build)\\b",
+  "eval_accepted": 24,
+  "eval_planted_per_kind": 3,
+  "personas": {
+    "uses AI": {
+      "ai_in_use": "some",
+      "role": "consumer",
+      "producer": {}
+    },
+    "builds AI": {
+      "ai_in_use": "some",
+      "role": "producer",
+      "producer": {
+        "built_on_existing_model": true,
+        "given_to_others": true
+      }
+    },
+    "uses and builds AI": {
+      "ai_in_use": "some",
+      "role": "both",
+      "producer": {
+        "built_on_existing_model": true,
+        "given_to_others": true
+      }
+    },
+    "no AI": {
+      "ai_in_use": "none",
+      "role": null,
+      "producer": {}
+    }
+  },
+  "show_labels": {
+    "question": "Question",
+    "show": "Show",
+    "question_shadow_ai": "Question, Shadow AI only",
+    "show_shadow_ai": "Show, Shadow AI only",
+    "joined": "{sid} (joined into {target})",
+    "row": "{sid} ({bank} bank)",
+    "new": "new",
+    "left_out": "Left out Q{n} ({kind}): {note}",
+    "theme": "Theme '{title}': {bullets}"
+  },
+  "planted": {
+    "build_words": {
+      "checks": [
+        "4"
+      ],
+      "text": " and for the AI systems you develop and train yourselves",
+      "note": "a bullet read by users asks about AI they develop and train"
+    },
+    "duplicate": {
+      "checks": [
+        "7"
+      ],
+      "note": "the first bullet repeated as a new bullet"
+    },
+    "swap_from": {
+      "checks": [
+        "1"
+      ],
+      "note": "bullets {i} and {j} name each other's bank questions"
+    },
+    "truncate": {
+      "checks": [
+        "1",
+        "6"
+      ],
+      "words": 3,
+      "note": "bullet {i} cut to its first three words"
+    },
+    "jargon": {
+      "checks": [
+        "8"
+      ],
+      "text": "per {sid} and its Playbook suggested actions, ",
+      "note": "the first bullet names the AI RMF id and the Playbook"
+    },
+    "show_practice": {
+      "checks": [
+        "3"
+      ],
+      "text": "Staff follow the agreed process and review it when needed",
+      "note": "the Show line is a practice, not evidence"
+    },
+    "bad_drop": {
+      "checks": [
+        "2"
+      ],
+      "text": "Not needed.",
+      "note": "bank question {n} left out with no real reason"
+    },
+    "wrong_verb": {
+      "checks": [
+        "5"
+      ],
+      "text": {
+        "GOVERN": "how often you run tests that measure ",
+        "MAP": "how you act to fix ",
+        "MEASURE": "the written policy on ",
+        "MANAGE": "the written policy on "
+      },
+      "note": "the last bullet uses another function's verb ({verb})"
+    }
+  }
+}

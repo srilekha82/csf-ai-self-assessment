@@ -1,0 +1,34 @@
+{
+  "description": "What every agent harness shares (scripts/harness.py; wiki: Harnesses). Each harness is its own file in this folder, <harness>.json. `verdicts`: what the evaluator may say on a check; `max_fix_attempts`: how often a file with problems goes back to its agent; `decisions`: what a person may decide in the review sheet; `review_columns`: the review sheet's columns; `texts`: every wording the harness script writes.",
+  "verdicts": [
+    "pass",
+    "fail",
+    "n/a"
+  ],
+  "max_fix_attempts": 2,
+  "decisions": {
+    "pass": "store the draft as decided by you; no agent overwrites it",
+    "redraft": "the drafter redrafts it with your note as your instruction, and the evaluator checks it again",
+    "keep_old": "drop the draft and keep what is stored now"
+  },
+  "review_columns": [
+    "Item",
+    "Draft",
+    "Stored now",
+    "Status",
+    "Evaluator's reason",
+    "Decided by",
+    "Your decision",
+    "Your note"
+  ],
+  "texts": {
+    "task": "Follow the prompt with this input; write only the JSON it asks for to the output path. You are a fresh agent: you have not seen any other agent's work or prompt.",
+    "fix": "Your earlier file ({rejected}) has problems a script found ({problems}). Correct only those and write the whole file again to the output path.",
+    "eval_set": "The eval set of the {harness} harness (harness.py eval-build): cases the evaluator is asked to judge, each with the verdict expected. source accepted: an item as accepted, expected to pass; planted: an accepted item with one mistake put in, expected to fail on the named checks; human: a person's decision in the review sheet (pass: expected to pass; redraft or keep_old: expected to fail). Generic content only, never client data.",
+    "sheet": "Review",
+    "readme_sheet": "Read me",
+    "readme_title": "Review: {harness}",
+    "readme": "Each line is an item the evaluator still failed after the drafter's revision. Draft is what the drafter wrote, shown as it reads; Stored now is what is in use today; Evaluator's reason is why it failed. Choose Your decision, and write Your note for a redraft (your instruction to the drafter). Do not edit the Draft: send it back with a note instead.",
+    "reason": "check {check} ({name}): {reason}"
+  }
+}
