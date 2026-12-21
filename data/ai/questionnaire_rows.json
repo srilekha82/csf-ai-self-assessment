@@ -8,35 +8,39 @@
     "producer": "Do you keep track of the laws and regulations that apply to the AI models you build, including their training data?",
     "both": "Do you keep track of the laws and regulations that apply to the AI you use and the models you build?"
    },
-   "show": "Register of AI legal requirements with its last review; training records",
+   "show": {
+    "consumer": "Register of AI legal requirements with its last review; staff training records",
+    "producer": "Register of AI legal requirements with its last review; legal review records for training data; user notices and safeguard documents",
+    "both": "Register of AI legal requirements with its last review; staff training records; legal review records for training data; user notices"
+   },
    "bullets": [
     {
-     "text": "how you learn of new or changed rules (EU AI Act, data protection, sector rules)",
+     "text": "how you learn which laws apply and when they change (EU AI Act, data protection, sector rules)",
      "from": [1],
      "roles": ["consumer", "producer"]
     },
     {
-     "text": "where the requirements are recorded, linked to the AI systems they affect, and how often it is reviewed",
+     "text": "how often you review which requirements apply to each AI system",
      "from": [2],
      "roles": ["consumer", "producer"]
     },
     {
-     "text": "how staff who choose, use or oversee AI are trained on them, and how often",
+     "text": "regular training on these rules for staff who choose, use or oversee AI",
      "from": [3],
      "roles": ["consumer", "producer"]
     },
     {
-     "text": "rules on personal or copyrighted training data",
+     "text": "how legal rules are checked when you design, train or tune a model (e.g. personal or copyrighted training data)",
      "from": [5],
      "roles": ["producer"]
     },
     {
-     "text": "the notices and safeguard documents you give its users",
+     "text": "the notices and safeguard documents you give users of the models you build",
      "from": [4],
      "roles": ["producer"]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "agent"
   },
   "GOVERN 1.2": {
    "bank": "foundation",
@@ -503,58 +507,57 @@
     "producer": "Do you collect feedback on the models you build from users, testers and people affected, and feed it into design and training?",
     "both": "Do you collect feedback on the AI you use and build, and turn it into changes?"
    },
-   "show": "Feedback log; user research or outside testing records",
+   "show": {
+    "consumer": "Feedback log with the changes made; complaint records or user surveys",
+    "producer": "Feedback log with the changes made; user research and outside testing records; bug bounty reports",
+    "both": "Feedback log with the changes made; complaint records or user surveys; user research and outside testing records"
+   },
    "bullets": [
     {
-     "text": "how feedback is collected from users, customers, affected people, outside testers or a bug bounty, and where it is recorded",
+     "text": "how you collect feedback from people outside the team behind the AI (customers, people affected, outside testers, a bug bounty)",
      "from": [1, 3],
      "roles": ["consumer", "producer"]
     },
     {
-     "text": "how future users and affected people are involved in design and testing",
+     "text": "how outside feedback is reviewed and prioritised to decide what to act on",
+     "from": [2],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how future users and affected people take part in design and testing (user research, testing with older people or people with disabilities)",
      "from": [4],
      "roles": ["producer"]
     }
    ],
    "not_bullets": {
-    "2": {
-     "kind": "merge",
-     "note": "GOVERN 5.2 Q2: reviewing feedback and deciding changes."
-    },
     "5": {
      "kind": "merge",
-     "note": "GOVERN 5.2 Q4: feeding feedback into training and design."
+     "note": "GOVERN 5.2 bullet on feeding reviewed feedback into model design and training (GOVERN 5.2 Q4) asks the same."
     }
    },
-   "decided_by": "human"
+   "decided_by": "agent"
   },
   "GOVERN 5.2": {
    "bank": "foundation",
    "joined_into": "GOVERN 5.1",
    "bullets": [
     {
-     "text": "how feedback from staff and others who work with the AI is gathered and reviewed",
-     "from": [1],
-     "roles": ["consumer"]
+     "text": "how staff and users who work with the AI report problems (complaints, error reports, surveys, user research)",
+     "from": [1, 3],
+     "roles": ["consumer", "producer"]
     },
     {
-     "text": "how it becomes changes in setup and use (instructions, settings, more human oversight, a request to the vendor)",
+     "text": "how reviewed feedback changes your setup and use of the AI (new instructions, settings, more human oversight, a vendor request)",
      "from": [2],
      "roles": ["consumer"]
     },
     {
-     "text": "how it feeds design and training (new test cases, data or design changes)",
+     "text": "how reviewed feedback is fed into model design and training (new test cases, training data or design changes)",
      "from": [4],
      "roles": ["producer"]
     }
    ],
-   "not_bullets": {
-    "3": {
-     "kind": "merge",
-     "note": "GOVERN 5.1 bullet 1 (collecting feedback on the models you build): the same question."
-    }
-   },
-   "decided_by": "human"
+   "decided_by": "agent"
   },
   "GOVERN 6.1": {
    "bank": "foundation",

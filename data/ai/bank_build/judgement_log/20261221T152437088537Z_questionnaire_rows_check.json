@@ -1,0 +1,100 @@
+{
+  "recorded_at": "2026-12-21T15:24:37.088155+00:00",
+  "step": "harness_check_questionnaire_rows",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": null,
+  "prompts": [
+    {
+      "path": "prompts/questionnaire_rows_rules.md",
+      "sha": "0d2830e86119aa5d"
+    },
+    {
+      "path": "prompts/questionnaire_rows_evaluator.md",
+      "sha": "3cc448a45125de2e"
+    }
+  ],
+  "input_file": {
+    "path": "/home/user/csf-ai-self-assessment/data/ai/bank_build/work/questionnaire_rows/check3/record.json",
+    "sha": "4bbe1d19fa33b84e"
+  },
+  "store": {
+    "path": "data/ai/bank_build/review/questionnaire_rows.json",
+    "sha": "2ebac5bb3a382bf6"
+  },
+  "output_snapshot": {
+    "GOVERN 1.1": {
+      "value": {
+        "GOVERN 1.1": {
+          "bank": "foundation",
+          "question": {
+            "consumer": "Do you keep track of the laws and regulations that apply to the AI you use?",
+            "producer": "Do you keep track of the laws and regulations that apply to the AI models you build, including their training data?",
+            "both": "Do you keep track of the laws and regulations that apply to the AI you use and the models you build?"
+          },
+          "show": "Register of AI legal requirements with its last review; training records",
+          "bullets": [
+            {
+              "text": "how you learn of new or changed rules (EU AI Act, data protection, sector rules)",
+              "from": [
+                1
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ]
+            },
+            {
+              "text": "where the requirements are recorded, linked to the AI systems they affect, and how often it is reviewed",
+              "from": [
+                2
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ]
+            },
+            {
+              "text": "how staff who choose, use or oversee AI are trained on them, and how often",
+              "from": [
+                3
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ]
+            },
+            {
+              "text": "rules on personal or copyrighted training data",
+              "from": [
+                5
+              ],
+              "roles": [
+                "producer"
+              ]
+            },
+            {
+              "text": "the notices and safeguard documents you give its users",
+              "from": [
+                4
+              ],
+              "roles": [
+                "producer"
+              ]
+            }
+          ]
+        }
+      },
+      "status": "needs_human_review",
+      "reasons": {
+        "1": "Bullet 4 'rules on personal or copyrighted training data' (from Q5) names only a topic and loses Q5's practice: taking legal requirements into account when your teams design, train or tune the models. A builder cannot tell what to cover and could tick it just because such rules exist, not because they are applied when building.",
+        "6": "Bullet 2 'where the requirements are recorded, linked to the AI systems they affect, and how often it is reviewed' bundles two asks: a record that links requirements to AI systems, and a regular review of it. A client who does one but not the other cannot tick it.",
+        "7": "In bullet 2, 'it' in 'how often it is reviewed' points to nothing. The nouns before it are plural ('the requirements', 'the AI systems'), and the record is only implied by 'recorded'.",
+        "9": "Bullet 2 asks 'where the requirements are recorded'. The Evidence column answers where something is written down (R3). The bullet should keep only the practice from Q2: requirements linked to the AI systems they affect, reviewed regularly. Script hint confirmed."
+      },
+      "notes": {
+        "3": "The core questions are fine and the Show line 'Register of AI legal requirements with its last review; training records' is evidence. But builders get the same Show line as users, so it names nothing for 'the notices and safeguard documents you give its users' (for example the notices themselves). Builders can still answer."
+      }
+    }
+  }
+}

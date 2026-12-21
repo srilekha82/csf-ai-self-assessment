@@ -1,0 +1,199 @@
+{
+  "recorded_at": "2026-12-21T15:26:07.104235+00:00",
+  "step": "harness_questionnaire_rows",
+  "decided_by": "agent",
+  "model": "claude-opus-5-5",
+  "session": "evaluator=claude-opus-5-5",
+  "prompts": [
+    {
+      "path": "prompts/questionnaire_rows_rules.md",
+      "sha": "0d2830e86119aa5d"
+    },
+    {
+      "path": "prompts/questionnaire_rows_drafter.md",
+      "sha": "9aa25e189a47a4b9"
+    },
+    {
+      "path": "prompts/questionnaire_rows_evaluator.md",
+      "sha": "3cc448a45125de2e"
+    }
+  ],
+  "input_file": {
+    "path": "/home/user/csf-ai-self-assessment/data/ai/bank_build/work/questionnaire_rows/redraft2/record.json",
+    "sha": "6296fc9ebc1d91a3"
+  },
+  "store": {
+    "path": "data/ai/questionnaire_rows.json",
+    "sha": "7b55166e3f5665d5"
+  },
+  "output_snapshot": {
+    "GOVERN 5.1": {
+      "value": {
+        "GOVERN 5.1": {
+          "bank": "foundation",
+          "question": {
+            "consumer": "Do you collect feedback on the AI you use from staff, users and people affected, and turn it into changes?",
+            "producer": "Do you collect feedback on the models you build from users, testers and people affected, and feed it into design and training?",
+            "both": "Do you collect feedback on the AI you use and build, and turn it into changes?"
+          },
+          "show": {
+            "consumer": "Feedback log with the changes made; complaint records or user surveys",
+            "producer": "Feedback log with the changes made; user research and outside testing records; bug bounty reports",
+            "both": "Feedback log with the changes made; complaint records or user surveys; user research and outside testing records"
+          },
+          "bullets": [
+            {
+              "text": "how you collect feedback from people outside the team behind the AI (customers, people affected, outside testers, a bug bounty)",
+              "from": [
+                1,
+                3
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ]
+            },
+            {
+              "text": "how outside feedback is reviewed and prioritised to decide what to act on",
+              "from": [
+                2
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ]
+            },
+            {
+              "text": "how future users and affected people take part in design and testing (user research, testing with older people or people with disabilities)",
+              "from": [
+                4
+              ],
+              "roles": [
+                "producer"
+              ]
+            }
+          ],
+          "not_bullets": {
+            "5": {
+              "kind": "merge",
+              "note": "GOVERN 5.2 bullet on feeding reviewed feedback into model design and training (GOVERN 5.2 Q4) asks the same."
+            }
+          }
+        },
+        "GOVERN 5.2": {
+          "bank": "foundation",
+          "joined_into": "GOVERN 5.1",
+          "bullets": [
+            {
+              "text": "how staff and users who work with the AI report problems (complaints, error reports, surveys, user research)",
+              "from": [
+                1,
+                3
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ]
+            },
+            {
+              "text": "how reviewed feedback changes your setup and use of the AI (new instructions, settings, more human oversight, a vendor request)",
+              "from": [
+                2
+              ],
+              "roles": [
+                "consumer"
+              ]
+            },
+            {
+              "text": "how reviewed feedback is fed into model design and training (new test cases, training data or design changes)",
+              "from": [
+                4
+              ],
+              "roles": [
+                "producer"
+              ]
+            }
+          ]
+        }
+      },
+      "status": "pass",
+      "turns": 1,
+      "notes": {
+        "1": "GOVERN 5.2 bullet 1 'how staff and users who work with the AI report problems (complaints, error reports, surveys, user research)' leaves out the people affected by the AI that 5.2 Q1 and Q3 name, and 'report problems' is narrower than the surveys and user research it lists; the client still answers how feedback is gathered",
+        "7": "'uses AI' reads 5.1 bullet 1 'people outside the team behind the AI': for bought AI a client may take 'the team behind the AI' as the vendor rather than its own team that runs it (bank Q1 'the team that runs it'); still answerable"
+      }
+    },
+    "GOVERN 1.1": {
+      "value": {
+        "GOVERN 1.1": {
+          "bank": "foundation",
+          "question": {
+            "consumer": "Do you keep track of the laws and regulations that apply to the AI you use?",
+            "producer": "Do you keep track of the laws and regulations that apply to the AI models you build, including their training data?",
+            "both": "Do you keep track of the laws and regulations that apply to the AI you use and the models you build?"
+          },
+          "show": {
+            "consumer": "Register of AI legal requirements with its last review; staff training records",
+            "producer": "Register of AI legal requirements with its last review; legal review records for training data; user notices and safeguard documents",
+            "both": "Register of AI legal requirements with its last review; staff training records; legal review records for training data; user notices"
+          },
+          "bullets": [
+            {
+              "text": "how you learn which laws apply and when they change (EU AI Act, data protection, sector rules)",
+              "from": [
+                1
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ]
+            },
+            {
+              "text": "how often you review which requirements apply to each AI system",
+              "from": [
+                2
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ]
+            },
+            {
+              "text": "regular training on these rules for staff who choose, use or oversee AI",
+              "from": [
+                3
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ]
+            },
+            {
+              "text": "how legal rules are checked when you design, train or tune a model (e.g. personal or copyrighted training data)",
+              "from": [
+                5
+              ],
+              "roles": [
+                "producer"
+              ]
+            },
+            {
+              "text": "the notices and safeguard documents you give users of the models you build",
+              "from": [
+                4
+              ],
+              "roles": [
+                "producer"
+              ]
+            }
+          ]
+        }
+      },
+      "status": "pass",
+      "turns": 1,
+      "notes": {
+        "8": "bullet 1 'how you learn which laws apply and when they change' and bullet 2 'how often you review which requirements apply to each AI system' sit close; bullet 2 could say it maps requirements to each system so a client sees the difference"
+      }
+    }
+  }
+}
