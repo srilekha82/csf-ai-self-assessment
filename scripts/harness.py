@@ -20,6 +20,9 @@ Usage: .venv/bin/python ./scripts/harness.py <command> <harness> [options]
   start <h> --tag T --check [ID ...] --evaluator-model M
                        check only: the evaluator judges what is stored (all items, or the ids), no drafter; what it
                        fails waits in the review sheet as stored (pass or redraft); nothing stored changes
+  start <h> --tag T --recheck [--current-too] --evaluator-model M
+                       re-check: the evaluator judges again the undecided lines of the review sheet (after the rules
+                       changed); only their reasons change
   next <h> --tag T     the next step. Script steps are done here; the agent steps still to do are printed as JSON
                        ({"step": "agents", "tasks": [{"role", "prompt", "inputs", "output", "model", "instruction"}]})
                        and the command stops: run every task (each a fresh agent; they can run side by side), then
@@ -170,6 +173,8 @@ def start(h: Harness, args) -> None:
 
     if args.check is not None:
         return start_check(h, args, ev, d)
+    if args.recheck:
+        return start_recheck(h, args, ev, d)
     pending = h.pending()
     notes = {}
     if args.redraft:
@@ -370,6 +375,8 @@ def next_step(h: Harness, tag: str) -> None:
         return next_eval(h, d, state)
     if state["mode"] == "check":
         return next_check(h, d, state)
+    if state["mode"] == "recheck":
+        return next_recheck(h, d, state)
     size = h.cfg["batch_size"]
     check_draft = lambda inp, out: draft_problems(h, batch, out, list(inp["items"]))  # noqa: E731
     check_verdicts = lambda inp, out: verdict_problems(h, inp, out)  # noqa: E731
@@ -499,6 +506,79 @@ def next_check(h: Harness, d: Path, state: dict) -> None:
             export_sheet(h, force=True)
     summary = (f"check only: {len(record) - len(failed)} of {len(record)} stored items pass; {len(failed)} more "
                f"waiting for your review ({len(h.pending())} in all) in {rel(h.sheet)}")
+    shutil.rmtree(d)
+    emit({"step": "done", "summary": summary})
+
+
+def start_recheck(h: Harness, args, ev, d: Path) -> None:
+    """Re-check: the evaluator judges again the lines waiting for your review that you have not decided yet (after the
+    rules or checks changed), each as it waits (a draft, or the stored item for a check-only line). Only their reasons
+    change; no decision is made and nothing stored changes. A line already judged under the current checks (it
+    carries `notes`, which only the severity checks write) is skipped, unless --current-too."""
+    pending = h.pending()
+    ids = [i for i, e in pending.items() if e.get("decision") is None and (args.current_too or "notes" not in e)]
+    if not ids:
+        ev.finish(detail="nothing to re-check")
+        print(f"[harness] {h.name}: nothing waiting to re-check")
+        return
+    batch = h.module.prepare(ids)
+    values = {i: pending[i]["value"] for i in ids}
+    seen = h.module.views(batch, values)
+    d.mkdir(parents=True)
+    dump(d / "batch.json", batch)
+    dump(d / "evalin.json", {"context": batch["context"], "checks": h.cfg["checks"],
+                             "items": {i: eval_item(h, batch["items"][i], values[i], seen[i]) for i in ids}})
+    dump(d / "state.json", {"harness": h.name, "mode": "recheck", "evaluator_model": args.evaluator_model,
+                            "ids": ids, "attempts": {}})
+    ev.finish(outputs=[d / "evalin.json"], detail=f"re-check: {len(ids)} waiting items")
+    print(f"[harness] {h.name} {args.tag}: re-check of {len(ids)} items waiting for your review; next: "
+          f"`next {h.name} --tag {args.tag}`")
+
+
+def next_recheck(h: Harness, d: Path, state: dict) -> None:
+    evalin = load(d / "evalin.json")
+    parts = [{"context": evalin["context"], "checks": evalin["checks"], "items": {i: evalin["items"][i] for i in c}}
+             for c in chunks(list(evalin["items"]), h.cfg["batch_size"])]
+    verdicts = stage(h, d, state, "eval1", "evaluator", state["evaluator_model"], parts,
+                     lambda inp, out: verdict_problems(h, inp, out))
+    if verdicts is None:
+        return
+    failed, minor = failures(verdicts), notes(verdicts)
+    record = {i: {"value": evalin["items"][i]["draft"], "status": "needs_human_review" if i in failed else "pass",
+                  "reasons": failed.get(i, {}), **({"notes": minor[i]} if i in minor else {})} for i in evalin["items"]}
+    record_path = dump(d / "record.json", record)
+
+    def validate(data):
+        pending = h.pending()
+        return [f"{i}: no longer waiting undecided, or changed since the re-check started" for i, e in data.items()
+                if i not in pending or pending[i].get("decision") is not None or pending[i]["value"] != e["value"]]
+
+    def store(data):   # only the reasons change: a check-only line that now passes leaves the sheet (it is fine as
+        pending = h.pending()   # stored); a draft that now passes stays, for you to store (pass) or drop (keep_old)
+        gone = []
+        for i, e in data.items():
+            p = pending[i]
+            if e["status"] == "pass" and p.get("check"):
+                pending.pop(i)
+                gone.append(i)
+                continue
+            p.update(status=e["status"], reasons=e["reasons"], notes=e.get("notes", {}), rechecked=date.today().isoformat())
+        h.save_pending(pending)
+        return h.review_file, f"{len(gone)} no longer fail and left the review, {len(data) - len(gone)} still waiting"
+
+    with contextlib.redirect_stdout(sys.stderr):
+        audit.record_agent_output(log_path=h.log, log_dir=h.log_dir, step=f"harness_recheck_{h.name}",
+                                  args={"tag": d.name}, file=record_path, validate=validate, store=store,
+                                  model=state["evaluator_model"], prompts=h.evaluator_prompts,
+                                  log_name=f"{h.name}_recheck", extra_inputs=[d / "batch.json"])
+        export_sheet(h, force=True)
+    stays = h.pending()
+    left = [i for i in record if i not in stays]
+    now_pass = [i for i in record if i in stays and record[i]["status"] == "pass"]
+    summary = (f"re-check: {len(record)} lines judged again; {len(left)} no longer fail and left the review"
+               f"{' (' + ', '.join(left) + ')' if left else ''}; {len(now_pass)} drafts now pass and wait for you"
+               f"{' (' + ', '.join(now_pass) + ')' if now_pass else ''}; {len(record) - len(left) - len(now_pass)} "
+               f"still fail, with today's reasons")
     shutil.rmtree(d)
     emit({"step": "done", "summary": summary})
 
@@ -648,7 +728,8 @@ def export_sheet(h: Harness, force: bool = False) -> Path:
     for item, e in pending.items():
         if e.get("decision") == "redraft":
             continue   # waiting for the drafter, not for you
-        reasons = "\n".join([TEXTS["reason"].format(check=c, name=h.cfg["checks"].get(c, ""), reason=r)
+        reasons = "\n".join(([TEXTS["rechecked_pass"]] if e["status"] == "pass" else [])
+                            + [TEXTS["reason"].format(check=c, name=h.cfg["checks"].get(c, ""), reason=r)
                              for c, r in e["reasons"].items()]
                             + [TEXTS["note"].format(check=c, name=h.cfg["checks"].get(c, ""), reason=r)
                                for c, r in e.get("notes", {}).items()])
@@ -758,6 +839,10 @@ def parser() -> argparse.ArgumentParser:
     g.add_argument("--eval", action="store_true", help="an eval run: the evaluator judges the eval set")
     p.add_argument("--quick", action="store_true", help="with --eval: only the quick subset, for tuning a prompt")
     p.add_argument("--batch-size", type=int, help="with --eval: items per evaluator (default: the harness's batch_size)")
+    p.add_argument("--current-too", action="store_true",
+                   help="with --recheck: also re-judge lines already judged under the current checks")
+    g.add_argument("--recheck", action="store_true",
+                   help="judge again the lines waiting for your review that you have not decided (reasons only)")
     g.add_argument("--check", nargs="*", metavar="ID",
                    help="check only: the evaluator judges what is stored (these ids, else all), no drafter")
     p.add_argument("--drafter-model")
@@ -785,7 +870,7 @@ def main():
     if args.command == "start":
         if (args.quick or args.batch_size) and not args.eval:
             sys.exit("[harness] ERROR: --quick and --batch-size go with --eval")
-        if not args.eval and args.check is None and not args.drafter_model:
+        if not args.eval and args.check is None and not args.recheck and not args.drafter_model:
             sys.exit("[harness] ERROR: --drafter-model is needed (the model id of the drafter)")
         start(h, args)
     elif args.command == "next":

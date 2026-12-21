@@ -184,6 +184,12 @@ items that were never through the harness. Nothing stored changes. What it fails
 (the Draft cell says so) beside its reasons; you decide pass (it is fine as it is: stored as yours) or redraft (your
 note goes to the drafter with `--redraft`). Items already waiting for your review are left out.
 
+**Re-check** (`--recheck`): after the rules or checks change, the evaluator judges again the lines waiting in the
+review sheet that you have not decided, so you review against current reasons. Lines already judged under the current
+checks are skipped (`--current-too` re-judges them as well). Only reasons change: no decision is made and nothing
+stored changes. A check-only line that now passes leaves the review (fine as stored); a draft that now passes says so
+in the sheet, and you choose pass (store it) or keep_old.
+
 ## Adding a harness
 1. Its file, `data/harnesses/<harness>.json`: its module, item, prompts (and its rules file), checks, batch size,
    folders (constants in `scripts/config.py`), eval set, its quick subset and gate.

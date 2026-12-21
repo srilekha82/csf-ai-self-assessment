@@ -324,6 +324,31 @@ class HarnessRun(unittest.TestCase):
         self.assertIn("bundles two asks", reason)
         self.assertIn("minor, check 7", reason)
 
+    def test_a_re_check_changes_only_the_reasons_of_undecided_lines(self):
+        before = (self.tmp / "rows.json").read_text(encoding="utf-8")
+        run("start", "questionnaire_rows", "--tag", "c", "--check", "--evaluator-model", "e")
+        answer(step("c"), lambda inp: verdicts(inp["items"], {"MAP 1.1": {"6": "old reason"},
+                                                              "GOVERN 1.3": {"7": "old reason"}}))
+        step("c")
+        rp = config.AI_BUILD / "review" / "questionnaire_rows.json"
+        pending = json.loads(rp.read_text(encoding="utf-8"))
+        pending["MAP 1.1"].pop("notes")                                  # judged under the old checks
+        rp.write_text(json.dumps(pending), encoding="utf-8")
+        run("start", "questionnaire_rows", "--tag", "n", "--recheck", "--evaluator-model", "e")
+        self.assertEqual(json.loads(Path(step("n")["tasks"][0]["inputs"][0]).read_text())["items"].keys(), {"MAP 1.1"})
+        run("start", "questionnaire_rows", "--tag", "r", "--recheck", "--current-too", "--evaluator-model", "e")
+        s = step("r")
+        items = {i for t in s["tasks"] for i in json.loads(Path(t["inputs"][0]).read_text())["items"]}
+        self.assertEqual(items, {"MAP 1.1", "GOVERN 1.3"})
+        answer(s, lambda inp: verdicts(inp["items"], {"GOVERN 1.3": {"9": ("asks where it is recorded", "must_fix")}}))
+        s = step("r")
+        self.assertIn("1 no longer fail", s["summary"])
+        pending = json.loads((config.AI_BUILD / "review" / "questionnaire_rows.json").read_text(encoding="utf-8"))
+        self.assertEqual(list(pending), ["GOVERN 1.3"])                  # MAP 1.1 now passes: fine as stored
+        self.assertEqual(pending["GOVERN 1.3"]["reasons"], {"9": "asks where it is recorded"})
+        self.assertIsNone(pending["GOVERN 1.3"]["decision"])            # no decision made for you
+        self.assertEqual((self.tmp / "rows.json").read_text(encoding="utf-8"), before)
+
     def test_the_quick_eval_takes_one_case_of_each_planted_kind(self):
         R.CONFIG.update(eval_accepted=2, eval_planted_per_kind=2)
         run("eval-build", "questionnaire_rows")

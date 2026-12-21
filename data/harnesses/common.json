@@ -36,6 +36,7 @@
     "reason": "check {check} ({name}): {reason}",
     "after_store": "stored: now run the data checks: {commands}",
     "checked": "No draft: the evaluator checked what is stored now (Stored now). Decide pass (it is fine as it is) or redraft.",
-    "note": "minor, check {check} ({name}): {reason}"
+    "note": "minor, check {check} ({name}): {reason}",
+    "rechecked_pass": "Passes under the current rules (re-checked): pass stores this draft, keep_old keeps what is stored."
   }
 }
