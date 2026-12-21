@@ -229,6 +229,12 @@ class HarnessRun(unittest.TestCase):
         run("review", "import", "questionnaire_rows")
         self.assertEqual(self.stored()["MAP 1.1"]["decided_by"], "human")
         self.assertEqual(json.loads((config.AI_BUILD / "review" / "questionnaire_rows.json").read_text()), {})
+        R.CONFIG.update(eval_accepted=3)
+        run("eval-build", "questionnaire_rows")   # your decision on MAP 1.1 wins over the script's accepted case
+        cases = json.loads((config.EVALS / "questionnaire_rows" / "cases.json").read_text(encoding="utf-8"))["cases"]
+        self.assertEqual([c["source"] for c in cases if c["item"] == "MAP 1.1" and c["source"] != "planted"],
+                         ["human"])
+        self.assertFalse(any("decided_by" in e for c in cases for e in c["value"].values()))
 
     def test_check_only_judges_what_is_stored_and_changes_nothing(self):
         before = (self.tmp / "rows.json").read_text(encoding="utf-8")

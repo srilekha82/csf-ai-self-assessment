@@ -517,8 +517,10 @@ def eval_build(h: Harness) -> None:
     case gets an id from its content, and the cases are sorted by id, so nothing in the order tells which are planted."""
     ev = audit.begin(h.log, f"harness_eval_build_{h.name}", {})
     kept = [c for c in (load(h.cases_file())["cases"] if h.cases_file().is_file() else []) if c["source"] == "human"]
-    made = h.module.eval_cases()
-    for c in made:
+    yours = {(c["item"], audit.json_sha(c["value"])) for c in kept}
+    made = [c for c in h.module.eval_cases() if (c["item"], audit.json_sha(c["value"])) not in yours or
+            c["source"] == "planted"]   # your decision on an item as it is wins over the script's guess
+    for c in made + kept:
         c["id"] = "c" + audit.json_sha({k: c[k] for k in ("item", "value", "expected")})[:10]
     cases = sorted({c["id"]: c for c in made + kept}.values(), key=lambda c: c["id"])
     h.evals.mkdir(parents=True, exist_ok=True)

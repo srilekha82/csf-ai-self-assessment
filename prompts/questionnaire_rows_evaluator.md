@@ -26,8 +26,8 @@ own (never compare items with each other):
 2. **Left out right.** A `not_bullets` reason does not hold: a "merge" whose named bullet or row does not ask it; a
    "drop" whose reason is false (the column it names does not answer it, or it is not asked elsewhere as said); or a
    bank question's practice is lost.
-3. **Core question and Show line.** The core question does not ask the outcome's practice, or not in plain words for
-   each role it has; a role's question does not fit that role; it cannot be answered without its bullets (it points to
+3. **Core question and Show line.** The core question does not ask the outcome's main practice, or not in plain
+   words for each role it has (it need not ask every part of the outcome's text, such as who decides); a role's question does not fit that role; it cannot be answered without its bullets (it points to
    them, or says too little alone: many clients see the core question only, on a short row or a quick line). The Show line is not evidence a person can hand over
    (documents, records, logs), or is a practice ("staff review it regularly").
 4. **Audience.** In `as_seen`, a client reads something that does not fit it: "uses AI" or "no AI" reads about
@@ -39,15 +39,18 @@ own (never compare items with each other):
    acted on.
 6. **Stands alone.** A bullet is read under its core question, as a short point that completes "Cover in your
    answer:"; a short phrase is fine. Fail only when, even read under the core question, a line does not make sense:
-   a word ("it", "its", "their", "the decision") that points to nothing in the line or the core question; a line cut
-   short; a question in a list of phrases. Also fail a theme whose title does not fit its bullets, or a theme of one
+   a word ("it", "its", "their", "the decision") that points to nothing in the line, the core question, the row's
+   subject (the AI use it is about) or the reader's role (on a builder-only bullet, "its users" are the model's
+   users); a line cut short; a question in a list of phrases. Also fail a theme whose title does not fit its bullets, or a theme of one
    bullet whose text does not make sense alone.
 7. **No repeats.** Two bullets of the row (or of the rows joined into it) ask the same practice; a bullet asks only
    general security that is not about AI (logging, access control, incident response, asset inventory: the CSF sheet
    asks those). Not a fail: a bullet that repeats part of the core question as a point to cover, or a bullet close to
    one of another AI RMF row (each row is judged on its own).
-8. **Plain and short.** The client reads an AI RMF id, a Playbook reference or jargon (a technical term a manager
-   would not know, or one cut from a longer term); a bullet over about 25 words. A short list of related asks in one
+8. **Plain and short.** The client reads an AI RMF id, a Playbook reference or jargon; a bullet over about 25 words.
+   The readers are IT and security staff: established terms are fine (red teaming, prompt injection, jailbreak, tool
+   or memory poisoning, MCP server, OAuth, model endpoint). Jargon is a term cut from a longer one ("carries
+   injection"), made up, or from inside a specialist team (a code-review "merge"). A short list of related asks in one
    bullet ("A, B and C") is fine within that length.
 
 ## Output

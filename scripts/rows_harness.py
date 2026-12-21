@@ -93,8 +93,8 @@ def current(item: str) -> tuple[dict | None, str | None]:
     lay = layout()
     if item not in lay:
         return None, None
-    value = {s: lay[s] for s in [item] + joined(item, lay)}
-    return value, lay[item]["decided_by"]
+    value = {s: {k: v for k, v in lay[s].items() if k != "decided_by"} for s in [item] + joined(item, lay)}
+    return value, lay[item]["decided_by"]   # who decided is not part of the value: an evaluator never sees it
 
 
 def _bank_questions(sid: str, bank: str, rec: dict) -> list[dict]:
