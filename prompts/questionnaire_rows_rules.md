@@ -75,6 +75,8 @@ client is the aim.
 - Overlap with a subcategory joined into the row, or with another AI RMF row at another level, is fine.
 
 **R10. The client's text is plain.** No AI RMF or CSF ids and no role tags *(script)*.
+- A bullet is read under its theme title and core question, so a short phrase that carries on from them is fine
+  ("before release, incl. backdoors inherited from a base model" under a theme on testing the model).
 - Every word like "it", "its" or "their" points to something in the line, the core question, the row's subject (the
   AI use it is about) or the reader's role. For example, "its users" on a builder-only bullet means the model's users.
 - The readers are IT and security staff. Established security terms are fine (red teaming, prompt injection,
