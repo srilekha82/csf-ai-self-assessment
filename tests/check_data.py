@@ -183,6 +183,11 @@ class QuestionnaireRows(unittest.TestCase):
                     for p in rows_harness.row_problems(sid, spec, layout, self.banks, roles)]
         self.assertEqual(problems, [])
 
+    def test_every_row_says_who_decided_it(self):
+        # agent: stored because it passed the evaluator; human: a person decided it (the eval set's gold)
+        self.assertEqual({sid: spec.get("decided_by") for sid, spec in self.layout["ai_rmf"].items()
+                          if spec.get("decided_by") not in ("agent", "human")}, {})
+
     def test_no_user_reads_words_about_building_ai(self):
         import rows_harness
         self.assertEqual([p for sid, spec in self.layout["ai_rmf"].items()

@@ -35,7 +35,8 @@
      "from": [4],
      "roles": ["producer"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "GOVERN 1.2": {
    "bank": "foundation",
@@ -103,7 +104,8 @@
      "kind": "merge",
      "note": "MAP 4.1 Q4 (Shadow AI: finding AI tools in use). Every client gets the Shadow AI rows, so the no-AI client is still asked."
     }
-   }
+   },
+   "decided_by": "human"
   },
   "GOVERN 1.3": {
    "bank": "foundation",
@@ -166,7 +168,8 @@
      "kind": "merge",
      "note": "GOVERN 1.2 bullet 1 (where AI rules are kept and how people learn of them): the same question."
     }
-   }
+   },
+   "decided_by": "human"
   },
   "GOVERN 1.5": {
    "bank": "foundation",
@@ -198,7 +201,8 @@
      "kind": "drop",
      "note": "Which roles monitor and respond: the 'Who does it' column; responsibilities overall are GOVERN 2.1."
     }
-   }
+   },
+   "decided_by": "human"
   },
   "GOVERN 1.6": {
    "bank": "foundation",
@@ -224,7 +228,8 @@
      "from": [3],
      "roles": ["consumer", "producer"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "GOVERN 1.7": {
    "bank": "foundation",
@@ -256,7 +261,8 @@
      "kind": "merge",
      "note": "GOVERN 1.7 Q3: both ask how consumers are told when a model is retired."
     }
-   }
+   },
+   "decided_by": "human"
   },
   "GOVERN 2.1": {
    "bank": "foundation",
@@ -283,7 +289,8 @@
      "from": [4],
      "roles": ["producer"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "GOVERN 2.2": {
    "bank": "foundation",
@@ -300,7 +307,8 @@
      "from": [2],
      "roles": ["consumer", "producer"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "GOVERN 2.3": {
    "bank": "foundation",
@@ -326,7 +334,8 @@
      "from": [4],
      "roles": ["producer"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "GOVERN 3.1": {
    "bank": "foundation",
@@ -357,7 +366,8 @@
      "from": [4],
      "roles": ["producer"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "GOVERN 3.2": {
    "bank": "foundation",
@@ -380,7 +390,8 @@
      "kind": "drop",
      "note": "Where roles are written down: GOVERN 2.1 and the 'Who does it' column cover it."
     }
-   }
+   },
+   "decided_by": "human"
   },
   "GOVERN 4.1": {
    "bank": "foundation",
@@ -416,7 +427,8 @@
      "from": [4],
      "roles": ["consumer", "producer"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "GOVERN 4.2": {
    "bank": "foundation",
@@ -479,7 +491,8 @@
      "from": [7],
      "roles": ["producer"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "GOVERN 5.1": {
    "bank": "foundation",
@@ -510,7 +523,8 @@
      "kind": "merge",
      "note": "GOVERN 5.2 Q4: feeding feedback into training and design."
     }
-   }
+   },
+   "decided_by": "human"
   },
   "GOVERN 5.2": {
    "bank": "foundation",
@@ -537,7 +551,8 @@
      "kind": "merge",
      "note": "GOVERN 5.1 bullet 1 (collecting feedback on the models you build): the same question."
     }
-   }
+   },
+   "decided_by": "human"
   },
   "GOVERN 6.1": {
    "bank": "foundation",
@@ -568,7 +583,8 @@
      "from": [4],
      "roles": ["producer"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "GOVERN 6.2": {
    "bank": "foundation",
@@ -594,7 +610,8 @@
      "from": [],
      "roles": ["consumer", "producer"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MAP 1.1": {
    "bank": "areas",
@@ -653,7 +670,8 @@
       ["MAP 1.1", 5]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MAP 1.2": {
    "bank": "areas",
@@ -664,7 +682,8 @@
      "text": "range of backgrounds, skills, domain and user experience to spot bias and misuse, and where it is recorded",
      "from": [1]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MAP 1.3": {
    "bank": "foundation",
@@ -685,7 +704,8 @@
      "from": [3, 4],
      "roles": ["consumer", "producer"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MAP 1.4": {
    "bank": "areas",
@@ -696,7 +716,8 @@
      "text": "reviewed against GPU spend, and how often",
      "from": [1]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MAP 1.5": {
    "bank": "foundation",
@@ -717,7 +738,8 @@
      "from": [2],
      "roles": ["consumer", "producer"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MAP 1.6": {
    "bank": "areas",
@@ -801,7 +823,8 @@
       ["MAP 1.6", 11]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MAP 2.1": {
    "bank": "areas",
@@ -817,7 +840,8 @@
      "from": [],
      "areas": ["model_building"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MAP 2.2": {
    "bank": "areas",
@@ -891,7 +915,8 @@
       ["MAP 2.2", 10]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MAP 2.3": {
    "bank": "areas",
@@ -915,7 +940,8 @@
      "from": [],
      "areas": ["test_tuning_data", "source_data"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MAP 3.1": {
    "bank": "areas",
@@ -965,7 +991,8 @@
       ["MAP 3.1", 5]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MAP 3.2": {
    "bank": "areas",
@@ -991,7 +1018,8 @@
      "text": "compromise, endpoints going down, runaway GPU spend",
      "from": [5]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MAP 3.3": {
    "bank": "areas",
@@ -1045,7 +1073,8 @@
       ["MAP 3.3", 5]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MAP 3.4": {
    "bank": "foundation",
@@ -1081,7 +1110,8 @@
      "from": [5],
      "roles": ["producer"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MAP 3.5": {
    "bank": "areas",
@@ -1135,7 +1165,8 @@
       ["MAP 3.5", 2]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MAP 4.1": {
    "bank": "areas",
@@ -1221,7 +1252,8 @@
       ["MAP 4.1", 8]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MAP 4.2": {
    "bank": "areas",
@@ -1302,7 +1334,8 @@
       ["MAP 4.2", 4]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MAP 5.1": {
    "bank": "areas",
@@ -1368,7 +1401,8 @@
       ["MAP 5.1", 6]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MAP 5.2": {
    "bank": "areas",
@@ -1403,7 +1437,8 @@
      "kind": "drop",
      "note": "Who accepted the prioritisation: the 'Who does it' column."
     }
-   }
+   },
+   "decided_by": "human"
   },
   "MEASURE 1.2": {
    "bank": "foundation",
@@ -1425,7 +1460,8 @@
      "from": [3],
      "roles": ["consumer", "producer"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MEASURE 1.3": {
    "bank": "areas",
@@ -1471,7 +1507,8 @@
      "text": "the exact version of test sets, metrics and tools, e.g. each time the supplier's model changes",
      "from": [1, 2]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MEASURE 2.2": {
    "bank": "areas",
@@ -1486,7 +1523,8 @@
      "text": "representation of the population served (age, region, language)",
      "from": [2]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MEASURE 2.3": {
    "bank": "areas",
@@ -1525,7 +1563,8 @@
       ["MEASURE 2.3", 1]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MEASURE 2.4": {
    "bank": "areas",
@@ -1621,7 +1660,8 @@
       ["MEASURE 2.4", 4]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MEASURE 2.5": {
    "bank": "areas",
@@ -1710,7 +1750,8 @@
       ["MEASURE 2.6", 3]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MEASURE 2.7": {
    "bank": "areas",
@@ -1791,7 +1832,8 @@
       ["MEASURE 2.7", 4]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MEASURE 2.8": {
    "bank": "areas",
@@ -1903,7 +1945,8 @@
       ["MEASURE 2.8", 7]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MEASURE 2.9": {
    "bank": "areas",
@@ -1914,7 +1957,8 @@
      "text": "sources used, a confidence level or known limits, and where the basis for each answer is kept",
      "from": [1]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MEASURE 2.10": {
    "bank": "areas",
@@ -1980,7 +2024,8 @@
       ["MEASURE 2.10", 1]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MEASURE 2.11": {
    "bank": "areas",
@@ -1991,7 +2036,8 @@
      "text": "results recorded per group, and who reviews them",
      "from": [1]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MEASURE 2.12": {
    "bank": "areas",
@@ -2015,7 +2061,8 @@
       ["MEASURE 2.12", 2]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MEASURE 2.13": {
    "bank": "areas",
@@ -2030,7 +2077,8 @@
      "text": "evaluation sets not weakened or out of date (failing cases removed, new failure kinds missing)",
      "from": [2]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MEASURE 3.1": {
    "bank": "foundation",
@@ -2056,7 +2104,8 @@
      "from": [3],
      "roles": ["consumer", "producer"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MEASURE 3.2": {
    "bank": "foundation",
@@ -2083,7 +2132,8 @@
      "kind": "merge",
      "note": "MEASURE 3.3 Q2/Q3 (appeals for internal decisions and customers): the same question for the same areas."
     }
-   }
+   },
+   "decided_by": "human"
   },
   "MEASURE 3.3": {
    "bank": "areas",
@@ -2127,7 +2177,8 @@
       ["MEASURE 3.3", 2]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MEASURE 4.1": {
    "bank": "foundation",
@@ -2148,7 +2199,8 @@
      "from": [3],
      "roles": ["consumer", "producer"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MEASURE 4.2": {
    "bank": "areas",
@@ -2159,7 +2211,8 @@
      "text": "validity and consistency in real use, and how often",
      "from": [1]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MEASURE 4.3": {
    "bank": "areas",
@@ -2222,7 +2275,8 @@
       ["MANAGE 1.1", 4]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MANAGE 1.2": {
    "bank": "foundation",
@@ -2239,7 +2293,8 @@
      "from": [2],
      "roles": ["consumer", "producer"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MANAGE 1.3": {
    "bank": "foundation",
@@ -2256,7 +2311,8 @@
      "from": [2],
      "roles": ["consumer", "producer"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MANAGE 1.4": {
    "bank": "foundation",
@@ -2287,7 +2343,8 @@
      "from": [4],
      "roles": ["producer"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MANAGE 2.1": {
    "bank": "foundation",
@@ -2314,7 +2371,8 @@
      "from": [4],
      "roles": ["consumer", "producer"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MANAGE 2.2": {
    "bank": "areas",
@@ -2420,7 +2478,8 @@
       ["MANAGE 2.2", 2]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MANAGE 2.3": {
    "bank": "areas",
@@ -2489,7 +2548,8 @@
       ["MANAGE 2.3", 1]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MANAGE 2.4": {
    "bank": "areas",
@@ -2575,7 +2635,8 @@
       ["MANAGE 2.4", 12]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MANAGE 3.1": {
    "bank": "areas",
@@ -2624,7 +2685,8 @@
       ["MANAGE 3.1", 3]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MANAGE 3.2": {
    "bank": "areas",
@@ -2658,7 +2720,8 @@
       ["MANAGE 3.2", 2]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MANAGE 4.1": {
    "bank": "areas",
@@ -2717,7 +2780,8 @@
       ["MANAGE 4.1", 4]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MANAGE 4.2": {
    "bank": "areas",
@@ -2751,7 +2815,8 @@
       ["MANAGE 4.2", 3]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "MANAGE 4.3": {
    "bank": "areas",
@@ -2838,7 +2903,8 @@
       ["MANAGE 4.3", 4]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   }
  },
  "external": {

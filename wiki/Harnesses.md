@@ -102,6 +102,11 @@ content only (rows, questions, profiles), never client data; a data check refuse
 | planted | an accepted item with one mistake put in (`planted` in its file: words about building AI for users, a repeated bullet, bullets naming each other's bank questions, a bullet cut short, an AI RMF id, a Show line that is a practice, a bank question dropped for no reason, another function's verb, a core question that leans on its bullets) | fail, on the named checks |
 | human | your decision in the review sheet | pass, or fail for redraft and keep_old |
 
+**The gold is what a person decided.** Every stored item says who decided it (`decided_by`: human, or agent when it
+was stored because it passed the evaluator; a data check fails an item without it). Accepted cases and the items
+planted mistakes are put into come only from items a person decided: an item an agent stored joins once you pass it
+in the review sheet. Otherwise the evaluator would be graded on its own approvals.
+
 `eval-build` makes the accepted and planted cases again each time and keeps yours. A planted copy the script's own
 checks already refuse is skipped: the eval set measures the evaluator, not the script. Case ids come from their
 content and the cases are sorted by id, so nothing tells the evaluator which are planted.

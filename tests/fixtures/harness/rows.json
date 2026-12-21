@@ -35,7 +35,8 @@
      "from": [4],
      "roles": ["producer"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "GOVERN 1.3": {
    "bank": "foundation",
@@ -66,7 +67,8 @@
      "from": [2, 4],
      "roles": ["consumer", "producer"]
     }
-   ]
+   ],
+   "decided_by": "human"
   },
   "GOVERN 4.2": {
    "bank": "foundation",
@@ -87,7 +89,8 @@
      "kind": "merge",
      "note": "GOVERN 1.3 bullet 'when a rating or harm assessment is revisited' (same row)."
     }
-   }
+   },
+   "decided_by": "human"
   },
   "MAP 1.1": {
    "bank": "areas",
@@ -146,7 +149,8 @@
       ["MAP 1.1", 5]
      ]
     }
-   ]
+   ],
+   "decided_by": "human"
   }
  },
  "external": {}

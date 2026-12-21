@@ -13,7 +13,8 @@ Output:    data/ai/questionnaire_rows.json (store)
 
 One item is one row as the client sees it: a subcategory (its id), with the subcategories joined into it. An item's
 value is {subcategory: its entry in questionnaire_rows.json} for the row and those joined into it. A stored entry
-carries decided_by (agent or human); an entry without it was written by a person before the harness.
+carries decided_by: agent (stored because it passed the evaluator) or human (a person decided it); a data check
+fails an entry without it. Only rows a person decided are the eval set's gold (accepted cases and planted bases).
 
 The hooks harness.py calls: all_ids, missing_ids, prepare, validate, views, show, current, store, eval_cases.
 """
@@ -88,13 +89,12 @@ def missing_ids() -> list[str]:
 
 
 def current(item: str) -> tuple[dict | None, str | None]:
-    """(the stored value, who decided it) of one row; (None, None) when it has none. An entry written before the harness
-    counts as decided by a person."""
+    """(the stored value, who decided it) of one row; (None, None) when it has none."""
     lay = layout()
     if item not in lay:
         return None, None
     value = {s: lay[s] for s in [item] + joined(item, lay)}
-    return value, lay[item].get("decided_by", "human")
+    return value, lay[item]["decided_by"]
 
 
 def _bank_questions(sid: str, bank: str, rec: dict) -> list[dict]:
@@ -381,9 +381,10 @@ MAKE = {"build_words": _build_words, "duplicate": _duplicate, "swap_from": _swap
 
 def eval_cases() -> list[dict]:
     """The eval set's cases a script makes: rows as accepted (expected to pass), spread over the functions, and copies
-    of other accepted rows with one planted mistake each (expected to fail on the named checks). A planted copy the
+    of other accepted rows with one planted mistake each (expected to fail on the named checks). Only rows a person
+    decided are used: a row an agent stored joins once a person passes it in the review sheet. A planted copy the
     script's own checks already refuse is skipped: the eval set tests the evaluator, not the script."""
-    ids = [i for i in all_ids() if current(i)[0]]
+    ids = [i for i in all_ids() if current(i)[1] == "human"]
     n_ok = min(CONFIG["eval_accepted"], len(ids))
     accepted = list(dict.fromkeys(ids[i * len(ids) // n_ok] for i in range(n_ok)))   # evenly over the functions
     cr = core()
