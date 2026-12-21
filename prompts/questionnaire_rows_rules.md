@@ -56,6 +56,9 @@ function. A bullet that asks what its own bank question asks is right, whatever 
 - A bullet is for builders only when it is about building, training, tuning or releasing a model.
 - **A user, or an organisation with no AI, never reads about building AI.** A builder reading about AI bought from
   others is fine. *(script: a list of building words)*
+- In a bullet for both users and builders, a list of examples ("e.g. a bought AI feature, or a new or retuned model")
+  may name a building example beside the others: a user's supplier also retunes the models it provides. The bullet's
+  ask must still fit a user.
 
 **R8. Themes.** A row covering several AI areas groups its bullets under theme titles. Each example carries its
 area, and a theme with none of the client's areas is left out. A theme title fits all its bullets. A theme of one
