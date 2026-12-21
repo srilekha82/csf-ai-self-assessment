@@ -24,7 +24,8 @@ Usage: .venv/bin/python ./scripts/pick_questions.py <run_dir> --framework csf|ai
 The rows (*_rows.json) are what write_questionnaire.py writes, one per subcategory:
   {"row_id", "subcategories", "function", "label" (CSF category, AI area(s) or AI threat), "question", "bullets",
    "show" (the evidence to show), "question_type",
-   "confidence", "source", "picked"}
+   "confidence", "source", "picked"}; a CSF row also has "ai_threats": {subcategory: short threat name} for each of its
+  subcategories asked on the External AI sheet (empty if none), so the CSF sheet can point to it
 "picked" is the record of which bank questions the row stands for: [{"subcategory", "question" (1-based, in the bank
 entry's order)}], plus "bank" and "rows" (the client's mapping rows it covers) on the AI RMF sheet. It is not written
 to the workbook; it says what was asked and why, and the checks read it. The copy of each bank (*_bank_used*.json)
@@ -33,7 +34,9 @@ gives the questions' text.
 CSF rules: every subcategory in scope is one row. The question is CSET's own CSF 2.0 question, word for word; the
 other CSET questions of the sector's bank (ACET for finance, SSG IT for SaaS / cloud) are its bullets, word for word. A
 subcategory with no bank question gets one generic question. Show is NIST's implementation examples. The question
-type and the confidence (the LOW flag) are kept for the assessor.
+type and the confidence (the LOW flag) are kept for the assessor. A subcategory also asked on the External AI sheet
+(external_asked: the same rule as that sheet) carries its short threat name, for the pointer on the CSF row; with no
+External AI bank there are none.
 
 AI rules: a question is picked when all three hold:
   role       it is for a role the organisation is asked as ("none" -> none; "unsure" -> none and consumer, but only
@@ -119,6 +122,7 @@ def pick_csf(run_dir: Path, ev) -> tuple[list, list, str]:
     core = {s["subcategory_id"]: s for s in json.loads(CSF_CORE.read_text(encoding="utf-8"))["subcategories"]}
     outcomes = {sid: s["subcategory_text"] for sid, s in core.items()}
 
+    threats = external_threats()
     rows, fallback, shown = [], 0, set()
     for scope in sorted(json.loads((run_file(run_dir, "csf_scope")).read_text(encoding="utf-8")),
                         key=lambda x: (CSF_FUNCTION_ORDER.get(x["subcategory_id"].split(".")[0], 99), x["subcategory_id"])):
@@ -147,6 +151,7 @@ def pick_csf(run_dir: Path, ev) -> tuple[list, list, str]:
                         "; ".join(e.split(": ", 1)[-1] for e in evidence.split("\n")),
                         qtype, flag,
                         "; ".join(q["source_reference"] for q in questions), picked))
+        rows[-1]["ai_threats"] = {sid: threats[sid]} if sid in threats else {}
     rows.sort(key=lambda r: (CSF_FUNCTION_ORDER.get(r["function"], 99), r["row_id"]))
 
     outputs = [copy_bank(bank_file, run_file(run_dir, "csf_question_bank_used")),
@@ -154,8 +159,9 @@ def pick_csf(run_dir: Path, ev) -> tuple[list, list, str]:
     by_type = {t: sum(1 for r in rows if r["question_type"] == t) for t in sorted({r["question_type"] for r in rows})}
     detail = (f"csf: {len(rows)} rows, {sum(len(r['picked']) for r in rows)} bank questions; "
               f"by type {by_type}; generic question (no bank match): {fallback}")
-    return [run_file(run_dir, "csf_intake"), run_file(run_dir, "csf_scope"), bank_file, SCOPE_RULES, CSF_CORE,
-            ], outputs, detail
+    inputs = [run_file(run_dir, "csf_intake"), run_file(run_dir, "csf_scope"), bank_file, SCOPE_RULES, CSF_CORE]
+    inputs += [AI_BANK_EXTERNAL, AI_QUESTIONNAIRE_ROWS] if AI_BANK_EXTERNAL.is_file() else []
+    return inputs, outputs, detail
 
 
 # ── AI RMF: filter by role, producer details and AI areas ───────────────────
@@ -378,6 +384,21 @@ def pick_ai(run_dir: Path, ev) -> tuple[list, list, str]:
 
 # ── External AI: every question, for every client ─────────────────────────
 
+def external_asked() -> dict:
+    """{subcategory: its External AI bank entry} for every subcategory the External AI sheet asks: reviewed (status
+    pass) and with questions. {} when there is no External AI bank yet."""
+    if not AI_BANK_EXTERNAL.is_file():
+        return {}
+    entries = json.loads(AI_BANK_EXTERNAL.read_text(encoding="utf-8"))["subcategories"]
+    return {sid: e for sid, e in entries.items() if e.get("questions") and e.get("status") == "pass"}
+
+
+def external_threats() -> dict:
+    """{subcategory: its short threat name on the External AI sheet} (questionnaire_rows.json external)."""
+    layout = json.loads(AI_QUESTIONNAIRE_ROWS.read_text(encoding="utf-8"))["external"]
+    return {sid: layout.get(sid, {}).get("short_name", sid) for sid in external_asked()}
+
+
 def pick_external(run_dir: Path, ev) -> tuple[list, list, str]:
     inputs = [AI_BANK_EXTERNAL, AI_QUESTIONNAIRE_ROWS, SCOPE_RULES, CSF_CORE]
     if not AI_BANK_EXTERNAL.is_file():
@@ -385,11 +406,10 @@ def pick_external(run_dir: Path, ev) -> tuple[list, list, str]:
     layout = json.loads(AI_QUESTIONNAIRE_ROWS.read_text(encoding="utf-8"))["external"]
     frames = json.loads(SCOPE_RULES.read_text(encoding="utf-8"))["frames"]
     core = {s["subcategory_id"]: s for s in json.loads(CSF_CORE.read_text(encoding="utf-8"))["subcategories"]}
-    rows, not_asked = [], []
-    for sid, e in json.loads(AI_BANK_EXTERNAL.read_text(encoding="utf-8"))["subcategories"].items():
-        if not e.get("questions") or e.get("status") != "pass":
-            not_asked.append(sid)
-            continue
+    entries = json.loads(AI_BANK_EXTERNAL.read_text(encoding="utf-8"))["subcategories"]
+    asked = external_asked()
+    rows, not_asked = [], [sid for sid in entries if sid not in asked]
+    for sid, e in asked.items():
         questions = e["questions"]
         spec = layout.get(sid) or {   # not in the layout yet (tests/check_data.py fails on it): the bank's questions
             "short_name": sid, "question": questions[0]["question_text"],

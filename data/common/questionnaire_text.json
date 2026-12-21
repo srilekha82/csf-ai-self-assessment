@@ -36,6 +36,7 @@
     "external": "Show"
   },
   "why_label": "Why it matters",
+  "ai_threat_label": "AI threat, asked on the {sheet} sheet",
   "usual_label": "Usual documents",
   "team_label": "Suggested team",
   "point_format": "{n}. {text}",

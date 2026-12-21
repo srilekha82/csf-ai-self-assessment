@@ -10,7 +10,9 @@ How the CSF 2.0 sheet is made, and why. Building the banks: [Building the CSF ba
 CSF is a mature practice, so its questions are never written here: they come from CISA's free assessment tool
 [CSET](https://github.com/cisagov/cset), word for word.
 - **The row's question** is CSET's own CSF 2.0 question for the subcategory (its `NCSF_V2` set, one per subcategory).
-- **Cover in your answer** holds the sector's other CSET questions linked to the subcategory, word for word.
+- **Cover in your answer** holds the sector's other CSET questions linked to the subcategory, word for word. When
+  the subcategory is also asked on the External AI sheet, a line after Why it matters names its AI threat and that
+  sheet, so the client sees the AI side while answering (`questionnaire_text.json` `ai_threat_label`).
 - **Examples:** (the line that is "Show:" on the AI sheets) is NIST's implementation examples for the subcategory
   (`csf2_core.json`); no agent writes it. It shows the practice, not the evidence, so it is labelled Examples.
 - If a bank has no question for a subcategory, the run asks a fixed fallback built from NIST's outcome text

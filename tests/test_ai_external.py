@@ -211,6 +211,7 @@ class ExternalBank(unittest.TestCase):
         self.assertEqual((r["question"], r["bullets"]), (Q, [Q + " Who owns it?"]))
         self.assertTrue((run / "external_question_bank_used.json").is_file())
         self.assertFalse((run / "external_questions_draft.json").exists())
+        self.assertEqual(set(PQ.external_threats()), {"PR.AA-05"})    # the CSF sheet points to the same rows only
 
     def test_writer_input(self):
         P.AI_WORK = self.tmp / "work"

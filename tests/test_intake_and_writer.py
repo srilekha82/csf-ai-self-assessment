@@ -453,6 +453,27 @@ class Workbook(unittest.TestCase):
         self.assertIn('COUNTIFS(\'CSF Questionnaire\'!M:M,"Category",\'CSF Questionnaire\'!F:F,"<>")', progress[0])
         self.assertEqual(WQ.required_items(wb), 4)                        # the full row, header and two short rows
 
+    def test_a_csf_outcome_asked_on_the_external_ai_sheet_points_to_it(self):
+        import openpyxl
+        write_priorities(self.tmp, {"PR.AA-01": "Medium", "PR.AA-02": "Low", "PR.AA-03": "Medium",
+                                    "PR.AA-05": "High", "PR.AT-01": "Medium"})
+        csf, out = self.tmp / "csf.json", run_file(self.tmp, "questionnaire")
+        threat = {"PR.AA-02": {"PR.AA-02": "Deepfakes"}, "PR.AA-05": {"PR.AA-05": "Agent sign-ins"},
+                  "PR.AT-01": {"PR.AT-01": "AI phishing"}}
+        rows = [r for sid in ("PR.AA-01", "PR.AA-02", "PR.AA-03", "PR.AA-05", "PR.AT-01")
+                for r in self.rows("PR", sid, f"Q {sid}?", ai_threats=threat.get(sid, {}))]
+        csf.write_text(json.dumps(rows), encoding="utf-8")
+        self.write("csf", csf, out)
+        _, got = self.sheet(openpyxl.load_workbook(out)["CSF Questionnaire"])
+        cover = {r["Subcategory"]: (r["Cover in your answer"] or "").splitlines() for r in got}
+        lead = WQ.TEXT["ai_threat_label"].format(sheet=WQ.LAYOUT["sheets"]["external"])
+        self.assertIn("External AI Questionnaire", lead)
+        self.assertEqual(cover["PR.AA-05"][1], f"{lead}: PR.AA-05 Agent sign-ins")      # a full row, after Why
+        self.assertEqual(cover["PR.AA overall"][1], f"{lead}: PR.AA-02 Deepfakes")      # a category row: its quick lines'
+        self.assertEqual(cover["PR.AT-01"][1], f"{lead}: PR.AT-01 AI phishing")         # a short row
+        self.assertEqual(cover["PR.AA-02"], [])                                         # a quick line: the question only
+        self.assertFalse(any(lead in line for line in cover["PR.AA-01"]))
+
     def test_the_usual_documents_are_capped(self):
         import openpyxl
         many = {**CATALOGUE, "entries": [{"id": f"D{n:02}", "title": f"Doc {n}", "kind": "policy",

@@ -16,6 +16,8 @@ It is **not**:
   CSF sheet's monitoring and access control;
 - business continuity of the organisation's own AI use: the internal process and customer-facing areas.
 
+The CSF row of the same subcategory points here: its Cover in your answer names the AI threat and this sheet.
+
 ## Threat and impact
 External AI has no AI area: an area is how the organisation uses AI, and for AI outside only what it hits matters.
 Each CSF subcategory in the bank has:

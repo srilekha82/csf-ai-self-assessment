@@ -26,7 +26,8 @@ min_group_size of them, else each is a short row (no points). External AI rows a
 outcome's priority. The hidden Row kind column records the kind for the answer check and scoring.
 
 Columns (questionnaire_layout.json visible_columns): Subcategory | Category, Area or AI threat | Priority (from the
-intake) | Question | Cover in your answer (Why it matters; the points, numbered: CSF NIST's examples Ex1..., else the
+intake) | Question | Cover in your answer (Why it matters; on the CSF sheet, the AI threat its outcome has on the
+External AI sheet, a category row naming its quick lines' threats; the points, numbered: CSF NIST's examples Ex1..., else the
 bullets; Show or Examples; Usual documents, at most usual_max; Suggested team) | then the client's: Status | What you
 do | Done by | How often | Note | Who does it | Evidence (document IDs). Hidden, for the assessor: Row kind, Suggested
 team, question type, confidence, source.
@@ -120,14 +121,28 @@ def usual_line(subcategories: list[str]) -> str:
     return f"{TEXT['usual_label']}: {line}"
 
 
+def threat_line(row: dict) -> str:
+    """On the CSF sheet, the pointer to the External AI sheet: 'AI threat, asked on the External AI Questionnaire sheet:
+    PR.AA-02 Deepfakes passing identity checks' (pick_questions.py ai_threats; a category row
+    names those of its quick lines). Blank when none of the row's outcomes is asked there."""
+    threats = row.get("ai_threats") or {}
+    if not threats:
+        return ""
+    label = TEXT["ai_threat_label"].format(sheet=LAYOUT["sheets"]["external"])
+    return f"{label}: " + "; ".join(f"{sid} {name}" for sid, name in threats.items())
+
+
 def cover(framework: str, row: dict, kind: str, why: str, team: str) -> str:
-    """'Cover in your answer', in order: Why it matters; on a CSF row a held certification relates to, the
+    """'Cover in your answer', in order: Why it matters; on the CSF sheet, the AI threat its outcome has on the
+    External AI sheet (threat_line); on a CSF row a held certification relates to, the
     confirmatory mark; the points (CSF: CSET's bullets, then 'Examples:' with NIST's Ex lines; elsewhere the bullets
     numbered, then 'Show:'); Usual documents; Suggested team. A quick line has none; a short row and a category row
     have no points."""
     if kind == "quick":
         return ""
     lines = [f"{TEXT['why_label']}: {why}"] if why else []
+    threat = threat_line(row) if framework == "csf" else ""
+    lines += [threat] if threat else []
     if kind in ("full", "external"):
         if framework == "csf":
             if row.get("question_type") == "confirmatory":
@@ -203,7 +218,9 @@ def line_values(framework: str, line: dict, builds: bool) -> dict:
                 label: ", ".join(dict.fromkeys(r.get("label", "") for r in members if r.get("label"))),
                 COL["priority"]: line["priority"],
                 COL["question"]: f"{TEXT['header']['lead_in']}\n{category_text(framework, line['category'])}",
-                COL["cover"]: cover(framework, {"subcategories": subs}, "header", line["why"], team),
+                COL["cover"]: cover(framework, {"subcategories": subs,
+                                                "ai_threats": {k: v for r in members for k, v in r.get("ai_threats", {}).items()}},
+                                    "header", line["why"], team),
                 COL["kind"]: KIND_LABEL["header"], COL["team"]: team}
     row = line["row"]
     team = suggested_team(framework, row, builds)
