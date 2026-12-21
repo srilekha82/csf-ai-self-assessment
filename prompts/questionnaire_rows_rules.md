@@ -77,7 +77,8 @@ client is the aim.
 - The readers are IT and security staff. Established security terms are fine (red teaming, prompt injection,
   jailbreak, tool or memory poisoning, MCP server, OAuth, model endpoint), and so are their short forms in context
   ("carries injection").
-- A made-up term, or a word from inside one team (a code-review "merge"), is jargon.
+- A made-up term, or a word from inside one team (a code-review "merge"), is jargon, and **must fix** even when a
+  client could guess what it means.
 
 **R11. The Show line** names evidence a person can hand over: documents, records, logs. It is never a practice. With
 per-role core questions there is one Show line per role.
@@ -98,7 +99,8 @@ miss or be unable to answer:
 4. A user or a no-AI client reads about building AI, or a role's wording does not fit it (R2, R7).
 5. A bullet asks another function's kind of practice that its bank question does not ask (R6).
 6. A bullet bundles two or more asks (R12).
-7. A word points to nothing, a line or theme title makes no sense, or a term is made up or team-internal (R8, R10).
+7. A word points to nothing, a line or theme title makes no sense, or a term is made up or team-internal, even when
+   a client could guess it (R8, R10).
 8. Two bullets of a subcategory ask the same practice in other words, or a bullet asks only general security (R9).
 
 A **minor** finding is everything else that could read better while the client still answers correctly: awkward
@@ -115,8 +117,9 @@ wording, a better example, mild overlap. It is a note and never fails the row.
 - The usage/component split was reversed: almost every client has both kinds of area, so it got the same question
   twice (R1, R9).
 - MEASURE 2.8 stays one row, with its core question unchanged. Splitting it to capture detail was rejected (R2, R4).
-- GOVERN 3.2: the bullet on where roles are written down was dropped, because the Who column and GOVERN 2.1 cover it
-  (R3).
+- GOVERN 3.2: *where* the roles are written down is for the Who and Evidence columns, so it is no bullet (R3). *How
+  people learn their roles, and changes to them*, is a practice the row keeps as a bullet: dropping it loses the bank
+  question's practice (R4, R5).
 - GOVERN 6.2: "tested in MEASURE 2.6, switched off in MANAGE 2.4" was a fail, because the client does not know row
   codes. Say it in words (R10).
 - The GOVERN 1.6 core question for users is "Do you keep a list of the AI systems you use?"; for builders it is "...
