@@ -19,8 +19,9 @@ Before hand-over: 1–6, about 5–7 days. Nice to have: 7–9. Sharing: 10.
 Category profiles and exposure rules: two harnesses (their own file, prompts and eval set) in one PR, profiles first
 (the exposure rules are applied on top of them). *Done: both rules files, approved by the person; `always_review`; the
 category profiles harness (module, prompts, tests). the 9 reasons reworded without framework codes; the profiles' eval
-set and its full eval (gate passed: 21 of 21 caught, 2 of 14 false fails: operations missing on PR.AA and PR.PS, for
-the person to decide). Next: the exposure rules harness.*
+set and its full eval (gate passed: 21 of 21 caught, 2 of 14 false fails: operations missing on PR.AA and PR.PS, added since);
+the exposure rules harness and its first eval (15 of 15 caught; 2 of 10 false fails, so the gate is not passed yet:
+the conditions of model_hosting and own_model, for the person to decide). Next: that decision, the eval again, the PR.*
 - **category_profiles**: one item per category, CSF or AI RMF (41), with its exceptions. The drafter gets the NIST text
   of the category and its subcategories (`csf2_core.json`, `ai_rmf_core.json`). The evaluator also sees the result as
   a client gets it: the category's highest possible priority and its priority for each typical client. Script checks:

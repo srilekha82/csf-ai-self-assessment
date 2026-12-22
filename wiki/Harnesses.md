@@ -1,13 +1,14 @@
 # Harnesses
 
-Covers: `scripts/harness.py`, `scripts/rows_harness.py`, `scripts/profiles_harness.py`, `data/harnesses/`, `.claude/commands/harness.md`,
+Covers: `scripts/harness.py`, `scripts/rows_harness.py`, `scripts/profiles_harness.py`,
+`scripts/exposure_harness.py`, `data/harnesses/`, `.claude/commands/harness.md`,
 `.claude/commands/harness-eval.md`, `prompts/questionnaire_rows_*.md`,
-`prompts/category_profiles_*.md`, `prompts/exposure_rules_rules.md`, `data/evals/`
+`prompts/category_profiles_*.md`, `prompts/exposure_rules_*.md`, `data/evals/`
 
 For the maintainer: the one process every agent harness follows, and the eval sets that measure the agents. A
 **harness** is an agent that drafts an item (a row, a question, a profile), a second agent that checks it, and a
-person who decides what still fails. Today the questionnaire rows and the category profiles run on it; the exposure rules join next, then the mapping, the AI and External AI questions and
-the dependency tree are moved onto it, one at a time.
+person who decides what still fails. Today the questionnaire rows, the category profiles and the exposure rules run on it; the mapping, the AI and External AI questions and
+the dependency tree are moved onto it next, one at a time.
 
 ## When a harness is needed
 Use a harness when **all** of these hold:
@@ -131,6 +132,9 @@ questions, a joined row, themes, a Shadow AI question, a new bullet), and all yo
 item that has changed since (a later decision wins: `eval-build` drops it and says so). `eval-build` prints the
 kinds held and names any check no planted case tests. Mistakes a script catches are tested by unit tests, not here.
 
+**One item, one evaluator, once.** An eval run is split so that no evaluator gets two cases of the same item: an
+accepted item beside its planted copy would give the mistake away.
+
 **Quick and full.** `--eval --quick` runs only the harness's `eval_quick` subset (one planted case per kind and a few
 accepted and decided items), for trying a prompt change; the full set decides whether the change is kept. Each result
 records its size, the model and the hashes of the prompts and rules file, so runs on different models can be compared
@@ -197,6 +201,23 @@ the subcategories close to the line stay as they are; no framework codes in the 
 
 The profiles come before the exposure rules: `priority.py` applies an exposure rule on top of a profile, only where it
 raises it, so a profile change can leave a rule with nothing to raise. No profile reads the exposure rules.
+
+## The exposure rules harness
+One item is one entry of `exposure_rules.json` (10): its name, its condition on the client's answers, and which
+protections it raises or only explains ([Scoring](Scoring.md), step 5). Every change goes to you (`always_review`).
+Both agents read `prompts/exposure_rules_rules.md` (E1–E8), approved by the person as text on 22 Dec 2026. Decided
+then: the 10 entries count as the person's decisions, and the same protection may be in several entries when each gives
+its own reason.
+
+- **Both agents** get every answer a condition can use, and every protection with NIST's text and its profile. The
+  evaluator also sees what the rule changes in each profile, and the other entries' reasons for the same protection.
+- **The script** (`exposure_harness.entry_problems`, the ones the data checks run) refuses an entry with no condition,
+  an answer or protection that does not exist, a worst case outside `ai_holds_ip`, a framework code, and a reason word
+  for word in two entries.
+- **A raise that does nothing** on today's profiles, and a ceiling that moves, are said in the review sheet. A data
+  check fails when a profile change leaves a stored raise with nothing to do.
+- **A new entry** is named first in the harness's file (`new_entries`: its group and what it is about), then drafted
+  with `--missing`.
 
 ## Run it
 ```bash
