@@ -1,8 +1,8 @@
 {
   "accepted_on": "2026-12-22",
-  "note": "Store all four fixes (Model MAP 4.2 added; MCP / tools MAP 2.2 removed, MAP 4.1; Internal process MAP 3.1 added; Agent MEASURE 2.5)",
+  "note": "Store fixes, advise only (ten items: customer-facing, MCP / tools, agent MEASURE and MANAGE, input, vendor AI MEASURE and MANAGE, test and tuning data, model, model building)",
   "areas": 14,
-  "rows": 242,
+  "rows": 243,
   "unreached": [],
-  "mapping_sha": "6eed819f4ec5acd6"
+  "mapping_sha": "a0d3ea2eef249ef0"
 }

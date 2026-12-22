@@ -21,6 +21,7 @@ Tools: Bash, Read, Agent. Working directory: repo root. Say little: the script s
 - **Areas to draft:** follow `/harness ai_rmf_mapping`, with `--missing` (a new area, or one whose own row changed) or
   the items the user names (`--ids "agent MAP" "agent MEASURE" "agent MANAGE"`: one item is one area in one function).
   Every change waits for the user in `data/ai/authoring/review_ai_rmf_mapping.xlsx`.
+  The evaluator only advises (its exam has not passed): give its findings as advice, never as a decision.
 - **When their decisions are imported** and an area's own row had changed:
   `.venv/bin/python ./scripts/record_bank.py ai-revalidate --checked <area> ...`.
 - **A change the user makes directly** goes in `data/ai/authoring/mapping.xlsx` (every row of every area):

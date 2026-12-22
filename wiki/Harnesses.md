@@ -235,8 +235,10 @@ PR.PS-06).
   check.
 - **The eval set** has 24 accepted items and 28 planted mistakes, at least one per check. No evaluator gets two cases of
   one area, because one would give the other away.
-- **Its gate has not passed yet** (fresh exam, 22 Dec 2026: caught 27 of 28, false fails 9 of 24, limit 15%). Until it
-  does, do not act on what the evaluator says about the stored mapping.
+- **The evaluator only advises** (the person's decision, 22 Dec 2026). On a fresh exam, written before it was run, it
+  caught 27 of 28 planted mistakes but failed 9 of 24 accepted items (limit 15%), so its gate has not passed. Most of
+  the nine were real gaps in the mapping, and the person fixed them. What it passes or fails never decides: every change
+  waits for the person. Run the exam again only with new cases, because these have now been used.
 
 ## Run it
 ```bash

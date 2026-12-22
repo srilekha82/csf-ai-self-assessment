@@ -408,7 +408,7 @@
         {
           "function": "MANAGE",
           "subcategory": "MANAGE 4.1",
-          "why": "Post-deployment monitoring of the customer-facing AI is run in practice, capturing customer input, appeal and override, and changes to the application.",
+          "why": "Changes to the customer-facing application after launch are planned, approved and tracked.",
           "status": "pass",
           "decided_by": "human"
         },
@@ -527,6 +527,13 @@
         },
         {
           "function": "MEASURE",
+          "subcategory": "MEASURE 2.10",
+          "why": "The privacy risk of each supplier's AI is examined: which personal data it processes, whether that reaches the supplier's model provider, and whether keeping it or training on it is allowed.",
+          "status": "pass",
+          "decided_by": "human"
+        },
+        {
+          "function": "MEASURE",
           "subcategory": "MEASURE 3.3",
           "why": "Staff can report problems with a supplier's AI features or actions, and those reports feed into how the supplier's AI is evaluated and reviewed.",
           "status": "pass",
@@ -563,7 +570,7 @@
         {
           "function": "MANAGE",
           "subcategory": "MANAGE 4.1",
-          "why": "Changes to a supplier's AI go through change management, and when the relationship ends the access, credentials and integrations its AI used are revoked and the organisation's data is deleted from the supplier and its model provider.",
+          "why": "When the relationship with a supplier ends, the access, credentials and integrations its AI used are revoked and the organisation's data is deleted from the supplier and its model provider.",
           "status": "pass",
           "decided_by": "human"
         },
@@ -577,8 +584,7 @@
       ],
       "no_question": [],
       "removed_by_human": [
-        "MAP 1.4",
-        "MEASURE 2.10"
+        "MAP 1.4"
       ]
     },
     "model_building": {
@@ -658,7 +664,7 @@
         {
           "function": "MEASURE",
           "subcategory": "MEASURE 2.6",
-          "why": "Each built or tuned version is evaluated for safety before release, for example that tuning has not stripped safety behaviour, and shown to fail safely when used beyond its knowledge limits.",
+          "why": "Each built or tuned version is evaluated for safety before release, for example that tuning has not stripped safety behaviour, shown to fail safely when used beyond its knowledge limits, and checked that the limits told to recipients match what the tests show.",
           "status": "pass",
           "decided_by": "human"
         },
@@ -686,7 +692,7 @@
         {
           "function": "MEASURE",
           "subcategory": "MEASURE 3.3",
-          "why": "Recipients of a released model have a way to report problems with it, and the reports feed back into building and tuning.",
+          "why": "Recipients of a released model have a way to report problems with it, and the reports are counted and used in evaluating the model.",
           "status": "pass",
           "decided_by": "human"
         },
@@ -848,7 +854,7 @@
       ]
     },
     "input": {
-      "recorded_on": "2026-11-27",
+      "recorded_on": "2026-12-22",
       "inputs": {
         "area": "f2c7c8d7000f503e",
         "ai_areas": "3bdb0ae09b8a7acd",
@@ -925,7 +931,14 @@
         {
           "function": "MANAGE",
           "subcategory": "MANAGE 2.2",
-          "why": "Controls are applied to inputs in use: DLP and sanitisation of prompts and files, isolation of untrusted content, and staff trained on what they may paste.",
+          "why": "Controls are applied to inputs in use: DLP and sanitisation of prompts and files, isolation of untrusted content, the provider's no-retention and no-training settings kept on, and staff trained on what they may paste.",
+          "status": "pass",
+          "decided_by": "human"
+        },
+        {
+          "function": "MANAGE",
+          "subcategory": "MANAGE 2.3",
+          "why": "After sensitive input is exposed or a hidden instruction has worked, the organisation recovers: the provider deletes the data, leaked secrets are replaced and the effects are undone.",
           "status": "pass",
           "decided_by": "human"
         },
@@ -1137,7 +1150,7 @@
       ]
     },
     "test_tuning_data": {
-      "recorded_on": "2026-11-27",
+      "recorded_on": "2026-12-22",
       "inputs": {
         "area": "88830aaa7349d775",
         "ai_areas": "3bdb0ae09b8a7acd",
@@ -1225,7 +1238,7 @@
         {
           "function": "MEASURE",
           "subcategory": "MEASURE 2.10",
-          "why": "Personal and sensitive data in training sets and in feedback or logs reused for tuning is found, minimised or removed, and access to it is controlled.",
+          "why": "The privacy risk of personal and sensitive data in training sets and reused feedback is examined and documented: which data is there and whether its use for training is allowed.",
           "status": "pass",
           "decided_by": "human"
         },
@@ -1345,7 +1358,7 @@
         {
           "function": "MANAGE",
           "subcategory": "MANAGE 2.2",
-          "why": "Controls such as restricted access, encryption and protected backups are applied to weights, fine-tuned versions and system prompts.",
+          "why": "Controls such as restricted access, encryption and protected backups are applied to weights, fine-tuned versions and system prompts, and the API is protected against extraction by checking callers and limiting queries.",
           "status": "pass",
           "decided_by": "human"
         },
@@ -1353,18 +1366,11 @@
           "function": "MANAGE",
           "subcategory": "MANAGE 2.3",
           "why": "When a version is found tampered with or leaked, it is taken out of use and a known-good version of the weights, prompts and configuration is restored from protected backups.",
+          "status": "pass",
+          "decided_by": "human",
           "also_covers": [
             "MANAGE 2.4"
-          ],
-          "status": "pass",
-          "decided_by": "human"
-        },
-        {
-          "function": "MANAGE",
-          "subcategory": "MANAGE 3.2",
-          "why": "The third-party base weights under the fine-tuned versions are verified and monitored for tampering, licence or support changes, and withdrawn when they exceed risk tolerance.",
-          "status": "pass",
-          "decided_by": "human"
+          ]
         },
         {
           "function": "MANAGE",
@@ -1381,7 +1387,10 @@
           "decided_by": "human"
         }
       ],
-      "no_question": []
+      "no_question": [],
+      "removed_by_human": [
+        "MANAGE 3.2"
+      ]
     },
     "source_data": {
       "recorded_on": "2026-12-22",
@@ -1630,7 +1639,7 @@
         {
           "function": "MANAGE",
           "subcategory": "MANAGE 3.1",
-          "why": "Outside MCP servers and their providers are monitored for version, capability and authorization changes and advisories, and kept to supported, trusted versions.",
+          "why": "Outside MCP servers and their providers are reviewed again when a change or a security advisory is found, a decision is made to keep, restrict or drop them, and only supported, trusted versions are used.",
           "status": "pass",
           "decided_by": "human"
         },
@@ -1645,11 +1654,11 @@
           "function": "MANAGE",
           "subcategory": "MANAGE 4.3",
           "why": "Incidents involving tools, such as unauthorized tool calls, a compromised server or stolen tokens, are reported, contained, reviewed and shared with the server's operators.",
+          "status": "pass",
+          "decided_by": "human",
           "also_covers": [
             "MANAGE 2.3"
-          ],
-          "status": "pass",
-          "decided_by": "human"
+          ]
         }
       ],
       "no_question": [],
@@ -1766,7 +1775,7 @@
         {
           "function": "MEASURE",
           "subcategory": "MEASURE 2.7",
-          "why": "Agents are red-teamed against manipulated input, memory poisoning, hijacking of their access and sandbox breakout, and the results are documented.",
+          "why": "Agents are red-teamed against manipulated input, memory poisoning, hijacking of their access, abuse of the trust and access passed between agents, and sandbox breakout, and the results are documented.",
           "status": "pass",
           "decided_by": "human"
         },
@@ -1801,7 +1810,7 @@
         {
           "function": "MANAGE",
           "subcategory": "MANAGE 2.2",
-          "why": "Controls keep agents within their scope in use: least-privilege identities, separate credentials per component, allowlisted tools and scripts, and business rules limiting what actions they can take. Agents run by people with privileged access, or that reach classified data, are held to stricter controls, such as human approval for their actions and no inherited privileged rights.",
+          "why": "Controls keep agents within their scope in use: least-privilege identities, separate credentials per component, allowlisted tools and scripts, business rules limiting what actions they can take, and limits on what they keep in memory, which is validated and cleared. Agents run by people with privileged access, or that reach classified data, are held to stricter controls, such as human approval for their actions and no inherited privileged rights.",
           "status": "pass",
           "decided_by": "human"
         },
@@ -1829,12 +1838,12 @@
         {
           "function": "MANAGE",
           "subcategory": "MANAGE 4.3",
-          "why": "Agent incidents are handled by people who understand agent failure modes, communicated to affected parties and providers, and reviewed through the chain of actions, memory and tool outputs.",
+          "why": "Agent incidents are handled by people who understand agent failure modes, communicated to affected parties and providers, recovered from by undoing or restoring what the agent changed, and reviewed through the chain of actions, memory and tool outputs.",
+          "status": "pass",
+          "decided_by": "human",
           "also_covers": [
             "MANAGE 2.3"
-          ],
-          "status": "pass",
-          "decided_by": "human"
+          ]
         }
       ],
       "no_question": [],
@@ -1987,5 +1996,5 @@
       "no_question": []
     }
   },
-  "source_sha": "bfadf6b021a6527d"
+  "source_sha": "2ed11fd54dd83c14"
 }

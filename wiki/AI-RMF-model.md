@@ -70,7 +70,7 @@ inventory ([The questionnaire](The-questionnaire.md#the-ai-systems-sheet)).
 
 ## The mapping
 `data/ai/mapping.json`: per AI area, the MAP, MEASURE and MANAGE subcategories that really check it (each at most
-once; no row count, padding fails), and why it checks the area. 14 areas, 242 rows;
+once; no row count, padding fails), and why it checks the area. 14 areas, 243 rows;
 together with the foundation it reaches all 72 subcategories.
 - **Impact is the area's,** not set per row. The drafter does not see it, so changing an area's impact does not
   make the mapping stale; it is used for evidence and priority.
