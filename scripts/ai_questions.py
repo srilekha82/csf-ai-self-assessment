@@ -1,14 +1,13 @@
 """
-The two AI RMF question banks (foundation and areas). Checks generated questions before they are
-stored, combines the generator's and checker's files (assemble), says whether a bank is complete, converts the
-banks to and from their review spreadsheets, and records your approval of the pilot (pilot_accepted.json, with
-fingerprints of the generator and evaluator prompts: change either and a new pilot is needed).
+The two AI RMF question banks (foundation and areas). Checks questions before they are stored, says whether a bank is
+complete, and converts the banks to and from their review spreadsheets. The agents that write them run on the
+ai_rmf_questions harness (questions_harness.py).
 
 Why:       the questions reach clients. A script checks what agents get wrong (every mapping row asked for every role
            its area allows, real Playbook actions, roles and producer flags) before
            anything is stored, and says when a bank no longer matches the mapping.
-Called by: record_bank.py (ai-questions, ai-assemble, ai-accept-pilot), sheet_io.py (the question
-           sheets), check_freshness.py (bank completeness, pilot status)
+Called by: questions_harness.py, record_bank.py (ai-check, ai-confirm-current), sheet_io.py (the question sheets),
+           check_freshness.py (bank completeness)
 Input:     data/ai/mapping.json, data/ai/question_rules.json, data/ai/scope_rules.json, the parsed AI RMF core
 Output:    data/ai/banks/question_bank_ai_rmf_<foundation|areas>.json
 
@@ -22,8 +21,8 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (AI_AREAS, AI_BANK_EXTERNAL, AI_BANKS, AI_FUNCTION_ORDER, AI_MAPPING, AI_MAPPING_RULES, AI_PILOT,  # noqa: E402
-                    AI_PROMPTS, AI_QUESTION_BANKS, AI_QUESTION_RULES, AI_SCOPE_RULES, REPO_ROOT, SHEET_SPECS,
+from config import (AI_AREAS, AI_BANK_EXTERNAL, AI_BANKS, AI_FUNCTION_ORDER, AI_MAPPING, AI_MAPPING_RULES,  # noqa: E402
+                    AI_QUESTION_BANKS, AI_QUESTION_RULES, AI_SCOPE_RULES, SHEET_SPECS,
                     ai_bank_path)
 from ai_bank_common import area_roles, foundation_subcategories, load_json, row_id  # noqa: E402
 import audit  # noqa: E402
@@ -144,8 +143,7 @@ def validate_questions(data, bank: str, inp: dict, ctx: dict) -> list[str]:
     Foundation bank: the subcategory is a foundation one; it has question_rules.json limits.foundation_questions min to
     max_per_role questions (plus extra_for_producers for producers), at least one consumer and one producer question without
     producer details. Both: real suggested action numbers, distinct question texts, and a question
-    needing producer details has roles ["producer"] only. Whether a question reveals practice is the evaluator's job.
-    A subcategory a person decided in the review sheet is not overwritten unless --replace-human."""
+    needing producer details has roles ["producer"] only. Whether a question reveals practice is the evaluator's job."""
     if not isinstance(data, dict) or not data:
         return ["the file must be a non-empty JSON object keyed by subcategory id"]
     errors = []
@@ -159,8 +157,6 @@ def validate_questions(data, bank: str, inp: dict, ctx: dict) -> list[str]:
         if not isinstance(entry, dict) or entry.get("status") not in ("pass", "needs_human_review"):
             errors.append(f"{sid}: status must be 'pass' or 'needs_human_review'")
             continue
-        if entry.get("turns") not in (1, 2):
-            errors.append(f"{sid}: turns must be 1 or 2")
         reasons = entry.get("reasons", {})
         if entry["status"] == "needs_human_review" and not (
                 isinstance(reasons, dict) and reasons and all(str(r).strip() for r in reasons.values())):
@@ -195,16 +191,6 @@ def validate_questions(data, bank: str, inp: dict, ctx: dict) -> list[str]:
                 if not any(role in q["roles"] and not q["producer_flags"] for q in qs):
                     errors.append(f"{sid}: no {role} question without producer flags (every {role} is scored on it)")
     return errors
-
-
-def human_decided(data, args) -> list[str]:
-    """A subcategory a person decided in the review sheet is not overwritten by agent output unless --replace-human."""
-    path = ai_bank_path(args.bank, AI_BANKS)
-    if not isinstance(data, dict) or not path.is_file() or getattr(args, "replace_human", False):
-        return []
-    bank = load_json(path)["subcategories"]
-    return [f"{sid}: decided by a person in the review sheet; leave it out of the batch, or pass --replace-human if the "
-            "person agreed to regenerate it" for sid in data if bank.get(sid, {}).get("decided_by") == "human"]
 
 
 def review_view(bank: str, entry: dict, sid: str, ctx: dict) -> dict:
@@ -295,7 +281,7 @@ def questions_from_sheet(bank: str, lines: list[dict], doc: dict, inp: dict) -> 
             qs.append(q)
         parts = reason_from_lines(sub_lines)
         status = "needs_human_review" if parts else "pass"
-        data[sid] = {"status": status, "turns": old["turns"], "questions": qs, **({"reasons": parts} if parts else {})}
+        data[sid] = {"status": status, "questions": qs, **({"reasons": parts} if parts else {})}
         old_parts = old.get("review_reasons", {}) if old["status"] != "pass" else {}
         if qs != old["questions"] or status != old["status"] or (old_parts and parts != old_parts):
             changed.append(sid)
@@ -316,99 +302,6 @@ def questions_from_sheet(bank: str, lines: list[dict], doc: dict, inp: dict) -> 
     return new, [], len(changed)
 
 
-def words_match(quote, text: str) -> bool:
-    """True if quote is the start of text (at least three words, ignoring case and punctuation)."""
-    norm = lambda s: re.findall(r"[a-z0-9]+", str(s).lower())   # noqa: E731
-    q = norm(quote or "")
-    return len(q) >= 3 and norm(text)[:len(q)] == q
-
-
-QUESTION_CHECKS = [str(n) for n in range(1, 10)]   # prompts/ai_rmf_question_evaluator.md, checks 1-9
-TURN_TWO_RECHECKS = {"6", "7"}   # an unchanged question that passed turn 1 may newly fail only these (a rewrite clashes)
-
-
-def verdict_failures(gen: dict, verdicts, name: str,
-                     checks_wanted: list[str] = QUESTION_CHECKS) -> dict[tuple[str, int], list[tuple[str, str]]]:
-    """{(subcategory, question number): [(check, reason), ...]} of the failures in an evaluator verdict file, which must
-    hold a verdict on every check (checks_wanted) for every question of `gen`, quoting the start of that question and of no other
-    (`starts_with`), and a
-    `complete` verdict per subcategory (number 0)."""
-    if not isinstance(verdicts, list):
-        sys.exit(f"[record_bank] ERROR: {name} must be a JSON list of verdicts")
-    want = {(sid, n) for sid, v in gen.items() for n in range(len(v["questions"]) + 1)}
-    got, problems = {}, []
-    for v in verdicts:
-        key = (v.get("subcategory_id"), v.get("question_number")) if isinstance(v, dict) else None
-        if key not in want or key in got:
-            problems.append(f"unexpected or repeated verdict {key}")
-            continue
-        keys = ["complete"] if key[1] == 0 else checks_wanted
-        checks, reasons = v.get("checks"), v.get("reasons") or {}
-        starts = [n for n, q in enumerate(gen[key[0]]["questions"], 1)
-                  if words_match(v.get("starts_with"), q["question_text"])]
-        if key[1] and starts != [key[1]]:
-            problems.append(f"{key}: starts_with {v.get('starts_with')!r} must be the start of question {key[1]} and of no "
-                            f"other (matches {starts})")
-            continue
-        if not isinstance(checks, dict) or sorted(checks) != sorted(keys) or \
-                not set(checks.values()) <= {"pass", "fail", "n/a"}:
-            problems.append(f"{key}: checks must be exactly {keys}, each pass, fail or n/a")
-            continue
-        fails = [c for c in keys if checks[c] == "fail"]
-        if not all(str(reasons.get(c, "")).strip() for c in fails):
-            problems.append(f"{key}: every failed check needs a reason")
-            continue
-        got[key] = [(c, str(reasons[c]).strip()) for c in fails]
-    problems += [f"no verdict for {k}" for k in sorted(want - set(got), key=str)]
-    if problems:
-        sys.exit(f"[record_bank] ERROR: {name}:\n  - " + "\n  - ".join(problems))
-    return {k: f for k, f in got.items() if f}
-
-
-def assemble(gen1: Path, eval1: Path, gen2: Path | None, eval2: Path | None, out: Path,
-             checks: list[str] = QUESTION_CHECKS, rechecks: set[str] = TURN_TWO_RECHECKS) -> str:
-    """The file `questions` (or `external`) records, from generator output and evaluator verdicts. No judgement: a
-    subcategory passes iff the last evaluation fails nothing in it.
-
-    An evaluator file must hold a verdict on every check (AI RMF: 1-9; External AI: ai_external.EXTERNAL_CHECKS) for
-    every question and a `complete` verdict per subcategory. A second-round file may fail a question that is unchanged
-    and passed round 1 only on the `rechecks` (AI RMF: 6 and 7). A revision (gen2) replaces the subcategories it
-    covers."""
-    g1 = load_json(gen1)
-    if not isinstance(g1, dict):
-        sys.exit("[record_bank] ERROR: generator output has the wrong JSON type")
-    if bool(gen2) != bool(eval2):
-        sys.exit("[record_bank] ERROR: --gen2 and --eval2 go together")
-    f1 = verdict_failures(g1, load_json(eval1), "turn 1 verdicts", checks)
-    final, last_fail, turns = {sid: v["questions"] for sid, v in g1.items()}, f1, {sid: 1 for sid in g1}
-    if gen2:
-        g2 = load_json(gen2)
-        if not isinstance(g2, dict) or set(g2) - set(final):
-            sys.exit("[record_bank] ERROR: revision output must be an object of turn 1 subcategories")
-        f2 = verdict_failures(g2, load_json(eval2), "turn 2 verdicts", checks)
-        flipped = [f"{sid} Q{n} check {c}" for (sid, n), fails in f2.items() if n
-                   and g2[sid]["questions"][n - 1] in g1[sid]["questions"]
-                   and (sid, g1[sid]["questions"].index(g2[sid]["questions"][n - 1]) + 1) not in f1
-                   for c, _ in fails if c not in rechecks]
-        if flipped:
-            sys.exit("[record_bank] ERROR: turn 2 verdicts fail questions that are unchanged and passed turn 1 (only "
-                     f"checks {sorted(rechecks)} may change): {', '.join(flipped)}")
-        for sid, v in g2.items():
-            final[sid], turns[sid] = v["questions"], 2
-        last_fail = {k: f for k, f in f1.items() if k[0] not in g2} | f2
-    failing: dict[str, dict[str, str]] = {}   # subcategory -> {question number ("0": the whole subcategory): reason}
-    for (sid, n), fails in sorted(last_fail.items(), key=lambda kv: (kv[0][0], kv[0][1])):
-        failing.setdefault(sid, {})[str(n)] = "; ".join(r if c == "complete" else f"check {c}: {r}" for c, r in fails)
-    result = {}
-    for sid in final:
-        entry = {"status": "needs_human_review" if sid in failing else "pass", "turns": turns[sid], "questions": final[sid]}
-        if sid in failing:
-            entry["reasons"] = failing[sid]
-        result[sid] = entry
-    out.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
-    return f"{len(result)} subcategories: {len(result) - len(failing)} pass, {len(failing)} need human review → {out.name}"
-
-
 def stored_bank_problems(bank: str, inp: dict) -> list[str]:
     """The committed bank re-checked with validate_questions against the current mapping and rules (regression check:
     the stored agent and person decisions must still pass the checks they passed when recorded). Writes nothing."""
@@ -416,7 +309,7 @@ def stored_bank_problems(bank: str, inp: dict) -> list[str]:
     if not path.is_file():
         return [f"{bank} bank: missing"]
     doc = load_json(path)
-    data = {sid: {"status": e["status"], "turns": e.get("turns", 1), "questions": e["questions"],
+    data = {sid: {"status": e["status"], "questions": e["questions"],
                   **({"reasons": e["review_reasons"]} if e.get("review_reasons") else {})}
             for sid, e in doc["subcategories"].items()}
     return [f"{bank} bank: {p}" for p in validate_questions(data, bank, inp, question_context(inp))]
@@ -444,54 +337,13 @@ def without_empty_needs(q: dict) -> dict:
     return {k: v for k, v in q.items() if not (k == "needs_areas" and not v)}
 
 
-def store_questions(data: dict, args, inp: dict) -> tuple[Path, str]:
-    """Store checked questions in their bank (entries replaced per subcategory); returns (path, summary)."""
-    today = date.today().isoformat()
-    path = ai_bank_path(args.bank, AI_BANKS)
+def save_bank(bank: str, doc: dict, inp: dict) -> Path:
+    """Write a bank whose entries changed: subcategories in the AI RMF's order, built today from the Playbook as parsed."""
+    path = ai_bank_path(bank, AI_BANKS)
     AI_BANKS.mkdir(parents=True, exist_ok=True)
-    bank = load_json(path) if path.is_file() else {"bank": args.bank, "subcategories": {}}
-    ctx = question_context(inp)
-    for sid, entry in data.items():
-        bank["subcategories"][sid] = {
-            "status": entry["status"], "turns": entry["turns"],
-            **({"review_reasons": entry["reasons"]} if entry.get("reasons") else {}),
-            **(rows_record(ctx, sid) if args.bank == "areas" else {}),
-            "questions": [without_empty_needs(q) for q in entry["questions"]]}
-    bank["subcategories"] = {sid: bank["subcategories"][sid] for sid in inp["subs"] if sid in bank["subcategories"]}
-    bank.pop("description", None)
-    bank.update({"built_on": today,
-                 "playbook_sha256_16": inp["core"]["source_sha256_16"]})
-    bank.pop("summary", None)
-    path.write_text(json.dumps(bank, indent=2, ensure_ascii=False), encoding="utf-8")
-    review = sum(1 for e in bank["subcategories"].values() if e["status"] != "pass")
-    questions = sum(len(e["questions"]) for e in bank["subcategories"].values())
-    return path, (f"{args.bank} bank: recorded {len(data)} subcategories; bank has "
-                  f"{len(bank['subcategories']) - review} passed, {review} needing human review, {questions} questions")
-
-
-# ── Your approval of the pilot ──────────────────────────────────────────────
-
-def pilot_status(pilot_file: Path | None = None) -> tuple[bool, str]:
-    """(current?, text) for the `pilot` stage: accepted, and the generator and evaluator prompts unchanged since."""
-    pilot_file = pilot_file or AI_PILOT
-    pilot = json.loads(pilot_file.read_text(encoding="utf-8")) if pilot_file.is_file() else None
-    if pilot is None:
-        return False, "missing (run /build-ai-bank and review the pilot)"
-    same = pilot["prompts"] == {p: audit.sha(REPO_ROOT / p) for p in AI_PROMPTS["questions"]}
-    return same, (f"accepted {pilot['accepted_on']}" if same
-                  else "stale (generator or evaluator prompt changed since the pilot was accepted)")
-
-
-def accept_pilot(note: str | None) -> str:
-    """Record that the user accepted the pilot. Needs at least one recorded subcategory in each bank."""
-    recorded = {}
-    for bank in AI_QUESTION_BANKS:
-        path = ai_bank_path(bank, AI_BANKS)
-        recorded[bank] = len(load_json(path)["subcategories"]) if path.is_file() else 0
-    if not all(recorded.values()):
-        sys.exit(f"[record_bank] ERROR: run the pilot first; recorded subcategories per bank: {recorded}")
-    prompts = AI_PROMPTS["questions"]
-    AI_PILOT.write_text(json.dumps({
-        "accepted_on": date.today().isoformat(), "note": note, "recorded": recorded,
-        "prompts": {p: audit.sha(REPO_ROOT / p) for p in prompts}}, indent=2, ensure_ascii=False), encoding="utf-8")
-    return f"pilot accepted ({recorded}); the generator and evaluator prompts are now locked to this acceptance"
+    doc["subcategories"] = {sid: doc["subcategories"][sid] for sid in inp["subs"] if sid in doc["subcategories"]}
+    doc.pop("description", None)
+    doc.pop("summary", None)
+    doc.update({"built_on": date.today().isoformat(), "playbook_sha256_16": inp["core"]["source_sha256_16"]})
+    path.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
+    return path

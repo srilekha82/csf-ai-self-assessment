@@ -35,7 +35,7 @@ set schedule."). Not applicable: Included No, the Note as the Rationale, the res
 (GOVERN 1.3 + 4.2) gives both outcomes the same values, and each one's Notes name the other.
 
 ## Priority and target
-One method for CSF and AI RMF rows (`scripts/priority.py`; decided by the user 2026-12-16 to 18). The questionnaire
+One method for CSF and AI RMF rows (`scripts/priority.py`). The questionnaire
 asks no impact: the priority comes from the intake, the AI usage sheet and fixed data about each category.
 
 1. **The worst case**, per impact (data, operations, people, assets), 1 to 4, from the intake answers
@@ -73,7 +73,7 @@ how soon to get there.
 others' essential services rely on it), every Medium or higher CSF outcome aims for at least 3, done with records; its
 priority does not change, and the Notes say why ("Aims for at least level 3 (done with records) because: ...").
 CSF only (`frameworks`): the obligations behind it are mature for security, not yet for AI governance, so AI RMF rows
-keep their target from priority (a High AI RMF row still aims for 3; decided by the user 2026-12-18).
+keep their target from priority (a High AI RMF row still aims for 3).
 Target Policies (CSF) and the first line of Target State (AI RMF) are what that level requires (`target_levels`).
 The roadmap orders by priority, then by gap.
 

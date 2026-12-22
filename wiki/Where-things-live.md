@@ -39,12 +39,12 @@ lines); this page says where to look.
 | `common/report_pages.json` | Report pages: phase labels, top gaps, dominance, list lengths, detail columns, the page wording |
 | `common/dependencies.json` | The accepted dependency tree the roadmap reads ([Roadmap dependencies](Roadmap-dependencies.md)) |
 | `common/authoring/dependencies.xlsx`, `dependencies_draft.json` | The drafted tree, only while a review is open (removed on accept) |
-| `common/dependency_build/` | `judgement_log/` (each draft as handed in, each accept; write-once) and `audit.jsonl`; `work/` (the drafter's input, built from the core JSON) is temporary |
-| `common/scoring_build/`, `common/authoring/review_category_profiles.xlsx`, `review_exposure_rules.xlsx` | The category profiles and exposure rules harnesses: `judgement_log/` (write-once), `review/` (drafts waiting for you), `work/` (temporary); and their review sheets ([Harnesses](Harnesses.md)) |
+| `common/dependency_build/` | `judgement_log/` (the latest draft of each framework as handed in, and the accepted tree) and `audit.jsonl`; `work/` (the drafter's input, built from the core JSON) is temporary |
+| `common/scoring_build/`, `common/authoring/review_category_profiles.xlsx`, `review_exposure_rules.xlsx` | The category profiles and exposure rules harnesses: `judgement_log/` (the latest records), `review/` (drafts waiting for you), `work/` (temporary); and their review sheets ([Harnesses](Harnesses.md)) |
 | `common/run_steps.json` | `run.py`: the client steps in order, the files each makes and reads, and its wording ([Running a client](Running-a-client.md#with-runpy)) |
 | `common/report_style.json` | Colours, fills and fonts of the profiles and the report pages |
 | `harnesses/` | The agent harnesses: `common.json` (what all share: verdicts, decisions, the review sheet, wordings) and one file per harness (its module, prompts, checks, batch size, folders, eval set and gate) ([Harnesses](Harnesses.md)) |
-| `evals/<harness>/` | Each harness's eval set (`cases.json`) and its eval runs (`results/`, write-once); generic content only ([Harnesses](Harnesses.md#eval-sets)) |
+| `evals/<harness>/` | Each harness's eval set (`cases.json`) and its latest eval result (`results/`); generic content only ([Harnesses](Harnesses.md#eval-sets)) |
 | `common/prefill_rules.json` | Stage 2 prefill: the SoA template's columns and how other SoAs (Excel, CSV, Word) are read; what lands on a CSF row from the SoA, and the shading |
 
 **CSF** (`data/csf/`)
@@ -77,7 +77,7 @@ lines); this page says where to look.
 | `scope_rules.json` | Which areas and roles a client gets |
 | `questionnaire_rows.json` | How the AI RMF and External AI sheets lay out the bank questions (AI RMF rows: the [rows harness](Harnesses.md#the-questionnaire-rows-harness)) |
 | `banks/` | The foundation, areas and External AI banks (review copies in `authoring/`) |
-| `bank_build/` | Acceptances (`mapping_accepted.json`, `pilot_accepted.json`), `judgement_log/` and `review/` (harness drafts waiting for a person); `work/` is temporary |
+| `bank_build/` | Acceptances (`mapping_accepted.json`), `judgement_log/` and `review/` (harness drafts waiting for a person); `work/` is temporary |
 
 ## A run folder
 `runs/<Org>_<date>/`: the intake files, the scope and draft files, the rows, copies of the banks used, the workbook

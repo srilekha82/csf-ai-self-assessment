@@ -43,7 +43,7 @@ class ExternalBank(unittest.TestCase):
         f.write_text(json.dumps(data), encoding="utf-8")
         a = argparse.Namespace(file=str(f), model="test-model", session=None, replace_human=replace_human)
         try:
-            R.record_ai("external", a)
+            R.record_external(a)
             return 0
         except SystemExit as e:
             return e.code
@@ -146,11 +146,9 @@ class ExternalBank(unittest.TestCase):
             (self.tmp / name).write_text(json.dumps(d), encoding="utf-8")
             return self.tmp / name
         out, gen1 = self.tmp / "record.json", w("g1.json", g1)
-        with self.assertRaises(SystemExit):                                  # the AI RMF evaluator's nine checks
-            R.assemble(gen1, w("e9.json", verdicts([str(n) for n in range(1, 10)])), None, None, out,
-                       checks=X.EXTERNAL_CHECKS, rechecks=X.EXTERNAL_TURN_TWO_RECHECKS)
-        R.assemble(gen1, w("e6.json", verdicts(X.EXTERNAL_CHECKS)), None, None, out,
-                   checks=X.EXTERNAL_CHECKS, rechecks=X.EXTERNAL_TURN_TWO_RECHECKS)
+        with self.assertRaises(SystemExit):                                  # nine checks: not this evaluator's
+            R.assemble(gen1, w("e9.json", verdicts([str(n) for n in range(1, 10)])), None, None, out)
+        R.assemble(gen1, w("e6.json", verdicts(X.EXTERNAL_CHECKS)), None, None, out)
         self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["PR.AA-05"]["status"], "pass")
         self.assertEqual(self.record(json.loads(out.read_text(encoding="utf-8"))), 0)
 
@@ -188,7 +186,7 @@ class ExternalBank(unittest.TestCase):
         self.assertEqual(self.record({"GV.OC-04": self.entry(Q)}), 0)
         self.assertEqual(X.stored_bank_problems(), [])
         P.AI_WORK = self.tmp / "work"
-        item = json.loads(P.prepare_external(self.inp, ["GV.OC-04"], False, False).read_text(encoding="utf-8"))["items"][0]
+        item = json.loads(P.prepare_external(["GV.OC-04"], False, False).read_text(encoding="utf-8"))["items"][0]
         self.assertEqual(item["threat"], threat)
         self.assertTrue(item["implementation_examples"])                     # NIST's evidence line
 
@@ -216,7 +214,7 @@ class ExternalBank(unittest.TestCase):
     def test_writer_input(self):
         P.AI_WORK = self.tmp / "work"
         self.assertEqual(self.record({"PR.AA-05": self.entry(Q)}), 0)
-        out = P.prepare_external(self.inp, [], missing_only=True, everything=False)
+        out = P.prepare_external([], missing_only=True, everything=False)
         doc = json.loads(out.read_text(encoding="utf-8"))
         self.assertEqual([i["subcategory_id"] for i in doc["items"]], ["DE.AE-02"])   # only the one without questions
         item = doc["items"][0]
@@ -225,7 +223,7 @@ class ExternalBank(unittest.TestCase):
         self.assertEqual(set(item), {"subcategory_id", "outcome", "implementation_examples", "threat", "impact"})
         self.assertEqual(doc["questions_per_subcategory"], {"min": 1, "max": 2})
         with self.assertRaises(SystemExit):
-            P.prepare_external(self.inp, ["GV.OC-01"], False, False)
+            P.prepare_external(["GV.OC-01"], False, False)
 
 
 if __name__ == "__main__":

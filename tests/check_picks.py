@@ -268,7 +268,7 @@ class Picks(unittest.TestCase):
                 self.assertEqual(check_rows(run), [])
 
     def test_the_rows_per_client(self):
-        # the sheet sizes the user reviewed (round 3, 2026-12-04; + GOVERN 1.2 for no AI and unsure, 2026-12-07): AI RMF rows per typical client; CSF 106 and
+        # the sheet sizes the user reviewed : AI RMF rows per typical client; CSF 106 and
         # External AI 12 for everyone. A change here is a change to the client's questionnaire: review it.
         want = {"no_cert_no_ai": 13, "iso_unsure_ai": 29, "pci_ai_user": 62, "iso_pci_builder": 68, "iso_ai_both": 67}
         got = {n: len(load(r / "ai_rows.json")) for n, r in self.runs.items()}

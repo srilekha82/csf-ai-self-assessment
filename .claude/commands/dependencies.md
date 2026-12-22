@@ -25,7 +25,7 @@ Tools: Bash, Read, Write, Agent. Working directory: repo root. Say little: the s
        --evaluation data/common/dependency_build/work/eval_<f>.json \
        --model <drafter model id> --session "evaluator=<model id>"
    ```
-   It rejects the whole file on any problem; otherwise it keeps a write-once judgement record, writes the draft and exports the review sheet. If it refuses to overwrite the sheet, ask the user whether the
+   It rejects the whole file on any problem; otherwise it keeps a judgement record, writes the draft and exports the review sheet. If it refuses to overwrite the sheet, ask the user whether the
    sheet is finished, import it, then record again.
 
 Then **stop**. Show the summary line (links, missing, for review), the links per level, strength and basis, and point

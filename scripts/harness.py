@@ -9,14 +9,15 @@ Why:       every harness follows the same steps, so the steps live here once, in
 Called by: /harness, /harness-eval (maintenance only; never in a client run)
 Input:     data/harnesses/ (common.json and one file per harness), each harness's module (its hooks), the agents' files
 Output:    the harness's store (through its module), review/<harness>.json and its review sheet, judgement_log/ records,
-           data/evals/<harness>/ (the eval set and the results of each eval run)
+           data/evals/<harness>/ (the eval set and the latest eval result: full.json, and quick.json when it is newer)
 
 Usage: .venv/bin/python ./scripts/harness.py <command> <harness> [options]
   start <h> --tag T (--ids ID ... | --missing | --all | --redraft) --drafter-model M --evaluator-model M [--replace-human]
                        prepares the drafter's input in work/<h>/<T>/
   start <h> --tag T --eval [--quick] [--batch-size N] --evaluator-model M
                        an eval run: the evaluator judges the eval set's cases (it is not told which are planted);
-                       --quick: only the harness's quick subset (eval_quick), for tuning a prompt
+                       --quick: only the harness's quick subset (eval_quick), for tuning a prompt; with
+                       `tuning_items` in its file, quick runs use only those items and full runs only the others
   start <h> --tag T --check [ID ...] --evaluator-model M
                        check only: the evaluator judges what is stored (all items, or the ids), no drafter; what it
                        fails waits in the review sheet as stored (pass or redraft); nothing stored changes
@@ -42,7 +43,7 @@ verdict fails nothing) → record: the passing items are stored through the modu
 in review/<h>.json for you, and the review sheet is exported. An item a person decided is never overwritten unless the
 run was started with --replace-human. A harness with `always_review` stores nothing by itself: a draft that passes waits
 for you too, with the evaluator's verdict as advice (one that passes and changes nothing is dropped), so its runs need
-no --replace-human. The record goes through audit.record_agent_output (one write-once record).
+no --replace-human. The record goes through audit.record_agent_output, which keeps the latest record of each harness.
 Every agent step is split into parts of the harness's batch_size items, each part a separate agent with only its
 part's input (compact JSON); the script merges the parts. A harness with a rules file (prompts.rules) hands it to both
 agents with their input: the drafter writes by the same rules the evaluator checks against. A module with a `hints`
@@ -85,8 +86,9 @@ def load_registry() -> dict:
 REGISTRY = load_registry()
 # what only the drafter gets: the stored item (beside a planted copy it would show the evaluator what was changed) and
 # your note on a redraft (the evaluator judges the draft, not the instruction); for the mapping, the area's other
-# functions as stored (the evaluator gets them as drafted, in as_seen) and the rows you removed
-DRAFTER_ONLY = ("stored", "your_note", "previous_draft", "rest_of_area", "removed_by_person")
+# functions as stored (the evaluator gets them as drafted, in as_seen) and the rows you removed; for the questions, the
+# nearest questions elsewhere, picked with the stored ones (the evaluator gets those nearest to the draft, in as_seen)
+DRAFTER_ONLY = ("stored", "stored_by", "your_note", "previous_draft", "rest_of_area", "removed_by_person", "asked_elsewhere")
 TEXTS = REGISTRY["texts"]   # every wording this script writes
 
 
@@ -155,7 +157,7 @@ def start(h: Harness, args) -> None:
     if args.eval:
         if not h.cases_file().is_file():
             ev.fail(f"[harness] ERROR: no eval set at {rel(h.cases_file())}: run `eval-build {h.name}` first")
-        cases = load(h.cases_file())["cases"]
+        cases = eval_pool(h, load(h.cases_file())["cases"], bool(args.quick))
         if args.quick:
             cases = quick_cases(h, cases)
         batch = h.module.prepare(sorted({c["item"] for c in cases}))
@@ -318,13 +320,16 @@ def chunks(ids: list, size: int) -> list[list]:
     return [ids[i:i + size] for i in range(0, len(ids), size)]
 
 
-def eval_parts(items: dict, size: int) -> list[list]:
+def eval_parts(items: dict, size: int, apart: dict | None = None) -> list[list]:
     """An eval run's case ids in parts of at most size, with never two cases of one item in a part: an accepted item
-    beside its planted copy would give the mistake away. items: {case id: its item, or its module's eval_group}."""
+    beside its planted copy would give the mistake away. items: {case id: its item, or its module's eval_group}. apart:
+    {case id: the cases its input would give away} (the module's eval_apart): none of those in its part either."""
+    apart = apart or {}
+    clash = lambda a, b: (items[a] == items[b] or b in apart.get(a, ()) or a in apart.get(b, ()))  # noqa: E731
     most = max((list(items.values()).count(i) for i in items.values()), default=1)
     parts = [[] for _ in range(max(most, -(-len(items) // size)))]
-    for case, item in sorted(items.items(), key=lambda c: -list(items.values()).count(c[1])):   # the hardest to place first
-        free = [p for p in parts if len(p) < size and item not in {items[x] for x in p}]
+    for case, _ in sorted(items.items(), key=lambda c: -list(items.values()).count(c[1])):   # the hardest to place first
+        free = [p for p in parts if len(p) < size and not any(clash(case, x) for x in p)]
         if not free:
             parts.append([])
             free = parts[-1:]
@@ -414,7 +419,8 @@ def next_step(h: Harness, tag: str) -> None:
         draft = stage(h, d, state, f"gen{turn}", "drafter", state["drafter_model"], parts, check_draft)
         if draft is None:
             return
-        seen = h.module.views(batch, draft)
+        # beside the whole run's drafts: on turn 2 the items that passed turn 1 count as drafted, not as stored
+        seen = h.module.views(batch, {**load(d / "gen1.json"), **draft})
         items = {i: {**eval_item(h, batch["items"][i], draft[i], seen[i]),
                      **({"turn1_draft": load(d / "gen1.json")[i],
                          "turn1_failures": failures(load(d / "eval1.json"))[i]} if turn == 2 else {})}
@@ -617,8 +623,11 @@ def next_eval(h: Harness, d: Path, state: dict) -> None:
     evalin = load(d / "evalin.json")
     group = getattr(h.module, "eval_group", lambda item: item)   # items that would give each other's mistakes away
     item_of = {c["id"]: group(c["item"]) for c in load(h.cases_file())["cases"] if c["id"] in evalin["items"]}
+    given, raw = evalin["items"], {c["id"]: c["item"] for c in load(h.cases_file())["cases"]}
+    apart = {a: {b for b in item_of if h.module.eval_apart(given[a]["as_seen"], raw[b], given[b]["draft"])}
+             for a in item_of} if hasattr(h.module, "eval_apart") else {}
     parts = [{"context": evalin["context"], "checks": evalin["checks"], "items": {i: evalin["items"][i] for i in c}}
-             for c in eval_parts(item_of, state.get("batch_size") or h.cfg["batch_size"])]
+             for c in eval_parts(item_of, state.get("batch_size") or h.cfg["batch_size"], apart)]
     if stage(h, d, state, "eval1", "evaluator", state["evaluator_model"], parts,
              lambda inp, out: verdict_problems(h, inp, out)) is None:
         return
@@ -629,7 +638,9 @@ def next_eval(h: Harness, d: Path, state: dict) -> None:
                    "size": "quick" if state.get("quick") else "full",
                    "prompts": [{"path": p, "sha": audit.sha(config.REPO_ROOT / p)} for p in h.evaluator_prompts],
                    "cases_sha": state["cases_sha"]})
-    out = audit.write_once_record(h.evals / "results", "eval", result)
+    out = audit.latest_record(h.evals / "results", result["size"], result)
+    if result["size"] == "full":   # the quick runs that led to this full one are done with
+        (h.evals / "results" / "quick.json").unlink(missing_ok=True)
     audit.begin(h.log, f"harness_eval_{h.name}", {"tag": d.name}, actor="agent").finish(
         inputs=[h.cases_file()], outputs=[out], detail=result["summary"])
     shutil.rmtree(d)
@@ -669,6 +680,13 @@ def score(h: Harness, cases: list, verdicts: dict) -> dict:
             "summary": summary, "disagreements": [p for p in per_case if not p["agrees"]], "cases": per_case}
 
 
+def eval_pool(h: Harness, cases: list, quick: bool) -> list:
+    """A harness may keep items for tuning (`tuning_items` in its file): a quick run then uses only their cases and a
+    full run, the exam, only the others, so a prompt is never examined on what it was tuned on."""
+    tuning = set(h.cfg.get("tuning_items", []))
+    return [c for c in cases if (c["item"] in tuning) == quick] if tuning else cases
+
+
 def quick_cases(h: Harness, cases: list) -> list:
     """The quick subset (the harness's eval_quick): per planted kind its first planted_per_kind cases, and the first
     accepted and human cases, by id (an id says nothing of what a case is). For tuning a prompt; the full eval set
@@ -702,6 +720,28 @@ def pick_covering(kinds: dict, n: int) -> list[str]:
     return picked
 
 
+def made_cases(cfg: dict, gold: dict, covers, plant, refused) -> list[dict]:
+    """For a module whose planted mistakes are written per item in its file: accepted items that between them are every
+    kind (`accepted_always` first: items that look odd and are right), then copies of accepted items with one mistake
+    each. gold: {item: value} a person decided; plant(value, mistake) gives the copy, or None when the item has changed
+    and the mistake no longer fits; a copy the script refuses (refused(item, value)) is skipped."""
+    kinds = {i: covers(i, v) for i, v in gold.items()}
+    always = [i for i in cfg["accepted_always"] if i in gold]
+    held = {k for i in always for k in kinds[i]}
+    rest = {i: [k for k in ks if k not in held] for i, ks in kinds.items() if i not in always}
+    cases = [{"item": i, "value": gold[i], "expected": {"verdict": "pass", "checks": []}, "source": "accepted",
+              "note": "as accepted", "covers": kinds[i]}
+             for i in always + pick_covering(rest, max(0, cfg["eval_accepted"] - len(always)))]
+    for kind, p in cfg["planted"].items():
+        for made in p["cases"]:
+            value = plant(gold[made["item"]], made) if made["item"] in gold else None
+            if value and not refused(made["item"], value):
+                cases.append({"item": made["item"], "value": value,
+                              "expected": {"verdict": "fail", "checks": made.get("checks", p["checks"])},
+                              "source": "planted", "kind": kind, "note": f"{kind}: {made['note']}"})
+    return cases
+
+
 def untested_checks(cfg: dict, cases: list) -> list[str]:
     """The harness's checks no planted case tests. A data check fails on one the harness's file does not name in
     `untested_checks`, with why (tests/check_data.py)."""
@@ -729,6 +769,13 @@ def eval_build(h: Harness) -> None:
     stale = [c for c in kept if c["expected"]["verdict"] == "pass"
              and audit.json_sha(c["value"]) != audit.json_sha(h.module.current(c["item"])[0])]
     kept = [c for c in kept if c not in stale]
+    # a draft you sent back is judged against what it was written from (the module's `basis`): when that has changed
+    # since, or was never noted, the case can no longer be judged and is dropped
+    old_basis = []
+    if hasattr(h.module, "basis"):
+        old_basis = [c for c in kept if c["expected"]["verdict"] == "fail"
+                     and c.get("basis") != h.module.basis(c["item"], c["value"])]
+        kept = [c for c in kept if c not in old_basis]
     if hasattr(h.module, "covers"):
         for c in kept:
             c["covers"] = h.module.covers(c["item"], c["value"])
@@ -745,11 +792,15 @@ def eval_build(h: Harness) -> None:
     ev.finish(outputs=[h.cases_file()], detail=str(counts) + (f"; dropped, changed since passed: "
                                                              f"{', '.join(c['item'] for c in stale)}" if stale else ""))
     print(f"[harness] eval set {h.name}: {len(cases)} cases ({', '.join(f'{k} {v}' for k, v in counts.items())}; "
-          f"quick {len(quick_cases(h, cases))}) → {rel(h.cases_file())}")
+          f"quick {len(quick_cases(h, eval_pool(h, cases, True)))}, full {len(eval_pool(h, cases, False))}) → "
+          f"{rel(h.cases_file())}")
     if stale:
         print(f"[harness]   dropped your passes on items changed since (a later decision wins): "
               f"{', '.join(c['item'] for c in stale)}")
-    for line in coverage(h, cases):
+    if old_basis:
+        print(f"[harness]   dropped drafts you sent back, written from questions that have changed since: "
+              f"{', '.join(c['item'] for c in old_basis)}")
+    for line in coverage(h, eval_pool(h, cases, False)):
         print(f"[harness]   {line}")
 
 
@@ -856,6 +907,7 @@ def import_sheet(h: Harness) -> None:
             p = pending[i]
             new_cases.append({"item": i, "value": p["value"], "source": "human",
                               **({"covers": h.module.covers(i, p["value"])} if hasattr(h.module, "covers") else {}),
+                              **({"basis": h.module.basis(i, p["value"])} if hasattr(h.module, "basis") else {}),
                               "expected": {"verdict": "pass" if e["decision"] == "pass" else "fail", "checks": []},
                               "note": f"{e['decision']}: {e['note']}" if e["note"] else e["decision"]})
             if e["decision"] == "redraft":

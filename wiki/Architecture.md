@@ -69,7 +69,7 @@ Each is a rule in `DESIGN_RULES.md`; this is the one-line why.
    cheap and repeatable.
 3. **Agents return patches,** only what they changed; a script merges them.
 4. **One door for agent output:** a recording script checks the whole file and stores it only if all of it is valid,
-   with a write-once record of who decided what.
+   with a record of who decided what.
 5. **Every writer is checked by a second agent** in a fresh context; two turns at most; what still fails goes to a
    person, whose decisions are never overwritten.
 6. **Everything is audited** through one helper, `scripts/audit.py` ([Audit and traceability](Audit-and-traceability.md)).

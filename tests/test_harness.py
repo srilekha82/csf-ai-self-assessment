@@ -11,6 +11,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
@@ -201,7 +202,9 @@ class HarnessRun(unittest.TestCase):
         self.assertEqual((list(inp["items"]), inp["revise"]), (["MAP 1.1"], True))
         self.assertEqual(inp["items"]["MAP 1.1"]["turn1_failures"], {"6": "theme 2 reads as a fragment"})
         answer(s, lambda inp: {"MAP 1.1": good["MAP 1.1"]})
-        s = step(tag)
+        with mock.patch.object(R, "views", wraps=R.views) as views:
+            s = step(tag)
+        self.assertEqual(set(views.call_args.args[1]), {"GOVERN 1.1", "MAP 1.1"})   # the item that passed too, as drafted
         self.assertEqual(s["tasks"][0]["role"], "evaluator")
         answer(s, lambda inp: verdicts(inp["items"], {"MAP 1.1": {"6": "still a fragment"}}))
 
@@ -212,7 +215,7 @@ class HarnessRun(unittest.TestCase):
         self.assertEqual(self.stored()["GOVERN 1.1"]["decided_by"], "agent")
         self.assertEqual(self.stored()["MAP 1.1"]["decided_by"], "human")  # unchanged: still the person's
         self.assertFalse((config.AI_BUILD / "work" / "questionnaire_rows" / tag).exists())
-        self.assertTrue(list((config.AI_BUILD / "judgement_log").glob("*_questionnaire_rows.json")))
+        self.assertTrue(list((config.AI_BUILD / "judgement_log").glob("questionnaire_rows.json")))
 
         wb = openpyxl.load_workbook(config.AI_ROWS_REVIEW_XLSX)
         ws = wb["Review"]
@@ -235,6 +238,15 @@ class HarnessRun(unittest.TestCase):
         run("start", "questionnaire_rows", "--tag", "t2", "--redraft", "--drafter-model", "d", "--evaluator-model", "e")
         batch = json.loads((config.AI_BUILD / "work" / "questionnaire_rows" / "t2" / "batch.json").read_text())
         self.assertEqual(batch["items"]["MAP 1.1"]["your_note"], "join themes 2 and 3")
+
+        # the sent-back draft stays in the eval set while its bank questions are the same, and goes when they change
+        def sent_back():
+            run("eval-build", "questionnaire_rows")
+            cases = json.loads((config.EVALS / "questionnaire_rows" / "cases.json").read_text(encoding="utf-8"))["cases"]
+            return [c["item"] for c in cases if c["source"] == "human"]
+        self.assertEqual(sent_back(), ["MAP 1.1"])
+        with mock.patch.object(R, "basis", lambda item, value: "another bank"):
+            self.assertEqual(sent_back(), [])
 
     def test_a_part_still_wrong_after_its_attempts_stops_the_run(self):
         run("start", "questionnaire_rows", "--tag", "t", "--ids", "MAP 1.1", "--drafter-model", "d",
@@ -372,6 +384,14 @@ class HarnessRun(unittest.TestCase):
         shown = {i for t in s["tasks"] for i in json.loads(Path(t["inputs"][0]).read_text(encoding="utf-8"))["items"]}
         self.assertEqual(shown, {c["id"] for c in H.quick_cases(H.Harness("questionnaire_rows"), cases)})
 
+    def test_items_kept_for_tuning_are_never_in_the_exam(self):
+        h = H.Harness("questionnaire_rows")
+        cases = [{"id": f"c{n}", "item": i} for n, i in enumerate(("GOVERN 1.1", "MAP 1.1", "GOVERN 1.1"))]
+        self.assertEqual((H.eval_pool(h, cases, True), H.eval_pool(h, cases, False)), (cases, cases))   # none named
+        h.cfg = {**h.cfg, "tuning_items": ["MAP 1.1"]}
+        self.assertEqual([c["id"] for c in H.eval_pool(h, cases, True)], ["c1"])
+        self.assertEqual([c["id"] for c in H.eval_pool(h, cases, False)], ["c0", "c2"])
+
     def test_an_eval_run_is_scored_against_the_eval_set(self):
         R.CONFIG.update(eval_accepted=1, eval_planted_per_kind=1)
         run("eval-build", "questionnaire_rows")
@@ -391,7 +411,7 @@ class HarnessRun(unittest.TestCase):
         answer(s, lambda inp: verdicts(inp["items"], fail))
         s = step("ev")
         self.assertEqual(s["step"], "done")
-        result = json.loads(next((config.EVALS / "questionnaire_rows" / "results").glob("*_eval.json")).read_text())
+        result = json.loads(next((config.EVALS / "questionnaire_rows" / "results").glob("full.json")).read_text())
         n = len(planted)
         self.assertEqual(result["scores"]["caught"], 1.0)
         self.assertEqual(result["scores"]["right_check"], round((n - 1) / n, 3))

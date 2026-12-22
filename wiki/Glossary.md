@@ -25,13 +25,12 @@ The one place each term is defined. Other pages link here.
 | **Mapping row** | One AI area × one MAP, MEASURE or MANAGE subcategory: why it matters for the area. All rows: the mapping (`data/ai/mapping.json`). |
 | **Needs human review** | An item the evaluator still failed after the revision turn; kept and decided by a person in the review sheet. |
 | **needs_areas** | On a foundation question: the AI areas, any of which makes it relevant; asked only of organisations with one. |
-| **Pilot** | A first AI bank run on a few chosen subcategories, reviewed by a person. Accepting it approves the question prompts; changing them needs a new pilot. |
 | **Prefill** | Stage 2, before people fill the workbook: when the client shared its ISO 27001 SoA, a script puts its controls, owners and evidence in the blank Note, Who does it and Evidence cells of the CSF full and category rows, light blue (the evidence as documents on the Documents sheet, named by ID). People keep, change or replace each one; Status is never prefilled. See [Prefilling](Prefilling.md). |
 | **Profile spreadsheet (Stage 2)** | Built from the answered questionnaire, one for CSF and one for AI RMF (`templates/`), with maturity and priority. See [Scoring](Scoring.md). |
 | **Producer / consumer** | Consumer: uses AI built by others. Producer: builds or tunes its own model. On the sheet: user and builder. An organisation can be both. |
 | **Producer details** | For a builder: is the model built on an existing model, and is it given to others. Stored as `producer_flags`. |
 | **Question type** | Hidden, for the assessor, per CSF subcategory: `full_discovery` (nothing covered) or `confirmatory` (a certification held relates to it; its evidence may be enough; the client sees a ✓ line on the row). `gap` is defined but no state uses it. Every AI question is `full_discovery`. |
-| **Recording** | Checking an agent's whole output file, storing it only if all valid, and keeping a write-once record. |
+| **Recording** | Checking an agent's whole output file, storing it only if all valid, and keeping a record of the latest. |
 | **Required check** | A subcategory the rules say certain AI areas must map, e.g. an audit trail for every area (`mapping_rules.json` `required_checks`). |
 | **Review sheet** | A spreadsheet in `data/ai/authoring/` for checking or editing the AI areas, mapping, questions or threats. See [Review sheets](Review-sheets.md). |
 | **Run folder** | `runs/<Org>_<date>/`: everything one client run produced. Client data, never committed. |

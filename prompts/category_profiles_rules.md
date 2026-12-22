@@ -114,7 +114,6 @@ both answers are defensible. It is a note and never fails the item.
 - **MEASURE 2.11, bias:** `by_itself`, `continues_unseen`: ordinary monitoring and the people affected do not see bias,
   so nothing else catches it (P3, P7).
 - **MEASURE 2.2, people in tests:** impacts are people only: they are harmed directly if not protected (P2, P7).
-- **DE.CM and RS.MI list operations,** and their lines name `{operations}`. This replaces the design's table, which
-  left it out (P2).
+- **DE.CM and RS.MI list operations,** and their lines name `{operations}` (P2).
 - **Left as they are, though close to the line:** ID.RA-05 and ID.RA-06, PR.PS-01, PR.PS-02, PR.PS-04, DE.AE-03,
   DE.AE-04, RS.MA-02, RS.MI-01, MEASURE 2.6, MANAGE 2.4. The present answer is not a mistake (P7).

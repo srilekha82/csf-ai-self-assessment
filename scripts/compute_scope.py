@@ -5,7 +5,7 @@ or evidence only. Fixed rules, no agent.
 Why:       a certification already covers part of the CSF. The question type and confidence are hidden columns for
            the assessor (every subcategory is one row, whatever its type); they tell Stage 2 where the certification's
            evidence may be enough. This applies the policy in data/csf/scope_rules.json to each client's certifications.
-           The ISO 27001 SoA is not read here (decided by the user 2026-12-05): it is evidence, read in Stage 2.
+           The ISO 27001 SoA is not read here: it is evidence, read in Stage 2.
 Called by: /csf-questionnaire (step 2)
 Input:     <run_dir>/csf_intake_<org>.json (sector, certifications), the crosswalks, data/csf/scope_rules.json (the policy)
 Output:    <run_dir>/csf_scope.json: per subcategory the question type, why, the confidence and the related controls

@@ -1,138 +1,34 @@
 """
-Prepares the small input file each AI agent reads in the AI RMF bank build, so agents never read the PDFs
-or whole banks. It decides and stores nothing.
+Prepares the small input file the External AI question agents read, so agents never read whole banks. It decides and
+stores nothing. (The mapping's and the AI RMF questions' agents get their input from their harnesses, harness.py.)
 
-Why:       an agent given everything (PDFs, the whole mapping, whole banks) costs many tokens and wanders off its task.
-           Each agent gets one file with only what its step needs, so its judgement is focused, cheap and repeatable.
-Called by: /build-ai-bank (step 4 questions,
-           6 External AI)
-Input:     data/ai/ (AI RMF core, AI areas, mapping, rules, banks); External AI also data/csf/ (CSF outcomes and
-           NIST's implementation examples)
-Output:    data/ai/bank_build/work/batch_<bank>_<tag>.json or batch_external.json
+Why:       an agent given everything costs many tokens and wanders off its task. Each agent gets one file with only what
+           its step needs, so its judgement is focused, cheap and repeatable.
+Called by: /build-ai-bank (step 5, External AI)
+Input:     the External AI bank and its list of subcategories, data/csf/ (CSF outcomes and NIST's implementation examples)
+Output:    data/ai/bank_build/work/batch_external.json
 
-Usage: .venv/bin/python ./scripts/prepare_ai_bank.py batch <areas|foundation> (--ids ID ... | --function MAP | --all)
-                                                           [--missing] [--tag NAME]
-       .venv/bin/python ./scripts/prepare_ai_bank.py external (--ids ID ... | --missing | --all)
+Usage: .venv/bin/python ./scripts/prepare_ai_bank.py external (--ids ID ... | --missing | --all)
 
-  batch areas         -> data/ai/bank_build/work/batch_areas_<tag>.json, for the question generator and evaluator: per
-                         subcategory, its outcome, suggested actions and every AI area's mapping row on it (so areas
-                         can share a question). Needs the mapping approved as it is now.
-  batch foundation    -> data/ai/bank_build/work/batch_foundation_<tag>.json: the subcategories asked once per
-                         organisation (GOVERN and the other foundation subcategories).
-  --missing           only subcategories not yet in that bank.
-  external            -> data/ai/bank_build/work/batch_external.json, for the External AI question writer and
-                         evaluator: per CSF subcategory of the External AI bank, its outcome, NIST's implementation
-                         examples, and the threat and impact a person decided.
+  external            -> for the External AI question writer and evaluator: per CSF subcategory of the External AI bank,
+                         its outcome, NIST's implementation examples, and the threat and impact a person decided.
                          --missing: only subcategories with no questions yet.
 
-Terms (AI area, mapping row, foundation, impact, needs human review): see
-wiki/Glossary.md. The full model: wiki/AI-RMF-model.md.
+Terms (impact, needs human review): see wiki/Glossary.md.
 """
-
 import argparse
 import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import (AI_AREAS, AI_AREA_LABELS, AI_BANKS, AI_BUILD, AI_WORK, AI_WORK_FILES, AI_CORE, AI_FUNCTION_ORDER, AI_MAPPING,  # noqa: E402
-                     AI_MAPPING_RULES, AI_QUESTION_BANKS as QUESTION_BANKS, AI_QUESTION_RULES,
-                     AI_SCOPE_RULES, AI_BANK_EXTERNAL, AI_EXTERNAL_SUBCATEGORIES, AI_USAGE_RULES, CSF_CORE, QUESTIONNAIRE_LAYOUT,
-                     ai_bank_path)
-from ai_bank_common import area_roles, foundation_subcategories, load_inputs, load_json, rel, row_id  # noqa: E402
-from ai_mapping import mapping_status  # noqa: E402
-
+from config import (AI_BANK_EXTERNAL, AI_BUILD, AI_EXTERNAL_SUBCATEGORIES, AI_QUESTION_RULES, AI_WORK, AI_WORK_FILES,  # noqa: E402
+                    CSF_CORE)
+from ai_bank_common import rel  # noqa: E402
 import audit  # noqa: E402
 
 
-
-def trunc(text: str, n: int) -> str:
-    return text if len(text) <= n else text[:n - 1].rstrip() + "…"
-
-
-def area_items(inp: dict, chosen: list[str] | None) -> list[dict]:
-    """One item per subcategory that has mapping rows, with every area's row on it (so similar rows can share a question).
-    Area texts are left out of the rows; area_context() gives them once per batch."""
-    rows = {}
-    for area_id, entry in load_json(AI_MAPPING)["areas"].items():
-        for r in entry["rows"]:
-            rows.setdefault(r["subcategory"], []).append({
-                "row_id": row_id(area_id, r["subcategory"]), "area": area_id, "why": r["why"]})
-    return [{**sub_fields(inp["subs"][sid]), "rows": rows[sid]} for sid in inp["subs"]
-            if sid in rows and (chosen is None or sid in chosen)]
-
-
-def area_context(inp: dict, qrules: dict, items: list[dict]) -> dict:
-    """The areas the batch's rows name, each once."""
-    areas = {a["id"]: a for a in load_json(AI_AREAS)["ai_areas"]}
-    scope_rules = load_json(AI_SCOPE_RULES)
-    used = {r["area"] for i in items for r in i["rows"]}
-    return {
-        "areas": {a: {"name": areas[a]["name"], "applies_to": areas[a]["applies_to"],
-                      "roles_allowed": area_roles(areas[a], qrules, scope_rules), "scope": areas[a]["scope"]}
-                  for a in areas if a in used},
-    }
-
-
-def sub_fields(s: dict) -> dict:
-    return {k: s[k] for k in ("subcategory_id", "function", "outcome", "actions_preamble", "suggested_actions")}
-
-
-def prepare_batch(inp: dict, bank: str, ids: list[str], function: str | None, everything: bool, tag: str | None,
-                  missing_only: bool = False) -> Path:
-    """The generator / evaluator input for the area bank (mapping rows by subcategory) or the foundation bank."""
-    ok, status = mapping_status()
-    if not ok:
-        sys.exit(f"[prepare_ai_bank] ERROR: the mapping is not accepted as it is now: {status}")
-    qrules = load_json(AI_QUESTION_RULES)
-    foundation = foundation_subcategories(load_json(AI_MAPPING_RULES), inp)
-    if bank == "foundation":
-        pool = foundation
-    else:
-        items = area_items(inp, None)
-        pool = [i["subcategory_id"] for i in items]
-    if ids:
-        bad = [i for i in ids if i not in pool]
-        if bad:
-            sys.exit(f"[prepare_ai_bank] ERROR: not subcategories of the {bank} bank: {bad}")
-        chosen = ids
-    elif function:
-        chosen = [s for s in pool if inp["subs"][s]["function"] == function]
-    elif everything:
-        chosen = pool
-    else:
-        sys.exit("[prepare_ai_bank] ERROR: give --ids, --function or --all")
-    if missing_only:
-        bank_path = ai_bank_path(bank, AI_BANKS)
-        done = set(load_json(bank_path)["subcategories"]) if bank_path.is_file() else set()
-        chosen = [s for s in chosen if s not in done]
-    if not chosen:
-        sys.exit("[prepare_ai_bank] ERROR: no subcategories selected" + (" (all already recorded)" if missing_only else ""))
-    d, fq = qrules["definitions"], qrules["limits"]["foundation_questions"]
-    definitions = {"roles": d["roles"]["kinds"], "roles_note": d["roles"]["note"], "producer_flags": d["producer_flags"],
-                   "criticality_frame": d["criticality_frame"]["text"],
-                   "criticality_frame_optional": {"areas": d["criticality_frame"]["optional_areas"]}}
-    if bank == "foundation":
-        sheet = {**load_json(AI_USAGE_RULES), "sheet": QUESTIONNAIRE_LAYOUT["sheets"]["ai_usage"]}
-        doc = {"bank": bank, "definitions": definitions,
-               "questions_per_subcategory": {"min": fq["min"], "max": fq["max_per_role"],
-                                             "producer_only_extra": fq["extra_for_producers"]},
-               "ai_system_inventory": {k: sheet[k] for k in ("subcategory", "sheet")},
-               "ai_areas": [{**{k: a[k] for k in ("id", "name", "kind", "applies_to", "scope")},
-                             "client_label": load_json(AI_AREA_LABELS)["labels"][a["id"]]}
-                            for a in load_json(AI_AREAS)["ai_areas"]],
-               "items": [sub_fields(inp["subs"][s]) for s in chosen]}
-    else:
-        items = [i for i in items if i["subcategory_id"] in chosen]
-        doc = {"bank": bank, "definitions": definitions, **area_context(inp, qrules, items), "items": items}
-    name = tag or (function if function else "ids" if ids else "all")
-    out = AI_WORK / AI_WORK_FILES["batch"].format(bank=bank, tag=name)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
-    return out
-
-
-def prepare_external(inp: dict, ids: list[str], missing_only: bool, everything: bool) -> Path:
+def prepare_external(ids: list[str], missing_only: bool, everything: bool) -> Path:
     """The External AI question writer's and evaluator's input (ai_external.py has the bank and its rules)."""
     import ai_external as X
     bank, active, r = X.load_bank()["subcategories"], X.outcomes(), X.rules()
@@ -159,32 +55,18 @@ def prepare_external(inp: dict, ids: list[str], missing_only: bool, everything: 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["batch", "external"])
-    ap.add_argument("bank", nargs="?", choices=[*QUESTION_BANKS, "external"],
-                    help="batch: areas | foundation")
+    ap.add_argument("what", choices=["external"])
     ap.add_argument("--ids", nargs="*", default=[])
-    ap.add_argument("--function", choices=AI_FUNCTION_ORDER)
     ap.add_argument("--all", action="store_true")
-    ap.add_argument("--missing", action="store_true", help="only subcategories not yet recorded in the bank (external: "
-                    "with no questions yet)")
-    ap.add_argument("--tag")
+    ap.add_argument("--missing", action="store_true", help="only subcategories with no questions yet")
     args = ap.parse_args()
 
-    ev = audit.begin(audit.log_in(AI_BUILD), f"prepare_{args.what}",
-                     {"bank": args.bank, "ids": args.ids, "function": args.function, "all": args.all})
-    inp = load_inputs()
-    if args.what == "external":
-        out = prepare_external(inp, args.ids, args.missing, args.all)
-        n = len(json.loads(out.read_text(encoding="utf-8"))["items"])
-        ev.finish(inputs=[AI_BANK_EXTERNAL, CSF_CORE, AI_EXTERNAL_SUBCATEGORIES, AI_QUESTION_RULES], outputs=[out], detail=f"prepared {out.name}: {n}")
-        print(f"[prepare_ai_bank] wrote {rel(out)}: {n} CSF subcategories")
-        return
-    if not args.bank:
-        ev.fail("[prepare_ai_bank] ERROR: batch needs a bank (areas|foundation)")
-    out = prepare_batch(inp, args.bank, args.ids, args.function, args.all, args.tag, args.missing)
-    inputs = [AI_CORE, AI_MAPPING, AI_AREAS, AI_QUESTION_RULES, AI_USAGE_RULES]
-    print(f"[prepare_ai_bank] wrote {rel(out)} ({out.stat().st_size // 1024} KB)")
-    ev.finish(inputs=inputs, outputs=[out], detail=f"prepared {out.name}")
+    ev = audit.begin(audit.log_in(AI_BUILD), "prepare_external", {"ids": args.ids, "all": args.all})
+    out = prepare_external(args.ids, args.missing, args.all)
+    n = len(json.loads(out.read_text(encoding="utf-8"))["items"])
+    ev.finish(inputs=[AI_BANK_EXTERNAL, CSF_CORE, AI_EXTERNAL_SUBCATEGORIES, AI_QUESTION_RULES], outputs=[out],
+              detail=f"prepared {out.name}: {n}")
+    print(f"[prepare_ai_bank] wrote {rel(out)}: {n} CSF subcategories")
 
 
 if __name__ == "__main__":

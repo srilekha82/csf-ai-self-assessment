@@ -43,7 +43,7 @@ in `follow_up.md`: no AI usage listed; areas ticked in the intake with no usage 
 reads "list any you know of": it often cannot be listed, so an empty list there needs no fixing,
 `questionnaire_text.json` `usage.unapproved_areas`); a usage with no Area, an
 impact left blank (it sets no limit) or a typed value. These never stop scoring: the AI RMF priorities are only less
-exact until they are fixed (`answer_check.json` `usage`; decided by the user 2026-12-14).
+exact until they are fixed (`answer_check.json` `usage`).
 
 `follow_up.md` in the run folder has a section per team (the first team in Suggested team), each row's id and its
 problems, never the answers. When every Status is filled and valid, the checked workbook is saved as

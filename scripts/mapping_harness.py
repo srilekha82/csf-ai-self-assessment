@@ -286,21 +286,7 @@ def eval_cases() -> list[dict]:
     """The cases a script makes from the items a person decided: accepted ones that between them are every kind (the
     ones named in `accepted_always` first: rows that look odd and are right), and copies with one planted mistake each
     (written by hand per item in the config). A planted copy the script refuses, or that no longer fits, is skipped."""
-    from harness import pick_covering
+    from harness import made_cases
     gold = {i: current(i)[0] for i in all_ids() if current(i)[1] == "human"}
-    gold = {i: v for i, v in gold.items() if not validate({}, {i: v})}
-    kinds = {i: covers(i, v) for i, v in gold.items()}
-    always = [i for i in CONFIG["accepted_always"] if i in gold]
-    held = {k for i in always for k in kinds[i]}
-    rest = {i: [k for k in ks if k not in held] for i, ks in kinds.items() if i not in always}
-    cases = [{"item": i, "value": gold[i], "expected": {"verdict": "pass", "checks": []}, "source": "accepted",
-              "note": "as accepted", "covers": kinds[i]}
-             for i in always + pick_covering(rest, max(0, CONFIG["eval_accepted"] - len(always)))]
-    for kind, p in CONFIG["planted"].items():
-        for made in p["cases"]:
-            value = _planted(gold[made["item"]], made) if made["item"] in gold else None
-            if value and not validate({}, {made["item"]: value}):
-                cases.append({"item": made["item"], "value": value,
-                              "expected": {"verdict": "fail", "checks": made.get("checks", p["checks"])},
-                              "source": "planted", "kind": kind, "note": f"{kind}: {made['note']}"})
-    return cases
+    return made_cases(CONFIG, {i: v for i, v in gold.items() if not validate({}, {i: v})}, covers, _planted,
+                      lambda i, v: validate({}, {i: v}))

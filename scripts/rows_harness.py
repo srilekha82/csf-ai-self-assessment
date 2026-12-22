@@ -28,6 +28,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import audit  # noqa: E402
 from config import (AI_AREA_LABELS, AI_AREAS, AI_BANKS, AI_CORE, AI_QUESTION_BANKS, AI_QUESTION_RULES,  # noqa: E402
                     AI_QUESTIONNAIRE_ROWS, AI_SCOPE_RULES, HARNESSES, ai_bank_path)
 from ai_bank_common import core_subcategories  # noqa: E402
@@ -488,6 +489,13 @@ def _show_role(sid, spec, fn, p):
 MAKE = {"who_where": _who_where, "dangling": _dangling, "wrong_theme": _wrong_theme, "show_role": _show_role, "build_words": _build_words, "near_duplicate": _near_duplicate, "bundle": _bundle, "swap_from": _swap_from,
         "truncate": _truncate, "jargon": _jargon, "show_practice": _show_practice, "bad_drop": _bad_drop,
         "wrong_verb": _wrong_verb, "core_leans": _core_leans}
+
+
+def basis(item: str, value: dict) -> str:
+    """What a row is written from, as one short code: the bank questions of its subcategories. A sent-back draft in the
+    eval set names them by number, so it can only be judged while they are the same."""
+    bk = banks()
+    return audit.json_sha({s: bk[b][s]["questions"] for s in sorted(value) if (b := _bank_of(s, bk))})
 
 
 def covers(item: str, value: dict) -> list[str]:

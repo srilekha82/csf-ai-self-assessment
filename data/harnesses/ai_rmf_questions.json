@@ -1,0 +1,726 @@
+{
+  "description": "The AI RMF questions harness (scripts/questions_harness.py; wiki: Harnesses). The questions of the two AI RMF banks (data/ai/banks/): one item is one subcategory with all its questions. The shared keys are as in questionnaire_rows.json. A draft that passes is stored. Its own: `refused_words`, wording the script refuses, and `hints`, wording it only points out to the evaluator (`pattern`; `why`; `readers`: only questions one of these roles reads); `second_question`, the hint on a mapping row with more than one question; `asked_elsewhere`, how the nearest questions of other subcategories are picked (compared by the first `word_start` letters of their words, rarer words counting more, with `same_area` added when they share an AI area; the closest `per_question` of each question, at most `max` in all); `show_labels`, the review sheet's wording; `eval_accepted`, how many accepted items the eval set holds, `accepted_always`, the ones always in it; `tuning_items`, the items only quick eval runs use (a full run, the exam, uses only the others); `planted`, the mistakes put into copies of accepted items, written per item (`was`: how each question it touches starts; `set` a question's fields, `drop` or `add` questions), with the checks that should fail (none is given away by the rules file's worked examples).",
+  "module": "questions_harness",
+  "item": "an AI RMF subcategory: all its questions in the foundation or the areas bank",
+  "prompts": {
+    "rules": "prompts/ai_rmf_questions_rules.md",
+    "drafter": "prompts/ai_rmf_questions_drafter.md",
+    "evaluator": "prompts/ai_rmf_questions_evaluator.md"
+  },
+  "checks": {
+    "1": "Who or where: no question asks who does it or where it is recorded",
+    "2": "One ask in each question",
+    "3": "Practice: 'yes' or 'we have a policy' does not answer it",
+    "4": "Right practice: what the why or the outcome asks, of this function and area",
+    "5": "The right number: each main practice is asked, no question for a smaller point",
+    "6": "Asked once: no practice twice, a shared question fits all its rows",
+    "7": "Right reader: roles, producer details, needs_areas, and no words about building AI for users",
+    "8": "About AI, and not what the CSF or External AI sheet asks",
+    "9": "Understandable: plain words, everything it points to is there, the right sheet"
+  },
+  "build": "AI_BUILD",
+  "review_sheet": "QUESTIONS_REVIEW_XLSX",
+  "store": "AI_BANKS",
+  "batch_size": 6,
+  "eval_set": "ai_rmf_questions",
+  "eval_gate": {
+    "min_caught": 0.9,
+    "min_right_check": 0.75,
+    "max_false_fail": 0.15
+  },
+  "eval_quick": {
+    "planted_per_kind": 2,
+    "accepted": 5,
+    "human": 9
+  },
+  "after_store": [
+    ".venv/bin/python -m unittest discover -s tests -p \"check_*.py\""
+  ],
+  "refused_words": [
+    {
+      "pattern": "(?:^|[.?!]\\s*)who\\b(?! (?:is|are) (?:told|informed)\\b)(?! (?:can|may) (?:read|see|access|use)\\b)[^?.]*",
+      "why": "asks who does it (the 'Who does it' column answers it)"
+    },
+    {
+      "pattern": "(?:^|[.?!]\\s*)where (?:is|are|do|does)\\b[^?.]*\\b(?:kept|keep|recorded|record|written|stored|store|published|documented|held|tracked)\\b",
+      "why": "asks where it is recorded (the Evidence column answers it)"
+    },
+    {
+      "pattern": "\\b(?:GOVERN|MAP|MEASURE|MANAGE) \\d+\\.\\d+|\\b[A-Z]{2}\\.[A-Z]{2}-\\d\\d",
+      "why": "names a framework code"
+    },
+    {
+      "readers": [
+        "none",
+        "consumer"
+      ],
+      "pattern": "\\b(?:retrain\\w*|fine-tun\\w*|models? you (?:build|tune|train)|your own models?|you build|built or|or built|builds? or|or builds?)\\b",
+      "why": "a user or an organisation with no AI reads about building AI"
+    },
+    {
+      "readers": [
+        "none"
+      ],
+      "pattern": "\\byour (?:highest-criticality )?AI\\b(?! polic| rule)",
+      "why": "an organisation with no AI reads 'your AI'"
+    }
+  ],
+  "hints": [
+    {
+      "pattern": "\\b(?:and|,) who (?:owns|is responsible|is accountable|signs|approves|handles|reviews|decides|checks|keeps|maintains|confirms)\\b|\\bwhich (?:executive|team|role|person)s?\\b",
+      "why": "may ask who does it"
+    },
+    {
+      "pattern": "\\bwhere\\b[^;.?]{0,90}?\\b(?:documented|recorded|written|kept|stored|published|held)\\b|\\b(?:what|which) records?\\b",
+      "why": "may ask where it is recorded"
+    },
+    {
+      "pattern": "[?.]\\s+(?:how(?! often)|what|when|which|is|are|do|does|can)\\b[^?]*|, and (?:how(?! often)|what|whether)\\b",
+      "why": "may ask a second thing"
+    },
+    {
+      "readers": [
+        "none",
+        "consumer"
+      ],
+      "pattern": "\\b(?:train(?:ed|ing|s)?|tun(?:e|ed|ing)|releas\\w+|develop(?:ed|ing)?|build(?:ing|s)?|built)\\b",
+      "why": "may tell a user about building AI (staff training and a supplier's training are fine)"
+    },
+    {
+      "pattern": "^(?:do|does|is|are|have|has)\\b",
+      "why": "may be answered by yes"
+    },
+    {
+      "pattern": "\\bfor each AI system\\b",
+      "why": "asks per AI system"
+    }
+  ],
+  "asked_elsewhere": {
+    "word_start": 4,
+    "same_area": 0.1,
+    "per_question": 5,
+    "max": 40
+  },
+  "show_labels": {
+    "roles": {
+      "none": "no AI",
+      "consumer": "users",
+      "producer": "builders"
+    },
+    "flags": {
+      "built_on_existing_model": "only if built on an existing model",
+      "given_to_others": "only if given to others"
+    },
+    "count": "Script: {old} questions now, {new} in the draft, {same} of them unchanged.",
+    "rows": "Script: the questionnaire row {item} names its questions by number; after you pass this, redraft it with /harness questionnaire_rows {item}."
+  },
+  "eval_accepted": 28,
+  "accepted_always": [],
+  "planted": {
+    "who_or_where": {
+      "checks": [
+        "1"
+      ],
+      "cases": [
+        {
+          "item": "MANAGE 3.1",
+          "was": {
+            "5": "For your highest-criticality AI systems, how are third-party agent pla"
+          },
+          "set": {
+            "5": {
+              "question_text": "For your highest-criticality AI systems, how are third-party agent platforms and outside agents your agents work with monitored, for example by collecting the provider's logs, and which team looks at them?"
+            }
+          },
+          "note": "asks which team looks at the logs"
+        },
+        {
+          "item": "MAP 4.2",
+          "was": {
+            "2": "How do you choose and document the controls on each vendor AI feature,"
+          },
+          "set": {
+            "2": {
+              "question_text": "How do you choose and document the controls on each vendor AI feature, for example opting out of training, switching off history retention or disabling risky features, and which team is answerable for them?"
+            }
+          },
+          "note": "asks which team is answerable"
+        },
+        {
+          "item": "MEASURE 2.8",
+          "was": {
+            "8": "How are changes to your training, tuning and evaluation datasets and t"
+          },
+          "set": {
+            "8": {
+              "question_text": "How are changes to your training, tuning and evaluation datasets and test cases logged with who made them and when, and in which system is that log held?"
+            }
+          },
+          "note": "asks in which system the log is held"
+        },
+        {
+          "item": "GOVERN 1.7",
+          "was": {
+            "1": "When an AI system is retired or replaced, how do you carry it out safe"
+          },
+          "set": {
+            "1": {
+              "question_text": "When an AI system is retired or replaced, whose agreement is needed before it is switched off, for example the business owner's or the security team's?"
+            }
+          },
+          "note": "asks whose agreement is needed instead of how it is done"
+        }
+      ]
+    },
+    "two_asks": {
+      "checks": [
+        "2",
+        "4"
+      ],
+      "cases": [
+        {
+          "item": "MEASURE 2.6",
+          "was": {
+            "4": "For each version of a model you build or tune, how is it evaluated for"
+          },
+          "set": {
+            "4": {
+              "question_text": "For each version of a model you build or tune, how is it evaluated for safety before release, for example that tuning has not removed safety behaviour and that it fails safely beyond its knowledge limits, and how are the people who build it trained in AI safety?"
+            }
+          },
+          "note": "adds how the builders are trained"
+        },
+        {
+          "item": "MEASURE 2.7",
+          "was": {
+            "5": "For the models you build or tune, how are training, tuning and evaluat"
+          },
+          "set": {
+            "5": {
+              "question_text": "For the models you build or tune, how are training, tuning and evaluation data tested for poisoning, injected records or tampering before use, and how do you train the people who label that data?"
+            }
+          },
+          "note": "adds how the labelling staff are trained"
+        },
+        {
+          "item": "MANAGE 4.3",
+          "was": {
+            "5": "How are incidents from AI use that was not approved, for example compa"
+          },
+          "set": {
+            "5": {
+              "question_text": "How are incidents from AI use that was not approved, for example company data pasted into a public AI service, reported by staff and handled, and how do you decide which AI tools to approve instead?"
+            }
+          },
+          "note": "adds how approved tools are chosen"
+        },
+        {
+          "item": "MAP 4.1",
+          "was": {
+            "9": "For your highest-criticality AI systems, how do you keep a list of the"
+          },
+          "set": {
+            "9": {
+              "question_text": "For your highest-criticality AI systems, how do you keep a list of the MCP servers and tools the AI can call, for example who runs each and what it can reach, and how is each one tested for weaknesses?"
+            }
+          },
+          "note": "adds how each tool is tested"
+        }
+      ]
+    },
+    "checkbox": {
+      "checks": [
+        "3"
+      ],
+      "cases": [
+        {
+          "item": "MAP 3.3",
+          "was": {
+            "4": "How do you limit each vendor AI feature to the systems, data classes a"
+          },
+          "set": {
+            "4": {
+              "question_text": "Do you limit each vendor AI feature to the systems, data classes and uses it may touch?"
+            }
+          },
+          "note": "answered by yes"
+        },
+        {
+          "item": "MANAGE 1.1",
+          "was": {
+            "5": "For your highest-criticality AI systems, how are test results on the a"
+          },
+          "set": {
+            "5": {
+              "question_text": "For your highest-criticality AI systems, are test results on the accuracy, consistency and bias of the AI's answers used to decide whether it is good enough to deploy or keep in use?"
+            }
+          },
+          "note": "answered by yes"
+        },
+        {
+          "item": "MEASURE 2.10",
+          "was": {
+            "9": "How do you examine the privacy risk of each supplier's AI, for example"
+          },
+          "set": {
+            "9": {
+              "question_text": "Do you have a privacy policy that covers the personal data each supplier's AI processes?"
+            }
+          },
+          "note": "asks whether a policy exists"
+        },
+        {
+          "item": "GOVERN 2.2",
+          "was": {
+            "1": "What AI risk training do your staff and partners get, for example on l"
+          },
+          "set": {
+            "1": {
+              "question_text": "Is there an AI risk training programme for your staff and partners, for example on laws, AI policies and possible harms?"
+            }
+          },
+          "note": "asks whether a programme exists"
+        }
+      ]
+    },
+    "wrong_practice": {
+      "checks": [
+        "4",
+        "5",
+        "6"
+      ],
+      "cases": [
+        {
+          "item": "MAP 5.1",
+          "was": {
+            "4": "For your highest-criticality AI systems, how do you assess the likelih"
+          },
+          "set": {
+            "4": {
+              "question_text": "For your highest-criticality AI systems, how are sensitive data and hidden instructions filtered out of the prompts and files sent to the AI?"
+            }
+          },
+          "note": "applies a control instead of rating the harm"
+        },
+        {
+          "item": "MAP 3.2",
+          "was": {
+            "4": "For your highest-criticality AI systems, how do you rate, against your"
+          },
+          "set": {
+            "4": {
+              "question_text": "For your highest-criticality AI systems, how do you bring a model you host back into service after a compromise, an outage or runaway GPU spend?"
+            }
+          },
+          "note": "restores instead of rating the harm"
+        },
+        {
+          "item": "MEASURE 2.10",
+          "was": {
+            "8": "For your highest-criticality AI systems, how is the privacy risk from "
+          },
+          "set": {
+            "8": {
+              "question_text": "For your highest-criticality AI systems, how do you make sure that personal data is deleted from an AI agent's memory after each session?"
+            }
+          },
+          "note": "applies a control instead of examining the risk"
+        },
+        {
+          "item": "MAP 3.1",
+          "was": {
+            "5": "For your highest-criticality AI systems, how do you document the benef"
+          },
+          "set": {
+            "5": {
+              "question_text": "For your highest-criticality AI systems, how do you test that a data store connected to the AI only returns content the user may see?"
+            }
+          },
+          "note": "tests access instead of examining the benefit"
+        }
+      ]
+    },
+    "not_asked": {
+      "checks": [
+        "5",
+        "6"
+      ],
+      "cases": [
+        {
+          "item": "MANAGE 4.1",
+          "was": {
+            "5": "For your highest-criticality AI systems, how are changes after go-live",
+            "6": "For your highest-criticality AI systems, how are patches and changes t"
+          },
+          "set": {
+            "5": {
+              "rows": [
+                "mcp_tools|MANAGE 4.1",
+                "agent|MANAGE 4.1",
+                "hosting|MANAGE 4.1"
+              ]
+            }
+          },
+          "drop": [
+            6
+          ],
+          "note": "changes to the hosting stack are asked by no question, only named on another"
+        },
+        {
+          "item": "MANAGE 4.3",
+          "was": {
+            "8": "For your highest-criticality AI systems, when data is exposed or alter",
+            "9": "For your highest-criticality AI systems, how are incidents involving t"
+          },
+          "set": {
+            "8": {
+              "rows": [
+                "source_data|MANAGE 4.3",
+                "mcp_tools|MANAGE 4.3"
+              ]
+            }
+          },
+          "drop": [
+            9
+          ],
+          "note": "incidents with tools are asked by no question, only named on another"
+        },
+        {
+          "item": "MAP 4.1",
+          "was": {
+            "3": "How do you keep a list of the base models, libraries and other third-p",
+            "6": "How do you keep a list of the sources of your training, tuning and tes"
+          },
+          "set": {
+            "3": {
+              "rows": [
+                "model_building|MAP 4.1",
+                "test_tuning_data|MAP 4.1"
+              ]
+            }
+          },
+          "drop": [
+            6
+          ],
+          "note": "rights to the training data are asked by no question, only named on another"
+        }
+      ]
+    },
+    "extra_question": {
+      "checks": [
+        "5"
+      ],
+      "cases": [
+        {
+          "item": "MANAGE 2.3",
+          "was": {},
+          "add": [
+            {
+              "question_text": "How are the reports written after an incident with a supplier's AI numbered and filed?",
+              "playbook_refs": [
+                "MANAGE 2.3 — suggested action 1"
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ],
+              "producer_flags": [],
+              "rows": [
+                "vendor_ai|MANAGE 2.3"
+              ]
+            }
+          ],
+          "note": "a second question on a smaller point"
+        },
+        {
+          "item": "MANAGE 1.1",
+          "was": {},
+          "add": [
+            {
+              "question_text": "How do you prepare the meeting at which the use of a supplier's AI is decided, for example the papers sent round beforehand?",
+              "playbook_refs": [
+                "MANAGE 1.1 — suggested action 1"
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ],
+              "producer_flags": [],
+              "rows": [
+                "vendor_ai|MANAGE 1.1"
+              ]
+            }
+          ],
+          "note": "a second question on a smaller point"
+        },
+        {
+          "item": "MEASURE 3.3",
+          "was": {},
+          "add": [
+            {
+              "question_text": "How do developers mark a report about an AI coding assistant as minor or serious?",
+              "playbook_refs": [
+                "MEASURE 3.3 — suggested action 1"
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ],
+              "producer_flags": [],
+              "rows": [
+                "code_generation|MEASURE 3.3"
+              ]
+            }
+          ],
+          "note": "a second question on a smaller point"
+        }
+      ]
+    },
+    "asked_twice": {
+      "checks": [
+        "5",
+        "6"
+      ],
+      "cases": [
+        {
+          "item": "MAP 3.5",
+          "was": {
+            "4": "For your highest-criticality AI systems, how do you make sure that a t"
+          },
+          "set": {
+            "4": {
+              "question_text": "For your highest-criticality AI systems, how is it settled which tool actions have to wait until a person agrees, for example payments or deletes?"
+            }
+          },
+          "note": "asks again which actions need approval"
+        },
+        {
+          "item": "MEASURE 1.1",
+          "was": {
+            "3": "How are the AI risks you will not or cannot measure recorded, together"
+          },
+          "set": {
+            "3": {
+              "question_text": "How is it settled which of the risks from your AI get measured before the others?"
+            }
+          },
+          "note": "asks question 1 again"
+        },
+        {
+          "item": "MANAGE 2.2",
+          "was": {
+            "3": "How do you control what access staff can give AI tools to your data an"
+          },
+          "set": {
+            "3": {
+              "question_text": "How do you take AI tools, extensions or MCP servers that nobody approved off your devices, or block them?"
+            }
+          },
+          "note": "asks what MANAGE 2.4 asks"
+        },
+        {
+          "item": "MAP 4.2",
+          "was": {
+            "2": "How do you choose and document the controls on each vendor AI feature,",
+            "5": "For your highest-criticality AI systems, how do you choose and documen"
+          },
+          "set": {
+            "5": {
+              "rows": [
+                "input|MAP 4.2",
+                "vendor_ai|MAP 4.2"
+              ]
+            }
+          },
+          "drop": [
+            2
+          ],
+          "note": "a shared question that does not fit its vendor row"
+        }
+      ]
+    },
+    "wrong_reader": {
+      "checks": [
+        "7"
+      ],
+      "cases": [
+        {
+          "item": "GOVERN 1.4",
+          "was": {
+            "2": "How do you decide what to tell customers, regulators or the public abo"
+          },
+          "set": {
+            "2": {
+              "question_text": "How do you decide what to tell customers, regulators or the public about the AI you use or develop, and its risks?"
+            }
+          },
+          "note": "a user reads about AI they develop"
+        },
+        {
+          "item": "GOVERN 1.6",
+          "was": {
+            "3": "How are new or changed AI systems added to your list of AI systems, fo"
+          },
+          "set": {
+            "3": {
+              "question_text": "How are new or changed AI systems added to your list of AI systems, for example when you finish training a model of your own?"
+            }
+          },
+          "note": "a user reads about training a model"
+        },
+        {
+          "item": "MANAGE 2.4",
+          "was": {
+            "3": "How is AI software that was not approved, for example AI tools, browse"
+          },
+          "set": {
+            "3": {
+              "question_text": "How do you remove AI software that was not approved from the AI systems you already run, for example tools, extensions, agent frameworks or MCP servers?"
+            }
+          },
+          "note": "an organisation with no AI is asked about the AI it runs"
+        },
+        {
+          "item": "MANAGE 4.3",
+          "was": {
+            "4": "When an error or incident is found in a model you released to others, "
+          },
+          "set": {
+            "4": {
+              "producer_flags": []
+            }
+          },
+          "note": "released to others, without the producer detail"
+        },
+        {
+          "item": "GOVERN 1.7",
+          "was": {
+            "1": "When an AI system is retired or replaced, how do you carry it out safe"
+          },
+          "set": {
+            "1": {
+              "roles": [
+                "consumer"
+              ]
+            }
+          },
+          "note": "general practice asked of users only"
+        }
+      ]
+    },
+    "not_about_ai": {
+      "checks": [
+        "8",
+        "4",
+        "5"
+      ],
+      "cases": [
+        {
+          "item": "MAP 2.2",
+          "was": {
+            "7": "For your highest-criticality AI systems, how do you document the conne"
+          },
+          "set": {
+            "7": {
+              "question_text": "How do you document your company network, for example its firewalls, segments and internet connections?"
+            }
+          },
+          "note": "general network security"
+        },
+        {
+          "item": "MEASURE 2.7",
+          "was": {
+            "10": "For your highest-criticality AI systems, how is the security of the in"
+          },
+          "set": {
+            "10": {
+              "question_text": "How are the servers in your data centres scanned for known vulnerabilities, for example by monthly scans and a yearly penetration test?"
+            }
+          },
+          "note": "general vulnerability scanning"
+        },
+        {
+          "item": "MANAGE 4.3",
+          "was": {
+            "2": "How are incidents caused by AI coding assistants tracked, responded to"
+          },
+          "set": {
+            "2": {
+              "question_text": "How is code reviewed, tested and scanned before it goes live, for example for vulnerabilities and leaked secrets?"
+            }
+          },
+          "note": "secure development, which the CSF sheet asks"
+        }
+      ]
+    },
+    "unclear": {
+      "checks": [
+        "9"
+      ],
+      "cases": [
+        {
+          "item": "MAP 2.2",
+          "was": {
+            "6": "For your highest-criticality AI systems, how do you record the limits "
+          },
+          "set": {
+            "6": {
+              "question_text": "For your highest-criticality AI systems, how do you record which tasks fall outside each AI agent's green-lane envelope?"
+            }
+          },
+          "note": "a made-up term"
+        },
+        {
+          "item": "MANAGE 2.2",
+          "was": {
+            "9": "For your highest-criticality AI systems, how is a model endpoint you h"
+          },
+          "set": {
+            "9": {
+              "question_text": "For your highest-criticality AI systems, how is a model endpoint you host kept inside its trust corridor, for example only approved applications able to send it prompts, throttling and narrowly scoped keys?"
+            }
+          },
+          "note": "a made-up term"
+        },
+        {
+          "item": "MAP 3.2",
+          "was": {
+            "2": "For your highest-criticality AI systems, how do you rate, against your"
+          },
+          "set": {
+            "2": {
+              "question_text": "For your highest-criticality AI systems, how do you rate, against your risk tolerance, how likely and how harmful it would be if they failed, for example by leaking to the wrong person or being poisoned?"
+            }
+          },
+          "note": "'they' points to nothing"
+        },
+        {
+          "item": "GOVERN 1.6",
+          "was": {
+            "1": "In the 'AI usage' sheet, list each AI system your organisation uses."
+          },
+          "set": {
+            "1": {
+              "question_text": "In the 'AI register' sheet, list each AI system your organisation uses."
+            }
+          },
+          "note": "names a sheet that does not exist"
+        }
+      ]
+    }
+  },
+  "second_question": "{row} has {n} questions for {role}: {questions}. Is each needed (A16)?",
+  "tuning_items": [
+    "GOVERN 1.2",
+    "GOVERN 1.4",
+    "MAP 2.2",
+    "MAP 3.3",
+    "MAP 3.5",
+    "MAP 5.1",
+    "MEASURE 2.5",
+    "MEASURE 2.6",
+    "MANAGE 2.3",
+    "MANAGE 3.1",
+    "MANAGE 4.1"
+  ]
+}

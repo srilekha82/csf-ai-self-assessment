@@ -39,8 +39,7 @@ The AI usage sheet (shown when the inventory question is asked), for a client wi
 ai_usage_limits when_ai_in_use): no usage listed; areas ticked in the intake with no usage in them (for AI used
 without approval, answer_check.json unapproved_areas, only a request to list any known: it often cannot be); a usage
 with no Area, an impact left blank (it sets no limit on that impact) or a typed value. A starter row left without a
-name counts as nothing listed. Listed in follow_up.md under the sheet's own heading; they never stop scoring (decided
-by the user 2026-12-14).
+name counts as nothing listed. Listed in follow_up.md under the sheet's own heading; they never stop scoring.
 
 Exit 1, writing nothing, if the workbook is missing or its hidden Run sheet names another run folder.
 """

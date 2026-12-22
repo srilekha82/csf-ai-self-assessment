@@ -10,7 +10,7 @@ Input:     data/ai/ai_rmf_core.json, data/csf/csf2_core.json, the AI RMF profile
            a drafter's links file and the evaluator's verdicts; your reviewed sheet (data/common/authoring/
            dependencies.xlsx, imported by sheet_io.py import dependencies)
 Output:    data/common/dependency_build/work/input_<framework>.json (the drafter's input, rebuilt from the core JSON
-           each time, not committed); dependency_build/judgement_log/ (write-once records: each draft exactly as the
+           each time, not committed); dependency_build/judgement_log/ (the latest records: each draft exactly as the
            drafter handed it in, with the evaluation, and each accept) and audit.jsonl; data/common/authoring/
            dependencies_draft.json and dependencies.xlsx (the review); data/common/dependencies.json (on accept)
 
@@ -28,12 +28,12 @@ Usage: .venv/bin/python ./scripts/record_dependencies.py input <csf|ai_rmf>
            it, when it fails a check, when it is a `move` (only the maintainer confirms one), and when a GOVERN link
            to another function is not `parallel`; the evaluator's missing links are added, marked too. --force
            overwrites a sheet with edits that were never imported. Recorded through audit.record_agent_output: the whole
-           file is rejected on any problem, and a write-once judgement record keeps it, the evaluation, the model and
+           file is rejected on any problem, and a judgement record keeps it, the evaluation, the model and
            the prompt hashes.
   check    runs the checks on the accepted tree (or, with --draft, on the draft); exits 1 on any problem.
   accept   saves the draft as dependencies.json once the sheet is imported, every check passes and every link is
            pass. decided_by: drafter if the link is as drafted (the latest judgement record of its framework), maintainer if
-           you changed or added it. A write-once record of the accepted tree goes to the judgement log.
+           you changed or added it. A record of the accepted tree goes to the judgement log.
 """
 
 import argparse
@@ -102,7 +102,7 @@ def flag(link: dict, reason: str) -> None:
 def record(framework: str, links_file: Path, evaluation: Path | None, force: bool, model: str,
            session: str | None) -> None:
     """The one recording contract (audit.record_agent_output): the whole file is checked, then stored in the draft,
-    and a write-once record of exactly what the drafter handed in (with the evaluation) goes to the judgement log."""
+    and a record of exactly what the drafter handed in (with the evaluation) goes to the judgement log."""
     eval_doc = read_json(evaluation) if evaluation else {}
 
     def validate(data: dict) -> list:
@@ -179,9 +179,9 @@ def proposed_links() -> dict:
     framework: the drafter's links, and the evaluator's missing links), to tell the maintainer's changes apart."""
     out = {}
     for fw in D.FRAMEWORKS:
-        records = sorted(config.DEPENDENCY_LOG.glob(f"*_dependencies_{fw}.json"))
-        if records:
-            rec = read_json(records[-1])
+        record = config.DEPENDENCY_LOG / f"dependencies_{fw}.json"
+        if record.is_file():
+            rec = read_json(record)
             for who, links in (("evaluator", rec.get("evaluation", {}).get("missing", [])),
                                ("drafter", rec["output_snapshot"]["links"])):
                 out.update({link_key(x, fw): who for x in links})
@@ -239,7 +239,7 @@ def accept() -> None:
         key = f"{x['framework']} {x['level']} {x['strength']} {x['basis']}"
         counts[key] = counts.get(key, 0) + 1
     line = f"accepted {len(out)} links -> {config.DEPENDENCIES.name}: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))
-    record_file = audit.write_once_record(config.DEPENDENCY_LOG, "dependencies_accepted", {
+    record_file = audit.latest_record(config.DEPENDENCY_LOG, "dependencies_accepted", {
         "recorded_at": audit.datetime.now(audit.timezone.utc).isoformat(), "step": "accept_dependencies",
         "decided_by": "human", "sheet": {"path": str(config.DEPENDENCIES_XLSX), "sha": audit.sha(config.DEPENDENCIES_XLSX)},
         "accepted_snapshot": out})

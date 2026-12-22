@@ -4,7 +4,6 @@ Checks the AI RMF scripts against the real parsed data (read-only) with every st
 so a test run never touches data/ai or data/csf."""
 
 import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
-import argparse
 import json
 import sys
 import tempfile
@@ -15,11 +14,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import ai_fixture  # noqa: E402,F401  (the frozen questionnaire template: tests/fixtures/ai/)
 import ai_questions as PL  # noqa: E402
-import prepare_ai_bank as P  # noqa: E402
 from ai_bank_modules import R  # noqa: E402
 from ai_bank_common import core_subcategories  # noqa: E402
-from config import AI_PROMPTS  # noqa: E402
-from config import AI_AREAS, AI_CORE, AI_MAPPING, REPO_ROOT, run_file  # noqa: E402
+from config import AI_AREAS, AI_CORE, AI_MAPPING, run_file  # noqa: E402
 
 
 class ParsedSources(unittest.TestCase):
@@ -43,22 +40,21 @@ class Recording(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         R.AI_BANKS, R.AI_BUILD, R.AI_LOG_DIR = self.tmp / "banks", self.tmp / "build", self.tmp / "build" / "log"
         R.AI_MAPPING = AI_MAPPING                   # the accepted mapping, read only (other classes redirect it)
-        P.AI_BANKS, P.AI_BUILD, PL.AI_BANKS = R.AI_BANKS, R.AI_BUILD, R.AI_BANKS
-        P.AI_WORK = R.AI_BUILD / "work"
-        self.addCleanup(setattr, P, "mapping_status", P.mapping_status)   # tests stub the accept gate
         R.AI_BUILD.mkdir(parents=True, exist_ok=True)
         self.inp = R.load_inputs()
         self.subs = list(self.inp["subs"])
 
-    def run_mode(self, mode, data, bank=None):
-        f = self.tmp / f"{mode}_in.json"
-        f.write_text(json.dumps(data), encoding="utf-8")
-        a = argparse.Namespace(file=str(f), bank=bank, model="test-model", session=None, prompt=None)
-        try:
-            R.record_ai(mode, a)
-            return 0
-        except SystemExit as e:
-            return e.code
+    def record(self, data, bank):
+        """The banks' checks on a file of subcategories: 1 and nothing stored when any fails, else 0 and stored."""
+        ctx = R.question_context(self.inp)
+        if R.validate_questions(data, bank, self.inp, ctx):
+            return 1
+        path = R.AI_BANKS / f"question_bank_ai_rmf_{bank}.json"
+        doc = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {"bank": bank, "subcategories": {}}
+        for sid, e in data.items():
+            doc["subcategories"][sid] = {**e, **(R.rows_record(ctx, sid) if bank == "areas" else {})}
+        PL.save_bank(bank, doc, self.inp)
+        return 0
 
     def question(self, sid, n=1, **over):
         q = {"question_text": f"For your highest-criticality AI systems, how is the outcome of {sid} handled (variant {n}), "
@@ -107,28 +103,28 @@ class Recording(unittest.TestCase):
         }
         cases["missing field"][sid]["questions"][0].pop("rows")
         for name, data in cases.items():
-            self.assertEqual(self.run_mode("questions", data, "areas"), 1, name)
-        self.assertEqual(self.run_mode("questions", good, "areas"), 0)
+            self.assertEqual(self.record(data, "areas"), 1, name)
+        self.assertEqual(self.record(good, "areas"), 0)
         bank = json.loads((R.AI_BANKS / "question_bank_ai_rmf_areas.json").read_text(encoding="utf-8"))
         self.assertEqual((list(bank["subcategories"]), bank["subcategories"][sid]["status"]), ([sid], "pass"))
         self.assertNotIn("summary", bank)
         self.assertTrue(bank["subcategories"][sid]["rows_sha"])
         split = qs + [self.question(sid, 9, rows=[model_row], roles=["producer"])]   # a row split in two questions
-        self.assertEqual(self.run_mode("questions", {sid: dict(good[sid], questions=split)}, "areas"), 0)
+        self.assertEqual(self.record({sid: dict(good[sid], questions=split)}, "areas"), 0)
         flagged = [dict(q_model, producer_flags=["built_on_existing_model"])] + [q for q in qs if q is not q_model]
-        self.assertEqual(self.run_mode("questions", {sid: dict(good[sid], questions=flagged)}, "areas"), 0)
+        self.assertEqual(self.record({sid: dict(good[sid], questions=flagged)}, "areas"), 0)
 
     def test_a_question_may_cite_a_subcategory_its_row_also_covers(self):
         sid = "MAP 3.2"                                              # internal_process's row also covers MAP 5.1
         qs = self.area_questions(sid)
-        self.assertEqual(self.run_mode("questions", {sid: {"status": "pass", "turns": 1, "questions": qs}}, "areas"), 0)
+        self.assertEqual(self.record({sid: {"status": "pass", "turns": 1, "questions": qs}}, "areas"), 0)
         rid = next(r for q in qs for r in q["rows"] if r.startswith("internal_process|"))
         also = [dict(q, playbook_refs=q["playbook_refs"] + ["MAP 5.1 — suggested action 1"]) if rid in q["rows"] else q
                 for q in qs]
-        self.assertEqual(self.run_mode("questions", {sid: {"status": "pass", "turns": 1, "questions": also}}, "areas"), 0)
+        self.assertEqual(self.record({sid: {"status": "pass", "turns": 1, "questions": also}}, "areas"), 0)
         other = [dict(q, playbook_refs=q["playbook_refs"] + ["MAP 1.1 — suggested action 1"]) if rid in q["rows"] else q
                  for q in qs]
-        self.assertEqual(self.run_mode("questions", {sid: {"status": "pass", "turns": 1, "questions": other}}, "areas"), 1)
+        self.assertEqual(self.record({sid: {"status": "pass", "turns": 1, "questions": other}}, "areas"), 1)
 
     def test_questions_foundation(self):
         sid = "GOVERN 1.1"
@@ -151,26 +147,26 @@ class Recording(unittest.TestCase):
             "same text twice": [both, dict(both)],
         }
         for name, qs in cases.items():
-            self.assertEqual(self.run_mode("questions", {sid: dict(good[sid], questions=qs)}, "foundation"), 1, name)
-        self.assertEqual(self.run_mode("questions", {"MEASURE 2.8": good[sid]}, "foundation"), 1)   # an area subcategory
+            self.assertEqual(self.record({sid: dict(good[sid], questions=qs)}, "foundation"), 1, name)
+        self.assertEqual(self.record({"MEASURE 2.8": good[sid]}, "foundation"), 1)   # an area subcategory
         extra = [self.question(sid, n) for n in range(1, 5)] + [self.question(sid, n, roles=["producer"]) for n in (5, 6)]
-        self.assertEqual(self.run_mode("questions", {sid: dict(good[sid], questions=extra)}, "foundation"), 0)
+        self.assertEqual(self.record({sid: dict(good[sid], questions=extra)}, "foundation"), 0)
         per_group = [self.question(sid, n, roles=["consumer"]) for n in range(1, 5)] + \
             [self.question(sid, 5, roles=["none"]), self.question(sid, 6, roles=["producer"])]
-        self.assertEqual(self.run_mode("questions", {sid: dict(good[sid], questions=per_group)}, "foundation"),
+        self.assertEqual(self.record({sid: dict(good[sid], questions=per_group)}, "foundation"),
                          0)                                              # counted per group: 4 consumer, 1 none
         vendor = dict(self.question(sid, 3, roles=["consumer"]), needs_areas=["vendor_ai"])
-        self.assertEqual(self.run_mode("questions", {sid: dict(good[sid], questions=[both, prod, vendor])},
+        self.assertEqual(self.record({sid: dict(good[sid], questions=[both, prod, vendor])},
                                        "foundation"), 0)
-        self.assertEqual(self.run_mode("questions", good, "foundation"), 0)
-        self.assertEqual(self.run_mode("questions", {"MANAGE 1.2": {"status": "pass", "turns": 1, "questions": [
+        self.assertEqual(self.record(good, "foundation"), 0)
+        self.assertEqual(self.record({"MANAGE 1.2": {"status": "pass", "turns": 1, "questions": [
             self.question("MANAGE 1.2")]}}, "foundation"), 0)          # a foundation subcategory outside GOVERN
         bank = json.loads((R.AI_BANKS / "question_bank_ai_rmf_foundation.json").read_text(encoding="utf-8"))
         self.assertEqual(list(bank["subcategories"]), ["GOVERN 1.1", "MANAGE 1.2"])
 
     def test_bank_freshness(self):
         sid = "MAP 3.2"
-        self.assertEqual(self.run_mode("questions", {sid: {"status": "pass", "turns": 1,
+        self.assertEqual(self.record({sid: {"status": "pass", "turns": 1,
                                                            "questions": self.area_questions(sid)}}, "areas"), 0)
         doc = json.loads((R.AI_BANKS / "question_bank_ai_rmf_areas.json").read_text(encoding="utf-8"))
         ok, text = R.bank_freshness("areas", doc, self.inp)
@@ -186,56 +182,6 @@ class Recording(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn(f"mapping rows changed since written: {sid}", text)
 
-    def test_prepare_batch_areas(self):
-        P.mapping_status = lambda: (True, "accepted")
-        out = P.prepare_batch(self.inp, "areas", [], None, True, "t")
-        doc = json.loads(out.read_text(encoding="utf-8"))
-        mapping = json.loads(P.AI_MAPPING.read_text(encoding="utf-8"))["areas"]
-        want = sorted(f"{a}|{r['subcategory']}" for a, e in mapping.items() for r in e["rows"])
-        got = sorted(r["row_id"] for i in doc["items"] for r in i["rows"])
-        self.assertEqual(got, want)                                   # every mapping row once, grouped by subcategory
-        self.assertTrue(all(r["row_id"].endswith(i["subcategory_id"]) for i in doc["items"] for r in i["rows"]))
-        self.assertEqual(set(doc["areas"]), set(mapping))
-        self.assertEqual(doc["areas"]["invisible_usage"]["roles_allowed"], ["none", "consumer", "producer"])
-        self.assertEqual(doc["areas"]["model"]["roles_allowed"], ["producer"])
-        self.assertTrue(all(set(r) == {"row_id", "area", "why"} for i in doc["items"] for r in i["rows"]))
-        self.assertEqual(set(doc), {"bank", "definitions", "areas", "items"})
-        found = json.loads(P.AI_MAPPING_RULES.read_text(encoding="utf-8"))["foundation"]
-        self.assertFalse({i["subcategory_id"] for i in doc["items"]} & set(found["subcategories"]))
-
-    def test_prepare_batch_refuses_a_mapping_not_accepted(self):
-        P.mapping_status = lambda: (False, "changed since accepted")
-        with self.assertRaises(SystemExit):
-            P.prepare_batch(self.inp, "areas", [], None, True, "t")
-
-    def test_prepare_batch_foundation_missing_only(self):
-        P.mapping_status = lambda: (True, "accepted")
-        R.AI_BANKS.mkdir(parents=True, exist_ok=True)
-        (R.AI_BANKS / "question_bank_ai_rmf_foundation.json").write_text(json.dumps({"subcategories": {"GOVERN 1.1": {}}}), encoding="utf-8")
-        out = P.prepare_batch(self.inp, "foundation", [], "GOVERN", False, "t", missing_only=True)
-        ids = [i["subcategory_id"] for i in json.loads(out.read_text(encoding="utf-8"))["items"]]
-        self.assertEqual(len(ids), 18)                               # 19 GOVERN subcategories, one recorded
-        self.assertNotIn("GOVERN 1.1", ids)
-        out = P.prepare_batch(self.inp, "foundation", [], None, True, "all")
-        self.assertEqual(len(json.loads(out.read_text(encoding="utf-8"))["items"]), 31)   # GOVERN + the 12 foundation subcategories
-        with self.assertRaises(SystemExit):
-            P.prepare_batch(self.inp, "foundation", ["MAP 1.1"], None, False, "t")   # an area subcategory
-
-    def test_accept_pilot(self):
-        PL.AI_PILOT = self.tmp / "pilot_accepted.json"
-        with self.assertRaises(SystemExit):
-            PL.accept_pilot("too early")             # no bank has anything recorded yet
-        self.assertFalse(PL.AI_PILOT.exists())
-        self.assertEqual(self.run_mode("questions", {"GOVERN 1.1": {"status": "pass", "turns": 1, "questions": [
-            self.question("GOVERN 1.1")]}}, "foundation"), 0)
-        self.assertEqual(self.run_mode("questions", {"MAP 3.2": {"status": "pass", "turns": 1,
-                                                                 "questions": self.area_questions("MAP 3.2")}}, "areas"), 0)
-        PL.accept_pilot("looks good")
-        doc = json.loads(PL.AI_PILOT.read_text(encoding="utf-8"))
-        self.assertEqual(doc["recorded"], {"areas": 1, "foundation": 1})
-        self.assertEqual(set(doc["prompts"]), set(AI_PROMPTS["questions"]))
-        self.assertTrue(all(doc["prompts"].values()))
-
     def test_assemble_turns(self):
         def cands(n):
             return [self.question("X", i) for i in range(n)]
@@ -247,7 +193,7 @@ class Recording(unittest.TestCase):
             out = []
             for sid, v in gen.items():
                 for n in range(len(v["questions"]) + 1):
-                    keys = ["complete"] if n == 0 else [str(c) for c in range(1, 10)]
+                    keys = ["complete"] if n == 0 else R.EXTERNAL_CHECKS
                     f = fails.get((sid, n), {})
                     out.append({"subcategory_id": sid, "question_number": n, "reasons": f,
                                 "checks": {k: "fail" if k in f else "pass" for k in keys},
@@ -271,7 +217,7 @@ class Recording(unittest.TestCase):
             "unknown subcategory": verdicts(g1, {}) + [{"subcategory_id": "Z", "question_number": 1, "checks": {},
                                                         "reasons": {}}],
             "a question without a verdict": verdicts(g1, {})[1:],
-            "a check missing": [dict(v, checks={k: c for k, c in v["checks"].items() if k != "9"})
+            "a check missing": [dict(v, checks={k: c for k, c in v["checks"].items() if k != "6"})
                                 if v["question_number"] == 1 else v for v in verdicts(g1, {})],
             "a fail without a reason": verdicts(g1, {("A", 1): {"3": ""}}),
             "the old failures-only format": [{"subcategory_id": "A", "question_number": 1, "check": 3, "reason": "x"}],
@@ -285,10 +231,10 @@ class Recording(unittest.TestCase):
         for name, v in bad.items():
             with self.assertRaises(SystemExit, msg=name):
                 R.assemble(gen1, w("bad.json", v), None, None, out)
-        # turn 2 may not fail a question that is unchanged and passed turn 1, except on checks 6 and 7
+        # turn 2 may not fail a question that is unchanged and passed turn 1, except on check 6 (External AI: the only questions still on this loop)
         with self.assertRaises(SystemExit):
             R.assemble(gen1, eval1, gen2, w("e3.json", verdicts(g2, {("C", 2): {"3": "chained after all"}})), out)
-        R.assemble(gen1, eval1, gen2, w("e4.json", verdicts(g2, {("C", 2): {"7": "duplicates the new Q1"}})), out)
+        R.assemble(gen1, eval1, gen2, w("e4.json", verdicts(g2, {("C", 2): {"6": "duplicates the new Q1"}})), out)
         self.assertEqual(json.loads(out.read_text(encoding="utf-8"))["C"]["status"], "needs_human_review")
 
 
@@ -558,8 +504,6 @@ class Mapping(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         R.AI_MAPPING, R.AI_BUILD, R.AI_LOG_DIR = self.tmp / "mapping.json", self.tmp / "build", self.tmp / "build" / "log"
-        P.AI_BUILD = R.AI_BUILD
-        P.AI_WORK = R.AI_BUILD / "work"
         R.AI_BUILD.mkdir(parents=True, exist_ok=True)
         self.inp = R.load_inputs()
 
@@ -756,7 +700,6 @@ class FreshnessGate(unittest.TestCase):
                                                   f"{len(doc['subcategories'])} of {self.want}")
         self.addCleanup(setattr, CF, "bank_completeness", real_completeness)
         CF.AI_BANKS = self.tmp / "banks"
-        CF.AI_PILOT = self.tmp / "pilot.json"
         real_mapping_status = CF.mapping_status   # the mapping gate has its own test (test_sheet_io.py)
         self.mapping_ok = False                   # build_everything() accepts it
         CF.mapping_status = lambda: (self.mapping_ok, "accepted (test)" if self.mapping_ok else "missing (test)")
@@ -775,10 +718,6 @@ class FreshnessGate(unittest.TestCase):
     def sha(self, name):
         return self.audit.sha(self.src / name)
 
-    def accept_pilot(self):
-        CF.AI_PILOT.write_text(json.dumps({"accepted_on": "2026-10-14", "prompts": {
-            p: self.audit.sha(REPO_ROOT / p) for p in AI_PROMPTS["questions"]}}), encoding="utf-8")
-
     def build_everything(self, applicable=2, recorded=2):
         self.mapping_ok = True
         pb = self.sha(self.files["playbook"])
@@ -790,7 +729,6 @@ class FreshnessGate(unittest.TestCase):
                 "summary": {"needs_human_review": 1}}), encoding="utf-8")
         CF.AI_BANK_EXTERNAL.write_text(json.dumps({
             "built_on": "2026-12-10", "subcategories": {f"S{i}": {} for i in range(recorded)}}), encoding="utf-8")
-        self.accept_pilot()
         CF.AI_AREAS_XLSX.write_text("a spreadsheet", encoding="utf-8")
         CF.AI_AREAS.write_text(json.dumps({"source_sha": self.audit.sha(CF.AI_AREAS_XLSX)}), encoding="utf-8")
 
@@ -816,7 +754,7 @@ class FreshnessGate(unittest.TestCase):
         (self.src / self.files["playbook"]).write_text("changed", encoding="utf-8")
         s = self.states()
         self.assertFalse(s["parse"] or s["bank foundation"] or s["bank areas"])
-        self.assertTrue(s["bank external"] and s["pilot"] and s["ai areas"] and s["mapping"])   # not from the Playbook
+        self.assertTrue(s["bank external"] and s["ai areas"] and s["mapping"])   # not from the Playbook
 
     def test_external_bank_stage(self):
         self.build_everything()
@@ -858,19 +796,6 @@ class FreshnessGate(unittest.TestCase):
         doc["source_sha"] = self.audit.sha(sheet)                         # imported
         (CF.AI_BANKS / "question_bank_ai_rmf_areas.json").write_text(json.dumps(doc), encoding="utf-8")
         self.assertTrue(self.states()["bank areas"])
-
-    def test_pilot_stage(self):
-        self.build_everything()
-        self.assertTrue(self.states()["pilot"])
-        CF.AI_PILOT.unlink()
-        self.assertFalse(self.states()["pilot"])
-        self.accept_pilot()
-        doc = json.loads(CF.AI_PILOT.read_text(encoding="utf-8"))
-        doc["prompts"][AI_PROMPTS["questions"][0]] = "0" * 16   # the generator prompt was edited after acceptance
-        CF.AI_PILOT.write_text(json.dumps(doc), encoding="utf-8")
-        stages = {s: (ok, text) for s, ok, text in CF.ai_stages()}
-        self.assertFalse(stages["pilot"][0])
-        self.assertIn("prompt changed", stages["pilot"][1])
 
 
 class CsfBankStage(unittest.TestCase):

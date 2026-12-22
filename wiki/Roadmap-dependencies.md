@@ -61,7 +61,7 @@ With Claude: `/dependencies csf` or `/dependencies ai_rmf`. It runs:
 2. A drafter (`prompts/dependency_drafter.md`) and an evaluator (`prompts/dependency_evaluator.md`), fresh agents.
 3. `record_dependencies.py record <f> <links> --evaluation <eval> --model <m>`: recorded like every agent output
    (`audit.record_agent_output`): the whole file is rejected if a link is broken (an unknown id, a value not
-   allowed, a repeat, overlapping sides); a quote not found, a missing why or a cycle is kept and marked for review; and a write-once record in
+   allowed, a repeat, overlapping sides); a quote not found, a missing why or a cycle is kept and marked for review; and a record in
    `dependency_build/judgement_log/` keeps what the drafter handed in, the evaluation, the model and the prompt hashes.
    Then the draft, with a link marked
    needs_human_review when the evaluator failed it, a check fails, it is a `move`, or a GOVERN link to another
@@ -80,7 +80,7 @@ You review the sheet (filter Status = needs_human_review), change, drop or add l
 ```
 `accept` refuses until the sheet is imported, every check passes and every link is pass. It sets `decided_by`:
 drafter or evaluator if the link is as that agent handed it in (the framework's latest judgement record), maintainer if
-you changed or added it. It writes a write-once record of the accepted tree to the judgement log, then removes the
+you changed or added it. It writes a record of the accepted tree to the judgement log, then removes the
 review copies (`dependencies_draft.json`, `dependencies.xlsx`), so `dependencies.json` is the one copy of the tree. A
 later draft of one framework starts from the accepted links of the other.
 

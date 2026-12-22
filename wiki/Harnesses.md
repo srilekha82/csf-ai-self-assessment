@@ -1,15 +1,15 @@
 # Harnesses
 
 Covers: `scripts/harness.py`, `scripts/rows_harness.py`, `scripts/profiles_harness.py`,
-`scripts/exposure_harness.py`, `scripts/mapping_harness.py`, `data/harnesses/`, `.claude/commands/harness.md`,
+`scripts/exposure_harness.py`, `scripts/mapping_harness.py`, `scripts/questions_harness.py`, `data/harnesses/`, `.claude/commands/harness.md`,
 `.claude/commands/harness-eval.md`, `prompts/questionnaire_rows_*.md`,
 `prompts/category_profiles_*.md`, `prompts/exposure_rules_*.md`,
-`prompts/ai_rmf_mapping_*.md`, `data/evals/`
+`prompts/ai_rmf_mapping_*.md`, `prompts/ai_rmf_questions_*.md`, `data/evals/`
 
 For the maintainer: the one process every agent harness follows, and the eval sets that measure the agents. A
 **harness** is an agent that drafts an item (a row, a question, a profile), a second agent that checks it, and a
 person who decides what still fails. Today the questionnaire rows, the category profiles, the exposure
-rules and the AI RMF mapping run on it; the AI and External AI questions and the dependency tree are moved onto it next, one at a time.
+rules, the AI RMF mapping and the AI RMF questions run on it; the External AI questions and the dependency tree are moved onto it next, one at a time.
 
 ## When a harness is needed
 Use a harness when **all** of these hold:
@@ -81,8 +81,8 @@ flowchart LR
   `script_hints` (the module's `hints`), to judge; a hint never fails an item by itself.
 - **The script checks first.** What a script can check (the module's `validate`) is checked before the evaluator sees
   a draft; a part with problems goes back to its agent, at most `max_fix_attempts` times, then the run stops.
-- **One door.** The run is recorded through `audit.record_agent_output` (a write-once record in the build folder's
-  `judgement_log/`: the models, the prompts' hashes, what was handed in). Passing items are stored, `decided_by`
+- **One door.** The run is recorded through `audit.record_agent_output` (the latest record of each harness, in the
+  build folder's `judgement_log/`: the models, the prompts' hashes, what was handed in). Passing items are stored, `decided_by`
   agent. An item a person decided is never overwritten unless the run is started with `--replace-human`, which the
   person must agree to.
 - **Then the data checks.** When anything was stored, `next`'s `done` carries `then`: the harness's `after_store`
@@ -134,7 +134,11 @@ item that has changed since (a later decision wins: `eval-build` drops it and sa
 kinds held and names any check no planted case tests. Mistakes a script catches are tested by unit tests, not here.
 
 **One item, one evaluator, once.** An eval run is split so that no evaluator gets two cases of the same item: an
-accepted item beside its planted copy would give the mistake away.
+accepted item beside its planted copy would give the mistake away. Nor a case that quotes another case's stored item
+(the module's `eval_apart`).
+
+**Tuning and exam.** A harness may name `tuning_items`: quick runs then use only those items and full runs only the others,
+so a prompt is never examined on what it was tuned on (the AI RMF questions: 11 subcategories for tuning, 17 for the exam).
 
 **Quick and full.** `--eval --quick` runs only the harness's `eval_quick` subset (one planted case per kind and a few
 accepted and decided items), for trying a prompt change; the full set decides whether the change is kept. Each result
@@ -149,7 +153,8 @@ planted copy, the stored item would show what was changed).
 
 `/harness-eval <h>` runs the evaluator on the eval set and scores it: **caught** (planted or sent-back cases it
 fails), **right check** (failed on one of the expected checks), **false fail** (accepted or passed cases it fails).
-Each run is kept in `data/evals/<harness>/results/` (write-once, with the model and the prompt's hash) and checked
+The latest full run is kept in `data/evals/<harness>/results/full.json` (with the model and the prompt's hash; a newer quick run
+beside it as `quick.json`, until the next full one) and checked
 against the harness's `eval_gate`. Run it after changing an evaluator prompt or to try a new model, before trusting
 it. A disagreement on an accepted item may be the item's fault, not the evaluator's: you decide which.
 
@@ -162,14 +167,9 @@ line, the bullets (each naming the bank questions it stands for), the bank quest
 The evaluator sees each row as four kinds of client see it (uses AI, builds AI, both, no AI), from the real picker
 (`pick_questions.ai_rows`), and judges nine checks of meaning (`data/harnesses/questionnaire_rows.json`; the prompt
 lists the same numbers, a data check keeps them equal). Both agents read the rules file,
-`prompts/questionnaire_rows_rules.md`: rules R1–R12 as the person decided them, the must-fix list and worked
-examples. It holds the rules as they stand, not how they came about (the agents read it on every run). Where they
-came from: the AI RMF questionnaire refinement and sheet structure sessions (3–4 Dec 2026, PRs 84 and 85), the
-question design session (18 Dec) and `DESIGN_RULES.md`, "The questionnaire". Later decisions replaced earlier ones:
-no bullet asks who or where it is recorded, policies included (replacing the 3 Dec "where it is kept and how people
-learn of it"); two asks in one bullet and a bullet over 25 words are must fix; the usage/component split of rows was
-reversed. The person's review decisions are not
-copied into it as examples: they stay in the eval set, so the evaluator is not scored on what it was shown. The
+`prompts/questionnaire_rows_rules.md`: rules R1–R12, the must-fix list
+and worked examples, as they stand now. The person's review decisions are not copied into it as examples: they stay in the
+eval set, so the evaluator is not scored on what it was shown. The
 script's checks (`rows_harness.row_problems`, `build_word_problems`, `text_problems`: each bank question used once,
 words about building AI where a user reads them, ids or role tags in client text, a bullet over 25 words or cut
 short, the same bullet twice) are the ones the data checks run on the committed file; a bullet that may ask who does
@@ -185,10 +185,7 @@ row kinds and required items.
 ## The category profiles harness
 One item is one CSF or AI RMF category (41): its impacts, directness, harm, reach, the line a client reads, and the
 exceptions of its subcategories ([Scoring](Scoring.md), Priority and target). Every change goes to you
-(`always_review`). Both agents read `prompts/category_profiles_rules.md` (P1–P9), written from the scoring redesign the
-person agreed (17–18 Dec 2026, PR 145) and approved by them as text on 22 Dec. Decided then: all 41 categories count as
-the person's decisions; DE.CM and RS.MI keep operations, which the design's table left out (it changes no priority);
-the subcategories close to the line stay as they are; no framework codes in the reasons a client reads.
+(`always_review`). Both agents read `prompts/category_profiles_rules.md` (P1–P9).
 
 - **The drafter** gets NIST's text of the category and its subcategories, and the related categories of the other
   framework (`related`), to stay consistent with them.
@@ -206,9 +203,8 @@ raises it, so a profile change can leave a rule with nothing to raise. No profil
 ## The exposure rules harness
 One item is one entry of `exposure_rules.json` (10): its name, its condition on the client's answers, and which
 protections it raises or only explains ([Scoring](Scoring.md), step 5). Every change goes to you (`always_review`).
-Both agents read `prompts/exposure_rules_rules.md` (E1–E8), approved by the person as text on 22 Dec 2026. Decided
-then: the 10 entries count as the person's decisions, and the same protection may be in several entries when each gives
-its own reason.
+Both agents read `prompts/exposure_rules_rules.md` (E1–E8). The same
+protection may be in several entries when each gives its own reason.
 
 - **Both agents** get every answer a condition can use, and every protection with NIST's text and its profile. The
   evaluator also sees what the rule changes in each profile, and the other entries' reasons for the same protection.
@@ -224,9 +220,8 @@ its own reason.
 One item is one AI area in one function (`agent MANAGE`; 42 items): its rows, or why it has none
 ([AI RMF model](AI-RMF-model.md)). Every change goes to you (`always_review`), and after it is stored you accept the
 mapping again ([`/ai-mapping`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/.claude/commands/ai-mapping.md)).
-Both agents read `prompts/ai_rmf_mapping_rules.md` (M1–M10), approved by the person as text. Decided then: the accepted
-mapping counts as the person's decision, and code generation is left to the secure development life cycle (CSF
-PR.PS-06).
+Both agents read `prompts/ai_rmf_mapping_rules.md` (M1–M10). Code generation is left to the
+secure development life cycle (CSF PR.PS-06).
 
 - **Both agents** get every area's scope and threat, and every subcategory with NIST's text. Both see the rows of the
   area's other functions. Only the drafter sees the stored rows and the subcategories a person removed.
@@ -235,10 +230,25 @@ PR.PS-06).
   check.
 - **The eval set** has 24 accepted items and 28 planted mistakes, at least one per check. No evaluator gets two cases of
   one area, because one would give the other away.
-- **The evaluator only advises** (the person's decision, 22 Dec 2026). On a fresh exam, written before it was run, it
-  caught 27 of 28 planted mistakes but failed 9 of 24 accepted items (limit 15%), so its gate has not passed. Most of
-  the nine were real gaps in the mapping, and the person fixed them. What it passes or fails never decides: every change
-  waits for the person. Run the exam again only with new cases, because these have now been used.
+- **The evaluator only advises:** its gate has not passed (it fails too many good items), so every change waits for the
+  person. Run its exam again only with new cases, because the present ones have been used.
+
+## The AI RMF questions harness
+One item is one AI RMF subcategory, in the one bank it belongs to (foundation or areas; 72 items), with all its questions
+([AI RMF model](AI-RMF-model.md), The question banks). A draft that passes is stored; what still fails waits for you. Both agents
+read `prompts/ai_rmf_questions_rules.md` (A1–A16).
+
+- **Both agents** get NIST's outcome and suggested actions and, in the areas bank, the mapping rows to ask. Only the drafter
+  sees the stored questions. Each gets the nearest questions of other subcategories (`asked_elsewhere`), picked by a script
+  by shared words and area, to see what is asked already. The picker finds all seven repeats known when it was built.
+- **The script** (`questions_harness.validate`) refuses a row or role that is not real, a row nobody asks, too many
+  questions, a sentence that starts with "Who ..." or asks where something is kept, the clearest words about building AI
+  in a user's question, "your AI" to an organisation with no AI, and the same question in two subcategories. Softer
+  wording is a hint.
+- **Afterwards, the rows.** A questionnaire row names its questions by number. The review sheet says which row has to be
+  redrafted.
+- **Data check:** what the harness stored keeps passing the script's checks. Older questions are listed by
+  `record_bank.py ai-check` until they are redrafted.
 
 ## Run it
 ```bash
@@ -273,7 +283,7 @@ The order (`DESIGN_RULES.md`, Harnesses 5–8), in a fresh session:
    decides each flagged item before the eval set is built.
 3. **Build** the pieces below, then the eval set, a quick eval to tune the prompts, and one full eval at the end.
 
-An existing harness moving onto the process (mapping, dependency tree, External AI questions) keeps its prompts as
+An existing harness moving onto the process (dependency tree, External AI questions) keeps its prompts as
 the base of its rules file: step 1 is mostly checking that its golden data follows the latest decisions.
 
 The pieces:
@@ -282,9 +292,10 @@ The pieces:
 2. A module with the hooks: `all_ids`, `missing_ids`, `current` (the stored value and who decided it), `prepare` (the
    drafter's input), `validate` (the script's checks), `views` (what the evaluator sees beside the draft), `show` (the
    review sheet's text), `store`, `eval_cases`; optionally `hints` (what its script suspects, for the evaluator),
-   `flags` (what a draft would change, for the review sheet only) and
-   `covers` (the kinds of item an item is, for the eval set's coverage).
-3. The rules file both agents read, with its must-fix list and worked examples, as the rules stand now (where they
-   came from goes in the harness's section of this page); the drafter's and evaluator's prompts; the evaluator's
+   `flags` (what a draft would change, for the review sheet only), `eval_group` and `eval_apart` (which eval cases no
+   evaluator may get together) and
+   `covers` (the kinds of item an item is, for the eval set's coverage), `basis` (what an item is written from, as a
+   short code: `eval-build` drops a draft you sent back once that has changed, because it can't be judged fairly).
+3. The rules file both agents read, with its must-fix list and worked examples, as the rules stand now; the drafter's and evaluator's prompts; the evaluator's
    `## The checks` numbered as in its file.
 4. Its eval set (`eval-build`), a first eval run, and the tests.

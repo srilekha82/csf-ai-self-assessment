@@ -35,52 +35,27 @@ The gate's `mapping` line:
 `.venv/bin/python ./scripts/parse_ai_rmf_sources.py` (`--force` only to read the Playbook again, e.g. after its `record_count` in `data/metadata.json` was edited).
 
 ## Step 4 — Questions (only when a bank line is `missing` or `incomplete`)
-**Pilot or full.** The gate's `pilot` line not `accepted`: pilot. Propose about 6 subcategories and wait for the user's
-yes: GOVERN 1.2 and GOVERN 1.6 (foundation); one area subcategory with many areas (e.g. MEASURE 2.8); one with a
-producer detail; one MAP subcategory on usage areas. Otherwise full: one batch per AI RMF function with `--missing`, or
-`--ids` for the subcategories the gate lists as changed.
+Follow `/harness ai_rmf_questions` with `--missing` (new subcategories, and those whose mapping rows changed), or the
+subcategories the user names. Drafts that pass are stored; list for the user what was dropped or changed in meaning. What
+still fails waits in `data/ai/authoring/review_ai_rmf_questions.xlsx`. After their decisions are imported:
+1. `.venv/bin/python ./scripts/sheet_io.py export area_questions` and `... export foundation_questions` (the sheets for
+   changes the user makes directly). If one refuses, ask whether it is finished, import it, then export.
+2. The questionnaire rows built from changed questions: the review sheet names them. Offer
+   `/harness questionnaire_rows <ids>`; they are the user's, so it needs their OK (`--replace-human`).
+3. `.venv/bin/python ./scripts/check_freshness.py --ai-bank`: `bank foundation` and `bank areas` must be `current`;
+   `incomplete` names what is left.
 
-Per batch (`<b>` = `foundation` or `areas`, `<t>` = batch tag):
-1. `.venv/bin/python ./scripts/prepare_ai_bank.py batch <b> (--ids ... | --function <F> --missing) --tag <t>`
-   → `work/batch_<b>_<t>.json`.
-2. **Generator:** `prompts/ai_rmf_question_generator.md` with the batch → `work/<t>_gen1.json`.
-3. **Evaluator:** `prompts/ai_rmf_question_evaluator.md` with the batch and gen1 → `work/<t>_eval1.json`.
-4. Only if eval1 fails anything: a generator revises the failing subcategories (batch, gen1, eval1 → `gen2`), an
-   evaluator checks it (batch, gen1, eval1, gen2 → `eval2`). Two turns at most.
-5. Record; if a command lists problems, send them back (evaluator file problems to the evaluator, question problems to
-   the generator) and record again:
-   ```bash
-   .venv/bin/python ./scripts/record_bank.py ai-assemble --gen1 data/ai/bank_build/work/<t>_gen1.json \
-       --eval1 data/ai/bank_build/work/<t>_eval1.json [--gen2 ... --eval2 ...] --out data/ai/bank_build/work/<t>_record.json
-   .venv/bin/python ./scripts/record_bank.py ai-questions <b> data/ai/bank_build/work/<t>_record.json \
-       --model <generator model id> --session "evaluator=<evaluator model id>"
-   ```
-   A subcategory the user decided in the review sheet is refused: leave it out, or add `--replace-human` only if the
-   user agreed.
-6. `.venv/bin/python ./scripts/sheet_io.py export area_questions` (or `foundation_questions`). If it refuses, ask the
-   user whether the sheet is finished, import it, then export.
-
-**After a pilot: stop.** Report turn 1 and turn 2 passes and what needs human review; show 2 or 3 passing questions
-(one shared) and the failures. Point the user to `data/ai/authoring/questions_areas.xlsx` and
-`questions_foundation.xlsx`. When the user says the pilot is good:
-`.venv/bin/python ./scripts/record_bank.py ai-accept-pilot --note "<what the user said>"`.
-
-**After a full run:** show the user 5 random passing subcategories to spot-check.
-
-## Step 5 — Complete?
-`.venv/bin/python ./scripts/check_freshness.py --ai-bank`: `bank foundation` and `bank areas` must be `current`;
-`incomplete` names what is left: back to Step 4 for those.
-
-## Step 6 — External AI questions (only when the `bank external` line is not current)
+## Step 5 — External AI questions (only when the `bank external` line is not current)
 Threats are the user's (`questions_external.xlsx`); agents write only questions. If the gate names subcategories,
 use the `--ids` it names (or `--all`); otherwise `--missing`.
 1. `.venv/bin/python ./scripts/prepare_ai_bank.py external (--missing | --ids ... | --all)` → `work/batch_external.json`.
 2. **Generator:** `prompts/ai_external_question_generator.md` with the batch → `work/external_gen1.json`.
 3. **Evaluator:** `prompts/ai_external_question_evaluator.md` with the batch and gen1 → `work/external_eval1.json`.
 4. Only if eval1 fails anything: revise and check once more (→ `external_gen2.json`, `external_eval2.json`).
-5. Record (send problems back as in Step 4):
+5. Record (if a command lists problems, send them back: evaluator file problems to the evaluator, question problems to the
+   generator, and record again):
    ```bash
-   .venv/bin/python ./scripts/record_bank.py ai-assemble --kind external --gen1 data/ai/bank_build/work/external_gen1.json \
+   .venv/bin/python ./scripts/record_bank.py ai-assemble --gen1 data/ai/bank_build/work/external_gen1.json \
        --eval1 data/ai/bank_build/work/external_eval1.json [--gen2 ... --eval2 ...] --out data/ai/bank_build/work/external_record.json
    .venv/bin/python ./scripts/record_bank.py ai-external data/ai/bank_build/work/external_record.json \
        --model <generator model id> --session "evaluator=<evaluator model id>"
@@ -89,6 +64,6 @@ use the `--ids` it names (or `--all`); otherwise `--missing`.
 6. `.venv/bin/python ./scripts/sheet_io.py export external_questions`; point the user to
    `data/ai/authoring/questions_external.xlsx` for what needs review.
 
-## Step 7 — Report
+## Step 6 — Report
 What was rebuilt or skipped, the counts (passed, needs human review), and what is left. List each subcategory that
 needs human review with its reason (read the bank file only for those).
