@@ -235,7 +235,7 @@ PR.PS-06).
   check.
 - **The eval set** has 24 accepted items and 28 planted mistakes, at least one per check. No evaluator gets two cases of
   one area, because one would give the other away.
-- **Its gate has not passed yet** (fourth full run, 22 Dec 2026: caught 25 of 28, needed 26; false fails 1 of 18). Until it
+- **Its gate has not passed yet** (fresh exam, 22 Dec 2026: caught 27 of 28, false fails 9 of 24, limit 15%). Until it
   does, do not act on what the evaluator says about the stored mapping.
 
 ## Run it
