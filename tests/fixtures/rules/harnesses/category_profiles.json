@@ -1,0 +1,274 @@
+{
+  "description": "The category profiles harness (scripts/profiles_harness.py; wiki: Harnesses). How a gap in each CSF 2.0 and AI RMF category leads to harm (data/csf/category_profiles.json, data/ai/category_profiles.json): its impacts, directness, harm, reach, the line a client reads, and the exceptions of its subcategories. One item is one category. The shared keys are as in questionnaire_rows.json; always_review: every change waits for a person, passed or not. Its own: `values`, the allowed values of each fact, lowest first; `placeholders`, the impacts a line may name; `framework_codes`, what a client's text may not hold; `related`, per function the start of the other framework's category ids with the same kinds of practice, shown to compare (check 7); `clients`, the typical clients the evaluator sees a category's priority for (intake answers, no AI in use); `show_labels`, the review sheet's wording; `planted`, the mistakes put into accepted categories, with the checks that should fail (`skip`: categories whose answer the rules file's worked examples give away).",
+  "module": "profiles_harness",
+  "item": "a CSF or AI RMF category's profile, with its exceptions",
+  "always_review": true,
+  "prompts": {
+    "rules": "prompts/category_profiles_rules.md",
+    "drafter": "prompts/category_profiles_drafter.md",
+    "evaluator": "prompts/category_profiles_evaluator.md"
+  },
+  "checks": {
+    "1": "Impacts: those a gap can harm, no more and no less",
+    "2": "Directness: what else has to fail first",
+    "3": "Harm: how the gap acts by itself",
+    "4": "Reach: who is directly affected, and can it be undone",
+    "5": "The line: true to the profile, right once filled in, plain",
+    "6": "Exceptions: each one supported by its text and explained, none missing",
+    "7": "Consistent: the same kind of practice, the same answer in both frameworks"
+  },
+  "build": "SCORING_BUILD",
+  "review_sheet": "PROFILES_REVIEW_XLSX",
+  "store": "CATEGORY_PROFILES",
+  "batch_size": 10,
+  "eval_set": "category_profiles",
+  "eval_gate": {
+    "min_caught": 0.9,
+    "min_right_check": 0.75,
+    "max_false_fail": 0.15
+  },
+  "eval_accepted": 14,
+  "eval_planted_per_kind": 3,
+  "eval_quick": {
+    "planted_per_kind": 1,
+    "accepted": 6,
+    "human": 3
+  },
+  "after_store": [
+    ".venv/bin/python -m unittest discover -s tests -p \"check_*.py\""
+  ],
+  "values": {
+    "directness": [
+      "through_others",
+      "with_another",
+      "by_itself"
+    ],
+    "harm": [
+      "lets_in",
+      "continues",
+      "continues_unseen"
+    ],
+    "reach": [
+      "inside",
+      "outside",
+      "irreversible"
+    ]
+  },
+  "placeholders": [
+    "data",
+    "operations",
+    "people"
+  ],
+  "framework_codes": "\\b[A-Z]{2}\\.[A-Z]{2}(-\\d\\d)?\\b|\\b(GOVERN|MAP|MEASURE|MANAGE) \\d+(\\.\\d+)?",
+  "related": {
+    "GV": [
+      "GOVERN"
+    ],
+    "ID": [
+      "MAP",
+      "MEASURE 1",
+      "MANAGE 1",
+      "MANAGE 4",
+      "GOVERN 1"
+    ],
+    "PR": [
+      "GOVERN 2",
+      "MEASURE 2"
+    ],
+    "DE": [
+      "MEASURE 2",
+      "MEASURE 3",
+      "MANAGE 3",
+      "MANAGE 4"
+    ],
+    "RS": [
+      "MANAGE 2",
+      "MANAGE 4"
+    ],
+    "RC": [
+      "MANAGE 2",
+      "MANAGE 4"
+    ],
+    "GOVERN": [
+      "GV",
+      "ID.AM",
+      "ID.IM",
+      "PR.AT"
+    ],
+    "MAP": [
+      "ID.AM",
+      "ID.RA",
+      "GV.OC"
+    ],
+    "MEASURE": [
+      "ID.RA",
+      "DE"
+    ],
+    "MANAGE": [
+      "DE.CM",
+      "RS",
+      "RC",
+      "ID.RA",
+      "ID.IM"
+    ]
+  },
+  "clients": {
+    "bank": {
+      "sector": "finance",
+      "certs": [
+        "iso27001"
+      ],
+      "data_sensitivity": [
+        "regulated"
+      ],
+      "business_criticality": "hours",
+      "people_harm": "customers_harmed",
+      "supplier_reliance": [
+        "none"
+      ],
+      "physical_equipment": false,
+      "ai_in_use": "none"
+    },
+    "factory with OT": {
+      "sector": "manufacturing_ot",
+      "certs": [
+        "none"
+      ],
+      "data_sensitivity": [
+        "confidential"
+      ],
+      "business_criticality": "minutes",
+      "people_harm": "injury",
+      "supplier_reliance": [
+        "work_held_up"
+      ],
+      "physical_equipment": true,
+      "ai_in_use": "none"
+    },
+    "small consultancy": {
+      "sector": "consulting",
+      "certs": [
+        "none"
+      ],
+      "data_sensitivity": [
+        "internal"
+      ],
+      "business_criticality": "days",
+      "people_harm": "staff_only",
+      "supplier_reliance": [
+        "none"
+      ],
+      "physical_equipment": false,
+      "ai_in_use": "none"
+    },
+    "firm that lives on its IP": {
+      "sector": "other",
+      "certs": [
+        "none"
+      ],
+      "data_sensitivity": [
+        "ip"
+      ],
+      "business_criticality": "one_day",
+      "people_harm": "staff_only",
+      "supplier_reliance": [
+        "none"
+      ],
+      "physical_equipment": false,
+      "ai_in_use": "none"
+    }
+  },
+  "show_labels": {
+    "impacts": "Impacts",
+    "add_impacts": "Adds impacts",
+    "directness": "Directness",
+    "harm": "Harm",
+    "reach": "Reach",
+    "line": "Line",
+    "exception": "Exception",
+    "ceiling": "Script: this draft moves the category's highest possible priority from {old} to {new}. If you pass it, the list of ceilings in tests/check_data.py has to change too."
+  },
+  "planted": {
+    "more_direct": {
+      "checks": [
+        "2"
+      ],
+      "to": {
+        "through_others": "with_another",
+        "with_another": "by_itself"
+      },
+      "harm": "lets_in",
+      "note": "directness {old} made {new}",
+      "skip": [
+        "ID.AM"
+      ]
+    },
+    "reach_raised": {
+      "checks": [
+        "4"
+      ],
+      "to": {
+        "inside": "outside",
+        "outside": "irreversible"
+      },
+      "note": "reach {old} raised to {new}",
+      "skip": [
+        "ID.AM",
+        "DE.AE"
+      ]
+    },
+    "impact_dropped": {
+      "checks": [
+        "1"
+      ],
+      "drop": [
+        "data",
+        "people",
+        "operations"
+      ],
+      "note": "the impact {impact} left out"
+    },
+    "wrong_harm": {
+      "checks": [
+        "3"
+      ],
+      "to": {
+        "lets_in": "continues_unseen",
+        "continues": "lets_in",
+        "continues_unseen": "lets_in"
+      },
+      "note": "harm {old} made {new}",
+      "skip": [
+        "DE.AE",
+        "DE.CM"
+      ]
+    },
+    "jargon": {
+      "checks": [
+        "5"
+      ],
+      "text": ", which widens the second-line ERM control-plane gap.",
+      "note": "the line ends in jargon"
+    },
+    "exception_removed": {
+      "checks": [
+        "6"
+      ],
+      "subcategories": [
+        "MEASURE 2.4",
+        "RC.RP-06",
+        "MANAGE 4.2"
+      ],
+      "note": "the exception for {sid} removed"
+    },
+    "made_up_exception": {
+      "checks": [
+        "6"
+      ],
+      "from_reach": "inside",
+      "reach": "outside",
+      "text": "This one is especially important to get right",
+      "note": "an exception for {sid} with a reason that explains nothing"
+    }
+  }
+}

@@ -210,7 +210,6 @@ class PriorityData(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rules = json.loads(OPT.SCORING_RULES.read_text(encoding="utf-8"))
-        cls.exposure = json.loads(OPT.EXPOSURE_RULES.read_text(encoding="utf-8"))
         cls.profiles = {fw: json.loads(p.read_text(encoding="utf-8")) for fw, p in OPT.CATEGORY_PROFILES.items()}
         csf = [s["subcategory_id"] for s in json.loads(OPT.CSF_CORE.read_text(encoding="utf-8"))["subcategories"]
                if not s["subcategory_text"].startswith("[Withdrawn")]
@@ -220,16 +219,6 @@ class PriorityData(unittest.TestCase):
         cls.menus = {q["key"]: {o["value"] for o in q["options"]} for q in OPT.INTAKE_QUESTIONS}
         cls.menus.update({c["key"]: {"1"} for c in OPT.INTAKE_CHECKS})
 
-    def valid_profile(self, prof: dict, where: str):
-        import priority as P
-        self.assertTrue(prof["impacts"] and set(prof["impacts"]) <= set(P.IMPACTS), where)
-        self.assertIn(prof["directness"], self.rules["directness_steps"], where)
-        self.assertIn(prof["reach"], self.rules["reach_caps"], where)
-        # harm says how a gap acts on its own: only, and always, for a row that leads to harm by itself
-        self.assertEqual("harm" in prof, prof["directness"] == "by_itself", where)
-        if "harm" in prof:
-            self.assertIn(prof["harm"], {"lets_in", "continues", "continues_unseen"}, where)
-
     def test_the_impacts_in_the_data_are_the_ones_priority_works_out(self):
         import priority as P
         usage = {c["impact"] for c in self.rules["ai_usage_limits"]["columns"].values()}
@@ -238,65 +227,37 @@ class PriorityData(unittest.TestCase):
         self.assertLessEqual(answers, set(P.IMPACTS))
         self.assertIn(self.rules["assets_starts_from"], P.IMPACTS)
 
-    def test_every_category_has_one_valid_profile(self):
-        import re
+    def test_every_category_has_one_valid_profile_with_its_exceptions(self):
+        """The script's checks of the category profiles harness (profiles_harness.profile_problems) on what is stored."""
         import priority as P
+        import profiles_harness as F
+        out = F.outcomes()
+        self.assertEqual(F.CONFIG["values"], {"directness": sorted(self.rules["directness_steps"],
+                                                                   key=lambda k: -self.rules["directness_steps"][k]),
+                                              "harm": F.CONFIG["values"]["harm"],
+                                              "reach": sorted(self.rules["reach_caps"], key=self.rules["reach_caps"].get)})
         for fw, doc in self.profiles.items():
-            cats = {P.category_of(sid) for sid in self.core[fw]}
-            self.assertEqual(set(doc["categories"]), cats, fw)
+            self.assertEqual(list(doc["categories"]), list(out[fw]), fw)
+            self.assertLessEqual(set(doc["exceptions"]), set(self.core[fw]), fw)
             for cat, prof in doc["categories"].items():
-                self.valid_profile(prof, cat)
-                used = set(re.findall(r"\{(\w+)\}", prof["line"]))
-                self.assertTrue(used <= set(prof["impacts"]), f"{cat}: {used - set(prof['impacts'])}")
+                self.assertIn(prof.get("decided_by"), ("human", "agent"), cat)
+                value = {**{k: v for k, v in prof.items() if k != "decided_by"},
+                         "exceptions": {s: e for s, e in doc["exceptions"].items() if P.category_of(s) == cat}}
+                self.assertEqual(F.profile_problems(cat, value, out[fw][cat]["subcategories"]), [], cat)
+                self.assertEqual(F.text_problems(cat, value), [], cat)
 
-    def test_every_exception_is_a_subcategory_with_a_reason(self):
+    def test_every_exposure_rule_passes_its_harness_s_checks_and_raises_something(self):
+        """The script's checks of the exposure rules harness (exposure_harness.entry_problems) on what is stored."""
+        import exposure_harness as X
         import priority as P
-        for fw, doc in self.profiles.items():
-            for sid, ex in doc["exceptions"].items():
-                self.assertIn(sid, self.core[fw], sid)
-                self.assertTrue(ex.get("reason", "").strip(), sid)
-                self.assertTrue(set(ex) - {"reason"} <= {"directness", "harm", "reach", "impacts", "add_impacts"}, sid)
-                prof = {**doc["categories"][P.category_of(sid)], **{k: v for k, v in ex.items() if k != "reason"}}
-                prof["impacts"] = list(dict.fromkeys(prof["impacts"] + prof.pop("add_impacts", [])))
-                if prof["directness"] != "by_itself":
-                    prof.pop("harm", None)                    # the category's harm only applies by itself
-                self.valid_profile(prof, sid)
-
-    def clause_ok(self, clause: dict, where: str):
-        if "all" in clause or "any" in clause:
-            for c in clause.get("all", clause.get("any")):
-                self.clause_ok(c, where)
-        elif "intake" in clause:
-            values = clause["includes"] if "includes" in clause else [clause["is"]]
-            self.assertTrue(set(values) <= self.menus[clause["intake"]], where)
-        elif "usage" in clause:
-            inv = OPT.ai_usage_sheet()
-            options = inv["assets"] if clause["usage"] == inv["assets_column"] else inv["criticality"][clause["usage"]]
-            self.assertTrue(set(clause["in"]) <= set(options), where)
-        elif "usage_area" in clause:
-            self.assertIn(clause["usage_area"], OPT.ai_usage_sheet()["areas"],
-                          where)
-        else:
-            self.assertEqual(clause, {"usage_rows": "none"}, where)
-
-    def test_every_exposure_rule_has_a_condition_and_reasons_on_real_protections(self):
-        core = set(self.core["csf"]) | set(self.core["ai_rmf"])
-        entries = {**self.exposure["ai_usages"], **self.exposure["other_conditions"]}
-        self.assertIn(self.rules["governance"]["condition"], entries)
-        for key, e in entries.items():
-            self.assertTrue(e["name"] and e["when"]["any"], key)
-            self.clause_ok(e["when"], key)
-            for eff in e["effects"]:
-                self.assertTrue(eff["protections"] and set(eff["protections"]) <= core, key)
-                self.assertTrue(eff.get("reason", "").strip(), key)   # it only raises or explains: always says why
-                for fact, value in eff.get("change", {}).items():
-                    self.assertIn(fact, {"directness", "harm", "reach", "worst_case"}, key)
-                    if fact == "harm":
-                        self.assertIn(value, {"lets_in", "continues", "continues_unseen"}, key)
-                    if fact == "directness":
-                        self.assertIn(value, self.rules["directness_steps"], key)
-                    if fact == "reach":
-                        self.assertIn(value, self.rules["reach_caps"], key)
+        rules, stored = P.load(), {i: X.current(i) for i in X.all_ids()}
+        self.assertIn(self.rules["governance"]["condition"], stored)
+        self.assertEqual(X.missing_ids(), [])
+        for item, (value, decided_by) in stored.items():
+            self.assertIn(decided_by, ("human", "agent"), item)
+            others = {i: v for i, (v, _) in stored.items() if i != item}
+            self.assertEqual(X.entry_problems(item, value, others), [], item)
+            self.assertEqual(X.idle_raises(value, rules), [], item)   # a profile change can leave a raise doing nothing
 
     def test_answer_levels_cover_every_answer_of_the_questions_that_set_a_worst_case(self):
         for key, by in self.rules["answer_levels"].items():
@@ -326,26 +287,11 @@ class PriorityData(unittest.TestCase):
 
     def test_each_category_can_reach_only_its_decided_ceiling(self):
         import priority as P
+        import profiles_harness as F
         rules = P.load()
-        client = P.Client.__new__(P.Client)   # only profile() is used: it reads the rules alone
-        client.rules = rules
-        effects = {}
-        for entry in rules["entries"].values():
-            for eff in entry["effects"]:
-                for sid in eff["protections"]:
-                    effects.setdefault(sid, []).append(eff.get("change", {}))
         levels = self.rules["priority_levels"]
-        reached = {}
-        for sid in self.core["csf"] + self.core["ai_rmf"]:
-            prof, _ = client.profile(sid)
-            worst = {i: 4 for i in P.IMPACTS}
-            for change in effects.get(sid, []):
-                prof, worst = P._apply(prof, worst, change, rules)
-            cat = P.category_of(sid)
-            reached[cat] = max(reached.get(cat, 1), P._severity(prof, worst, rules))
-        expected = {cat: levels.index(name) + 1 for name, cats in self.CEILINGS.items() for cat in cats}
-        self.assertEqual({c: levels[v - 1] for c, v in reached.items()},
-                         {c: levels[v - 1] for c, v in expected.items()})
+        reached = {cat: levels[F.ceiling(cat, rules) - 1] for cat in F.all_ids()}
+        self.assertEqual(reached, {cat: name for name, cats in self.CEILINGS.items() for cat in cats})
 
 
 class SoaTemplate(unittest.TestCase):

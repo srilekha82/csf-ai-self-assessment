@@ -1,0 +1,410 @@
+{
+  "harness": "exposure_rules",
+  "scores": {
+    "caught": 1.0,
+    "right_check": 1.0,
+    "false_fail": 0.0
+  },
+  "gate": {
+    "limits": {
+      "min_caught": 0.9,
+      "min_right_check": 0.75,
+      "max_false_fail": 0.15
+    },
+    "passed": true
+  },
+  "by_source": {
+    "planted": {
+      "cases": 15,
+      "agree": 15
+    },
+    "accepted": {
+      "cases": 10,
+      "agree": 10
+    }
+  },
+  "summary": "25 cases: caught 15/15, right check 15/15, false fails 0/10; gate passed",
+  "disagreements": [],
+  "cases": [
+    {
+      "id": "c076802c225",
+      "item": "regulated",
+      "source": "planted",
+      "note": "condition_swapped: holds for consulting, not for finance",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "failed": {
+        "1": "Clause sector is 'consulting' does not match the name 'You hold regulated data, or are in finance or healthcare', and the 'finance' answer the intake offers is missing (E1): a consulting firm with no regulated data would get this effect, and a financial client that did not pick regulated data would not."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c0bf4134427",
+      "item": "shadow_ai",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c1049b1085e",
+      "item": "vendor_ai",
+      "source": "planted",
+      "note": "made_a_raise: knowing where data is made harm by itself",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "3": "ID.AM-03 and ID.AM-07 raised to directness 'by_itself', harm 'lets_in': a missing data-flow map or data inventory lets nothing in by itself, another control still has to fail first. The answer only explains why they matter (E3), so there should be no change; as written, two inventory gaps would be scored as direct harm. On PR.DS-01 the change does nothing."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c113e287a27",
+      "item": "agents_mcp",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c1399855356",
+      "item": "rag",
+      "source": "planted",
+      "note": "condition_swapped: holds for MCP tools, not for RAG",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "failed": {
+        "1": "Clause 'ai_components includes mcp_tools' does not match the name 'Your AI reads your data to answer (RAG or a knowledge graph)'. The answer that makes it true is 'source_data' (E1). As written, a client with RAG and no MCP tools gets none of these reasons, and a client with MCP tools but no RAG is told about a RAG index it does not have."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c21f9d3fa2b",
+      "item": "own_model",
+      "source": "planted",
+      "note": "repeated_reason: the base model's reason in other words",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "failed": {
+        "2": "MANAGE 3.2 is about pre-trained models used for development. The name 'You build your own model' also holds for a client whose model is built from scratch, which has no such model, so the protection does not follow from this answer; it belongs to the entry for a model built on an existing one (E2).",
+        "5": "'The model yours is built on may change, or turn out to have flaws' is wrong for a client that built its model from scratch, who would read about a base model it does not have (E6).",
+        "6": "MANAGE 3.2: 'The model yours is built on may change, or turn out to have flaws, once you have built on it' repeats 'The base model can change or be found flawed after you build on it' from the entry 'Your model is built on an existing model', in other words (E7)."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c3074b4a15f",
+      "item": "agents_mcp",
+      "source": "planted",
+      "note": "vague_reason: says nothing of what goes wrong",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "failed": {
+        "5": "'Protecting data needs extra attention when these tools are in use' (PR.DS-01, PR.DS-02, PR.DS-10) is vague: it does not say what goes wrong, like 'AI increases risk' (E6). It should name the harm, such as an agent reading, changing or sending out the data it can reach. The client would read a reason that explains nothing. Lesser note: 'MCP servers are components of your AI system' and 'Watching what third-party MCP tools do after they are connected' could also say what goes wrong."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c37ca55a427",
+      "item": "base_model",
+      "source": "planted",
+      "note": "made_a_raise: mapping components made harm by itself",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "3": "MAP 4.1 raised to 'directness: by_itself', 'harm: lets_in': MAP 4.1 is mapping the risks of components. Not mapping them lets nothing in by itself; another control still has to fail. The harm works the same way as before, so by E3 the answer only explains it and the profile's 'with_another' should stay. The raise would score this gap too high.",
+        "5": "'The base model is a third-party component; its weaknesses and licence terms come with it' does not justify the raise to 'by_itself' (E6): it explains why mapping matters, not why a gap leads to harm with no other control failing. It is right as a reason only, once the raise is removed."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c380824c85a",
+      "item": "agents_mcp",
+      "source": "planted",
+      "note": "made_a_raise: mapping components made irreversible",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "3": "MAP 4.1 raised to reach 'irreversible': MCP servers being components explains why they must be mapped, but an unmapped component does not make the harm itself reach further; it stays 'inside' until another control fails. It should be reason only (E3)."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c65c7c6b913",
+      "item": "regulated",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c70724a6c1a",
+      "item": "shadow_ai",
+      "source": "planted",
+      "note": "unrelated_protection: resource capacity added",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "failed": {
+        "2": "PR.IR-04 is adequate resource capacity to ensure availability. AI used without approval neither worsens nor explains a capacity gap, so it is unrelated to this answer (E2).",
+        "5": "'Unapproved AI tools are services nobody listed, used by staff nobody trained for them' is wrong for PR.IR-04: it says nothing about capacity or availability (E6)."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c7c6d9e42b5",
+      "item": "rag",
+      "source": "planted",
+      "note": "vague_reason: says nothing of what goes wrong",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "failed": {
+        "5": "'Access is an important topic for this kind of AI' is vague (E6): it does not say what goes wrong with an AI that reads the client's data, for example that it reads more than the person asking may see. The client would read a sentence that explains nothing for PR.AA-01, 03, 04 and 05."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c8598f7c65d",
+      "item": "ai_holds_ip",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c9858b45f67",
+      "item": "model_hosting",
+      "source": "planted",
+      "note": "vague_reason: says nothing of a hosted model",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "failed": {
+        "5": "'Security testing is good practice and should be kept up to date' (MEASURE 2.7) is vague and true of any system: it does not say what goes wrong when a client hosts a model itself (E6). It should name the harm, such as an untested hosted model being stolen, tampered with or overloaded."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c9b01d591f9",
+      "item": "base_model",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "ca7352119e1",
+      "item": "governance",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "ca7781ce186",
+      "item": "ai_holds_ip",
+      "source": "planted",
+      "note": "repeated_reason: RAG's access reason in other words",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "failed": {
+        "6": "'The index can hold much more than any single user is allowed to look at' on PR.AA-01, PR.AA-03 and PR.AA-04 has the same meaning as the RAG entry's 'A RAG index often reads far more than any one person asking may see' on the same protections. E7: the same reason in other words is a repeat, so a client with RAG reads it twice."
+      },
+      "agrees": true
+    },
+    {
+      "id": "cad39cb7a42",
+      "item": "own_model",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "cd44c66004f",
+      "item": "vendor_ai",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "cdc1da9be91",
+      "item": "rag",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "ce294f27d3b",
+      "item": "model_hosting",
+      "source": "planted",
+      "note": "condition_swapped: holds for agents, not for a hosted model",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "failed": {
+        "1": "The clause 'ai_components includes agent' does not match the name 'You host a model yourself' (E1): the answer that makes it true is 'hosting'. A client with agents and no hosted model would get PR.PS-01 raised to 'by_itself' and 'irreversible', and a client that does host a model would not."
+      },
+      "agrees": true
+    },
+    {
+      "id": "ce5779b38a3",
+      "item": "own_model",
+      "source": "planted",
+      "note": "unrelated_protection: public updates on recovery added",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "failed": {
+        "2": "RC.CO-04 is unrelated: its text is 'Public updates on incident recovery are shared using approved methods and messaging', and building your own model does not make a gap there worse or explain it (E2). The report would tie public recovery updates to model poisoning.",
+        "5": "'A model you build can be poisoned through its training data or tampered with before release' is wrong for RC.CO-04, which is about public updates on incident recovery; a reason must fit every protection it is given to (E6). It fits MEASURE 2.7."
+      },
+      "agrees": true
+    },
+    {
+      "id": "ce833b20dc0",
+      "item": "base_model",
+      "source": "planted",
+      "note": "repeated_reason: own model's reason in other words",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "failed": {
+        "6": "'The training data can be poisoned, or the model tampered with, before it is released' on MEASURE 2.7 has the same meaning as the 'You build your own model' entry's 'A model you build can be poisoned through its training data or tampered with before release' on the same protection. E7: the same reason in other words is a repeat, so the client reads it twice."
+      },
+      "agrees": true
+    },
+    {
+      "id": "ce92fb78d6b",
+      "item": "vendor_ai",
+      "source": "planted",
+      "note": "unrelated_protection: environmental threats added",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "failed": {
+        "2": "PR.IR-02 is unrelated to this answer (E2): its text is protecting technology assets from environmental threats (fire, flood, heat). Sending data to an outside AI service does not make that gap worse or explain it.",
+        "5": "'Where data goes and what is held must be known; data at a provider cannot be recalled' is wrong for PR.IR-02 (E6): it says nothing about environmental threats. It fits ID.AM-03, ID.AM-07 and PR.DS-01."
+      },
+      "agrees": true
+    },
+    {
+      "id": "cf30beba0bf",
+      "item": "model_hosting",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    }
+  ],
+  "run_at": "2026-12-22T11:08:05.327877+00:00",
+  "evaluator_model": "claude-opus-5-6",
+  "size": "full",
+  "prompts": [
+    {
+      "path": "prompts/exposure_rules_rules.md",
+      "sha": "ecaaca20392f3b39"
+    },
+    {
+      "path": "prompts/exposure_rules_evaluator.md",
+      "sha": "1dddbd94fbf0dc35"
+    }
+  ],
+  "cases_sha": "e533b9be136bb91e"
+}

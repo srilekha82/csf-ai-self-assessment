@@ -40,6 +40,7 @@ lines); this page says where to look.
 | `common/dependencies.json` | The accepted dependency tree the roadmap reads ([Roadmap dependencies](Roadmap-dependencies.md)) |
 | `common/authoring/dependencies.xlsx`, `dependencies_draft.json` | The drafted tree, only while a review is open (removed on accept) |
 | `common/dependency_build/` | `judgement_log/` (each draft as handed in, each accept; write-once) and `audit.jsonl`; `work/` (the drafter's input, built from the core JSON) is temporary |
+| `common/scoring_build/`, `common/authoring/review_category_profiles.xlsx`, `review_exposure_rules.xlsx` | The category profiles and exposure rules harnesses: `judgement_log/` (write-once), `review/` (drafts waiting for you), `work/` (temporary); and their review sheets ([Harnesses](Harnesses.md)) |
 | `common/run_steps.json` | `run.py`: the client steps in order, the files each makes and reads, and its wording ([Running a client](Running-a-client.md#with-runpy)) |
 | `common/report_style.json` | Colours, fills and fonts of the profiles and the report pages |
 | `harnesses/` | The agent harnesses: `common.json` (what all share: verdicts, decisions, the review sheet, wordings) and one file per harness (its module, prompts, checks, batch size, folders, eval set and gate) ([Harnesses](Harnesses.md)) |

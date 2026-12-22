@@ -504,32 +504,16 @@ def covers(item: str, value: dict) -> list[str]:
     return sorted(kinds)
 
 
-def pick_accepted(ids: list[str], n: int) -> list[str]:
-    """n rows that between them are every kind of row (covers): first the row adding most kinds not yet held, then
-    rows spread evenly over the functions."""
-    kinds = {i: set(covers(i, current(i)[0])) for i in ids}
-    picked, held = [], set()
-    while len(picked) < n:
-        best = max((i for i in ids if i not in picked), key=lambda i: len(kinds[i] - held), default=None)
-        if best is None or not kinds[best] - held:
-            break
-        picked.append(best)
-        held |= kinds[best]
-    rest = [i for i in ids if i not in picked]
-    need = n - len(picked)
-    picked += list(dict.fromkeys(rest[k * len(rest) // need] for k in range(need))) if need > 0 and rest else []
-    return picked
-
-
 def eval_cases() -> list[dict]:
     """The eval set's cases a script makes: rows as accepted (expected to pass), chosen so that between them they are
     every kind of row (covers), and copies of other accepted rows with one planted mistake each (expected to fail on
     the named checks). Only rows a person
     decided are used: a row an agent stored joins once a person passes it in the review sheet. A planted copy the
     script's own checks already refuse is skipped: the eval set tests the evaluator, not the script."""
+    from harness import pick_covering
     ids = [i for i in all_ids() if current(i)[1] == "human"]
     clean = [i for i in ids if not hints(current(i)[0])]   # an accepted case must not carry wording the rules now fail
-    accepted = pick_accepted(clean, min(CONFIG["eval_accepted"], len(clean)))
+    accepted = pick_covering({i: covers(i, current(i)[0]) for i in clean}, CONFIG["eval_accepted"])
     cr = core()
     cases = [{"item": i, "value": current(i)[0], "expected": {"verdict": "pass", "checks": []}, "source": "accepted",
               "note": "as accepted", "covers": covers(i, current(i)[0])} for i in accepted]

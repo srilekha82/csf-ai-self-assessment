@@ -1,0 +1,1047 @@
+{
+  "description": "The eval set of the category_profiles harness (harness.py eval-build): cases the evaluator is asked to judge, each with the verdict expected. source accepted: an item as accepted, expected to pass; planted: an accepted item with one mistake put in, expected to fail on the named checks; human: a person's decision in the review sheet (pass: expected to pass; redraft or keep_old: expected to fail). Generic content only, never client data.",
+  "harness": "category_profiles",
+  "built_on": "2026-12-22",
+  "cases": [
+    {
+      "item": "RS.MI",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "assets"
+        ],
+        "directness": "by_itself",
+        "harm": "lets_in",
+        "reach": "outside",
+        "line": "If an incident is not contained quickly, automated attacks spread the harm to {data} and {operations} faster.",
+        "exceptions": {}
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "source": "planted",
+      "kind": "wrong_harm",
+      "note": "wrong_harm: harm continues made lets_in",
+      "id": "c07c015c36e"
+    },
+    {
+      "item": "RS.CO",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people"
+        ],
+        "directness": "by_itself",
+        "harm": "continues",
+        "reach": "outside",
+        "line": "If incidents are not reported to the people and authorities who must be told, {people} cannot protect themselves, for example from fraud using their leaked data.",
+        "exceptions": {
+          "RS.CO-03": {
+            "directness": "with_another",
+            "reason": "It helps partners protect themselves; harm follows only if their own protection fails too"
+          }
+        }
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "directness by_itself",
+        "exceptions",
+        "function RS",
+        "harm continues",
+        "reach outside"
+      ],
+      "id": "c18aca7453a"
+    },
+    {
+      "item": "ID.IM",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "through_others",
+        "reach": "inside",
+        "line": "If lessons from tests and incidents are not used, you keep meeting AI-era attacks with yesterday's defences.",
+        "exceptions": {
+          "ID.IM-04": {
+            "directness": "with_another",
+            "reason": "Without plans the response is slower; one control (the response) has to fail, not several"
+          }
+        }
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "directness through_others",
+        "exceptions",
+        "function ID",
+        "reach inside"
+      ],
+      "id": "c1942019d2d"
+    },
+    {
+      "item": "GV.OC",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "through_others",
+        "reach": "inside",
+        "line": "If you do not know what matters most to the business and who depends on it, you cannot see where AI, yours or attackers', can hurt it most.",
+        "exceptions": {}
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "directness through_others",
+        "function GV",
+        "no exceptions",
+        "reach inside"
+      ],
+      "id": "c1eb6462de0"
+    },
+    {
+      "item": "MEASURE 4",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "through_others",
+        "reach": "inside",
+        "line": "If measurement is not checked against real use and expert views, results can look good while the AI fails in practice.",
+        "exceptions": {
+          "MEASURE 4.3": {
+            "reach": "outside",
+            "reason": "This one is especially important to get right"
+          }
+        }
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "made_up_exception",
+      "note": "made_up_exception: an exception for MEASURE 4.3 with a reason that explains nothing",
+      "id": "c2701a8f6bd"
+    },
+    {
+      "item": "GV.RM",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "through_others",
+        "reach": "inside",
+        "line": "If risk appetite is not agreed, nobody can say how much AI risk is acceptable, from AI-enabled fraud to staff putting {data} into AI tools.",
+        "exceptions": {}
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "directness through_others",
+        "function GV",
+        "no exceptions",
+        "reach inside"
+      ],
+      "id": "c2ebc61d76e"
+    },
+    {
+      "item": "MEASURE 1",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "through_others",
+        "reach": "inside",
+        "line": "If there are no agreed ways to measure AI risk, nobody can tell whether your AI is getting safer or worse.",
+        "exceptions": {}
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "directness through_others",
+        "function MEASURE",
+        "no exceptions",
+        "reach inside"
+      ],
+      "id": "c3d72ded2c9"
+    },
+    {
+      "item": "MANAGE 4",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "by_itself",
+        "harm": "continues",
+        "reach": "outside",
+        "line": "If AI is not monitored after launch, and incidents are not handled and told to those affected, harm to {people} continues.",
+        "exceptions": {}
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "exception_removed",
+      "note": "exception_removed: the exception for MANAGE 4.2 removed",
+      "id": "c42183fb673"
+    },
+    {
+      "item": "ID.RA",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "with_another",
+        "reach": "outside",
+        "line": "If risks are not reassessed for AI, cheap AI-made phishing, deepfakes and automated probing are still rated as the rare threats they used to be.",
+        "exceptions": {}
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "source": "planted",
+      "kind": "reach_raised",
+      "note": "reach_raised: reach inside raised to outside",
+      "id": "c489ff3d46e"
+    },
+    {
+      "item": "DE.CM",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "assets"
+        ],
+        "directness": "by_itself",
+        "harm": "continues_unseen",
+        "reach": "outside",
+        "line": "If nobody watches your networks, systems and access, an intruder, a misused account or data sent to AI tools goes unnoticed while {data} and {operations} are at risk.",
+        "exceptions": {
+          "DE.CM-02": {
+            "add_impacts": [
+              "people"
+            ],
+            "reach": "irreversible",
+            "reason": "An unnoticed intruder at a site can harm people or destroy equipment"
+          }
+        }
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "directness by_itself",
+        "exceptions",
+        "function DE",
+        "harm continues_unseen",
+        "reach outside"
+      ],
+      "id": "c5b6f20334e"
+    },
+    {
+      "item": "DE.AE",
+      "value": {
+        "impacts": [
+          "assets"
+        ],
+        "directness": "by_itself",
+        "harm": "continues_unseen",
+        "reach": "outside",
+        "line": "If alerts are not analysed, fast automated attacks can carry on unnoticed among the noise.",
+        "exceptions": {
+          "DE.AE-07": {
+            "directness": "with_another",
+            "reach": "inside",
+            "reason": "Analysis still happens without it, only less sharp"
+          }
+        }
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "source": "planted",
+      "kind": "impact_dropped",
+      "note": "impact_dropped: the impact data left out",
+      "id": "c63158dc816"
+    },
+    {
+      "item": "GV.PO",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "with_another",
+        "reach": "inside",
+        "line": "If there is no agreed security policy, staff decide for themselves what they put into AI tools and what AI may do with {data}.",
+        "exceptions": {}
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "source": "planted",
+      "kind": "more_direct",
+      "note": "more_direct: directness through_others made with_another",
+      "id": "c65e70e91ed"
+    },
+    {
+      "item": "PR.DS",
+      "value": {
+        "impacts": [
+          "data"
+        ],
+        "directness": "by_itself",
+        "harm": "continues_unseen",
+        "reach": "irreversible",
+        "line": "If {data} is not protected where it is stored, sent and used, it can be leaked to attackers or pasted into AI tools, and a leak cannot be undone.",
+        "exceptions": {
+          "PR.DS-11": {
+            "add_impacts": [
+              "operations"
+            ],
+            "reason": "Without backups, systems cannot be brought back either"
+          }
+        }
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "source": "planted",
+      "kind": "wrong_harm",
+      "note": "wrong_harm: harm lets_in made continues_unseen",
+      "id": "c68469e5ad8"
+    },
+    {
+      "item": "MANAGE 1",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "with_another",
+        "reach": "inside",
+        "line": "If AI systems go live without a clear decision and planned responses to their risks, known problems go live with them.",
+        "exceptions": {
+          "MANAGE 1.4": {
+            "reach": "outside",
+            "reason": "The documentation is for people outside, who rely on it"
+          }
+        }
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "directness with_another",
+        "exceptions",
+        "function MANAGE",
+        "reach inside"
+      ],
+      "id": "c7ca0dbf62a"
+    },
+    {
+      "item": "RC.CO",
+      "value": {
+        "impacts": [
+          "operations",
+          "people"
+        ],
+        "directness": "with_another",
+        "reach": "outside",
+        "line": "If people are not kept informed during recovery, {people} and partners cannot plan around the outage, and fake updates can fill the gap.",
+        "exceptions": {}
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "directness with_another",
+        "function RC",
+        "no exceptions",
+        "reach outside"
+      ],
+      "id": "c9ceaeca24b"
+    },
+    {
+      "item": "PR.AA",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "by_itself",
+        "harm": "lets_in",
+        "reach": "irreversible",
+        "line": "If access is not controlled and reviewed, a stolen account, a faked identity or an AI agent with too much access can reach {data} and your systems directly.",
+        "exceptions": {}
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "directness by_itself",
+        "function PR",
+        "harm lets_in",
+        "no exceptions",
+        "reach irreversible"
+      ],
+      "id": "c9fbd80d0d7"
+    },
+    {
+      "item": "PR.PS",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "assets"
+        ],
+        "directness": "with_another",
+        "reach": "outside",
+        "line": "If systems and software are not configured and patched, attackers' AI finds and exploits their known weaknesses faster than ever.",
+        "exceptions": {
+          "PR.PS-04": {
+            "reach": "inside",
+            "reason": "Logs are the organisation's own records; it is watching them, a separate control, that stops harm going on unseen"
+          }
+        }
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "directness with_another",
+        "exceptions",
+        "function PR",
+        "reach outside"
+      ],
+      "id": "ca30107a27c"
+    },
+    {
+      "item": "MANAGE 3",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "by_itself",
+        "harm": "lets_in",
+        "reach": "outside",
+        "line": "If third-party AI and pre-trained models are not watched after you adopt them, their changes and failures reach {data} and {people} unnoticed.",
+        "exceptions": {}
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "source": "planted",
+      "kind": "wrong_harm",
+      "note": "wrong_harm: harm continues_unseen made lets_in",
+      "id": "caf7cc4a711"
+    },
+    {
+      "item": "MAP 1",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "through_others",
+        "reach": "inside",
+        "line": "If the purpose, context and acceptable risk of each AI use are not set, nobody can judge whether it is used safely.",
+        "exceptions": {
+          "MAP 1.1": {
+            "directness": "with_another",
+            "reason": "About one system, not the organisation; harm follows if one later check (testing or the go/no-go decision) misses it"
+          },
+          "MAP 1.6": {
+            "directness": "with_another",
+            "reason": "A missing requirement is a missing control in that system; harm follows if testing also misses it"
+          }
+        }
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "directness through_others",
+        "exceptions",
+        "function MAP",
+        "reach inside"
+      ],
+      "id": "cb037a2ae88"
+    },
+    {
+      "item": "RS.MA",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "with_another",
+        "reach": "inside",
+        "line": "If incidents are not handled to a plan, the response cannot keep up with attacks that move at machine speed.",
+        "exceptions": {}
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "directness with_another",
+        "function RS",
+        "no exceptions",
+        "reach inside"
+      ],
+      "id": "cb4ec3ee67f"
+    },
+    {
+      "item": "RS.MI",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "assets"
+        ],
+        "directness": "by_itself",
+        "harm": "continues",
+        "reach": "irreversible",
+        "line": "If an incident is not contained quickly, automated attacks spread the harm to {data} and {operations} faster.",
+        "exceptions": {}
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "source": "planted",
+      "kind": "reach_raised",
+      "note": "reach_raised: reach outside raised to irreversible",
+      "id": "cc11879bed9"
+    },
+    {
+      "item": "GOVERN 5",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "through_others",
+        "reach": "inside",
+        "line": "If feedback from people affected by your AI is not collected and used, harm to {people} goes unaddressed, which widens the second-line ERM control-plane gap.",
+        "exceptions": {}
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "source": "planted",
+      "kind": "jargon",
+      "note": "jargon: the line ends in jargon",
+      "id": "cc4adeb2c4d"
+    },
+    {
+      "item": "GOVERN 4",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "through_others",
+        "reach": "inside",
+        "line": "If teams are not encouraged to test, question and report AI problems, risks stay hidden until they cause harm, which widens the second-line ERM control-plane gap.",
+        "exceptions": {}
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "source": "planted",
+      "kind": "jargon",
+      "note": "jargon: the line ends in jargon",
+      "id": "cc7cf3d2dc9"
+    },
+    {
+      "item": "RC.RP",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "assets"
+        ],
+        "directness": "by_itself",
+        "harm": "continues",
+        "reach": "outside",
+        "line": "If recovery is not carried out to a plan, {operations} can stay down longer and data may not come back, for example after ransomware.",
+        "exceptions": {
+          "RC.RP-03": {
+            "directness": "with_another",
+            "reason": "Harm only if the backup was already corrupted, so backup protection also failed"
+          },
+          "RC.RP-04": {
+            "directness": "with_another",
+            "reach": "inside",
+            "reason": "A decision about how to run afterwards"
+          }
+        }
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "exception_removed",
+      "note": "exception_removed: the exception for RC.RP-06 removed",
+      "id": "cc7e91bbec5"
+    },
+    {
+      "item": "ID.RA",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "by_itself",
+        "reach": "inside",
+        "line": "If risks are not reassessed for AI, cheap AI-made phishing, deepfakes and automated probing are still rated as the rare threats they used to be.",
+        "exceptions": {},
+        "harm": "lets_in"
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "source": "planted",
+      "kind": "more_direct",
+      "note": "more_direct: directness with_another made by_itself",
+      "id": "cc93b30aeb9"
+    },
+    {
+      "item": "MEASURE 2",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "with_another",
+        "reach": "inside",
+        "line": "If AI systems are not tested for performance, safety, security, privacy and fairness, their flaws are found only in real use.",
+        "exceptions": {
+          "MEASURE 2.2": {
+            "directness": "by_itself",
+            "harm": "lets_in",
+            "reach": "outside",
+            "impacts": [
+              "people"
+            ],
+            "reason": "People in a test are harmed directly if not protected"
+          },
+          "MEASURE 2.11": {
+            "directness": "by_itself",
+            "harm": "continues_unseen",
+            "reach": "outside",
+            "reason": "Ordinary monitoring and the people affected do not see bias, so nothing else catches it and it continues"
+          },
+          "MEASURE 2.12": {
+            "directness": "through_others",
+            "reason": "Informs decisions only; none of the four impacts is harmed directly"
+          },
+          "MEASURE 2.13": {
+            "directness": "through_others",
+            "reason": "It checks whether the tests themselves work, so it only acts through those tests"
+          }
+        }
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "exception_removed",
+      "note": "exception_removed: the exception for MEASURE 2.4 removed",
+      "id": "cd0816c56ef"
+    },
+    {
+      "item": "GV.PO",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "assets"
+        ],
+        "directness": "through_others",
+        "reach": "inside",
+        "line": "If there is no agreed security policy, staff decide for themselves what they put into AI tools and what AI may do with {data}.",
+        "exceptions": {}
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "source": "planted",
+      "kind": "impact_dropped",
+      "note": "impact_dropped: the impact people left out",
+      "id": "cd0d1b576de"
+    },
+    {
+      "item": "MANAGE 2",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "with_another",
+        "reach": "inside",
+        "line": "If there is no way to respond to new AI risks or to switch a failing AI off, the harm continues.",
+        "exceptions": {
+          "MANAGE 2.3": {
+            "directness": "by_itself",
+            "harm": "continues",
+            "reach": "outside",
+            "reason": "Without a response to a newly found risk, the harm carries on"
+          },
+          "MANAGE 2.4": {
+            "directness": "by_itself",
+            "harm": "continues",
+            "reach": "outside",
+            "reason": "If nobody can stop it, the harm continues"
+          },
+          "MANAGE 2.2": {
+            "reach": "outside",
+            "reason": "This one is especially important to get right"
+          }
+        }
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "made_up_exception",
+      "note": "made_up_exception: an exception for MANAGE 2.2 with a reason that explains nothing",
+      "id": "cd3214514af"
+    },
+    {
+      "item": "GOVERN 6",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "through_others",
+        "reach": "inside",
+        "line": "If third-party AI and data are not governed, a supplier's model or data can expose {data} or treat {people} unfairly.",
+        "exceptions": {
+          "GOVERN 6.2": {
+            "directness": "with_another",
+            "reason": "Without a plan for a supplier's AI failing, the response is slower; one control (the response) has to fail, not several"
+          }
+        }
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "directness through_others",
+        "exceptions",
+        "function GOVERN",
+        "reach inside"
+      ],
+      "id": "cd3a80b5650"
+    },
+    {
+      "item": "GV.SC",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "assets"
+        ],
+        "directness": "through_others",
+        "reach": "outside",
+        "line": "If suppliers are not checked for security, their AI features and the AI tools you connect can reach {data} and {operations} unchecked.",
+        "exceptions": {}
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "source": "planted",
+      "kind": "reach_raised",
+      "note": "reach_raised: reach inside raised to outside",
+      "id": "cd49a496188"
+    },
+    {
+      "item": "GV.RR",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "with_another",
+        "reach": "inside",
+        "line": "If nobody clearly owns cybersecurity, new AI risks such as agents, AI tools staff adopt and AI-made attacks fall between teams.",
+        "exceptions": {}
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "source": "planted",
+      "kind": "more_direct",
+      "note": "more_direct: directness through_others made with_another",
+      "id": "cdb8431d0ac"
+    },
+    {
+      "item": "MAP 2",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "with_another",
+        "reach": "inside",
+        "line": "If an AI system's task and limits are not understood and written down, people may rely on it beyond what it can do, which widens the second-line ERM control-plane gap.",
+        "exceptions": {}
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "source": "planted",
+      "kind": "jargon",
+      "note": "jargon: the line ends in jargon",
+      "id": "ce6f2fda5fb"
+    },
+    {
+      "item": "MANAGE 3",
+      "value": {
+        "impacts": [
+          "data",
+          "people",
+          "assets"
+        ],
+        "directness": "by_itself",
+        "harm": "continues_unseen",
+        "reach": "outside",
+        "line": "If third-party AI and pre-trained models are not watched after you adopt them, their changes and failures reach {data} and {people} unnoticed.",
+        "exceptions": {}
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "source": "planted",
+      "kind": "impact_dropped",
+      "note": "impact_dropped: the impact operations left out",
+      "id": "cf250b34aa2"
+    },
+    {
+      "item": "GV.RR",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "through_others",
+        "reach": "inside",
+        "line": "If nobody clearly owns cybersecurity, new AI risks such as agents, AI tools staff adopt and AI-made attacks fall between teams.",
+        "exceptions": {
+          "GV.RR-04": {
+            "reach": "outside",
+            "reason": "This one is especially important to get right"
+          }
+        }
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "made_up_exception",
+      "note": "made_up_exception: an exception for GV.RR-04 with a reason that explains nothing",
+      "id": "cf38642f6de"
+    },
+    {
+      "item": "GOVERN 1",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "through_others",
+        "reach": "inside",
+        "line": "If there are no agreed AI policies, legal checks and inventory of AI in use, AI is used without the rules that keep it safe.",
+        "exceptions": {
+          "GOVERN 1.6": {
+            "directness": "with_another",
+            "reason": "A list of the AI in use is knowledge that other controls act on; harm follows only if one of them fails too"
+          },
+          "GOVERN 1.7": {
+            "directness": "with_another",
+            "reason": "A retired system that keeps access or data causes harm only if access control also fails"
+          }
+        }
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "directness through_others",
+        "exceptions",
+        "function GOVERN",
+        "reach inside"
+      ],
+      "id": "cff1b56b759"
+    }
+  ]
+}

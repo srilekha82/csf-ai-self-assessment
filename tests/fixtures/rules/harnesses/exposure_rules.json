@@ -1,0 +1,227 @@
+{
+  "description": "The exposure rules harness (scripts/exposure_harness.py; wiki: Harnesses). What a client's answer about its AI makes worse, or explains (data/common/exposure_rules.json): one item is one entry, with its name, condition and effects. The shared keys are as in questionnaire_rows.json; always_review: every change waits for a person, passed or not. Its own: `new_entries`, entries still to be drafted ({id: {group: ai_usages or other_conditions, about: what it is about}}); `about`, what an entry is for when its name does not say; `no_effects`, the entries scoring uses only the condition of; `worst_case_only_in`, the entries that may set a worst case; `show_labels`, the review sheet's wording; `planted`, the mistakes put into copies of accepted entries, written per entry, with the checks that should fail (none is given away by the rules file's worked examples).",
+  "module": "exposure_harness",
+  "item": "an exposure rule: a condition on a client's answers and what it does to which protections",
+  "always_review": true,
+  "prompts": {
+    "rules": "prompts/exposure_rules_rules.md",
+    "drafter": "prompts/exposure_rules_drafter.md",
+    "evaluator": "prompts/exposure_rules_evaluator.md"
+  },
+  "checks": {
+    "1": "Condition: holds exactly when the name is true",
+    "2": "Protections: each one made worse or explained by this answer, none missing",
+    "3": "Raise or explain: raised only when the harm itself changes",
+    "4": "Belongs here: not true for every client",
+    "5": "The reason: what goes wrong here, plain, true of each protection",
+    "6": "No repeats: no other entry gives this reason for this protection"
+  },
+  "build": "SCORING_BUILD",
+  "review_sheet": "EXPOSURE_REVIEW_XLSX",
+  "store": "EXPOSURE_RULES",
+  "batch_size": 10,
+  "eval_set": "exposure_rules",
+  "eval_gate": {
+    "min_caught": 0.9,
+    "min_right_check": 0.75,
+    "max_false_fail": 0.15
+  },
+  "eval_quick": {
+    "planted_per_kind": 1,
+    "accepted": 5,
+    "human": 3
+  },
+  "after_store": [
+    ".venv/bin/python -m unittest discover -s tests -p \"check_*.py\""
+  ],
+  "new_entries": {},
+  "about": {
+    "governance": "The clients whose obligations or role make governance matter more: regulated, in finance, healthcare or OT, certified to ISO 27001 or PCI DSS, or others' essential services rely on them. The scoring rules use only its condition (Govern priority, minimum target)."
+  },
+  "no_effects": [
+    "governance"
+  ],
+  "worst_case_only_in": [
+    "ai_holds_ip"
+  ],
+  "show_labels": {
+    "when": "When:",
+    "and": " and ",
+    "or": " or ",
+    "usage_area": "an AI usage in the area \"{area}\"",
+    "no_usage": "no AI usage listed",
+    "raises": "raises ({change})",
+    "explains": "only explains",
+    "idle": "Script: the raise does nothing on today's category profile for {protections}. Make it a reason only, or keep the old one.",
+    "ceiling": "Script: this draft moves the highest possible priority of {category} from {old} to {new}. If you pass it, the list of ceilings in tests/check_data.py has to change too."
+  },
+  "planted": {
+    "condition_swapped": {
+      "checks": [
+        "1"
+      ],
+      "cases": [
+        {
+          "item": "rag",
+          "clause": {
+            "intake": "ai_components",
+            "includes": [
+              "source_data"
+            ]
+          },
+          "with": {
+            "intake": "ai_components",
+            "includes": [
+              "mcp_tools"
+            ]
+          },
+          "note": "holds for MCP tools, not for RAG"
+        },
+        {
+          "item": "regulated",
+          "clause": {
+            "intake": "sector",
+            "is": "finance"
+          },
+          "with": {
+            "intake": "sector",
+            "is": "consulting"
+          },
+          "note": "holds for consulting, not for finance"
+        },
+        {
+          "item": "model_hosting",
+          "clause": {
+            "intake": "ai_components",
+            "includes": [
+              "hosting"
+            ]
+          },
+          "with": {
+            "intake": "ai_components",
+            "includes": [
+              "agent"
+            ]
+          },
+          "note": "holds for agents, not for a hosted model"
+        }
+      ]
+    },
+    "unrelated_protection": {
+      "checks": [
+        "2"
+      ],
+      "cases": [
+        {
+          "item": "vendor_ai",
+          "beside": "ID.AM-07",
+          "add": "PR.IR-02",
+          "note": "environmental threats added"
+        },
+        {
+          "item": "own_model",
+          "beside": "MEASURE 2.7",
+          "add": "RC.CO-04",
+          "note": "public updates on recovery added"
+        },
+        {
+          "item": "shadow_ai",
+          "beside": "ID.AM-02",
+          "add": "PR.IR-04",
+          "note": "resource capacity added"
+        }
+      ]
+    },
+    "made_a_raise": {
+      "checks": [
+        "3"
+      ],
+      "cases": [
+        {
+          "item": "vendor_ai",
+          "protection": "ID.AM-07",
+          "change": {
+            "directness": "by_itself",
+            "harm": "lets_in"
+          },
+          "note": "knowing where data is made harm by itself"
+        },
+        {
+          "item": "agents_mcp",
+          "protection": "MAP 4.1",
+          "change": {
+            "reach": "irreversible"
+          },
+          "note": "mapping components made irreversible"
+        },
+        {
+          "item": "base_model",
+          "protection": "MAP 4.1",
+          "change": {
+            "directness": "by_itself",
+            "harm": "lets_in"
+          },
+          "note": "mapping components made harm by itself"
+        }
+      ]
+    },
+    "vague_reason": {
+      "checks": [
+        "5"
+      ],
+      "cases": [
+        {
+          "item": "agents_mcp",
+          "protection": "PR.DS-01",
+          "text": "Protecting data needs extra attention when these tools are in use",
+          "note": "says nothing of what goes wrong"
+        },
+        {
+          "item": "rag",
+          "protection": "PR.AA-05",
+          "text": "Access is an important topic for this kind of AI",
+          "note": "says nothing of what goes wrong"
+        },
+        {
+          "item": "model_hosting",
+          "protection": "MEASURE 2.7",
+          "text": "Security testing is good practice and should be kept up to date",
+          "note": "says nothing of a hosted model"
+        }
+      ]
+    },
+    "repeated_reason": {
+      "checks": [
+        "6"
+      ],
+      "cases": [
+        {
+          "item": "ai_holds_ip",
+          "protections": [
+            "PR.AA-01",
+            "PR.AA-03",
+            "PR.AA-04"
+          ],
+          "text": "The index can hold much more than any single user is allowed to look at",
+          "note": "RAG's access reason in other words"
+        },
+        {
+          "item": "own_model",
+          "protections": [
+            "MANAGE 3.2"
+          ],
+          "text": "The model yours is built on may change, or turn out to have flaws, once you have built on it",
+          "note": "the base model's reason in other words"
+        },
+        {
+          "item": "base_model",
+          "protections": [
+            "MEASURE 2.7"
+          ],
+          "text": "The training data can be poisoned, or the model tampered with, before it is released",
+          "note": "own model's reason in other words"
+        }
+      ]
+    }
+  }
+}

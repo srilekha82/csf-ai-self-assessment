@@ -65,7 +65,7 @@
       "none_set": {"reason": "no recovery time set", "line": "your day-to-day work"}
     },
     "people_harm": {
-      "injury": {"reason": "injury or loss of life is possible", "line": "people's safety"},
+      "injury": {"reason": "injury or loss of life is possible", "line": "people who depend on you"},
       "customers_harmed": {"reason": "customers could be harmed", "line": "your customers"},
       "staff_only": {"reason": "only staff could be harmed", "line": "your staff"}
     },
