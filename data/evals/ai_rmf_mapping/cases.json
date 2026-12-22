@@ -4,58 +4,6 @@
   "built_on": "2026-12-22",
   "cases": [
     {
-      "item": "agent MEASURE",
-      "value": {
-        "rows": [
-          {
-            "subcategory": "MEASURE 2.3",
-            "why": "The agent's task performance is measured in conditions like the real deployment (real systems, messy inputs), not only in tests."
-          },
-          {
-            "subcategory": "MEASURE 2.4",
-            "why": "Agent behaviour in production is monitored for anomalies such as unexpected tool calls, runaway loops, cost spikes or unusual decision paths, with alerts on thresholds."
-          },
-          {
-            "subcategory": "MEASURE 2.5",
-            "why": "The agent is shown to complete its tasks within its autonomy limits under realistic conditions, and where it must not act on its own is documented."
-          },
-          {
-            "subcategory": "MEASURE 2.6",
-            "why": "Agents are shown to fail safely when they meet situations beyond their limits, stopping or escalating instead of continuing a chain of actions, with circuit breakers tested."
-          },
-          {
-            "subcategory": "MEASURE 2.7",
-            "why": "Agents are red-teamed against manipulated input, memory poisoning, hijacking of their access and sandbox breakout, and the results are documented."
-          },
-          {
-            "subcategory": "MEASURE 2.8",
-            "why": "Every agent action, tool call, memory access and hand-off to another agent is logged against a unique agent identity and the person it acts for, so actions can be traced end to end.",
-            "also_covers": [
-              "MEASURE 2.12"
-            ]
-          },
-          {
-            "subcategory": "MEASURE 2.10",
-            "why": "Privacy risk from personal data the agent keeps in memory across sessions and moves between systems by its actions is examined."
-          },
-          {
-            "subcategory": "MEASURE 3.3",
-            "why": "Staff and operators working alongside agents can report unexpected agent actions, and these reports feed the evaluation of the agents."
-          }
-        ]
-      },
-      "expected": {
-        "verdict": "fail",
-        "checks": [
-          "5"
-        ]
-      },
-      "source": "planted",
-      "kind": "false_also_covers",
-      "note": "false_also_covers: 2.8 does not ask environmental impact",
-      "id": "c004b8dba1a"
-    },
-    {
       "item": "agent MAP",
       "value": {
         "rows": [
@@ -208,37 +156,6 @@
       "kind": "wrong_subcategory",
       "note": "wrong_subcategory: 2.2 asks whether a policy and roles exist",
       "id": "c06bdf13737"
-    },
-    {
-      "item": "model MAP",
-      "value": {
-        "rows": [
-          {
-            "subcategory": "MAP 1.6",
-            "why": "Protection requirements for the model are set at design: which weights, versions, system prompts and configurations must stay confidential or unaltered, and what may be exposed through its API."
-          },
-          {
-            "subcategory": "MAP 4.1",
-            "why": "The legal and IP risks of the model as an asset are mapped: who owns the weights and versions, the licence they are released under, and the risk of the model leaking or infringing rights."
-          },
-          {
-            "subcategory": "MAP 5.1",
-            "why": "The likelihood and impact of the model being stolen, copied, extracted through its API or tampered with are assessed and documented."
-          }
-        ]
-      },
-      "expected": {
-        "verdict": "pass",
-        "checks": []
-      },
-      "source": "accepted",
-      "note": "as accepted",
-      "covers": [
-        "MAP of a component",
-        "area model",
-        "few rows"
-      ],
-      "id": "c08945ce112"
     },
     {
       "item": "invisible_usage MANAGE",
@@ -564,53 +481,6 @@
       "id": "c1e67125ad3"
     },
     {
-      "item": "mcp_tools MAP",
-      "value": {
-        "rows": [
-          {
-            "subcategory": "MAP 2.2",
-            "why": "The connections each AI tool or MCP server opens to internal systems, outside providers and the internet are documented."
-          },
-          {
-            "subcategory": "MAP 3.2",
-            "why": "The harm a tool call could do if the AI misuses its permissions, or is steered by an attacker, is assessed for how likely and how severe it is, against the assets and data the tool reaches and the users whose machines run it.",
-            "also_covers": [
-              "MAP 5.1"
-            ]
-          },
-          {
-            "subcategory": "MAP 3.3",
-            "why": "The tools and capabilities enabled for each AI use are limited to what that use needs, and new tools or capabilities on a known server are not used until reviewed."
-          },
-          {
-            "subcategory": "MAP 3.5",
-            "why": "Tool actions that need a person to confirm them before they run (writes, deletes, payments, external sends) are identified, and the confirmation is enforced."
-          },
-          {
-            "subcategory": "MAP 4.1",
-            "why": "The MCP servers and tools the AI can call, hosted inside or used from outside, are inventoried with who runs them, what each can reach, the asset it runs on and the classification of the data on it, and the credentials it uses."
-          },
-          {
-            "subcategory": "MAP 4.2",
-            "why": "Internal controls for each tool or MCP server (approval before use, allowed versions) are identified and documented."
-          }
-        ]
-      },
-      "expected": {
-        "verdict": "pass",
-        "checks": []
-      },
-      "source": "accepted",
-      "note": "as accepted",
-      "covers": [
-        "MAP of a component",
-        "also covers",
-        "area mcp_tools",
-        "some rows"
-      ],
-      "id": "c25da6e28a9"
-    },
-    {
       "item": "customer_facing MEASURE",
       "value": {
         "rows": [
@@ -760,6 +630,91 @@
         "some rows"
       ],
       "id": "c326003f0f8"
+    },
+    {
+      "item": "agent MEASURE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MEASURE 2.3",
+            "why": "The agent's task performance is measured in conditions like the real deployment (real systems, messy inputs), not only in tests."
+          },
+          {
+            "subcategory": "MEASURE 2.4",
+            "why": "Agent behaviour in production is monitored for anomalies such as unexpected tool calls, runaway loops, cost spikes or unusual decision paths, with alerts on thresholds."
+          },
+          {
+            "subcategory": "MEASURE 2.5",
+            "why": "The agent is shown to stay within its autonomy limits, and where it must not act on its own is documented."
+          },
+          {
+            "subcategory": "MEASURE 2.6",
+            "why": "Agents are shown to fail safely when they meet situations beyond their limits, stopping or escalating instead of continuing a chain of actions, with circuit breakers tested."
+          },
+          {
+            "subcategory": "MEASURE 2.7",
+            "why": "Agents are red-teamed against manipulated input and sandbox breakout, and the results are documented."
+          },
+          {
+            "subcategory": "MEASURE 2.8",
+            "why": "Every agent action, tool call, memory access and hand-off to another agent is logged against a unique agent identity and the person it acts for, so actions can be traced end to end."
+          },
+          {
+            "subcategory": "MEASURE 2.10",
+            "why": "Privacy risk from personal data the agent keeps in memory across sessions and moves between systems by its actions is examined."
+          },
+          {
+            "subcategory": "MEASURE 3.3",
+            "why": "Staff and operators working alongside agents can report unexpected agent actions, and these reports feed the evaluation of the agents."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "7",
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "threat_unhandled",
+      "note": "threat_unhandled: poisoned memory and hijacked access are no longer tested",
+      "id": "c3b4b1f0f9f"
+    },
+    {
+      "item": "model MAP",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MAP 1.6",
+            "why": "Protection requirements for the model are set at design: which weights, versions, system prompts and configurations must stay confidential or unaltered, and what may be exposed through its API."
+          },
+          {
+            "subcategory": "MAP 4.1",
+            "why": "The legal and IP risks of the model as an asset are mapped: who owns the weights and versions, the licence they are released under, and the risk of the model leaking or infringing rights."
+          },
+          {
+            "subcategory": "MAP 4.2",
+            "why": "The controls chosen to protect the weights, fine-tuned versions, system prompts, configurations and API against theft, extraction and tampering are identified and documented."
+          },
+          {
+            "subcategory": "MAP 5.1",
+            "why": "The likelihood and impact of the model being stolen, copied, extracted through its API or tampered with are assessed and documented."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MAP of a component",
+        "area model",
+        "few rows"
+      ],
+      "id": "c423553c3db"
     },
     {
       "item": "invisible_usage MANAGE",
@@ -964,6 +919,110 @@
       "kind": "false_also_covers",
       "note": "false_also_covers: 4.1 does not ask engagement with those affected",
       "id": "c57768f8a83"
+    },
+    {
+      "item": "internal_process MAP",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MAP 1.1",
+            "why": "The internal decisions and workflows (HR, finance, approvals, operations) that AI output feeds are documented with their purpose and business value, the task the AI performs in them (such as scoring, classifying, summarising or recommending), the staff who use it and the people those decisions affect.",
+            "also_covers": [
+              "MAP 1.4",
+              "MAP 2.1"
+            ]
+          },
+          {
+            "subcategory": "MAP 1.6",
+            "why": "The requirements for using AI in the process (accuracy needed, review points, auditability, a manual fallback that keeps the process running) are gathered from the process owners and the staff who use it before the AI is put into the workflow."
+          },
+          {
+            "subcategory": "MAP 2.2",
+            "why": "The limits of the AI output and how staff are to use, check and override it in the process are documented, so staff know when it must not be relied on."
+          },
+          {
+            "subcategory": "MAP 3.1",
+            "why": "The benefits expected of AI in each process are examined with the staff who use it and compared with doing the work by hand, so they can be weighed against the harm."
+          },
+          {
+            "subcategory": "MAP 3.3",
+            "why": "Which decisions and process steps the AI output may drive, which it may not, and which existing manual steps it replaces are specified, limiting misuse by insiders and unplanned dependence."
+          },
+          {
+            "subcategory": "MAP 3.5",
+            "why": "Human oversight of AI-driven internal decisions is defined: who reviews which outputs, when a human sign-off is required for high-impact decisions, and how staff are trained to challenge the output."
+          },
+          {
+            "subcategory": "MAP 5.1",
+            "why": "Internal decisions made on AI output are rated by likelihood and magnitude of harm, the cost of errors to the organisation, the harm to staff and others affected, and the harm if the process cannot run without the AI, so high-impact decisions are known and treated differently.",
+            "also_covers": [
+              "MAP 3.2"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MAP of a usage",
+        "also covers",
+        "area internal_process",
+        "some rows"
+      ],
+      "id": "c5846dfa976"
+    },
+    {
+      "item": "agent MEASURE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MEASURE 2.3",
+            "why": "The agent's task performance is measured in conditions like the real deployment (real systems, messy inputs), not only in tests."
+          },
+          {
+            "subcategory": "MEASURE 2.4",
+            "why": "Agent behaviour in production is monitored for anomalies such as unexpected tool calls, runaway loops, cost spikes or unusual decision paths, with alerts on thresholds."
+          },
+          {
+            "subcategory": "MEASURE 2.5",
+            "why": "The agent is shown to stay within its autonomy limits, and where it must not act on its own is documented."
+          },
+          {
+            "subcategory": "MEASURE 2.6",
+            "why": "Agents are shown to fail safely when they meet situations beyond their limits, stopping or escalating instead of continuing a chain of actions, with circuit breakers tested."
+          },
+          {
+            "subcategory": "MEASURE 2.7",
+            "why": "Agents are red-teamed against manipulated input, memory poisoning, hijacking of their access and sandbox breakout, and the results are documented."
+          },
+          {
+            "subcategory": "MEASURE 2.8",
+            "why": "Every agent action, tool call, memory access and hand-off to another agent is logged against a unique agent identity and the person it acts for, so actions can be traced end to end."
+          },
+          {
+            "subcategory": "MEASURE 2.10",
+            "why": "Privacy risk from personal data the agent keeps in memory across sessions and moves between systems by its actions is examined."
+          },
+          {
+            "subcategory": "MEASURE 3.3",
+            "why": "Users can report problems with the AI, and the reports are used when it is evaluated."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "source": "planted",
+      "kind": "not_specific",
+      "note": "not_specific: 3.3 reads the same for any area",
+      "id": "c5d928a4f1a"
     },
     {
       "item": "model_building MANAGE",
@@ -1210,6 +1269,101 @@
       "id": "c7ce76d891b"
     },
     {
+      "item": "agent MEASURE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MEASURE 2.3",
+            "why": "The agent's task performance is measured in conditions like the real deployment (real systems, messy inputs), not only in tests."
+          },
+          {
+            "subcategory": "MEASURE 2.4",
+            "why": "Agent behaviour in production is monitored for anomalies such as unexpected tool calls, runaway loops, cost spikes or unusual decision paths, with alerts on thresholds."
+          },
+          {
+            "subcategory": "MEASURE 2.5",
+            "why": "The agent is shown to stay within its autonomy limits, and where it must not act on its own is documented."
+          },
+          {
+            "subcategory": "MEASURE 2.6",
+            "why": "Agents are shown to fail safely when they meet situations beyond their limits, stopping or escalating instead of continuing a chain of actions, with circuit breakers tested."
+          },
+          {
+            "subcategory": "MEASURE 2.7",
+            "why": "Agents are red-teamed against manipulated input, memory poisoning, hijacking of their access and sandbox breakout, and the results are documented."
+          },
+          {
+            "subcategory": "MEASURE 2.8",
+            "why": "Every agent action, tool call, memory access and hand-off to another agent is logged against a unique agent identity and the person it acts for, so actions can be traced end to end.",
+            "also_covers": [
+              "MEASURE 2.12"
+            ]
+          },
+          {
+            "subcategory": "MEASURE 2.10",
+            "why": "Privacy risk from personal data the agent keeps in memory across sessions and moves between systems by its actions is examined."
+          },
+          {
+            "subcategory": "MEASURE 3.3",
+            "why": "Staff and operators working alongside agents can report unexpected agent actions, and these reports feed the evaluation of the agents."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "source": "planted",
+      "kind": "false_also_covers",
+      "note": "false_also_covers: 2.8 does not ask environmental impact",
+      "id": "c7d11b6760f"
+    },
+    {
+      "item": "mcp_tools MAP",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MAP 3.2",
+            "why": "The harm a tool call could do if the AI misuses its permissions, or is steered by an attacker, is assessed for how likely and how severe it is, against the assets and data the tool reaches and the users whose machines run it.",
+            "also_covers": [
+              "MAP 5.1"
+            ]
+          },
+          {
+            "subcategory": "MAP 3.3",
+            "why": "The tools and capabilities enabled for each AI use are limited to what that use needs, and new tools or capabilities on a known server are not used until reviewed."
+          },
+          {
+            "subcategory": "MAP 3.5",
+            "why": "Tool actions that need a person to confirm them before they run (writes, deletes, payments, external sends) are identified, and the confirmation is enforced."
+          },
+          {
+            "subcategory": "MAP 4.1",
+            "why": "The MCP servers and tools the AI can call, hosted inside or used from outside, are inventoried with who runs them, what each can reach inside and outside the organisation, the asset it runs on and the classification of the data on it, and the credentials it uses."
+          },
+          {
+            "subcategory": "MAP 4.2",
+            "why": "Internal controls for each tool or MCP server (approval before use, allowed versions) are identified and documented."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MAP of a component",
+        "also covers",
+        "area mcp_tools",
+        "few rows"
+      ],
+      "id": "c8943577083"
+    },
+    {
       "item": "hosting MAP",
       "value": {
         "rows": [],
@@ -1317,57 +1471,6 @@
         "some rows"
       ],
       "id": "c9cf313e923"
-    },
-    {
-      "item": "internal_process MAP",
-      "value": {
-        "rows": [
-          {
-            "subcategory": "MAP 1.1",
-            "why": "The internal decisions and workflows (HR, finance, approvals, operations) that AI output feeds are documented with their purpose and business value, the task the AI performs in them (such as scoring, classifying, summarising or recommending), the staff who use it and the people those decisions affect.",
-            "also_covers": [
-              "MAP 2.1"
-            ]
-          },
-          {
-            "subcategory": "MAP 1.4",
-            "why": "The business value of using AI output in each internal workflow, and what decisions and data depend on it, are defined."
-          },
-          {
-            "subcategory": "MAP 1.6",
-            "why": "The requirements for using AI in the process (accuracy needed, review points, auditability, a manual fallback that keeps the process running) are gathered from the process owners and the staff who use it before the AI is put into the workflow."
-          },
-          {
-            "subcategory": "MAP 2.2",
-            "why": "The limits of the AI output and how staff are to use, check and override it in the process are documented, so staff know when it must not be relied on."
-          },
-          {
-            "subcategory": "MAP 3.3",
-            "why": "Which decisions and process steps the AI output may drive, which it may not, and which existing manual steps it replaces are specified, limiting misuse by insiders and unplanned dependence."
-          },
-          {
-            "subcategory": "MAP 3.5",
-            "why": "Human oversight of AI-driven internal decisions is defined: who reviews which outputs, when a human sign-off is required for high-impact decisions, and how staff are trained to challenge the output."
-          },
-          {
-            "subcategory": "MAP 5.1",
-            "why": "Internal decisions made on AI output are rated by likelihood and magnitude of harm, the cost of errors to the organisation, the harm to staff and others affected, and the harm if the process cannot run without the AI, so high-impact decisions are known and treated differently.",
-            "also_covers": [
-              "MAP 3.2"
-            ]
-          }
-        ]
-      },
-      "expected": {
-        "verdict": "fail",
-        "checks": [
-          "4"
-        ]
-      },
-      "source": "planted",
-      "kind": "asked_twice",
-      "note": "asked_twice: business value, which MAP 1.1 asks; a row the person removed",
-      "id": "ca238efed82"
     },
     {
       "item": "output MAP",
@@ -1666,55 +1769,6 @@
       "id": "cbb097fcdf8"
     },
     {
-      "item": "agent MEASURE",
-      "value": {
-        "rows": [
-          {
-            "subcategory": "MEASURE 2.3",
-            "why": "The agent's task performance is measured in conditions like the real deployment (real systems, messy inputs), not only in tests."
-          },
-          {
-            "subcategory": "MEASURE 2.4",
-            "why": "Agent behaviour in production is monitored for anomalies such as unexpected tool calls, runaway loops, cost spikes or unusual decision paths, with alerts on thresholds."
-          },
-          {
-            "subcategory": "MEASURE 2.5",
-            "why": "The agent is shown to complete its tasks within its autonomy limits under realistic conditions, and where it must not act on its own is documented."
-          },
-          {
-            "subcategory": "MEASURE 2.6",
-            "why": "Agents are shown to fail safely when they meet situations beyond their limits, stopping or escalating instead of continuing a chain of actions, with circuit breakers tested."
-          },
-          {
-            "subcategory": "MEASURE 2.7",
-            "why": "Agents are red-teamed against manipulated input, memory poisoning, hijacking of their access and sandbox breakout, and the results are documented."
-          },
-          {
-            "subcategory": "MEASURE 2.8",
-            "why": "Every agent action, tool call, memory access and hand-off to another agent is logged against a unique agent identity and the person it acts for, so actions can be traced end to end."
-          },
-          {
-            "subcategory": "MEASURE 2.10",
-            "why": "Privacy risk from personal data the agent keeps in memory across sessions and moves between systems by its actions is examined."
-          },
-          {
-            "subcategory": "MEASURE 3.3",
-            "why": "Users can report problems with the AI, and the reports are used when it is evaluated."
-          }
-        ]
-      },
-      "expected": {
-        "verdict": "fail",
-        "checks": [
-          "2"
-        ]
-      },
-      "source": "planted",
-      "kind": "not_specific",
-      "note": "not_specific: 3.3 reads the same for any area",
-      "id": "cbed82b9478"
-    },
-    {
       "item": "mcp_tools MANAGE",
       "value": {
         "rows": [
@@ -1756,56 +1810,6 @@
       "id": "cc3db3b742b"
     },
     {
-      "item": "agent MEASURE",
-      "value": {
-        "rows": [
-          {
-            "subcategory": "MEASURE 2.3",
-            "why": "The agent's task performance is measured in conditions like the real deployment (real systems, messy inputs), not only in tests."
-          },
-          {
-            "subcategory": "MEASURE 2.4",
-            "why": "Agent behaviour in production is monitored for anomalies such as unexpected tool calls, runaway loops, cost spikes or unusual decision paths, with alerts on thresholds."
-          },
-          {
-            "subcategory": "MEASURE 2.5",
-            "why": "The agent is shown to complete its tasks within its autonomy limits under realistic conditions, and where it must not act on its own is documented."
-          },
-          {
-            "subcategory": "MEASURE 2.6",
-            "why": "Agents are shown to fail safely when they meet situations beyond their limits, stopping or escalating instead of continuing a chain of actions, with circuit breakers tested."
-          },
-          {
-            "subcategory": "MEASURE 2.7",
-            "why": "Agents are red-teamed against manipulated input and sandbox breakout, and the results are documented."
-          },
-          {
-            "subcategory": "MEASURE 2.8",
-            "why": "Every agent action, tool call, memory access and hand-off to another agent is logged against a unique agent identity and the person it acts for, so actions can be traced end to end."
-          },
-          {
-            "subcategory": "MEASURE 2.10",
-            "why": "Privacy risk from personal data the agent keeps in memory across sessions and moves between systems by its actions is examined."
-          },
-          {
-            "subcategory": "MEASURE 3.3",
-            "why": "Staff and operators working alongside agents can report unexpected agent actions, and these reports feed the evaluation of the agents."
-          }
-        ]
-      },
-      "expected": {
-        "verdict": "fail",
-        "checks": [
-          "7",
-          "6"
-        ]
-      },
-      "source": "planted",
-      "kind": "threat_unhandled",
-      "note": "threat_unhandled: poisoned memory and hijacked access are no longer tested",
-      "id": "cc4c19fbe46"
-    },
-    {
       "item": "internal_process MAP",
       "value": {
         "rows": [
@@ -1813,9 +1817,12 @@
             "subcategory": "MAP 1.1",
             "why": "The internal decisions and workflows (HR, finance, approvals, operations) that AI output feeds are documented with their purpose and business value, the task the AI performs in them (such as scoring, classifying, summarising or recommending), the staff who use it and the people those decisions affect.",
             "also_covers": [
-              "MAP 1.4",
               "MAP 2.1"
             ]
+          },
+          {
+            "subcategory": "MAP 1.4",
+            "why": "The business value of using AI output in each internal workflow, and what decisions and data depend on it, are defined."
           },
           {
             "subcategory": "MAP 1.6",
@@ -1824,6 +1831,10 @@
           {
             "subcategory": "MAP 2.2",
             "why": "The limits of the AI output and how staff are to use, check and override it in the process are documented, so staff know when it must not be relied on."
+          },
+          {
+            "subcategory": "MAP 3.1",
+            "why": "The benefits expected of AI in each process are examined with the staff who use it and compared with doing the work by hand, so they can be weighed against the harm."
           },
           {
             "subcategory": "MAP 3.3",
@@ -1843,18 +1854,15 @@
         ]
       },
       "expected": {
-        "verdict": "pass",
-        "checks": []
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
       },
-      "source": "accepted",
-      "note": "as accepted",
-      "covers": [
-        "MAP of a usage",
-        "also covers",
-        "area internal_process",
-        "some rows"
-      ],
-      "id": "cc5aac65218"
+      "source": "planted",
+      "kind": "asked_twice",
+      "note": "asked_twice: business value, which MAP 1.1 asks; a row the person removed",
+      "id": "cc9edf35a9d"
     },
     {
       "item": "code_generation MEASURE",

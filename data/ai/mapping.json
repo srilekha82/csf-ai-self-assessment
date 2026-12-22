@@ -36,6 +36,13 @@
         },
         {
           "function": "MAP",
+          "subcategory": "MAP 3.1",
+          "why": "The benefits expected of AI in each process are examined with the staff who use it and compared with doing the work by hand, so they can be weighed against the harm.",
+          "status": "pass",
+          "decided_by": "human"
+        },
+        {
+          "function": "MAP",
           "subcategory": "MAP 3.3",
           "why": "Which decisions and process steps the AI output may drive, which it may not, and which existing manual steps it replaces are specified, limiting misuse by insiders and unplanned dependence.",
           "status": "pass",
@@ -1278,7 +1285,7 @@
       "no_question": []
     },
     "model": {
-      "recorded_on": "2026-11-27",
+      "recorded_on": "2026-12-22",
       "inputs": {
         "area": "d9d9e404f05e3ec2",
         "ai_areas": "3bdb0ae09b8a7acd",
@@ -1297,6 +1304,13 @@
           "function": "MAP",
           "subcategory": "MAP 4.1",
           "why": "The legal and IP risks of the model as an asset are mapped: who owns the weights and versions, the licence they are released under, and the risk of the model leaking or infringing rights.",
+          "status": "pass",
+          "decided_by": "human"
+        },
+        {
+          "function": "MAP",
+          "subcategory": "MAP 4.2",
+          "why": "The controls chosen to protect the weights, fine-tuned versions, system prompts, configurations and API against theft, extraction and tampering are identified and documented.",
           "status": "pass",
           "decided_by": "human"
         },
@@ -1367,10 +1381,7 @@
           "decided_by": "human"
         }
       ],
-      "no_question": [],
-      "removed_by_human": [
-        "MAP 4.2"
-      ]
+      "no_question": []
     },
     "source_data": {
       "recorded_on": "2026-12-22",
@@ -1531,13 +1542,6 @@
       "rows": [
         {
           "function": "MAP",
-          "subcategory": "MAP 2.2",
-          "why": "The connections each AI tool or MCP server opens to internal systems, outside providers and the internet are documented.",
-          "status": "pass",
-          "decided_by": "human"
-        },
-        {
-          "function": "MAP",
           "subcategory": "MAP 3.2",
           "why": "The harm a tool call could do if the AI misuses its permissions, or is steered by an attacker, is assessed for how likely and how severe it is, against the assets and data the tool reaches and the users whose machines run it.",
           "status": "pass",
@@ -1563,7 +1567,7 @@
         {
           "function": "MAP",
           "subcategory": "MAP 4.1",
-          "why": "The MCP servers and tools the AI can call, hosted inside or used from outside, are inventoried with who runs them, what each can reach, the asset it runs on and the classification of the data on it, and the credentials it uses.",
+          "why": "The MCP servers and tools the AI can call, hosted inside or used from outside, are inventoried with who runs them, what each can reach inside and outside the organisation, the asset it runs on and the classification of the data on it, and the credentials it uses.",
           "status": "pass",
           "decided_by": "human"
         },
@@ -1648,10 +1652,13 @@
           "decided_by": "human"
         }
       ],
-      "no_question": []
+      "no_question": [],
+      "removed_by_human": [
+        "MAP 2.2"
+      ]
     },
     "agent": {
-      "recorded_on": "2026-11-27",
+      "recorded_on": "2026-12-22",
       "inputs": {
         "area": "f27e263ad14087d1",
         "ai_areas": "3bdb0ae09b8a7acd",
@@ -1745,7 +1752,7 @@
         {
           "function": "MEASURE",
           "subcategory": "MEASURE 2.5",
-          "why": "The agent is shown to complete its tasks within its autonomy limits under realistic conditions, and where it must not act on its own is documented.",
+          "why": "The agent is shown to stay within its autonomy limits, and where it must not act on its own is documented.",
           "status": "pass",
           "decided_by": "human"
         },
@@ -1980,5 +1987,5 @@
       "no_question": []
     }
   },
-  "source_sha": "6a4815413a0ae5b9"
+  "source_sha": "bfadf6b021a6527d"
 }

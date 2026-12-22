@@ -1,8 +1,8 @@
 {
   "accepted_on": "2026-12-22",
-  "note": "Store all six fixes (MCP MAP 2.2; code generation MAP 3.3; invisible usage MAP 4.1, 5.1; vendor AI MANAGE 1.1, 3.1; internal process MAP 5.1; model building MANAGE 4.3)",
+  "note": "Store all four fixes (Model MAP 4.2 added; MCP / tools MAP 2.2 removed, MAP 4.1; Internal process MAP 3.1 added; Agent MEASURE 2.5)",
   "areas": 14,
-  "rows": 241,
+  "rows": 242,
   "unreached": [],
-  "mapping_sha": "25ac5d29ef31a1f6"
+  "mapping_sha": "6eed819f4ec5acd6"
 }
