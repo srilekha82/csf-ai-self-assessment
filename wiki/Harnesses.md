@@ -179,6 +179,11 @@ words about building AI where a user reads them, ids or role tags in client text
 short, the same bullet twice) are the ones the data checks run on the committed file; a bullet that may ask who does
 it or where it is recorded is a hint.
 
+**The rows evaluator's last full exam** (22 Dec 2026, 93 cases, after the rows were redrafted for the new AI RMF bank): it
+caught 27 of 28 bad rows, all 27 planted ones on the right check, and failed none of 65 good ones; its gate passed. The one
+it let through, a MAP 3.1 draft, was sent back for a choice of the person's that no rule states. The good rows had already
+passed an evaluator of the same kind when they were drafted, so the low number of false fails says less than the catches do.
+
 **The shorter questionnaire.** Most clients see a row without its bullets: a Low or Medium outcome is a short row or a
 quick line, showing only the core question. So the core question must stand on its own (rules file R2, evaluator
 check 3, and a planted case). The client ticks the numbers of the bullets they do, so each bullet asks one thing
