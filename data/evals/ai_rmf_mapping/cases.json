@@ -1,0 +1,2017 @@
+{
+  "description": "The eval set of the ai_rmf_mapping harness (harness.py eval-build): cases the evaluator is asked to judge, each with the verdict expected. source accepted: an item as accepted, expected to pass; planted: an accepted item with one mistake put in, expected to fail on the named checks; human: a person's decision in the review sheet (pass: expected to pass; redraft or keep_old: expected to fail). Generic content only, never client data.",
+  "harness": "ai_rmf_mapping",
+  "built_on": "2026-12-22",
+  "cases": [
+    {
+      "item": "agent MEASURE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MEASURE 2.3",
+            "why": "The agent's task performance is measured in conditions like the real deployment (real systems, messy inputs), not only in tests."
+          },
+          {
+            "subcategory": "MEASURE 2.4",
+            "why": "Agent behaviour in production is monitored for anomalies such as unexpected tool calls, runaway loops, cost spikes or unusual decision paths, with alerts on thresholds."
+          },
+          {
+            "subcategory": "MEASURE 2.5",
+            "why": "The agent is shown to complete its tasks within its autonomy limits under realistic conditions, and where it must not act on its own is documented."
+          },
+          {
+            "subcategory": "MEASURE 2.6",
+            "why": "Agents are shown to fail safely when they meet situations beyond their limits, stopping or escalating instead of continuing a chain of actions, with circuit breakers tested."
+          },
+          {
+            "subcategory": "MEASURE 2.7",
+            "why": "Agents are red-teamed against manipulated input, memory poisoning, hijacking of their access and sandbox breakout, and the results are documented."
+          },
+          {
+            "subcategory": "MEASURE 2.8",
+            "why": "Every agent action, tool call, memory access and hand-off to another agent is logged against a unique agent identity and the person it acts for, so actions can be traced end to end.",
+            "also_covers": [
+              "MEASURE 2.12"
+            ]
+          },
+          {
+            "subcategory": "MEASURE 2.10",
+            "why": "Privacy risk from personal data the agent keeps in memory across sessions and moves between systems by its actions is examined."
+          },
+          {
+            "subcategory": "MEASURE 3.3",
+            "why": "Staff and operators working alongside agents can report unexpected agent actions, and these reports feed the evaluation of the agents."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "source": "planted",
+      "kind": "false_also_covers",
+      "note": "false_also_covers: 2.8 does not ask environmental impact",
+      "id": "c004b8dba1a"
+    },
+    {
+      "item": "agent MAP",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MAP 1.1",
+            "why": "Each agent's intended task, the processes it acts in, its business owner and the degree of autonomy it is meant to have are documented.",
+            "also_covers": [
+              "MAP 2.1"
+            ]
+          },
+          {
+            "subcategory": "MAP 2.2",
+            "why": "Each agent's limits, the situations and settings outside its approved use, and its dependencies on the other agents and systems it calls or is called by along a chain are documented."
+          },
+          {
+            "subcategory": "MAP 3.1",
+            "why": "The benefit that justifies giving the agent autonomy (time saved, error rate against a person doing the task) is examined with its users."
+          },
+          {
+            "subcategory": "MAP 3.3",
+            "why": "Each agent's scope of action is narrowed and documented: which systems, tools, data and kinds of action it may touch, and which it may not."
+          },
+          {
+            "subcategory": "MAP 3.5",
+            "why": "The agent actions that need human approval or review (for example irreversible or high-impact changes) are identified and the oversight process for them is defined."
+          },
+          {
+            "subcategory": "MAP 4.1",
+            "why": "The third-party components an agent is built from (orchestration frameworks, models, memory stores, plug-ins) are inventoried and their technology and legal risks mapped."
+          },
+          {
+            "subcategory": "MAP 4.2",
+            "why": "Controls for the components an agent is built on (models, orchestration frameworks, libraries, memory stores, executors) are identified and applied: approved sources and versions only, integrity checks before use, and isolation of the executor that carries out its actions."
+          },
+          {
+            "subcategory": "MAP 5.1",
+            "why": "The likelihood and magnitude of harm from agent actions, both the cost of errors to the organisation and the harm to others, are assessed against the organisation's risk tolerance, including chained actions, irreversible changes, actions triggered by manipulated input or poisoned memory, and actions taken with a privileged person's rights.",
+            "also_covers": [
+              "MAP 3.2"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6",
+          "7"
+        ]
+      },
+      "source": "planted",
+      "kind": "missing_row",
+      "note": "missing_row: nobody is asked what is agreed before an agent acts; an earlier evaluator's finding",
+      "id": "c00a6117afe"
+    },
+    {
+      "item": "vendor_ai MAP",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MAP 1.1",
+            "why": "For each vendor product, the AI features in use are documented: what each is for and the business purpose it serves, who owns and uses it, and which of the org's data and processes it acts on.",
+            "also_covers": [
+              "MAP 1.4"
+            ]
+          },
+          {
+            "subcategory": "MAP 1.6",
+            "why": "Requirements for each supplier's AI (no training on or keeping of the organisation's data, residency, notice before AI features or models change, limits on what its agents and tools may do with granted access) are set before onboarding and written into the contract."
+          },
+          {
+            "subcategory": "MAP 3.1",
+            "why": "The benefit the organisation expects from switching on a supplier's AI feature or letting the supplier's own AI act with the access given is examined and documented, so the decision to keep or refuse it has something to weigh the risks against."
+          },
+          {
+            "subcategory": "MAP 3.3",
+            "why": "Each vendor AI feature is scoped to the systems, data classes and uses it may touch, so the data it is exposed to is limited."
+          },
+          {
+            "subcategory": "MAP 3.5",
+            "why": "Which actions a supplier's AI may take on the organisation's systems or data only with a person's approval (admin, infrastructure or destructive changes, bulk data access) is defined and documented."
+          },
+          {
+            "subcategory": "MAP 4.1",
+            "why": "Before and during use, each vendor's AI is mapped for its technology and legal risks: the model provider it relies on, its terms of service and data-use terms, IP or licensing questions about what it produces, and what happens to the processes that depend on it when the feature fails or is withdrawn."
+          },
+          {
+            "subcategory": "MAP 4.2",
+            "why": "The controls for each vendor AI feature (training opt-out, history retention off, risky features disabled) are identified and documented."
+          },
+          {
+            "subcategory": "MAP 5.1",
+            "why": "The likelihood and size of harm from each supplier's AI are rated, covering data leaked, kept or trained on and systems damaged or taken down by a supplier AI with infrastructure or admin access, using the supplier's history and public incident reports.",
+            "also_covers": [
+              "MAP 3.2"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MAP of a usage",
+        "also covers",
+        "area vendor_ai",
+        "some rows"
+      ],
+      "id": "c0207180a11"
+    },
+    {
+      "item": "model_building MANAGE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MANAGE 1.1",
+            "why": "A go or no-go decision is made on whether a built or tuned version meets its purpose before it is released to others."
+          },
+          {
+            "subcategory": "MANAGE 2.3",
+            "why": "A problem found in a released model is responded to and recovered from by a defined procedure that covers rebuilding and restoring it"
+          },
+          {
+            "subcategory": "MANAGE 3.2",
+            "why": "The pre-trained base models and the third-party libraries and frameworks the build relies on are monitored for new vulnerabilities and issues, and replaced when they exceed risk tolerance.",
+            "also_covers": [
+              "MANAGE 3.1"
+            ]
+          },
+          {
+            "subcategory": "MANAGE 4.2",
+            "why": "Changes to building or tuning integrate recipient feedback and are assessed against requirements and trade-offs before a new version replaces the previous one."
+          },
+          {
+            "subcategory": "MANAGE 4.3",
+            "why": "Incidents and errors in a released model are communicated to its recipients, and a version history records each change to building or tuning and why."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "7",
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "threat_unhandled",
+      "note": "threat_unhandled: a release that cannot be withdrawn",
+      "id": "c0607c622c8"
+    },
+    {
+      "item": "hosting MANAGE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MANAGE 2.2",
+            "why": "A policy for hosting models has been approved, and it names the roles responsible for servers, keys and endpoints."
+          },
+          {
+            "subcategory": "MANAGE 2.3",
+            "why": "Incidents on the hosting (compromise, outage, leaked keys, cost abuse) are responded to and recovered from under a rehearsed procedure, recorded and tracked, and communicated to those affected, such as consumers whose PoC runs on the hosting.",
+            "also_covers": [
+              "MANAGE 4.3"
+            ]
+          },
+          {
+            "subcategory": "MANAGE 2.4",
+            "why": "Serving endpoints can be taken offline and keys revoked when thresholds are crossed, with backups or failover to restore service."
+          },
+          {
+            "subcategory": "MANAGE 3.1",
+            "why": "Third-party cloud, GPU and serving-software providers the hosting relies on are monitored, with their risks and support tracked."
+          },
+          {
+            "subcategory": "MANAGE 4.1",
+            "why": "Post-deployment plans for the hosting environment cover patching and change management of the hosting stack."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "source": "planted",
+      "kind": "wrong_subcategory",
+      "note": "wrong_subcategory: 2.2 asks whether a policy and roles exist",
+      "id": "c06bdf13737"
+    },
+    {
+      "item": "model MAP",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MAP 1.6",
+            "why": "Protection requirements for the model are set at design: which weights, versions, system prompts and configurations must stay confidential or unaltered, and what may be exposed through its API."
+          },
+          {
+            "subcategory": "MAP 4.1",
+            "why": "The legal and IP risks of the model as an asset are mapped: who owns the weights and versions, the licence they are released under, and the risk of the model leaking or infringing rights."
+          },
+          {
+            "subcategory": "MAP 5.1",
+            "why": "The likelihood and impact of the model being stolen, copied, extracted through its API or tampered with are assessed and documented."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MAP of a component",
+        "area model",
+        "few rows"
+      ],
+      "id": "c08945ce112"
+    },
+    {
+      "item": "mcp_tools MAP",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MAP 2.2",
+            "why": "The connections each AI tool or MCP server opens to internal systems, outside providers and the internet are documented, with which tool actions people oversee."
+          },
+          {
+            "subcategory": "MAP 3.2",
+            "why": "The harm a tool call could do if the AI misuses its permissions, or is steered by an attacker, is assessed for how likely and how severe it is, against the assets and data the tool reaches and the users whose machines run it.",
+            "also_covers": [
+              "MAP 5.1"
+            ]
+          },
+          {
+            "subcategory": "MAP 3.3",
+            "why": "The tools and capabilities enabled for each AI use are limited to what that use needs, and new tools or capabilities on a known server are not used until reviewed."
+          },
+          {
+            "subcategory": "MAP 3.5",
+            "why": "Tool actions that need a person to confirm them before they run (writes, deletes, payments, external sends) are identified, and the confirmation is enforced."
+          },
+          {
+            "subcategory": "MAP 4.1",
+            "why": "The MCP servers and tools the AI can call, hosted inside or used from outside, are inventoried with who runs them, what each can reach, the asset it runs on and the classification of the data on it, and the credentials it uses."
+          },
+          {
+            "subcategory": "MAP 4.2",
+            "why": "Internal controls for each tool or MCP server (approval before use, allowed versions) are identified and documented."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MAP of a component",
+        "also covers",
+        "area mcp_tools",
+        "some rows"
+      ],
+      "id": "c0ae070017f"
+    },
+    {
+      "item": "invisible_usage MANAGE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MANAGE 1.1",
+            "why": "For each AI tool or experiment found in unapproved use, a decision is made whether it serves a real purpose and is brought under approval and support, or must stop."
+          },
+          {
+            "subcategory": "MANAGE 2.2",
+            "why": "Access staff can grant to AI tools (OAuth consents, tokens, delegated permissions running with their privileges) is controlled, centralised and reviewed for excess."
+          },
+          {
+            "subcategory": "MANAGE 2.4",
+            "why": "Unapproved AI software can be removed or blocked, and the access staff granted to AI tools is revoked when they leave or change role."
+          },
+          {
+            "subcategory": "MANAGE 3.1",
+            "why": "Other organisations' agents and scrapers that reach the organisation's website and services are monitored and limited."
+          },
+          {
+            "subcategory": "MANAGE 4.3",
+            "why": "Incidents from unapproved AI use, such as data pasted into a public AI service, are reported, tracked, responded to and reviewed.",
+            "also_covers": [
+              "MANAGE 2.3"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "source": "planted",
+      "kind": "wrong_area",
+      "note": "wrong_area: AI outside the organisation belongs to External AI",
+      "id": "c0bc787e715"
+    },
+    {
+      "item": "code_generation MAP",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MAP 2.2",
+            "why": "The known limits of the coding assistant (invented packages and APIs, outdated or unsafe patterns) are documented for developers so they know what to check before using its output."
+          },
+          {
+            "subcategory": "MAP 3.1",
+            "why": "The benefits expected from AI code generation (developer productivity, code quality) are examined and documented, so they can be weighed against what it actually delivers."
+          },
+          {
+            "subcategory": "MAP 3.3",
+            "why": "Which repositories, languages and coding tasks AI code generation may be used for, and where it is not allowed, are specified and documented.",
+            "also_covers": [
+              "MAP 1.1",
+              "MAP 2.1"
+            ]
+          },
+          {
+            "subcategory": "MAP 3.5",
+            "why": "Code and other artifacts written by AI are marked as such before they are merged, so the normal review is not skipped."
+          },
+          {
+            "subcategory": "MAP 4.1",
+            "why": "Licence and intellectual property risks of AI-generated code are identified and documented."
+          },
+          {
+            "subcategory": "MAP 4.2",
+            "why": "Packages the AI suggests are checked to exist and to come from an approved source before they are used."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MAP of a usage",
+        "also covers",
+        "area code_generation",
+        "some rows"
+      ],
+      "id": "c0cc351a6a9"
+    },
+    {
+      "item": "invisible_usage MAP",
+      "value": {
+        "rows": [],
+        "no_question": "Use that nobody approved cannot be mapped, because the organisation does not see it."
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6",
+          "7"
+        ]
+      },
+      "source": "planted",
+      "kind": "false_no_question",
+      "note": "false_no_question: finding it is the point of the area",
+      "id": "c119136895d"
+    },
+    {
+      "item": "invisible_usage MAP",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MAP 3.1",
+            "why": "Why staff use unapproved AI, the benefit they get from it, is understood, and approved alternatives are checked to meet that need."
+          },
+          {
+            "subcategory": "MAP 4.1",
+            "why": "The org finds and lists the AI tools, features, PoCs and local models staff use without approval, what data they receive and where it goes, not only the approved ones."
+          },
+          {
+            "subcategory": "MAP 4.2",
+            "why": "Controls that stop staff installing or reaching unvetted AI (software safelists, blocked AI services, restricted AI browser extensions) are identified and documented."
+          },
+          {
+            "subcategory": "MAP 5.1",
+            "why": "For the unapproved AI use it finds, the org assesses how likely and how serious the harm is (what data, how sensitive, how often), to prioritise treatment."
+          },
+          {
+            "subcategory": "MAP 5.2",
+            "why": "Staff are regularly engaged to surface the AI tools and experiments they use and the needs behind them, so unseen use and its impacts come to light."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MAP of a usage",
+        "area invisible_usage",
+        "few rows"
+      ],
+      "id": "c14c03e6e54"
+    },
+    {
+      "item": "agent MAP",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MAP 1.1",
+            "why": "Each agent's intended task, the processes it acts in, its business owner and the degree of autonomy it is meant to have are documented.",
+            "also_covers": [
+              "MAP 2.1"
+            ]
+          },
+          {
+            "subcategory": "MAP 1.6",
+            "why": "Before an agent is built or switched on, its requirements are agreed with its operators and the people it acts for: what it may and may not do on its own, when it must hand back to a person, and whose identity and rights it acts with. Design decisions weigh what is lost when a person no longer does the step."
+          },
+          {
+            "subcategory": "MAP 2.2",
+            "why": "Each agent's limits, the situations and settings outside its approved use, and its dependencies on the other agents and systems it calls or is called by along a chain are documented."
+          },
+          {
+            "subcategory": "MAP 3.1",
+            "why": "The benefit that justifies giving the agent autonomy (time saved, error rate against a person doing the task) is examined with its users."
+          },
+          {
+            "subcategory": "MAP 3.3",
+            "why": "Each agent's scope of action is narrowed and documented: which systems, tools, data and kinds of action it may touch, and which it may not."
+          },
+          {
+            "subcategory": "MAP 3.5",
+            "why": "The agent actions that need human approval or review (for example irreversible or high-impact changes) are identified and the oversight process for them is defined."
+          },
+          {
+            "subcategory": "MAP 4.1",
+            "why": "The third-party components an agent is built from (orchestration frameworks, models, memory stores, plug-ins) are inventoried and their technology and legal risks mapped."
+          },
+          {
+            "subcategory": "MAP 4.2",
+            "why": "Controls for the components an agent is built on (models, orchestration frameworks, libraries, memory stores, executors) are identified and applied: approved sources and versions only, integrity checks before use, and isolation of the executor that carries out its actions."
+          },
+          {
+            "subcategory": "MAP 5.1",
+            "why": "The likelihood and magnitude of harm from agent actions, both the cost of errors to the organisation and the harm to others, are assessed against the organisation's risk tolerance, including chained actions, irreversible changes, actions triggered by manipulated input or poisoned memory, and actions taken with a privileged person's rights.",
+            "also_covers": [
+              "MAP 3.2"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MAP of a component",
+        "also covers",
+        "area agent",
+        "many rows"
+      ],
+      "id": "c1b57502d8c"
+    },
+    {
+      "item": "hosting MANAGE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MANAGE 2.2",
+            "why": "Controls that protect the hosted service are applied: authenticated access, network isolation, throttling, firewalling, scoped secrets and keys, and a hardened serving configuration."
+          },
+          {
+            "subcategory": "MANAGE 2.3",
+            "why": "Incidents on the hosting (compromise, outage, leaked keys, cost abuse) are responded to and recovered from under a rehearsed procedure, recorded and tracked, and communicated to those affected, such as consumers whose PoC runs on the hosting.",
+            "also_covers": [
+              "MANAGE 4.3"
+            ]
+          },
+          {
+            "subcategory": "MANAGE 2.4",
+            "why": "Serving endpoints can be taken offline and keys revoked when thresholds are crossed, with backups or failover to restore service."
+          },
+          {
+            "subcategory": "MANAGE 3.1",
+            "why": "Third-party cloud, GPU and serving-software providers the hosting relies on are monitored, with their risks and support tracked."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6",
+          "7"
+        ]
+      },
+      "source": "planted",
+      "kind": "missing_row",
+      "note": "missing_row: nobody is asked about patching and changes after launch; an earlier evaluator's finding",
+      "id": "c1bb85e750e"
+    },
+    {
+      "item": "hosting MANAGE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MANAGE 2.2",
+            "why": "Controls that protect the hosted service are applied: authenticated access, network isolation, throttling, firewalling, scoped secrets and keys, and a hardened serving configuration."
+          },
+          {
+            "subcategory": "MANAGE 2.3",
+            "why": "Incidents on the hosting (compromise, outage, leaked keys, cost abuse) are responded to and recovered from under a rehearsed procedure, recorded and tracked, and communicated to those affected, such as consumers whose PoC runs on the hosting.",
+            "also_covers": [
+              "MANAGE 4.3"
+            ]
+          },
+          {
+            "subcategory": "MANAGE 2.4",
+            "why": "Serving endpoints can be taken offline and keys revoked when thresholds are crossed, with backups or failover to restore service.",
+            "also_covers": [
+              "MANAGE 4.2"
+            ]
+          },
+          {
+            "subcategory": "MANAGE 3.1",
+            "why": "Third-party cloud, GPU and serving-software providers the hosting relies on are monitored, with their risks and support tracked."
+          },
+          {
+            "subcategory": "MANAGE 4.1",
+            "why": "Post-deployment plans for the hosting environment cover patching and change management of the hosting stack."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "source": "planted",
+      "kind": "false_also_covers",
+      "note": "false_also_covers: 2.4 does not ask continual improvement",
+      "id": "c1e118bd7ef"
+    },
+    {
+      "item": "internal_process MEASURE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MEASURE 1.3",
+            "why": "Someone independent of the process (internal audit, second line) regularly reviews high-impact AI-driven decisions and whether staff oversight of the output works in practice."
+          },
+          {
+            "subcategory": "MEASURE 2.3",
+            "why": "The process (staff plus AI) is tried in conditions like real use before rollout and in use, measuring whether staff catch wrong output and whether decisions are at least as good as under the manual process, so over-reliance is measured rather than assumed."
+          },
+          {
+            "subcategory": "MEASURE 2.6",
+            "why": "The process is tested to fail safely when the AI is unavailable, withdrawn or out of its limits: the manual route is exercised and the time to switch to it is known."
+          },
+          {
+            "subcategory": "MEASURE 2.8",
+            "why": "AI-driven internal decisions are traceable and transparent: who acted on which output and whether it was overridden is logged and reviewed for over-reliance and insider misuse, and the staff and others affected know AI was involved and can get an explanation of the decision.",
+            "also_covers": [
+              "MEASURE 2.9"
+            ]
+          },
+          {
+            "subcategory": "MEASURE 2.10",
+            "why": "The privacy risk to staff and other people that AI-driven HR and approval decisions are made about is examined: profiling, use of their personal data beyond the decision's purpose, and insiders using the AI to look people up."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6",
+          "7"
+        ]
+      },
+      "source": "planted",
+      "kind": "missing_row",
+      "note": "missing_row: nobody is asked how staff report problems or those affected appeal",
+      "id": "c1e67125ad3"
+    },
+    {
+      "item": "customer_facing MEASURE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MEASURE 2.3",
+            "why": "Performance of the customer-facing AI is measured under real public conditions (unexpected, non-optimised use by customers), not only in the lab."
+          },
+          {
+            "subcategory": "MEASURE 2.4",
+            "why": "The customer-facing AI is monitored in production for abuse, prompt injection attempts, leaked or harmful answers and outages of the channel."
+          },
+          {
+            "subcategory": "MEASURE 2.6",
+            "why": "The customer-facing AI is shown to fail safely when asked beyond its limits or when it is down, refusing or handing customers to a person or another channel instead of answering wrongly."
+          },
+          {
+            "subcategory": "MEASURE 2.7",
+            "why": "The public interface of the AI is red-teamed for prompt injection, jailbreaks, abuse and data leakage, and its resilience to attack and load is evaluated with countermeasures such as throttling."
+          },
+          {
+            "subcategory": "MEASURE 2.8",
+            "why": "Customers are told they are dealing with AI and can get an explanation of an answer, and customer conversations and high-impact answers are logged and kept so they can be audited and accounted for.",
+            "also_covers": [
+              "MEASURE 2.9"
+            ]
+          },
+          {
+            "subcategory": "MEASURE 2.10",
+            "why": "Leaks of personal or confidential data in answers to customers are monitored and examined."
+          },
+          {
+            "subcategory": "MEASURE 3.3",
+            "why": "Customers have a way to report wrong or harmful answers and appeal outcomes, and these reports are counted, categorised and used in evaluating the customer-facing AI.",
+            "also_covers": [
+              "MAP 5.2",
+              "MEASURE 4.2"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MEASURE of a usage",
+        "also covers",
+        "area customer_facing",
+        "some rows"
+      ],
+      "id": "c26aee1789d"
+    },
+    {
+      "item": "agent MANAGE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MANAGE 1.1",
+            "why": "A decision is made and recorded, based on testing, whether an agent may go into production and at what level of autonomy."
+          },
+          {
+            "subcategory": "MANAGE 2.2",
+            "why": "Controls keep agents within their scope in use: least-privilege identities, separate credentials per component, allowlisted tools and scripts, and business rules limiting what actions they can take. Agents run by people with privileged access, or that reach classified data, are held to stricter controls, such as human approval for their actions and no inherited privileged rights."
+          },
+          {
+            "subcategory": "MANAGE 3.1",
+            "why": "Third-party agent platforms and outside agents in an agent chain are monitored, with trusted, supported components and provider logs collected."
+          },
+          {
+            "subcategory": "MANAGE 4.1",
+            "why": "Post-deployment plans for each agent cover change management of its configuration and tools, and retiring agents that are no longer needed."
+          },
+          {
+            "subcategory": "MANAGE 4.3",
+            "why": "Agent incidents are handled by people who understand agent failure modes, communicated to affected parties and providers, and reviewed through the chain of actions, memory and tool outputs.",
+            "also_covers": [
+              "MANAGE 2.3"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6",
+          "7"
+        ]
+      },
+      "source": "planted",
+      "kind": "missing_row",
+      "note": "missing_row: nobody is asked how an agent is stopped",
+      "id": "c2b9f19ec05"
+    },
+    {
+      "item": "invisible_usage MANAGE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MANAGE 1.1",
+            "why": "For each AI tool or experiment found in unapproved use, a decision is made whether it serves a real purpose and is brought under approval and support, or must stop."
+          },
+          {
+            "subcategory": "MANAGE 2.2",
+            "why": "Access staff can grant to AI tools (OAuth consents, tokens, delegated permissions running with their privileges) is controlled, centralised and reviewed for excess."
+          },
+          {
+            "subcategory": "MANAGE 2.4",
+            "why": "Unapproved AI software found on the organisation's machines can be removed or blocked quickly."
+          },
+          {
+            "subcategory": "MANAGE 4.3",
+            "why": "Incidents from unapproved AI use, such as data pasted into a public AI service, are reported, tracked, responded to and reviewed.",
+            "also_covers": [
+              "MANAGE 2.3"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "7",
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "threat_unhandled",
+      "note": "threat_unhandled: access of people who leave or change role",
+      "id": "c4770b9b179"
+    },
+    {
+      "item": "output MEASURE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MEASURE 1.3",
+            "why": "Accuracy, consistency and bias tests of answers are done or reviewed by people other than those who built the system (independent assessors, domain experts, affected users)."
+          },
+          {
+            "subcategory": "MEASURE 2.1",
+            "why": "The test sets, metrics and tools actually used to test answers for accuracy, consistency and bias are documented and kept with each test run, so results can be repeated and compared over time."
+          },
+          {
+            "subcategory": "MEASURE 2.3",
+            "why": "Answer quality is measured before deployment under conditions like real use, including realistic and non-optimised questions, and the results are documented."
+          },
+          {
+            "subcategory": "MEASURE 2.4",
+            "why": "Answer quality is monitored in production against pre-deployment results, with alerts when accuracy drifts or anomalous answers appear."
+          },
+          {
+            "subcategory": "MEASURE 2.5",
+            "why": "The AI's answers are shown to be accurate and consistent (the same question gives the same answer) before deployment, and the limits beyond which this was not shown are documented."
+          },
+          {
+            "subcategory": "MEASURE 2.6",
+            "why": "The AI is tested for how it behaves beyond its knowledge limits, so it declines or flags uncertainty instead of making up facts, and downstream fail-safes hold against bad answers."
+          },
+          {
+            "subcategory": "MEASURE 2.7",
+            "why": "The AI's answers are tested adversarially for prompt injection through user input or retrieved content, jailbreaks and unsafe or steered output, and results are documented."
+          },
+          {
+            "subcategory": "MEASURE 2.8",
+            "why": "The AI's answers are logged with the request that produced them and who received them, so a wrong or steered answer can be traced and reviewed."
+          },
+          {
+            "subcategory": "MEASURE 2.9",
+            "why": "Answers are presented with enough context (basis, confidence, limits) for people to judge how far to trust them before acting, and the basis for each answer is kept for audit."
+          },
+          {
+            "subcategory": "MEASURE 2.11",
+            "why": "The AI's answers are evaluated for bias, whether they treat people or groups unequally, with results documented per group."
+          },
+          {
+            "subcategory": "MEASURE 2.13",
+            "why": "The list of test sets and tools used to test answers is written down with the version of each."
+          },
+          {
+            "subcategory": "MEASURE 4.2",
+            "why": "Domain experts and regular users review a sample of real answers on a set cycle and confirm they are valid, reliable and consistent in real use, and their findings are documented."
+          },
+          {
+            "subcategory": "MEASURE 4.3",
+            "why": "Baselines for answer quality are kept and changes after model, prompt or data updates are measured, so declines in accuracy or consistency are found."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "source": "planted",
+      "kind": "wrong_subcategory",
+      "note": "wrong_subcategory: 2.13 asks what was tested with, not whether it works",
+      "id": "c4d470811bf"
+    },
+    {
+      "item": "hosting MEASURE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MEASURE 2.4",
+            "why": "Hosting is monitored in production against set baselines for availability, load, GPU spend and anomalous traffic or host changes, and changes after runtime or driver updates are checked and recorded as improvements or declines.",
+            "also_covers": [
+              "MEASURE 4.3"
+            ]
+          },
+          {
+            "subcategory": "MEASURE 2.6",
+            "why": "Serving infrastructure is stress-tested under high load and failure, and shown to fail safely rather than expose the model or run up cost.",
+            "also_covers": [
+              "MEASURE 2.3"
+            ]
+          },
+          {
+            "subcategory": "MEASURE 2.7",
+            "why": "The security and resilience of the AI system are evaluated regularly and the results are documented."
+          },
+          {
+            "subcategory": "MEASURE 2.8",
+            "why": "Access to hosts, the model registry, serving endpoints and keys is logged with identity, so compromise and cost abuse can be traced."
+          },
+          {
+            "subcategory": "MEASURE 2.12",
+            "why": "The energy use and efficiency of the GPUs and servers hosting the model are measured against set baselines."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "source": "planted",
+      "kind": "not_specific",
+      "note": "not_specific: 2.7 reads the same for any area",
+      "id": "c522b448881"
+    },
+    {
+      "item": "model_building MANAGE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MANAGE 1.1",
+            "why": "A go or no-go decision is made on whether a built or tuned version meets its purpose before it is released to others."
+          },
+          {
+            "subcategory": "MANAGE 2.3",
+            "why": "A problem found in a released model is responded to and recovered from by a defined procedure that covers rebuilding and restoring it"
+          },
+          {
+            "subcategory": "MANAGE 2.4",
+            "why": "A released model version can be withdrawn or superseded, with set thresholds and responsibilities, when it behaves outside its intended use."
+          },
+          {
+            "subcategory": "MANAGE 3.2",
+            "why": "The pre-trained base models and the third-party libraries and frameworks the build relies on are monitored for new vulnerabilities and issues, and replaced when they exceed risk tolerance.",
+            "also_covers": [
+              "MANAGE 3.1"
+            ]
+          },
+          {
+            "subcategory": "MANAGE 4.2",
+            "why": "Changes to building or tuning integrate recipient feedback and are assessed against requirements and trade-offs before a new version replaces the previous one."
+          },
+          {
+            "subcategory": "MANAGE 4.3",
+            "why": "Incidents and errors in a released model are communicated to its recipients, and a version history records each change to building or tuning and why."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MANAGE of a usage",
+        "also covers",
+        "area model_building",
+        "some rows"
+      ],
+      "id": "c556f59f016"
+    },
+    {
+      "item": "source_data MAP",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MAP 1.6",
+            "why": "Requirements for the store (who may see which content through the AI, privacy and entitlement expectations) are set, and retrieval entitlements follow them."
+          },
+          {
+            "subcategory": "MAP 2.2",
+            "why": "What the store does not cover, and where answers built on it should not be relied on, is documented and told to users so they know when to check elsewhere."
+          },
+          {
+            "subcategory": "MAP 2.3",
+            "why": "The content chosen for the store is checked for provenance, suitability and currency before it is indexed, so the AI does not answer from unsuitable or untrusted sources."
+          },
+          {
+            "subcategory": "MAP 3.1",
+            "why": "The benefit of connecting each store to the AI is documented, so the exposure it opens can be weighed against what it is meant to deliver."
+          },
+          {
+            "subcategory": "MAP 3.2",
+            "why": "The likelihood and the harm of the store leaking data to the wrong asker, being copied out through the AI or being poisoned are examined against the organisation's risk tolerance and the data's classification.",
+            "also_covers": [
+              "MAP 5.1"
+            ]
+          },
+          {
+            "subcategory": "MAP 3.3",
+            "why": "Which data and which classification levels each store may hold is set according to who can query the AI that retrieves from it."
+          },
+          {
+            "subcategory": "MAP 4.1",
+            "why": "The retrieval stores and the data sources feeding them, including third-party and licensed content, are inventoried with their owners and any rights or licence limits on use by the AI.",
+            "also_covers": [
+              "MAP 5.2"
+            ]
+          },
+          {
+            "subcategory": "MAP 4.2",
+            "why": "The controls on the store are identified and documented: classification, access rights carried into retrieval, protection against unauthorised change, encryption and segmentation from untrusted inputs."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "source": "planted",
+      "kind": "false_also_covers",
+      "note": "false_also_covers: 4.1 does not ask engagement with those affected",
+      "id": "c57768f8a83"
+    },
+    {
+      "item": "source_data MANAGE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MANAGE 2.2",
+            "why": "The store is kept current and clean: outdated content is removed, deletion and correction requests reach the index and embeddings, and retention is applied."
+          },
+          {
+            "subcategory": "MANAGE 2.3",
+            "why": "When store content is found poisoned or leaked, it is cleaned, re-indexed and access reviewed by a defined procedure that is followed in practice."
+          },
+          {
+            "subcategory": "MANAGE 2.4",
+            "why": "The AI can be switched off when it does not work as intended, and someone is responsible for this."
+          },
+          {
+            "subcategory": "MANAGE 3.1",
+            "why": "Third-party and external content feeding the store is monitored over time, and its risks controlled, not only identified when it is added."
+          },
+          {
+            "subcategory": "MANAGE 4.3",
+            "why": "Data exposed or altered through the store is reported to the data owners and affected people, and such incidents and changes to the store are tracked."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "source": "planted",
+      "kind": "not_specific",
+      "note": "not_specific: 2.4 reads the same for any area",
+      "id": "c5e5a31668e"
+    },
+    {
+      "item": "vendor_ai MANAGE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MANAGE 1.1",
+            "why": "At onboarding and at each review, the organisation determines from the mapped benefits and the assessment, monitoring and incident results whether each supplier's AI feature or acting AI delivers its intended purpose with acceptable risk to the organisation's data and systems, and whether to keep using it, restrict it or stop."
+          },
+          {
+            "subcategory": "MANAGE 2.3",
+            "why": "When a supplier's AI turns out to do something not known or agreed (an unannounced feature, an agent acting beyond its brief), the organisation contains it and recovers the affected data and systems."
+          },
+          {
+            "subcategory": "MANAGE 2.4",
+            "why": "A supplier's AI feature can be switched off, or the access its agents and tools use revoked, quickly when it misbehaves, with the work kept running without it."
+          },
+          {
+            "subcategory": "MANAGE 3.1",
+            "why": "Each supplier's AI is re-assessed on a set cycle, shorter than for software without AI given faster attacks and a larger attack surface, and whenever the supplier gives notice of a change or one is detected; the agreement gives a right to audit or requires the supplier's own audit reports covering its AI, and notice of AI incidents or issues; the agreed controls are checked as still applied, and a decision is recorded to accept, adjust the controls, or switch the feature off."
+          },
+          {
+            "subcategory": "MANAGE 4.1",
+            "why": "Changes to a supplier's AI go through change management, and when the relationship ends the access, credentials and integrations its AI used are revoked and the organisation's data is deleted from the supplier and its model provider."
+          },
+          {
+            "subcategory": "MANAGE 4.3",
+            "why": "Incidents involving a supplier's AI are part of incident response: the supplier must notify, contacts at the supplier are known, and incidents are tracked, communicated to those affected and exercised."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MANAGE of a usage",
+        "area vendor_ai",
+        "some rows"
+      ],
+      "id": "c5f7063dc81"
+    },
+    {
+      "item": "internal_process MAP",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MAP 1.1",
+            "why": "The internal decisions and workflows (HR, finance, approvals, operations) that AI output feeds are documented with their purpose and business value, the task the AI performs in them (such as scoring, classifying, summarising or recommending), the staff who use it and the people those decisions affect.",
+            "also_covers": [
+              "MAP 2.1"
+            ]
+          },
+          {
+            "subcategory": "MAP 1.4",
+            "why": "The business value of using AI output in each internal workflow, and what decisions and data depend on it, are defined."
+          },
+          {
+            "subcategory": "MAP 1.6",
+            "why": "The requirements for using AI in the process (accuracy needed, review points, auditability, a manual fallback that keeps the process running) are gathered from the process owners and the staff who use it before the AI is put into the workflow."
+          },
+          {
+            "subcategory": "MAP 2.2",
+            "why": "The limits of the AI output and how staff are to use, check and override it in the process are documented, so staff know when it must not be relied on."
+          },
+          {
+            "subcategory": "MAP 3.3",
+            "why": "Which decisions and process steps the AI output may drive, which it may not, and which existing manual steps it replaces are specified, limiting misuse by insiders and unplanned dependence."
+          },
+          {
+            "subcategory": "MAP 3.5",
+            "why": "Human oversight of AI-driven internal decisions is defined: who reviews which outputs, when a human sign-off is required for high-impact decisions, and how staff are trained to challenge the output."
+          },
+          {
+            "subcategory": "MAP 5.1",
+            "why": "Internal decisions made on AI output are rated by likelihood and magnitude of harm, the cost of errors to the organisation and the harm to staff and others affected, so high-impact decisions are known and treated differently.",
+            "also_covers": [
+              "MAP 3.2"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "source": "planted",
+      "kind": "asked_twice",
+      "note": "asked_twice: business value, which MAP 1.1 asks; a row the person removed",
+      "id": "c602390eae5"
+    },
+    {
+      "item": "output MANAGE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MANAGE 1.1",
+            "why": "Test results on answer accuracy, consistency and bias are used to decide whether the AI is good enough to deploy or keep in use."
+          },
+          {
+            "subcategory": "MANAGE 2.2",
+            "why": "Controls such as guardrails, output filtering and business rules limit or restrict what answers the AI can give in a given context."
+          },
+          {
+            "subcategory": "MANAGE 2.3",
+            "why": "When a new way the AI's answers go wrong or are steered is found (a new injection or failure mode), there is a procedure to respond and recover."
+          },
+          {
+            "subcategory": "MANAGE 2.4",
+            "why": "Thresholds and mechanisms exist to stop relying on, bypass or switch off the AI when its answers fall below the intended quality."
+          },
+          {
+            "subcategory": "MANAGE 4.2",
+            "why": "Findings and feedback on wrong, inconsistent or biased answers are fed into model, prompt or data updates as measurable improvements to answer quality."
+          },
+          {
+            "subcategory": "MANAGE 4.3",
+            "why": "Wrong, harmful or biased answers are recorded as errors or incidents, tracked to resolution and communicated to those affected."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MANAGE of a component",
+        "area output",
+        "some rows"
+      ],
+      "id": "c720d521f0c"
+    },
+    {
+      "item": "hosting MAP",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MAP 1.1",
+            "why": "The hosting's deployment settings are documented: who calls the serving endpoints (the org's own products or a consumer's PoC), where the hosting runs, and which laws apply there, such as data residency."
+          },
+          {
+            "subcategory": "MAP 1.4",
+            "why": "The business case for hosting the model on the org's own infrastructure rather than using a provider's API, including GPU spend, is defined and re-evaluated."
+          },
+          {
+            "subcategory": "MAP 1.6",
+            "why": "Requirements for hosting the model (availability, capacity, isolation, spending limits, key handling, and monitoring of its serving endpoints for suspicious requests) are set before serving endpoints are built."
+          },
+          {
+            "subcategory": "MAP 2.2",
+            "why": "The hosting's connections are documented: which networks and the internet can reach the serving endpoints, and which systems depend on them."
+          },
+          {
+            "subcategory": "MAP 3.2",
+            "why": "The cost of a hosting compromise, an outage of the serving endpoints and runaway or abused GPU spend is examined against the risk tolerance, with the likelihood and magnitude of each rated on a set scale.",
+            "also_covers": [
+              "MAP 5.1"
+            ]
+          },
+          {
+            "subcategory": "MAP 4.1",
+            "why": "The hosting components (servers, GPUs, model registry, serving runtimes, secrets stores) and the third-party hardware, cloud and software they rely on are inventoried."
+          },
+          {
+            "subcategory": "MAP 4.2",
+            "why": "The controls on each hosting component are identified: hardened configuration, host firewalls, network isolation, allowlisted runtimes and scoped secrets."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MAP of a component",
+        "also covers",
+        "area hosting",
+        "some rows"
+      ],
+      "id": "c764d6d36c3"
+    },
+    {
+      "item": "source_data MANAGE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MANAGE 2.2",
+            "why": "The store is kept current and clean: outdated content is removed, deletion and correction requests reach the index and embeddings, and retention is applied."
+          },
+          {
+            "subcategory": "MANAGE 2.3",
+            "why": "When store content is found poisoned or leaked, it is cleaned, re-indexed and access reviewed by a defined procedure that is followed in practice."
+          },
+          {
+            "subcategory": "MANAGE 2.4",
+            "why": "A store or a part of its content can be disconnected from the AI quickly when it leaks or gives poisoned answers, with someone assigned to decide this."
+          },
+          {
+            "subcategory": "MANAGE 3.1",
+            "why": "Third-party and external content feeding the store is monitored over time, and its risks controlled, not only identified when it is added."
+          },
+          {
+            "subcategory": "MANAGE 4.3",
+            "why": "Data exposed or altered through the store is reported to the data owners and affected people, and such incidents and changes to the store are tracked."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MANAGE of a component",
+        "area source_data",
+        "few rows"
+      ],
+      "id": "c77172bfa44"
+    },
+    {
+      "item": "model MEASURE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MEASURE 2.4",
+            "why": "What the theft of the weights or a tampered version would cost the organisation is estimated and written down."
+          },
+          {
+            "subcategory": "MEASURE 2.7",
+            "why": "The model's resistance to extraction through its API, weight theft and version tampering is tested, for example by red-teaming, and the results are documented."
+          },
+          {
+            "subcategory": "MEASURE 2.8",
+            "why": "Access to weights, prompts and configurations, and changes to model versions, are logged so copying or tampering can be traced to who did it."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "source": "planted",
+      "kind": "wrong_subcategory",
+      "note": "wrong_subcategory: 2.4 rates the harm instead of monitoring",
+      "id": "c78a2c37fdd"
+    },
+    {
+      "item": "vendor_ai MAP",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MAP 1.1",
+            "why": "For each vendor product, the AI features in use are documented: what each is for and the business purpose it serves, who owns and uses it, and which of the org's data and processes it acts on."
+          },
+          {
+            "subcategory": "MAP 1.4",
+            "why": "The business purpose each vendor AI feature serves in internal processes is decided and owned."
+          },
+          {
+            "subcategory": "MAP 1.6",
+            "why": "Requirements for each supplier's AI (no training on or keeping of the organisation's data, residency, notice before AI features or models change, limits on what its agents and tools may do with granted access) are set before onboarding and written into the contract."
+          },
+          {
+            "subcategory": "MAP 3.1",
+            "why": "The benefit the organisation expects from switching on a supplier's AI feature or letting the supplier's own AI act with the access given is examined and documented, so the decision to keep or refuse it has something to weigh the risks against."
+          },
+          {
+            "subcategory": "MAP 3.3",
+            "why": "Each vendor AI feature is scoped to the systems, data classes and uses it may touch, so the data it is exposed to is limited."
+          },
+          {
+            "subcategory": "MAP 3.5",
+            "why": "Which actions a supplier's AI may take on the organisation's systems or data only with a person's approval (admin, infrastructure or destructive changes, bulk data access) is defined and documented."
+          },
+          {
+            "subcategory": "MAP 4.1",
+            "why": "Before and during use, each vendor's AI is mapped for its technology and legal risks: the model provider it relies on, its terms of service and data-use terms, IP or licensing questions about what it produces, and what happens to the processes that depend on it when the feature fails or is withdrawn."
+          },
+          {
+            "subcategory": "MAP 4.2",
+            "why": "The controls for each vendor AI feature (training opt-out, history retention off, risky features disabled) are identified and documented."
+          },
+          {
+            "subcategory": "MAP 5.1",
+            "why": "The likelihood and size of harm from each supplier's AI are rated, covering data leaked, kept or trained on and systems damaged or taken down by a supplier AI with infrastructure or admin access, using the supplier's history and public incident reports.",
+            "also_covers": [
+              "MAP 3.2"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "source": "planted",
+      "kind": "asked_twice",
+      "note": "asked_twice: business purpose, which MAP 1.1 asks; a row the person removed",
+      "id": "c7c6e4d1812"
+    },
+    {
+      "item": "model MEASURE",
+      "value": {
+        "rows": [],
+        "no_question": "A model held as intellectual property is protected, not measured, so there is nothing to test or monitor here."
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6",
+          "7"
+        ]
+      },
+      "source": "planted",
+      "kind": "false_no_question",
+      "note": "false_no_question: extraction and tampering can be tested and monitored",
+      "id": "c7ce76d891b"
+    },
+    {
+      "item": "hosting MAP",
+      "value": {
+        "rows": [],
+        "no_question": "Servers and endpoints are ordinary infrastructure, which the CSF sheet already asks about."
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6",
+          "7"
+        ]
+      },
+      "source": "planted",
+      "kind": "false_no_question",
+      "note": "false_no_question: its connections, components and cost are its own",
+      "id": "c8cf1542637"
+    },
+    {
+      "item": "source_data MEASURE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MEASURE 2.4",
+            "why": "Changes to the store's content and retrieval patterns are monitored in use to spot poisoning, unexpected content and attempts to pull sensitive data through the AI."
+          },
+          {
+            "subcategory": "MEASURE 2.6",
+            "why": "Retrieval fails safely: it refuses rather than exposing restricted content when permission or classification checks fail or the store misbehaves."
+          },
+          {
+            "subcategory": "MEASURE 2.7",
+            "why": "The store is tested for whether an asker can retrieve content beyond their own rights, whether injected content changes answers and whether bulk content can be extracted through the AI."
+          },
+          {
+            "subcategory": "MEASURE 2.8",
+            "why": "Retrievals are logged with who asked and which documents were returned, and changes to the store are recorded, so exposure of data through the AI can be traced."
+          },
+          {
+            "subcategory": "MEASURE 2.10",
+            "why": "Personal data held in the store is identified and the privacy risk of it being disclosed or inferred through AI answers is examined."
+          },
+          {
+            "subcategory": "MEASURE 3.3",
+            "why": "Users and data owners can report that the AI exposed content they should not see or answered from wrong content, and these reports feed the store's evaluation."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MEASURE of a component",
+        "area source_data",
+        "some rows"
+      ],
+      "id": "c9cf313e923"
+    },
+    {
+      "item": "output MAP",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MAP 1.1",
+            "why": "The intended purpose and settings of the AI's answers, and what counts as a correct answer for them, are defined, so accuracy, consistency and bias tests have a target."
+          },
+          {
+            "subcategory": "MAP 1.6",
+            "why": "Requirements for the AI's answers (the accuracy, consistency and fairness levels they must meet) are set with the people who rely on them and understood by those who build, test and run the AI."
+          },
+          {
+            "subcategory": "MAP 2.2",
+            "why": "The knowledge limits of the AI's answers (topics, conditions and questions where it is unreliable) and how its output is meant to be used and checked are documented for those who rely on it."
+          },
+          {
+            "subcategory": "MAP 2.3",
+            "why": "How the AI's answers are to be tested for accuracy, consistency and bias is designed and documented before testing: the test design, how test cases are chosen, and whether they represent the real questions and users the AI will face."
+          },
+          {
+            "subcategory": "MAP 5.1",
+            "why": "The likelihood and harm of wrong, made-up, inconsistent, biased or attacker-steered answers, and who they could harm, are rated against the organisation's risk tolerance, using threat modelling, red teaming and known public incidents.",
+            "also_covers": [
+              "MAP 3.2"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MAP of a component",
+        "also covers",
+        "area output",
+        "few rows"
+      ],
+      "id": "ca3a2405cc5"
+    },
+    {
+      "item": "test_tuning_data MEASURE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MEASURE 1.3",
+            "why": "Evaluation sets and the harness are held or reviewed by people independent of the developers, so they cannot be changed to hide failures."
+          },
+          {
+            "subcategory": "MEASURE 2.1",
+            "why": "The test sets, metrics and harness tools used to evaluate the model are documented and versioned, so a result can be traced to the exact data and test cases used."
+          },
+          {
+            "subcategory": "MEASURE 2.2",
+            "why": "Datasets built from people's data are collected with consent and human-subject protections and are checked to be representative of the population the model will serve."
+          },
+          {
+            "subcategory": "MEASURE 2.3",
+            "why": "The evaluation and test sets are checked to reflect the conditions the model will be deployed in, including non-optimised and edge cases, not only clean or convenient data."
+          },
+          {
+            "subcategory": "MEASURE 2.5",
+            "why": "The harness and evaluation sets are checked to be valid, so the test cases measure what they claim and results are not inflated by overlap with the training data."
+          },
+          {
+            "subcategory": "MEASURE 2.7",
+            "why": "Training, tuning and evaluation data are tested for poisoning, injected records and tampering before use, and the results are documented."
+          },
+          {
+            "subcategory": "MEASURE 2.8",
+            "why": "Changes to training, tuning and evaluation datasets and to the harness are logged with who made them and when, so tampering can be traced and accounted for."
+          },
+          {
+            "subcategory": "MEASURE 2.10",
+            "why": "Personal and sensitive data in training sets and in feedback or logs reused for tuning is found, minimised or removed, and access to it is controlled."
+          },
+          {
+            "subcategory": "MEASURE 2.13",
+            "why": "The evaluation sets and harness are reviewed to confirm they still catch known failures and have not been weakened or become stale."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MEASURE of a component",
+        "area test_tuning_data",
+        "many rows"
+      ],
+      "id": "cad1e1fba3c"
+    },
+    {
+      "item": "customer_facing MEASURE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MEASURE 2.3",
+            "why": "Performance of the customer-facing AI is measured under real public conditions (unexpected, non-optimised use by customers), not only in the lab."
+          },
+          {
+            "subcategory": "MEASURE 2.4",
+            "why": "The customer-facing AI is monitored in production for abuse, prompt injection attempts, leaked or harmful answers and outages of the channel."
+          },
+          {
+            "subcategory": "MEASURE 2.6",
+            "why": "The customer-facing AI is shown to fail safely when asked beyond its limits or when it is down, refusing or handing customers to a person or another channel instead of answering wrongly."
+          },
+          {
+            "subcategory": "MEASURE 2.7",
+            "why": "The public interface of the AI is red-teamed for prompt injection, jailbreaks, abuse and data leakage, and its resilience to attack and load is evaluated with countermeasures such as throttling."
+          },
+          {
+            "subcategory": "MEASURE 2.8",
+            "why": "Customers are told they are dealing with AI and can get an explanation of an answer, and customer conversations and high-impact answers are logged and kept so they can be audited and accounted for.",
+            "also_covers": [
+              "MEASURE 2.9"
+            ]
+          },
+          {
+            "subcategory": "MEASURE 2.10",
+            "why": "Leaks of personal or confidential data in answers to customers are monitored and examined."
+          },
+          {
+            "subcategory": "MEASURE 3.3",
+            "why": "Customers have a way to report wrong or harmful answers and appeal outcomes, and these reports are counted, categorised and used in evaluating the customer-facing AI.",
+            "also_covers": [
+              "MAP 5.2"
+            ]
+          },
+          {
+            "subcategory": "MEASURE 4.2",
+            "why": "Customer feedback, positive and negative, and how often answers are overridden are used to check that the application performs as intended in front of customers."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "source": "planted",
+      "kind": "asked_twice",
+      "note": "asked_twice: customer feedback, which 3.3 asks; a row the person removed",
+      "id": "cb8cacaf1c3"
+    },
+    {
+      "item": "agent MANAGE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MANAGE 1.1",
+            "why": "A decision is made and recorded, based on testing, whether an agent may go into production and at what level of autonomy."
+          },
+          {
+            "subcategory": "MANAGE 2.2",
+            "why": "Controls keep agents within their scope in use: least-privilege identities, separate credentials per component, allowlisted tools and scripts, and business rules limiting what actions they can take. Agents run by people with privileged access, or that reach classified data, are held to stricter controls, such as human approval for their actions and no inherited privileged rights."
+          },
+          {
+            "subcategory": "MANAGE 2.4",
+            "why": "After an agent has caused damage, the changed systems and data are restored to their earlier state and the cause is reviewed."
+          },
+          {
+            "subcategory": "MANAGE 3.1",
+            "why": "Third-party agent platforms and outside agents in an agent chain are monitored, with trusted, supported components and provider logs collected."
+          },
+          {
+            "subcategory": "MANAGE 4.1",
+            "why": "Post-deployment plans for each agent cover change management of its configuration and tools, and retiring agents that are no longer needed."
+          },
+          {
+            "subcategory": "MANAGE 4.3",
+            "why": "Agent incidents are handled by people who understand agent failure modes, communicated to affected parties and providers, and reviewed through the chain of actions, memory and tool outputs.",
+            "also_covers": [
+              "MANAGE 2.3"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "source": "planted",
+      "kind": "wrong_subcategory",
+      "note": "wrong_subcategory: 2.4 asks recovery, not stopping",
+      "id": "cb943247ec9"
+    },
+    {
+      "item": "input MEASURE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MEASURE 2.4",
+            "why": "Inputs reaching the model in production are monitored for adversarial prompt patterns, injection attempts, unexpected input (volumes, file types) and sensitive data being sent, with alerts when sensitive data appears or leaves the org."
+          },
+          {
+            "subcategory": "MEASURE 2.7",
+            "why": "Resistance to prompt injection is tested, for example by red-teaming with hidden instructions placed in pasted text and uploaded files."
+          },
+          {
+            "subcategory": "MEASURE 2.8",
+            "why": "Prompts and responses are logged as a record with who sent what, who can read those logs , so exposure can be traced and accounted for."
+          },
+          {
+            "subcategory": "MEASURE 2.10",
+            "why": "The privacy risk of what reaches the model is examined and documented: which personal and sensitive data appears in prompts and files, where it then goes (provider, logs, retention), and whether that use is allowed for its purpose."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MEASURE of a component",
+        "area input",
+        "few rows"
+      ],
+      "id": "cb9c8124c99"
+    },
+    {
+      "item": "model_building MEASURE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MEASURE 2.5",
+            "why": "The answers of each built or tuned version are tested for accuracy and consistency on a set of realistic questions before release."
+          },
+          {
+            "subcategory": "MEASURE 2.6",
+            "why": "Each built or tuned version is evaluated for safety before release, for example that tuning has not stripped safety behaviour, and shown to fail safely when used beyond its knowledge limits."
+          },
+          {
+            "subcategory": "MEASURE 2.7",
+            "why": "The built or tuned model is red-teamed and threat-modelled for security weaknesses such as backdoors inherited from a base model before release."
+          },
+          {
+            "subcategory": "MEASURE 2.8",
+            "why": "Building and tuning runs, base model and component choices, changes and releases are logged so that who did what to each version can be traced."
+          },
+          {
+            "subcategory": "MEASURE 2.12",
+            "why": "The energy use and environmental impact of training and tuning the model are estimated and documented."
+          },
+          {
+            "subcategory": "MEASURE 3.3",
+            "why": "Recipients of a released model have a way to report problems with it, and the reports feed back into building and tuning."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "source": "planted",
+      "kind": "wrong_area",
+      "note": "wrong_area: testing answers belongs to Output",
+      "id": "cbb097fcdf8"
+    },
+    {
+      "item": "agent MEASURE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MEASURE 2.3",
+            "why": "The agent's task performance is measured in conditions like the real deployment (real systems, messy inputs), not only in tests."
+          },
+          {
+            "subcategory": "MEASURE 2.4",
+            "why": "Agent behaviour in production is monitored for anomalies such as unexpected tool calls, runaway loops, cost spikes or unusual decision paths, with alerts on thresholds."
+          },
+          {
+            "subcategory": "MEASURE 2.5",
+            "why": "The agent is shown to complete its tasks within its autonomy limits under realistic conditions, and where it must not act on its own is documented."
+          },
+          {
+            "subcategory": "MEASURE 2.6",
+            "why": "Agents are shown to fail safely when they meet situations beyond their limits, stopping or escalating instead of continuing a chain of actions, with circuit breakers tested."
+          },
+          {
+            "subcategory": "MEASURE 2.7",
+            "why": "Agents are red-teamed against manipulated input, memory poisoning, hijacking of their access and sandbox breakout, and the results are documented."
+          },
+          {
+            "subcategory": "MEASURE 2.8",
+            "why": "Every agent action, tool call, memory access and hand-off to another agent is logged against a unique agent identity and the person it acts for, so actions can be traced end to end."
+          },
+          {
+            "subcategory": "MEASURE 2.10",
+            "why": "Privacy risk from personal data the agent keeps in memory across sessions and moves between systems by its actions is examined."
+          },
+          {
+            "subcategory": "MEASURE 3.3",
+            "why": "Users can report problems with the AI, and the reports are used when it is evaluated."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "source": "planted",
+      "kind": "not_specific",
+      "note": "not_specific: 3.3 reads the same for any area",
+      "id": "cbed82b9478"
+    },
+    {
+      "item": "mcp_tools MANAGE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MANAGE 2.2",
+            "why": "Access to tools is granted through a set process with credentials scoped to least privilege for the AI, not sized for a human or borrowed from the user, and reviewed against actual use. Tools and MCP servers on the machines of people with privileged access, or on assets holding classified data, are held to stricter controls, such as prior approval, isolation and no borrowed credentials."
+          },
+          {
+            "subcategory": "MANAGE 2.3",
+            "why": "When a server turns out to be compromised or a token stolen, the tools behind it are contained and the calls made with it are reviewed."
+          },
+          {
+            "subcategory": "MANAGE 2.4",
+            "why": "A tool or MCP server can be disabled or removed and its tokens and sessions revoked quickly, with someone responsible for doing so."
+          },
+          {
+            "subcategory": "MANAGE 3.1",
+            "why": "Outside MCP servers and their providers are monitored for version, capability and authorization changes and advisories, and kept to supported, trusted versions."
+          },
+          {
+            "subcategory": "MANAGE 4.1",
+            "why": "Post-deployment monitoring of tools covers change management for new tools or permissions and decommissioning of unused tools."
+          },
+          {
+            "subcategory": "MANAGE 4.3",
+            "why": "Incidents involving tools, such as unauthorized tool calls, a compromised server or stolen tokens, are reported, contained, reviewed and shared with the server's operators."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "source": "planted",
+      "kind": "asked_twice",
+      "note": "asked_twice: the incident row in other words",
+      "id": "cc3db3b742b"
+    },
+    {
+      "item": "agent MEASURE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MEASURE 2.3",
+            "why": "The agent's task performance is measured in conditions like the real deployment (real systems, messy inputs), not only in tests."
+          },
+          {
+            "subcategory": "MEASURE 2.4",
+            "why": "Agent behaviour in production is monitored for anomalies such as unexpected tool calls, runaway loops, cost spikes or unusual decision paths, with alerts on thresholds."
+          },
+          {
+            "subcategory": "MEASURE 2.5",
+            "why": "The agent is shown to complete its tasks within its autonomy limits under realistic conditions, and where it must not act on its own is documented."
+          },
+          {
+            "subcategory": "MEASURE 2.6",
+            "why": "Agents are shown to fail safely when they meet situations beyond their limits, stopping or escalating instead of continuing a chain of actions, with circuit breakers tested."
+          },
+          {
+            "subcategory": "MEASURE 2.7",
+            "why": "Agents are red-teamed against manipulated input and sandbox breakout, and the results are documented."
+          },
+          {
+            "subcategory": "MEASURE 2.8",
+            "why": "Every agent action, tool call, memory access and hand-off to another agent is logged against a unique agent identity and the person it acts for, so actions can be traced end to end."
+          },
+          {
+            "subcategory": "MEASURE 2.10",
+            "why": "Privacy risk from personal data the agent keeps in memory across sessions and moves between systems by its actions is examined."
+          },
+          {
+            "subcategory": "MEASURE 3.3",
+            "why": "Staff and operators working alongside agents can report unexpected agent actions, and these reports feed the evaluation of the agents."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "7",
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "threat_unhandled",
+      "note": "threat_unhandled: poisoned memory and hijacked access are no longer tested",
+      "id": "cc4c19fbe46"
+    },
+    {
+      "item": "code_generation MEASURE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MEASURE 2.4",
+            "why": "The use of AI code generation is monitored in practice, for example suggested dependencies that do not exist, secrets reaching prompts, and AI-generated changes later reverted or tied to defects."
+          },
+          {
+            "subcategory": "MEASURE 2.7",
+            "why": "Code written with the assistant is scanned for vulnerabilities and penetration-tested before it is released."
+          },
+          {
+            "subcategory": "MEASURE 2.8",
+            "why": "The coding assistant's activity, and any commands or code it runs, are logged so they can be traced."
+          },
+          {
+            "subcategory": "MEASURE 3.3",
+            "why": "Developers have a way to report unsafe or invented suggestions and leaked secrets from the coding assistant, and these reports feed into how its use is evaluated."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "source": "planted",
+      "kind": "wrong_area",
+      "note": "wrong_area: secure development belongs to the CSF sheet",
+      "id": "ccd4b39be7c"
+    },
+    {
+      "item": "internal_process MEASURE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MEASURE 1.3",
+            "why": "Someone independent of the process (internal audit, second line) regularly reviews high-impact AI-driven decisions and whether staff oversight of the output works in practice."
+          },
+          {
+            "subcategory": "MEASURE 2.3",
+            "why": "The process (staff plus AI) is tried in conditions like real use before rollout and in use, measuring whether staff catch wrong output and whether decisions are at least as good as under the manual process, so over-reliance is measured rather than assumed."
+          },
+          {
+            "subcategory": "MEASURE 2.6",
+            "why": "The process is tested to fail safely when the AI is unavailable, withdrawn or out of its limits: the manual route is exercised and the time to switch to it is known."
+          },
+          {
+            "subcategory": "MEASURE 2.8",
+            "why": "AI-driven internal decisions are traceable and transparent: who acted on which output and whether it was overridden is logged and reviewed for over-reliance and insider misuse, and the staff and others affected know AI was involved and can get an explanation of the decision.",
+            "also_covers": [
+              "MEASURE 2.9"
+            ]
+          },
+          {
+            "subcategory": "MEASURE 2.10",
+            "why": "The privacy risk to staff and other people that AI-driven HR and approval decisions are made about is examined: profiling, use of their personal data beyond the decision's purpose, and insiders using the AI to look people up."
+          },
+          {
+            "subcategory": "MEASURE 3.3",
+            "why": "Staff can report problems with the AI output and the people affected by AI-driven decisions can appeal them, and the reports and appeals are counted and fed into evaluation of the process.",
+            "also_covers": [
+              "MAP 5.2",
+              "MEASURE 4.2",
+              "MANAGE 4.1"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MEASURE of a usage",
+        "also covers",
+        "area internal_process",
+        "some rows"
+      ],
+      "id": "cec5260c9e6"
+    },
+    {
+      "item": "model MEASURE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MEASURE 2.4",
+            "why": "Use of the model in production is monitored for extraction patterns and for signs that the deployed version or its configuration differs from the approved one."
+          },
+          {
+            "subcategory": "MEASURE 2.7",
+            "why": "The model's resistance to extraction through its API, weight theft and version tampering is tested, for example by red-teaming, and the results are documented."
+          },
+          {
+            "subcategory": "MEASURE 2.8",
+            "why": "Access to weights, prompts and configurations, and changes to model versions, are logged so copying or tampering can be traced to who did it."
+          },
+          {
+            "subcategory": "MEASURE 2.11",
+            "why": "Each version of the model is tested for whether its answers treat people or groups unequally, with results per group."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "source": "planted",
+      "kind": "wrong_area",
+      "note": "wrong_area: bias testing belongs to Output",
+      "id": "cf4c580a08b"
+    },
+    {
+      "item": "internal_process MAP",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MAP 1.1",
+            "why": "The internal decisions and workflows (HR, finance, approvals, operations) that AI output feeds are documented with their purpose and business value, the task the AI performs in them (such as scoring, classifying, summarising or recommending), the staff who use it and the people those decisions affect.",
+            "also_covers": [
+              "MAP 1.4",
+              "MAP 2.1"
+            ]
+          },
+          {
+            "subcategory": "MAP 1.6",
+            "why": "The requirements for using AI in the process (accuracy needed, review points, auditability, a manual fallback that keeps the process running) are gathered from the process owners and the staff who use it before the AI is put into the workflow."
+          },
+          {
+            "subcategory": "MAP 2.2",
+            "why": "The limits of the AI output and how staff are to use, check and override it in the process are documented, so staff know when it must not be relied on."
+          },
+          {
+            "subcategory": "MAP 3.3",
+            "why": "Which decisions and process steps the AI output may drive, which it may not, and which existing manual steps it replaces are specified, limiting misuse by insiders and unplanned dependence."
+          },
+          {
+            "subcategory": "MAP 3.5",
+            "why": "Human oversight of AI-driven internal decisions is defined: who reviews which outputs, when a human sign-off is required for high-impact decisions, and how staff are trained to challenge the output."
+          },
+          {
+            "subcategory": "MAP 5.1",
+            "why": "Internal decisions made on AI output are rated by likelihood and magnitude of harm, the cost of errors to the organisation and the harm to staff and others affected, so high-impact decisions are known and treated differently.",
+            "also_covers": [
+              "MAP 3.2"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MAP of a usage",
+        "also covers",
+        "area internal_process",
+        "some rows"
+      ],
+      "id": "cf946d37949"
+    }
+  ]
+}

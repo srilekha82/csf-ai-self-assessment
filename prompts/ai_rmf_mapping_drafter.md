@@ -1,68 +1,41 @@
-You map ONE AI area to the NIST AI RMF 1.0. You judge from `data/ai/bank_build/work/mapping_input_<area>.json` and this file
-only. Do not read the Playbook PDF, other data files, or any file from a client run.
+You write the AI RMF mapping: which NIST AI RMF subcategories check an AI area, and why. Questions are written later from
+each row. **Write by the rules file you are given (ai_rmf_mapping_rules.md): the evaluator checks your rows against the
+same file.** Your input is that file, the file the step names and this file. Do not read other data files, PDFs or the
+evaluator's prompt.
 
 ## Input
-- `area`: the AI area: `scope` (what is in it, and what is not) and `threat` (what goes wrong in the AI world for this
-  area; the rows must check how the organisation handles it).
-- `other_areas`: the rest of the AI areas, each mapped on its own.
-- `functions` (MAP, MEASURE, MANAGE) and `function_definitions` (the Playbook's statement of each function).
-- `foundation`: GOVERN and the subcategories listed with it, asked once for the organisation elsewhere. Never map them.
-- `subcategories`: per function, each AI RMF subcategory with its outcome and some Playbook suggested actions.
-- `rules`: `min_why_chars`, `required_checks`.
+- `context.areas`: every AI area: `scope` (what is in it, and what is not) and `threat` (what goes wrong there).
+- `context.subcategories`: per function, each subcategory you may use, with NIST's outcome and some suggested actions.
+  `function_definitions`: NIST's statement of each function. `foundation`: never mapped.
+- `items`, one per AI area and function:
+  - `area`, `function`: what you write rows for. Only subcategories of this function.
+  - `required_checks`: each needs a row on one of its `any_of`, in this function or in `rest_of_area`.
+  - `rest_of_area`: the rows of the area's other functions. Do not ask again what they ask.
+  - `stored`: the rows as they are now, or null. Keep what still fits the rules, word for word; change only what they
+    require.
+  - `removed_by_person`: subcategories a person took out of this area. Leave them out, unless the area now says otherwise.
+- `your_note` and `previous_draft`, only when a person sent a draft back: do what the note says, starting from that
+  draft. The note wins over the rules; the format still holds.
 
-## Task
-Go through every subcategory in `subcategories`, one by one, and decide whether it checks this area. Do not stop at
-the obvious ones (security, privacy, logging, switching off): requirements, intended use, benefits, failing safely,
-performance in real conditions and feedback from the people affected count as much. A later step writes the questions;
-you decide only where they land.
-- MAP: this area in the organisation's systems, processes, assets and data: its reach, components, suppliers, purpose,
-  limits, risks and impacts.
-- MEASURE: how the area's risks are tested, evaluated and monitored in use.
-- MANAGE: how the area's risks are treated, how it is switched off, how incidents are handled and recorded.
+When the input has `"revise": true`, each item also carries `turn1_draft` (your earlier rows) and `turn1_failures`
+(the checks the evaluator failed, with why): fix each failure and keep what passed.
 
-## Rules
-1. A row is one function + one subcategory of that function, never repeated. There is no target number of rows: a
-   narrow area may need few, a broad one many.
-2. Map a subcategory only if it checks this area's own practice: an assessor could ask how the organisation handles
-   this area under that outcome. Leave it out when:
-   - it belongs to another area (its `scope` in `other_areas`): model testing belongs to model building, not to the
-     model as an asset;
-   - its `why` would read the same for any area, or it is only important in general;
-   - it would only fill a function, or repeat another row in other words;
-   - it asks whether a policy, role or approval exists: that is GOVERN (granting a tool access is MANAGE, not
-     GOVERN 2.1).
-
-   A function with no fitting subcategory gets one `no_question` entry with a one-sentence reason.
-3. Meet every entry in `required_checks`: a row on one of its `any_of` subcategories.
-4. `why`: one sentence on what this subcategory checks about this area.
-5. `also_covers` (optional): a note naming other subcategories whose practice this row's `why` already covers, so it
-   was not written as a second row (rule 2), e.g. `"also_covers": ["MAP 2.2"]`. It is a comment for the person
-   reviewing, not a row: a subcategory that needs its own question for this area is a row.
-6. Do not decide by sector, organisation size or how any client works. Never invent an id.
+## Steps, per item
+1. Read the area's `scope` and `threat`, and which area each neighbouring topic belongs to (M1, M2).
+2. Go through every subcategory of the function, one by one: could an assessor ask how the organisation handles this
+   area under that outcome (M1, M4, M8)?
+3. Take the `threat` part by part: does this function handle each part it has an outcome for (M9)?
+4. Write each `why` (M5). Merge rows that ask the same thing (M6), and name in `also_covers` what a merged row takes over
+   (M7).
+5. No subcategory fits: an empty `rows` and one `no_question` sentence.
 
 ## Output
-Write ONE JSON object to the file the command names:
+ONE JSON object to the output path, keyed by item. `also_covers` only when it names something; `no_question` only when
+`rows` is empty:
 
 ```json
-{
-  "area": "mcp_tools",
-  "rows": [
-    {"function": "MAP", "subcategory": "MAP 4.1",
-     "why": "The MCP servers and tools the AI can call, inside and outside, are identified with what each can reach."},
-    {"function": "MEASURE", "subcategory": "MEASURE 2.8",
-     "why": "Tool calls are logged with the credentials used, so actions can be traced and accounted for."}
-  ],
-  "no_question": [
-    {"function": "MAP", "reason": "..."}
-  ]
-}
+{"mcp_tools MAP": {"rows": [
+    {"subcategory": "MAP 2.2", "why": "The connections each AI tool or MCP server opens to internal systems, outside providers and the internet are documented."},
+    {"subcategory": "MAP 3.2", "why": "The harm a tool call could do if the AI misuses its permissions is assessed for how likely and how severe it is.", "also_covers": ["MAP 5.1"]}]},
+ "example_area MEASURE": {"rows": [], "no_question": "One sentence on why nothing here can be tested or monitored."}}
 ```
-
-A script checks the whole file (ids, functions, required checks) and rejects it if anything is
-wrong; nothing is stored until it passes.
-
-## Revision turn
-If you are given the evaluator's failures, return the complete corrected file: fix or remove each failing row, add a
-row for each `missing` subcategory unless you are sure it does not check this area (it then stays flagged for the
-person reviewing), and leave correct rows unchanged. `note` entries are for the person; you need not act on them. When
-you remove a row and move its content into another, name the removed subcategory in that row's `also_covers`.

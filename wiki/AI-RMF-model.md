@@ -70,7 +70,7 @@ inventory ([The questionnaire](The-questionnaire.md#the-ai-systems-sheet)).
 
 ## The mapping
 `data/ai/mapping.json`: per AI area, the MAP, MEASURE and MANAGE subcategories that really check it (each at most
-once; no row count, padding fails), and why it checks the area. 14 areas, 239 rows;
+once; no row count, padding fails), and why it checks the area. 14 areas, 241 rows;
 together with the foundation it reaches all 72 subcategories.
 - **Impact is the area's,** not set per row. The drafter does not see it, so changing an area's impact does not
   make the mapping stale; it is used for evidence and priority.
@@ -85,9 +85,8 @@ together with the foundation it reaches all 72 subcategories.
   | Reliability: accuracy and consistency | Output | MEASURE 2.5 |
   | Reliability: monitored in use | Output | MEASURE 2.4 or MANAGE 4.1 |
   | Reliability: test sets and harness documented | Output | MEASURE 2.1 |
-- **The review sheet** (`authoring/mapping.xlsx`) has one line per row, plus a line for each subcategory the evaluator
-  says is missing; Status `needs_human_review` flags failed rows and missing lines, with the evaluator's note. A
-  Coverage sheet shows every subcategory against every area. See [Review sheets](Review-sheets.md).
+- **The review sheet** (`authoring/mapping.xlsx`) has one line per row, for changes you make directly. A Coverage sheet shows every subcategory against every area. See [Review sheets](Review-sheets.md).
+- Agents draft and check it on the [mapping harness](Harnesses.md#the-ai-rmf-mapping-harness).
 - A person accepts the whole mapping (`record_bank.py ai-accept-mapping`); a change needs a new acceptance.
 
 ## The question banks

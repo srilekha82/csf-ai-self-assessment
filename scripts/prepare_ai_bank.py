@@ -4,21 +4,16 @@ or whole banks. It decides and stores nothing.
 
 Why:       an agent given everything (PDFs, the whole mapping, whole banks) costs many tokens and wanders off its task.
            Each agent gets one file with only what its step needs, so its judgement is focused, cheap and repeatable.
-Called by: /ai-mapping (step 2; also run by /build-ai-bank step 2), /build-ai-bank (step 4 questions,
+Called by: /build-ai-bank (step 4 questions,
            6 External AI)
 Input:     data/ai/ (AI RMF core, AI areas, mapping, rules, banks); External AI also data/csf/ (CSF outcomes and
            NIST's implementation examples)
-Output:    data/ai/bank_build/work/mapping_input_<area>.json, batch_<bank>_<tag>.json or
-           batch_external.json
+Output:    data/ai/bank_build/work/batch_<bank>_<tag>.json or batch_external.json
 
-Usage: .venv/bin/python ./scripts/prepare_ai_bank.py mapping --area ID
-       .venv/bin/python ./scripts/prepare_ai_bank.py batch <areas|foundation> (--ids ID ... | --function MAP | --all)
+Usage: .venv/bin/python ./scripts/prepare_ai_bank.py batch <areas|foundation> (--ids ID ... | --function MAP | --all)
                                                            [--missing] [--tag NAME]
        .venv/bin/python ./scripts/prepare_ai_bank.py external (--ids ID ... | --missing | --all)
 
-  mapping --area ID   -> data/ai/bank_build/work/mapping_input_<area>.json, for the mapping drafter and evaluator: the AI
-                         area, the four AI RMF functions, every MAP / MEASURE / MANAGE subcategory with its suggested
-                         actions, and the area's required checks.
   batch areas         -> data/ai/bank_build/work/batch_areas_<tag>.json, for the question generator and evaluator: per
                          subcategory, its outcome, suggested actions and every AI area's mapping row on it (so areas
                          can share a question). Needs the mapping approved as it is now.
@@ -30,7 +25,7 @@ Usage: .venv/bin/python ./scripts/prepare_ai_bank.py mapping --area ID
                          examples, and the threat and impact a person decided.
                          --missing: only subcategories with no questions yet.
 
-Terms (AI area, mapping row, foundation, impact, required check, needs human review): see
+Terms (AI area, mapping row, foundation, impact, needs human review): see
 wiki/Glossary.md. The full model: wiki/AI-RMF-model.md.
 """
 
@@ -45,7 +40,7 @@ from config import (AI_AREAS, AI_AREA_LABELS, AI_BANKS, AI_BUILD, AI_WORK, AI_WO
                      AI_SCOPE_RULES, AI_BANK_EXTERNAL, AI_EXTERNAL_SUBCATEGORIES, AI_USAGE_RULES, CSF_CORE, QUESTIONNAIRE_LAYOUT,
                      ai_bank_path)
 from ai_bank_common import area_roles, foundation_subcategories, load_inputs, load_json, rel, row_id  # noqa: E402
-from ai_mapping import area_checks, check_mapping_rules, drafter_view, mapping_status  # noqa: E402
+from ai_mapping import mapping_status  # noqa: E402
 
 import audit  # noqa: E402
 
@@ -137,35 +132,6 @@ def prepare_batch(inp: dict, bank: str, ids: list[str], function: str | None, ev
     return out
 
 
-def prepare_mapping(inp: dict, area_id: str) -> Path:
-    areas = {a["id"]: a for a in load_json(AI_AREAS)["ai_areas"]}
-    if area_id not in areas:
-        sys.exit(f"[prepare_ai_bank] ERROR: unknown AI area {area_id!r} (known: {sorted(areas)})")
-    rules = load_json(AI_MAPPING_RULES)
-    problems = check_mapping_rules(rules, inp)
-    if problems:
-        sys.exit("[prepare_ai_bank] ERROR: mapping_rules.json does not match the AI RMF core:\n  - " + "\n  - ".join(problems))
-    subs = {f: [] for f in rules["functions"]}
-    for s in inp["subs"].values():
-        if s["function"] in subs and s["subcategory_id"] not in rules["foundation"]["subcategories"]:
-            subs[s["function"]].append({"id": s["subcategory_id"], "outcome": s["outcome"],
-                                        "actions": [trunc(a, rules["drafter_input"]["action_chars"])
-                                                    for a in s["suggested_actions"][:rules["drafter_input"]["max_actions"]]]})
-    out = AI_WORK / AI_WORK_FILES["mapping_input"].format(area=area_id)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps({
-        "area": drafter_view(areas[area_id]),
-        "other_areas": [{k: a[k] for k in ("id", "name", "applies_to", "scope")}
-                        for a in areas.values() if a["id"] != area_id],   # the rest of the AI areas sheet
-        "functions": rules["functions"],
-        "function_definitions": {f["id"]: f["description"] for f in inp["core"]["functions"]},
-        "foundation": rules["foundation"]["functions"] + rules["foundation"]["subcategories"],
-        "rules": {"min_why_chars": rules["min_why_chars"], "required_checks": area_checks(rules, area_id)},
-        "subcategories": subs,
-    }, indent=2, ensure_ascii=False), encoding="utf-8")
-    return out
-
-
 def prepare_external(inp: dict, ids: list[str], missing_only: bool, everything: bool) -> Path:
     """The External AI question writer's and evaluator's input (ai_external.py has the bank and its rules)."""
     import ai_external as X
@@ -193,7 +159,7 @@ def prepare_external(inp: dict, ids: list[str], missing_only: bool, everything: 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["batch", "mapping", "external"])
+    ap.add_argument("what", choices=["batch", "external"])
     ap.add_argument("bank", nargs="?", choices=[*QUESTION_BANKS, "external"],
                     help="batch: areas | foundation")
     ap.add_argument("--ids", nargs="*", default=[])
@@ -202,11 +168,10 @@ def main():
     ap.add_argument("--missing", action="store_true", help="only subcategories not yet recorded in the bank (external: "
                     "with no questions yet)")
     ap.add_argument("--tag")
-    ap.add_argument("--area", help="mapping: the AI area id")
     args = ap.parse_args()
 
     ev = audit.begin(audit.log_in(AI_BUILD), f"prepare_{args.what}",
-                     {"bank": args.bank, "ids": args.ids, "function": args.function, "all": args.all, "area": args.area})
+                     {"bank": args.bank, "ids": args.ids, "function": args.function, "all": args.all})
     inp = load_inputs()
     if args.what == "external":
         out = prepare_external(inp, args.ids, args.missing, args.all)
@@ -214,16 +179,10 @@ def main():
         ev.finish(inputs=[AI_BANK_EXTERNAL, CSF_CORE, AI_EXTERNAL_SUBCATEGORIES, AI_QUESTION_RULES], outputs=[out], detail=f"prepared {out.name}: {n}")
         print(f"[prepare_ai_bank] wrote {rel(out)}: {n} CSF subcategories")
         return
-    if args.what == "mapping":
-        if not args.area:
-            ev.fail("[prepare_ai_bank] ERROR: mapping needs --area ID")
-        out = prepare_mapping(inp, args.area)
-        inputs = [AI_CORE, AI_AREAS, AI_MAPPING_RULES]
-    else:
-        if not args.bank:
-            ev.fail("[prepare_ai_bank] ERROR: batch needs a bank (areas|foundation)")
-        out = prepare_batch(inp, args.bank, args.ids, args.function, args.all, args.tag, args.missing)
-        inputs = [AI_CORE, AI_MAPPING, AI_AREAS, AI_QUESTION_RULES, AI_USAGE_RULES]
+    if not args.bank:
+        ev.fail("[prepare_ai_bank] ERROR: batch needs a bank (areas|foundation)")
+    out = prepare_batch(inp, args.bank, args.ids, args.function, args.all, args.tag, args.missing)
+    inputs = [AI_CORE, AI_MAPPING, AI_AREAS, AI_QUESTION_RULES, AI_USAGE_RULES]
     print(f"[prepare_ai_bank] wrote {rel(out)} ({out.stat().st_size // 1024} KB)")
     ev.finish(inputs=inputs, outputs=[out], detail=f"prepared {out.name}")
 

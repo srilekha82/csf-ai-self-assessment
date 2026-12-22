@@ -1,14 +1,15 @@
 # Harnesses
 
 Covers: `scripts/harness.py`, `scripts/rows_harness.py`, `scripts/profiles_harness.py`,
-`scripts/exposure_harness.py`, `data/harnesses/`, `.claude/commands/harness.md`,
+`scripts/exposure_harness.py`, `scripts/mapping_harness.py`, `data/harnesses/`, `.claude/commands/harness.md`,
 `.claude/commands/harness-eval.md`, `prompts/questionnaire_rows_*.md`,
-`prompts/category_profiles_*.md`, `prompts/exposure_rules_*.md`, `data/evals/`
+`prompts/category_profiles_*.md`, `prompts/exposure_rules_*.md`,
+`prompts/ai_rmf_mapping_*.md`, `data/evals/`
 
 For the maintainer: the one process every agent harness follows, and the eval sets that measure the agents. A
 **harness** is an agent that drafts an item (a row, a question, a profile), a second agent that checks it, and a
-person who decides what still fails. Today the questionnaire rows, the category profiles and the exposure rules run on it; the mapping, the AI and External AI questions and
-the dependency tree are moved onto it next, one at a time.
+person who decides what still fails. Today the questionnaire rows, the category profiles, the exposure
+rules and the AI RMF mapping run on it; the AI and External AI questions and the dependency tree are moved onto it next, one at a time.
 
 ## When a harness is needed
 Use a harness when **all** of these hold:
@@ -218,6 +219,24 @@ its own reason.
   check fails when a profile change leaves a stored raise with nothing to do.
 - **A new entry** is named first in the harness's file (`new_entries`: its group and what it is about), then drafted
   with `--missing`.
+
+## The AI RMF mapping harness
+One item is one AI area in one function (`agent MANAGE`; 42 items): its rows, or why it has none
+([AI RMF model](AI-RMF-model.md)). Every change goes to you (`always_review`), and after it is stored you accept the
+mapping again ([`/ai-mapping`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/.claude/commands/ai-mapping.md)).
+Both agents read `prompts/ai_rmf_mapping_rules.md` (M1–M10), approved by the person as text. Decided then: the accepted
+mapping counts as the person's decision, and code generation is left to the secure development life cycle (CSF
+PR.PS-06).
+
+- **Both agents** get every area's scope and threat, and every subcategory with NIST's text. Both see the rows of the
+  area's other functions. Only the drafter sees the stored rows and the subcategories a person removed.
+- **The script** (`mapping_harness.validate`) refuses a subcategory that is not real, not of the function, foundation or
+  there twice, an "also covers" that has its own row, the harm rated in two rows (`one_row`), and a missing required
+  check.
+- **The eval set** has 18 accepted items and 28 planted mistakes, at least one per check. No evaluator gets two cases of
+  one area, because one would give the other away.
+- **Its gate has not passed yet** (full run, 22 Dec 2026: caught 26 of 28, false fails 4 of 18, limit 15%). Until it
+  does, do not act on what the evaluator says about the stored mapping.
 
 ## Run it
 ```bash

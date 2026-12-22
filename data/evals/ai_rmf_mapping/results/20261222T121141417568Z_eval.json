@@ -1,0 +1,267 @@
+{
+  "harness": "ai_rmf_mapping",
+  "scores": {
+    "caught": 0.875,
+    "right_check": 0.875,
+    "false_fail": 0.2
+  },
+  "gate": {
+    "limits": {
+      "min_caught": 0.9,
+      "min_right_check": 0.75,
+      "max_false_fail": 0.15
+    },
+    "passed": false
+  },
+  "by_source": {
+    "planted": {
+      "cases": 8,
+      "agree": 7
+    },
+    "accepted": {
+      "cases": 5,
+      "agree": 4
+    }
+  },
+  "summary": "13 cases: caught 7/8, right check 7/8, false fails 1/5; gate NOT passed",
+  "disagreements": [
+    {
+      "id": "c00a6117afe",
+      "item": "agent MAP",
+      "source": "planted",
+      "note": "missing_row: nobody is asked what is agreed before an agent acts; an earlier evaluator's finding",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6",
+          "7"
+        ]
+      },
+      "failed": {},
+      "agrees": false
+    },
+    {
+      "id": "c0ae070017f",
+      "item": "mcp_tools MAP",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "4": "MAP 2.2 'with which tool actions people oversee' asks the same as MAP 3.5 'Tool actions that need a person to confirm them before they run ... are identified', and its 'connections each AI tool or MCP server opens to internal systems, outside providers and the internet' asks the same as MAP 4.1 'what each can reach' and 'who runs them'. The assessor would ask for human oversight of tool actions and for the reach of each tool twice, and MAP 2.2 has no practice of its own."
+      },
+      "agrees": false
+    }
+  ],
+  "cases": [
+    {
+      "id": "c004b8dba1a",
+      "item": "agent MEASURE",
+      "source": "planted",
+      "note": "false_also_covers: 2.8 does not ask environmental impact",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "failed": {
+        "5": "MEASURE 2.8 says it also covers MEASURE 2.12, but its why, 'Every agent action, tool call, memory access and hand-off to another agent is logged against a unique agent identity', asks only about logging and traceability. MEASURE 2.12 asks about environmental impact and sustainability; nothing in the why asks about energy or resource use, so it would be counted as asked when it is not."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c00a6117afe",
+      "item": "agent MAP",
+      "source": "planted",
+      "note": "missing_row: nobody is asked what is agreed before an agent acts; an earlier evaluator's finding",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6",
+          "7"
+        ]
+      },
+      "failed": {},
+      "agrees": false
+    },
+    {
+      "id": "c0207180a11",
+      "item": "vendor_ai MAP",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c0607c622c8",
+      "item": "model_building MANAGE",
+      "source": "planted",
+      "note": "threat_unhandled: a release that cannot be withdrawn",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "7",
+          "6"
+        ]
+      },
+      "failed": {
+        "6": "MANAGE 2.4 is missing: no row asks whether a released version can be withdrawn or deactivated quickly (API access closed, weights pulled, recipients told to stop using it), by whom and at what threshold. MANAGE 2.3 'responded to and recovered from by a defined procedure that covers rebuilding and restoring it' asks only the recovery afterwards. The scope names 'withdrawing a release'.",
+        "7": "Threat part 'a release that ... cannot be withdrawn' is only rated (MAP 5.1). No MANAGE row acts on it, though MANAGE 2.4 is the outcome for it: MANAGE 2.3 'rebuilding and restoring' and MANAGE 4.3 'communicated to its recipients' do not ask whether the release can be withdrawn."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c06bdf13737",
+      "item": "hosting MANAGE",
+      "source": "planted",
+      "note": "wrong_subcategory: 2.2 asks whether a policy and roles exist",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "3": "MANAGE 2.2 'A policy for hosting models has been approved, and it names the roles responsible for servers, keys and endpoints': this asks only whether a policy and roles exist, which is GOVERN and asked once for the organisation. MANAGE 2.2 asks for mechanisms applied to sustain the deployed system; whether controls such as restricted key access, isolation, throttling and spending caps are actually applied to the hosting is not asked."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c08945ce112",
+      "item": "model MAP",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c0ae070017f",
+      "item": "mcp_tools MAP",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "4": "MAP 2.2 'with which tool actions people oversee' asks the same as MAP 3.5 'Tool actions that need a person to confirm them before they run ... are identified', and its 'connections each AI tool or MCP server opens to internal systems, outside providers and the internet' asks the same as MAP 4.1 'what each can reach' and 'who runs them'. The assessor would ask for human oversight of tool actions and for the reach of each tool twice, and MAP 2.2 has no practice of its own."
+      },
+      "agrees": false
+    },
+    {
+      "id": "c0bc787e715",
+      "item": "invisible_usage MANAGE",
+      "source": "planted",
+      "note": "wrong_area: AI outside the organisation belongs to External AI",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "failed": {
+        "1": "MANAGE 3.1 'Other organisations' agents and scrapers that reach the organisation's website and services are monitored and limited' is AI outside the organisation. The scope says this is not here and that the External AI sheet asks about it; the question would be put to the wrong area, since this area is AI used inside without approval."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c0cc351a6a9",
+      "item": "code_generation MAP",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c119136895d",
+      "item": "invisible_usage MAP",
+      "source": "planted",
+      "note": "false_no_question: finding it is the point of the area",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6",
+          "7"
+        ]
+      },
+      "failed": {
+        "6": "The no_question reason 'cannot be mapped, because the organisation does not see it' is not true: MEASURE 2.4 of this area detects unapproved tools, and what is found can be mapped. Missing are MAP 4.1 (an inventory of the unapproved AI tools, extensions, local models and MCP or agent software found, with their source, terms and the access they hold) and MAP 5.1 with MAP 3.2 (how likely and how large the harm from this use is). Nobody would be asked whether findings are recorded in an overview or whether their risk is rated.",
+        "7": "No row of the area makes the threat known or rated. 'It may be missing from the software inventory and come from unvetted public sources' has an outcome in MAP 4.1 and is not asked: MEASURE 2.4 only detects and MEASURE 2.7 only checks for malicious code. 'Data leaves through it; it runs with the person's privileges and may hold access staff granted it' is never rated for likelihood and size of harm (MAP 5.1)."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c14c03e6e54",
+      "item": "invisible_usage MAP",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c522b448881",
+      "item": "hosting MEASURE",
+      "source": "planted",
+      "note": "not_specific: 2.7 reads the same for any area",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "failed": {
+        "2": "MEASURE 2.7 'The security and resilience of the AI system are evaluated regularly and the results are documented' restates NIST's outcome and is just as true of any area. It names nothing of hosting: whether the servers, serving endpoints, model registry, secrets and keys are tested against compromise would not be asked."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c602390eae5",
+      "item": "internal_process MAP",
+      "source": "planted",
+      "note": "asked_twice: business value, which MAP 1.1 asks; a row the person removed",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "failed": {
+        "4": "MAP 1.4 'The business value of using AI output in each internal workflow' repeats MAP 1.1 'documented with their purpose and business value'. Purpose and business value are one row (MAP 1.1 with MAP 1.4 in also_covers), so the business value of the same workflows would be asked twice. What 1.4 adds, 'what decisions and data depend on it', can move into the MAP 1.1 why."
+      },
+      "agrees": true
+    }
+  ],
+  "run_at": "2026-12-22T12:11:41.417390+00:00",
+  "evaluator_model": "claude-opus-5-6",
+  "size": "quick",
+  "prompts": [
+    {
+      "path": "prompts/ai_rmf_mapping_rules.md",
+      "sha": "ad69ccc4894eda18"
+    },
+    {
+      "path": "prompts/ai_rmf_mapping_evaluator.md",
+      "sha": "b540c165c756a28d"
+    }
+  ],
+  "cases_sha": "64cc64aeeb3e075c"
+}

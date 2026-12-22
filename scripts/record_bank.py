@@ -4,7 +4,7 @@ writes gets into the banks: every file is checked first, and a file with any pro
 
 Why:       agents make mistakes. Checking everything they hand in at one place keeps a wrong or partial answer out of
            the banks, and the copy it keeps of who decided what lets you trace any bank line back to its decision.
-Called by: /ai-mapping (steps 2 and 3), /build-ai-bank (steps 1 to 7); never in a client run
+Called by: /ai-mapping (the mapping's checks and approval), /build-ai-bank (steps 1 to 7); never in a client run
 Input:     a file an agent wrote (with the evaluator's verdicts, where there is one), or your approval
 Output:    the bank file each mode names, plus a permanent record of what was saved (see below)
 
@@ -20,11 +20,11 @@ What every mode does
 
 AI RMF and External AI (/ai-mapping, /build-ai-bank; the checks are in ai_mapping.py, ai_questions.py,
 ai_external.py)
-  ai-mapping <file> [--review F]            one AI area's mapping rows -> mapping.json         check: validate_mapping
   ai-check                                  regression check, no agent, writes nothing: the stored mapping and the AI
                                             banks re-checked against the current rules, plus every freshness stage
-  ai-revalidate                             after a rules change, re-checks the saved areas (no agent); lists the
-                                            ones to redraft
+  ai-revalidate [--checked AREA ...]        after a rules change, re-checks the saved areas (no agent); lists the
+                                            ones to redraft. --checked: areas whose own row changed and that were
+                                            redrafted and reviewed since (/ai-mapping)
   ai-accept-mapping [--note T]              you approve the mapping as it is now (approved again if it changes)
   ai-assemble --gen1 F --eval1 F [--gen2 F --eval2 F] --out F [--kind external]
                                             joins the question writer's and checker's files (up to two rounds) into
@@ -50,9 +50,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (AI_AREAS, AI_BANK_EXTERNAL, AI_BANKS, AI_BUILD, AI_MAPPING, AI_MAPPING_ACCEPTED, AI_MAPPING_RULES, AI_PILOT,  # noqa: E402
                     AI_PROMPTS, AI_QUESTION_BANKS, REPO_ROOT, ai_bank_path)
-from ai_bank_common import load_inputs, load_json  # noqa: E402
+from ai_bank_common import load_inputs  # noqa: E402
 import audit  # noqa: E402
-from ai_mapping import accept_mapping, mapping_inputs, revalidate, store_mapping, validate_mapping  # noqa: E402
+from ai_mapping import accept_mapping, mapping_inputs, revalidate  # noqa: E402
 from ai_questions import (accept_pilot, assemble, human_decided, question_context,  # noqa: E402
                           store_questions, validate_questions)
 from ai_external import (EXTERNAL_CHECKS, EXTERNAL_TURN_TWO_RECHECKS, store_external,  # noqa: E402
@@ -64,25 +64,14 @@ AI_LOG_DIR = AI_BUILD / "judgement_log"
 def record_ai(mode: str, args) -> None:
     """One AI RMF recording: the mode's check and store, through audit.record_agent_output."""
     inp = load_inputs()
-    review = load_json(Path(args.review)) if getattr(args, "review", None) else None
-    if mode == "mapping":
-        m = mapping_inputs(inp)
-        validate = lambda d: validate_mapping(d, inp, m, review)                # noqa: E731
-        store_fn = lambda d: store_mapping(d, inp, m, review)                    # noqa: E731
-        extra = {"review_file": args.review, "review": review}
-        log_name = lambda d: f"mapping_{d.get('area', 'unknown')}" if isinstance(d, dict) else "mapping"  # noqa: E731
-    else:
-        validate = {"questions": lambda d: (validate_questions(d, args.bank, inp, question_context(inp))
-                                            + human_decided(d, args)),
-                    "external": lambda d: validate_external(d, getattr(args, "replace_human", False))}[mode]
-        store = {"questions": store_questions, "external": store_external}[mode]
-        store_fn, extra = (lambda d: store(d, args, inp)), None
-        log_name = f"{mode}_{args.bank}" if mode == "questions" else mode
+    validate = {"questions": lambda d: validate_questions(d, args.bank, inp, question_context(inp)) + human_decided(d, args),
+                "external": lambda d: validate_external(d, getattr(args, "replace_human", False))}[mode]
+    store = {"questions": store_questions, "external": store_external}[mode]
     audit.record_agent_output(
         log_path=audit.log_in(AI_BUILD), log_dir=AI_LOG_DIR, step=f"ai_{mode}",
         args={"file": args.file, "bank": getattr(args, "bank", None)}, file=args.file,
-        validate=validate, store=store_fn, model=args.model, session=args.session, prompts=AI_PROMPTS[mode],
-        log_name=log_name, extra_record=extra)
+        validate=validate, store=lambda d: store(d, args, inp), model=args.model, session=args.session, prompts=AI_PROMPTS[mode],
+        log_name=f"{mode}_{args.bank}" if mode == "questions" else mode)
 
 
 def run_step(step: str, args: dict, inputs: list, outputs: list, do, actor: str = "script") -> None:
@@ -104,16 +93,13 @@ def parser() -> argparse.ArgumentParser:
         p.add_argument("--session", help="session reference, e.g. evaluator=<model id>")
 
 
-    for m in ("mapping", "questions", "external"):
+    for m in ("questions", "external"):
         p = sub.add_parser(f"ai-{m}")
         if m == "questions":
             p.add_argument("bank", choices=AI_QUESTION_BANKS)
         p.add_argument("file")
-        if m in ("questions", "external"):
-            p.add_argument("--replace-human", action="store_true",
-                           help="overwrite subcategories a person decided in the review sheet (only when they agreed)")
-        if m == "mapping":
-            p.add_argument("--review", help="the evaluator's last list of failures (rows stored as needs_human_review)")
+        p.add_argument("--replace-human", action="store_true",
+                       help="overwrite subcategories a person decided in the review sheet (only when they agreed)")
         agent_args(p)
     p = sub.add_parser("ai-assemble")
     for name in ("gen1", "eval1", "gen2", "eval2"):
@@ -121,7 +107,8 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("--out", required=True)
     p.add_argument("--kind", choices=["questions", "external"], default="questions",
                    help="which evaluator's checks the verdicts hold (default: the AI RMF questions)")
-    sub.add_parser("ai-revalidate")
+    sub.add_parser("ai-revalidate").add_argument("--checked", nargs="+", default=[], metavar="AREA",
+                                                 help="areas whose own row changed, redrafted and reviewed since")
     sub.add_parser("ai-check")
     sub.add_parser("ai-confirm-current")
     for m in ("ai-accept-mapping", "ai-accept-pilot"):
@@ -159,12 +146,12 @@ def main():
     elif mode == "ai-revalidate":
         def do():
             inp = load_inputs()
-            _, lines, cleared = revalidate(inp, mapping_inputs(inp))
+            _, lines, cleared = revalidate(inp, mapping_inputs(inp), args.checked)
             for ln in lines:
                 print(f"[record_bank] {ln}")
             return (f"revalidate: {cleared} areas checked against the current rules and stamped current; "
                     f"{len(lines)} problems"), bool(lines)
-        run_step("ai_revalidate_mapping", {}, [AI_AREAS, AI_MAPPING_RULES], [AI_MAPPING], do)
+        run_step("ai_revalidate_mapping", {"checked": args.checked}, [AI_AREAS, AI_MAPPING_RULES], [AI_MAPPING], do)
     elif mode == "ai-confirm-current":
         import check_freshness
         from ai_questions import restamp_banks

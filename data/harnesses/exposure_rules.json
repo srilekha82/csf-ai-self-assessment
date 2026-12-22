@@ -26,6 +26,9 @@
     "min_right_check": 0.75,
     "max_false_fail": 0.15
   },
+  "untested_checks": {
+    "4": "Belongs here: no fair planted case yet (TODO.md, item 3)"
+  },
   "eval_quick": {
     "planted_per_kind": 1,
     "accepted": 5,

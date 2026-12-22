@@ -84,8 +84,9 @@ def load_registry() -> dict:
 
 REGISTRY = load_registry()
 # what only the drafter gets: the stored item (beside a planted copy it would show the evaluator what was changed) and
-# your note on a redraft (the evaluator judges the draft, not the instruction)
-DRAFTER_ONLY = ("stored", "your_note", "previous_draft")
+# your note on a redraft (the evaluator judges the draft, not the instruction); for the mapping, the area's other
+# functions as stored (the evaluator gets them as drafted, in as_seen) and the rows you removed
+DRAFTER_ONLY = ("stored", "your_note", "previous_draft", "rest_of_area", "removed_by_person")
 TEXTS = REGISTRY["texts"]   # every wording this script writes
 
 
@@ -319,7 +320,7 @@ def chunks(ids: list, size: int) -> list[list]:
 
 def eval_parts(items: dict, size: int) -> list[list]:
     """An eval run's case ids in parts of at most size, with never two cases of one item in a part: an accepted item
-    beside its planted copy would give the mistake away. items: {case id: its item}."""
+    beside its planted copy would give the mistake away. items: {case id: its item, or its module's eval_group}."""
     most = max((list(items.values()).count(i) for i in items.values()), default=1)
     parts = [[] for _ in range(max(most, -(-len(items) // size)))]
     for case, item in sorted(items.items(), key=lambda c: -list(items.values()).count(c[1])):   # the hardest to place first
@@ -614,7 +615,8 @@ def next_recheck(h: Harness, d: Path, state: dict) -> None:
 
 def next_eval(h: Harness, d: Path, state: dict) -> None:
     evalin = load(d / "evalin.json")
-    item_of = {c["id"]: c["item"] for c in load(h.cases_file())["cases"] if c["id"] in evalin["items"]}
+    group = getattr(h.module, "eval_group", lambda item: item)   # items that would give each other's mistakes away
+    item_of = {c["id"]: group(c["item"]) for c in load(h.cases_file())["cases"] if c["id"] in evalin["items"]}
     parts = [{"context": evalin["context"], "checks": evalin["checks"], "items": {i: evalin["items"][i] for i in c}}
              for c in eval_parts(item_of, state.get("batch_size") or h.cfg["batch_size"])]
     if stage(h, d, state, "eval1", "evaluator", state["evaluator_model"], parts,
@@ -700,12 +702,18 @@ def pick_covering(kinds: dict, n: int) -> list[str]:
     return picked
 
 
+def untested_checks(cfg: dict, cases: list) -> list[str]:
+    """The harness's checks no planted case tests. A data check fails on one the harness's file does not name in
+    `untested_checks`, with why (tests/check_data.py)."""
+    tested = {c for case in cases if case["source"] == "planted" for c in case["expected"]["checks"]}
+    return [c for c in cfg["checks"] if c not in tested]
+
+
 def coverage(h: Harness, cases: list) -> list[str]:
     """What the eval set covers: the checks its planted cases test, and the kinds of item its accepted and human cases
     are (each case's `covers`, from the module). Lines naming a check no planted case tests."""
-    tested = {c for case in cases if case["source"] == "planted" for c in case["expected"]["checks"]}
-    lines = [f"checks with no planted case: {', '.join(c for c in h.checks if c not in tested)}"] \
-        if set(h.checks) - tested else []
+    untested = untested_checks(h.cfg, cases)
+    lines = [f"checks with no planted case: {', '.join(untested)}"] if untested else []
     kinds = sorted({k for case in cases if case["source"] != "planted" for k in case.get("covers", [])})
     if kinds:
         lines.append(f"kinds of item that should pass: {', '.join(kinds)}")

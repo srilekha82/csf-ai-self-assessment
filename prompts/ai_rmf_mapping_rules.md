@@ -60,7 +60,7 @@ same for any area, it is not a reason. It may name who is responsible where the 
 **M6. One row, one thing; no practice twice.** Two rows of an area never ask the same practice, in the same or other
 words, also across functions.
 - When two rows overlap, keep one and move what the other adds into its `why`, or give each only its own part.
-- **One row rates the harm.** MAP 5.1 (likelihood and size of harm) and MAP 3.2 (cost of errors) are one rating: one
+- **One row rates the harm** *(script)*. MAP 5.1 (likelihood and size of harm) and MAP 3.2 (cost of errors) are one rating: one
   row, with the other in `also_covers`.
 - **Purpose and business value are one row:** MAP 1.1, with MAP 1.4 in `also_covers`. MAP 3.1 (the benefit weighed
   against the harm) is a separate row.
@@ -120,6 +120,8 @@ A **minor** finding is everything else that could read better: smoother wording,
   bad dataset out quickly (M8).
 - **Test, tuning and evaluation data, MANAGE 2.3** said it also covers MANAGE 4.3 but told only the model owners. It now
   tells the users and the people whose data it was too (M7).
+- **Hosting, MAP 1.4** is a row of its own: the business case for running the model on own servers instead of a
+  provider's API. MAP 1.1 there asks where it runs and who calls it (M6).
 - **Customer-facing, MAP 3.1** stays beside MAP 1.1: the benefit to the customer is not the value to the business (M6).
 - **Output, MEASURE 4.2** stays beside the automatic checks: experts judge answers that look right and are wrong (M6).
 - **Internal process and customer-facing:** the business comes to depend on the AI, so a manual or backup route is
