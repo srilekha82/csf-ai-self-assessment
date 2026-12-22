@@ -122,7 +122,8 @@ in the review sheet. Otherwise the evaluator would be graded on its own approval
 **Coverage, not size.** Every eval run costs tokens, so the set is chosen to cover the rules and the variety of the
 data, not to hold every item: a few planted cases per kind of mistake (one kind per must-fix check the agent judges),
 accepted items picked until each kind of item is held (for the rows: each function, each bank, per-role and no-AI
-questions, a joined row, themes, a Shadow AI question, a new bullet), and all your decisions. `eval-build` prints the
+questions, a joined row, themes, a Shadow AI question, a new bullet), and all your decisions, except a pass on an
+item that has changed since (a later decision wins: `eval-build` drops it and says so). `eval-build` prints the
 kinds held and names any check no planted case tests. Mistakes a script catches are tested by unit tests, not here.
 
 **Quick and full.** `--eval --quick` runs only the harness's `eval_quick` subset (one planted case per kind and a few

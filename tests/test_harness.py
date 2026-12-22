@@ -265,6 +265,13 @@ class HarnessRun(unittest.TestCase):
         self.assertEqual([c["source"] for c in cases if c["item"] == "MAP 1.1" and c["source"] != "planted"],
                          ["human"])
         self.assertFalse(any("decided_by" in e for c in cases for e in c["value"].values()))
+        rows = json.loads((self.tmp / "rows.json").read_text(encoding="utf-8"))   # MAP 1.1 changed by a later decision
+        sec = next(v for v in rows.values() if isinstance(v, dict) and "MAP 1.1" in v)
+        sec["MAP 1.1"]["bullets"][0]["text"] += " (changed)"
+        (self.tmp / "rows.json").write_text(json.dumps(rows), encoding="utf-8")
+        run("eval-build", "questionnaire_rows")   # your pass on the old MAP 1.1 is dropped: the latest decision wins
+        cases = json.loads((config.EVALS / "questionnaire_rows" / "cases.json").read_text(encoding="utf-8"))["cases"]
+        self.assertFalse(any(c["item"] == "MAP 1.1" and c["source"] == "human" for c in cases))
 
     def test_check_only_judges_what_is_stored_and_changes_nothing(self):
         before = (self.tmp / "rows.json").read_text(encoding="utf-8")

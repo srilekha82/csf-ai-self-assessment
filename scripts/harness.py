@@ -672,6 +672,10 @@ def eval_build(h: Harness) -> None:
     case gets an id from its content, and the cases are sorted by id, so nothing in the order tells which are planted."""
     ev = audit.begin(h.log, f"harness_eval_build_{h.name}", {})
     kept = [c for c in (load(h.cases_file())["cases"] if h.cases_file().is_file() else []) if c["source"] == "human"]
+    # a pass on an item that has changed since was overtaken by a later decision (the latest wins): it is dropped
+    stale = [c for c in kept if c["expected"]["verdict"] == "pass"
+             and audit.json_sha(c["value"]) != audit.json_sha(h.module.current(c["item"])[0])]
+    kept = [c for c in kept if c not in stale]
     if hasattr(h.module, "covers"):
         for c in kept:
             c["covers"] = h.module.covers(c["item"], c["value"])
@@ -685,9 +689,13 @@ def eval_build(h: Harness) -> None:
     dump(h.cases_file(), {"description": TEXTS["eval_set"].format(harness=h.name),
                           "harness": h.name, "built_on": date.today().isoformat(), "cases": cases})
     counts = {s: sum(c["source"] == s for c in cases) for s in ("accepted", "planted", "human")}
-    ev.finish(outputs=[h.cases_file()], detail=str(counts))
+    ev.finish(outputs=[h.cases_file()], detail=str(counts) + (f"; dropped, changed since passed: "
+                                                             f"{', '.join(c['item'] for c in stale)}" if stale else ""))
     print(f"[harness] eval set {h.name}: {len(cases)} cases ({', '.join(f'{k} {v}' for k, v in counts.items())}; "
           f"quick {len(quick_cases(h, cases))}) → {rel(h.cases_file())}")
+    if stale:
+        print(f"[harness]   dropped your passes on items changed since (a later decision wins): "
+              f"{', '.join(c['item'] for c in stale)}")
     for line in coverage(h, cases):
         print(f"[harness]   {line}")
 
