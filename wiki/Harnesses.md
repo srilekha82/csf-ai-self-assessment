@@ -263,6 +263,10 @@ passed its exam. Both agents read `prompts/ai_rmf_questions_rules.md` (A1–A16)
   questions, a sentence that starts with "Who ..." or asks where something is kept, the clearest words about building AI
   in a user's question, "your AI" to an organisation with no AI, and the same question in two subcategories. Softer
   wording is a hint.
+- **The exam** (22 Dec 2026, written before it was run): the evaluator caught 33 of 34 bad cases, all 28 planted mistakes
+  among them on the right check, and failed 1 of 17 good ones; its gate passed. The one it failed, GOVERN 2.2, does break
+  the rules. 16 of the 17 good cases had passed an evaluator of the same kind when they were drafted, so the low number
+  of false fails says less than the catches do.
 - **Afterwards, the rows.** A questionnaire row names its questions by number. The review sheet says which row has to be
   redrafted.
 - **Data check:** what the harness stored keeps passing the script's checks. Older questions are listed by
