@@ -36,8 +36,8 @@ The gate's `mapping` line:
 
 ## Step 4 — Questions (only when a bank line is `missing` or `incomplete`)
 Follow `/harness ai_rmf_questions` with `--missing` (new subcategories, and those whose mapping rows changed), or the
-subcategories the user names. Every change waits for the user in `data/ai/authoring/review_ai_rmf_questions.xlsx`, passed
-or not: give the evaluator's findings as advice. After their decisions are imported:
+subcategories the user names. Drafts that pass are stored; list for the user what was dropped or changed in meaning. What
+still fails waits in `data/ai/authoring/review_ai_rmf_questions.xlsx`. After their decisions are imported:
 1. `.venv/bin/python ./scripts/sheet_io.py export area_questions` and `... export foundation_questions` (the sheets for
    changes the user makes directly). If one refuses, ask whether it is finished, import it, then export.
 2. The questionnaire rows built from changed questions: the review sheet names them. Offer

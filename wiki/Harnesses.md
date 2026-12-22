@@ -246,8 +246,8 @@ PR.PS-06).
 
 ## The AI RMF questions harness
 One item is one AI RMF subcategory, in the one bank it belongs to (foundation or areas; 72 items), with all its questions
-([AI RMF model](AI-RMF-model.md), The question banks). Every change goes to you (`always_review`) until the evaluator has
-passed its exam. Both agents read `prompts/ai_rmf_questions_rules.md` (A1–A16), approved by the person on 22 Dec 2026.
+([AI RMF model](AI-RMF-model.md), The question banks). A draft that passes is stored; what still fails waits for you (your
+decision, 22 Dec 2026, after the evaluator passed its exam). Both agents read `prompts/ai_rmf_questions_rules.md` (A1–A16), approved by the person on 22 Dec 2026.
 
 - **Where the rules come from.** From the person: no question asks who does it or where it is recorded (the rule the
   questionnaire rows follow since 21 Dec; it replaces "where a policy is kept" of 3 Dec), one ask per question, no words

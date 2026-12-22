@@ -269,7 +269,8 @@ How it works, with a worked example (AI area → AI RMF statement → question):
   OWASP LLM Top 10 is not a source. A source is used only if its licence lets this repository share what is built
   from it.
 - **The maintainer rebuilds a bank when a source it was built from changed, or when it passes its age limit.** The AI RMF
-  questions are redrafted on their harness (`/harness ai_rmf_questions`), and every change waits for a person.
+  questions are redrafted on their harness (`/harness ai_rmf_questions`): what passes its evaluator is stored, the rest
+  waits for a person.
 - **Profile XLS schemas are fixed by the Stage 2 writer;** reporting reads them as they are.
 - **Every question sheet asks for a scorable answer:** the same columns on every sheet (see The questionnaire). Its
   first row is the instructions as short bullets, one a line, and the headers the client fills carry notes (`data/common/questionnaire_text.json`).

@@ -62,7 +62,7 @@ change; after a rules change, `record_bank.py ai-revalidate` rechecks the stored
 ## Questions
 Two banks, foundation and areas, on the [AI RMF questions harness](Harnesses.md#the-ai-rmf-questions-harness): one item is
 one subcategory with all its questions. `/build-ai-bank` has the missing ones drafted, and those whose mapping rows
-changed. Every change waits for you in `authoring/review_ai_rmf_questions.xlsx`.
+changed. What passes is stored; what still fails waits for you in `authoring/review_ai_rmf_questions.xlsx`.
 - **To change a question yourself:** `questions_foundation.xlsx` or `questions_areas.xlsx`, then `sheet_io.py import`. It is
   stored as decided by you.
 - **Afterwards, the rows:** a questionnaire row names its bank questions by number, so redraft the rows of the subcategories
