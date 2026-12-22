@@ -152,177 +152,6 @@
       "id": "c01c4eb043c"
     },
     {
-      "item": "MAP 5.1",
-      "value": {
-        "MAP 5.1": {
-          "bank": "areas",
-          "question": "Do you rate the likelihood and size of harm from each AI system, including what it would cost if it went wrong, against your risk tolerance?",
-          "question_shadow_ai": "When you find AI used without approval, do you rate how likely and how serious the harm could be?",
-          "show_shadow_ai": "Risk ratings of the AI tools found in use without approval, with the data involved",
-          "show": "Risk ratings per AI system with the cost if it went wrong; threat models or red-team reports",
-          "bullets": [
-            {
-              "text": "internal decisions made on AI output: cost of errors, harm to staff and others affected",
-              "from": [
-                1
-              ]
-            },
-            {
-              "text": "data leaked or used for training, damage from admin access, and how often re-rated",
-              "from": [
-                2
-              ]
-            },
-            {
-              "text": "AI found in use without approval: the data involved, how often it is used, and what is dealt with first",
-              "from": [
-                3
-              ]
-            },
-            {
-              "text": "what is sent to the AI: sensitive data leaving in prompts, hidden instructions in files",
-              "from": [
-                4
-              ]
-            },
-            {
-              "text": "wrong or attacker-steered answers, e.g. through threat modelling or red teaming, and how often",
-              "from": [
-                5
-              ]
-            },
-            {
-              "text": "your model being stolen, extracted through its API or tampered with",
-              "from": [
-                6
-              ]
-            },
-            {
-              "text": "chained or irreversible actions, actions triggered by manipulated input",
-              "from": [
-                7
-              ]
-            }
-          ],
-          "themes": [
-            {
-              "title": "Wrong or steered answers and decisions",
-              "bullets": [
-                [
-                  "MAP 5.1",
-                  1
-                ],
-                [
-                  "MAP 5.1",
-                  5
-                ],
-                [
-                  "MAP 3.2",
-                  2
-                ],
-                [
-                  "MAP 3.2",
-                  1
-                ],
-                [
-                  "MAP 5.1",
-                  7
-                ]
-              ]
-            },
-            {
-              "title": "Data leaving or misused",
-              "bullets": [
-                [
-                  "MAP 5.1",
-                  4
-                ],
-                [
-                  "MAP 5.1",
-                  2
-                ],
-                [
-                  "MAP 5.1",
-                  3
-                ],
-                [
-                  "MAP 3.2",
-                  3
-                ]
-              ]
-            },
-            {
-              "title": "Misuse and failure of what the AI runs on",
-              "bullets": [
-                [
-                  "MAP 3.2",
-                  4
-                ],
-                [
-                  "MAP 3.2",
-                  5
-                ],
-                [
-                  "MAP 5.1",
-                  6
-                ]
-              ]
-            }
-          ]
-        },
-        "MAP 3.2": {
-          "bank": "areas",
-          "joined_into": "MAP 5.1",
-          "bullets": [
-            {
-              "text": "wrong or leaked answers, or the channel failing once customers depend on it",
-              "from": [
-                1
-              ]
-            },
-            {
-              "text": "wrong, made-up, inconsistent or biased answers, and who they could harm",
-              "from": [
-                2
-              ]
-            },
-            {
-              "text": "leaking, being copied out through the AI, being poisoned",
-              "from": [
-                3
-              ]
-            },
-            {
-              "text": "the AI misusing a tool's permissions or being steered by an attacker, and how often repeated",
-              "from": [
-                4
-              ]
-            },
-            {
-              "text": "compromise, endpoints going down, runaway GPU spend",
-              "from": [
-                5
-              ]
-            }
-          ]
-        }
-      },
-      "source": "human",
-      "expected": {
-        "verdict": "pass",
-        "checks": []
-      },
-      "note": "pass",
-      "id": "c082b1c0e68",
-      "covers": [
-        "Shadow AI question",
-        "bank areas",
-        "function MAP",
-        "joined row",
-        "themes"
-      ]
-    },
-    {
       "item": "MANAGE 2.2",
       "value": {
         "MANAGE 2.2": {
@@ -3249,6 +3078,189 @@
       "kind": "show_role",
       "note": "show_role: the Show line a user reads asks for evidence of training models",
       "id": "cb101d23fc4"
+    },
+    {
+      "item": "MAP 5.1",
+      "value": {
+        "MAP 5.1": {
+          "bank": "areas",
+          "question": "Do you rate the likelihood and size of harm from each AI system, including what it would cost if it went wrong, against your risk tolerance?",
+          "question_shadow_ai": "When you find AI used without approval, do you rate how likely and how serious the harm could be?",
+          "show_shadow_ai": "Risk ratings of the AI tools found in use without approval, with the data involved",
+          "show": "Risk ratings per AI system with the cost if it went wrong; threat models or red-team reports",
+          "bullets": [
+            {
+              "text": "internal decisions made on AI output: cost of errors, harm to staff and others affected",
+              "from": [
+                1
+              ]
+            },
+            {
+              "text": "data leaked or used for training, damage from admin access, and how often re-rated",
+              "from": [
+                2
+              ]
+            },
+            {
+              "text": "AI found in use without approval: the data involved and how often it is used",
+              "from": [
+                3
+              ]
+            },
+            {
+              "text": "what is sent to the AI: sensitive data leaving in prompts, hidden instructions in files",
+              "from": [
+                4
+              ]
+            },
+            {
+              "text": "wrong or attacker-steered answers, e.g. through threat modelling or red teaming, and how often",
+              "from": [
+                5
+              ]
+            },
+            {
+              "text": "your model being stolen, extracted through its API or tampered with",
+              "from": [
+                6
+              ]
+            },
+            {
+              "text": "chained or irreversible actions, actions triggered by manipulated input",
+              "from": [
+                7
+              ]
+            },
+            {
+              "text": "AI found in use without approval: what is dealt with first",
+              "from": [],
+              "areas": [
+                "invisible_usage"
+              ]
+            }
+          ],
+          "themes": [
+            {
+              "title": "Wrong or steered answers and decisions",
+              "bullets": [
+                [
+                  "MAP 5.1",
+                  1
+                ],
+                [
+                  "MAP 5.1",
+                  5
+                ],
+                [
+                  "MAP 3.2",
+                  2
+                ],
+                [
+                  "MAP 3.2",
+                  1
+                ],
+                [
+                  "MAP 5.1",
+                  7
+                ]
+              ]
+            },
+            {
+              "title": "Data leaving or misused",
+              "bullets": [
+                [
+                  "MAP 5.1",
+                  4
+                ],
+                [
+                  "MAP 5.1",
+                  2
+                ],
+                [
+                  "MAP 5.1",
+                  3
+                ],
+                [
+                  "MAP 5.1",
+                  8
+                ],
+                [
+                  "MAP 3.2",
+                  3
+                ]
+              ]
+            },
+            {
+              "title": "Misuse and failure of what the AI runs on",
+              "bullets": [
+                [
+                  "MAP 3.2",
+                  4
+                ],
+                [
+                  "MAP 3.2",
+                  5
+                ],
+                [
+                  "MAP 5.1",
+                  6
+                ]
+              ]
+            }
+          ]
+        },
+        "MAP 3.2": {
+          "bank": "areas",
+          "joined_into": "MAP 5.1",
+          "bullets": [
+            {
+              "text": "wrong or leaked answers, or the channel failing once customers depend on it",
+              "from": [
+                1
+              ]
+            },
+            {
+              "text": "wrong, made-up, inconsistent or biased answers, and who they could harm",
+              "from": [
+                2
+              ]
+            },
+            {
+              "text": "leaking, being copied out through the AI, being poisoned",
+              "from": [
+                3
+              ]
+            },
+            {
+              "text": "the AI misusing a tool's permissions or being steered by an attacker, and how often repeated",
+              "from": [
+                4
+              ]
+            },
+            {
+              "text": "compromise, endpoints going down, runaway GPU spend",
+              "from": [
+                5
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "Shadow AI question",
+        "bank areas",
+        "function MAP",
+        "joined row",
+        "new bullet (from: [])",
+        "themes"
+      ],
+      "id": "cb3153c9f8a"
     },
     {
       "item": "GOVERN 1.1",
