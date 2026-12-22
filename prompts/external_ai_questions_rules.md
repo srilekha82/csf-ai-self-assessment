@@ -22,6 +22,8 @@ more. So a question never stands beside CSF as a separate AI topic, and never as
 **E1. Ask how a practice is done now.** A question asks how something is done, how often, or what happens when. It is never
 answered by "yes" or "we have a policy". Do not ask what was changed: an organisation that already did it well has changed
 nothing, and must still be able to answer.
+- Ask for something kept up, not done once: AI threats keep changing. "How often" may close the question when the practice is
+  a check, a review or an update.
 
 **E2. Ask what the threat adds to the outcome.**
 - Read CSET's question on the outcome first. Ask what an organisation that already does that well must also do now, because
@@ -60,8 +62,8 @@ nothing, and must still be able to answer.
 1. **Who or where:** it asks who does it or where it is recorded, alone or added to another ask (S1).
 2. **Two asks** in one question (S2).
 3. **Checkbox:** "yes" or "we have a policy" answers it (E1).
-4. **Wrong practice:** it misses what the threat adds to the outcome, does not show which CSF practice it is about, asks something neither supports, or asks
-   what was changed instead of what is done (E1, E2).
+4. **Wrong practice:** it misses what the threat adds to the outcome, does not show which CSF practice it is about, asks
+   something neither supports, or asks what was changed instead of what is done (E1, E2).
 5. **The wrong number of questions:** a main practice is not asked, a question asks only a smaller point, or a second
    question is not the exception (E4). A smaller point that nobody asks is never a finding.
 6. **Asked twice,** here or in another sheet, CSET's question on the outcome included (S3, E2, E3).

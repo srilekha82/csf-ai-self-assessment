@@ -290,6 +290,9 @@ How it works, with a worked example (AI area → AI RMF statement → question):
 Unknown AI outside the organisation coming in after its information, directly (scrapers, other people's agents and MCP
 clients reaching its applications) or through its people (AI-made phishing, deepfakes), and what that changes for a
 CSF outcome. Every organisation gets it, whether it uses AI or not.
+- **It calls out what AI adds to CSF; it does not change CSF.** CSET's question text stays word for word. The CSF row names the
+  AI threat and says why the outcome matters more (`matters_more`, a person's decision). A priority is raised only by a
+  rule (a category profile's exception), never by the call-out.
 - **External AI has no AI area.** An area is how the organisation uses AI; for AI outside, how it came about does not
   matter, only what it hits. Each subcategory has its **threat** and its **impact** on the organisation (data,
   process, assets, people, as in `question_rules.json` `definitions.impacts`). Business continuity is the **process**

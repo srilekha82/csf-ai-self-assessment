@@ -185,6 +185,8 @@
         {"key": "impact", "header": "Impact", "type": "list", "required": true, "width": 16,
          "allowed": ["data", "process", "assets", "people"],
          "help": "What the threat hits in the organisation, one or more: data (exposed, leaked, poisoned), process (a business process or application must change, or goes wrong: business continuity), assets (model, code or infrastructure stolen, damaged or taken down), people (individuals harmed or deceived). Yours to decide; the same on every line of the subcategory."},
+        {"key": "matters_more", "header": "Why it matters more", "type": "text", "required": false, "width": 35,
+         "help": "One short sentence: why this CSF outcome matters more now that AI outside can reach the organisation. The client reads it on the CSF row, beside CSET's question, which never changes. It changes no priority. Yours to decide; the same on every line of the subcategory."},
         {"key": "q", "header": "Q#", "type": "text", "required": false, "width": 5, "in_json": false,
          "help": "Do not edit. The question's number in its subcategory."},
         {"key": "question_text", "header": "Question", "type": "text", "required": false, "width": 60,

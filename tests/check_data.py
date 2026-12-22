@@ -201,6 +201,7 @@ class QuestionnaireRows(unittest.TestCase):
             used = sorted({n for b in spec["bullets"] for n in b["from"]})
             self.assertEqual(used, list(range(1, len(bank[sid]["questions"]) + 1)), sid)
             self.assertTrue(spec["short_name"] and spec["question"] and spec["show"], sid)
+            self.assertTrue(bank[sid].get("matters_more"), f"{sid}: no line on why the CSF outcome matters more")
 
 
 

@@ -7,6 +7,7 @@
       "From 2: pick What you do (the numbers of the points done, or All), Done by and How often, and put the ID of the policy, procedure or plan in Evidence (Documents sheet).",
       "From 3: also the ID of a record in Evidence, and Who does it.",
       "Note: anything to add; for Not applicable, why.",
+      "With AI, every outcome here matters more, and attacks keep changing. Answer for what you keep doing all year, not for a check done once.",
       "The Read me explains every column (also in each header's note)."
     ],
     "AI RMF Questionnaire": [
@@ -37,6 +38,7 @@
   },
   "why_label": "Why it matters",
   "ai_threat_label": "AI threat, asked on the {sheet} sheet",
+  "ai_matters_more": "Why {id} matters more with AI: {line}",
   "usual_label": "Usual documents",
   "team_label": "Suggested team",
   "point_format": "{n}. {text}",

@@ -16,7 +16,8 @@ Output:    data/ai/banks/question_bank_external.json
 
 A bank entry: `threat` (decided by a person: what AI outside changes for this outcome), `impact` (decided by a person:
 what the threat hits in the organisation, one or more of question_rules.json definitions.impacts; process = a business process or
-application must change), and, once generated, `questions` [{question_text}], `status`, `turns`, `review_reasons`, `decided_by`. An entry with no
+application must change), `matters_more` (decided by a person: one sentence on why the CSF outcome matters more now, shown on
+its CSF row; it changes no priority), and, once generated, `questions` [{question_text}], `status`, `turns`, `review_reasons`, `decided_by`. An entry with no
 questions yet is waiting for /build-ai-bank. The client's Show line is the row's in questionnaire_rows.json.
 
 Terms (needs human review, decided by a person): see wiki/Glossary.md.
@@ -287,7 +288,8 @@ def sheet_rows(doc: dict) -> list[dict]:
     active, lines = outcomes(), []
     for sid, e in doc["subcategories"].items():
         base = {"subcategory": sid, "outcome": active.get(sid, {}).get("subcategory_text", ""), "threat": e["threat"],
-                "impact": e.get("impact", []), "decided_by": e.get("decided_by", "agent")}
+                "impact": e.get("impact", []), "matters_more": e.get("matters_more", ""),
+                "decided_by": e.get("decided_by", "agent")}
         reasons = e.get("review_reasons", {}) if e.get("status") == "needs_human_review" else {}
         for n, q in enumerate(e.get("questions") or [None], 1):
             own = "\n".join(filter(None, [reasons.get(str(n)), WHOLE + reasons["0"] if "0" in reasons else ""]))
@@ -300,7 +302,7 @@ def from_sheet(lines: list[dict], doc: dict) -> tuple[dict, list[str], int]:
     """(new bank, problems, subcategories changed) from the review sheet. A person may edit a threat or a question, add
     or delete question lines, set Status, add a subcategory (one listed in external_ai_subcategories.json, with its threat;
     its questions may be left blank for /build-ai-bank to write) or drop one (delete all its lines). Every line of a subcategory carries
-    the same threat and impact. A changed subcategory is stored as decided_by human; clearing its questions leaves it for the
+    the same threat, impact and why it matters more. A changed subcategory is stored as decided_by human; clearing its questions leaves it for the
     next build. A subcategory with no questions yet carries a status too (its threat reviewed or not)."""
     from ai_questions import reason_from_lines
     active, r = outcomes(), rules()
@@ -319,6 +321,11 @@ def from_sheet(lines: list[dict], doc: dict) -> tuple[dict, list[str], int]:
             problems.append(f"{sid}: every line of a subcategory carries the same impact")
             continue
         impact = list(impacts.pop())
+        whys = {str(ln.get("matters_more") or "").strip() for ln in sub_lines}
+        if len(whys) != 1:
+            problems.append(f"{sid}: every line of a subcategory carries the same 'why it matters more'")
+            continue
+        why = whys.pop()
         problems += entry_problems(sid, {"threat": threat, "impact": impact}, active, r)
         asked = [ln for ln in sub_lines if str(ln["question_text"] or "").strip()]
         qs = [{"question_text": str(ln["question_text"]).strip()} for ln in asked]
@@ -328,10 +335,11 @@ def from_sheet(lines: list[dict], doc: dict) -> tuple[dict, list[str], int]:
         old = doc["subcategories"].get(sid)
         status = "needs_human_review" if parts else "pass"
         old_parts = old.get("review_reasons", {}) if old and old.get("status") == "needs_human_review" else {}
-        if old and old["threat"] == threat and old.get("impact") == impact and (old.get("questions") or []) == qs and \
+        if old and old["threat"] == threat and old.get("impact") == impact and \
+                old.get("matters_more", "") == why and (old.get("questions") or []) == qs and \
                 old.get("status", "pass") == status and parts == old_parts:
             continue
-        e = {"threat": threat, "impact": impact, "decided_by": "human", "status": status, **({"review_reasons": parts} if parts else {})}
+        e = {"threat": threat, "impact": impact, **({"matters_more": why} if why else {}), "decided_by": "human", "status": status, **({"review_reasons": parts} if parts else {})}
         if qs:
             e.update({"turns": (old or {}).get("turns", 1), "questions": qs})
         new["subcategories"][sid] = e

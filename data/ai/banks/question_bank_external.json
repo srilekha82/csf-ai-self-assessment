@@ -7,6 +7,7 @@
         "data",
         "process"
       ],
+      "matters_more": "AI can take your content for training or answers, which older terms may not cover.",
       "decided_by": "human",
       "status": "pass",
       "turns": 1,
@@ -24,6 +25,7 @@
       "impact": [
         "process"
       ],
+      "matters_more": "Customers increasingly reach you through AI platforms you do not control.",
       "decided_by": "human",
       "status": "pass",
       "turns": 2,
@@ -43,6 +45,7 @@
         "data",
         "people"
       ],
+      "matters_more": "Limits set before AI do not say how much AI fraud or platform dependence you accept.",
       "decided_by": "human",
       "status": "pass",
       "turns": 2,
@@ -58,6 +61,7 @@
         "process",
         "assets"
       ],
+      "matters_more": "Outside agents can abuse your services, so someone must be able to block them quickly.",
       "status": "pass",
       "turns": 1,
       "questions": [
@@ -72,6 +76,7 @@
         "assets",
         "data"
       ],
+      "matters_more": "Bots and AI agents can now reach more of your systems, through APIs and MCP servers.",
       "status": "pass",
       "turns": 1,
       "questions": [
@@ -87,6 +92,7 @@
         "data",
         "people"
       ],
+      "matters_more": "AI brings new kinds of threat that older threat lists do not have.",
       "decided_by": "human",
       "status": "pass",
       "turns": 1,
@@ -103,6 +109,7 @@
         "data",
         "people"
       ],
+      "matters_more": "AI makes rare attacks cheap and frequent, so older ratings are too low.",
       "decided_by": "human",
       "status": "pass",
       "turns": 2,
@@ -118,6 +125,7 @@
         "process",
         "people"
       ],
+      "matters_more": "A face, voice or document can be faked well enough to pass a check.",
       "decided_by": "human",
       "status": "pass",
       "turns": 1,
@@ -133,6 +141,7 @@
         "people",
         "data"
       ],
+      "matters_more": "Poor wording or an unknown voice no longer gives an attack away.",
       "status": "pass",
       "turns": 1,
       "questions": [
@@ -146,6 +155,7 @@
       "impact": [
         "data"
       ],
+      "matters_more": "AI can find and analyse exposed data in minutes.",
       "decided_by": "human",
       "status": "pass",
       "turns": 2,
@@ -164,6 +174,7 @@
         "process",
         "data"
       ],
+      "matters_more": "Attacks by outside AI need their own response steps and keep changing.",
       "status": "pass",
       "turns": 1,
       "questions": [
@@ -181,6 +192,7 @@
         "data",
         "process"
       ],
+      "matters_more": "The cause may be hidden instructions an agent read, not a stolen password.",
       "status": "pass",
       "turns": 1,
       "questions": [
@@ -193,6 +205,6 @@
       ]
     }
   },
-  "source_sha": "7295f22dd9f870e4",
+  "source_sha": "803ca7656ce4cfa6",
   "built_on": "2026-12-03"
 }

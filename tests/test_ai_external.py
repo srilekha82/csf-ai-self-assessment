@@ -127,6 +127,20 @@ class ExternalBank(unittest.TestCase):
         del doc["subcategories"]["PR.AA-05"]["impact"]
         self.assertIn("PR.AA-05: impact", X.bank_freshness(doc)[1])
 
+    def test_why_it_matters_more_is_a_persons_line_kept_by_the_sheet_and_the_questions(self):
+        doc = json.loads(X.AI_BANK_EXTERNAL.read_text(encoding="utf-8"))
+        edited = [dict(ln, matters_more="Agents sign in too.") if ln["subcategory"] == "PR.AA-05" else ln
+                  for ln in X.sheet_rows(doc)]
+        new, problems, changed = X.from_sheet(edited, doc)
+        self.assertEqual((problems, changed), ([], 1))
+        self.assertEqual(new["subcategories"]["PR.AA-05"]["matters_more"], "Agents sign in too.")
+        self.assertEqual(X.from_sheet(X.sheet_rows(new), new)[1:], ([], 0))    # round trip
+        X.AI_BANK_EXTERNAL.write_text(json.dumps(new), encoding="utf-8")
+        self.assertEqual(self.record({"PR.AA-05": self.entry(Q)}, replace_human=True), 0)
+        self.assertEqual(self.bank()["PR.AA-05"]["matters_more"], "Agents sign in too.")   # new questions keep it
+        two = [dict(edited[0]), dict(edited[0], matters_more="Another.")]
+        self.assertTrue(X.from_sheet(two, doc)[1])                             # one line per subcategory
+
     def test_completeness(self):
         doc = json.loads(X.AI_BANK_EXTERNAL.read_text(encoding="utf-8"))
         ok, text = X.bank_freshness(doc)

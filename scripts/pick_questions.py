@@ -25,7 +25,8 @@ The rows (*_rows.json) are what write_questionnaire.py writes, one per subcatego
   {"row_id", "subcategories", "function", "label" (CSF category, AI area(s) or AI threat), "question", "bullets",
    "show" (the evidence to show), "question_type",
    "confidence", "source", "picked"}; a CSF row also has "ai_threats": {subcategory: short threat name} for each of its
-  subcategories asked on the External AI sheet (empty if none), so the CSF sheet can point to it
+  subcategories asked on the External AI sheet (empty if none), so the CSF sheet can point to it, and "ai_matters_more":
+  {subcategory: why the outcome matters more with AI outside} from the same bank
 "picked" is the record of which bank questions the row stands for: [{"subcategory", "question" (1-based, in the bank
 entry's order)}], plus "bank" and "rows" (the client's mapping rows it covers) on the AI RMF sheet. It is not written
 to the workbook; it says what was asked and why, and the checks read it. The copy of each bank (*_bank_used*.json)
@@ -122,7 +123,7 @@ def pick_csf(run_dir: Path, ev) -> tuple[list, list, str]:
     core = {s["subcategory_id"]: s for s in json.loads(CSF_CORE.read_text(encoding="utf-8"))["subcategories"]}
     outcomes = {sid: s["subcategory_text"] for sid, s in core.items()}
 
-    threats = external_threats()
+    threats, matters = external_threats(), external_matters_more()
     rows, fallback, shown = [], 0, set()
     for scope in sorted(json.loads((run_file(run_dir, "csf_scope")).read_text(encoding="utf-8")),
                         key=lambda x: (CSF_FUNCTION_ORDER.get(x["subcategory_id"].split(".")[0], 99), x["subcategory_id"])):
@@ -152,6 +153,7 @@ def pick_csf(run_dir: Path, ev) -> tuple[list, list, str]:
                         qtype, flag,
                         "; ".join(q["source_reference"] for q in questions), picked))
         rows[-1]["ai_threats"] = {sid: threats[sid]} if sid in threats else {}
+        rows[-1]["ai_matters_more"] = {sid: matters[sid]} if sid in matters else {}
     rows.sort(key=lambda r: (CSF_FUNCTION_ORDER.get(r["function"], 99), r["row_id"]))
 
     outputs = [copy_bank(bank_file, run_file(run_dir, "csf_question_bank_used")),
@@ -397,6 +399,11 @@ def external_threats() -> dict:
     """{subcategory: its short threat name on the External AI sheet} (questionnaire_rows.json external)."""
     layout = json.loads(AI_QUESTIONNAIRE_ROWS.read_text(encoding="utf-8"))["external"]
     return {sid: layout.get(sid, {}).get("short_name", sid) for sid in external_asked()}
+
+
+def external_matters_more() -> dict:
+    """{subcategory: why its CSF outcome matters more with AI outside} (the bank's matters_more, where it has one)."""
+    return {sid: e["matters_more"] for sid, e in external_asked().items() if e.get("matters_more")}
 
 
 def pick_external(run_dir: Path, ev) -> tuple[list, list, str]:
