@@ -1,0 +1,192 @@
+{
+  "recorded_at": "2026-12-22T15:28:51.747764+00:00",
+  "step": "harness_ai_rmf_questions",
+  "decided_by": "agent",
+  "model": "session subagent",
+  "session": "evaluator=session subagent",
+  "prompts": [
+    {
+      "path": "prompts/ai_rmf_questions_rules.md",
+      "sha": "b6183ad8f0a5c173"
+    },
+    {
+      "path": "prompts/ai_rmf_questions_drafter.md",
+      "sha": "7b8be296223f0b34"
+    },
+    {
+      "path": "prompts/ai_rmf_questions_evaluator.md",
+      "sha": "78de507e05b7747d"
+    }
+  ],
+  "input_file": {
+    "path": "/home/user/csf-ai-self-assessment/data/ai/bank_build/work/ai_rmf_questions/b1s/record.json",
+    "sha": "be4f6f4cf7027014"
+  },
+  "store": {
+    "path": "data/ai/bank_build/review/ai_rmf_questions.json",
+    "sha": "47664a170afb44f6"
+  },
+  "output_snapshot": {
+    "MAP 5.1": {
+      "value": {
+        "questions": [
+          {
+            "question_text": "For your highest-criticality AI systems, how do you rate internal decisions made on AI output by the likelihood and size of harm, for example the cost of errors, the harm to the staff and others affected, or the harm if the process cannot run without the AI?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 1",
+              "MAP 5.1 — suggested action 3"
+            ],
+            "rows": [
+              "internal_process|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "How do you rate the likelihood and size of harm from each supplier's AI, for example data leaked, kept or used for training, or systems damaged by a supplier AI with admin access, using the supplier's history and public incident reports? How often is this rated again?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 1",
+              "MAP 5.1 — suggested action 3"
+            ],
+            "rows": [
+              "vendor_ai|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For AI use found that nobody approved, how do you assess how likely and how serious the harm is, to decide what is dealt with first, for example by what data was involved, how often and what access the tool holds?",
+            "roles": [
+              "none",
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 1",
+              "MAP 5.1 — suggested action 3"
+            ],
+            "rows": [
+              "invisible_usage|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For your highest-criticality AI systems, how do you assess the likelihood and impact of what is sent to the AI causing harm, for example sensitive data leaving in prompts or hidden instructions in uploaded files?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 3",
+              "MAP 5.1 — suggested action 4"
+            ],
+            "rows": [
+              "input|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For your highest-criticality AI systems, how do you rate, against your risk tolerance, how likely wrong, made-up, inconsistent, biased or attacker-steered answers from the AI are and who they could harm, for example through threat modelling, red teaming or known public incidents? How often is this repeated?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 2",
+              "MAP 5.1 — suggested action 3",
+              "MAP 5.1 — suggested action 4"
+            ],
+            "rows": [
+              "output|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For the models behind your most critical AI systems, how do you assess the likelihood and impact of the model being stolen, extracted through its API or tampered with?",
+            "roles": [
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 3",
+              "MAP 5.1 — suggested action 4"
+            ],
+            "rows": [
+              "model|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For your highest-criticality AI systems, how do you assess, against your risk tolerance, how likely and how harmful an AI agent's actions could be, for example chained or irreversible actions, actions triggered by manipulated input, or actions taken with a privileged person's rights?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 3",
+              "MAP 5.1 — suggested action 4"
+            ],
+            "rows": [
+              "agent|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For the models you build or tune, how do you rate the likelihood and harm of a poisoned or backdoored component getting into the model, for example through a base model or a third-party library?",
+            "roles": [
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 1",
+              "MAP 5.1 — suggested action 3"
+            ],
+            "rows": [
+              "model_building|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For the models you give to others, how do you rate the likelihood and harm of a release going wrong, for example a release that hides the model's limits or that cannot be withdrawn?",
+            "roles": [
+              "producer"
+            ],
+            "producer_flags": [
+              "given_to_others"
+            ],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 1",
+              "MAP 5.1 — suggested action 3"
+            ],
+            "rows": [
+              "model_building|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For the models you build or tune, how do you rate the likelihood and harm of problems in the training, tuning and evaluation data, for example poisoned data, a tampered test set, sensitive data in reused feedback or data used without the right to it?",
+            "roles": [
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 1",
+              "MAP 5.1 — suggested action 3"
+            ],
+            "rows": [
+              "test_tuning_data|MAP 5.1"
+            ]
+          }
+        ]
+      },
+      "status": "pass",
+      "turns": 1,
+      "notes": {
+        "5": "question 5 'how likely wrong, made-up, inconsistent, biased or attacker-steered answers from the AI are and who they could harm': the output why also rates the harm itself, and the question never says how serious it is. 'rate, against your risk tolerance' still leads a client to rate the harm, so the practice is asked, but 'how likely and how harmful' would be clearer."
+      }
+    }
+  }
+}

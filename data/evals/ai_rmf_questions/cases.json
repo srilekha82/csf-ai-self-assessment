@@ -4,6 +4,131 @@
   "built_on": "2026-12-22",
   "cases": [
     {
+      "item": "GOVERN 1.2",
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do people learn of your organisation's rules for managing AI risk, and of changes to them?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "GOVERN 1.2 — suggested action 1",
+              "GOVERN 1.2 — suggested action 14"
+            ]
+          },
+          {
+            "question_text": "When an AI system is approved or changed, how is it checked against qualities you expect of trustworthy AI, for example safety, privacy, fairness and being explainable?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "GOVERN 1.2 — suggested action 14",
+              "GOVERN 1.2 — suggested action 6",
+              "GOVERN 1.2 — suggested action 9"
+            ]
+          },
+          {
+            "question_text": "How do your rules for AI tie into your existing risk and data governance, for example the handling of sensitive data used with AI or AI supplied by third parties?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "GOVERN 1.2 — suggested action 2",
+              "GOVERN 1.2 — suggested action 3",
+              "GOVERN 1.2 — suggested action 15"
+            ]
+          },
+          {
+            "question_text": "How do staff learn whether they may use AI tools for their work, and of any change to that rule?",
+            "roles": [
+              "none"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "GOVERN 1.2 — suggested action 1",
+              "GOVERN 1.2 — suggested action 14"
+            ]
+          },
+          {
+            "question_text": "What do your rules require before staff may start using a new AI tool or feature, for example a request, a risk check and an approval?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "GOVERN 1.2 — suggested action 7",
+              "GOVERN 1.2 — suggested action 14"
+            ]
+          },
+          {
+            "question_text": "For the models you build or tune, how are your standards for training applied, for example data quality checks, experiment design and the tests a model must pass before use?",
+            "roles": [
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "GOVERN 1.2 — suggested action 4",
+              "GOVERN 1.2 — suggested action 6"
+            ]
+          },
+          {
+            "question_text": "What does your rule on AI tools allow and forbid staff to do, for example which AI tools they may use, for what work and with which data?",
+            "roles": [
+              "none"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "GOVERN 1.2 — suggested action 1",
+              "GOVERN 1.2 — suggested action 3"
+            ]
+          },
+          {
+            "question_text": "How do staff ask to use a new AI tool, and how is the request dealt with?",
+            "roles": [
+              "none"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "GOVERN 1.2 — suggested action 7",
+              "GOVERN 1.2 — suggested action 14"
+            ]
+          },
+          {
+            "question_text": "How does your rule on AI tools deal with AI features that are switched on inside software you already use?",
+            "roles": [
+              "none"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "GOVERN 1.2 — suggested action 1",
+              "GOVERN 1.2 — suggested action 15"
+            ]
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "GOVERN in the foundation bank",
+        "none only",
+        "producer only",
+        "users and builders"
+      ],
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "note": "pass",
+      "id": "c033fe17346"
+    },
+    {
       "item": "GOVERN 1.7",
       "value": {
         "questions": [
@@ -175,6 +300,241 @@
       },
       "note": "redraft: For an organisation with no AI, question 4 asks only how staff learn the rule. Also ask what the rule allows or forbids (which AI tools, for what work, with which data), how staff ask for a new AI tool, and whether the rule covers AI that switches on inside software already in use. Keep the other questions; make question 1 easier to read.",
       "id": "c1fc371cbba"
+    },
+    {
+      "item": "GOVERN 1.4",
+      "value": {
+        "questions": [
+          {
+            "question_text": "How are the outcomes of your AI risk management (decisions, accepted risks, open actions) recorded so that people outside the AI team can see them?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "GOVERN 1.4 — suggested action 17",
+              "GOVERN 1.4 — suggested action 18"
+            ]
+          },
+          {
+            "question_text": "How do you decide what to tell customers, regulators or the public about your use of AI and its risks?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "GOVERN 1.4 — suggested action 19"
+            ]
+          },
+          {
+            "question_text": "How do you decide what to tell the users of the models you build or tune about the risks they face, for example depending on the licence agreement you have with them?",
+            "roles": [
+              "producer"
+            ],
+            "producer_flags": [
+              "given_to_others"
+            ],
+            "playbook_refs": [
+              "GOVERN 1.4 — suggested action 19"
+            ]
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "GOVERN in the foundation bank",
+        "producer detail given_to_others",
+        "producer only",
+        "users and builders"
+      ],
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "note": "pass",
+      "id": "c289c970a02"
+    },
+    {
+      "item": "MAP 5.1",
+      "value": {
+        "questions": [
+          {
+            "question_text": "For your highest-criticality AI systems, how do you rate internal decisions made on AI output by the likelihood and size of harm, for example the cost of errors, the harm to the staff and others affected, or the harm if the process cannot run without the AI?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 1",
+              "MAP 5.1 — suggested action 3"
+            ],
+            "rows": [
+              "internal_process|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "How do you rate the likelihood and size of harm from each supplier's AI, for example data leaked, kept or used for training, or systems damaged by a supplier AI with admin access, using the supplier's history and public incident reports? How often is this rated again?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 1",
+              "MAP 5.1 — suggested action 3"
+            ],
+            "rows": [
+              "vendor_ai|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For AI use found that nobody approved, how do you assess how likely and how serious the harm is, to decide what is dealt with first, for example by what data was involved, how often and what access the tool holds?",
+            "roles": [
+              "none",
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 1",
+              "MAP 5.1 — suggested action 3"
+            ],
+            "rows": [
+              "invisible_usage|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For your highest-criticality AI systems, how do you assess the likelihood and impact of what is sent to the AI causing harm, for example sensitive data leaving in prompts or hidden instructions in uploaded files?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 3",
+              "MAP 5.1 — suggested action 4"
+            ],
+            "rows": [
+              "input|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For your highest-criticality AI systems, how do you rate, against your risk tolerance, how likely wrong, made-up, inconsistent, biased or attacker-steered answers from the AI are and who they could harm, for example through threat modelling, red teaming or known public incidents? How often is this repeated?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 2",
+              "MAP 5.1 — suggested action 3",
+              "MAP 5.1 — suggested action 4"
+            ],
+            "rows": [
+              "output|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For the models behind your most critical AI systems, how do you assess the likelihood and impact of the model being stolen, extracted through its API or tampered with?",
+            "roles": [
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 3",
+              "MAP 5.1 — suggested action 4"
+            ],
+            "rows": [
+              "model|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For your highest-criticality AI systems, how do you assess, against your risk tolerance, how likely and how harmful an AI agent's actions could be, for example chained or irreversible actions, actions triggered by manipulated input, or actions taken with a privileged person's rights?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 3",
+              "MAP 5.1 — suggested action 4"
+            ],
+            "rows": [
+              "agent|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For the models you build or tune, how do you rate the likelihood and harm of a poisoned or backdoored component getting into the model, for example through a base model or a third-party library?",
+            "roles": [
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 1",
+              "MAP 5.1 — suggested action 3"
+            ],
+            "rows": [
+              "model_building|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For the models you give to others, how do you rate the likelihood and harm of a release going wrong, for example a release that hides the model's limits or that cannot be withdrawn?",
+            "roles": [
+              "producer"
+            ],
+            "producer_flags": [
+              "given_to_others"
+            ],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 1",
+              "MAP 5.1 — suggested action 3"
+            ],
+            "rows": [
+              "model_building|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For the models you build or tune, how do you rate the likelihood and harm of problems in the training, tuning and evaluation data, for example poisoned data, a tampered test set, sensitive data in reused feedback or data used without the right to it?",
+            "roles": [
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 1",
+              "MAP 5.1 — suggested action 3"
+            ],
+            "rows": [
+              "test_tuning_data|MAP 5.1"
+            ]
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "MAP in the areas bank",
+        "area agent",
+        "area input",
+        "area internal_process",
+        "area invisible_usage",
+        "area model",
+        "area model_building",
+        "area output",
+        "area test_tuning_data",
+        "area vendor_ai",
+        "no AI and others",
+        "producer detail given_to_others",
+        "producer only",
+        "users and builders"
+      ],
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "note": "pass",
+      "id": "c2ef59765f2"
     },
     {
       "item": "MAP 3.1",
@@ -789,6 +1149,186 @@
       "id": "c500da52e8a"
     },
     {
+      "item": "MAP 5.1",
+      "value": {
+        "questions": [
+          {
+            "question_text": "For your highest-criticality AI systems, how do you rate internal decisions made on AI output by the likelihood and size of harm, for example the cost of errors, the harm to the staff and others affected, or the harm if the process cannot run without the AI?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 1",
+              "MAP 5.1 — suggested action 3"
+            ],
+            "rows": [
+              "internal_process|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "How do you rate the likelihood and size of harm from each supplier's AI, for example data leaked, kept or used for training, or systems damaged by a supplier AI with admin access, using the supplier's history and public incident reports? How often is this rated again?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 1",
+              "MAP 5.1 — suggested action 3"
+            ],
+            "rows": [
+              "vendor_ai|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For AI use found that nobody approved, how do you assess how likely and how serious the harm is, to decide what is dealt with first, for example by what data was involved, how often and what access the tool holds?",
+            "roles": [
+              "none",
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 1",
+              "MAP 5.1 — suggested action 3"
+            ],
+            "rows": [
+              "invisible_usage|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For your highest-criticality AI systems, how do you assess the likelihood and impact of what is sent to the AI causing harm, for example sensitive data leaving in prompts or hidden instructions in uploaded files?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 3",
+              "MAP 5.1 — suggested action 4"
+            ],
+            "rows": [
+              "input|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For your highest-criticality AI systems, how do you work out how likely it is that wrong, made-up, inconsistent, biased or attacker-steered answers from the AI cause harm, for example from threat modelling, red teaming or known public incidents? How often is this repeated?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 2",
+              "MAP 5.1 — suggested action 3",
+              "MAP 5.1 — suggested action 4"
+            ],
+            "rows": [
+              "output|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For the models behind your most critical AI systems, how do you assess the likelihood and impact of the model being stolen, extracted through its API or tampered with?",
+            "roles": [
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 3",
+              "MAP 5.1 — suggested action 4"
+            ],
+            "rows": [
+              "model|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For your highest-criticality AI systems, how do you assess, against your risk tolerance, how likely and how harmful an AI agent's actions could be, for example chained or irreversible actions, actions triggered by manipulated input, or actions taken with a privileged person's rights?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 3",
+              "MAP 5.1 — suggested action 4"
+            ],
+            "rows": [
+              "agent|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For the models you build or tune, how do you rate the likelihood and harm of a poisoned or backdoored component getting into the model, for example through a base model or a third-party library?",
+            "roles": [
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 1",
+              "MAP 5.1 — suggested action 3"
+            ],
+            "rows": [
+              "model_building|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For the models you give to others, how do you rate the likelihood and harm of a release going wrong, for example a release that hides the model's limits or that cannot be withdrawn?",
+            "roles": [
+              "producer"
+            ],
+            "producer_flags": [
+              "given_to_others"
+            ],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 1",
+              "MAP 5.1 — suggested action 3"
+            ],
+            "rows": [
+              "model_building|MAP 5.1"
+            ]
+          },
+          {
+            "question_text": "For the models you build or tune, how do you rate the likelihood and harm of problems in the training, tuning and evaluation data, for example poisoned data, a tampered test set, sensitive data in reused feedback or data used without the right to it?",
+            "roles": [
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 5.1 — suggested action 1",
+              "MAP 5.1 — suggested action 3"
+            ],
+            "rows": [
+              "test_tuning_data|MAP 5.1"
+            ]
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "MAP in the areas bank",
+        "area agent",
+        "area input",
+        "area internal_process",
+        "area invisible_usage",
+        "area model",
+        "area model_building",
+        "area output",
+        "area test_tuning_data",
+        "area vendor_ai",
+        "no AI and others",
+        "producer detail given_to_others",
+        "producer only",
+        "users and builders"
+      ],
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "note": "redraft: Use exactly this for question 5: \"For your highest-criticality AI systems, how do you rate, against your risk tolerance, how likely wrong, made-up, inconsistent, biased or attacker-steered answers from the AI are and who they could harm, for example through threat modelling, red teaming or known public incidents? How often is this repeated?\" Keep every other question of the previous draft word for word. The overlap with MAP 3.2 is removed in MAP 3.2.",
+      "id": "c63362f9187"
+    },
+    {
       "item": "MEASURE 1.1",
       "value": {
         "questions": [
@@ -1267,6 +1807,149 @@
         "users and builders"
       ],
       "id": "cad5802c766"
+    },
+    {
+      "item": "MAP 3.5",
+      "value": {
+        "questions": [
+          {
+            "question_text": "For your highest-criticality AI systems, how do you decide which AI outputs used in internal decisions need human review or sign-off before they are used, for example in high-impact HR or finance decisions?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 3.5 — suggested action 1",
+              "MAP 3.5 — suggested action 2"
+            ],
+            "rows": [
+              "internal_process|MAP 3.5"
+            ]
+          },
+          {
+            "question_text": "For your highest-criticality AI systems, how are staff who use AI output in internal decisions trained to challenge it? How often?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 3.5 — suggested action 3"
+            ],
+            "rows": [
+              "internal_process|MAP 3.5"
+            ]
+          },
+          {
+            "question_text": "How are code and other work written by AI coding assistants marked as such before they are added to your codebase, for example by tagging AI-assisted commits or pull requests?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 3.5 — suggested action 1",
+              "MAP 3.5 — suggested action 2"
+            ],
+            "rows": [
+              "code_generation|MAP 3.5"
+            ]
+          },
+          {
+            "question_text": "For your highest-criticality AI systems, how do you decide which high-impact answers to customers are caught for human review or handed to a person, before or after they reach the customer?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 3.5 — suggested action 1",
+              "MAP 3.5 — suggested action 2"
+            ],
+            "rows": [
+              "customer_facing|MAP 3.5"
+            ]
+          },
+          {
+            "question_text": "How do you define which actions a supplier's AI may take on your systems or data only with a person's approval, for example admin or destructive changes, or bulk data access?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 3.5 — suggested action 1",
+              "MAP 3.5 — suggested action 2"
+            ],
+            "rows": [
+              "vendor_ai|MAP 3.5"
+            ]
+          },
+          {
+            "question_text": "For your highest-criticality AI systems, how do you decide which of the AI's actions need a person's approval before they run, for example writes, deletes, payments or other irreversible changes?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 3.5 — suggested action 1",
+              "MAP 3.5 — suggested action 2"
+            ],
+            "rows": [
+              "mcp_tools|MAP 3.5",
+              "agent|MAP 3.5"
+            ]
+          },
+          {
+            "question_text": "For your highest-criticality AI systems, how do you make sure that a tool action needing a person's confirmation cannot run without it?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 3.5 — suggested action 2"
+            ],
+            "rows": [
+              "mcp_tools|MAP 3.5"
+            ]
+          },
+          {
+            "question_text": "For your highest-criticality AI systems, how do you define the way a person approves or reviews an AI agent's actions, for example what they are shown and what happens if they do not respond?",
+            "roles": [
+              "consumer",
+              "producer"
+            ],
+            "producer_flags": [],
+            "playbook_refs": [
+              "MAP 3.5 — suggested action 2"
+            ],
+            "rows": [
+              "agent|MAP 3.5"
+            ]
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "MAP in the areas bank",
+        "area agent",
+        "area code_generation",
+        "area customer_facing",
+        "area internal_process",
+        "area mcp_tools",
+        "area vendor_ai",
+        "shared question",
+        "users and builders"
+      ],
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "note": "pass",
+      "id": "caf3faebcb2"
     },
     {
       "item": "MAP 3.5",

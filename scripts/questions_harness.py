@@ -111,7 +111,12 @@ def asked_elsewhere(item: str, own: list[dict], draft: dict, stored: dict) -> li
 
 
 def _stored() -> dict:
-    return {s: {"questions": e["questions"]} for b in AI_QUESTION_BANKS for s, e in _bank(b)["subcategories"].items()}
+    """{subcategory: value} of both banks, without the questions whose mapping rows are all gone: nobody will be asked
+    them once their subcategory is redrafted, so nothing repeats them."""
+    rows = Q.question_context(load_inputs())["rows"]
+    live = lambda s, q: "rows" not in q or bool(set(q["rows"]) & set(rows.get(s, {})))  # noqa: E731
+    return {s: {"questions": [q for q in e["questions"] if live(s, q)]}
+            for b in AI_QUESTION_BANKS for s, e in _bank(b)["subcategories"].items()}
 
 
 # ── the drafter's input ─────────────────────────────────────────────────────
@@ -127,7 +132,7 @@ def prepare(ids: list[str]) -> dict:
     labels, areas = load_json(AI_AREA_LABELS)["labels"], load_json(AI_AREAS)["ai_areas"]
     items = {}
     for i in ids:
-        sub, value = inp["subs"][i], stored.get(i)
+        sub, value = inp["subs"][i], current(i)[0]
         rows = [{"row_id": r, "area": v["area"], "roles": v["roles"], "why": v["sig"][0],
                  **({"also_covers": v["also_covers"]} if v["also_covers"] else {})}
                 for r, v in ctx["rows"].get(i, {}).items()] if where[i] == "areas" else []

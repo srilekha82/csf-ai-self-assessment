@@ -62,78 +62,115 @@
     },
     "GOVERN 1.2": {
       "status": "pass",
-      "turns": 2,
+      "decided_by": "human",
+      "recorded_on": "2026-12-22",
       "questions": [
         {
-          "question_text": "Where are your organisation's rules for managing AI risk kept, and how do the people they apply to come to know them and their changes?",
+          "question_text": "How do people learn of your organisation's rules for managing AI risk, and of changes to them?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 1.2 — suggested action 1",
             "GOVERN 1.2 — suggested action 14"
-          ],
-          "roles": [
-            "consumer"
-          ],
-          "producer_flags": []
+          ]
         },
         {
-          "question_text": "When an AI system is approved or changed, how is it checked against qualities you expect of trustworthy AI, for example safety, privacy, fairness and being explainable? Who carries out this check?",
+          "question_text": "When an AI system is approved or changed, how is it checked against qualities you expect of trustworthy AI, for example safety, privacy, fairness and being explainable?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 1.2 — suggested action 14",
             "GOVERN 1.2 — suggested action 6",
             "GOVERN 1.2 — suggested action 9"
-          ],
-          "roles": [
-            "consumer"
-          ],
-          "producer_flags": []
+          ]
         },
         {
-          "question_text": "How do your rules for AI tie into your existing risk and data governance, for example the handling of sensitive data used with AI or AI supplied by third parties? Who keeps them aligned?",
+          "question_text": "How do your rules for AI tie into your existing risk and data governance, for example the handling of sensitive data used with AI or AI supplied by third parties?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 1.2 — suggested action 2",
             "GOVERN 1.2 — suggested action 3",
             "GOVERN 1.2 — suggested action 15"
-          ],
-          "roles": [
-            "consumer"
-          ],
-          "producer_flags": []
+          ]
         },
         {
-          "question_text": "How do you know whether anyone in your organisation uses AI tools or features, which ones, who uses them and with what data? Who would notice, and what would they compare it against?",
-          "playbook_refs": [
-            "GOVERN 1.2 — suggested action 1",
-            "GOVERN 1.2 — suggested action 3"
-          ],
+          "question_text": "How do staff learn whether they may use AI tools for their work, and of any change to that rule?",
           "roles": [
             "none"
           ],
-          "producer_flags": []
-        },
-        {
-          "question_text": "How do you know whether anyone in your organisation uses AI tools or features, which are not approved? What process is followed to onboard new system and new users to these systems.",
+          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 1.2 — suggested action 1",
-            "GOVERN 1.2 — suggested action 3"
-          ],
-          "roles": [
-            "consumer"
-          ],
-          "producer_flags": []
+            "GOVERN 1.2 — suggested action 14"
+          ]
         },
         {
-          "question_text": "For the models you build or tune, how are your standards for training applied, for example data quality checks, experiment design and the tests a model must pass before use? Who checks that they are met?",
-          "playbook_refs": [
-            "GOVERN 1.2 — suggested action 4",
-            "GOVERN 1.2 — suggested action 6"
+          "question_text": "What do your rules require before staff may start using a new AI tool or feature, for example a request, a risk check and an approval?",
+          "roles": [
+            "consumer",
+            "producer"
           ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.2 — suggested action 7",
+            "GOVERN 1.2 — suggested action 14"
+          ]
+        },
+        {
+          "question_text": "For the models you build or tune, how are your standards for training applied, for example data quality checks, experiment design and the tests a model must pass before use?",
           "roles": [
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.2 — suggested action 4",
+            "GOVERN 1.2 — suggested action 6"
+          ]
+        },
+        {
+          "question_text": "What does your rule on AI tools allow and forbid staff to do, for example which AI tools they may use, for what work and with which data?",
+          "roles": [
+            "none"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.2 — suggested action 1",
+            "GOVERN 1.2 — suggested action 3"
+          ]
+        },
+        {
+          "question_text": "How do staff ask to use a new AI tool, and how is the request dealt with?",
+          "roles": [
+            "none"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.2 — suggested action 7",
+            "GOVERN 1.2 — suggested action 14"
+          ]
+        },
+        {
+          "question_text": "How does your rule on AI tools deal with AI features that are switched on inside software you already use?",
+          "roles": [
+            "none"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.2 — suggested action 1",
+            "GOVERN 1.2 — suggested action 15"
+          ]
         }
-      ],
-      "decided_by": "human"
+      ]
     },
     "GOVERN 1.3": {
       "status": "pass",
@@ -188,52 +225,45 @@
     },
     "GOVERN 1.4": {
       "status": "pass",
-      "turns": 2,
+      "decided_by": "human",
+      "recorded_on": "2026-12-22",
       "questions": [
         {
-          "question_text": "How are the outcomes of your AI risk management (decisions, accepted risks, open actions) recorded so that people outside the AI team can see them, and who maintains that record?",
+          "question_text": "How are the outcomes of your AI risk management (decisions, accepted risks, open actions) recorded so that people outside the AI team can see them?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 1.4 — suggested action 17",
             "GOVERN 1.4 — suggested action 18"
-          ],
-          "roles": [
-            "consumer"
-          ],
-          "producer_flags": []
+          ]
         },
         {
-          "question_text": "How do you decide what to tell customers, regulators or the public about your use of AI and its risks, and who approves what is shared?",
+          "question_text": "How do you decide what to tell customers, regulators or the public about your use of AI and its risks?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 1.4 — suggested action 19"
-          ],
-          "roles": [
-            "consumer"
-          ],
-          "producer_flags": []
+          ]
         },
         {
-          "question_text": "How do you decide what to tell customers, regulators or the public about the risks they face while using the models - does the information depend on your license agreement with them? How much generic idea is given so that your customers can make an informed choice",
-          "playbook_refs": [
-            "GOVERN 1.4 — suggested action 19"
-          ],
+          "question_text": "How do you decide what to tell the users of the models you build or tune about the risks they face, for example depending on the licence agreement you have with them?",
           "roles": [
             "producer"
           ],
-          "producer_flags": []
-        },
-        {
-          "question_text": "Where are your AI risk management policies and procedures kept, and how do the people they apply to come to know them and their changes (for example onboarding, training, announcements)?",
+          "producer_flags": [
+            "given_to_others"
+          ],
           "playbook_refs": [
-            "GOVERN 1.4 — suggested action 1",
-            "GOVERN 1.4 — suggested action 15"
-          ],
-          "roles": [
-            "consumer"
-          ],
-          "producer_flags": []
+            "GOVERN 1.4 — suggested action 19"
+          ]
         }
-      ],
-      "decided_by": "human"
+      ]
     },
     "GOVERN 1.5": {
       "status": "pass",

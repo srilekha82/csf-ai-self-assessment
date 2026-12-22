@@ -141,6 +141,15 @@ class QuestionsHarness(unittest.TestCase):
         self.assertEqual(X.asked_elsewhere("MAP 1.6", own, {}, X._stored())[0]["question"],
                          "How is each action an AI agent takes logged?")
 
+    def test_a_question_whose_mapping_rows_are_gone_is_not_quoted(self):
+        quoted = lambda: [q["question"] for q in X.views({}, {"MEASURE 2.8": self.value("MEASURE 2.8")})  # noqa: E731
+                          ["MEASURE 2.8"]["asked_elsewhere"]]
+        gone = BANKS["areas"]["MAP 1.6"][1]["question_text"]
+        self.assertIn(gone, quoted())
+        self.write_mapping({**WHY, "MAP 1.6": {"input": WHY["MAP 1.6"]["input"]}})   # the model's row is removed
+        self.assertNotIn(gone, quoted())
+        self.assertEqual(len(X.prepare(["MAP 1.6"])["items"]["MAP 1.6"]["stored"]["questions"]), 2)   # the drafter sees it
+
     def test_store_records_its_rows_and_leaves_the_others(self):
         before = json.loads((Q.AI_BANKS / "question_bank_ai_rmf_areas.json").read_text(encoding="utf-8"))["subcategories"]
         value = self.value()
