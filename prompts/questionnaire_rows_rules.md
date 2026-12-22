@@ -1,8 +1,7 @@
 # The rules of an AI RMF questionnaire row
 
 Both agents read this file. The drafter writes rows by these rules, and the evaluator checks rows against them. A
-person decided the rules, in the design sessions of 3–4 Dec and 18 Dec 2026 and in DESIGN_RULES.md, "The
-questionnaire". A script already checks the rules marked *(script)*, so do not judge those.
+person decided the rules. A script already checks the rules marked *(script)*, so do not judge those.
 
 A row turns one NIST AI RMF subcategory's bank questions into what a client reads:
 - one core question;
@@ -28,8 +27,7 @@ The client answers once per row, with a Status (0–4) and the numbers of the bu
 **R3. The columns answer who and where it is recorded:** "Who does it (team)" and Evidence. *(script: flags
 likely wording as a hint)*
 - No bullet asks who owns something or where it is written down, policies included: ask how people learn of the
-  rules, not where they are kept. (This replaces the 3 Dec pattern "where it is kept and how people learn of it";
-  the person's later decision wins.)
+  rules, not where they are kept.
 - A bank question that only asks "who" is left out (`drop`).
 - "How often" stays in the bullets.
 
@@ -121,9 +119,9 @@ wording, a better example, mild overlap. It is a note and never fails the row.
   poisoning) pass for the same reason. MAP identifies them, while MEASURE and MANAGE test and act (R5, R6).
 - GOVERN 1.2 Q5 (the approval rule) stays in GOVERN, and finding unapproved AI stays in MAP 4.1. Merging them would
   join a policy and a practice (R6).
-- The usage/component split was reversed: almost every client has both kinds of area, so it got the same question
-  twice (R1, R9).
-- MEASURE 2.8 stays one row, with its core question unchanged. Splitting it to capture detail was rejected (R2, R4).
+- A row is not split into a usage row and a component row: almost every client has both kinds of area, so it would
+  get the same question twice (R1, R9).
+- MEASURE 2.8 is one row, with one core question; it is not split to capture detail (R2, R4).
 - GOVERN 3.2: *where* the roles are written down is for the Who and Evidence columns, so it is no bullet (R3). *How
   people learn their roles, and changes to them*, is a practice the row keeps as a bullet: dropping it loses the bank
   question's practice (R4, R5).

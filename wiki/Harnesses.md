@@ -152,8 +152,13 @@ line, the bullets (each naming the bank questions it stands for), the bank quest
 The evaluator sees each row as four kinds of client see it (uses AI, builds AI, both, no AI), from the real picker
 (`pick_questions.ai_rows`), and judges nine checks of meaning (`data/harnesses/questionnaire_rows.json`; the prompt
 lists the same numbers, a data check keeps them equal). Both agents read the rules file,
-`prompts/questionnaire_rows_rules.md`: rules R1–R12 as the person decided them (in the design sessions and
-`DESIGN_RULES.md`, "The questionnaire"), the must-fix list and worked examples. The person's review decisions are not
+`prompts/questionnaire_rows_rules.md`: rules R1–R12 as the person decided them, the must-fix list and worked
+examples. It holds the rules as they stand, not how they came about (the agents read it on every run). Where they
+came from: the AI RMF questionnaire refinement and sheet structure sessions (3–4 Dec 2026, PRs 84 and 85), the
+question design session (18 Dec) and `DESIGN_RULES.md`, "The questionnaire". Later decisions replaced earlier ones:
+no bullet asks who or where it is recorded, policies included (replacing the 3 Dec "where it is kept and how people
+learn of it"); two asks in one bullet and a bullet over 25 words are must fix; the usage/component split of rows was
+reversed. The person's review decisions are not
 copied into it as examples: they stay in the eval set, so the evaluator is not scored on what it was shown. The
 script's checks (`rows_harness.row_problems`, `build_word_problems`, `text_problems`: each bank question used once,
 words about building AI where a user reads them, ids or role tags in client text, a bullet over 25 words or cut
@@ -210,6 +215,7 @@ The pieces:
    drafter's input), `validate` (the script's checks), `views` (what the evaluator sees beside the draft), `show` (the
    review sheet's text), `store`, `eval_cases`; optionally `hints` (what its script suspects, for the evaluator) and
    `covers` (the kinds of item an item is, for the eval set's coverage).
-3. The rules file both agents read, with its must-fix list; the drafter's and evaluator's prompts; the evaluator's
+3. The rules file both agents read, with its must-fix list and worked examples, as the rules stand now (where they
+   came from goes in the harness's section of this page); the drafter's and evaluator's prompts; the evaluator's
    `## The checks` numbered as in its file.
 4. Its eval set (`eval-build`), a first eval run, and the tests.
