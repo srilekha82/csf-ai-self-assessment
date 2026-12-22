@@ -32,11 +32,12 @@
     "sheet": "Review",
     "readme_sheet": "Read me",
     "readme_title": "Review: {harness}",
-    "readme": "Each line is an item the evaluator still failed after the drafter's revision, or, from a check-only run, a stored item it failed (no draft: pass or redraft). Draft is what the drafter wrote, shown as it reads; Stored now is what is in use today; Evaluator's reason is why it failed (lines marked minor are notes: they did not fail it). Choose Your decision, and write Your note for a redraft (your instruction to the drafter). Do not edit the Draft: send it back with a note instead.",
+    "readme": "Each line is an item the evaluator still failed after the drafter's revision; or a draft that passed, in a harness where every change is yours to decide; or, from a check-only run, a stored item it failed (no draft: pass or redraft). Draft is what the drafter wrote, shown as it reads; Stored now is what is in use today; Evaluator's reason is why it failed (lines marked minor are notes: they did not fail it), and what the script says the draft would change. Choose Your decision, and write Your note for a redraft (your instruction to the drafter). Do not edit the Draft: send it back with a note instead.",
     "reason": "check {check} ({name}): {reason}",
     "after_store": "stored: now run the data checks: {commands}",
     "checked": "No draft: the evaluator checked what is stored now (Stored now). Decide pass (it is fine as it is) or redraft.",
     "note": "minor, check {check} ({name}): {reason}",
+    "always_review_pass": "Passes the evaluator, which is advice here: pass stores this draft, keep_old keeps what is stored.",
     "rechecked_pass": "Passes under the current rules (re-checked): pass stores this draft, keep_old keeps what is stored."
   }
 }

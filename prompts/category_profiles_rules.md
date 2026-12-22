@@ -1,8 +1,7 @@
 # The rules of a category profile
 
 Both agents read this file. The drafter writes profiles by these rules, and the evaluator checks profiles against
-them. A person decided the rules, except those marked *(proposed)*. A script already checks the parts marked
-*(script)*, so do not judge those.
+them. A person decided the rules. A script already checks the parts marked *(script)*, so do not judge those.
 
 A profile says how a gap in one CSF 2.0 or AI RMF category leads to harm. It is the same for every client. One item is
 one category: its facts, its client sentence (`line`) and the exceptions of its subcategories. Scoring starts from the
@@ -64,8 +63,8 @@ What only some clients' answers make worse is an exposure rule, not a profile.
 - It changes only the facts that differ (`directness`, `harm`, `reach`, `impacts`), or adds impacts (`add_impacts`).
 - It always has a reason *(script: there is one)*, and the reason explains the fact that was changed.
 - Being close to the line is not enough: an exception is made only when the category's result is clearly wrong.
-- *(proposed)* The reason is shown to the client in the report, so it explains itself in plain words. "Like PR.AT-02"
-  explains nothing to a client. Name what is alike instead.
+- The reason is shown to the client in the report, so it explains itself in plain words, with no framework codes
+  *(script)*. "Like PR.AT-02" explains nothing to a client: say what a gap here does.
 
 **P8. The two frameworks agree.** The same kind of practice gets the same answer in CSF and AI RMF:
 - GOVERN is like CSF Govern: policy, roles, culture.

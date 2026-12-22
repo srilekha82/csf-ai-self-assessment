@@ -1,13 +1,14 @@
 # Harnesses
 
-Covers: `scripts/harness.py`, `scripts/rows_harness.py`, `data/harnesses/`, `.claude/commands/harness.md`,
-`.claude/commands/harness-eval.md`, `prompts/questionnaire_rows_*.md`, `data/evals/`
+Covers: `scripts/harness.py`, `scripts/rows_harness.py`, `scripts/profiles_harness.py`, `data/harnesses/`, `.claude/commands/harness.md`,
+`.claude/commands/harness-eval.md`, `prompts/questionnaire_rows_*.md`,
+`prompts/category_profiles_*.md`, `prompts/exposure_rules_rules.md`, `data/evals/`
 
 For the maintainer: the one process every agent harness follows, and the eval sets that measure the agents. A
 **harness** is an agent that drafts an item (a row, a question, a profile), a second agent that checks it, and a
-person who decides what still fails. Today the questionnaire rows run on it; the mapping, the AI and External AI
-questions and the dependency tree are moved onto it next, one at a time, then the category profiles and exposure
-rules join as new harnesses.
+person who decides what still fails. Today the questionnaire rows and the category profiles run on it (the profiles'
+eval set is still to be built); the exposure rules join next, then the mapping, the AI and External AI questions and
+the dependency tree are moved onto it, one at a time.
 
 ## When a harness is needed
 Use a harness when **all** of these hold:
@@ -86,6 +87,10 @@ flowchart LR
 - **Then the data checks.** When anything was stored, `next`'s `done` carries `then`: the harness's `after_store`
   commands (for the rows: the data checks, including `tests/check_picks.py`, which pins each typical client's rows,
   row kinds and the limit of 100 required items). `/harness` runs them and shows any failure; it never fixes one inline.
+- **Always review** (`always_review` in a harness's file): the agents never store anything. A draft that passes waits
+  for you too, and the evaluator's verdict is advice; one that passes and changes nothing is dropped. Only your pass
+  replaces what is stored, so a run needs no `--replace-human`. For items that set priorities (category profiles,
+  exposure rules).
 - **What still fails waits for you** in `review/<harness>.json` and the review sheet. It is never stored before you
   decide.
 
@@ -95,7 +100,8 @@ The same for every harness: one line per item waiting for you.
 | Item | Draft | Stored now | Status | Evaluator's reason | Decided by | Your decision | Your note |
 |---|---|---|---|---|---|---|---|
 
-Draft and Stored now are read-only text (the module's `show`): you do not edit the draft. Your decision:
+Draft and Stored now are read-only text (the module's `show`): you do not edit the draft. The reason column also says
+what the script sees the draft would change (the module's `flags`, never shown to the evaluator). Your decision:
 - **pass**: stored as decided by you; no agent overwrites it.
 - **redraft**: your note is the drafter's instruction; `/harness <h>` with `--redraft` redrafts it and the evaluator
   checks it again.
@@ -172,6 +178,27 @@ check 3, and a planted case). The client ticks the numbers of the bullets they d
 which subcategories are joined, and `tests/check_picks.py` (run after every store) pins each typical client's rows,
 row kinds and required items.
 
+## The category profiles harness
+One item is one CSF or AI RMF category (41): its impacts, directness, harm, reach, the line a client reads, and the
+exceptions of its subcategories ([Scoring](Scoring.md), Priority and target). Every change goes to you
+(`always_review`). Both agents read `prompts/category_profiles_rules.md` (P1–P9), written from the scoring redesign the
+person agreed (17–18 Dec 2026, PR 145) and approved by them as text on 22 Dec. Decided then: all 41 categories count as
+the person's decisions; DE.CM and RS.MI keep operations, which the design's table left out (it changes no priority);
+the subcategories close to the line stay as they are; no framework codes in the reasons a client reads.
+
+- **The drafter** gets NIST's text of the category and its subcategories, and the related categories of the other
+  framework (`related`), to stay consistent with them.
+- **The evaluator** also sees the result as clients get it: the highest priority the category can reach, and for four
+  typical clients the line as they read it and the priority. It never sees the stored item.
+- **The script** (`profiles_harness.profile_problems`, the ones the data checks run) refuses a value not allowed, harm
+  without `by_itself`, a placeholder of an impact not protected, an exception with no reason or that repeats its
+  category, and a framework code in client text (`text_problems`).
+- **A ceiling that moves** is said in the review sheet ("from High to Critical"). If you pass it, the ceiling data
+  check fails until its list (`tests/check_data.py` `CEILINGS`) is changed too, on purpose.
+
+The profiles come before the exposure rules: `priority.py` applies an exposure rule on top of a profile, only where it
+raises it, so a profile change can leave a rule with nothing to raise. No profile reads the exposure rules.
+
 ## Run it
 ```bash
 .venv/bin/python ./scripts/harness.py list
@@ -213,7 +240,8 @@ The pieces:
    folders (constants in `scripts/config.py`), eval set, its quick subset and gate.
 2. A module with the hooks: `all_ids`, `missing_ids`, `current` (the stored value and who decided it), `prepare` (the
    drafter's input), `validate` (the script's checks), `views` (what the evaluator sees beside the draft), `show` (the
-   review sheet's text), `store`, `eval_cases`; optionally `hints` (what its script suspects, for the evaluator) and
+   review sheet's text), `store`, `eval_cases`; optionally `hints` (what its script suspects, for the evaluator),
+   `flags` (what a draft would change, for the review sheet only) and
    `covers` (the kinds of item an item is, for the eval set's coverage).
 3. The rules file both agents read, with its must-fix list and worked examples, as the rules stand now (where they
    came from goes in the harness's section of this page); the drafter's and evaluator's prompts; the evaluator's

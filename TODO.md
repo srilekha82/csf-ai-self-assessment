@@ -15,22 +15,25 @@
 
 Before hand-over: 1–6, about 5–7 days. Nice to have: 7–9. Sharing: 10.
 
-## Notes for item 3 (next harnesses: design agreed, not built)
-Category profiles and exposure rules: two harnesses (their own file, prompts and eval set) in one PR, built after the
-rows harness test is settled.
+## Notes for item 3 (category profiles and exposure rules)
+Category profiles and exposure rules: two harnesses (their own file, prompts and eval set) in one PR, profiles first
+(the exposure rules are applied on top of them). *Done: both rules files, approved by the person; `always_review`; the
+category profiles harness (module, prompts, tests). Next: the person approves the 9 reasons reworded without framework
+codes, then the profiles' eval set, quick and full eval; then the exposure rules harness.*
 - **category_profiles**: one item per category, CSF or AI RMF (41), with its exceptions. The drafter gets the NIST text
   of the category and its subcategories (`csf2_core.json`, `ai_rmf_core.json`). The evaluator also sees the result as
   a client gets it: the category's highest possible priority and its priority for each typical client. Script checks:
   today's data check (allowed values, harm only for by_itself, placeholders only for protected impacts, a reason on
   every exception). Evaluator checks: impacts, directness, harm, reach, the line, exceptions, consistent across the two
-  frameworks. Planted: directness made more direct, reach raised, an impact added or dropped, a harm that does not
+  frameworks. Planted: directness made more direct, reach raised, an impact dropped (an added one is
+  too often defensible to be a fair case), a harm that does not
   fit, a line in jargon, a needed exception removed, an exception with a made-up reason.
 - **exposure_rules**: one item per entry (10). The drafter gets the intake options, the AI usage sheet's areas and
   columns, and the NIST text of the protections named. Script checks: today's data check. Evaluator checks: the
   condition matches the name, the right protections, raise or only explain, belongs here (always applies: category
-  profile), the reason, no overlap between entries. Planted: an unrelated protection, a reason-only effect turned into
+  profile), the reason, no repeats (a protection may be in several entries, each with its own reason). Planted: an unrelated protection, a reason-only effect turned into
   a raise, a condition value swapped, a vague reason, an effect copied from another entry.
-- Eval sets: every committed item as an accepted case, 3 planted cases of each kind, review decisions added as made.
+- Eval sets: accepted items chosen to cover every kind (14 of the 41 categories), 3 planted cases of each kind, review decisions added as made.
 
 Decided:
 1. **Every change goes to review** (`always_review` in the harness file): a passing draft is not stored by the agent;

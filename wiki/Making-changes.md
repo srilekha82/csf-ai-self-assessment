@@ -13,7 +13,7 @@ wording live in data files, not code; each file's own `description` says what it
 |---|---|---|
 | Which CSET question sets go to which sector; which questions are left out | `data/csf/bank_rules.json` | `/build-csf-bank`, then the data checks |
 | CSF question type per state, the fallback question, the ISO 27001 controls an SoA may list | `data/csf/scope_rules.json` | Nothing: the next client run uses it |
-| How a gap in a CSF or AI RMF category leads to harm (impacts, directness, harm, reach, the simple line); a subcategory exception | `data/csf/category_profiles.json`, `data/ai/category_profiles.json` | Rescore open runs (`/score`); the data checks (every category has a profile, every exception a reason) |
+| How a gap in a CSF or AI RMF category leads to harm (impacts, directness, harm, reach, the simple line); a subcategory exception | `data/csf/category_profiles.json`, `data/ai/category_profiles.json`, through `/harness category_profiles` ([Harnesses](Harnesses.md)) | Rescore open runs (`/score`); the data checks (every category has a profile, every exception a reason) |
 | An answer that raises or explains a protection's priority (exposure rules) | `data/common/exposure_rules.json` | Rescore open runs; the data checks |
 | The suggested team per CSF or AI RMF category, or the teams list | `data/common/suggested_teams.json` | Nothing (data check: every category has known teams) |
 | How the AI RMF and External AI sheets show the bank questions (core question per role, bullets, themes, joined rows, short threat names) | `data/ai/questionnaire_rows.json`; AI RMF rows through `/harness questionnaire_rows` ([Harnesses](Harnesses.md)) | The data checks: they fail until every bank question is a bullet's source or in `not_bullets` |

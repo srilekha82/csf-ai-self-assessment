@@ -16,7 +16,7 @@ Tools: Bash, Read, Agent. Working directory: repo root. Say little: the script s
 ## 1 — Start
 Which items: the ids the user names (`--ids ...`), else `--missing`. `--all` only if the user asks. Items a person
 decided are refused: leave them out, or add `--replace-human` only if the user agrees. After a review with redrafts:
-`--redraft`. To check what is stored, with no drafter (`--check`, all items or the ids named): only
+`--redraft`. A harness with `always_review` needs no `--replace-human`: every change waits for the user. To check what is stored, with no drafter (`--check`, all items or the ids named): only
 `--evaluator-model`; what fails waits in the review sheet as stored (pass or redraft), nothing stored changes.
 After the rules or checks change, `--recheck` (only `--evaluator-model`) judges again the undecided review lines
 judged under older checks; only their reasons change.

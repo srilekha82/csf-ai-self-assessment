@@ -40,11 +40,14 @@ module's views) → evaluator → the verdicts' checks (a verdict on every check
 the drafter revises only those items (turn 2) and the evaluator judges them → assemble (an item passes iff the last
 verdict fails nothing) → record: the passing items are stored through the module (decided_by agent), the others wait
 in review/<h>.json for you, and the review sheet is exported. An item a person decided is never overwritten unless the
-run was started with --replace-human. The record goes through audit.record_agent_output (one write-once record).
+run was started with --replace-human. A harness with `always_review` stores nothing by itself: a draft that passes waits
+for you too, with the evaluator's verdict as advice (one that passes and changes nothing is dropped), so its runs need
+no --replace-human. The record goes through audit.record_agent_output (one write-once record).
 Every agent step is split into parts of the harness's batch_size items, each part a separate agent with only its
 part's input (compact JSON); the script merges the parts. A harness with a rules file (prompts.rules) hands it to both
 agents with their input: the drafter writes by the same rules the evaluator checks against. A module with a `hints`
-hook adds, per item, what its script flagged but cannot decide (script_hints), for the evaluator to judge.
+hook adds, per item, what its script flagged but cannot decide (script_hints), for the evaluator to judge. A module
+with a `flags` hook adds lines to the review sheet that only you see (what a draft would change), never the evaluator.
 
 The files of one run, in work/<h>/<T>/: state.json, batch.json; per agent step (gen1, eval1, gen2, eval2) the parts'
 inputs <step>_in<k>.json and outputs <step>_<k>.json, the merged <step>.json, and <step>_<k>_problems.json with
@@ -102,6 +105,7 @@ class Harness:
         self.log_dir = self.build / config.HARNESS_LOG
         self.evals = config.EVALS / self.cfg["eval_set"]
         self.checks = list(self.cfg["checks"])
+        self.always_review = bool(self.cfg.get("always_review"))   # every change waits for a person, passed or not
         self.prompts = [self.cfg["prompts"][k] for k in ("rules", "drafter", "evaluator") if self.cfg["prompts"].get(k)]
         self.evaluator_prompts = [p for p in self.prompts if p != self.cfg["prompts"]["drafter"]]
 
@@ -190,7 +194,7 @@ def start(h: Harness, args) -> None:
     if unknown:
         ev.fail(f"[harness] ERROR: not items of {h.name}: {', '.join(unknown)}")
     human = [i for i in ids if h.module.current(i)[1] == "human"]
-    if human and not args.replace_human and not args.redraft:
+    if human and not args.replace_human and not args.redraft and not h.always_review:
         ev.fail(f"[harness] ERROR: decided by a person: {', '.join(human)}. Leave them out, or add --replace-human "
                 f"only when they agreed")
     if not ids:
@@ -425,30 +429,39 @@ def assemble(d: Path) -> Path:
     return dump(d / "record.json", record)
 
 
+def e_same(h: Harness, item: str, value) -> bool:
+    """True when a draft is what is stored now: nothing to decide."""
+    return audit.json_sha(value) == audit.json_sha(h.module.current(item)[0])
+
+
 def finish_build(h: Harness, d: Path, state: dict, record_path: Path) -> None:
-    batch = load(d / "batch.json")
+    batch, drafted = load(d / "batch.json"), load(record_path)
+    ok = [i for i, e in drafted.items() if e["status"] == "pass"]
+    stores = [] if h.always_review else ok
+    unchanged = [i for i in ok if e_same(h, i, drafted[i]["value"])] if h.always_review else []
 
     def validate(data):
         problems = [f"{i}: status must be pass or needs_human_review" for i, e in data.items()
                     if e.get("status") not in ("pass", "needs_human_review")]
         problems += h.module.validate(batch, {i: e["value"] for i, e in data.items()})
-        if not state["replace_human"]:
+        if not state["replace_human"] and not h.always_review:   # there, only your own pass replaces anything
             problems += [f"{i}: decided by a person" for i in data if h.module.current(i)[1] == "human"]
         return problems
 
     def store(data):
-        passed = {i: {"value": e["value"], "decided_by": "agent"} for i, e in data.items() if e["status"] == "pass"}
-        path = h.module.store(passed) if passed else Path(getattr(config, h.cfg["store"]))
+        passed = {i: {"value": e["value"], "decided_by": "agent"} for i, e in data.items() if i in stores}
+        path = h.module.store(passed) if passed else h.review_file
         pending = h.pending()
-        for i in passed:
+        for i in [*passed, *unchanged]:
             pending.pop(i, None)
         for i, e in data.items():
-            if e["status"] != "pass":
-                pending[i] = {"value": e["value"], "status": e["status"], "reasons": e["reasons"], "turns": e["turns"],
+            if i not in passed and i not in unchanged:
+                pending[i] = {"value": e["value"], "status": e["status"], "reasons": e.get("reasons", {}), "turns": e["turns"],
                               "notes": e.get("notes", {}), "decided_by": "agent", "recorded": date.today().isoformat(), "decision": None,
                               "note": None}
         h.save_pending(pending)
-        return path, f"{len(passed)} stored, {len(data) - len(passed)} waiting for your review"
+        return path, (f"{len(passed)} stored, {len(data) - len(passed) - len(unchanged)} waiting for your review"
+                      + (f", {len(unchanged)} unchanged" if unchanged else ""))
 
     with contextlib.redirect_stdout(sys.stderr):   # `next` prints only its JSON on stdout
         audit.record_agent_output(log_path=h.log, log_dir=h.log_dir, step=f"harness_{h.name}", args={"tag": d.name},
@@ -460,12 +473,12 @@ def finish_build(h: Harness, d: Path, state: dict, record_path: Path) -> None:
             export_sheet(h, force=True)
     data = load(record_path)
     n_notes = sum(len(e.get("notes", {})) for e in data.values())
-    summary = (f"{sum(e['status'] == 'pass' for e in data.values())} of {len(data)} items stored; "
+    summary = (f"{len(stores)} of {len(data)} items stored; "
+               + (f"{len(ok)} passed the evaluator, {len(unchanged)} of them unchanged; " if h.always_review else "") +
                f"{waiting} waiting for your review" + (f" in {rel(h.sheet)}" if waiting else "")
                + (f"; {n_notes} minor notes in the judgement record" if n_notes else ""))
     shutil.rmtree(d)   # temporary files: the judgement record keeps what was handed in
-    stored = any(e["status"] == "pass" for e in data.values())
-    emit({"step": "done", "summary": summary, **({"then": h.cfg.get("after_store", [])} if stored else {})})
+    emit({"step": "done", "summary": summary, **({"then": h.cfg.get("after_store", [])} if stores else {})})
 
 
 def next_check(h: Harness, d: Path, state: dict) -> None:
@@ -655,6 +668,23 @@ def quick_cases(h: Harness, cases: list) -> list:
     return sorted(picked, key=lambda c: c["id"])
 
 
+def pick_covering(kinds: dict, n: int) -> list[str]:
+    """n items ({item: the kinds it is, the module's covers}) that between them are every kind: first the item adding
+    most kinds not yet held, then items spread evenly over the rest. For a module's eval_cases."""
+    ids, picked, held = list(kinds), [], set()
+    n = min(n, len(ids))
+    while len(picked) < n:
+        best = max((i for i in ids if i not in picked), key=lambda i: len(set(kinds[i]) - held), default=None)
+        if best is None or not set(kinds[best]) - held:
+            break
+        picked.append(best)
+        held |= set(kinds[best])
+    rest = [i for i in ids if i not in picked]
+    need = n - len(picked)
+    picked += list(dict.fromkeys(rest[k * len(rest) // need] for k in range(need))) if need > 0 and rest else []
+    return picked
+
+
 def coverage(h: Harness, cases: list) -> list[str]:
     """What the eval set covers: the checks its planted cases test, and the kinds of item its accepted and human cases
     are (each case's `covers`, from the module). Lines naming a check no planted case tests."""
@@ -736,7 +766,9 @@ def export_sheet(h: Harness, force: bool = False) -> Path:
     for item, e in pending.items():
         if e.get("decision") == "redraft":
             continue   # waiting for the drafter, not for you
-        reasons = "\n".join(([TEXTS["rechecked_pass"]] if e["status"] == "pass" else [])
+        passes = TEXTS["rechecked_pass" if e.get("rechecked") else "always_review_pass"]
+        flags = h.module.flags(item, e["value"]) if hasattr(h.module, "flags") else []
+        reasons = "\n".join(([passes] if e["status"] == "pass" else []) + flags
                             + [TEXTS["reason"].format(check=c, name=h.cfg["checks"].get(c, ""), reason=r)
                              for c, r in e["reasons"].items()]
                             + [TEXTS["note"].format(check=c, name=h.cfg["checks"].get(c, ""), reason=r)

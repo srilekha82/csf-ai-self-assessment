@@ -1,8 +1,7 @@
 # The rules of an exposure rule
 
 Both agents read this file. The drafter writes exposure rules by these rules, and the evaluator checks them against
-them. A person decided the rules, except those marked *(proposed)*. A script already checks the parts marked
-*(script)*, so do not judge those.
+them. A person decided the rules. A script already checks the parts marked *(script)*, so do not judge those.
 
 An exposure rule says: when a client gave this answer, a gap in these protections does more harm, or matters for this
 reason. One item is one entry: a `name`, a condition (`when`) and its `effects`. Each effect names `protections` (CSF or
@@ -43,7 +42,7 @@ that is IP even for a client that only uses AI. No other entry may set `worst_ca
 **E6. The reason** is one plain sentence the client reads in the report.
 - It says what goes wrong with **this** AI usage and **these** protections. "AI increases risk" is not a reason.
 - It fits every protection it is given to, and it justifies the raise when there is one.
-- *(proposed)* No framework codes ("DE.CM-06") in it: say it in words.
+- No framework codes ("DE.CM-06") in it *(script)*: say it in words.
 
 **E7. Overlap is fine; repeats are not.** Entries cut across the same protections on purpose. The same protection may be
 in several entries when each gives its own reason. Two entries giving the same reason, in the same or other words, for
