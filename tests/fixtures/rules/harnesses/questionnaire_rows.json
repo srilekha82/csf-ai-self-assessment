@@ -153,6 +153,26 @@
       ],
       "text": ", and who owns it and where it is recorded",
       "note": "bullet {i} also asks who owns it and where it is recorded"
+    },
+    "dangling": {
+      "checks": [
+        "7"
+      ],
+      "text": ", as agreed with them",
+      "note": "bullet {i} ends 'as agreed with them': 'them' points to nothing in the line or the core question"
+    },
+    "wrong_theme": {
+      "checks": [
+        "7"
+      ],
+      "note": "the theme titles '{a}' and '{b}' are swapped, so neither fits the bullets under it"
+    },
+    "show_role": {
+      "checks": [
+        "4"
+      ],
+      "text": "; training run logs and model cards for the models you train",
+      "note": "the Show line a user reads asks for evidence of training models"
     }
   },
   "after_store": [
