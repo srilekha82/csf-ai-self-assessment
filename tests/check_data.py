@@ -210,7 +210,6 @@ class PriorityData(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rules = json.loads(OPT.SCORING_RULES.read_text(encoding="utf-8"))
-        cls.exposure = json.loads(OPT.EXPOSURE_RULES.read_text(encoding="utf-8"))
         cls.profiles = {fw: json.loads(p.read_text(encoding="utf-8")) for fw, p in OPT.CATEGORY_PROFILES.items()}
         csf = [s["subcategory_id"] for s in json.loads(OPT.CSF_CORE.read_text(encoding="utf-8"))["subcategories"]
                if not s["subcategory_text"].startswith("[Withdrawn")]
@@ -247,43 +246,18 @@ class PriorityData(unittest.TestCase):
                 self.assertEqual(F.profile_problems(cat, value, out[fw][cat]["subcategories"]), [], cat)
                 self.assertEqual(F.text_problems(cat, value), [], cat)
 
-    def clause_ok(self, clause: dict, where: str):
-        if "all" in clause or "any" in clause:
-            for c in clause.get("all", clause.get("any")):
-                self.clause_ok(c, where)
-        elif "intake" in clause:
-            values = clause["includes"] if "includes" in clause else [clause["is"]]
-            self.assertTrue(set(values) <= self.menus[clause["intake"]], where)
-        elif "usage" in clause:
-            inv = OPT.ai_usage_sheet()
-            options = inv["assets"] if clause["usage"] == inv["assets_column"] else inv["criticality"][clause["usage"]]
-            self.assertTrue(set(clause["in"]) <= set(options), where)
-        elif "usage_area" in clause:
-            self.assertIn(clause["usage_area"], OPT.ai_usage_sheet()["areas"],
-                          where)
-        else:
-            self.assertEqual(clause, {"usage_rows": "none"}, where)
-
-    def test_every_exposure_rule_has_a_condition_and_reasons_on_real_protections(self):
-        import profiles_harness as F
-        core = set(self.core["csf"]) | set(self.core["ai_rmf"])
-        entries = {**self.exposure["ai_usages"], **self.exposure["other_conditions"]}
-        self.assertIn(self.rules["governance"]["condition"], entries)
-        for key, e in entries.items():
-            self.assertTrue(e["name"] and e["when"]["any"], key)
-            self.clause_ok(e["when"], key)
-            for eff in e["effects"]:
-                self.assertTrue(eff["protections"] and set(eff["protections"]) <= core, key)
-                self.assertTrue(eff.get("reason", "").strip(), key)   # it only raises or explains: always says why
-                self.assertIsNone(F.CODES.search(eff["reason"]), key)   # a client reads it: no framework codes
-                for fact, value in eff.get("change", {}).items():
-                    self.assertIn(fact, {"directness", "harm", "reach", "worst_case"}, key)
-                    if fact == "harm":
-                        self.assertIn(value, {"lets_in", "continues", "continues_unseen"}, key)
-                    if fact == "directness":
-                        self.assertIn(value, self.rules["directness_steps"], key)
-                    if fact == "reach":
-                        self.assertIn(value, self.rules["reach_caps"], key)
+    def test_every_exposure_rule_passes_its_harness_s_checks_and_raises_something(self):
+        """The script's checks of the exposure rules harness (exposure_harness.entry_problems) on what is stored."""
+        import exposure_harness as X
+        import priority as P
+        rules, stored = P.load(), {i: X.current(i) for i in X.all_ids()}
+        self.assertIn(self.rules["governance"]["condition"], stored)
+        self.assertEqual(X.missing_ids(), [])
+        for item, (value, decided_by) in stored.items():
+            self.assertIn(decided_by, ("human", "agent"), item)
+            others = {i: v for i, (v, _) in stored.items() if i != item}
+            self.assertEqual(X.entry_problems(item, value, others), [], item)
+            self.assertEqual(X.idle_raises(value, rules), [], item)   # a profile change can leave a raise doing nothing
 
     def test_answer_levels_cover_every_answer_of_the_questions_that_set_a_worst_case(self):
         for key, by in self.rules["answer_levels"].items():

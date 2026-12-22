@@ -1,8 +1,9 @@
 {
-  "description": "Exposure rules (explained on the wiki's Scoring page): when an answer the client gave means that a missing or weak protection does more harm for this client than its category profile says, the rule raises that protection's priority (it counts the gap as closer to the harm, or the harm as reaching further); when the answer only shows why the protection matters to this client, the rule adds that reason without changing the priority. Exposure comes from what AI the client uses, not from the category, so there is one entry per AI usage (ai_usages), plus the conditions that are not AI usages (other_conditions). Each entry: name, the words in the reason; when, true when any of its clauses holds; effects, what it does to which protections. A clause is one of {intake, is} (a single-choice intake answer equals the value), {intake, includes} (a pick-all intake answer includes any of the values), {usage_area} (a row of the AI usage sheet has this area, an id of data/common/questionnaire_layout.json ai_usage.areas), {usage, in} (a row of the AI usage sheet has one of these values in that column), {usage_rows: \"none\"} (no AI usage row filled), or {all: [clauses]}. An effect: protections (CSF or AI RMF subcategories); change (directness, with harm when it becomes by_itself, or reach), set only where it raises the row, never past the client's worst case; the one exception is worst_case (ai_holds_ip): it sets the client's worst case for that impact on those protections only, because a knowledge graph, RAG index, model or model host gathers the client's data in one place; no change: reason only; reason, the line added to the detail of each protection whenever the entry holds, raised or not. Entries set values, so their order does not matter. The governance condition has no effects: data/common/scoring_rules.json governance uses it. Read by score.py. A data check fails if an entry has no when (a change that always applies belongs in the category profiles), names a protection not in the core, a value not in the intake or the AI usage sheet, or an effect without a reason. The scoring eval reports per entry how many rows it raised and how many it only explained.",
+  "description": "Exposure rules (explained on the wiki's Scoring page): when an answer the client gave means that a missing or weak protection does more harm for this client than its category profile says, the rule raises that protection's priority (it counts the gap as closer to the harm, or the harm as reaching further); when the answer only shows why the protection matters to this client, the rule adds that reason without changing the priority. Exposure comes from what AI the client uses, not from the category, so there is one entry per AI usage (ai_usages), plus the conditions that are not AI usages (other_conditions). Each entry: name, the words in the reason; when, true when any of its clauses holds; effects, what it does to which protections. A clause is one of {intake, is} (a single-choice intake answer equals the value), {intake, includes} (a pick-all intake answer includes any of the values), {usage_area} (a row of the AI usage sheet has this area, an id of data/common/questionnaire_layout.json ai_usage.areas), {usage, in} (a row of the AI usage sheet has one of these values in that column), {usage_rows: \"none\"} (no AI usage row filled), or {all: [clauses]}. An effect: protections (CSF or AI RMF subcategories); change (directness, with harm when it becomes by_itself, or reach), set only where it raises the row, never past the client's worst case; the one exception is worst_case (ai_holds_ip): it sets the client's worst case for that impact on those protections only, because a knowledge graph, RAG index, model or model host gathers the client's data in one place; no change: reason only; reason, the line added to the detail of each protection whenever the entry holds, raised or not. Entries set values, so their order does not matter. The governance condition has no effects: data/common/scoring_rules.json governance uses it. decided_by: who decided the entry (human, or agent), for its harness (wiki: Harnesses); scoring does not use it. Read by score.py. A data check fails if an entry has no when (a change that always applies belongs in the category profiles), names a protection not in the core, a value not in the intake or the AI usage sheet, or an effect without a reason. The scoring eval reports per entry how many rows it raised and how many it only explained.",
   "ai_usages": {
     "shadow_ai": {
       "name": "AI is used without approval",
+      "decided_by": "human",
       "when": {"any": [
         {"intake": "ai_in_use", "is": "unsure"},
         {"usage_area": "invisible_usage"},
@@ -17,6 +18,7 @@
     },
     "agents_mcp": {
       "name": "Your AI uses agents or MCP tools",
+      "decided_by": "human",
       "when": {"any": [
         {"intake": "ai_components", "includes": ["mcp_tools", "agent"]},
         {"usage": "Systems and assets impact", "in": ["Reads your systems or changes internal ones", "Changes customer-facing or production systems"]}
@@ -40,6 +42,7 @@
     },
     "rag": {
       "name": "Your AI reads your data to answer (RAG or a knowledge graph)",
+      "decided_by": "human",
       "when": {"any": [
         {"intake": "ai_components", "includes": ["source_data"]}
       ]},
@@ -52,6 +55,7 @@
     },
     "ai_holds_ip": {
       "name": "Your AI holds your data as IP (a knowledge graph, RAG index, model or model host)",
+      "decided_by": "human",
       "when": {"any": [
         {"intake": "ai_components", "includes": ["source_data", "hosting"]},
         {"intake": "role", "is": "producer"},
@@ -65,6 +69,7 @@
     },
     "vendor_ai": {
       "name": "Your data goes to an outside AI service",
+      "decided_by": "human",
       "when": {"any": [
         {"intake": "ai_usage", "includes": ["vendor_ai"]},
         {"usage_area": "vendor_ai"},
@@ -77,6 +82,7 @@
     },
     "model_hosting": {
       "name": "You host a model yourself",
+      "decided_by": "human",
       "when": {"any": [
         {"intake": "ai_components", "includes": ["hosting"]},
         {"usage": "Your IP and data assets it holds, and where they are kept", "in": ["Yes - in your cloud account", "Yes - on your own servers"]}
@@ -90,6 +96,7 @@
     },
     "own_model": {
       "name": "You build your own model",
+      "decided_by": "human",
       "when": {"any": [
         {"intake": "role", "is": "producer"},
         {"intake": "role", "is": "both"}
@@ -103,6 +110,7 @@
     },
     "base_model": {
       "name": "Your model is built on an existing model",
+      "decided_by": "human",
       "when": {"any": [
         {"intake": "built_on_existing_model", "is": true}
       ]},
@@ -117,6 +125,7 @@
   "other_conditions": {
     "regulated": {
       "name": "You hold regulated data, or are in finance or healthcare",
+      "decided_by": "human",
       "when": {"any": [
         {"intake": "data_sensitivity", "includes": ["regulated"]},
         {"intake": "sector", "is": "finance"},
@@ -129,6 +138,7 @@
     },
     "governance": {
       "name": "Governance rule",
+      "decided_by": "human",
       "when": {"any": [
         {"intake": "sector", "is": "finance"},
         {"intake": "sector", "is": "healthcare"},

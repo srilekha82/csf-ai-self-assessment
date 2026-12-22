@@ -382,35 +382,6 @@
       "id": "c68469e5ad8"
     },
     {
-      "item": "PR.AA",
-      "value": {
-        "impacts": [
-          "data",
-          "people",
-          "assets"
-        ],
-        "directness": "by_itself",
-        "harm": "lets_in",
-        "reach": "irreversible",
-        "line": "If access is not controlled and reviewed, a stolen account, a faked identity or an AI agent with too much access can reach {data} and your systems directly.",
-        "exceptions": {}
-      },
-      "expected": {
-        "verdict": "pass",
-        "checks": []
-      },
-      "source": "accepted",
-      "note": "as accepted",
-      "covers": [
-        "directness by_itself",
-        "function PR",
-        "harm lets_in",
-        "no exceptions",
-        "reach irreversible"
-      ],
-      "id": "c7385c37c7d"
-    },
-    {
       "item": "MANAGE 1",
       "value": {
         "impacts": [
@@ -468,6 +439,68 @@
         "reach outside"
       ],
       "id": "c9ceaeca24b"
+    },
+    {
+      "item": "PR.AA",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people",
+          "assets"
+        ],
+        "directness": "by_itself",
+        "harm": "lets_in",
+        "reach": "irreversible",
+        "line": "If access is not controlled and reviewed, a stolen account, a faked identity or an AI agent with too much access can reach {data} and your systems directly.",
+        "exceptions": {}
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "directness by_itself",
+        "function PR",
+        "harm lets_in",
+        "no exceptions",
+        "reach irreversible"
+      ],
+      "id": "c9fbd80d0d7"
+    },
+    {
+      "item": "PR.PS",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "assets"
+        ],
+        "directness": "with_another",
+        "reach": "outside",
+        "line": "If systems and software are not configured and patched, attackers' AI finds and exploits their known weaknesses faster than ever.",
+        "exceptions": {
+          "PR.PS-04": {
+            "reach": "inside",
+            "reason": "Logs are the organisation's own records; it is watching them, a separate control, that stops harm going on unseen"
+          }
+        }
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "directness with_another",
+        "exceptions",
+        "function PR",
+        "reach outside"
+      ],
+      "id": "ca30107a27c"
     },
     {
       "item": "MANAGE 3",
@@ -669,37 +702,6 @@
       "kind": "exception_removed",
       "note": "exception_removed: the exception for RC.RP-06 removed",
       "id": "cc7e91bbec5"
-    },
-    {
-      "item": "PR.PS",
-      "value": {
-        "impacts": [
-          "data",
-          "assets"
-        ],
-        "directness": "with_another",
-        "reach": "outside",
-        "line": "If systems and software are not configured and patched, attackers' AI finds and exploits their known weaknesses faster than ever.",
-        "exceptions": {
-          "PR.PS-04": {
-            "reach": "inside",
-            "reason": "Logs are the organisation's own records; it is watching them, a separate control, that stops harm going on unseen"
-          }
-        }
-      },
-      "expected": {
-        "verdict": "pass",
-        "checks": []
-      },
-      "source": "accepted",
-      "note": "as accepted",
-      "covers": [
-        "directness with_another",
-        "exceptions",
-        "function PR",
-        "reach outside"
-      ],
-      "id": "cc82b8e50ac"
     },
     {
       "item": "ID.RA",

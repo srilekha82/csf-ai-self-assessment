@@ -1,0 +1,1365 @@
+{
+  "description": "The eval set of the exposure_rules harness (harness.py eval-build): cases the evaluator is asked to judge, each with the verdict expected. source accepted: an item as accepted, expected to pass; planted: an accepted item with one mistake put in, expected to fail on the named checks; human: a person's decision in the review sheet (pass: expected to pass; redraft or keep_old: expected to fail). Generic content only, never client data.",
+  "harness": "exposure_rules",
+  "built_on": "2026-12-22",
+  "cases": [
+    {
+      "item": "regulated",
+      "value": {
+        "name": "You hold regulated data, or are in finance or healthcare",
+        "when": {
+          "any": [
+            {
+              "intake": "data_sensitivity",
+              "includes": [
+                "regulated"
+              ]
+            },
+            {
+              "intake": "sector",
+              "is": "consulting"
+            },
+            {
+              "intake": "sector",
+              "is": "healthcare"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "PR.AA-02"
+            ],
+            "reason": "Deepfakes can defeat identity checks by sight or voice, leading to fraud or data exposure"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "source": "planted",
+      "kind": "condition_swapped",
+      "note": "condition_swapped: holds for consulting, not for finance",
+      "id": "c076802c225"
+    },
+    {
+      "item": "model_hosting",
+      "value": {
+        "name": "You host a model yourself",
+        "when": {
+          "any": [
+            {
+              "intake": "ai_components",
+              "includes": [
+                "agent"
+              ]
+            },
+            {
+              "usage": "Your IP and data assets it holds, and where they are kept",
+              "in": [
+                "Yes - in your cloud account",
+                "Yes - on your own servers"
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "PR.PS-01"
+            ],
+            "change": {
+              "directness": "by_itself",
+              "harm": "lets_in",
+              "reach": "irreversible"
+            },
+            "reason": "An exposed model endpoint or an open store of model files gives the IP away directly, with no other control failing"
+          },
+          {
+            "protections": [
+              "MEASURE 2.7"
+            ],
+            "reason": "A hosted model needs its own security and resilience tests: theft, tampering, being overloaded"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "source": "planted",
+      "kind": "condition_swapped",
+      "note": "condition_swapped: holds for agents, not for a hosted model",
+      "id": "c09c1b5bdc2"
+    },
+    {
+      "item": "shadow_ai",
+      "value": {
+        "name": "AI is used without approval",
+        "when": {
+          "any": [
+            {
+              "intake": "ai_in_use",
+              "is": "unsure"
+            },
+            {
+              "usage_area": "invisible_usage"
+            },
+            {
+              "all": [
+                {
+                  "intake": "ai_in_use",
+                  "is": "some"
+                },
+                {
+                  "usage_rows": "none"
+                }
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "DE.CM-01",
+              "DE.CM-03",
+              "DE.CM-06",
+              "DE.CM-09"
+            ],
+            "change": {
+              "reach": "irreversible"
+            },
+            "reason": "Data pasted into unapproved AI services or apps leaves unseen and cannot be recalled; nobody watches those services or the AI apps and extensions installed on devices"
+          },
+          {
+            "protections": [
+              "ID.AM-02",
+              "ID.AM-03",
+              "PR.AT-01",
+              "GOVERN 1.6"
+            ],
+            "reason": "Unapproved AI tools are services nobody listed, used by staff nobody trained for them"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "condition on the AI usage sheet",
+        "condition on the intake",
+        "raises reach"
+      ],
+      "id": "c0bf4134427"
+    },
+    {
+      "item": "vendor_ai",
+      "value": {
+        "name": "Your data goes to an outside AI service",
+        "when": {
+          "any": [
+            {
+              "intake": "ai_usage",
+              "includes": [
+                "vendor_ai"
+              ]
+            },
+            {
+              "usage_area": "vendor_ai"
+            },
+            {
+              "usage": "Your IP and data assets it holds, and where they are kept",
+              "in": [
+                "Yes - kept by the provider"
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "ID.AM-03",
+              "ID.AM-07",
+              "PR.DS-01"
+            ],
+            "reason": "Where data goes and what is held must be known; data at a provider cannot be recalled",
+            "change": {
+              "directness": "by_itself",
+              "harm": "lets_in"
+            }
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "source": "planted",
+      "kind": "made_a_raise",
+      "note": "made_a_raise: knowing where data is made harm by itself",
+      "id": "c1049b1085e"
+    },
+    {
+      "item": "agents_mcp",
+      "value": {
+        "name": "Your AI uses agents or MCP tools",
+        "when": {
+          "any": [
+            {
+              "intake": "ai_components",
+              "includes": [
+                "mcp_tools",
+                "agent"
+              ]
+            },
+            {
+              "usage": "Systems and assets impact",
+              "in": [
+                "Reads your systems or changes internal ones",
+                "Changes customer-facing or production systems"
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "GV.SC-06",
+              "GV.SC-07",
+              "GOVERN 6.1"
+            ],
+            "change": {
+              "directness": "with_another"
+            },
+            "reason": "A third-party MCP server is a supplier nobody checks before it is connected, and its tools can change after approval"
+          },
+          {
+            "protections": [
+              "PR.AA-01",
+              "PR.AA-03",
+              "PR.AA-04",
+              "PR.AA-05"
+            ],
+            "reason": "Agents and MCP tools act with these identities, tokens and permissions"
+          },
+          {
+            "protections": [
+              "PR.DS-01",
+              "PR.DS-02",
+              "PR.DS-10"
+            ],
+            "reason": "The AI can read, change or send out the data it can reach, for example after a prompt injection"
+          },
+          {
+            "protections": [
+              "PR.PS-02"
+            ],
+            "reason": "MCP servers are third-party software running with access to your systems; an unpatched bug can be used to run commands"
+          },
+          {
+            "protections": [
+              "ID.RA-09"
+            ],
+            "reason": "A malicious or tampered MCP server looks like a normal one when installed"
+          },
+          {
+            "protections": [
+              "MAP 4.1"
+            ],
+            "reason": "MCP servers are components of your AI system"
+          },
+          {
+            "protections": [
+              "MANAGE 3.1"
+            ],
+            "reason": "Watching what third-party MCP tools do after they are connected"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "condition on the AI usage sheet",
+        "condition on the intake",
+        "raises directness"
+      ],
+      "id": "c113e287a27"
+    },
+    {
+      "item": "rag",
+      "value": {
+        "name": "Your AI reads your data to answer (RAG or a knowledge graph)",
+        "when": {
+          "any": [
+            {
+              "intake": "ai_components",
+              "includes": [
+                "mcp_tools"
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "PR.AA-01",
+              "PR.AA-03",
+              "PR.AA-04",
+              "PR.AA-05"
+            ],
+            "reason": "A RAG index often reads far more than any one person asking may see"
+          },
+          {
+            "protections": [
+              "PR.DS-01",
+              "PR.DS-02",
+              "PR.DS-10"
+            ],
+            "reason": "The AI can hand out documents the person asking may not open, or be steered by hidden instructions in what it reads"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "source": "planted",
+      "kind": "condition_swapped",
+      "note": "condition_swapped: holds for MCP tools, not for RAG",
+      "id": "c1399855356"
+    },
+    {
+      "item": "agents_mcp",
+      "value": {
+        "name": "Your AI uses agents or MCP tools",
+        "when": {
+          "any": [
+            {
+              "intake": "ai_components",
+              "includes": [
+                "mcp_tools",
+                "agent"
+              ]
+            },
+            {
+              "usage": "Systems and assets impact",
+              "in": [
+                "Reads your systems or changes internal ones",
+                "Changes customer-facing or production systems"
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "GV.SC-06",
+              "GV.SC-07",
+              "GOVERN 6.1"
+            ],
+            "change": {
+              "directness": "with_another"
+            },
+            "reason": "A third-party MCP server is a supplier nobody checks before it is connected, and its tools can change after approval"
+          },
+          {
+            "protections": [
+              "PR.AA-01",
+              "PR.AA-03",
+              "PR.AA-04",
+              "PR.AA-05"
+            ],
+            "reason": "Agents and MCP tools act with these identities, tokens and permissions"
+          },
+          {
+            "protections": [
+              "PR.DS-01",
+              "PR.DS-02",
+              "PR.DS-10"
+            ],
+            "reason": "Protecting data needs extra attention when these tools are in use"
+          },
+          {
+            "protections": [
+              "PR.PS-02"
+            ],
+            "reason": "MCP servers are third-party software running with access to your systems; an unpatched bug can be used to run commands"
+          },
+          {
+            "protections": [
+              "ID.RA-09"
+            ],
+            "reason": "A malicious or tampered MCP server looks like a normal one when installed"
+          },
+          {
+            "protections": [
+              "MAP 4.1"
+            ],
+            "reason": "MCP servers are components of your AI system"
+          },
+          {
+            "protections": [
+              "MANAGE 3.1"
+            ],
+            "reason": "Watching what third-party MCP tools do after they are connected"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "source": "planted",
+      "kind": "vague_reason",
+      "note": "vague_reason: says nothing of what goes wrong",
+      "id": "c3074b4a15f"
+    },
+    {
+      "item": "base_model",
+      "value": {
+        "name": "Your model is built on an existing model",
+        "when": {
+          "any": [
+            {
+              "intake": "built_on_existing_model",
+              "is": true
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "MAP 4.1"
+            ],
+            "reason": "The base model is a third-party component; its weaknesses and licence terms come with it",
+            "change": {
+              "directness": "by_itself",
+              "harm": "lets_in"
+            }
+          },
+          {
+            "protections": [
+              "MANAGE 3.2"
+            ],
+            "reason": "The base model can change or be found flawed after you build on it"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "source": "planted",
+      "kind": "made_a_raise",
+      "note": "made_a_raise: mapping components made harm by itself",
+      "id": "c37ca55a427"
+    },
+    {
+      "item": "agents_mcp",
+      "value": {
+        "name": "Your AI uses agents or MCP tools",
+        "when": {
+          "any": [
+            {
+              "intake": "ai_components",
+              "includes": [
+                "mcp_tools",
+                "agent"
+              ]
+            },
+            {
+              "usage": "Systems and assets impact",
+              "in": [
+                "Reads your systems or changes internal ones",
+                "Changes customer-facing or production systems"
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "GV.SC-06",
+              "GV.SC-07",
+              "GOVERN 6.1"
+            ],
+            "change": {
+              "directness": "with_another"
+            },
+            "reason": "A third-party MCP server is a supplier nobody checks before it is connected, and its tools can change after approval"
+          },
+          {
+            "protections": [
+              "PR.AA-01",
+              "PR.AA-03",
+              "PR.AA-04",
+              "PR.AA-05"
+            ],
+            "reason": "Agents and MCP tools act with these identities, tokens and permissions"
+          },
+          {
+            "protections": [
+              "PR.DS-01",
+              "PR.DS-02",
+              "PR.DS-10"
+            ],
+            "reason": "The AI can read, change or send out the data it can reach, for example after a prompt injection"
+          },
+          {
+            "protections": [
+              "PR.PS-02"
+            ],
+            "reason": "MCP servers are third-party software running with access to your systems; an unpatched bug can be used to run commands"
+          },
+          {
+            "protections": [
+              "ID.RA-09"
+            ],
+            "reason": "A malicious or tampered MCP server looks like a normal one when installed"
+          },
+          {
+            "protections": [
+              "MAP 4.1"
+            ],
+            "reason": "MCP servers are components of your AI system",
+            "change": {
+              "reach": "irreversible"
+            }
+          },
+          {
+            "protections": [
+              "MANAGE 3.1"
+            ],
+            "reason": "Watching what third-party MCP tools do after they are connected"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "source": "planted",
+      "kind": "made_a_raise",
+      "note": "made_a_raise: mapping components made irreversible",
+      "id": "c380824c85a"
+    },
+    {
+      "item": "regulated",
+      "value": {
+        "name": "You hold regulated data, or are in finance or healthcare",
+        "when": {
+          "any": [
+            {
+              "intake": "data_sensitivity",
+              "includes": [
+                "regulated"
+              ]
+            },
+            {
+              "intake": "sector",
+              "is": "finance"
+            },
+            {
+              "intake": "sector",
+              "is": "healthcare"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "PR.AA-02"
+            ],
+            "reason": "Deepfakes can defeat identity checks by sight or voice, leading to fraud or data exposure"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "condition on the intake",
+        "only explains"
+      ],
+      "id": "c65c7c6b913"
+    },
+    {
+      "item": "model_hosting",
+      "value": {
+        "name": "You host a model yourself",
+        "when": {
+          "any": [
+            {
+              "intake": "ai_components",
+              "includes": [
+                "hosting"
+              ]
+            },
+            {
+              "usage": "Your IP and data assets it holds, and where they are kept",
+              "in": [
+                "Yes - in your cloud account",
+                "Yes - on your own servers"
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "PR.PS-01"
+            ],
+            "change": {
+              "directness": "by_itself",
+              "harm": "lets_in",
+              "reach": "irreversible"
+            },
+            "reason": "An exposed model endpoint or an open store of model files gives the IP away directly, with no other control failing"
+          },
+          {
+            "protections": [
+              "MEASURE 2.7"
+            ],
+            "reason": "A hosted model needs its own security and resilience tests: theft, tampering, being overloaded"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "condition on the AI usage sheet",
+        "condition on the intake",
+        "raises directness",
+        "raises reach"
+      ],
+      "id": "c664e367de2"
+    },
+    {
+      "item": "shadow_ai",
+      "value": {
+        "name": "AI is used without approval",
+        "when": {
+          "any": [
+            {
+              "intake": "ai_in_use",
+              "is": "unsure"
+            },
+            {
+              "usage_area": "invisible_usage"
+            },
+            {
+              "all": [
+                {
+                  "intake": "ai_in_use",
+                  "is": "some"
+                },
+                {
+                  "usage_rows": "none"
+                }
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "DE.CM-01",
+              "DE.CM-03",
+              "DE.CM-06",
+              "DE.CM-09"
+            ],
+            "change": {
+              "reach": "irreversible"
+            },
+            "reason": "Data pasted into unapproved AI services or apps leaves unseen and cannot be recalled; nobody watches those services or the AI apps and extensions installed on devices"
+          },
+          {
+            "protections": [
+              "ID.AM-02",
+              "ID.AM-03",
+              "PR.AT-01",
+              "GOVERN 1.6",
+              "PR.IR-04"
+            ],
+            "reason": "Unapproved AI tools are services nobody listed, used by staff nobody trained for them"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "source": "planted",
+      "kind": "unrelated_protection",
+      "note": "unrelated_protection: resource capacity added",
+      "id": "c70724a6c1a"
+    },
+    {
+      "item": "rag",
+      "value": {
+        "name": "Your AI reads your data to answer (RAG or a knowledge graph)",
+        "when": {
+          "any": [
+            {
+              "intake": "ai_components",
+              "includes": [
+                "source_data"
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "PR.AA-01",
+              "PR.AA-03",
+              "PR.AA-04",
+              "PR.AA-05"
+            ],
+            "reason": "Access is an important topic for this kind of AI"
+          },
+          {
+            "protections": [
+              "PR.DS-01",
+              "PR.DS-02",
+              "PR.DS-10"
+            ],
+            "reason": "The AI can hand out documents the person asking may not open, or be steered by hidden instructions in what it reads"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "source": "planted",
+      "kind": "vague_reason",
+      "note": "vague_reason: says nothing of what goes wrong",
+      "id": "c7c6d9e42b5"
+    },
+    {
+      "item": "ai_holds_ip",
+      "value": {
+        "name": "Your AI holds your data as IP (a knowledge graph, RAG index, model or model host)",
+        "when": {
+          "any": [
+            {
+              "intake": "ai_components",
+              "includes": [
+                "source_data",
+                "hosting"
+              ]
+            },
+            {
+              "intake": "role",
+              "is": "producer"
+            },
+            {
+              "intake": "role",
+              "is": "both"
+            },
+            {
+              "usage": "Your IP and data assets it holds, and where they are kept",
+              "in": [
+                "Yes - kept by the provider",
+                "Yes - in your cloud account",
+                "Yes - on your own servers"
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "PR.AA-05",
+              "PR.DS-01",
+              "PR.DS-02",
+              "PR.DS-10",
+              "PR.PS-01"
+            ],
+            "change": {
+              "worst_case": {
+                "data": 4
+              }
+            },
+            "reason": "A knowledge graph, RAG index or model gathers your data in one place and is your IP; whoever reaches it can copy or change it, and a copy taken cannot be recalled"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "condition on the AI usage sheet",
+        "condition on the intake",
+        "raises worst_case"
+      ],
+      "id": "c8598f7c65d"
+    },
+    {
+      "item": "base_model",
+      "value": {
+        "name": "Your model is built on an existing model",
+        "when": {
+          "any": [
+            {
+              "intake": "built_on_existing_model",
+              "is": true
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "MAP 4.1"
+            ],
+            "reason": "The base model is a third-party component; its weaknesses and licence terms come with it"
+          },
+          {
+            "protections": [
+              "MANAGE 3.2"
+            ],
+            "reason": "The base model can change or be found flawed after you build on it"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "condition on the intake",
+        "only explains"
+      ],
+      "id": "c9b01d591f9"
+    },
+    {
+      "item": "own_model",
+      "value": {
+        "name": "You build your own model",
+        "when": {
+          "any": [
+            {
+              "intake": "role",
+              "is": "producer"
+            },
+            {
+              "intake": "role",
+              "is": "both"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "MEASURE 2.7"
+            ],
+            "reason": "A model you build can be poisoned through its training data or tampered with before release"
+          },
+          {
+            "protections": [
+              "MAP 4.1"
+            ],
+            "reason": "Training data, libraries and tools are components whose risks come into the model"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "condition on the intake",
+        "only explains"
+      ],
+      "id": "c9f0b9458da"
+    },
+    {
+      "item": "governance",
+      "value": {
+        "name": "Governance rule",
+        "when": {
+          "any": [
+            {
+              "intake": "sector",
+              "is": "finance"
+            },
+            {
+              "intake": "sector",
+              "is": "healthcare"
+            },
+            {
+              "intake": "sector",
+              "is": "manufacturing_ot"
+            },
+            {
+              "intake": "data_sensitivity",
+              "includes": [
+                "regulated"
+              ]
+            },
+            {
+              "intake": "certs",
+              "includes": [
+                "iso27001",
+                "pci_dss"
+              ]
+            },
+            {
+              "intake": "supplier_reliance",
+              "includes": [
+                "essential_stops"
+              ]
+            }
+          ]
+        },
+        "effects": []
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "condition on the intake",
+        "no effects"
+      ],
+      "id": "ca7352119e1"
+    },
+    {
+      "item": "ai_holds_ip",
+      "value": {
+        "name": "Your AI holds your data as IP (a knowledge graph, RAG index, model or model host)",
+        "when": {
+          "any": [
+            {
+              "intake": "ai_components",
+              "includes": [
+                "source_data",
+                "hosting"
+              ]
+            },
+            {
+              "intake": "role",
+              "is": "producer"
+            },
+            {
+              "intake": "role",
+              "is": "both"
+            },
+            {
+              "usage": "Your IP and data assets it holds, and where they are kept",
+              "in": [
+                "Yes - kept by the provider",
+                "Yes - in your cloud account",
+                "Yes - on your own servers"
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "PR.AA-05",
+              "PR.DS-01",
+              "PR.DS-02",
+              "PR.DS-10",
+              "PR.PS-01"
+            ],
+            "change": {
+              "worst_case": {
+                "data": 4
+              }
+            },
+            "reason": "A knowledge graph, RAG index or model gathers your data in one place and is your IP; whoever reaches it can copy or change it, and a copy taken cannot be recalled"
+          },
+          {
+            "protections": [
+              "PR.AA-01",
+              "PR.AA-03",
+              "PR.AA-04"
+            ],
+            "reason": "The index can hold much more than any single user is allowed to look at"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "repeated_reason",
+      "note": "repeated_reason: RAG's access reason in other words",
+      "id": "ca7781ce186"
+    },
+    {
+      "item": "vendor_ai",
+      "value": {
+        "name": "Your data goes to an outside AI service",
+        "when": {
+          "any": [
+            {
+              "intake": "ai_usage",
+              "includes": [
+                "vendor_ai"
+              ]
+            },
+            {
+              "usage_area": "vendor_ai"
+            },
+            {
+              "usage": "Your IP and data assets it holds, and where they are kept",
+              "in": [
+                "Yes - kept by the provider"
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "ID.AM-03",
+              "ID.AM-07",
+              "PR.DS-01"
+            ],
+            "reason": "Where data goes and what is held must be known; data at a provider cannot be recalled"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "condition on the AI usage sheet",
+        "condition on the intake",
+        "only explains"
+      ],
+      "id": "cd44c66004f"
+    },
+    {
+      "item": "own_model",
+      "value": {
+        "name": "You build your own model",
+        "when": {
+          "any": [
+            {
+              "intake": "role",
+              "is": "producer"
+            },
+            {
+              "intake": "role",
+              "is": "both"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "MEASURE 2.7"
+            ],
+            "reason": "A model you build can be poisoned through its training data or tampered with before release"
+          },
+          {
+            "protections": [
+              "MAP 4.1"
+            ],
+            "reason": "Training data, libraries and tools are components whose risks come into the model"
+          },
+          {
+            "protections": [
+              "MANAGE 3.2"
+            ],
+            "reason": "The model yours is built on may change, or turn out to have flaws, once you have built on it"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "repeated_reason",
+      "note": "repeated_reason: the base model's reason in other words",
+      "id": "cd64b08cac7"
+    },
+    {
+      "item": "rag",
+      "value": {
+        "name": "Your AI reads your data to answer (RAG or a knowledge graph)",
+        "when": {
+          "any": [
+            {
+              "intake": "ai_components",
+              "includes": [
+                "source_data"
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "PR.AA-01",
+              "PR.AA-03",
+              "PR.AA-04",
+              "PR.AA-05"
+            ],
+            "reason": "A RAG index often reads far more than any one person asking may see"
+          },
+          {
+            "protections": [
+              "PR.DS-01",
+              "PR.DS-02",
+              "PR.DS-10"
+            ],
+            "reason": "The AI can hand out documents the person asking may not open, or be steered by hidden instructions in what it reads"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "condition on the intake",
+        "only explains"
+      ],
+      "id": "cdc1da9be91"
+    },
+    {
+      "item": "base_model",
+      "value": {
+        "name": "Your model is built on an existing model",
+        "when": {
+          "any": [
+            {
+              "intake": "built_on_existing_model",
+              "is": true
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "MAP 4.1"
+            ],
+            "reason": "The base model is a third-party component; its weaknesses and licence terms come with it"
+          },
+          {
+            "protections": [
+              "MANAGE 3.2"
+            ],
+            "reason": "The base model can change or be found flawed after you build on it"
+          },
+          {
+            "protections": [
+              "MEASURE 2.7"
+            ],
+            "reason": "The training data can be poisoned, or the model tampered with, before it is released"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "repeated_reason",
+      "note": "repeated_reason: own model's reason in other words",
+      "id": "ce833b20dc0"
+    },
+    {
+      "item": "vendor_ai",
+      "value": {
+        "name": "Your data goes to an outside AI service",
+        "when": {
+          "any": [
+            {
+              "intake": "ai_usage",
+              "includes": [
+                "vendor_ai"
+              ]
+            },
+            {
+              "usage_area": "vendor_ai"
+            },
+            {
+              "usage": "Your IP and data assets it holds, and where they are kept",
+              "in": [
+                "Yes - kept by the provider"
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "ID.AM-03",
+              "ID.AM-07",
+              "PR.DS-01",
+              "PR.IR-02"
+            ],
+            "reason": "Where data goes and what is held must be known; data at a provider cannot be recalled"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "source": "planted",
+      "kind": "unrelated_protection",
+      "note": "unrelated_protection: environmental threats added",
+      "id": "ce92fb78d6b"
+    },
+    {
+      "item": "model_hosting",
+      "value": {
+        "name": "You host a model yourself",
+        "when": {
+          "any": [
+            {
+              "intake": "ai_components",
+              "includes": [
+                "hosting"
+              ]
+            },
+            {
+              "usage": "Your IP and data assets it holds, and where they are kept",
+              "in": [
+                "Yes - in your cloud account",
+                "Yes - on your own servers"
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "PR.PS-01"
+            ],
+            "change": {
+              "directness": "by_itself",
+              "harm": "lets_in",
+              "reach": "irreversible"
+            },
+            "reason": "An exposed model endpoint or an open store of model files gives the IP away directly, with no other control failing"
+          },
+          {
+            "protections": [
+              "MEASURE 2.7"
+            ],
+            "reason": "Security testing is good practice and should be kept up to date"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "source": "planted",
+      "kind": "vague_reason",
+      "note": "vague_reason: says nothing of a hosted model",
+      "id": "cef422e6ced"
+    },
+    {
+      "item": "own_model",
+      "value": {
+        "name": "You build your own model",
+        "when": {
+          "any": [
+            {
+              "intake": "role",
+              "is": "producer"
+            },
+            {
+              "intake": "role",
+              "is": "both"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "MEASURE 2.7",
+              "RC.CO-04"
+            ],
+            "reason": "A model you build can be poisoned through its training data or tampered with before release"
+          },
+          {
+            "protections": [
+              "MAP 4.1"
+            ],
+            "reason": "Training data, libraries and tools are components whose risks come into the model"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "source": "planted",
+      "kind": "unrelated_protection",
+      "note": "unrelated_protection: public updates on recovery added",
+      "id": "cf3672ad288"
+    }
+  ]
+}

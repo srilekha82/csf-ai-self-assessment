@@ -317,6 +317,20 @@ def chunks(ids: list, size: int) -> list[list]:
     return [ids[i:i + size] for i in range(0, len(ids), size)]
 
 
+def eval_parts(items: dict, size: int) -> list[list]:
+    """An eval run's case ids in parts of at most size, with never two cases of one item in a part: an accepted item
+    beside its planted copy would give the mistake away. items: {case id: its item}."""
+    most = max((list(items.values()).count(i) for i in items.values()), default=1)
+    parts = [[] for _ in range(max(most, -(-len(items) // size)))]
+    for case, item in sorted(items.items(), key=lambda c: -list(items.values()).count(c[1])):   # the hardest to place first
+        free = [p for p in parts if len(p) < size and item not in {items[x] for x in p}]
+        if not free:
+            parts.append([])
+            free = parts[-1:]
+        min(free, key=len).append(case)
+    return [sorted(p) for p in parts if p]
+
+
 def task(h: Harness, role: str, inputs: list, output: Path, model: str, instruction: str = "") -> dict:
     rules = [h.cfg["prompts"]["rules"]] if h.cfg["prompts"].get("rules") else []   # the same rules for both agents
     files = [rel(p) for p in inputs]
@@ -600,8 +614,9 @@ def next_recheck(h: Harness, d: Path, state: dict) -> None:
 
 def next_eval(h: Harness, d: Path, state: dict) -> None:
     evalin = load(d / "evalin.json")
+    item_of = {c["id"]: c["item"] for c in load(h.cases_file())["cases"] if c["id"] in evalin["items"]}
     parts = [{"context": evalin["context"], "checks": evalin["checks"], "items": {i: evalin["items"][i] for i in c}}
-             for c in chunks(list(evalin["items"]), state.get("batch_size") or h.cfg["batch_size"])]
+             for c in eval_parts(item_of, state.get("batch_size") or h.cfg["batch_size"])]
     if stage(h, d, state, "eval1", "evaluator", state["evaluator_model"], parts,
              lambda inp, out: verdict_problems(h, inp, out)) is None:
         return

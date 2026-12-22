@@ -117,8 +117,9 @@ HARNESS_LOG = "judgement_log"            # in a harness's build folder: the writ
 SCORING_RULES = _rules(COMMON / "scoring_rules.json")   # the numbers: worst case per answer, steps, caps, targets, lowering
 CATEGORY_PROFILES = {"csf": _rules(CSF / "category_profiles.json"),      # how a gap in each category leads to harm
                      "ai_rmf": _rules(AI / "category_profiles.json")}
-SCORING_BUILD = COMMON / "scoring_build"   # the category profiles harness: judgement_log/, review/, work/ (not committed)
+SCORING_BUILD = COMMON / "scoring_build"   # the category profiles and exposure rules harnesses: judgement_log/, review/, work/ (not committed)
 PROFILES_REVIEW_XLSX = COMMON / "authoring" / "review_category_profiles.xlsx"   # its review sheet (harness.py review)
+EXPOSURE_REVIEW_XLSX = COMMON / "authoring" / "review_exposure_rules.xlsx"   # the exposure rules harness's review sheet
 EXPOSURE_RULES = _rules(COMMON / "exposure_rules.json")   # answers that raise a protection's priority or explain it
 PROFILE_WORDING = _rules(COMMON / "profile_sheets.json")  # the profiles' column names and all their wording, reasons included
 REPORT_STYLE = _rules(COMMON / "report_style.json")     # colours, fills and fonts of the profiles and the report pages
