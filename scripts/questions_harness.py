@@ -15,7 +15,7 @@ roles, producer_flags, playbook_refs, rows (areas bank) or needs_areas (foundati
 
 Whether a practice is asked in another subcategory too needs the other questions, and all of them are too many to hand
 over: asked_elsewhere picks the ones nearest in words and area. Those are stored questions, so an eval case
-never goes to the evaluator beside a case of a subcategory it quotes (eval_apart): it would show what was changed there.
+never goes to the evaluator beside a case whose changed question it quotes (eval_apart): it would show what was changed there.
 """
 
 import copy
@@ -208,9 +208,11 @@ def views(batch: dict, draft: dict) -> dict:
             for i, v in draft.items()}
 
 
-def eval_apart(item: str, seen: dict) -> set[str]:
-    """The items whose stored questions this case shows: never in the same evaluator's input."""
-    return {q["subcategory"] for q in seen["asked_elsewhere"]}
+def eval_apart(seen: dict, item: str, value: dict) -> bool:
+    """Whether what one case shows (`seen`) gives another away: it quotes a question of that item which the other case's
+    draft changed or dropped. Such cases never go to the same evaluator."""
+    drafted = {q["question_text"] for q in value["questions"]}
+    return any(q["subcategory"] == item and q["question"] not in drafted for q in seen["asked_elsewhere"])
 
 
 def _row_bullets(item: str) -> dict[int, list[str]]:

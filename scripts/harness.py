@@ -323,9 +323,9 @@ def chunks(ids: list, size: int) -> list[list]:
 def eval_parts(items: dict, size: int, apart: dict | None = None) -> list[list]:
     """An eval run's case ids in parts of at most size, with never two cases of one item in a part: an accepted item
     beside its planted copy would give the mistake away. items: {case id: its item, or its module's eval_group}. apart:
-    {case id: the items it quotes as stored} (the module's eval_apart): no case of those in its part either."""
+    {case id: the cases its input would give away} (the module's eval_apart): none of those in its part either."""
     apart = apart or {}
-    clash = lambda a, b: (items[a] == items[b] or items[b] in apart.get(a, ()) or items[a] in apart.get(b, ()))  # noqa: E731
+    clash = lambda a, b: (items[a] == items[b] or b in apart.get(a, ()) or a in apart.get(b, ()))  # noqa: E731
     most = max((list(items.values()).count(i) for i in items.values()), default=1)
     parts = [[] for _ in range(max(most, -(-len(items) // size)))]
     for case, _ in sorted(items.items(), key=lambda c: -list(items.values()).count(c[1])):   # the hardest to place first
@@ -623,8 +623,9 @@ def next_eval(h: Harness, d: Path, state: dict) -> None:
     evalin = load(d / "evalin.json")
     group = getattr(h.module, "eval_group", lambda item: item)   # items that would give each other's mistakes away
     item_of = {c["id"]: group(c["item"]) for c in load(h.cases_file())["cases"] if c["id"] in evalin["items"]}
-    apart = {c: h.module.eval_apart(item_of[c], evalin["items"][c]["as_seen"]) for c in item_of} \
-        if hasattr(h.module, "eval_apart") else {}
+    given, raw = evalin["items"], {c["id"]: c["item"] for c in load(h.cases_file())["cases"]}
+    apart = {a: {b for b in item_of if h.module.eval_apart(given[a]["as_seen"], raw[b], given[b]["draft"])}
+             for a in item_of} if hasattr(h.module, "eval_apart") else {}
     parts = [{"context": evalin["context"], "checks": evalin["checks"], "items": {i: evalin["items"][i] for i in c}}
              for c in eval_parts(item_of, state.get("batch_size") or h.cfg["batch_size"], apart)]
     if stage(h, d, state, "eval1", "evaluator", state["evaluator_model"], parts,

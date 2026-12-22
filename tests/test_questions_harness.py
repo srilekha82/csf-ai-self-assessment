@@ -194,13 +194,17 @@ class QuestionsHarness(unittest.TestCase):
 
     def test_no_evaluator_sees_a_case_beside_one_that_quotes_it(self):
         items = {f"c{n}": s for n, s in enumerate(["A", "B", "C", "A", "D"])}
-        apart = {"c1": {"C"}, "c4": {"A"}}
+        apart = {"c1": {"c2"}, "c4": {"c0", "c3"}}
         parts = H.eval_parts(items, 4, apart)
         self.assertEqual(sorted(c for p in parts for c in p), sorted(items))
         for p in parts:
             for a in p:
-                self.assertFalse({items[b] for b in p if b != a} & (apart.get(a, set()) | {items[a]}), p)
-        self.assertEqual(X.eval_apart("A", {"asked_elsewhere": [{"subcategory": "C", "question": "x"}]}), {"C"})
+                self.assertFalse(set(p) & apart.get(a, set()), p)
+                self.assertNotIn(items[a], {items[b] for b in p if b != a})
+        seen = {"asked_elsewhere": [{"subcategory": "MAP 1.6", "question": self.value()["questions"][0]["question_text"]}]}
+        self.assertFalse(X.eval_apart(seen, "MAP 1.6", self.value()))   # as stored: it gives nothing away
+        self.assertTrue(X.eval_apart(seen, "MAP 1.6", {"questions": self.value()["questions"][1:]}))
+        self.assertFalse(X.eval_apart(seen, "GOVERN 1.1", {"questions": []}))
 
 
 if __name__ == "__main__":
