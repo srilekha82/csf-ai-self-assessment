@@ -317,7 +317,8 @@ The pieces:
    review sheet's text), `store`, `eval_cases`; optionally `hints` (what its script suspects, for the evaluator),
    `flags` (what a draft would change, for the review sheet only), `eval_group` and `eval_apart` (which eval cases no
    evaluator may get together) and
-   `covers` (the kinds of item an item is, for the eval set's coverage).
+   `covers` (the kinds of item an item is, for the eval set's coverage), `basis` (what an item is written from, as a
+   short code: `eval-build` drops a draft you sent back once that has changed, because it can't be judged fairly).
 3. The rules file both agents read, with its must-fix list and worked examples, as the rules stand now (where they
    came from goes in the harness's section of this page); the drafter's and evaluator's prompts; the evaluator's
    `## The checks` numbered as in its file.

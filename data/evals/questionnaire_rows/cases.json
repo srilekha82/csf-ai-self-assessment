@@ -1952,104 +1952,6 @@
       "id": "c34a39ee579"
     },
     {
-      "item": "GOVERN 5.1",
-      "value": {
-        "GOVERN 5.1": {
-          "bank": "foundation",
-          "question": {
-            "consumer": "Do you collect feedback on the AI you use from staff, users and people affected, and turn it into changes?",
-            "producer": "Do you collect feedback on the models you build from users, testers and people affected, and feed it into design and training?",
-            "both": "Do you collect feedback on the AI you use and build, and turn it into changes?"
-          },
-          "show": "Feedback log; user research or outside testing records",
-          "bullets": [
-            {
-              "text": "how feedback is collected from users, customers, affected people, outside testers or a bug bounty, and where it is recorded",
-              "from": [
-                1,
-                3
-              ],
-              "roles": [
-                "consumer",
-                "producer"
-              ]
-            },
-            {
-              "text": "how future users and affected people are involved in design and testing",
-              "from": [
-                4
-              ],
-              "roles": [
-                "producer"
-              ]
-            }
-          ],
-          "not_bullets": {
-            "2": {
-              "kind": "merge",
-              "note": "GOVERN 5.2 Q2: reviewing feedback and deciding changes."
-            },
-            "5": {
-              "kind": "merge",
-              "note": "GOVERN 5.2 Q4: feeding feedback into training and design."
-            }
-          }
-        },
-        "GOVERN 5.2": {
-          "bank": "foundation",
-          "joined_into": "GOVERN 5.1",
-          "bullets": [
-            {
-              "text": "how feedback from staff and others who work with the AI is gathered and reviewed",
-              "from": [
-                1
-              ],
-              "roles": [
-                "consumer"
-              ]
-            },
-            {
-              "text": "how it becomes changes in setup and use (instructions, settings, more human oversight, a request to the vendor)",
-              "from": [
-                2
-              ],
-              "roles": [
-                "consumer"
-              ]
-            },
-            {
-              "text": "how it feeds design and training (new test cases, data or design changes)",
-              "from": [
-                4
-              ],
-              "roles": [
-                "producer"
-              ]
-            }
-          ],
-          "not_bullets": {
-            "3": {
-              "kind": "merge",
-              "note": "GOVERN 5.1 bullet 1 (collecting feedback on the models you build): the same question."
-            }
-          }
-        }
-      },
-      "source": "human",
-      "covers": [
-        "bank foundation",
-        "core question per role",
-        "function GOVERN",
-        "joined row"
-      ],
-      "expected": {
-        "verdict": "fail",
-        "checks": []
-      },
-      "note": "redraft: Remove the 'where it is recorded' part: the Evidence column answers it (rule R3, check 9). Fix the other must-fix findings too.",
-      "id": "c357b77b7e2"
-    },
-    {
       "item": "MANAGE 3.1",
       "value": {
         "MANAGE 3.1": {
@@ -2258,7 +2160,8 @@
         "checks": []
       },
       "note": "redraft: Leave bank question 4 (staff using AI tools nobody approved) out as a bullet: put it in not_bullets as a merge into MAP 5.2 (asking staff which AI tools they use and the needs behind them), as the stored row does. Then a client with no AI gets no MAP 3.1 row, so remove question_shadow_ai and show_shadow_ai too. Keep the rest of the draft.",
-      "id": "c385c01ea2d"
+      "id": "c385c01ea2d",
+      "basis": "0bceda7e933e59e6"
     },
     {
       "item": "MAP 3.4",
@@ -3745,54 +3648,6 @@
       },
       "note": "pass",
       "id": "c5a37cf997e"
-    },
-    {
-      "item": "GOVERN 3.2",
-      "value": {
-        "GOVERN 3.2": {
-          "bank": "foundation",
-          "question": "Are the roles of the people who use, oversee or override AI written down, with the authority and time to do it?",
-          "show": "Role descriptions for AI oversight; log of problems in how people work with AI",
-          "bullets": [
-            {
-              "text": "how reviewers get the authority and time to override AI outputs",
-              "from": [
-                2
-              ],
-              "roles": [
-                "consumer"
-              ]
-            },
-            {
-              "text": "how problems such as over-reliance or confusing screens are captured and tracked",
-              "from": [
-                3
-              ],
-              "roles": [
-                "consumer",
-                "producer"
-              ]
-            }
-          ],
-          "not_bullets": {
-            "1": {
-              "kind": "drop",
-              "note": "Where roles are written down: GOVERN 2.1 and the 'Who does it' column cover it."
-            }
-          }
-        }
-      },
-      "source": "human",
-      "expected": {
-        "verdict": "fail",
-        "checks": []
-      },
-      "note": "redraft: Add back what the dropped bank question 1 asks: how people learn their roles, and changes to them.",
-      "id": "c5bc85a1717",
-      "covers": [
-        "bank foundation",
-        "function GOVERN"
-      ]
     },
     {
       "item": "GOVERN 1.7",
@@ -6327,82 +6182,6 @@
       "id": "cb393dbf734"
     },
     {
-      "item": "GOVERN 1.1",
-      "value": {
-        "GOVERN 1.1": {
-          "bank": "foundation",
-          "question": {
-            "consumer": "Do you keep track of the laws and regulations that apply to the AI you use?",
-            "producer": "Do you keep track of the laws and regulations that apply to the AI models you build, including their training data?",
-            "both": "Do you keep track of the laws and regulations that apply to the AI you use and the models you build?"
-          },
-          "show": "Register of AI legal requirements with its last review; training records",
-          "bullets": [
-            {
-              "text": "how you learn of new or changed rules (EU AI Act, data protection, sector rules)",
-              "from": [
-                1
-              ],
-              "roles": [
-                "consumer",
-                "producer"
-              ]
-            },
-            {
-              "text": "where the requirements are recorded, linked to the AI systems they affect, and how often it is reviewed",
-              "from": [
-                2
-              ],
-              "roles": [
-                "consumer",
-                "producer"
-              ]
-            },
-            {
-              "text": "how staff who choose, use or oversee AI are trained on them, and how often",
-              "from": [
-                3
-              ],
-              "roles": [
-                "consumer",
-                "producer"
-              ]
-            },
-            {
-              "text": "rules on personal or copyrighted training data",
-              "from": [
-                5
-              ],
-              "roles": [
-                "producer"
-              ]
-            },
-            {
-              "text": "the notices and safeguard documents you give its users",
-              "from": [
-                4
-              ],
-              "roles": [
-                "producer"
-              ]
-            }
-          ]
-        }
-      },
-      "source": "human",
-      "covers": [
-        "bank foundation",
-        "core question per role",
-        "function GOVERN"
-      ],
-      "expected": {
-        "verdict": "fail",
-        "checks": []
-      },
-      "note": "redraft: Remove the 'where it is recorded' part: the Evidence column answers it (rule R3, check 9). Fix the other must-fix findings too.",
-      "id": "cb4fb71782a"
-    },
-    {
       "item": "GOVERN 4.1",
       "value": {
         "GOVERN 4.1": {
@@ -7943,107 +7722,6 @@
       },
       "note": "pass",
       "id": "ce58e3440d9"
-    },
-    {
-      "item": "MAP 3.5",
-      "value": {
-        "MAP 3.5": {
-          "bank": "areas",
-          "question": "Have you decided which AI outputs and actions need a person to review or approve them?",
-          "show": "Human review rules; approval records",
-          "bullets": [
-            {
-              "text": "which AI outputs a person must sign off (e.g. HR, finance)",
-              "from": [
-                1
-              ]
-            },
-            {
-              "text": "how staff using AI output in decisions are trained to challenge it, and how often",
-              "from": [
-                2
-              ]
-            },
-            {
-              "text": "how it is identified before merge, and who must review it",
-              "from": [
-                3
-              ]
-            },
-            {
-              "text": "how high-impact answers are caught for review or handed to a person",
-              "from": [
-                4
-              ]
-            },
-            {
-              "text": "which actions on your systems or data need a person's approval",
-              "from": [
-                5
-              ]
-            },
-            {
-              "text": "actions the AI or agent takes on its own (writes, deletes, payments) that need approval first",
-              "from": [
-                6
-              ]
-            }
-          ],
-          "themes": [
-            {
-              "title": "Outputs a person must review",
-              "bullets": [
-                [
-                  "MAP 3.5",
-                  1
-                ],
-                [
-                  "MAP 3.5",
-                  3
-                ],
-                [
-                  "MAP 3.5",
-                  4
-                ]
-              ]
-            },
-            {
-              "title": "Actions that need approval first",
-              "bullets": [
-                [
-                  "MAP 3.5",
-                  5
-                ],
-                [
-                  "MAP 3.5",
-                  6
-                ]
-              ]
-            },
-            {
-              "title": "Staff trained to challenge AI output, and how often",
-              "bullets": [
-                [
-                  "MAP 3.5",
-                  2
-                ]
-              ]
-            }
-          ]
-        }
-      },
-      "source": "human",
-      "expected": {
-        "verdict": "fail",
-        "checks": []
-      },
-      "note": "redraft: Bullet 3: say it is code written by AI coding assistants, and do not use 'merge'.",
-      "id": "cfe30d888e8",
-      "covers": [
-        "bank areas",
-        "function MAP",
-        "themes"
-      ]
     }
   ]
 }

@@ -239,6 +239,15 @@ class HarnessRun(unittest.TestCase):
         batch = json.loads((config.AI_BUILD / "work" / "questionnaire_rows" / "t2" / "batch.json").read_text())
         self.assertEqual(batch["items"]["MAP 1.1"]["your_note"], "join themes 2 and 3")
 
+        # the sent-back draft stays in the eval set while its bank questions are the same, and goes when they change
+        def sent_back():
+            run("eval-build", "questionnaire_rows")
+            cases = json.loads((config.EVALS / "questionnaire_rows" / "cases.json").read_text(encoding="utf-8"))["cases"]
+            return [c["item"] for c in cases if c["source"] == "human"]
+        self.assertEqual(sent_back(), ["MAP 1.1"])
+        with mock.patch.object(R, "basis", lambda item, value: "another bank"):
+            self.assertEqual(sent_back(), [])
+
     def test_a_part_still_wrong_after_its_attempts_stops_the_run(self):
         run("start", "questionnaire_rows", "--tag", "t", "--ids", "MAP 1.1", "--drafter-model", "d",
             "--evaluator-model", "e", "--replace-human")

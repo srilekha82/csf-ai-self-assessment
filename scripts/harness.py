@@ -767,6 +767,13 @@ def eval_build(h: Harness) -> None:
     stale = [c for c in kept if c["expected"]["verdict"] == "pass"
              and audit.json_sha(c["value"]) != audit.json_sha(h.module.current(c["item"])[0])]
     kept = [c for c in kept if c not in stale]
+    # a draft you sent back is judged against what it was written from (the module's `basis`): when that has changed
+    # since, or was never noted, the case can no longer be judged and is dropped
+    old_basis = []
+    if hasattr(h.module, "basis"):
+        old_basis = [c for c in kept if c["expected"]["verdict"] == "fail"
+                     and c.get("basis") != h.module.basis(c["item"], c["value"])]
+        kept = [c for c in kept if c not in old_basis]
     if hasattr(h.module, "covers"):
         for c in kept:
             c["covers"] = h.module.covers(c["item"], c["value"])
@@ -788,6 +795,9 @@ def eval_build(h: Harness) -> None:
     if stale:
         print(f"[harness]   dropped your passes on items changed since (a later decision wins): "
               f"{', '.join(c['item'] for c in stale)}")
+    if old_basis:
+        print(f"[harness]   dropped drafts you sent back, written from questions that have changed since: "
+              f"{', '.join(c['item'] for c in old_basis)}")
     for line in coverage(h, eval_pool(h, cases, False)):
         print(f"[harness]   {line}")
 
@@ -895,6 +905,7 @@ def import_sheet(h: Harness) -> None:
             p = pending[i]
             new_cases.append({"item": i, "value": p["value"], "source": "human",
                               **({"covers": h.module.covers(i, p["value"])} if hasattr(h.module, "covers") else {}),
+                              **({"basis": h.module.basis(i, p["value"])} if hasattr(h.module, "basis") else {}),
                               "expected": {"verdict": "pass" if e["decision"] == "pass" else "fail", "checks": []},
                               "note": f"{e['decision']}: {e['note']}" if e["note"] else e["decision"]})
             if e["decision"] == "redraft":
