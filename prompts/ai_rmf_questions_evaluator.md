@@ -38,8 +38,9 @@ words about building AI are not in a user's question. You judge only meaning.
 
 **Before you judge check 5, write `asked`:** the **one main practice** of each row's `why` (areas bank), or of the outcome for
 users and for builders (foundation bank), with the numbers of the questions on it, or `"gap"`. Give a number only when you
-can point to the words. A gap is a fail. So is a question that asks only a smaller point of a `why`, or a second question
-on a row that is not the exception A16 allows: say why the row does not need it. Smaller points nobody asks are left out
+can point to the words. A gap is a fail. In the areas bank, so is a question that asks only a smaller point of a `why`, or
+a second question on a row that is not the exception A16 allows: say why the row does not need it. In the foundation bank
+up to three questions per kind of client are fine when the outcome or a suggested action supports them. Smaller points nobody asks are left out
 on purpose: do not report them, not even as minor.
 
 For each check, give `pass`, `fail` or `n/a` (only when it cannot apply). A fail has a `reason` that names the question
@@ -52,7 +53,7 @@ number, **quotes the words** and says what a client would misread, or what would
 Where the line is, for the checks that need most judgement:
 - **Check 2:** must fix when two practices done by different people or at different times are in one question. Two verbs
   for one job ("found and removed") are not.
-- **Check 5:** a second question on a row stands only when leaving it out would hide a serious gap. If a client could do
+- **Check 5** (areas bank): a second question on a row stands only when leaving it out would hide a serious gap. If a client could do
   without the question, it fails.
 - **Check 6:** must fix when a client would give the same answer twice. The same topic at another step (chosen, tested,
   applied) is not a repeat.

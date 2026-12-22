@@ -132,7 +132,7 @@ def prepare(ids: list[str]) -> dict:
     labels, areas = load_json(AI_AREA_LABELS)["labels"], load_json(AI_AREAS)["ai_areas"]
     items = {}
     for i in ids:
-        sub, value = inp["subs"][i], current(i)[0]
+        sub, (value, by) = inp["subs"][i], current(i)
         rows = [{"row_id": r, "area": v["area"], "roles": v["roles"], "why": v["sig"][0],
                  **({"also_covers": v["also_covers"]} if v["also_covers"] else {})}
                 for r, v in ctx["rows"].get(i, {}).items()] if where[i] == "areas" else []
@@ -141,7 +141,7 @@ def prepare(ids: list[str]) -> dict:
                     **({"rows": rows} if rows else {}),
                     **({"inventory_sheet": QUESTIONNAIRE_LAYOUT["sheets"]["ai_usage"]}
                        if i == load_json(AI_USAGE_RULES)["subcategory"] else {}),
-                    "stored": value,
+                    "stored": value, "stored_by": by,
                     "asked_elsewhere": asked_elsewhere(
                         i, about + (value or {"questions": []})["questions"], {}, stored)}
     return {"context": {

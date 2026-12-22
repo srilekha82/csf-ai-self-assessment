@@ -13,6 +13,7 @@ file the step names and this file. Do not read other data files, PDFs or the eva
   - `inventory_sheet` (only the AI inventory): the sheet's name.
   - `stored`: the questions as they are now, or null. **Keep what still fits the rules, word for word and in its place;**
     change only what they require. Put new questions at the end.
+  - `stored_by`: who decided the stored questions, `human` or `agent`.
   - `asked_elsewhere`: the nearest questions of other subcategories. Do not ask the same practice again.
 - `your_note` and `previous_draft`, only when a person sent a draft back: do what the note says, starting from that
   draft. The note wins over the rules; the format still holds.
@@ -21,11 +22,12 @@ When the input has `"revise": true`, each item also carries `turn1_draft` (your 
 (the checks the evaluator failed, with why): fix each failure and keep what passed.
 
 ## Steps, per item
-1. Name the **main practice** of each `why` (areas bank) or of the outcome (foundation bank): one each (A4, A16). Note where a
-   second one matters just as much; that is rare.
+1. Areas bank: name the **main practice** of each `why`, one each; a second that matters just as much is rare. Foundation
+   bank: name the practices the outcome holds, up to three for each kind of client (A4, A16).
 2. Go through `stored`, question by question: does a practice still ask for it? Then take out who and where (A2), split two
    asks (A3), and check its readers (A8 to A11).
-   Remove a question that asks only a smaller point.
+   Areas bank: remove a question that asks only a smaller point. Foundation bank: where `stored_by` is `human`, a person
+   wrote or decided these questions, so keep each one's practice while there is room.
 3. Write a question for each main practice nobody asks yet. In the areas bank, first see which rows ask the same practice,
    and share one question between them (A6).
 4. Compare the questions with each other and with `asked_elsewhere` (A7).

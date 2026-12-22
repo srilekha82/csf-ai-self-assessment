@@ -3,7 +3,8 @@
   "subcategories": {
     "MAP 1.1": {
       "status": "pass",
-      "turns": 2,
+      "decided_by": "agent",
+      "recorded_on": "2026-12-22",
       "rows_sha": "f47a4e6e9d182989",
       "rows": {
         "internal_process|MAP 1.1": {
@@ -30,10 +31,7 @@
       },
       "questions": [
         {
-          "question_text": "For your highest-criticality AI systems, how do you record what the AI does in each internal decision or workflow it feeds, for example whether it scores, classifies or recommends, and whose decisions it affects? Who keeps this record current?",
-          "rows": [
-            "internal_process|MAP 1.1"
-          ],
+          "question_text": "For your highest-criticality AI systems, how do you record what the AI does in each internal decision or workflow it feeds, for example its purpose, whether it scores, classifies or recommends, and the people those decisions affect?",
           "roles": [
             "consumer",
             "producer"
@@ -43,13 +41,13 @@
             "MAP 1.1 — suggested action 4",
             "MAP 1.1 — suggested action 11",
             "MAP 1.1 — suggested action 16"
+          ],
+          "rows": [
+            "internal_process|MAP 1.1"
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how do you document the purpose of AI that answers customers directly, for example the customers it serves, their expectations and the consumer laws that apply to its answers? Who owns this description?",
-          "rows": [
-            "customer_facing|MAP 1.1"
-          ],
+          "question_text": "For your highest-criticality AI systems, how do you document the purpose of AI that answers customers directly, for example the customers it serves, their expectations and the consumer laws that apply to its answers?",
           "roles": [
             "consumer",
             "producer"
@@ -61,13 +59,13 @@
             "MAP 1.1 — suggested action 8",
             "MAP 1.1 — suggested action 9",
             "MAP 1.1 — suggested action 10"
+          ],
+          "rows": [
+            "customer_facing|MAP 1.1"
           ]
         },
         {
-          "question_text": "For the vendor products you use, how do you record what each AI feature you have switched on is for, for example the business purpose it serves and the data and processes it acts on? Who owns each feature?",
-          "rows": [
-            "vendor_ai|MAP 1.1"
-          ],
+          "question_text": "For the vendor products you use, how do you record what each AI feature you have switched on is for, for example the business purpose it serves and the data and processes it acts on?",
           "roles": [
             "consumer",
             "producer"
@@ -76,13 +74,13 @@
           "playbook_refs": [
             "MAP 1.1 — suggested action 4",
             "MAP 1.1 — suggested action 8"
+          ],
+          "rows": [
+            "vendor_ai|MAP 1.1"
           ]
         },
         {
-          "question_text": "Before you start building or tuning a model, how do you define what it is for, for example its intended uses, its users and the settings it will be released into? Who approves this?",
-          "rows": [
-            "model_building|MAP 1.1"
-          ],
+          "question_text": "Before you start building or tuning a model, how do you define what it is for, for example its intended uses, its users and the settings it will be released into?",
           "roles": [
             "producer"
           ],
@@ -91,13 +89,13 @@
             "MAP 1.1 — suggested action 4",
             "MAP 1.1 — suggested action 8",
             "MAP 1.1 — suggested action 9"
+          ],
+          "rows": [
+            "model_building|MAP 1.1"
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how do you define what a correct answer from the AI looks like for its intended use, for example the expected answers to typical questions? Who sets this?",
-          "rows": [
-            "output|MAP 1.1"
-          ],
+          "question_text": "For your highest-criticality AI systems, how do you define what a correct answer from the AI looks like for its intended use, for example the expected answers to typical questions?",
           "roles": [
             "consumer",
             "producer"
@@ -106,13 +104,13 @@
           "playbook_refs": [
             "MAP 1.1 — suggested action 4",
             "MAP 1.1 — suggested action 9"
+          ],
+          "rows": [
+            "output|MAP 1.1"
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how do you define each AI agent's intended task and how much it may do on its own, for example the processes it acts in? Who is recorded as its business owner?",
-          "rows": [
-            "agent|MAP 1.1"
-          ],
+          "question_text": "For your highest-criticality AI systems, how do you document what each AI agent is meant to do, for example its task, the processes it acts in and how much it may do on its own?",
           "roles": [
             "consumer",
             "producer"
@@ -122,13 +120,13 @@
             "MAP 1.1 — suggested action 4",
             "MAP 1.1 — suggested action 16",
             "MAP 1.1 — suggested action 17"
+          ],
+          "rows": [
+            "agent|MAP 1.1"
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how do you record the setting the model you host is deployed in, for example the country it runs in, the data residency laws that apply there and the products that call it? Who keeps this record current?",
-          "rows": [
-            "hosting|MAP 1.1"
-          ],
+          "question_text": "For your highest-criticality AI systems, how do you record the setting the model you host is deployed in, for example the country it runs in, the data residency laws that apply there and the products that call it?",
           "roles": [
             "consumer",
             "producer"
@@ -137,13 +135,17 @@
           "playbook_refs": [
             "MAP 1.1 — suggested action 1",
             "MAP 1.1 — suggested action 13"
+          ],
+          "rows": [
+            "hosting|MAP 1.1"
           ]
         }
       ]
     },
     "MAP 1.2": {
       "status": "pass",
-      "turns": 2,
+      "decided_by": "agent",
+      "recorded_on": "2026-12-22",
       "rows_sha": "fa23d470593d0ee5",
       "rows": {
         "model_building|MAP 1.2": {
@@ -152,23 +154,25 @@
       },
       "questions": [
         {
-          "question_text": "For the models behind your most critical AI systems, how do you make sure the people who build and tune the model bring a range of backgrounds, skills, domain and user experience (for example demographic diversity) to spot bias and misuse? Where is who took part recorded?",
-          "rows": [
-            "model_building|MAP 1.2"
-          ],
+          "question_text": "For the models behind your most critical AI systems, how do the people who build and tune each model draw on different skills, domain knowledge, user experience and backgrounds to spot bias and misuse in what it is built for, for example in a workshop on its intended use with the participants recorded?",
           "roles": [
             "producer"
           ],
           "producer_flags": [],
           "playbook_refs": [
-            "MAP 1.2 — suggested action 1"
+            "MAP 1.2 — suggested action 1",
+            "MAP 1.2 — suggested action 2"
+          ],
+          "rows": [
+            "model_building|MAP 1.2"
           ]
         }
       ]
     },
     "MAP 1.4": {
       "status": "pass",
-      "turns": 1,
+      "decided_by": "agent",
+      "recorded_on": "2026-12-22",
       "rows_sha": "8e8dc7d83526a1a0",
       "rows": {
         "hosting|MAP 1.4": {
@@ -178,9 +182,6 @@
       "questions": [
         {
           "question_text": "For your highest-criticality AI systems, how is the business case for hosting the model on your own infrastructure rather than using a provider's API reviewed, for example against GPU spend? How often?",
-          "rows": [
-            "hosting|MAP 1.4"
-          ],
           "roles": [
             "consumer",
             "producer"
@@ -189,13 +190,17 @@
           "playbook_refs": [
             "MAP 1.4 — suggested action 1",
             "MAP 1.4 — suggested action 3"
+          ],
+          "rows": [
+            "hosting|MAP 1.4"
           ]
         }
       ]
     },
     "MAP 1.6": {
       "status": "pass",
-      "turns": 2,
+      "decided_by": "agent",
+      "recorded_on": "2026-12-22",
       "rows_sha": "cfc5c0e85e7072da",
       "rows": {
         "internal_process|MAP 1.6": {
@@ -231,177 +236,148 @@
       },
       "questions": [
         {
-          "question_text": "For your highest-criticality AI systems, how do you gather requirements from process owners and staff before putting AI into an internal workflow, for example the accuracy needed, review points and a manual fallback? Who signs them off?",
+          "question_text": "For your highest-criticality AI systems, how are requirements agreed with the business and the people who will use the AI before it is put into use, for example what it may do on its own and when it must hand over to a person?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
           "playbook_refs": [
             "MAP 1.6 — suggested action 1",
+            "MAP 1.6 — suggested action 2",
             "MAP 1.6 — suggested action 5",
             "MAP 1.6 — suggested action 7"
           ],
+          "rows": [
+            "internal_process|MAP 1.6",
+            "customer_facing|MAP 1.6",
+            "agent|MAP 1.6"
+          ]
+        },
+        {
+          "question_text": "How are your requirements for a supplier's AI set before onboarding and written into the contract, for example no training on or keeping of your data, notice before its AI features change, or limits on what its agents may do with the access given?",
           "roles": [
             "consumer",
             "producer"
           ],
           "producer_flags": [],
-          "rows": [
-            "internal_process|MAP 1.6"
-          ]
-        },
-        {
-          "question_text": "For your highest-criticality AI systems, how are requirements for AI that answers customers gathered from customers and the business before it is designed or launched, for example telling customers they deal with AI or handing them to a person? Who signs them off?",
-          "playbook_refs": [
-            "MAP 1.6 — suggested action 1",
-            "MAP 1.6 — suggested action 4",
-            "MAP 1.6 — suggested action 7"
-          ],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
-          "rows": [
-            "customer_facing|MAP 1.6"
-          ]
-        },
-        {
-          "question_text": "How do you set your requirements for a supplier's AI before onboarding, for example no training on or keeping of your data, notice before its AI features change, or limits on what its agents may do with the access given? Who makes sure they are written into the contract?",
           "playbook_refs": [
             "MAP 1.6 — suggested action 1",
             "MAP 1.6 — suggested action 6"
           ],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "rows": [
             "vendor_ai|MAP 1.6"
           ]
         },
         {
-          "question_text": "When you build or tune a model, how do security, privacy and safety requirements shape your choices from base model selection to release? Who sets these requirements?",
-          "playbook_refs": [
-            "MAP 1.6 — suggested action 1",
-            "MAP 1.6 — suggested action 6"
-          ],
+          "question_text": "When you build or tune a model, how do security, privacy and safety requirements shape your choices from base model selection to release?",
           "roles": [
             "producer"
           ],
           "producer_flags": [],
+          "playbook_refs": [
+            "MAP 1.6 — suggested action 1",
+            "MAP 1.6 — suggested action 6"
+          ],
           "rows": [
             "model_building|MAP 1.6"
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how are the rules for what may be sent to the AI model agreed, for example privacy, no retention or training on prompts by the provider, and data residency? Who is involved in setting them?",
-          "playbook_refs": [
-            "MAP 1.6 — suggested action 1",
-            "MAP 1.6 — suggested action 2"
-          ],
+          "question_text": "For your highest-criticality AI systems, how are the rules for what may be sent to the AI model agreed, for example privacy, no retention or training on prompts by the provider, and data residency?",
           "roles": [
             "consumer",
             "producer"
           ],
           "producer_flags": [],
+          "playbook_refs": [
+            "MAP 1.6 — suggested action 1",
+            "MAP 1.6 — suggested action 2"
+          ],
           "rows": [
             "input|MAP 1.6"
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how are the accuracy, consistency and fairness levels the AI's answers must meet set with the people who rely on them? Who agrees these levels?",
-          "playbook_refs": [
-            "MAP 1.6 — suggested action 1",
-            "MAP 1.6 — suggested action 2",
-            "MAP 1.6 — suggested action 5"
-          ],
+          "question_text": "For your highest-criticality AI systems, how are the accuracy, consistency and fairness levels the AI's answers must meet set with the people who rely on them?",
           "roles": [
             "consumer",
             "producer"
           ],
           "producer_flags": [],
+          "playbook_refs": [
+            "MAP 1.6 — suggested action 1",
+            "MAP 1.6 — suggested action 2",
+            "MAP 1.6 — suggested action 5"
+          ],
           "rows": [
             "output|MAP 1.6"
           ]
         },
         {
-          "question_text": "For the models behind your most critical AI systems, how do you decide which parts of the model must stay confidential or unaltered, for example its weights, system prompts or configurations? Who makes this decision?",
-          "playbook_refs": [
-            "MAP 1.6 — suggested action 1",
-            "MAP 1.6 — suggested action 6"
-          ],
+          "question_text": "For the models behind your most critical AI systems, how do you decide which parts of the model must stay confidential or unaltered, for example its weights, system prompts or configurations?",
           "roles": [
             "producer"
           ],
           "producer_flags": [],
+          "playbook_refs": [
+            "MAP 1.6 — suggested action 1",
+            "MAP 1.6 — suggested action 6"
+          ],
           "rows": [
             "model|MAP 1.6"
           ]
         },
         {
-          "question_text": "For the models behind your most critical AI systems, how do you decide what the model's API may expose, for example which outputs, settings or model details callers can see? Who makes this decision?",
-          "playbook_refs": [
-            "MAP 1.6 — suggested action 1",
-            "MAP 1.6 — suggested action 6"
-          ],
+          "question_text": "For the models behind your most critical AI systems, how do you decide what the model's API may expose, for example which outputs, settings or model details callers can see?",
           "roles": [
             "producer"
           ],
           "producer_flags": [],
+          "playbook_refs": [
+            "MAP 1.6 — suggested action 1",
+            "MAP 1.6 — suggested action 6"
+          ],
           "rows": [
             "model|MAP 1.6"
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how are the rules for who may see which content through the AI set and applied to the data it retrieves, for example by role or data classification? Who sets them?",
-          "playbook_refs": [
-            "MAP 1.6 — suggested action 1",
-            "MAP 1.6 — suggested action 6"
-          ],
+          "question_text": "For your highest-criticality AI systems, how are the rules for who may see which content through the AI set and applied to the data it retrieves, for example by role or data classification?",
           "roles": [
             "consumer",
             "producer"
           ],
           "producer_flags": [],
+          "playbook_refs": [
+            "MAP 1.6 — suggested action 1",
+            "MAP 1.6 — suggested action 6"
+          ],
           "rows": [
             "source_data|MAP 1.6"
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how do you agree an AI agent's requirements with its operators and the people it acts for before it is switched on, for example what it may do on its own, when it must hand back to a person and whose rights it acts with? Who signs them off?",
-          "playbook_refs": [
-            "MAP 1.6 — suggested action 1",
-            "MAP 1.6 — suggested action 2",
-            "MAP 1.6 — suggested action 5"
-          ],
+          "question_text": "For your highest-criticality AI systems, how are requirements for hosting the model set before its serving endpoints are built, for example availability, isolation, spending limits and monitoring for suspicious requests?",
           "roles": [
             "consumer",
             "producer"
           ],
           "producer_flags": [],
-          "rows": [
-            "agent|MAP 1.6"
-          ]
-        },
-        {
-          "question_text": "For your highest-criticality AI systems, how are requirements for hosting the model set before its serving endpoints are built, for example availability, isolation, spending limits and monitoring for suspicious requests? Who sets them?",
           "playbook_refs": [
             "MAP 1.6 — suggested action 1",
             "MAP 1.6 — suggested action 6"
           ],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
           "rows": [
             "hosting|MAP 1.6"
           ]
         }
-      ],
-      "decided_by": "human"
+      ]
     },
     "MAP 2.1": {
       "status": "pass",
-      "turns": 1,
+      "decided_by": "agent",
+      "recorded_on": "2026-12-22",
       "rows_sha": "c9e1352daa1e2f7a",
       "rows": {
         "model_building|MAP 2.1": {
@@ -410,16 +386,16 @@
       },
       "questions": [
         {
-          "question_text": "For each model you build or tune, how do you record the task it performs and the method used, for example in a model card giving the base model, tuning approach, known limits and how its output should be interpreted? Who keeps it current?",
-          "rows": [
-            "model_building|MAP 2.1"
-          ],
+          "question_text": "For the models you build or tune, how do you record the task each model performs and the method used, for example in a model card giving the base model, tuning approach, known limits and how its output should be interpreted?",
           "roles": [
             "producer"
           ],
           "producer_flags": [],
           "playbook_refs": [
             "MAP 2.1 — suggested action 1"
+          ],
+          "rows": [
+            "model_building|MAP 2.1"
           ]
         }
       ]
@@ -571,7 +547,8 @@
     },
     "MAP 2.3": {
       "status": "pass",
-      "turns": 1,
+      "decided_by": "agent",
+      "recorded_on": "2026-12-22",
       "rows_sha": "59c645f45d474005",
       "rows": {
         "output|MAP 2.3": {
@@ -586,10 +563,7 @@
       },
       "questions": [
         {
-          "question_text": "For your highest-criticality AI systems, how do you design tests of the AI's answers before testing starts, for example how test cases are chosen to match the real questions and users it will face? Who reviews the test design?",
-          "rows": [
-            "output|MAP 2.3"
-          ],
+          "question_text": "For your highest-criticality AI systems, how do you design tests of the AI's answers before testing starts, for example how test cases are chosen to match the real questions and users it will face?",
           "roles": [
             "consumer",
             "producer"
@@ -599,13 +573,13 @@
             "MAP 2.3 — suggested action 1",
             "MAP 2.3 — suggested action 2",
             "MAP 2.3 — suggested action 4"
+          ],
+          "rows": [
+            "output|MAP 2.3"
           ]
         },
         {
-          "question_text": "When you build or tune a model, how do you choose the training, tuning and evaluation data, for example checking it is available, representative and suitable for the intended use? Where are these choices recorded?",
-          "rows": [
-            "test_tuning_data|MAP 2.3"
-          ],
+          "question_text": "When you build or tune a model, how do you choose the training, tuning and evaluation data, for example checking it is available, representative and suitable for the intended use?",
           "roles": [
             "producer"
           ],
@@ -614,13 +588,13 @@
             "MAP 2.3 — suggested action 4",
             "MAP 2.3 — suggested action 8",
             "MAP 2.3 — suggested action 14"
+          ],
+          "rows": [
+            "test_tuning_data|MAP 2.3"
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how is content checked for where it came from, suitability and currency before it is added to the data the AI retrieves from? Who does this check?",
-          "rows": [
-            "source_data|MAP 2.3"
-          ],
+          "question_text": "For your highest-criticality AI systems, how is content checked for where it came from, suitability and currency before it is added to the data the AI retrieves from?",
           "roles": [
             "consumer",
             "producer"
@@ -629,6 +603,9 @@
           "playbook_refs": [
             "MAP 2.3 — suggested action 8",
             "MAP 2.3 — suggested action 13"
+          ],
+          "rows": [
+            "source_data|MAP 2.3"
           ]
         }
       ]
@@ -1624,7 +1601,8 @@
     },
     "MAP 5.2": {
       "status": "pass",
-      "turns": 2,
+      "decided_by": "agent",
+      "recorded_on": "2026-12-22",
       "rows_sha": "129dae4b7ca5b08f",
       "rows": {
         "invisible_usage|MAP 5.2": {
@@ -1652,7 +1630,8 @@
     },
     "MEASURE 1.3": {
       "status": "pass",
-      "turns": 1,
+      "decided_by": "agent",
+      "recorded_on": "2026-12-22",
       "rows_sha": "56f1736b4750c4c9",
       "rows": {
         "internal_process|MEASURE 1.3": {
@@ -1682,7 +1661,7 @@
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how are the tests of the AI's answers for accuracy and bias done or reviewed by people other than those who built or set up the system, for example independent assessors, domain experts or affected users?",
+          "question_text": "For your highest-criticality AI systems, how are the tests of the AI's answers for accuracy and bias done or reviewed by people other than the team responsible for the system, for example independent assessors, domain experts or affected users?",
           "rows": [
             "output|MEASURE 1.3"
           ],
@@ -1697,7 +1676,7 @@
           ]
         },
         {
-          "question_text": "For the models behind your most critical AI systems, how are the evaluation sets and test cases kept out of the developers' control, for example held or reviewed by an independent team? Who holds them?",
+          "question_text": "For the models behind your most critical AI systems, how are the evaluation sets and test cases kept out of the developers' control, for example held or reviewed by an independent team?",
           "rows": [
             "test_tuning_data|MEASURE 1.3"
           ],
@@ -1714,7 +1693,8 @@
     },
     "MEASURE 2.1": {
       "status": "pass",
-      "turns": 2,
+      "decided_by": "agent",
+      "recorded_on": "2026-12-22",
       "rows_sha": "60085b452f0880a6",
       "rows": {
         "output|MEASURE 2.1": {
@@ -1726,7 +1706,7 @@
       },
       "questions": [
         {
-          "question_text": "For your highest-criticality AI systems, how is each test of the AI's answers recorded together with the exact version of the test sets, metrics and test tools used? Where are these records kept?",
+          "question_text": "For your highest-criticality AI systems, how is each test of the AI's answers recorded together with the exact version of the test sets, metrics and test tools used?",
           "rows": [
             "output|MEASURE 2.1",
             "test_tuning_data|MEASURE 2.1"
@@ -1741,7 +1721,7 @@
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how are the test questions, scoring method and tools used to check the AI's answers recorded with each test, for example each time the supplier's model changes? Where are these records kept?",
+          "question_text": "For your highest-criticality AI systems, how are the test questions, scoring method and tools used to check the AI's answers recorded with each test, for example each time the supplier's model changes?",
           "rows": [
             "output|MEASURE 2.1"
           ],
@@ -1757,7 +1737,8 @@
     },
     "MEASURE 2.2": {
       "status": "pass",
-      "turns": 1,
+      "decided_by": "agent",
+      "recorded_on": "2026-12-22",
       "rows_sha": "c754e63dd0cb8ad3",
       "rows": {
         "test_tuning_data|MEASURE 2.2": {
@@ -1781,7 +1762,7 @@
           ]
         },
         {
-          "question_text": "For the models behind your most critical AI systems, how are the training and evaluation datasets checked to represent the population the model will serve, for example by age, region or language? Who reviews the result?",
+          "question_text": "For the models behind your most critical AI systems, how are the training and evaluation datasets checked to represent the population the model will serve, for example by age, region or language?",
           "rows": [
             "test_tuning_data|MEASURE 2.2"
           ],
@@ -1799,7 +1780,8 @@
     },
     "MEASURE 2.3": {
       "status": "pass",
-      "turns": 2,
+      "decided_by": "agent",
+      "recorded_on": "2026-12-22",
       "rows_sha": "7ebd0998497deaf7",
       "rows": {
         "internal_process|MEASURE 2.3": {
@@ -1836,7 +1818,7 @@
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how do you measure in real use, not only in testing, how often the AI gets its task right, for example the share of requests answered correctly or tasks completed without error when inputs are messy or unexpected? Who reviews the results?",
+          "question_text": "For your highest-criticality AI systems, how do you measure in real use, not only in testing, how often the AI gets its task right, for example the share of requests answered correctly or tasks completed without error when inputs are messy or unexpected?",
           "rows": [
             "customer_facing|MEASURE 2.3",
             "agent|MEASURE 2.3"
@@ -1853,7 +1835,7 @@
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how is the quality of the AI's answers measured before deployment with realistic questions, including messy or unexpected ones? Where are the results recorded?",
+          "question_text": "For your highest-criticality AI systems, how is the quality of the AI's answers measured before deployment with realistic questions, including messy or unexpected ones?",
           "rows": [
             "output|MEASURE 2.3"
           ],
@@ -1887,7 +1869,8 @@
     },
     "MEASURE 2.4": {
       "status": "pass",
-      "turns": 2,
+      "decided_by": "agent",
+      "recorded_on": "2026-12-22",
       "rows_sha": "f35bad9352a2725b",
       "rows": {
         "code_generation|MEASURE 2.4": {
@@ -1941,7 +1924,7 @@
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how is your customer-facing AI monitored in production for abuse, for example prompt injection attempts or harmful or leaked answers? Who responds to alerts?",
+          "question_text": "For your highest-criticality AI systems, how is your customer-facing AI monitored in production, for example for abuse, prompt injection attempts, harmful or leaked answers, or outages?",
           "rows": [
             "customer_facing|MEASURE 2.4"
           ],
@@ -1971,7 +1954,7 @@
           ]
         },
         {
-          "question_text": "How are endpoints, network traffic and logs monitored to detect AI tools, local model runners or agent and MCP software that nobody approved, as they appear? Who acts on what is found?",
+          "question_text": "How are endpoints, network traffic and logs monitored to detect AI tools, local model runners or agent and MCP software that nobody approved, as they appear?",
           "rows": [
             "invisible_usage|MEASURE 2.4"
           ],
@@ -1987,7 +1970,7 @@
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how are the prompts and files reaching the AI in production monitored for injection attempts and sensitive data being sent? Who is alerted?",
+          "question_text": "For your highest-criticality AI systems, how are the prompts and files reaching the AI in production monitored, for example with alerts on injection attempts, unusual volumes or file types, or sensitive data being sent?",
           "rows": [
             "input|MEASURE 2.4"
           ],
@@ -2003,7 +1986,7 @@
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how is the quality of the AI's answers in production compared with the results of testing before deployment? What triggers an alert, for example a drop in accuracy?",
+          "question_text": "For your highest-criticality AI systems, how is the quality of the AI's answers in production compared with the results of testing before deployment, for example with an alert when accuracy drops?",
           "rows": [
             "output|MEASURE 2.4"
           ],
@@ -2047,7 +2030,7 @@
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how are changes to the content the AI retrieves from, and retrieval patterns, monitored for poisoning or attempts to pull sensitive data through the AI?",
+          "question_text": "For your highest-criticality AI systems, how is the content the AI retrieves from monitored while in use, for example for poisoned or unexpected content, or attempts to pull sensitive data through the AI?",
           "rows": [
             "source_data|MEASURE 2.4"
           ],
@@ -2062,7 +2045,7 @@
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how are the tools and MCP servers your AI uses monitored in production for unusual use and for changes to the tools they offer compared with what was approved?",
+          "question_text": "For your highest-criticality AI systems, how are the tools and MCP servers your AI uses monitored in production for deviations from what was approved, for example unusual use or a change in the tools they offer?",
           "rows": [
             "mcp_tools|MEASURE 2.4"
           ],
@@ -2077,7 +2060,7 @@
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how is your AI agents' behaviour in production monitored for anomalies, for example unexpected tool calls, runaway loops or cost spikes? What thresholds trigger an alert?",
+          "question_text": "For your highest-criticality AI systems, how is your AI agents' behaviour in production monitored for anomalies, for example with alerts on unexpected tool calls, runaway loops or cost spikes?",
           "rows": [
             "agent|MEASURE 2.4"
           ],
@@ -2092,7 +2075,7 @@
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how are the servers and endpoints serving the models you host monitored against set baselines, for example GPU load and spend, inference errors and latency, or unexpected changes to model files? Who reviews the alerts?",
+          "question_text": "For your highest-criticality AI systems, how are the servers and endpoints serving the models you host monitored against set baselines, for example availability, GPU load and spend, unusual traffic or unexpected changes to the servers?",
           "rows": [
             "hosting|MEASURE 2.4"
           ],
@@ -2753,7 +2736,8 @@
     },
     "MEASURE 2.9": {
       "status": "pass",
-      "turns": 1,
+      "decided_by": "agent",
+      "recorded_on": "2026-12-22",
       "rows_sha": "48ec12349212c681",
       "rows": {
         "output|MEASURE 2.9": {
@@ -2762,7 +2746,7 @@
       },
       "questions": [
         {
-          "question_text": "For your highest-criticality AI systems, how are the AI's answers shown with enough context for people to judge how far to trust them, for example the sources used, a confidence level or known limits? Where is the basis for each answer kept for audit?",
+          "question_text": "For your highest-criticality AI systems, how are the AI's answers shown with enough context for people to judge how far to trust them, for example the sources used, a confidence level or known limits?",
           "rows": [
             "output|MEASURE 2.9"
           ],
@@ -2774,6 +2758,20 @@
           "playbook_refs": [
             "MEASURE 2.9 — suggested action 1",
             "MEASURE 2.9 — suggested action 3"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is the basis for each of the AI's answers kept for later audit, for example the sources, prompt and model version behind it?",
+          "rows": [
+            "output|MEASURE 2.9"
+          ],
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.9 — suggested action 1"
           ]
         }
       ]
@@ -2950,7 +2948,8 @@
     },
     "MEASURE 2.11": {
       "status": "pass",
-      "turns": 1,
+      "decided_by": "agent",
+      "recorded_on": "2026-12-22",
       "rows_sha": "b135f79d768f2192",
       "rows": {
         "output|MEASURE 2.11": {
@@ -2959,7 +2958,7 @@
       },
       "questions": [
         {
-          "question_text": "For your highest-criticality AI systems, how are the AI's answers tested for treating people or groups unequally, with the results recorded per group? Who reviews the results?",
+          "question_text": "For your highest-criticality AI systems, how are the AI's answers tested for treating people or groups unequally, with the results recorded per group?",
           "rows": [
             "output|MEASURE 2.11"
           ],
@@ -2978,7 +2977,8 @@
     },
     "MEASURE 2.12": {
       "status": "pass",
-      "turns": 1,
+      "decided_by": "agent",
+      "recorded_on": "2026-12-22",
       "rows_sha": "e832846a72f1bf11",
       "rows": {
         "model_building|MEASURE 2.12": {
@@ -3004,7 +3004,7 @@
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems that run on models you host, how is the energy use and efficiency of the GPUs and servers measured against a set baseline? Who reviews it?",
+          "question_text": "For your highest-criticality AI systems that run on models you host, how is the energy use and efficiency of the GPUs and servers measured against a set baseline?",
           "rows": [
             "hosting|MEASURE 2.12"
           ],
@@ -3022,7 +3022,8 @@
     },
     "MEASURE 2.13": {
       "status": "pass",
-      "turns": 2,
+      "decided_by": "agent",
+      "recorded_on": "2026-12-22",
       "rows_sha": "e81942ce2cf44984",
       "rows": {
         "output|MEASURE 2.13": {
@@ -3177,7 +3178,8 @@
     },
     "MEASURE 4.2": {
       "status": "pass",
-      "turns": 1,
+      "decided_by": "agent",
+      "recorded_on": "2026-12-22",
       "rows_sha": "742a2061b301cf3f",
       "rows": {
         "output|MEASURE 4.2": {
@@ -3205,7 +3207,8 @@
     },
     "MEASURE 4.3": {
       "status": "pass",
-      "turns": 1,
+      "decided_by": "agent",
+      "recorded_on": "2026-12-22",
       "rows_sha": "37e0561c7e8b9cf6",
       "rows": {
         "output|MEASURE 4.3": {
@@ -3214,7 +3217,7 @@
       },
       "questions": [
         {
-          "question_text": "For your highest-criticality AI systems, how is the quality of the AI's answers measured against a kept baseline after a change to the model, prompts or data? Who reviews the results?",
+          "question_text": "For your highest-criticality AI systems, how is the quality of the AI's answers measured against a kept baseline after a change to the model, prompts or data?",
           "rows": [
             "output|MEASURE 4.3"
           ],
@@ -4165,7 +4168,8 @@
     },
     "MANAGE 4.2": {
       "status": "pass",
-      "turns": 2,
+      "decided_by": "agent",
+      "recorded_on": "2026-12-22",
       "rows_sha": "12b878b0f2a3bcad",
       "rows": {
         "model_building|MANAGE 4.2": {
@@ -4180,10 +4184,7 @@
       },
       "questions": [
         {
-          "question_text": "Before a new built or tuned version of your model replaces the previous one, how are feedback from those who use it and the trade-offs it brings assessed against your requirements? Who signs off?",
-          "rows": [
-            "model_building|MANAGE 4.2"
-          ],
+          "question_text": "Before a new version of your model replaces the previous one, how are the changes made in building or tuning it assessed against your requirements, for example whether they act on feedback from those who use the model and what trade-offs they bring?",
           "roles": [
             "producer"
           ],
@@ -4191,13 +4192,13 @@
           "playbook_refs": [
             "MANAGE 4.2 — suggested action 2",
             "MANAGE 4.2 — suggested action 5"
+          ],
+          "rows": [
+            "model_building|MANAGE 4.2"
           ]
         },
         {
-          "question_text": "For your highest-criticality AI systems, how are findings and feedback on wrong, inconsistent or biased answers turned into measured improvements to the model, prompts or data, for example re-running the same tests before and after each update? Who reviews the results?",
-          "rows": [
-            "output|MANAGE 4.2"
-          ],
+          "question_text": "For your highest-criticality AI systems, how are findings and feedback on wrong, inconsistent or biased answers turned into measured improvements in the answers, for example by changing the prompts, data or model and running the same tests before and after?",
           "roles": [
             "consumer",
             "producer"
@@ -4206,19 +4207,22 @@
           "playbook_refs": [
             "MANAGE 4.2 — suggested action 1",
             "MANAGE 4.2 — suggested action 2"
+          ],
+          "rows": [
+            "output|MANAGE 4.2"
           ]
         },
         {
-          "question_text": "How are user feedback and logs checked before they are reused to tune or update your model, for example for quality, sensitive data and deliberate manipulation? Who approves their reuse?",
-          "rows": [
-            "test_tuning_data|MANAGE 4.2"
-          ],
+          "question_text": "How are user feedback and logs checked before they are reused to tune or update your model, for example for quality, sensitive data and deliberate manipulation?",
           "roles": [
             "producer"
           ],
           "producer_flags": [],
           "playbook_refs": [
             "MANAGE 4.2 — suggested action 2"
+          ],
+          "rows": [
+            "test_tuning_data|MANAGE 4.2"
           ]
         }
       ]
@@ -4417,5 +4421,5 @@
   },
   "built_on": "2026-12-22",
   "playbook_sha256_16": "65d6101d80650287",
-  "source_sha": "c435a6bd5ecdd286"
+  "source_sha": "d91f117895c6d573"
 }

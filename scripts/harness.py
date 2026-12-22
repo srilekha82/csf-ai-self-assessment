@@ -88,7 +88,7 @@ REGISTRY = load_registry()
 # your note on a redraft (the evaluator judges the draft, not the instruction); for the mapping, the area's other
 # functions as stored (the evaluator gets them as drafted, in as_seen) and the rows you removed; for the questions, the
 # nearest questions elsewhere, picked with the stored ones (the evaluator gets those nearest to the draft, in as_seen)
-DRAFTER_ONLY = ("stored", "your_note", "previous_draft", "rest_of_area", "removed_by_person", "asked_elsewhere")
+DRAFTER_ONLY = ("stored", "stored_by", "your_note", "previous_draft", "rest_of_area", "removed_by_person", "asked_elsewhere")
 TEXTS = REGISTRY["texts"]   # every wording this script writes
 
 

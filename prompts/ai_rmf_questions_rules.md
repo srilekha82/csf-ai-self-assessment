@@ -47,7 +47,7 @@ columns. *(script: a sentence that starts with "Who ..." or asks "Where is ... k
 - **Areas bank:** every row is asked, for every role its area allows *(script: that a question names the row)*. The
   question asks the **main practice** of the `why`: the one an assessor would ask first. The smaller points of the `why`
   become examples, or are left out.
-- **Foundation bank:** the questions together ask the main practice of the outcome, for users and for builders.
+- **Foundation bank:** the questions together ask the main practices of the outcome, for users and for builders.
 - Nothing is asked that neither the `why`, the outcome nor a cited suggested action asks.
 - What an area's `scope` gives to another area is not asked here.
 
@@ -114,9 +114,11 @@ about 5 or 6 of them.
 - **Areas bank: one question per mapping row.** A second one only as an exception: the `why` holds another practice that
   matters just as much, and leaving it out would hide a serious gap (switching an AI off, and keeping the work running
   without it). Never three *(script)*.
-- **Foundation bank: at most three questions** for each kind of client *(script)*. A question for builders beyond that is
-  there only because their practice really differs.
-- Never write a question for a smaller point, to cover every word of a `why`, or to fill a number.
+- **Foundation bank: up to three questions** for each kind of client *(script)*. NIST's outcomes here usually hold two or
+  three practices: ask each one that matters, not only the first. A stored question that a person wrote or decided stays
+  while there is room, unless it breaks another rule or is asked elsewhere: fix its wording, do not drop it to be short. A
+  question for builders beyond the three is there only because their practice really differs.
+- Never write a new question for a smaller point, to cover every word of a `why`, or to fill a number.
 
 ## Must fix, or minor (for the evaluator)
 
@@ -128,8 +130,9 @@ what would be asked wrongly or not at all:
 4. **Wrong practice:** it misses the main practice of the `why` or outcome, asks something none of its sources ask, or
    asks another function's or area's practice (A4, A5).
 5. **The wrong number of questions:** the main practice of a `why`, or of the outcome for users or for builders, is not
-   asked; or a question asks only a smaller point, or is a second one on a row without being the exception. Quote it (A4,
-   A16). A smaller point that nobody asks is never a finding.
+   asked; or, in the areas bank, a question asks only a smaller point, or is a second one on a row without being the
+   exception. Quote it (A4, A16). A smaller point that nobody asks is never a finding, and in the foundation bank neither
+   is a second or third question that the outcome or a suggested action supports.
 6. **Asked twice,** or a shared question that does not fit all its rows (A6, A7).
 7. **Wrong reader:** a user or a no-AI organisation reads about building AI or "your AI"; a general practice is asked of
    one role only; a producer detail or `needs_areas` is missing or wrong (A8 to A11).
