@@ -26,7 +26,9 @@ area under that outcome.
 - **Test, tuning and evaluation data:** the data and the test harness as things to protect and to keep valid.
 - **Usage areas** (internal process, customer-facing, code generation, vendor AI): how people use and depend on the AI,
   not whether the answer is right.
-- **Code generation:** only the AI-specific part. Secure development is asked in the CSF sheet.
+- **Code generation:** only the AI-specific part. The secure development life cycle (review, testing, scanning, known
+  vulnerabilities, separate environments) is asked in the CSF sheet, PR.PS-06, and applies to AI-written code like any
+  other code.
 - **Invisible AI usage:** AI used inside without approval. AI outside the organisation is asked in the External AI
   sheet.
 - **Vendor AI:** AI that a supplier runs on the organisation's data, or lets act on its systems.
@@ -76,7 +78,7 @@ from the people affected count as much.
 **M9. Every part of the threat is handled.** Take the area's `threat` part by part. Each part is **known** (MAP),
 **rated** (MAP), **checked** (MEASURE) and **controlled** (MANAGE), where the function has an outcome for it. Knowing
 and rating a risk is not enough: something must act on it. A case the threat calls critical is controlled more
-strictly than the rest.
+strictly than the rest. A part that the CSF sheet or another area already handles (M2) is not missing here.
 
 **M10. The same for every client.** No row depends on a sector, an organisation's size or how one client works.
 
@@ -93,7 +95,8 @@ or not at all:
 6. **A row is missing,** or a `no_question` reason is not true. Name the subcategory and what nobody would be asked (M8).
 7. **A part of the threat is not handled** by this function though it has an outcome for it. Quote that part (M9).
 
-Before failing 6 or 7, look at the area's rows in the other functions and at `also_covers`: what they ask is not missing.
+Before failing 6 or 7, look at the area's rows in the other functions, at `also_covers` and at M2: what is asked there
+is not missing.
 
 A **minor** finding is everything else that could read better: smoother wording, a better example, one more detail in a
 `why`, a scope or threat that seems too narrow. It is a note and never fails the item.
@@ -121,4 +124,6 @@ A **minor** finding is everything else that could read better: smoother wording,
 - **Output, MEASURE 4.2** stays beside the automatic checks: experts judge answers that look right and are wrong (M6).
 - **Internal process and customer-facing:** the business comes to depend on the AI, so a manual or backup route is
   tested (MEASURE 2.6) and used when the AI is switched off (MANAGE 2.4) (M9).
+- **Code generation** has no row rating the harm of unsafe code: the secure development life cycle takes care of it. A
+  package the AI invented is asked here; scanning packages for known vulnerabilities is not (M2, M9).
 - **Telling people that AI is involved** is asked under MEASURE 2.8 with the logging, not as a row of its own (M4).
