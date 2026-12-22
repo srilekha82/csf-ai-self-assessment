@@ -202,6 +202,5 @@
   "hints": {
     "who does it (the 'Who does it' column answers it)": "\\b(who (owns|is responsible|is accountable|signs off|handles|reviews|decides|can)|which (executive|team|role)\\b)",
     "where it is recorded (the Evidence column answers it)": "\\bwhere\\b[^;.?]{0,70}?\\b(is|are) (documented|recorded|written( down)?|kept|stored|published)\\b"
-  },
-  "always_review": true
+  }
 }

@@ -1,0 +1,22 @@
+{
+  "recorded_at": "2026-12-22T17:35:28.064641+00:00",
+  "step": "harness_review_questionnaire_rows",
+  "decided_by": "human",
+  "model": "human",
+  "session": null,
+  "prompts": [],
+  "input_file": {
+    "path": "/home/user/csf-ai-self-assessment/data/ai/bank_build/work/questionnaire_rows/review_import.json",
+    "sha": "f669ed336d3206f2"
+  },
+  "store": {
+    "path": "data/ai/questionnaire_rows.json",
+    "sha": "a673780760b15379"
+  },
+  "output_snapshot": {
+    "MAP 3.1": {
+      "decision": "pass",
+      "note": "Decided: question 4 is merged into MAP 5.2, so a client with no AI gets no extra row. The evaluator's point is known: whether an approved tool could meet the need is not asked separately."
+    }
+  }
+}
