@@ -60,6 +60,8 @@ same for any area, it is not a reason. It may name who is responsible where the 
 **M6. One row, one thing; no practice twice.** Two rows of an area never ask the same practice, in the same or other
 words, also across functions.
 - When two rows overlap, keep one and move what the other adds into its `why`, or give each only its own part.
+- Using the same reports, feedback or logs for the same purpose in two rows is one practice, also when one row adds another
+  source.
 - **One row rates the harm** *(script)*. MAP 5.1 (likelihood and size of harm) and MAP 3.2 (cost of errors) are one rating: one
   row, with the other in `also_covers`.
 - **Purpose and business value are one row:** MAP 1.1, with MAP 1.4 in `also_covers`. MAP 3.1 (the benefit weighed
@@ -77,7 +79,8 @@ from the people affected count as much.
 
 **M9. Every part of the threat is handled.** Take the area's `threat` part by part. Each part is **known** (MAP),
 **rated** (MAP), **checked** (MEASURE) and **controlled** (MANAGE), where the function has an outcome for it. Knowing
-and rating a risk is not enough: something must act on it. A case the threat calls critical is controlled more
+and rating a risk is not enough: something must act on it. A way of attack or failure that the threat names is checked by
+testing or watching for it: a log that lets people trace it afterwards does not check it. A case the threat calls critical is controlled more
 strictly than the rest. A part that the CSF sheet or another area already handles (M2) is not missing here.
 
 **M10. The same for every client.** No row depends on a sector, an organisation's size or how one client works.

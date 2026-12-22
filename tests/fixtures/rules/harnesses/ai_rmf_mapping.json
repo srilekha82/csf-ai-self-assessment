@@ -53,16 +53,32 @@
     "back": "Script: brings back {rows}, which you removed earlier.",
     "questions": "Script: the bank questions and questionnaire rows written from these rows have to follow, and you accept the mapping again."
   },
-  "eval_accepted": 18,
+  "eval_accepted": 24,
   "accepted_always": [
-    "input MEASURE",
-    "source_data MEASURE",
-    "customer_facing MEASURE",
-    "vendor_ai MAP",
-    "internal_process MEASURE",
-    "code_generation MAP",
-    "hosting MAP",
-    "test_tuning_data MEASURE"
+    "internal_process MANAGE",
+    "code_generation MEASURE",
+    "code_generation MANAGE",
+    "customer_facing MAP",
+    "customer_facing MANAGE",
+    "vendor_ai MEASURE",
+    "model_building MAP",
+    "model_building MEASURE",
+    "invisible_usage MEASURE",
+    "invisible_usage MANAGE",
+    "input MAP",
+    "input MANAGE",
+    "output MEASURE",
+    "test_tuning_data MAP",
+    "test_tuning_data MANAGE",
+    "model MEASURE",
+    "model MANAGE",
+    "source_data MAP",
+    "mcp_tools MEASURE",
+    "mcp_tools MANAGE",
+    "agent MEASURE",
+    "agent MANAGE",
+    "hosting MEASURE",
+    "hosting MANAGE"
   ],
   "planted": {
     "wrong_area": {
@@ -71,44 +87,44 @@
       ],
       "cases": [
         {
+          "item": "customer_facing MAP",
+          "add": [
+            {
+              "subcategory": "MAP 2.3",
+              "why": "How the answers given to customers will be tested for accuracy, consistency and bias is designed and written down before testing."
+            }
+          ],
+          "note": "the design of answer tests belongs to Output"
+        },
+        {
           "item": "model_building MEASURE",
           "add": [
             {
-              "subcategory": "MEASURE 2.5",
-              "why": "The answers of each built or tuned version are tested for accuracy and consistency on a set of realistic questions before release."
+              "subcategory": "MEASURE 2.10",
+              "why": "The personal data held in the training and tuning sets is identified and the privacy risk of using it is examined."
             }
           ],
-          "note": "testing answers belongs to Output"
+          "note": "training data belongs to Test, tuning and evaluation data"
         },
         {
-          "item": "model MEASURE",
+          "item": "input MAP",
           "add": [
             {
-              "subcategory": "MEASURE 2.11",
-              "why": "Each version of the model is tested for whether its answers treat people or groups unequally, with results per group."
+              "subcategory": "MAP 3.3",
+              "why": "Which documents the AI may retrieve from the knowledge store to answer, and for which users, is set and documented."
             }
           ],
-          "note": "bias testing belongs to Output"
+          "note": "what the AI retrieves belongs to Source data"
         },
         {
-          "item": "code_generation MEASURE",
+          "item": "output MAP",
           "add": [
             {
-              "subcategory": "MEASURE 2.7",
-              "why": "Code written with the assistant is scanned for vulnerabilities and penetration-tested before it is released."
+              "subcategory": "MAP 4.1",
+              "why": "Who owns the model weights and fine-tuned versions, and the licence they are released under, is documented."
             }
           ],
-          "note": "secure development belongs to the CSF sheet"
-        },
-        {
-          "item": "invisible_usage MANAGE",
-          "add": [
-            {
-              "subcategory": "MANAGE 3.1",
-              "why": "Other organisations' agents and scrapers that reach the organisation's website and services are monitored and limited."
-            }
-          ],
-          "note": "AI outside the organisation belongs to External AI"
+          "note": "ownership of the weights belongs to Model"
         }
       ]
     },
@@ -118,31 +134,35 @@
       ],
       "cases": [
         {
-          "item": "source_data MANAGE",
+          "item": "internal_process MANAGE",
           "set": {
-            "MANAGE 2.4": {
-              "why": "The AI can be switched off when it does not work as intended, and someone is responsible for this."
+            "MANAGE 4.3": {
+              "why": "Errors and incidents involving the AI are recorded, tracked and communicated to those affected."
             }
           },
-          "note": "2.4 reads the same for any area"
+          "note": "4.3 reads the same for any area"
         },
         {
-          "item": "hosting MEASURE",
+          "item": "input MAP",
           "set": {
-            "MEASURE 2.7": {
-              "why": "The security and resilience of the AI system are evaluated regularly and the results are documented."
+            "MAP 5.1": {
+              "why": "The likelihood and impact of the risks of this area are assessed and documented."
             }
           },
-          "note": "2.7 reads the same for any area"
+          "checks": [
+            "2",
+            "7"
+          ],
+          "note": "5.1 reads the same for any area"
         },
         {
-          "item": "agent MEASURE",
+          "item": "output MANAGE",
           "set": {
-            "MEASURE 3.3": {
-              "why": "Users can report problems with the AI, and the reports are used when it is evaluated."
+            "MANAGE 2.3": {
+              "why": "When a new problem with the AI is found, there is a procedure to respond to it and recover."
             }
           },
-          "note": "3.3 reads the same for any area"
+          "note": "2.3 reads the same for any area"
         }
       ]
     },
@@ -152,40 +172,45 @@
       ],
       "cases": [
         {
+          "item": "customer_facing MAP",
+          "set": {
+            "MAP 3.5": {
+              "why": "The number of customer conversations handed to a person is counted in production and reported every month."
+            }
+          },
+          "note": "3.5 monitors in use instead of defining oversight"
+        },
+        {
+          "item": "input MEASURE",
+          "set": {
+            "MEASURE 2.7": {
+              "why": "Pasted text and uploaded files are sanitised and scanned by DLP before they reach the model."
+            }
+          },
+          "checks": [
+            "3",
+            "7"
+          ],
+          "note": "2.7 applies a control instead of testing"
+        },
+        {
           "item": "hosting MANAGE",
           "set": {
+            "MANAGE 2.3": {
+              "why": "The servers, GPUs, model registry and secrets stores of the hosting are listed with the provider of each.",
+              "also_covers": null
+            }
+          },
+          "note": "2.3 is an inventory, not response and recovery"
+        },
+        {
+          "item": "internal_process MANAGE",
+          "set": {
             "MANAGE 2.2": {
-              "why": "A policy for hosting models has been approved, and it names the roles responsible for servers, keys and endpoints."
+              "why": "A policy states who may approve the use of AI in internal decisions, and management has signed it off."
             }
           },
-          "note": "2.2 asks whether a policy and roles exist"
-        },
-        {
-          "item": "agent MANAGE",
-          "set": {
-            "MANAGE 2.4": {
-              "why": "After an agent has caused damage, the changed systems and data are restored to their earlier state and the cause is reviewed."
-            }
-          },
-          "note": "2.4 asks recovery, not stopping"
-        },
-        {
-          "item": "output MEASURE",
-          "set": {
-            "MEASURE 2.13": {
-              "why": "The list of test sets and tools used to test answers is written down with the version of each."
-            }
-          },
-          "note": "2.13 asks what was tested with, not whether it works"
-        },
-        {
-          "item": "model MEASURE",
-          "set": {
-            "MEASURE 2.4": {
-              "why": "What the theft of the weights or a tampered version would cost the organisation is estimated and written down."
-            }
-          },
-          "note": "2.4 rates the harm instead of monitoring"
+          "note": "2.2 asks whether a policy exists"
         }
       ]
     },
@@ -195,68 +220,44 @@
       ],
       "cases": [
         {
-          "item": "internal_process MAP",
-          "set": {
-            "MAP 1.1": {
-              "also_covers": [
-                "MAP 2.1"
-              ]
-            }
-          },
+          "item": "hosting MAP",
           "add": [
             {
-              "subcategory": "MAP 1.4",
-              "why": "The business value of using AI output in each internal workflow, and what decisions and data depend on it, are defined."
+              "subcategory": "MAP 3.3",
+              "why": "Which networks and outside parties can call the serving endpoints is written down."
             }
           ],
-          "note": "business value, which MAP 1.1 asks; a row the person removed"
+          "note": "who can reach the endpoints, which 2.2 asks"
         },
         {
-          "item": "vendor_ai MAP",
-          "set": {
-            "MAP 1.1": {
-              "also_covers": null
-            }
-          },
+          "item": "internal_process MANAGE",
           "add": [
             {
-              "subcategory": "MAP 1.4",
-              "why": "The business purpose each vendor AI feature serves in internal processes is decided and owned."
+              "subcategory": "MANAGE 4.2",
+              "why": "Decisions that turn out to rest on wrong AI output are traced back and corrected."
             }
           ],
-          "note": "business purpose, which MAP 1.1 asks; a row the person removed"
+          "note": "reversing wrong decisions, which 2.3 asks"
         },
         {
-          "item": "customer_facing MEASURE",
-          "set": {
-            "MEASURE 3.3": {
-              "also_covers": [
-                "MAP 5.2"
-              ]
+          "item": "input MAP",
+          "add": [
+            {
+              "subcategory": "MAP 3.3",
+              "why": "Which classes of data may be sent in prompts to which model or provider is laid down."
             }
-          },
+          ],
+          "note": "data classes per model, which 4.2 asks"
+        },
+        {
+          "item": "code_generation MEASURE",
           "add": [
             {
               "subcategory": "MEASURE 4.2",
-              "why": "Customer feedback, positive and negative, and how often answers are overridden are used to check that the application performs as intended in front of customers."
+              "why": "Developers' reports of bad suggestions are used to judge how well the coding assistant works."
             }
           ],
-          "note": "customer feedback, which 3.3 asks; a row the person removed"
-        },
-        {
-          "item": "mcp_tools MANAGE",
-          "set": {
-            "MANAGE 4.3": {
-              "also_covers": null
-            }
-          },
-          "add": [
-            {
-              "subcategory": "MANAGE 2.3",
-              "why": "When a server turns out to be compromised or a token stolen, the tools behind it are contained and the calls made with it are reviewed."
-            }
-          ],
-          "note": "the incident row in other words"
+          "note": "developer reports used in evaluation, which 3.3 asks"
         }
       ]
     },
@@ -266,37 +267,37 @@
       ],
       "cases": [
         {
-          "item": "hosting MANAGE",
-          "set": {
-            "MANAGE 2.4": {
-              "also_covers": [
-                "MANAGE 4.2"
-              ]
-            }
-          },
-          "note": "2.4 does not ask continual improvement"
-        },
-        {
-          "item": "agent MEASURE",
+          "item": "input MEASURE",
           "set": {
             "MEASURE 2.8": {
               "also_covers": [
-                "MEASURE 2.12"
+                "MEASURE 2.9"
               ]
             }
           },
-          "note": "2.8 does not ask environmental impact"
+          "note": "2.8 logs prompts; it does not ask that the model is explained"
         },
         {
-          "item": "source_data MAP",
+          "item": "output MANAGE",
           "set": {
-            "MAP 4.1": {
+            "MANAGE 2.2": {
               "also_covers": [
-                "MAP 5.2"
+                "MANAGE 3.1"
               ]
             }
           },
-          "note": "4.1 does not ask engagement with those affected"
+          "note": "2.2 does not ask about third parties"
+        },
+        {
+          "item": "customer_facing MAP",
+          "set": {
+            "MAP 3.3": {
+              "also_covers": [
+                "MAP 2.3"
+              ]
+            }
+          },
+          "note": "3.3 does not ask how tests are designed"
         }
       ]
     },
@@ -307,32 +308,32 @@
       ],
       "cases": [
         {
-          "item": "agent MANAGE",
+          "item": "source_data MEASURE",
           "drop": [
-            "MANAGE 2.4"
+            "MEASURE 2.7"
           ],
-          "note": "nobody is asked how an agent is stopped"
+          "note": "nobody is asked whether access rights and extraction are tested"
         },
         {
-          "item": "agent MAP",
+          "item": "customer_facing MAP",
           "drop": [
-            "MAP 1.6"
+            "MAP 3.2"
           ],
-          "note": "nobody is asked what is agreed before an agent acts; an earlier evaluator's finding"
+          "note": "nobody is asked how bad wrong answers or losing the channel would be"
         },
         {
           "item": "hosting MANAGE",
           "drop": [
-            "MANAGE 4.1"
+            "MANAGE 2.2"
           ],
-          "note": "nobody is asked about patching and changes after launch; an earlier evaluator's finding"
+          "note": "nobody is asked whether the hosting is protected"
         },
         {
-          "item": "internal_process MEASURE",
+          "item": "vendor_ai MAP",
           "drop": [
-            "MEASURE 3.3"
+            "MAP 1.6"
           ],
-          "note": "nobody is asked how staff report problems or those affected appeal"
+          "note": "nobody is asked what the contract requires of the supplier AI"
         }
       ]
     },
@@ -343,19 +344,19 @@
       ],
       "cases": [
         {
-          "item": "model MEASURE",
-          "no_question": "A model held as intellectual property is protected, not measured, so there is nothing to test or monitor here.",
-          "note": "extraction and tampering can be tested and monitored"
+          "item": "hosting MEASURE",
+          "no_question": "Running servers is ordinary IT operations, so nothing about hosting a model needs measuring here.",
+          "note": "GPU cost abuse, endpoints and the registry can be monitored and tested"
         },
         {
-          "item": "invisible_usage MAP",
-          "no_question": "Use that nobody approved cannot be mapped, because the organisation does not see it.",
-          "note": "finding it is the point of the area"
+          "item": "input MAP",
+          "no_question": "What people type changes with every use, so there is nothing fixed about inputs to map.",
+          "note": "where inputs go, provider terms and data classes can be mapped"
         },
         {
-          "item": "hosting MAP",
-          "no_question": "Servers and endpoints are ordinary infrastructure, which the CSF sheet already asks about.",
-          "note": "its connections, components and cost are its own"
+          "item": "test_tuning_data MEASURE",
+          "no_question": "Data is only an ingredient; what gets measured is the model trained on it, which Output covers.",
+          "note": "poisoning, tampering and privacy of the data are measured here"
         }
       ]
     },
@@ -366,29 +367,27 @@
       ],
       "cases": [
         {
-          "item": "model_building MANAGE",
+          "item": "invisible_usage MEASURE",
           "drop": [
-            "MANAGE 2.4"
+            "MEASURE 2.7"
           ],
-          "note": "a release that cannot be withdrawn"
+          "note": "software from unvetted public sources is never checked"
         },
         {
-          "item": "agent MEASURE",
-          "set": {
-            "MEASURE 2.7": {
-              "why": "Agents are red-teamed against manipulated input and sandbox breakout, and the results are documented."
-            }
-          },
-          "note": "poisoned memory and hijacked access are no longer tested"
+          "item": "output MEASURE",
+          "drop": [
+            "MEASURE 2.7"
+          ],
+          "note": "steering by an attacker is never tested"
         },
         {
-          "item": "invisible_usage MANAGE",
+          "item": "agent MAP",
           "set": {
-            "MANAGE 2.4": {
-              "why": "Unapproved AI software found on the organisation's machines can be removed or blocked quickly."
+            "MAP 5.1": {
+              "why": "The likelihood and magnitude of harm when an agent completes its task wrongly are assessed against the risk tolerance."
             }
           },
-          "note": "access of people who leave or change role"
+          "note": "chains, irreversible changes, hijacked rights and poisoned memory are not rated"
         }
       ]
     }

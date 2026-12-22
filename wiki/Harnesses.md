@@ -233,7 +233,7 @@ PR.PS-06).
 - **The script** (`mapping_harness.validate`) refuses a subcategory that is not real, not of the function, foundation or
   there twice, an "also covers" that has its own row, the harm rated in two rows (`one_row`), and a missing required
   check.
-- **The eval set** has 18 accepted items and 28 planted mistakes, at least one per check. No evaluator gets two cases of
+- **The eval set** has 24 accepted items and 28 planted mistakes, at least one per check. No evaluator gets two cases of
   one area, because one would give the other away.
 - **Its gate has not passed yet** (fourth full run, 22 Dec 2026: caught 25 of 28, needed 26; false fails 1 of 18). Until it
   does, do not act on what the evaluator says about the stored mapping.
