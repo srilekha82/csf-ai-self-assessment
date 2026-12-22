@@ -18,9 +18,9 @@ flowchart TD
     SRC([data/ai/source/: Playbook]):::file --> PS[parse_ai_rmf_sources.py]:::script
     CF --> PS --> CORE([ai_rmf_core.json]):::file
 
-    AMC["/ai-mapping"]:::cmd --> PM["prepare_ai_bank.py mapping"]:::script
-    CORE --> PM --> AM["agents: mapping drafter + evaluator"]:::agent --> RM["record_bank.py ai-mapping"]:::script --> MAP([mapping.json]):::file
-    MAP --> U1["you: review mapping.xlsx, accept"]:::you
+    AMC["/ai-mapping"]:::cmd --> PM["harness.py<br/><small>ai_rmf_mapping</small>"]:::script
+    CORE --> PM --> AM["agents: mapping drafter + evaluator"]:::agent --> RM["harness.py: review sheet, import"]:::script --> MAP([mapping.json]):::file
+    MAP --> U1["you: accept the mapping"]:::you
 
     U1 --> PB["prepare_ai_bank.py batch"]:::script --> AQ["agents: question generator + evaluator"]:::agent
     AQ --> RQ["record_bank.py ai-assemble + ai-questions"]:::script --> BANKS([foundation and areas banks]):::file
@@ -51,9 +51,9 @@ Each script's header says what it reads and writes.
    needs human review, for a person to decide in the review sheet.
 
 ## The mapping
-`/ai-mapping`: one AI area at a time (a pilot area first for a new mapping). The drafter goes through every MAP,
-MEASURE and MANAGE subcategory and writes a row for each that checks the area; the evaluator returns findings (a row
-fails, a subcategory is missing, or a note). You review `mapping.xlsx` ([Review sheets](Review-sheets.md)) and accept
+`/ai-mapping`, on the [AI RMF mapping harness](Harnesses.md#the-ai-rmf-mapping-harness): one item is one AI area in one
+function. The drafter writes a row for each subcategory that checks the area, the evaluator judges them, and every
+change waits for you in the harness's review sheet. Then you accept the whole mapping
 (`record_bank.py ai-accept-mapping`). An area is re-drafted only when its own row in the AI areas sheet or the sources
 change; after a rules change, `record_bank.py ai-revalidate` rechecks the stored areas without an agent.
 `/build-ai-bank` stops and names `/ai-mapping` when the mapping is not accepted.

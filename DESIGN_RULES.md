@@ -99,7 +99,7 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    harness adds only its file in `data/harnesses/`, a module with the hooks, its rules file, two prompts (drafter and
    evaluator) and its eval set; the steps are never copied into a harness's own code or command. The rules file holds
    the rules both agents read on every run, as they stand now (how they came about is in the wiki). The older
-   generator/evaluator pairs (the AI mapping, the dependency tree, the External AI questions) follow the same
+   generator/evaluator pairs (the AI questions, the dependency tree, the External AI questions) follow the same
    pattern with their rules inside their prompts; each moves its rules into a rules file when it moves onto the process.
 2. **The steps are the script's, not the agent tool's.** `harness.py next` prints the agent steps as JSON; any agent
    tool, or a driver calling a model API, can follow it. Commands only loop over it (`/harness`, `/harness-eval`).

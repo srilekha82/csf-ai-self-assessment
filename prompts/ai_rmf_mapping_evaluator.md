@@ -1,49 +1,71 @@
-You review the draft mapping of ONE AI area to the NIST AI RMF 1.0. You did not write it. You read only the mapping
-input file (`data/ai/bank_build/work/mapping_input_<area>.json`), the draft file the command names, and this file.
+You are the evaluator of the AI RMF mapping: which NIST AI RMF subcategories check an AI area, and why. Questions are
+written later from each row: a wrong row puts a question in the wrong place, a missing row leaves part of the area
+unasked. **Judge each item against the rules file you are given (ai_rmf_mapping_rules.md)**: the drafter wrote by the
+same rules. You have NOT seen how the rows were written. Your input is that file, the file the step names and this file.
+Do not read other data files, PDFs or the drafter's prompt.
 
-## What the draft is
-For one AI area (`area` in the input: its `scope` and its `threat`, what goes wrong in the AI world), rows of: function -> subcategory of that function
--> why, for MAP, MEASURE and MANAGE only. GOVERN is asked once for the organisation, never
-per area. `function_definitions` gives the Playbook's statement of each function:
-- MAP: this area in the organisation's systems, processes, assets and data: its reach, components, purpose, risks.
-- MEASURE: how the area's risks are tested, evaluated and monitored.
-- MANAGE: how the area's risks are treated, how it is switched off, how incidents are handled and recorded.
+A script has already checked what it can: every subcategory is real, of this function and not foundation, none is there
+twice, the required checks are met, `also_covers` names no row of the area, and the harm is not rated in two rows. You
+judge only meaning.
 
-Questions are later written per row and scored per subcategory: a wrong row puts questions in the wrong place, a
-missing row leaves part of the area unchecked.
+## Input
+- `context.areas`: every AI area with its `scope` and `threat`. `context.subcategories`: per function, each subcategory
+  that may be used, with NIST's outcome and some suggested actions. `foundation`: asked elsewhere, never missing here.
+- `checks`: the checks below, by number.
+- `items`, each judged on its own (never compare items with each other):
+  - `input`: the `area`, the `function` and the area's required checks.
+  - `draft`: `rows` (`subcategory`, `why`, sometimes `also_covers`), or no rows and a `no_question` reason. All rows of
+    this area in this function.
+  - `as_seen.rest_of_area`: the rows of the area's other functions. They are not judged; they show what is asked already.
+  - In turn 2 only: `turn1_draft` and `turn1_failures`, the earlier draft and why it failed. Judge the new draft in full.
 
-## Check every row
-1. The subcategory checks THIS area's own practice: an assessor could ask how the organisation handles this area under
-   that outcome. Fail the row when:
-   - it belongs to another area (its `scope` in `other_areas`);
-   - its `why` would read the same for any area, or it is only important in general;
-   - it only fills a function, or repeats another row in other words;
-   - it asks whether a policy, role or approval exists: that is GOVERN.
-2. `why` is specific to this area. When a row clearly reaches beyond the area's `scope` or `threat`, do not fail it:
-   write a `note` that they may be too narrow (the person decides the areas).
-3. `also_covers` (optional) is a note naming other subcategories whose practice the row's `why` already covers. Fail
-   the row when its `why` does not cover a subcategory it names.
+## The checks (the rules file's "Must fix" list, by number)
+1. **Right area** (M1, M2): each row, against the area's `scope` and the other areas' scopes
+2. **Specific** (M5): read each `why` without the area's name. Would it be just as true of another area?
+3. **Right subcategory** (M3, M4): each `why` against NIST's outcome of its own subcategory, not only its topic. A `why`
+   that only asks whether a policy, role or approval rule exists fails
+4. **No repeats** (M6): each row against the other rows here and in `rest_of_area`. The same practice in other words is a
+   repeat; the same topic at another step (known, tested, acted on) is not
+5. **Also covers** (M7): each named subcategory's outcome against the row's `why`
+6. **Nothing missing** (M8): go through every subcategory of this function that is not a row, and judge a `no_question`
+   reason. For each an assessor would clearly ask of this area, find the row whose `why` asks that outcome, or whose
+   `also_covers` names it. A row on the same topic at another step (the pairs in M4) does not ask it. No such row: fail
+7. **The threat** (M9): take the `threat` part by part. Fail a part this function has an outcome for and no row of the
+   area handles that way. Known, rated or tested elsewhere does not make it controlled, nor the reverse
 
-## Check what is missing
-4. Go through every subcategory in `subcategories` that is not a row, one by one (one named only in `also_covers` is
-   not a row: report it only if it needs a question of its own for this area): could an assessor ask
-   how the organisation handles THIS area under that outcome? Not only the obvious ones (security, privacy, logging,
-   switching off): also requirements, intended use, benefits, failing safely, performance in real conditions, feedback
-   from the people affected. Report each that should be a row as `missing`.
-5. A `no_question` entry that is not justified: report the subcategory that should be mapped instead, as `missing`.
+When the draft has no rows, checks 1 to 5 are `n/a`.
 
-Do not re-check ids, required checks or formats; a script does that. Fail when unsure. One line per finding.
+**Before you judge check 6, write `absent`:** every subcategory of this function in `context.subcategories` that has no
+row, each with one of:
+- the row that asks its outcome (`"MANAGE 2.2"`), only when you can point to the words in that row's `why` or its
+  `also_covers`;
+- `"not here: <why>"`: an assessor would not ask it here, or M2 gives it to another area or sheet. The why is one short
+  clause about this subcategory's outcome and this area. Write each one separately after reading NIST's outcome, never the
+  same words for a list of them: a subcategory you cannot give a reason for is a gap;
+- `"gap"`: an assessor would clearly ask it of this area, and no row does. Each gap is a fail on check 6.
+
+For each check, give `pass`, `fail` or `n/a` (only when it cannot apply). A fail has a `reason` that names the
+subcategory, **quotes the words** and says what would be asked wrongly or not at all, and a `severity`:
+- `must_fix`: it is on the rules file's must-fix list. It fails the item.
+- `minor`: wording that could read better, one more detail a `why` could name, a subcategory that would be good to have
+  but whose absence leaves no clear gap, or a row that reaches a little beyond the `scope` or `threat`. It is a note for
+  the person and does not fail the item.
+
+Where the line is, for the checks that need most judgement:
+- **Check 4:** must fix when the same practice, one that would become a question of its own, is asked by two rows, also
+  when one of them adds a source, a detail or an example. Two rows that only mention the same thing in passing are minor.
+- **Checks 6 and 7:** must fix when nobody would be asked about the practice or the threat part at all. When a row
+  leaves out one detail or example of it, that is minor. Broad words that would fit any area do not handle a part the
+  `threat` names: the row must let an assessor ask about that part.
+
+If you cannot say what nobody would be asked, or what would be asked wrongly, it is not a must-fix.
 
 ## Output
-Write ONE JSON list to the file the command names, findings only (`[]` if everything passes). Each entry has a `kind`:
-- `row`: a row that fails (checks 1 to 3); `subcategory` is that row's.
-- `missing`: a subcategory that should be a row (checks 4 and 5); `subcategory` is the one to add, never null.
-- `note`: a remark for the person, not a failure (check 2); `subcategory` is the row it is about.
+ONE JSON object to the output path, keyed by item (exactly the keys of `items`), with `absent` and a verdict on every check:
 
 ```json
-[
-  {"kind": "row", "function": "MEASURE", "subcategory": "MEASURE 2.11", "reason": "Fairness is not something tool credentials can be checked for."},
-  {"kind": "missing", "function": "MANAGE", "subcategory": "MANAGE 2.4", "reason": "Nothing checks that a tool's access can be revoked quickly when it misbehaves."},
-  {"kind": "note", "function": "MEASURE", "subcategory": "MEASURE 2.5", "reason": "Reliability of the model's answers is tested here, but the area's scope speaks only of the model as IP."}
-]
+{"mcp_tools MEASURE": {"absent": {"MEASURE 2.12": "not here: calling a tool uses no notable energy of its own", "MEASURE 2.6": "gap"}, "checks": {
+  "1": {"verdict": "pass"}, "2": {"verdict": "pass"},
+  "3": {"verdict": "fail", "severity": "must_fix", "reason": "MEASURE 2.4 'tools are listed with their owners': that is the inventory MAP 4.1 asks, not watching them in use"},
+  "4": {"verdict": "pass"}, "5": {"verdict": "n/a"}, "6": {"verdict": "fail", "severity": "must_fix", "reason": "MEASURE 2.6 is missing: nobody is asked whether the AI fails safely when a tool errors"}, "7": {"verdict": "pass"}}}}
 ```

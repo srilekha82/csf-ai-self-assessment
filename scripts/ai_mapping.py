@@ -1,13 +1,12 @@
 """
-The AI RMF mapping: which AI RMF subcategories apply to each AI area, and why. Checks a drafted area before it is
-stored, keeps what a person decided, says whether each area is up to date, converts the mapping to and from its
+The AI RMF mapping: which AI RMF subcategories apply to each AI area, and why. Checks an area against the rules, says
+whether each area is up to date, converts the mapping to and from its
 review spreadsheet, and records your approval of the whole mapping (mapping_accepted.json, with a fingerprint: change
 the mapping and it must be approved again).
 
 Why:       the mapping decides which AI RMF subcategories each AI area is asked about. A drafted area is checked
-           against the rules (ids, functions, required checks) before it is stored, a person's
-           decisions are kept, and each area says when it is out of date, so only that area is redrafted.
-Called by: record_bank.py (ai-mapping, ai-revalidate, ai-accept-mapping), sheet_io.py (the mapping sheet),
+           against the rules (ids, functions, required checks) before it is stored, and each area says when it is out of date, so only that area is redrafted.
+Called by: mapping_harness.py (the harness that drafts it), record_bank.py (ai-revalidate, ai-accept-mapping), sheet_io.py (the mapping sheet),
            check_freshness.py (mapping status)
 Input:     data/ai/mapping.json, data/ai/ai_areas.json, data/ai/mapping_rules.json, the parsed AI RMF core
 Output:    data/ai/mapping.json
@@ -79,24 +78,19 @@ def mapping_inputs(inp: dict) -> dict:
     return {"areas": {a["id"]: a for a in load_json(AI_AREAS)["ai_areas"]}, "rules": rules}
 
 
-def validate_mapping(data, inp, m: dict, review, merged: bool = False) -> list[str]:
-    """One AI area's mapping (the drafter's file, after the evaluator's turn):
+def validate_mapping(data, inp, m: dict, merged: bool = False) -> list[str]:
+    """One AI area's whole mapping:
         {"area": "mcp_tools",
          "rows": [{"function": "MEASURE", "subcategory": "MEASURE 2.8", "why": "..."}],
          "no_question": [{"function": "MAP", "reason": "..."}]}
 
     Rejected unless: the area is in ai_areas.json; each row's function is MAP, MEASURE or MANAGE (GOVERN is the
     foundation, asked once for the organisation, never per area); each subcategory exists and belongs to that
-    function; every row has a why; an optional
-    `also_covers` note names other AI RMF subcategories the row's practice also covers (a comment: it is not a row,
-    and it is not counted or scored), never one that is a row of the area itself (`merged`: an area merged with a
-    person's kept rows, where store_mapping flags such a row for review instead); every function has rows or a no_question reason (not both); no function +
-    subcategory twice; every required check that applies to the area is met.
-
-    --review is the evaluator's last list [{"kind", "function", "subcategory", "reason"}]: "row" (default) fails a
-    row, stored as needs_human_review; "missing" names a subcategory that should be a row, stored in the area's
-    `missing` list for human review; "note" is a remark that never blocks, stored in the area's `notes`. Rows a person
-    decided (decided_by human, removed_by_human) are merged in and the result is checked again before storing."""
+    function; every row has a why; an optional `also_covers` note names other AI RMF subcategories the row's practice
+    also covers (a comment: it is not a row, and it is not counted or scored), never one that is a row of the area
+    itself (`merged`: a stored area, where stored_area_problems allows it on a row still waiting for a person); every
+    function has rows or a no_question reason (not both); no function + subcategory twice; every required check that
+    applies to the area is met."""
     if not isinstance(data, dict) or set(data) - {"area", "rows", "no_question"} or "area" not in data:
         return ["the file must be an object with area, rows and no_question"]
     area_id = data["area"]
@@ -144,25 +138,6 @@ def validate_mapping(data, inp, m: dict, review, merged: bool = False) -> list[s
     for check in area_checks(rules, area_id):
         if not any(isinstance(r, dict) and r.get("subcategory") in check["any_of"] for r in rows):
             errors.append(f"required check '{check['name']}' missing: needs a row on {' or '.join(check['any_of'])}")
-    if review is not None:
-        if not isinstance(review, list):
-            errors.append("the review file must be a list of failures")
-        else:
-            for f in review:
-                kind = f.get("kind", "row") if isinstance(f, dict) else None
-                key = (f.get("function"), f.get("subcategory")) if isinstance(f, dict) else None
-                sub = inp["subs"].get(key[1]) if key else None
-                if key is None or kind not in REVIEW_KINDS or not str(f.get("reason", "")).strip():
-                    errors.append(f"review entry {f!r}: needs kind ({', '.join(REVIEW_KINDS)}), function, subcategory "
-                                  "and reason")
-                elif sub is None or sub["function"] != key[0]:
-                    errors.append(f"review entry {f!r}: subcategory must be a subcategory of the function")
-                elif kind == "row" and key not in seen:
-                    errors.append(f"review entry {f!r}: no such row in the mapping (use kind missing for a subcategory "
-                                  "that should be a row)")
-                elif kind == "missing" and (key in seen or key[1] in rules["foundation"]["subcategories"]):
-                    errors.append(f"review entry {f!r}: missing must name a subcategory that is not a row and not "
-                                  "foundation")
     return errors
 
 
@@ -181,92 +156,6 @@ def also_covers_problems(rows: list, inp: dict, allow_own_rows: bool = False) ->
             errors.append(f"{r.get('subcategory')}: also_covers names {', '.join(sorted(own & set(ids)))}, which has its "
                           "own row in this area; keep one row, or clear the note")
     return errors
-
-
-def flag_for_review(rows: list, kept: set, row_notes: dict) -> list:
-    """Rows a person must look at, marked needs_human_review with the reason added (nothing is dropped or changed):
-    a person's row kept through a re-draft (`kept`, subcategories), a row an evaluator note is about (`row_notes`,
-    subcategory -> [reasons]), and a row whose also_covers names another row of the area."""
-    own = {r["subcategory"] for r in rows}
-    out = []
-    for r in rows:
-        had = r.get("review_reason", "")
-        new = [SHEET_WORDS["kept_on_redraft"]] if r["subcategory"] in kept else []
-        new += [SHEET_WORDS["note"] + t for t in row_notes.get(r["subcategory"], [])]
-        dup = sorted(own & set(r.get("also_covers", [])), key=lambda s: [x["subcategory"] for x in rows].index(s))
-        if dup:
-            new.append(SHEET_WORDS["also_own_row"].format(", ".join(dup)))
-        new = [t for t in new if t not in had]
-        if new:
-            r = {**r, "status": "needs_human_review", "review_reason": " ".join(filter(None, [had, *new]))[:1000]}
-        out.append(r)
-    return out
-
-
-REVIEW_KINDS = ("row", "missing", "note")
-
-
-def store_mapping(data, inp, m: dict, review) -> tuple[Path, str]:
-    failing, missing, notes = {}, [], []
-    for f in review or []:
-        entry = {"function": f["function"], "subcategory": f["subcategory"], "reason": str(f["reason"]).strip()[:500]}
-        kind = f.get("kind", "row")
-        if kind == "row":
-            failing.setdefault((f["function"], f["subcategory"]), []).append(entry["reason"])
-        else:
-            (missing if kind == "missing" else notes).append(entry)
-    rows = []
-    for r in data["rows"]:
-        why = failing.get((r["function"], r["subcategory"]))
-        rows.append({**r, "status": "needs_human_review" if why else "pass", "decided_by": "agent",
-                     **({"review_reason": "; ".join(why)[:500]} if why else {})})
-    doc = load_json(AI_MAPPING) if AI_MAPPING.is_file() else {"areas": {}}
-    rows, no_question, kept, removed = keep_human_decisions(rows, data.get("no_question", []),
-                                                           doc["areas"].get(data["area"]), inp)
-    own = {r["subcategory"] for r in rows}
-    row_notes = {}
-    for x in [x for x in notes if x["subcategory"] in own]:   # a note on a row: the person decides it
-        row_notes.setdefault(x["subcategory"], []).append(x["reason"])
-    notes = [x for x in notes if x["subcategory"] not in own]
-    rows = flag_for_review(rows, {r["subcategory"] for r in rows if r.get("decided_by") == "human"}, row_notes)
-    merged = draft_of(data["area"], rows, no_question)
-    problems = validate_mapping(merged, inp, m, None, merged=True) if kept else []
-    if problems:   # a person's earlier decision no longer fits the current rules: they decide, not the script
-        print("[record_bank] ERROR: merged with the rows a person decided, the area breaks the rules; nothing "
-              "stored. Fix those lines in mapping.xlsx (sheet_io.py import mapping), then record again:\n  - "
-              + "\n  - ".join(problems), file=sys.stderr)
-        sys.exit(1)
-    own = {r["subcategory"] for r in rows}
-    missing = [x for x in missing if x["subcategory"] not in own and x["subcategory"] not in removed]
-    doc.pop("description", None)
-    doc["areas"][data["area"]] = {
-        "recorded_on": date.today().isoformat(), "inputs": mapping_input_hashes(inp, data["area"]),
-        "rows": rows, "no_question": no_question, **({"missing": missing} if missing else {}),
-        **({"notes": notes} if notes else {}), **({"removed_by_human": removed} if removed else {})}
-    doc["areas"] = {a: doc["areas"][a] for a in m["areas"] if a in doc["areas"]}   # ai_areas.json order
-    AI_MAPPING.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
-    review_n = sum(1 for r in rows if r["status"] != "pass")
-    reached, unreached = mapping_coverage(doc, inp, m["rules"])
-    return AI_MAPPING, (f"{data['area']}: {len(rows)} rows ({review_n} need human review"
-                        + (f"; {len(missing)} missing rows to decide" if missing else "")
-                        + (f"; {len(notes)} evaluator notes" if notes else "")
-                        + (f"; {kept} human decisions kept" if kept else "") + "); mapping has "
-                        f"{len(doc['areas'])} of {len(m['areas'])} areas, {len(unreached)} subcategories not reached yet")
-
-
-def keep_human_decisions(rows: list, no_question: list, prev: dict | None, inp: dict) -> tuple[list, list, int, list]:
-    """A re-drafted area keeps what a person decided in the review sheet: rows decided_by human replace the agent's row
-    on the same subcategory (or are added), and subcategories the person removed (removed_by_human) stay removed.
-    Returns (rows, no_question, human decisions kept, removed list)."""
-    if not prev:
-        return rows, no_question, 0, []
-    human = {r["subcategory"]: r for r in prev["rows"] if r.get("decided_by") == "human"}
-    removed = [sid for sid in prev.get("removed_by_human", []) if sid not in human]
-    out = [r for r in rows if r["subcategory"] not in human and r["subcategory"] not in removed] + list(human.values())
-    out.sort(key=lambda r: list(inp["subs"]).index(r["subcategory"]))
-    fns = {r["function"] for r in out}
-    kept = len(human) + sum(1 for r in rows if r["subcategory"] in removed)
-    return out, [q for q in no_question if q["function"] not in fns], kept, removed
 
 
 def mapping_input_hashes(inp: dict, area_id: str) -> dict:
@@ -303,7 +192,7 @@ def mapping_freshness(entry: dict, area_id: str, inp: dict) -> str:
 def stored_area_problems(area_id: str, rows: list, no_question: list, inp: dict, m: dict) -> list[str]:
     """A stored area (or one edited in the sheet) against the rules. A row whose also_covers names another row of the
     area may stay while it is flagged for a person (needs_human_review); it cannot be set to pass until fixed."""
-    problems = validate_mapping(draft_of(area_id, rows, no_question), inp, m, None, merged=True)
+    problems = validate_mapping(draft_of(area_id, rows, no_question), inp, m, merged=True)
     passed = [r for r in rows if r.get("status", "pass") == "pass"]
     return problems + [p for p in also_covers_problems(rows, inp)
                        if p.split(":")[0] in {r["subcategory"] for r in passed} and "own row" in p]
@@ -316,9 +205,11 @@ def stored_mapping_problems(inp: dict, m: dict) -> list[str]:
             for p in stored_area_problems(a, e["rows"], e.get("no_question", []), inp, m)]
 
 
-def revalidate(inp: dict, m: dict) -> tuple[dict, list[str], int]:
+def revalidate(inp: dict, m: dict, checked: list = ()) -> tuple[dict, list[str], int]:
     """(the mapping, one line per area that is not current, areas stamped current). Checks only; decides nothing: the
-    recorded rows are kept as they are, and an area that breaks the current rules stays stale."""
+    recorded rows are kept as they are, and an area that breaks the current rules stays stale. `checked`: areas whose
+    own row or sources changed, and that were redrafted and reviewed since (an unchanged draft stores nothing, so only
+    this says it still fits)."""
     doc = load_json(AI_MAPPING) if AI_MAPPING.is_file() else {"areas": {}}
     lines, cleared = [], 0
     foundation = set(m["rules"]["foundation"]["subcategories"])
@@ -326,7 +217,7 @@ def revalidate(inp: dict, m: dict) -> tuple[dict, list[str], int]:
         state = mapping_freshness(entry, area_id, inp)
         if state == "current":
             continue
-        if state == "redraft":
+        if state == "redraft" and area_id not in checked:
             lines.append(f"{area_id}: its own row in the AI areas sheet or the sources changed; re-draft it")
             continue
         problems = stored_area_problems(area_id, entry["rows"], entry.get("no_question", []), inp, m)

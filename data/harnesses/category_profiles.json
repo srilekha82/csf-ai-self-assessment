@@ -29,6 +29,9 @@
   },
   "eval_accepted": 14,
   "eval_planted_per_kind": 3,
+  "untested_checks": {
+    "7": "Consistent across the two frameworks: no fair planted case yet (TODO.md, item 3)"
+  },
   "eval_quick": {
     "planted_per_kind": 1,
     "accepted": 6,

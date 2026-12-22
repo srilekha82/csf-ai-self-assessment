@@ -1,8 +1,8 @@
 {
-  "accepted_on": "2026-12-10",
-  "note": "2026-12-10: CIS references removed; rows unchanged. Earlier note: 2026-12-01: user asked for monitoring of suspicious requests in the hosting MAP 1.6 requirements (pilot review); mapping otherwise as accepted earlier today",
+  "accepted_on": "2026-12-22",
+  "note": "Store fixes, advise only (ten items: customer-facing, MCP / tools, agent MEASURE and MANAGE, input, vendor AI MEASURE and MANAGE, test and tuning data, model, model building)",
   "areas": 14,
-  "rows": 239,
+  "rows": 243,
   "unreached": [],
-  "mapping_sha": "fd9c1523b525f647"
+  "mapping_sha": "a0d3ea2eef249ef0"
 }

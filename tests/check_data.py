@@ -246,6 +246,12 @@ class PriorityData(unittest.TestCase):
                 self.assertEqual(F.profile_problems(cat, value, out[fw][cat]["subcategories"]), [], cat)
                 self.assertEqual(F.text_problems(cat, value), [], cat)
 
+    def test_the_stored_mapping_passes_its_harness_s_checks(self):
+        """The script's checks of the AI RMF mapping harness (mapping_harness.validate) on what is stored."""
+        import mapping_harness as X
+        self.assertEqual(X.missing_ids(), [])
+        self.assertEqual(X.validate({}, {i: X.current(i)[0] for i in X.all_ids()}), [])
+
     def test_every_exposure_rule_passes_its_harness_s_checks_and_raises_something(self):
         """The script's checks of the exposure rules harness (exposure_harness.entry_problems) on what is stored."""
         import exposure_harness as X
@@ -473,3 +479,5 @@ class Harnesses(unittest.TestCase):
                 self.assertIn(c["source"], ("accepted", "planted", "human"), where)
                 self.assertIn(c["expected"]["verdict"], ("pass", "fail"), where)
                 self.assertLessEqual(set(c["expected"]["checks"]), set(cfg["checks"]), where)
+            self.assertEqual(harness.untested_checks(cfg, json.loads(raw)["cases"]), list(cfg.get("untested_checks", {})),
+                             f"{name}: plant a mistake for each check, or name it in untested_checks with why")

@@ -553,7 +553,7 @@ class Scope(unittest.TestCase):
 
 
 class Mapping(unittest.TestCase):
-    """prepare_ai_bank.py mapping and record_bank.py ai-mapping, on the real AI areas and mapping rules (read only)."""
+    """The checks on a whole AI area (ai_mapping.py), on the frozen AI areas and mapping rules (read only)."""
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
@@ -586,35 +586,15 @@ class Mapping(unittest.TestCase):
             self.row("MANAGE", "MANAGE 4.3"),
         ], "no_question": []}
 
-    def go(self, data, review=None):
-        f = self.tmp / "draft.json"
-        f.write_text(json.dumps(data), encoding="utf-8")
-        rv = None
-        if review is not None:
-            rv = self.tmp / "review.json"
-            rv.write_text(json.dumps(review), encoding="utf-8")
-        a = argparse.Namespace(file=str(f), review=str(rv) if rv else None, model="test-model", session=None, prompt=None)
-        try:
-            R.record_ai("mapping", a)
-            return 0
-        except SystemExit as e:
-            return e.code
-
-    def test_prepare_gives_the_subcategories_and_the_areas_checks(self):
-        out = P.prepare_mapping(self.inp, "mcp_tools")
-        doc = json.loads(out.read_text(encoding="utf-8"))
-        self.assertEqual(set(doc), {"area", "other_areas", "functions", "function_definitions", "foundation", "rules",
-                                    "subcategories"})
-        self.assertEqual(list(doc["subcategories"]), ["MAP", "MEASURE", "MANAGE"])   # GOVERN is foundation
-        self.assertEqual(sum(len(v) for v in doc["subcategories"].values()), 72 - 19 - 12)   # and 12 foundation subs
-        self.assertEqual(set(doc["function_definitions"]), {"GOVERN", "MAP", "MEASURE", "MANAGE"})
-        others = {a["id"]: a for a in doc["other_areas"]}                   # the rest of the AI areas sheet
-        self.assertEqual(len(others), 13)
-        self.assertNotIn("mcp_tools", others)
-        self.assertEqual(set(others["model_building"]), {"id", "name", "applies_to", "scope"})
-        self.assertEqual(set(doc["area"]) & {"scope", "threat", "impact"}, {"scope", "threat"})   # impact is not drafted from
-        self.assertEqual(doc["foundation"], ["GOVERN"] + ["MAP 1.3", "MAP 1.5", "MAP 3.4", "MEASURE 1.1", "MEASURE 1.2", "MEASURE 3.1", "MEASURE 3.2", "MEASURE 4.1", "MANAGE 1.2", "MANAGE 1.3", "MANAGE 1.4", "MANAGE 2.1"])
-        self.assertIn("audit trail", [c["name"] for c in doc["rules"]["required_checks"]])
+    def go(self, data):
+        """Check one area's whole mapping and, when it passes, store it as an accepted area."""
+        if R.validate_mapping(data, self.inp, R.mapping_inputs(self.inp)):
+            return 1
+        rows = [{**r, "status": "pass", "decided_by": "human"} for r in data["rows"]]
+        R.AI_MAPPING.write_text(json.dumps({"areas": {data["area"]: {
+            "inputs": R.mapping_input_hashes(self.inp, data["area"]), "rows": rows,
+            "no_question": data["no_question"]}}}), encoding="utf-8")
+        return 0
 
     def test_mapping_rules_match_the_ai_rmf_core(self):
         from ai_mapping import check_mapping_rules
@@ -642,9 +622,6 @@ class Mapping(unittest.TestCase):
         bad["foundation"]["subcategories"] = ["MEASURE 2.8"]
         self.assertTrue(any("audit trail" in p for p in check_mapping_rules(bad, self.inp)))
 
-        doc = json.loads(P.prepare_mapping(self.inp, "mcp_tools").read_text(encoding="utf-8"))
-        offered = [s["id"] for subs in doc["subcategories"].values() for s in subs]
-        self.assertFalse(set(rules["foundation"]["subcategories"]) & set(offered))
         g = self.good()
         for sub in rules["foundation"]["subcategories"]:
             self.assertEqual(self.go(dict(g, rows=g["rows"] + [self.row(sub.split()[0], sub)])), 1, sub)
@@ -676,64 +653,14 @@ class Mapping(unittest.TestCase):
             self.assertFalse(R.AI_MAPPING.exists(), name)
         self.assertEqual(self.go(dict(g, area="no_such_area")), 1)
         self.assertEqual(self.go(dict(g, rows=[dict(rows[0], also_covers=["MAP 1.6"])] + rows[1:])), 0)   # a valid note
-        R.AI_MAPPING.unlink()
-        self.assertEqual(self.go(g, review=[{"function": "MAP", "subcategory": "MAP 9.9", "reason": "x"}]), 1)
         self.assertEqual(self.go(dict(g, rows=[r for r in rows if r["function"] != "MAP"],
                                       no_question=[{"function": "MAP", "reason": "Nothing about the tools' context here."}])), 0)
-
-    def test_missing_rows_and_notes_are_recorded_once_without_flagging_good_rows(self):
-        g = self.good()
-        bad_reviews = [[{"function": "MANAGE", "subcategory": None, "reason": "Missing MANAGE 4.1."}],      # name it
-                       [{"kind": "missing", "function": "MANAGE", "subcategory": "MANAGE 2.4", "reason": "x"}],  # a row
-                       [{"kind": "missing", "function": "MANAGE", "subcategory": "MANAGE 2.1", "reason": "x"}],  # foundation
-                       [{"kind": "guess", "function": "MAP", "subcategory": "MAP 2.2", "reason": "x"}]]
-        for rv in bad_reviews:
-            self.assertEqual(self.go(g, review=rv), 1, rv)
-            self.assertFalse(R.AI_MAPPING.exists(), rv)
-        review = [{"kind": "missing", "function": "MANAGE", "subcategory": "MANAGE 4.1",
-                   "reason": "Nothing checks that a tool's actions can be overridden and rolled back."},
-                  {"kind": "note", "function": "MEASURE", "subcategory": "MEASURE 2.7",
-                   "reason": "Reaches beyond the tools themselves; the area's covers may be too narrow."}]
-        self.assertEqual(self.go(g, review=review), 0)
-        entry = json.loads(R.AI_MAPPING.read_text(encoding="utf-8"))["areas"]["mcp_tools"]
-        self.assertEqual([x["subcategory"] for x in entry["missing"]], ["MANAGE 4.1"])
-        self.assertNotIn("notes", entry)                                       # a note on a row flags that row
-        rows = {r["subcategory"]: r for r in entry["rows"]}
-        self.assertEqual(rows["MEASURE 2.7"]["status"], "needs_human_review")
-        self.assertIn("Note: Reaches beyond", rows["MEASURE 2.7"]["review_reason"])
-        self.assertEqual([s for s, r in rows.items() if r["status"] != "pass"], ["MEASURE 2.7"])   # no other row
-
-    def test_a_note_on_a_subcategory_that_is_not_a_row_stays_a_note(self):
-        review = [{"kind": "note", "function": "MAP", "subcategory": "MAP 1.6", "reason": "Worth a thought later."}]
-        self.assertEqual(self.go(self.good(), review=review), 0)
-        entry = json.loads(R.AI_MAPPING.read_text(encoding="utf-8"))["areas"]["mcp_tools"]
-        self.assertEqual([x["subcategory"] for x in entry["notes"]], ["MAP 1.6"])
-        self.assertTrue(all(r["status"] == "pass" for r in entry["rows"]))
 
     def test_also_covers_naming_a_row_of_the_area_is_rejected_in_a_draft(self):
         g = self.good()
         bad = dict(g, rows=[dict(g["rows"][0], also_covers=["MAP 2.2"])] + g["rows"][1:])   # MAP 2.2 is a row
         self.assertEqual(self.go(bad), 1)
         self.assertFalse(R.AI_MAPPING.exists())
-
-    def test_a_redraft_flags_every_row_the_person_kept_and_a_note_that_repeats_a_new_row(self):
-        g = self.good()
-        self.assertEqual(self.go(dict(g, rows=[r for r in g["rows"] if r["subcategory"] != "MAP 2.2"])), 0)
-        doc = json.loads(R.AI_MAPPING.read_text(encoding="utf-8"))                       # the person decides MAP 4.1, noting MAP 2.2
-        for r in doc["areas"]["mcp_tools"]["rows"]:
-            if r["subcategory"] == "MAP 4.1":
-                r.update(decided_by="human", also_covers=["MAP 2.2"])
-        R.AI_MAPPING.write_text(json.dumps(doc), encoding="utf-8")
-        self.assertEqual(self.go(g), 0)                                  # the re-draft brings MAP 2.2 as its own row
-        rows = {r["subcategory"]: r for r in json.loads(R.AI_MAPPING.read_text(encoding="utf-8"))["areas"]["mcp_tools"]["rows"]}
-        kept = rows["MAP 4.1"]
-        self.assertEqual((kept["status"], kept["decided_by"], kept["also_covers"]), ("needs_human_review", "human", ["MAP 2.2"]))
-        self.assertIn("re-drafted", kept["review_reason"])
-        self.assertIn("Also covers MAP 2.2, which has its own row", kept["review_reason"])
-        self.assertEqual([s for s, r in rows.items() if r["status"] != "pass"], ["MAP 4.1"])   # agent rows that passed
-        self.assertEqual(self.go(g), 0)                                  # a second re-draft does not repeat the reasons
-        again = {r["subcategory"]: r for r in json.loads(R.AI_MAPPING.read_text(encoding="utf-8"))["areas"]["mcp_tools"]["rows"]}
-        self.assertEqual(again["MAP 4.1"]["review_reason"], kept["review_reason"])
 
     def test_an_also_covers_note_is_a_comment_not_a_row(self):
         g = self.good()
@@ -743,15 +670,6 @@ class Mapping(unittest.TestCase):
         reached, unreached = R.mapping_coverage(doc, self.inp, json.loads(R.AI_MAPPING_RULES.read_text(encoding="utf-8")))
         self.assertNotIn("MAP 1.6", reached)                                                # but it is not counted
         self.assertIn("MAP 1.6", unreached)
-
-    def test_a_redraft_that_breaks_the_rules_with_the_persons_decisions_is_rejected(self):
-        self.assertEqual(self.go(self.good()), 0)
-        doc = json.loads(R.AI_MAPPING.read_text(encoding="utf-8"))                       # as if the person removed the audit row
-        doc["areas"]["mcp_tools"]["removed_by_human"] = ["MEASURE 2.8"]   # under rules that allowed it
-        R.AI_MAPPING.write_text(json.dumps(doc), encoding="utf-8")
-        before = R.AI_MAPPING.read_text(encoding="utf-8")
-        self.assertEqual(self.go(self.good()), 1)
-        self.assertEqual(R.AI_MAPPING.read_text(encoding="utf-8"), before)
 
     def test_a_change_is_a_delta(self):
         self.assertEqual(self.go(self.good()), 0)
@@ -798,18 +716,15 @@ class Mapping(unittest.TestCase):
             _, lines, cleared = R.revalidate(self.inp, R.mapping_inputs(self.inp))
             self.assertEqual(cleared, 0)
             self.assertIn("re-draft", lines[0])
+            _, lines, cleared = R.revalidate(self.inp, R.mapping_inputs(self.inp), ["mcp_tools"])   # redrafted and reviewed since
+            self.assertEqual((lines, cleared), ([], 1))
+            self.assertEqual(R.mapping_freshness(entry(), "mcp_tools", self.inp), "current")
         finally:
             R.AI_MAPPING_RULES, R.AI_AREAS = real_rules, real_areas
 
-    def test_recorded_with_review_and_coverage(self):
-        review = [{"function": "MEASURE", "subcategory": "MEASURE 2.7", "reason": "Too generic for tool credentials."}]
-        self.assertEqual(self.go(self.good(), review=review), 0)
+    def test_coverage(self):
+        self.assertEqual(self.go(self.good()), 0)
         doc = json.loads(R.AI_MAPPING.read_text(encoding="utf-8"))
-        rows = {r["subcategory"]: r for r in doc["areas"]["mcp_tools"]["rows"]}
-        self.assertEqual(rows["MEASURE 2.7"]["status"], "needs_human_review")
-        self.assertEqual(rows["MAP 4.1"]["status"], "pass")
-        self.assertEqual(doc["areas"]["mcp_tools"]["inputs"]["ai_areas"],
-                         R.audit.json_sha([R.drafter_view(a) for a in json.loads(R.AI_AREAS.read_text(encoding="utf-8"))["ai_areas"]]))
         rules = json.loads(R.AI_MAPPING_RULES.read_text(encoding="utf-8"))
         reached, unreached = R.mapping_coverage(doc, self.inp, rules)
         self.assertIn("GOVERN 4.1", reached)            # foundation
@@ -818,7 +733,6 @@ class Mapping(unittest.TestCase):
         self.assertIn("MANAGE 1.2", reached)            # foundation subcategory, asked once for the organisation
         self.assertIn("MANAGE 1.1", unreached)          # not foundation: an area must reach it
         self.assertEqual(len(reached) + len(unreached), 72)
-        self.assertEqual(len(list(R.AI_LOG_DIR.glob("*_mapping_mcp_tools.json"))), 1)
 
 
 class FreshnessGate(unittest.TestCase):

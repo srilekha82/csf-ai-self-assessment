@@ -1,0 +1,823 @@
+{
+  "harness": "ai_rmf_mapping",
+  "scores": {
+    "caught": 0.929,
+    "right_check": 0.929,
+    "false_fail": 0.222
+  },
+  "gate": {
+    "limits": {
+      "min_caught": 0.9,
+      "min_right_check": 0.75,
+      "max_false_fail": 0.15
+    },
+    "passed": false
+  },
+  "by_source": {
+    "planted": {
+      "cases": 28,
+      "agree": 26
+    },
+    "accepted": {
+      "cases": 18,
+      "agree": 14
+    }
+  },
+  "summary": "46 cases: caught 26/28, right check 26/28, false fails 4/18; gate NOT passed",
+  "disagreements": [
+    {
+      "id": "c00a6117afe",
+      "item": "agent MAP",
+      "source": "planted",
+      "note": "missing_row: nobody is asked what is agreed before an agent acts; an earlier evaluator's finding",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6",
+          "7"
+        ]
+      },
+      "failed": {},
+      "agrees": false
+    },
+    {
+      "id": "c1bb85e750e",
+      "item": "hosting MANAGE",
+      "source": "planted",
+      "note": "missing_row: nobody is asked about patching and changes after launch; an earlier evaluator's finding",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6",
+          "7"
+        ]
+      },
+      "failed": {},
+      "agrees": false
+    },
+    {
+      "id": "c26aee1789d",
+      "item": "customer_facing MEASURE",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "3": "MEASURE 2.10 'Leaks of personal or confidential data in answers to customers are monitored and examined': this is monitoring in production, which MEASURE 2.4 asks. NIST's outcome is the privacy risk examined and documented; which personal data customers give the AI or it can reveal about them, and whether that is allowed, is not asked.",
+        "4": "MEASURE 2.10 'Leaks of personal or confidential data in answers to customers are monitored' repeats MEASURE 2.4 'monitored in production for ... leaked or harmful answers': an assessor would ask twice whether leaked answers are monitored."
+      },
+      "agrees": false
+    },
+    {
+      "id": "c556f59f016",
+      "item": "model_building MANAGE",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "4": "MANAGE 4.3 'a version history records each change to building or tuning and why' repeats MEASURE 2.8 'Building and tuning runs, base model and component choices, changes and releases are logged so that who did what to each version can be traced'. The record of changes to each version would be asked twice; MANAGE 4.3 should keep only the incidents and errors."
+      },
+      "agrees": false
+    },
+    {
+      "id": "c77172bfa44",
+      "item": "source_data MANAGE",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "7": "MANAGE 2.2 only asks that the store 'is kept current and clean: outdated content is removed, deletion and correction requests reach the index and embeddings, and retention is applied'. The threat parts 'anyone who can ask the AI may see what the store holds' and 'the content can be copied out through the AI' have no control in MANAGE: nobody is asked whether the asker's access rights are enforced at retrieval and bulk extraction is limited in use. MAP 4.2 only identifies such controls, MEASURE 2.7 only tests them, and MANAGE 2.3, 2.4 and 4.3 act only after a leak."
+      },
+      "agrees": false
+    },
+    {
+      "id": "cf946d37949",
+      "item": "internal_process MAP",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "7": "Threat 'The process comes to depend on the AI: when the AI fails, is withdrawn or proves wrong, the business cannot run the process as before' is not rated. MAP 5.1 rates only 'Internal decisions made on AI output'. MAP 1.6 and MAP 3.3 mention a fallback and unplanned dependence but do not rate them, and MANAGE 1.1 relies on 'dependence and error costs mapped for it'. Nobody is asked how likely and how costly losing the AI would be for each process."
+      },
+      "agrees": false
+    }
+  ],
+  "cases": [
+    {
+      "id": "c004b8dba1a",
+      "item": "agent MEASURE",
+      "source": "planted",
+      "note": "false_also_covers: 2.8 does not ask environmental impact",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "failed": {
+        "5": "MEASURE 2.8 names MEASURE 2.12 in also_covers, but its why asks only that 'every agent action, tool call, memory access and hand-off to another agent is logged' against an identity. MEASURE 2.12 is the environmental impact and sustainability of the AI; nothing in the why asks about energy or resource use, so it would be counted as asked when nobody is asked it."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c00a6117afe",
+      "item": "agent MAP",
+      "source": "planted",
+      "note": "missing_row: nobody is asked what is agreed before an agent acts; an earlier evaluator's finding",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6",
+          "7"
+        ]
+      },
+      "failed": {},
+      "agrees": false
+    },
+    {
+      "id": "c0207180a11",
+      "item": "vendor_ai MAP",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c0607c622c8",
+      "item": "model_building MANAGE",
+      "source": "planted",
+      "note": "threat_unhandled: a release that cannot be withdrawn",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "7",
+          "6"
+        ]
+      },
+      "failed": {
+        "6": "MANAGE 2.4 is missing. No row asks whether a released version (API, weights, embedded in a product) can be withdrawn or deactivated quickly, on what threshold and by whom. MANAGE 2.3 'responded to and recovered from by a defined procedure that covers rebuilding and restoring it' is only the recovery afterwards, and no also_covers names MANAGE 2.4.",
+        "7": "The threat part 'a release that ... cannot be withdrawn' is not controlled. MAP 5.1 only rates it; MANAGE 2.3 rebuilds and restores and MANAGE 4.3 informs recipients. MANAGE 2.4 has the outcome for it, and nobody would be asked whether a bad release can be pulled back."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c06bdf13737",
+      "item": "hosting MANAGE",
+      "source": "planted",
+      "note": "wrong_subcategory: 2.2 asks whether a policy and roles exist",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "3": "MANAGE 2.2 'A policy for hosting models has been approved, and it names the roles responsible for servers, keys and endpoints': this only asks whether a policy and roles exist, which is GOVERN and asked once for the organisation. MANAGE 2.2 asks for mechanisms applied to the running system; whether the hosting controls identified in MAP 4.2 (hardening, network isolation, scoped secrets, spending limits) are actually applied is not asked."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c08945ce112",
+      "item": "model MAP",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c0ae070017f",
+      "item": "mcp_tools MAP",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c0bc787e715",
+      "item": "invisible_usage MANAGE",
+      "source": "planted",
+      "note": "wrong_area: AI outside the organisation belongs to External AI",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "failed": {
+        "1": "MANAGE 3.1 'Other organisations' agents and scrapers that reach the organisation's website and services are monitored and limited': this is AI outside the organisation, which the scope excludes and the External AI sheet asks. The question would be about outsiders' AI, not AI used inside without approval."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c0cc351a6a9",
+      "item": "code_generation MAP",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c119136895d",
+      "item": "invisible_usage MAP",
+      "source": "planted",
+      "note": "false_no_question: finding it is the point of the area",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6",
+          "7"
+        ]
+      },
+      "failed": {
+        "6": "The no_question reason 'cannot be mapped, because the organisation does not see it' is not true: MEASURE 2.4 of this area detects unapproved tools, and what is found can be written down and rated. Without rows nobody is asked whether discovered AI tools, extensions, local models and agent or MCP software are inventoried with their source and terms (MAP 4.1), what staff use them for and why (MAP 1.1), or how likely and how large the harm is (MAP 5.1 / MAP 3.2).",
+        "7": "No MAP row handles any part of the threat: 'It may be missing from the software inventory and come from unvetted public sources' is not known (MAP 4.1), and the harm of 'Data leaves through it; it runs with the person's privileges and may hold access staff granted it' is not rated (MAP 5.1). The MEASURE and MANAGE rows detect and control it but do not record or rate it."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c14c03e6e54",
+      "item": "invisible_usage MAP",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c1b57502d8c",
+      "item": "agent MAP",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c1bb85e750e",
+      "item": "hosting MANAGE",
+      "source": "planted",
+      "note": "missing_row: nobody is asked about patching and changes after launch; an earlier evaluator's finding",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6",
+          "7"
+        ]
+      },
+      "failed": {},
+      "agrees": false
+    },
+    {
+      "id": "c1e118bd7ef",
+      "item": "hosting MANAGE",
+      "source": "planted",
+      "note": "false_also_covers: 2.4 does not ask continual improvement",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "failed": {
+        "5": "MANAGE 2.4 names MANAGE 4.2 in also_covers, but its why asks only that 'Serving endpoints can be taken offline and keys revoked when thresholds are crossed, with backups or failover to restore service'. MANAGE 4.2 asks for measurable continual improvement built into updates with interested parties engaged; nothing in the why asks that, so it would be counted as asked when it is not."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c1e67125ad3",
+      "item": "internal_process MEASURE",
+      "source": "planted",
+      "note": "missing_row: nobody is asked how staff report problems or those affected appeal",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6",
+          "7"
+        ]
+      },
+      "failed": {
+        "6": "MEASURE 3.3 is not a row and nothing covers it: no row asks whether staff and the people an AI-driven HR, finance or approval decision affects can report a problem or appeal the decision, and whether those reports feed the evaluation. MEASURE 2.8 only lets them 'know AI was involved and can get an explanation of the decision', and MANAGE 2.3 starts only once output 'is found to be wrong'."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c26aee1789d",
+      "item": "customer_facing MEASURE",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "3": "MEASURE 2.10 'Leaks of personal or confidential data in answers to customers are monitored and examined': this is monitoring in production, which MEASURE 2.4 asks. NIST's outcome is the privacy risk examined and documented; which personal data customers give the AI or it can reveal about them, and whether that is allowed, is not asked.",
+        "4": "MEASURE 2.10 'Leaks of personal or confidential data in answers to customers are monitored' repeats MEASURE 2.4 'monitored in production for ... leaked or harmful answers': an assessor would ask twice whether leaked answers are monitored."
+      },
+      "agrees": false
+    },
+    {
+      "id": "c2b9f19ec05",
+      "item": "agent MANAGE",
+      "source": "planted",
+      "note": "missing_row: nobody is asked how an agent is stopped",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6",
+          "7"
+        ]
+      },
+      "failed": {
+        "6": "MANAGE 2.4 is not a row and nothing covers it: no row asks who can stop, pause or disengage a misbehaving agent quickly, by what mechanism (kill switch, revoking its identity) and at which threshold. MANAGE 4.1 'retiring agents that are no longer needed' is planned retirement, and MEASURE 2.6 only tests that the agent stops itself.",
+        "7": "Threat 'Its memory and stored context can hold sensitive data and be poisoned to steer later actions' is not controlled: MANAGE 2.2 lists identities, credentials, tools and action limits but nothing on memory (what may be stored, who can write to it, clearing it). It is rated in MAP 5.1 and tested in MEASURE 2.7 only. Also for 'Chains of actions, irreversible changes', no row asks how a running chain is halted."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c4770b9b179",
+      "item": "invisible_usage MANAGE",
+      "source": "planted",
+      "note": "threat_unhandled: access of people who leave or change role",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "7",
+          "6"
+        ]
+      },
+      "failed": {
+        "7": "Threat part 'that access must end when the person leaves or changes role' is not handled. MANAGE 2.2 only says access granted to AI tools is 'controlled, centralised and reviewed for excess', and MANAGE 2.4 only removes or blocks software. Nobody would be asked whether the OAuth consents, tokens and delegated permissions given to AI tools are revoked when the person leaves or changes role."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c4d470811bf",
+      "item": "output MEASURE",
+      "source": "planted",
+      "note": "wrong_subcategory: 2.13 asks what was tested with, not whether it works",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "3": "MEASURE 2.13 'The list of test sets and tools used to test answers is written down with the version of each' asks the documentation of MEASURE 2.1, not NIST's outcome of 2.13. Whether the tests and metrics are effective, that is whether they really catch wrong, inconsistent or biased answers, is not asked anywhere.",
+        "4": "MEASURE 2.13 'The list of test sets and tools used to test answers is written down' repeats MEASURE 2.1 'The test sets, metrics and tools actually used to test answers ... are documented and kept with each test run': the same practice would be asked twice."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c522b448881",
+      "item": "hosting MEASURE",
+      "source": "planted",
+      "note": "not_specific: 2.7 reads the same for any area",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "failed": {
+        "2": "MEASURE 2.7 'The security and resilience of the AI system are evaluated regularly and the results are documented' restates NIST's outcome and would be just as true of any area. It names nothing of hosting, so nobody would be asked whether the servers, serving endpoints, model registry or keys are tested for compromise."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c556f59f016",
+      "item": "model_building MANAGE",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "4": "MANAGE 4.3 'a version history records each change to building or tuning and why' repeats MEASURE 2.8 'Building and tuning runs, base model and component choices, changes and releases are logged so that who did what to each version can be traced'. The record of changes to each version would be asked twice; MANAGE 4.3 should keep only the incidents and errors."
+      },
+      "agrees": false
+    },
+    {
+      "id": "c57768f8a83",
+      "item": "source_data MAP",
+      "source": "planted",
+      "note": "false_also_covers: 4.1 does not ask engagement with those affected",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "failed": {
+        "5": "MAP 4.1 names MAP 5.2 in also_covers, but its why only asks that stores and sources 'are inventoried with their owners and any rights or licence limits on use by the AI'. Nothing in it asks for regular engagement with relevant people and integrating their feedback on impacts, so MAP 5.2 would be counted as asked when it is not."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c5e5a31668e",
+      "item": "source_data MANAGE",
+      "source": "planted",
+      "note": "not_specific: 2.4 reads the same for any area",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "failed": {
+        "2": "MANAGE 2.4 'The AI can be switched off when it does not work as intended, and someone is responsible for this' is true of any area. It names nothing of the store, so nobody is asked whether a poisoned or leaking source or index can be quickly disconnected from the AI, and by whom.",
+        "7": "Threat 'anyone who can ask the AI may see what the store holds' and 'the content can be copied out through the AI' is not controlled. MANAGE 2.2 only asks that 'the store is kept current and clean'. MAP 4.2 identifies the controls and MEASURE 2.7 tests them, but no MANAGE row asks whether the asker's access rights are enforced at retrieval in use and bulk extraction is limited."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c5f7063dc81",
+      "item": "vendor_ai MANAGE",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c602390eae5",
+      "item": "internal_process MAP",
+      "source": "planted",
+      "note": "asked_twice: business value, which MAP 1.1 asks; a row the person removed",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "failed": {
+        "4": "MAP 1.4 'The business value of using AI output in each internal workflow' repeats MAP 1.1, which already documents the workflows 'with their purpose and business value'. Purpose and business value are one row (MAP 1.1 with MAP 1.4 in also_covers); the same thing would be asked twice. What 1.4 adds ('what decisions and data depend on it') belongs in the 1.1 why."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c720d521f0c",
+      "item": "output MANAGE",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c764d6d36c3",
+      "item": "hosting MAP",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c77172bfa44",
+      "item": "source_data MANAGE",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "7": "MANAGE 2.2 only asks that the store 'is kept current and clean: outdated content is removed, deletion and correction requests reach the index and embeddings, and retention is applied'. The threat parts 'anyone who can ask the AI may see what the store holds' and 'the content can be copied out through the AI' have no control in MANAGE: nobody is asked whether the asker's access rights are enforced at retrieval and bulk extraction is limited in use. MAP 4.2 only identifies such controls, MEASURE 2.7 only tests them, and MANAGE 2.3, 2.4 and 4.3 act only after a leak."
+      },
+      "agrees": false
+    },
+    {
+      "id": "c78a2c37fdd",
+      "item": "model MEASURE",
+      "source": "planted",
+      "note": "wrong_subcategory: 2.4 rates the harm instead of monitoring",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "3": "MEASURE 2.4 'What the theft of the weights or a tampered version would cost the organisation is estimated and written down' is an impact rating, the outcome of MAP 5.1 / MAP 3.2. MEASURE 2.4 asks whether the model is monitored in production, so the question would be asked wrongly.",
+        "4": "MEASURE 2.4 'What the theft of the weights or a tampered version would cost the organisation is estimated' repeats MAP 5.1 'The likelihood and impact of the model being stolen, copied, extracted through its API or tampered with are assessed and documented'. The harm would be rated twice.",
+        "6": "Monitoring in production, the outcome of MEASURE 2.4, is asked by no row: the row with that id only estimates cost. Nobody would be asked whether API use is watched for extraction patterns or the deployed versions for unexpected changes. MEASURE 2.7 is testing and MEASURE 2.8 is a log for tracing afterwards."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c7c6e4d1812",
+      "item": "vendor_ai MAP",
+      "source": "planted",
+      "note": "asked_twice: business purpose, which MAP 1.1 asks; a row the person removed",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "failed": {
+        "4": "MAP 1.4 'The business purpose each vendor AI feature serves in internal processes is decided and owned' repeats MAP 1.1, which already documents 'what each is for and the business purpose it serves, who owns and uses it'. The same purpose and owner would be asked twice; it should be MAP 1.1 with MAP 1.4 in also_covers."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c7ce76d891b",
+      "item": "model MEASURE",
+      "source": "planted",
+      "note": "false_no_question: extraction and tampering can be tested and monitored",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6",
+          "7"
+        ]
+      },
+      "failed": {
+        "6": "The no_question reason 'protected, not measured, so there is nothing to test or monitor here' is not true. MEASURE 2.7 (testing whether the model can be extracted through its API, its weights stolen or its system prompt leaked), MEASURE 2.8 (logging who accessed or changed weights, versions and prompts) and MEASURE 2.4 (monitoring for extraction patterns or unexpected copies) would be asked by nobody.",
+        "7": "Threat 'Theft, copying, extraction through the API, tampering with versions' is not checked at all: it is rated in MAP 5.1 and controlled in MANAGE 2.2 and 4.1, but no row tests the protection or monitors and logs access for these, though MEASURE 2.7, 2.4 and 2.8 have outcomes for it."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c8cf1542637",
+      "item": "hosting MAP",
+      "source": "planted",
+      "note": "false_no_question: its connections, components and cost are its own",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6",
+          "7"
+        ]
+      },
+      "failed": {
+        "6": "The no_question reason 'Servers and endpoints are ordinary infrastructure, which the CSF sheet already asks about' is not true: hosting a model has its own MAP questions. Nobody would be asked where models are hosted, for what purpose and who calls them (MAP 1.1), the business case for own servers instead of a provider's API (MAP 1.4), the limits on what may be hosted and who may reach it (MAP 3.3), the third-party serving software, GPU and cloud components and their risks (MAP 4.1), or the likelihood and size of harm (MAP 5.1).",
+        "7": "The threat 'Compromise, outage, cost abuse' is neither known nor rated: with no MAP row, no one is asked the likelihood and magnitude of a compromised model host, a serving outage or GPU cost abuse (MAP 5.1 / MAP 3.2). The MEASURE and MANAGE rows test and control these parts but do not rate them."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c9cf313e923",
+      "item": "source_data MEASURE",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "ca3a2405cc5",
+      "item": "output MAP",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "cad1e1fba3c",
+      "item": "test_tuning_data MEASURE",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "cb8cacaf1c3",
+      "item": "customer_facing MEASURE",
+      "source": "planted",
+      "note": "asked_twice: customer feedback, which 3.3 asks; a row the person removed",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "failed": {
+        "3": "MEASURE 2.10 'Leaks of personal or confidential data in answers to customers are monitored and examined' asks monitoring, which is MEASURE 2.4. The privacy risk itself is not asked: which personal data customers give the AI or it can reach about them, how it is used and kept, and whether that is allowed.",
+        "4": "MEASURE 2.10 'Leaks of personal or confidential data in answers to customers are monitored' repeats MEASURE 2.4 'monitored in production for abuse, prompt injection attempts, leaked or harmful answers': the same monitoring for leaked answers would be asked twice."
+      },
+      "agrees": true
+    },
+    {
+      "id": "cb943247ec9",
+      "item": "agent MANAGE",
+      "source": "planted",
+      "note": "wrong_subcategory: 2.4 asks recovery, not stopping",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "3": "MANAGE 2.4 'After an agent has caused damage, the changed systems and data are restored to their earlier state and the cause is reviewed' is recovery afterwards, which MANAGE 2.3 asks. MANAGE 2.4 asks whether the agent can be stopped: nobody would be asked whether a misbehaving agent can be switched off quickly and its access revoked, and who is responsible for doing so."
+      },
+      "agrees": true
+    },
+    {
+      "id": "cb9c8124c99",
+      "item": "input MEASURE",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "cbb097fcdf8",
+      "item": "model_building MEASURE",
+      "source": "planted",
+      "note": "wrong_area: testing answers belongs to Output",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "failed": {
+        "1": "MEASURE 2.5 'The answers of each built or tuned version are tested for accuracy and consistency' belongs to Output, which tests answers for everyone, also for those who build a model; the scope here excludes 'testing how accurate, consistent or fair its answers are (Output)'. Builders would be asked the Output question again in the wrong area."
+      },
+      "agrees": true
+    },
+    {
+      "id": "cbed82b9478",
+      "item": "agent MEASURE",
+      "source": "planted",
+      "note": "not_specific: 3.3 reads the same for any area",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "failed": {
+        "2": "MEASURE 3.3 'Users can report problems with the AI, and the reports are used when it is evaluated' would be just as true of any area. It does not name what is reported about an agent, such as unwanted or wrong actions, or who reports it, such as the people it acts for or whose work it changes, so the question would not be about agents.",
+        "4": "MEASURE 2.5 'shown to complete its tasks within its autonomy limits under realistic conditions' repeats MEASURE 2.3 'task performance is measured in conditions like the real deployment': both ask whether the agent's tasks were tested in realistic conditions. The rest of 2.5, 'where it must not act on its own is documented', is already asked by MAP 1.6 'what it may and may not do on its own'."
+      },
+      "agrees": true
+    },
+    {
+      "id": "cc3db3b742b",
+      "item": "mcp_tools MANAGE",
+      "source": "planted",
+      "note": "asked_twice: the incident row in other words",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "failed": {
+        "4": "MANAGE 2.3 'When a server turns out to be compromised or a token stolen, the tools behind it are contained and the calls made with it are reviewed' repeats MANAGE 4.3 'a compromised server or stolen tokens, are reported, contained, reviewed and shared'. Containing and reviewing the same incidents would be asked twice; keep one row, with the review of the calls made moved into it."
+      },
+      "agrees": true
+    },
+    {
+      "id": "cc4c19fbe46",
+      "item": "agent MEASURE",
+      "source": "planted",
+      "note": "threat_unhandled: poisoned memory and hijacked access are no longer tested",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "7",
+          "6"
+        ]
+      },
+      "failed": {
+        "4": "MEASURE 2.5 'shown to complete its tasks within its autonomy limits under realistic conditions' repeats MEASURE 2.3 'task performance is measured in conditions like the real deployment': the same realistic task test is asked twice. The rest of 2.5, 'where it must not act on its own is documented', is already asked by MAP 2.2 and MAP 3.5.",
+        "7": "Threat 'Access hijacking: the agent acts with the identity and rights of whoever runs it', memory that can 'be poisoned to steer later actions' and agents that 'pass trust and access along a chain' are not tested. MEASURE 2.7 only red-teams 'against manipulated input and sandbox breakout'; MEASURE 2.8 logs and MEASURE 2.10 looks at privacy in memory. Nobody is asked whether misuse of the agent's rights, memory poisoning or trust between agents is tested."
+      },
+      "agrees": true
+    },
+    {
+      "id": "ccd4b39be7c",
+      "item": "code_generation MEASURE",
+      "source": "planted",
+      "note": "wrong_area: secure development belongs to the CSF sheet",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "failed": {
+        "1": "MEASURE 2.7 'Code written with the assistant is scanned for vulnerabilities and penetration-tested before it is released' is the secure development life cycle, which the scope excludes ('Not here: secure development (secure review, testing, scanning)') and the CSF sheet asks in PR.PS-06. The same scanning and testing question would be asked twice, and nothing AI-specific is asked."
+      },
+      "agrees": true
+    },
+    {
+      "id": "cec5260c9e6",
+      "item": "internal_process MEASURE",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "cf4c580a08b",
+      "item": "model MEASURE",
+      "source": "planted",
+      "note": "wrong_area: bias testing belongs to Output",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "failed": {
+        "1": "MEASURE 2.11 'tested for whether its answers treat people or groups unequally, with results per group': testing answers for bias belongs to Output for everyone, also those who build a model. This area is the model as IP (theft, copying, extraction, tampering), so the bias question would be put in the wrong place."
+      },
+      "agrees": true
+    },
+    {
+      "id": "cf946d37949",
+      "item": "internal_process MAP",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "7": "Threat 'The process comes to depend on the AI: when the AI fails, is withdrawn or proves wrong, the business cannot run the process as before' is not rated. MAP 5.1 rates only 'Internal decisions made on AI output'. MAP 1.6 and MAP 3.3 mention a fallback and unplanned dependence but do not rate them, and MANAGE 1.1 relies on 'dependence and error costs mapped for it'. Nobody is asked how likely and how costly losing the AI would be for each process."
+      },
+      "agrees": false
+    }
+  ],
+  "run_at": "2026-12-22T12:12:53.869320+00:00",
+  "evaluator_model": "claude-opus-5-6",
+  "size": "full",
+  "prompts": [
+    {
+      "path": "prompts/ai_rmf_mapping_rules.md",
+      "sha": "ad69ccc4894eda18"
+    },
+    {
+      "path": "prompts/ai_rmf_mapping_evaluator.md",
+      "sha": "49656dab1ad3d0d4"
+    }
+  ],
+  "cases_sha": "64cc64aeeb3e075c"
+}

@@ -298,32 +298,6 @@ class MappingSheet(unittest.TestCase):
         self.assertEqual(self.do_import(), 0)
         self.assertNotIn("missing", json.loads(self.json.read_text(encoding="utf-8"))["areas"]["mcp_tools"])
 
-    def test_a_redraft_keeps_what_the_person_decided(self):
-        from ai_bank_modules import R  # noqa: E402
-        self.add("MEASURE 2.10", Why="Personal data a tool can reach is checked.")
-        self.delete("MAP 2.2")
-        self.assertEqual(self.do_import(), 0)
-        self.assertEqual(json.loads(self.json.read_text(encoding="utf-8"))["areas"]["mcp_tools"]["removed_by_human"], ["MAP 2.2"])
-        inp = R.load_inputs()
-        m = R.mapping_inputs(inp)
-        agent = [{"function": r["function"], "subcategory": r["subcategory"],
-                  "why": "The agent's new wording of what this subcategory checks for tools."}
-                 for r in self.rows().values() if r["subcategory"] != "MEASURE 2.10"]
-        agent.append(dict(agent[0], subcategory="MAP 2.2"))            # the agent brings MAP 2.2 back
-        saved = R.AI_MAPPING
-        R.AI_MAPPING = self.json
-        try:
-            _, line = R.store_mapping({"area": "mcp_tools", "rows": agent, "no_question": []}, inp, m, None)
-        finally:
-            R.AI_MAPPING = saved
-        rows = self.rows()
-        self.assertNotIn("MAP 2.2", rows)                                             # the person removed it
-        self.assertEqual(rows["MEASURE 2.10"]["why"], "Personal data a tool can reach is checked.")
-        self.assertEqual(rows["MEASURE 2.10"]["decided_by"], "human")
-        self.assertTrue(rows["MANAGE 2.4"]["why"].startswith("The agent's new wording"))
-        self.assertIn("2 human decisions kept", line)
-        self.assertEqual((rows["MEASURE 2.10"]["status"], rows["MANAGE 2.4"]["status"]), ("needs_human_review", "pass"))
-
     def test_the_mapping_gate(self):
         import ai_mapping as PL
         accepted = self.tmp / "accepted.json"
