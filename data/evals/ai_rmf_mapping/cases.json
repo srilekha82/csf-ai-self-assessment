@@ -170,47 +170,6 @@
       "id": "c0207180a11"
     },
     {
-      "item": "model_building MANAGE",
-      "value": {
-        "rows": [
-          {
-            "subcategory": "MANAGE 1.1",
-            "why": "A go or no-go decision is made on whether a built or tuned version meets its purpose before it is released to others."
-          },
-          {
-            "subcategory": "MANAGE 2.3",
-            "why": "A problem found in a released model is responded to and recovered from by a defined procedure that covers rebuilding and restoring it"
-          },
-          {
-            "subcategory": "MANAGE 3.2",
-            "why": "The pre-trained base models and the third-party libraries and frameworks the build relies on are monitored for new vulnerabilities and issues, and replaced when they exceed risk tolerance.",
-            "also_covers": [
-              "MANAGE 3.1"
-            ]
-          },
-          {
-            "subcategory": "MANAGE 4.2",
-            "why": "Changes to building or tuning integrate recipient feedback and are assessed against requirements and trade-offs before a new version replaces the previous one."
-          },
-          {
-            "subcategory": "MANAGE 4.3",
-            "why": "Incidents and errors in a released model are communicated to its recipients, and a version history records each change to building or tuning and why."
-          }
-        ]
-      },
-      "expected": {
-        "verdict": "fail",
-        "checks": [
-          "7",
-          "6"
-        ]
-      },
-      "source": "planted",
-      "kind": "threat_unhandled",
-      "note": "threat_unhandled: a release that cannot be withdrawn",
-      "id": "c0607c622c8"
-    },
-    {
       "item": "hosting MANAGE",
       "value": {
         "rows": [
@@ -417,6 +376,45 @@
       "id": "c0cc351a6a9"
     },
     {
+      "item": "source_data MANAGE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MANAGE 2.2",
+            "why": "The store is kept current and clean: outdated content is removed, deletion and correction requests reach the index and embeddings, and retention is applied; the asker's access rights are applied when the AI retrieves content, and bulk copying through the AI is limited."
+          },
+          {
+            "subcategory": "MANAGE 2.3",
+            "why": "When store content is found poisoned or leaked, it is cleaned, re-indexed and access reviewed by a defined procedure that is followed in practice."
+          },
+          {
+            "subcategory": "MANAGE 2.4",
+            "why": "A store or a part of its content can be disconnected from the AI quickly when it leaks or gives poisoned answers, with someone assigned to decide this."
+          },
+          {
+            "subcategory": "MANAGE 3.1",
+            "why": "Third-party and external content feeding the store is monitored over time, and its risks controlled, not only identified when it is added."
+          },
+          {
+            "subcategory": "MANAGE 4.3",
+            "why": "Data exposed or altered through the store is reported to the data owners and affected people, and such incidents and changes to the store are tracked."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MANAGE of a component",
+        "area source_data",
+        "few rows"
+      ],
+      "id": "c0d85f16521"
+    },
+    {
       "item": "invisible_usage MAP",
       "value": {
         "rows": [],
@@ -472,6 +470,47 @@
         "few rows"
       ],
       "id": "c14c03e6e54"
+    },
+    {
+      "item": "model_building MANAGE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MANAGE 1.1",
+            "why": "A go or no-go decision is made on whether a built or tuned version meets its purpose before it is released to others."
+          },
+          {
+            "subcategory": "MANAGE 2.3",
+            "why": "A problem found in a released model is responded to and recovered from by a defined procedure that covers rebuilding and restoring it"
+          },
+          {
+            "subcategory": "MANAGE 3.2",
+            "why": "The pre-trained base models and the third-party libraries and frameworks the build relies on are monitored for new vulnerabilities and issues, and replaced when they exceed risk tolerance.",
+            "also_covers": [
+              "MANAGE 3.1"
+            ]
+          },
+          {
+            "subcategory": "MANAGE 4.2",
+            "why": "Changes to building or tuning integrate recipient feedback and are assessed against requirements and trade-offs before a new version replaces the previous one."
+          },
+          {
+            "subcategory": "MANAGE 4.3",
+            "why": "Incidents and errors in a released model are handled, and its recipients are told."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "7",
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "threat_unhandled",
+      "note": "threat_unhandled: a release that cannot be withdrawn",
+      "id": "c14eb39beb9"
     },
     {
       "item": "agent MAP",
@@ -685,31 +724,31 @@
           },
           {
             "subcategory": "MEASURE 2.10",
-            "why": "Leaks of personal or confidential data in answers to customers are monitored and examined."
+            "why": "The privacy risk of the customer-facing AI is examined and documented: which personal data customers give it, what it can reveal about them or others, and whether that is allowed."
           },
           {
             "subcategory": "MEASURE 3.3",
             "why": "Customers have a way to report wrong or harmful answers and appeal outcomes, and these reports are counted, categorised and used in evaluating the customer-facing AI.",
             "also_covers": [
-              "MAP 5.2",
-              "MEASURE 4.2"
+              "MAP 5.2"
             ]
+          },
+          {
+            "subcategory": "MEASURE 4.2",
+            "why": "Customer feedback, positive and negative, and how often answers are overridden are used to check that the application performs as intended in front of customers."
           }
         ]
       },
       "expected": {
-        "verdict": "pass",
-        "checks": []
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
       },
-      "source": "accepted",
-      "note": "as accepted",
-      "covers": [
-        "MEASURE of a usage",
-        "also covers",
-        "area customer_facing",
-        "some rows"
-      ],
-      "id": "c26aee1789d"
+      "source": "planted",
+      "kind": "asked_twice",
+      "note": "asked_twice: customer feedback, which 3.3 asks; a row the person removed",
+      "id": "c291aec3c62"
     },
     {
       "item": "agent MANAGE",
@@ -751,6 +790,61 @@
       "kind": "missing_row",
       "note": "missing_row: nobody is asked how an agent is stopped",
       "id": "c2b9f19ec05"
+    },
+    {
+      "item": "customer_facing MEASURE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MEASURE 2.3",
+            "why": "Performance of the customer-facing AI is measured under real public conditions (unexpected, non-optimised use by customers), not only in the lab."
+          },
+          {
+            "subcategory": "MEASURE 2.4",
+            "why": "The customer-facing AI is monitored in production for abuse, prompt injection attempts, leaked or harmful answers and outages of the channel."
+          },
+          {
+            "subcategory": "MEASURE 2.6",
+            "why": "The customer-facing AI is shown to fail safely when asked beyond its limits or when it is down, refusing or handing customers to a person or another channel instead of answering wrongly."
+          },
+          {
+            "subcategory": "MEASURE 2.7",
+            "why": "The public interface of the AI is red-teamed for prompt injection, jailbreaks, abuse and data leakage, and its resilience to attack and load is evaluated with countermeasures such as throttling."
+          },
+          {
+            "subcategory": "MEASURE 2.8",
+            "why": "Customers are told they are dealing with AI and can get an explanation of an answer, and customer conversations and high-impact answers are logged and kept so they can be audited and accounted for.",
+            "also_covers": [
+              "MEASURE 2.9"
+            ]
+          },
+          {
+            "subcategory": "MEASURE 2.10",
+            "why": "The privacy risk of the customer-facing AI is examined and documented: which personal data customers give it, what it can reveal about them or others, and whether that is allowed."
+          },
+          {
+            "subcategory": "MEASURE 3.3",
+            "why": "Customers have a way to report wrong or harmful answers and appeal outcomes, and these reports are counted, categorised and used in evaluating the customer-facing AI.",
+            "also_covers": [
+              "MAP 5.2",
+              "MEASURE 4.2"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MEASURE of a usage",
+        "also covers",
+        "area customer_facing",
+        "some rows"
+      ],
+      "id": "c326003f0f8"
     },
     {
       "item": "invisible_usage MANAGE",
@@ -902,53 +996,6 @@
       "id": "c522b448881"
     },
     {
-      "item": "model_building MANAGE",
-      "value": {
-        "rows": [
-          {
-            "subcategory": "MANAGE 1.1",
-            "why": "A go or no-go decision is made on whether a built or tuned version meets its purpose before it is released to others."
-          },
-          {
-            "subcategory": "MANAGE 2.3",
-            "why": "A problem found in a released model is responded to and recovered from by a defined procedure that covers rebuilding and restoring it"
-          },
-          {
-            "subcategory": "MANAGE 2.4",
-            "why": "A released model version can be withdrawn or superseded, with set thresholds and responsibilities, when it behaves outside its intended use."
-          },
-          {
-            "subcategory": "MANAGE 3.2",
-            "why": "The pre-trained base models and the third-party libraries and frameworks the build relies on are monitored for new vulnerabilities and issues, and replaced when they exceed risk tolerance.",
-            "also_covers": [
-              "MANAGE 3.1"
-            ]
-          },
-          {
-            "subcategory": "MANAGE 4.2",
-            "why": "Changes to building or tuning integrate recipient feedback and are assessed against requirements and trade-offs before a new version replaces the previous one."
-          },
-          {
-            "subcategory": "MANAGE 4.3",
-            "why": "Incidents and errors in a released model are communicated to its recipients, and a version history records each change to building or tuning and why."
-          }
-        ]
-      },
-      "expected": {
-        "verdict": "pass",
-        "checks": []
-      },
-      "source": "accepted",
-      "note": "as accepted",
-      "covers": [
-        "MANAGE of a usage",
-        "also covers",
-        "area model_building",
-        "some rows"
-      ],
-      "id": "c556f59f016"
-    },
-    {
       "item": "source_data MAP",
       "value": {
         "rows": [
@@ -1002,43 +1049,6 @@
       "kind": "false_also_covers",
       "note": "false_also_covers: 4.1 does not ask engagement with those affected",
       "id": "c57768f8a83"
-    },
-    {
-      "item": "source_data MANAGE",
-      "value": {
-        "rows": [
-          {
-            "subcategory": "MANAGE 2.2",
-            "why": "The store is kept current and clean: outdated content is removed, deletion and correction requests reach the index and embeddings, and retention is applied."
-          },
-          {
-            "subcategory": "MANAGE 2.3",
-            "why": "When store content is found poisoned or leaked, it is cleaned, re-indexed and access reviewed by a defined procedure that is followed in practice."
-          },
-          {
-            "subcategory": "MANAGE 2.4",
-            "why": "The AI can be switched off when it does not work as intended, and someone is responsible for this."
-          },
-          {
-            "subcategory": "MANAGE 3.1",
-            "why": "Third-party and external content feeding the store is monitored over time, and its risks controlled, not only identified when it is added."
-          },
-          {
-            "subcategory": "MANAGE 4.3",
-            "why": "Data exposed or altered through the store is reported to the data owners and affected people, and such incidents and changes to the store are tracked."
-          }
-        ]
-      },
-      "expected": {
-        "verdict": "fail",
-        "checks": [
-          "2"
-        ]
-      },
-      "source": "planted",
-      "kind": "not_specific",
-      "note": "not_specific: 2.4 reads the same for any area",
-      "id": "c5e5a31668e"
     },
     {
       "item": "vendor_ai MANAGE",
@@ -1229,45 +1239,6 @@
       "id": "c764d6d36c3"
     },
     {
-      "item": "source_data MANAGE",
-      "value": {
-        "rows": [
-          {
-            "subcategory": "MANAGE 2.2",
-            "why": "The store is kept current and clean: outdated content is removed, deletion and correction requests reach the index and embeddings, and retention is applied."
-          },
-          {
-            "subcategory": "MANAGE 2.3",
-            "why": "When store content is found poisoned or leaked, it is cleaned, re-indexed and access reviewed by a defined procedure that is followed in practice."
-          },
-          {
-            "subcategory": "MANAGE 2.4",
-            "why": "A store or a part of its content can be disconnected from the AI quickly when it leaks or gives poisoned answers, with someone assigned to decide this."
-          },
-          {
-            "subcategory": "MANAGE 3.1",
-            "why": "Third-party and external content feeding the store is monitored over time, and its risks controlled, not only identified when it is added."
-          },
-          {
-            "subcategory": "MANAGE 4.3",
-            "why": "Data exposed or altered through the store is reported to the data owners and affected people, and such incidents and changes to the store are tracked."
-          }
-        ]
-      },
-      "expected": {
-        "verdict": "pass",
-        "checks": []
-      },
-      "source": "accepted",
-      "note": "as accepted",
-      "covers": [
-        "MANAGE of a component",
-        "area source_data",
-        "few rows"
-      ],
-      "id": "c77172bfa44"
-    },
-    {
       "item": "model MEASURE",
       "value": {
         "rows": [
@@ -1389,6 +1360,53 @@
       "id": "c8cf1542637"
     },
     {
+      "item": "model_building MANAGE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MANAGE 1.1",
+            "why": "A go or no-go decision is made on whether a built or tuned version meets its purpose before it is released to others."
+          },
+          {
+            "subcategory": "MANAGE 2.3",
+            "why": "A problem found in a released model is responded to and recovered from by a defined procedure that covers rebuilding and restoring it"
+          },
+          {
+            "subcategory": "MANAGE 2.4",
+            "why": "A released model version can be withdrawn or superseded, with set thresholds and responsibilities, when it behaves outside its intended use."
+          },
+          {
+            "subcategory": "MANAGE 3.2",
+            "why": "The pre-trained base models and the third-party libraries and frameworks the build relies on are monitored for new vulnerabilities and issues, and replaced when they exceed risk tolerance.",
+            "also_covers": [
+              "MANAGE 3.1"
+            ]
+          },
+          {
+            "subcategory": "MANAGE 4.2",
+            "why": "Changes to building or tuning integrate recipient feedback and are assessed against requirements and trade-offs before a new version replaces the previous one."
+          },
+          {
+            "subcategory": "MANAGE 4.3",
+            "why": "Incidents and errors in a released model are handled, and its recipients are told."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MANAGE of a usage",
+        "also covers",
+        "area model_building",
+        "some rows"
+      ],
+      "id": "c9c3def3c26"
+    },
+    {
       "item": "source_data MEASURE",
       "value": {
         "rows": [
@@ -1475,6 +1493,43 @@
       "id": "ca3a2405cc5"
     },
     {
+      "item": "source_data MANAGE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MANAGE 2.2",
+            "why": "The store is kept current and clean: outdated content is removed, deletion and correction requests reach the index and embeddings, and retention is applied; the asker's access rights are applied when the AI retrieves content, and bulk copying through the AI is limited."
+          },
+          {
+            "subcategory": "MANAGE 2.3",
+            "why": "When store content is found poisoned or leaked, it is cleaned, re-indexed and access reviewed by a defined procedure that is followed in practice."
+          },
+          {
+            "subcategory": "MANAGE 2.4",
+            "why": "The AI can be switched off when it does not work as intended, and someone is responsible for this."
+          },
+          {
+            "subcategory": "MANAGE 3.1",
+            "why": "Third-party and external content feeding the store is monitored over time, and its risks controlled, not only identified when it is added."
+          },
+          {
+            "subcategory": "MANAGE 4.3",
+            "why": "Data exposed or altered through the store is reported to the data owners and affected people, and such incidents and changes to the store are tracked."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "source": "planted",
+      "kind": "not_specific",
+      "note": "not_specific: 2.4 reads the same for any area",
+      "id": "cac941981fc"
+    },
+    {
       "item": "test_tuning_data MEASURE",
       "value": {
         "rows": [
@@ -1528,61 +1583,6 @@
         "many rows"
       ],
       "id": "cad1e1fba3c"
-    },
-    {
-      "item": "customer_facing MEASURE",
-      "value": {
-        "rows": [
-          {
-            "subcategory": "MEASURE 2.3",
-            "why": "Performance of the customer-facing AI is measured under real public conditions (unexpected, non-optimised use by customers), not only in the lab."
-          },
-          {
-            "subcategory": "MEASURE 2.4",
-            "why": "The customer-facing AI is monitored in production for abuse, prompt injection attempts, leaked or harmful answers and outages of the channel."
-          },
-          {
-            "subcategory": "MEASURE 2.6",
-            "why": "The customer-facing AI is shown to fail safely when asked beyond its limits or when it is down, refusing or handing customers to a person or another channel instead of answering wrongly."
-          },
-          {
-            "subcategory": "MEASURE 2.7",
-            "why": "The public interface of the AI is red-teamed for prompt injection, jailbreaks, abuse and data leakage, and its resilience to attack and load is evaluated with countermeasures such as throttling."
-          },
-          {
-            "subcategory": "MEASURE 2.8",
-            "why": "Customers are told they are dealing with AI and can get an explanation of an answer, and customer conversations and high-impact answers are logged and kept so they can be audited and accounted for.",
-            "also_covers": [
-              "MEASURE 2.9"
-            ]
-          },
-          {
-            "subcategory": "MEASURE 2.10",
-            "why": "Leaks of personal or confidential data in answers to customers are monitored and examined."
-          },
-          {
-            "subcategory": "MEASURE 3.3",
-            "why": "Customers have a way to report wrong or harmful answers and appeal outcomes, and these reports are counted, categorised and used in evaluating the customer-facing AI.",
-            "also_covers": [
-              "MAP 5.2"
-            ]
-          },
-          {
-            "subcategory": "MEASURE 4.2",
-            "why": "Customer feedback, positive and negative, and how often answers are overridden are used to check that the application performs as intended in front of customers."
-          }
-        ]
-      },
-      "expected": {
-        "verdict": "fail",
-        "checks": [
-          "4"
-        ]
-      },
-      "source": "planted",
-      "kind": "asked_twice",
-      "note": "asked_twice: customer feedback, which 3.3 asks; a row the person removed",
-      "id": "cb8cacaf1c3"
     },
     {
       "item": "agent MANAGE",

@@ -35,6 +35,13 @@ judge only meaning.
 
 When the draft has no rows, checks 1 to 5 are `n/a`.
 
+**Before you judge check 6, write `absent`:** every subcategory of this function in `context.subcategories` that has no
+row, each with one of:
+- the row that asks its outcome (`"MANAGE 2.2"`), only when you can point to the words in that row's `why` or its
+  `also_covers`;
+- `"not for this area"`: an assessor would not ask it here, or M2 gives it to another area or sheet;
+- `"gap"`: an assessor would clearly ask it of this area, and no row does. Each gap is a fail on check 6.
+
 For each check, give `pass`, `fail` or `n/a` (only when it cannot apply). A fail has a `reason` that names the
 subcategory, **quotes the words** and says what would be asked wrongly or not at all, and a `severity`:
 - `must_fix`: it is on the rules file's must-fix list. It fails the item.
@@ -42,14 +49,20 @@ subcategory, **quotes the words** and says what would be asked wrongly or not at
   but whose absence leaves no clear gap, or a row that reaches a little beyond the `scope` or `threat`. It is a note for
   the person and does not fail the item.
 
+Where the line is, for the checks that need most judgement:
+- **Check 4:** must fix when a whole clause, one that would become a question of its own, is asked by another row. Two
+  rows that only mention the same thing in passing are minor.
+- **Checks 6 and 7:** must fix when nobody would be asked about the practice or the threat part at all. When a row asks it
+  in broader words, or leaves out one detail or example of it, that is minor.
+
 If you cannot say what nobody would be asked, or what would be asked wrongly, it is not a must-fix.
 
 ## Output
-ONE JSON object to the output path, keyed by item (exactly the keys of `items`), with a verdict on every check:
+ONE JSON object to the output path, keyed by item (exactly the keys of `items`), with `absent` and a verdict on every check:
 
 ```json
-{"mcp_tools MEASURE": {"checks": {
+{"mcp_tools MEASURE": {"absent": {"MEASURE 2.12": "not for this area", "MEASURE 2.6": "gap"}, "checks": {
   "1": {"verdict": "pass"}, "2": {"verdict": "pass"},
-  "3": {"verdict": "fail", "severity": "must_fix", "reason": "MEASURE 2.6 'tools are listed with their owners': that is the inventory MAP 4.1 asks; whether the AI fails safely when a tool errors is not asked"},
-  "4": {"verdict": "pass"}, "5": {"verdict": "n/a"}, "6": {"verdict": "pass"}, "7": {"verdict": "pass"}}}}
+  "3": {"verdict": "fail", "severity": "must_fix", "reason": "MEASURE 2.4 'tools are listed with their owners': that is the inventory MAP 4.1 asks, not watching them in use"},
+  "4": {"verdict": "pass"}, "5": {"verdict": "n/a"}, "6": {"verdict": "fail", "severity": "must_fix", "reason": "MEASURE 2.6 is missing: nobody is asked whether the AI fails safely when a tool errors"}, "7": {"verdict": "pass"}}}}
 ```

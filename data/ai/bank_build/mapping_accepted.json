@@ -1,8 +1,8 @@
 {
   "accepted_on": "2026-12-22",
-  "note": "ok sounds good (8 wordings, 3 of them new rows; Output MAP 3.2 merged into MAP 5.1; every accepted row counts as the person's decision)",
+  "note": "Fix all three rows (customer-facing MEASURE 2.10, model building MANAGE 4.3, source data MANAGE 2.2)",
   "areas": 14,
   "rows": 241,
   "unreached": [],
-  "mapping_sha": "fdcaed4fa19f5dc9"
+  "mapping_sha": "4bcb16b1181af053"
 }

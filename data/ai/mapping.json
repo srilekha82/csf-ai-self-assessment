@@ -251,7 +251,7 @@
       "no_question": []
     },
     "customer_facing": {
-      "recorded_on": "2026-12-01",
+      "recorded_on": "2026-12-22",
       "inputs": {
         "area": "f0f4b45b8b71506b",
         "ai_areas": "3bdb0ae09b8a7acd",
@@ -346,16 +346,16 @@
           "function": "MEASURE",
           "subcategory": "MEASURE 2.8",
           "why": "Customers are told they are dealing with AI and can get an explanation of an answer, and customer conversations and high-impact answers are logged and kept so they can be audited and accounted for.",
+          "status": "pass",
+          "decided_by": "human",
           "also_covers": [
             "MEASURE 2.9"
-          ],
-          "status": "pass",
-          "decided_by": "human"
+          ]
         },
         {
           "function": "MEASURE",
           "subcategory": "MEASURE 2.10",
-          "why": "Leaks of personal or confidential data in answers to customers are monitored and examined.",
+          "why": "The privacy risk of the customer-facing AI is examined and documented: which personal data customers give it, what it can reveal about them or others, and whether that is allowed.",
           "status": "pass",
           "decided_by": "human"
         },
@@ -364,11 +364,11 @@
           "subcategory": "MEASURE 3.3",
           "why": "Customers have a way to report wrong or harmful answers and appeal outcomes, and these reports are counted, categorised and used in evaluating the customer-facing AI.",
           "status": "pass",
+          "decided_by": "human",
           "also_covers": [
             "MAP 5.2",
             "MEASURE 4.2"
-          ],
-          "decided_by": "human"
+          ]
         },
         {
           "function": "MANAGE",
@@ -575,7 +575,7 @@
       ]
     },
     "model_building": {
-      "recorded_on": "2026-11-27",
+      "recorded_on": "2026-12-22",
       "inputs": {
         "area": "69d28fd408d0e2dc",
         "ai_areas": "3bdb0ae09b8a7acd",
@@ -708,11 +708,11 @@
           "function": "MANAGE",
           "subcategory": "MANAGE 3.2",
           "why": "The pre-trained base models and the third-party libraries and frameworks the build relies on are monitored for new vulnerabilities and issues, and replaced when they exceed risk tolerance.",
+          "status": "pass",
+          "decided_by": "human",
           "also_covers": [
             "MANAGE 3.1"
-          ],
-          "status": "pass",
-          "decided_by": "human"
+          ]
         },
         {
           "function": "MANAGE",
@@ -724,7 +724,7 @@
         {
           "function": "MANAGE",
           "subcategory": "MANAGE 4.3",
-          "why": "Incidents and errors in a released model are communicated to its recipients, and a version history records each change to building or tuning and why.",
+          "why": "Incidents and errors in a released model are handled, and its recipients are told.",
           "status": "pass",
           "decided_by": "human"
         }
@@ -1373,7 +1373,7 @@
       ]
     },
     "source_data": {
-      "recorded_on": "2026-11-27",
+      "recorded_on": "2026-12-22",
       "inputs": {
         "area": "3f4bcc1a83e891bb",
         "ai_areas": "3bdb0ae09b8a7acd",
@@ -1485,7 +1485,7 @@
         {
           "function": "MANAGE",
           "subcategory": "MANAGE 2.2",
-          "why": "The store is kept current and clean: outdated content is removed, deletion and correction requests reach the index and embeddings, and retention is applied.",
+          "why": "The store is kept current and clean: outdated content is removed, deletion and correction requests reach the index and embeddings, and retention is applied; the asker's access rights are applied when the AI retrieves content, and bulk copying through the AI is limited.",
           "status": "pass",
           "decided_by": "human"
         },
@@ -1980,5 +1980,5 @@
       "no_question": []
     }
   },
-  "source_sha": "df9cece75505a911"
+  "source_sha": "2437b5c95baab730"
 }
