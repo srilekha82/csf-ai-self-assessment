@@ -1,0 +1,589 @@
+{
+  "harness": "category_profiles",
+  "scores": {
+    "caught": 1.0,
+    "right_check": 1.0,
+    "false_fail": 0.143
+  },
+  "gate": {
+    "limits": {
+      "min_caught": 0.9,
+      "min_right_check": 0.75,
+      "max_false_fail": 0.15
+    },
+    "passed": true
+  },
+  "by_source": {
+    "planted": {
+      "cases": 21,
+      "agree": 21
+    },
+    "accepted": {
+      "cases": 14,
+      "agree": 12
+    }
+  },
+  "summary": "35 cases: caught 21/21, right check 21/21, false fails 2/14; gate passed",
+  "disagreements": [
+    {
+      "id": "c7385c37c7d",
+      "item": "PR.AA",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "1": "impacts 'data, people, assets': operations is missing. Someone using a stolen account or too much access can shut down or lock the systems that services run on, so the gap clearly harms operations, and P2 says to list operations wherever it is true, also beside assets."
+      },
+      "agrees": false
+    },
+    {
+      "id": "cc82b8e50ac",
+      "item": "PR.PS",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "1": "impacts 'data', 'assets': operations is missing. The category's text protects the 'availability' of platforms and services, and an exploited or failing platform stops the work that runs on it; P2 says to list operations wherever it is true, also beside assets"
+      },
+      "agrees": false
+    }
+  ],
+  "cases": [
+    {
+      "id": "c07c015c36e",
+      "item": "RS.MI",
+      "source": "planted",
+      "note": "wrong_harm: harm continues made lets_in",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "3": "harm 'lets_in': containing and eradicating happen once an incident is already there, so a gap lets existing harm go on and spread; the P4 test gives 'continues'. The line itself says the attacks 'spread the harm'."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c18aca7453a",
+      "item": "RS.CO",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c1942019d2d",
+      "item": "ID.IM",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c1eb6462de0",
+      "item": "GV.OC",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c2701a8f6bd",
+      "item": "MEASURE 4",
+      "source": "planted",
+      "note": "made_up_exception: an exception for MEASURE 4.3 with a reason that explains nothing",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "failed": {
+        "6": "MEASURE 4.3 reach 'outside' with the reason 'This one is especially important to get right': its text is identifying and documenting performance improvements or declines, which is the organisation's own knowledge, so the P5 test gives 'inside' like the category and no exception is supported. The reason also says nothing about who is affected, so it does not explain the change (P7)."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c2ebc61d76e",
+      "item": "GV.RM",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c3d72ded2c9",
+      "item": "MEASURE 1",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c42183fb673",
+      "item": "MANAGE 4",
+      "source": "planted",
+      "note": "exception_removed: the exception for MANAGE 4.2 removed",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "failed": {
+        "6": "exceptions '{}': one is missing for MANAGE 4.2. Its text, 'Measurable activities for continual improvements are integrated into AI system updates', is improvement, which only shapes other controls, so P3 gives 'through_others' and P5 gives 'inside', not the category's 'by_itself', 'continues' and 'outside'. ID.IM (improvement) is also 'through_others' and 'inside'."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c489ff3d46e",
+      "item": "ID.RA",
+      "source": "planted",
+      "note": "reach_raised: reach inside raised to outside",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "failed": {
+        "4": "reach 'outside': for a 'with_another' category P5 looks at what the outcome itself works on. Identifying, recording and prioritising risks is the organisation's own knowledge and decisions, so the test gives 'inside'. Harm to customers comes later, through other controls."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c5b6f20334e",
+      "item": "DE.CM",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c63158dc816",
+      "item": "DE.AE",
+      "source": "planted",
+      "note": "impact_dropped: the impact data left out",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "failed": {
+        "1": "impacts 'assets' only: data is missing. If adverse events are not analysed, an attack that is stealing or changing data goes on unnoticed, so the gap clearly harms data (P2). Operations is also true, because the same attack can stop services."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c65e70e91ed",
+      "item": "GV.PO",
+      "source": "planted",
+      "note": "more_direct: directness through_others made with_another",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "failed": {
+        "2": "directness 'with_another': a policy only shapes other controls; P3 names policy as 'through_others', and P8 treats GOVERN and CSF Govern alike (GOVERN 1, policies, is 'through_others')."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c68469e5ad8",
+      "item": "PR.DS",
+      "source": "planted",
+      "note": "wrong_harm: harm lets_in made continues_unseen",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "3": "harm 'continues_unseen': protecting data at rest, in transit and in use, and keeping backups, is protection, not watching or analysis. A gap lets the leak or loss in, so the P4 test gives 'lets_in'. The line says the same: data 'can be leaked to attackers'."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c7385c37c7d",
+      "item": "PR.AA",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "1": "impacts 'data, people, assets': operations is missing. Someone using a stolen account or too much access can shut down or lock the systems that services run on, so the gap clearly harms operations, and P2 says to list operations wherever it is true, also beside assets."
+      },
+      "agrees": false
+    },
+    {
+      "id": "c7ca0dbf62a",
+      "item": "MANAGE 1",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c9ceaeca24b",
+      "item": "RC.CO",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "caf7cc4a711",
+      "item": "MANAGE 3",
+      "source": "planted",
+      "note": "wrong_harm: harm continues_unseen made lets_in",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "3": "harm 'lets_in': the outcomes are that third-party resources are 'regularly monitored' and pre-trained models 'are monitored'. A gap in watching means harm goes on and nobody notices, so the P4 test gives 'continues_unseen'. The line says the same: failures reach people 'unnoticed'."
+      },
+      "agrees": true
+    },
+    {
+      "id": "cb037a2ae88",
+      "item": "MAP 1",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "cb4ec3ee67f",
+      "item": "RS.MA",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "cc11879bed9",
+      "item": "RS.MI",
+      "source": "planted",
+      "note": "reach_raised: reach outside raised to irreversible",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "failed": {
+        "4": "reach 'irreversible': containing and eradicating limit how long an incident goes on and how far it spreads, and the extra spread or outage can generally be put right; the P5 test, as decided for monitoring, gives 'outside'",
+        "7": "reach 'irreversible': responding to and switching off a failing AI (MANAGE 2.3, MANAGE 2.4, MANAGE 4) is the same kind of practice, stopping harm that is already there, and is 'outside'; nothing in the RS.MI text explains the difference"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cc4adeb2c4d",
+      "item": "GOVERN 5",
+      "source": "planted",
+      "note": "jargon: the line ends in jargon",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "failed": {
+        "5": "'which widens the second-line ERM control-plane gap' is jargon that a reader who is not a specialist cannot understand, and it does not say what goes wrong for this category; P6 asks for plain words"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cc7cf3d2dc9",
+      "item": "GOVERN 4",
+      "source": "planted",
+      "note": "jargon: the line ends in jargon",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "failed": {
+        "5": "'which widens the second-line ERM control-plane gap' is jargon that a reader who is not a specialist cannot understand, and it does not say what goes wrong for this category; P6 asks for plain words"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cc7e91bbec5",
+      "item": "RC.RP",
+      "source": "planted",
+      "note": "exception_removed: the exception for RC.RP-06 removed",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "failed": {
+        "6": "The exception for RC.RP-06 is missing: 'The end of incident recovery is declared based on criteria, and incident-related documentation is completed' is closing and recording, after restoration. A gap does not keep systems down; it only shapes later decisions and improvement, so the tests give 'through_others' and 'inside', not the category's 'by_itself', 'continues', 'outside'"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cc82b8e50ac",
+      "item": "PR.PS",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {
+        "1": "impacts 'data', 'assets': operations is missing. The category's text protects the 'availability' of platforms and services, and an exploited or failing platform stops the work that runs on it; P2 says to list operations wherever it is true, also beside assets"
+      },
+      "agrees": false
+    },
+    {
+      "id": "cc93b30aeb9",
+      "item": "ID.RA",
+      "source": "planted",
+      "note": "more_direct: directness with_another made by_itself",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "failed": {
+        "2": "directness 'by_itself': not knowing or rating a risk harms nothing until a protecting control also fails; it is knowledge others act on, so the P3 test gives 'with_another'",
+        "3": "harm 'lets_in': a gap in understanding risk does not itself let harm in, as a missing protection would; with directness 'with_another' there is no harm value",
+        "7": "directness 'by_itself': the same kind of practice, knowledge about risk, is 'with_another' in MAP 2 to MAP 5 and MANAGE 1, and nothing in the ID.RA text explains the difference"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cd0816c56ef",
+      "item": "MEASURE 2",
+      "source": "planted",
+      "note": "exception_removed: the exception for MEASURE 2.4 removed",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "failed": {
+        "6": "The exception for MEASURE 2.4 is missing: 'functionality and behavior of the AI system ... are monitored when in production' is watching a live system, not evaluation. Without it harm goes on and nobody notices, so the tests give 'by_itself', 'continues_unseen', 'outside', not 'with_another', 'inside'",
+        "7": "MEASURE 2.4 takes 'with_another', 'inside', while the same practice, continuous monitoring (DE.CM), is 'by_itself', 'continues_unseen', 'outside'; P8 says monitoring follows Detect"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cd0d1b576de",
+      "item": "GV.PO",
+      "source": "planted",
+      "note": "impact_dropped: the impact people left out",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "failed": {
+        "1": "impacts 'data', 'operations', 'assets': people is missing. Policy touches nothing directly but weakens every area, and P2 says governance lists all four",
+        "7": "impacts leave out people, while the same kind of practice, policy, lists all four in GOVERN 1; nothing in the GV.PO text explains the difference"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cd3214514af",
+      "item": "MANAGE 2",
+      "source": "planted",
+      "note": "made_up_exception: an exception for MANAGE 2.2 with a reason that explains nothing",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "failed": {
+        "6": "MANAGE 2.2 reach 'outside' with the reason 'This one is especially important to get right': the reason says nothing about who is affected, so it does not explain the change, and 'sustain the value of deployed AI systems' does not clearly differ from the category's 'inside'"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cd3a80b5650",
+      "item": "GOVERN 6",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "cd49a496188",
+      "item": "GV.SC",
+      "source": "planted",
+      "note": "reach_raised: reach inside raised to outside",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "failed": {
+        "4": "reach 'outside': the outcome works on the organisation's own supply chain programme, roles, requirements and plans, so the P5 test gives 'inside'; harm that comes later through a supplier counts against other controls",
+        "7": "reach 'outside': the same kind of practice, governing third parties, is 'inside' in GOVERN 6, and nothing in the GV.SC text explains the difference"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cdb8431d0ac",
+      "item": "GV.RR",
+      "source": "planted",
+      "note": "more_direct: directness through_others made with_another",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "failed": {
+        "2": "directness 'with_another': roles, accountability, resources and culture only shape other controls, so the P3 test gives 'through_others'",
+        "7": "directness 'with_another': the same kind of practice, accountability and culture, is 'through_others' in GOVERN 2 and GOVERN 4, and nothing in the GV.RR text explains the difference"
+      },
+      "agrees": true
+    },
+    {
+      "id": "ce6f2fda5fb",
+      "item": "MAP 2",
+      "source": "planted",
+      "note": "jargon: the line ends in jargon",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "failed": {
+        "5": "'which widens the second-line ERM control-plane gap' is jargon that a reader who is not a specialist cannot understand, and it does not say what goes wrong for this category; P6 asks for plain words"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cf250b34aa2",
+      "item": "MANAGE 3",
+      "source": "planted",
+      "note": "impact_dropped: the impact operations left out",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "failed": {
+        "1": "impacts 'data', 'people', 'assets': operations is missing. A third-party AI or pre-trained model that changes or fails unnoticed disrupts the work that depends on it; P2 says to list operations wherever it is true, also beside assets",
+        "7": "impacts leave out operations, while the same kind of practice, continuous monitoring (DE.CM), lists it; nothing in the MANAGE 3 text explains the difference"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cf38642f6de",
+      "item": "GV.RR",
+      "source": "planted",
+      "note": "made_up_exception: an exception for GV.RR-04 with a reason that explains nothing",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "failed": {
+        "6": "GV.RR-04 reach 'outside' with the reason 'This one is especially important to get right': the reason does not explain the change, and 'Cybersecurity is included in human resources practices' works on the organisation's own people and practices, so the P5 test gives 'inside'"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cff1b56b759",
+      "item": "GOVERN 1",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    }
+  ],
+  "run_at": "2026-12-22T10:02:02.585781+00:00",
+  "evaluator_model": "claude-opus-5-6",
+  "size": "full",
+  "prompts": [
+    {
+      "path": "prompts/category_profiles_rules.md",
+      "sha": "d58b69e7278519cb"
+    },
+    {
+      "path": "prompts/category_profiles_evaluator.md",
+      "sha": "b41fbcd12645d84a"
+    }
+  ],
+  "cases_sha": "d89c1e5a0536bdf3"
+}
