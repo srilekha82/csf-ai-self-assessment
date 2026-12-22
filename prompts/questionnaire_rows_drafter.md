@@ -13,8 +13,10 @@ sees, and whether only producers have it). `items`, one per row:
   (GOVERN, MAP, MEASURE, MANAGE), `outcome` (NIST's text), `bank` (`foundation`: asked once for the organisation, by
   role; `areas`: asked per AI area), and `bank_questions`, numbered from 1 (`n`), each with its `roles`,
   `producer_flags`, `needs_areas` and, in the area bank, the `areas` it is asked for.
-- `stored`: the row as it is now, or null. Keep what still fits; change only what the bank questions or the rules
-  require.
+- `stored`: the row as it is now, or null. Keep what still fits, word for word; change only what the bank questions or the
+  rules require. **Its question numbers may be those of an older bank:** match each bullet to a bank question by what it
+  asks, never by its number, and write the numbers of `bank_questions`. A bullet no bank question asks any more goes
+  (R5). Themes name bullets by position: renumber them.
 - `your_note` and `previous_draft`, only when a person sent a draft back: do what the note says, starting from that
   draft. The note wins over the rules; the format still holds.
 

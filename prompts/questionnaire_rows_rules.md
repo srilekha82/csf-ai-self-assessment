@@ -39,7 +39,11 @@ likely wording as a hint)*
 **R5. Every bank question has a place.** It is the source of a bullet (`from`), or it is in `not_bullets` with a true
 reason: `merge` (another bullet or row asks it; name which) or `drop` (a column answers it, or it is asked elsewhere).
 *(script: each one is used once)*
-- A new bullet (`from: []`) is right when it fills a gap the subcategory's outcome asks.
+- **When a bank question is gone, its bullet goes too.** The bank was shortened on purpose, so do not bring a dropped point
+  back as a new bullet.
+- A new bullet (`from: []`) is rare. It is right only when the person asked for it, or when the main practice of the
+  subcategory's outcome is asked by no bank question. A stored new bullet that a bank question now asks takes that
+  question as its source.
 
 **R6. Each function asks its own kind of practice:**
 - GOVERN: a policy, process, forum, role or method exists.
