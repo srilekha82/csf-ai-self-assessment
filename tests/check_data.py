@@ -175,42 +175,23 @@ class QuestionnaireRows(unittest.TestCase):
         cls.banks = {b: json.loads(OPT.ai_bank_path(b).read_text(encoding="utf-8"))["subcategories"] for b in OPT.AI_QUESTION_BANKS}
 
     def test_every_ai_rmf_bank_question_is_accounted_for_once(self):
-        layout, problems = self.layout["ai_rmf"], []
+        import rows_harness
+        layout = self.layout["ai_rmf"]
         self.assertEqual(set(layout), {s for b in self.banks.values() for s in b})
         roles = set(json.loads(OPT.AI_QUESTION_RULES.read_text(encoding="utf-8"))["definitions"]["roles"]["kinds"])
-        for sid, spec in layout.items():
-            qs = self.banks[spec["bank"]][sid]["questions"]
-            used = [n for b in spec["bullets"] for n in b["from"]]
-            dropped = [int(n) for n in spec.get("not_bullets", {})]
-            if sorted(set(used) | set(dropped)) != list(range(1, len(qs) + 1)) or set(used) & set(dropped):
-                problems.append(f"{sid}: bank questions {list(range(1, len(qs) + 1))}, bullets {sorted(set(used))}, "
-                                f"not_bullets {dropped}")
-            for b in spec["bullets"]:
-                if spec["bank"] == "foundation" and not (b.get("roles") and set(b["roles"]) <= roles):
-                    problems.append(f"{sid}: an organisation-wide bullet needs its roles: {b['text'][:40]}")
-                if not b["from"] and spec["bank"] == "areas" and not b.get("areas"):
-                    problems.append(f"{sid}: a new area bullet needs its areas: {b['text'][:40]}")
-            if "joined_into" in spec:
-                if spec["joined_into"] not in layout or "joined_into" in layout[spec["joined_into"]]:
-                    problems.append(f"{sid}: joined into {spec['joined_into']}, which is not a row")
-                continue
-            q = spec.get("question")
-            per_role = {"consumer", "producer", "both"}
-            if not (isinstance(q, str) and q) and not (isinstance(q, dict) and set(q) in (per_role, per_role | {"none"})):
-                problems.append(f"{sid}: the core question must be text or one per role (consumer, producer, both, "
-                                f"optionally none)")
-            show = spec.get("show")
-            if not show or (isinstance(show, dict) and not (isinstance(q, dict) and set(show) == set(q))):
-                problems.append(f"{sid}: no Show line, or not one per role of its core question")
-            if "none" in (q if isinstance(q, dict) else {}) and not any("none" in b.get("roles", []) for b in spec["bullets"]):
-                problems.append(f"{sid}: a core question for none needs bullets for none")
-            if "themes" in spec:
-                subs = [sid] + [s for s, v in layout.items() if v.get("joined_into") == sid]
-                want = [[s, i] for s in subs for i in range(1, len(layout[s]["bullets"]) + 1)]
-                items = [it for th in spec["themes"] for it in th["bullets"]]
-                if sorted(items) != sorted(want):
-                    problems.append(f"{sid}: every bullet of the row must be in exactly one theme")
+        problems = [p for sid, spec in layout.items()
+                    for p in rows_harness.row_problems(sid, spec, layout, self.banks, roles)]
         self.assertEqual(problems, [])
+
+    def test_every_row_says_who_decided_it(self):
+        # agent: stored because it passed the evaluator; human: a person decided it (the eval set's gold)
+        self.assertEqual({sid: spec.get("decided_by") for sid, spec in self.layout["ai_rmf"].items()
+                          if spec.get("decided_by") not in ("agent", "human")}, {})
+
+    def test_no_user_reads_words_about_building_ai(self):
+        import rows_harness
+        self.assertEqual([p for sid, spec in self.layout["ai_rmf"].items()
+                          for p in rows_harness.build_word_problems(sid, spec)], [])
 
     def test_every_external_subcategory_has_a_row(self):
         bank = json.loads(OPT.AI_BANK_EXTERNAL.read_text(encoding="utf-8"))["subcategories"]
@@ -510,3 +491,39 @@ class EvaluatorChecks(unittest.TestCase):
                 (ai_external.EXTERNAL_CHECKS, ai_external.EXTERNAL_TURN_TWO_RECHECKS, OPT.AI_PROMPTS["external"][1])):
             self.assertEqual(script_checks, self.numbered(prompt), prompt)
             self.assertLessEqual(set(rechecks), set(script_checks), prompt)
+
+
+class Harnesses(unittest.TestCase):
+    """Every harness of data/harnesses/ (harness.py) is whole: its module has the hooks, its prompts exist,
+    its evaluator prompt lists exactly the checks of its file, and its eval set holds only valid cases of generic
+    content: real items, known sources, expected checks among the harness's, nothing from a client run."""
+
+    HOOKS = ("all_ids", "missing_ids", "prepare", "validate", "views", "show", "current", "store", "eval_cases")
+
+    def test_each_harness_is_whole_and_its_eval_set_valid(self):
+        import importlib
+        import re
+        import harness
+        registry = harness.load_registry()
+        for name, cfg in registry["harnesses"].items():
+            module = importlib.import_module(cfg["module"])
+            self.assertEqual([h for h in self.HOOKS if not callable(getattr(module, h, None))], [], name)
+            for prompt in cfg["prompts"].values():
+                self.assertTrue((ROOT / prompt).is_file(), prompt)
+            text = (ROOT / cfg["prompts"]["evaluator"]).read_text(encoding="utf-8")
+            section = text.split("## The checks", 1)[1].split("\n## ", 1)[0]
+            self.assertEqual(re.findall(r"^(\d+)\. \*\*", section, re.M), list(cfg["checks"]), name)
+            for const in (cfg["build"], cfg["review_sheet"], cfg["store"]):
+                self.assertTrue(hasattr(OPT, const), f"{name}: config.py has no {const}")
+            cases_file = OPT.EVALS / cfg["eval_set"] / "cases.json"
+            if not cases_file.is_file():
+                continue
+            raw = cases_file.read_text(encoding="utf-8")
+            self.assertNotIn("runs/", raw, f"{name}: the eval set must hold no client run's data")
+            items = set(module.all_ids())
+            for c in json.loads(raw)["cases"]:
+                where = f"{name} case {c['id']}"
+                self.assertIn(c["item"], items, where)
+                self.assertIn(c["source"], ("accepted", "planted", "human"), where)
+                self.assertIn(c["expected"]["verdict"], ("pass", "fail"), where)
+                self.assertLessEqual(set(c["expected"]["checks"]), set(cfg["checks"]), where)

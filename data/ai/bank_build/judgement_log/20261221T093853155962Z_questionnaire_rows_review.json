@@ -1,0 +1,62 @@
+{
+  "recorded_at": "2026-12-21T09:38:53.155672+00:00",
+  "step": "harness_review_questionnaire_rows",
+  "decided_by": "human",
+  "model": "human",
+  "session": null,
+  "prompts": [],
+  "input_file": {
+    "path": "/home/user/csf-ai-self-assessment/data/ai/bank_build/work/questionnaire_rows/review_import.json",
+    "sha": "8c34267b766f3de2"
+  },
+  "store": {
+    "path": "data/ai/questionnaire_rows.json",
+    "sha": "011d073ab6072885"
+  },
+  "output_snapshot": {
+    "GOVERN 1.1": {
+      "decision": "pass",
+      "note": ""
+    },
+    "GOVERN 1.3": {
+      "decision": "redraft",
+      "note": "Drop the bullet with no bank question; keep model cards for builders only; shorten the 28-word bullet."
+    },
+    "GOVERN 1.6": {
+      "decision": "pass",
+      "note": ""
+    },
+    "GOVERN 3.2": {
+      "decision": "redraft",
+      "note": "Add back what the dropped bank question 1 asks: how people learn their roles, and changes to them."
+    },
+    "GOVERN 5.1": {
+      "decision": "pass",
+      "note": ""
+    },
+    "MAP 3.1": {
+      "decision": "pass",
+      "note": ""
+    },
+    "MAP 3.5": {
+      "decision": "redraft",
+      "note": "Bullet 3: say it is code written by AI coding assistants, and do not use 'merge'."
+    },
+    "MAP 5.1": {
+      "decision": "pass",
+      "note": ""
+    },
+    "MEASURE 2.7": {
+      "decision": "pass",
+      "note": ""
+    },
+    "MEASURE 2.10": {
+      "decision": "pass",
+      "note": ""
+    },
+    "MANAGE 2.4": {
+      "decision": "pass",
+      "note": ""
+    }
+  }
+}

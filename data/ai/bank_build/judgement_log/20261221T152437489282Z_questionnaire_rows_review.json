@@ -1,0 +1,26 @@
+{
+  "recorded_at": "2026-12-21T15:24:37.488914+00:00",
+  "step": "harness_review_questionnaire_rows",
+  "decided_by": "human",
+  "model": "human",
+  "session": null,
+  "prompts": [],
+  "input_file": {
+    "path": "/home/user/csf-ai-self-assessment/data/ai/bank_build/work/questionnaire_rows/review_import.json",
+    "sha": "85a588472f03248b"
+  },
+  "store": {
+    "path": "data/ai/bank_build/review/questionnaire_rows.json",
+    "sha": "6387e770d4bd5831"
+  },
+  "output_snapshot": {
+    "GOVERN 5.1": {
+      "decision": "redraft",
+      "note": "Remove the 'where it is recorded' part: the Evidence column answers it (rule R3, check 9). Fix the other must-fix findings too."
+    },
+    "GOVERN 1.1": {
+      "decision": "redraft",
+      "note": "Remove the 'where it is recorded' part: the Evidence column answers it (rule R3, check 9). Fix the other must-fix findings too."
+    }
+  }
+}

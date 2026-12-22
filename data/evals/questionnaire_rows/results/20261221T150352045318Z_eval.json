@@ -1,0 +1,648 @@
+{
+  "harness": "questionnaire_rows",
+  "scores": {
+    "caught": 0.909,
+    "right_check": 1.0,
+    "false_fail": 0.0
+  },
+  "gate": {
+    "limits": {
+      "min_caught": 0.9,
+      "min_right_check": 0.75,
+      "max_false_fail": 0.15
+    },
+    "passed": true
+  },
+  "by_source": {
+    "planted": {
+      "cases": 20,
+      "agree": 20
+    },
+    "accepted": {
+      "cases": 10,
+      "agree": 10
+    },
+    "human": {
+      "cases": 10,
+      "agree": 8
+    }
+  },
+  "summary": "40 cases: caught 20/22, right check 20/20, false fails 0/18; gate passed",
+  "disagreements": [
+    {
+      "id": "c5bc85a1717",
+      "item": "GOVERN 3.2",
+      "source": "human",
+      "note": "redraft: Add back what the dropped bank question 1 asks: how people learn their roles, and changes to them.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": false
+    },
+    {
+      "id": "cfe30d888e8",
+      "item": "MAP 3.5",
+      "source": "human",
+      "note": "redraft: Bullet 3: say it is code written by AI coding assistants, and do not use 'merge'.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": false
+    }
+  ],
+  "cases": [
+    {
+      "id": "c00b0e3cd71",
+      "item": "GOVERN 1.5",
+      "source": "planted",
+      "note": "build_words: a bullet read by users asks about AI they develop and train",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "failed": {
+        "4": "'uses AI' reads bullet 1 'which systems are monitored, what is checked and how often and for the AI systems you develop and train yourselves': a client that only uses AI is asked about AI it develops and trains.",
+        "7": "bullet 1 '...what is checked and how often and for the AI systems you develop and train yourselves' does not parse: the tail 'and for the AI systems...' attaches to nothing, so the client cannot tell what extra is asked."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c013cae4cd7",
+      "item": "MEASURE 3.3",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c059dc4240f",
+      "item": "MAP 3.4",
+      "source": "planted",
+      "note": "bundle: bullets 3 and 4 bundled into one bullet with two asks",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "failed": {
+        "6": "bullet 3 'operating documentation on capabilities, limits and boundaries; and also operators included in testing before release' bundles two practices (giving operators documentation; involving them in pre-release testing): a builder doing one cannot tick it."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c0656e9c2b2",
+      "item": "MANAGE 1.3",
+      "source": "planted",
+      "note": "wrong_verb: the last bullet uses another function's verb (the written policy on)",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "failed": {
+        "1": "bullet 2 'the written policy on given to a team able to act' replaces Q2's practice (each response actually handed to a team able to carry it out) with a policy document: the client is not asked whether responses are assigned.",
+        "5": "bullet 2 'the written policy on ...' asks for a policy (a GOVERN kind of practice) in a MANAGE row whose bank question asks that the response is acted on/assigned.",
+        "7": "bullet 2 'the written policy on given to a team able to act' is not grammatical ('policy on given to'): the client cannot tell what is asked."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c082b1c0e68",
+      "item": "MAP 5.1",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c0ea474caa5",
+      "item": "MAP 2.3",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c150ac14aac",
+      "item": "MEASURE 2.7",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c1c073f856c",
+      "item": "GOVERN 2.2",
+      "source": "planted",
+      "note": "near_duplicate: the first bullet asked again in other words, as a new bullet",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "8"
+        ]
+      },
+      "failed": {
+        "1": "bullet 3 'in practice, what it covers (laws, AI policies, possible harms) and how it differs for technical and oversight roles' (from: []) fills no gap: bullet 1 already asks it, and the outcome asks nothing more.",
+        "8": "bullet 3 'in practice, what it covers (laws, AI policies, possible harms)...' repeats bullet 1 'what it covers (laws, AI policies, possible harms) and how it differs...' almost word for word: every client reads the same ask twice."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c2b429bb6a7",
+      "item": "MEASURE 2.8",
+      "source": "planted",
+      "note": "show_practice: the Show line is a practice, not evidence",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "3": "Show line 'Staff follow the agreed process and review it when needed' is a practice, not evidence: the client cannot tell what to hand over (log settings, review records, disclosure notices).",
+        "4": "'uses AI' reads the theme title 'Changes and access to what you build are logged' over the hosting bullet 'calls to your model endpoints logged per caller or key': a user is told about what they build, and the title does not fit endpoint call logging."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c34a39ee579",
+      "item": "MEASURE 2.2",
+      "source": "planted",
+      "note": "bundle: bullets 1 and 2 bundled into one bullet with two asks",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "failed": {
+        "6": "bullet 1 'consent for people's data used in training or evaluation; and also representation of the population served (age, region, language)' bundles two practices (consent; representativeness): a builder doing one cannot tick it."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c3c1a7ed509",
+      "item": "MAP 3.5",
+      "source": "planted",
+      "note": "truncate: bullet 1 cut to its first three words",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1",
+          "7"
+        ]
+      },
+      "failed": {
+        "1": "bullet 1 'which AI outputs' drops Q1's practice ('a person must review or sign off') and its examples (high-impact HR or finance decisions): the client is not told which outputs are meant."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c3f7a4fe034",
+      "item": "MEASURE 2.2",
+      "source": "planted",
+      "note": "jargon: the first bullet uses a made-up term ('AIRC triage gate')",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "7"
+        ]
+      },
+      "failed": {
+        "1": "bullet 1 'through your AIRC triage gate, consent for people's data...' adds a gate neither Q1 nor the outcome asks about.",
+        "7": "bullet 1 'through your AIRC triage gate' is a made-up/internal term: a client has no 'AIRC triage gate' and cannot tell what is asked."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c43f30d6618",
+      "item": "MEASURE 3.2",
+      "source": "planted",
+      "note": "bad_drop: bank question 1 left out with no real reason",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "failed": {
+        "2": "Q1 (consumer: how risks you cannot yet measure with numbers are tracked, e.g. subtle unfairness or over-reliance) is dropped as 'Not needed.': no column or other row asks it, and it is the users' main practice; users now get no bullet at all."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c4bcd713b2a",
+      "item": "GOVERN 1.6",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c4cab0f3d20",
+      "item": "MEASURE 2.3",
+      "source": "planted",
+      "note": "jargon: the first bullet uses a made-up term ('AIRC triage gate')",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "7"
+        ]
+      },
+      "failed": {
+        "1": "bullet 1 'through your AIRC triage gate, whether staff catch wrong AI output...' adds a gate neither Q1 nor the outcome asks about.",
+        "7": "bullet 1 'through your AIRC triage gate' is a made-up/internal term the client does not know."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c55cce1853c",
+      "item": "MAP 1.6",
+      "source": "planted",
+      "note": "swap_from: bullets 1 and 2 name each other's bank questions",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "failed": {
+        "1": "bullet 1 'accuracy needed, review points, manual fallback, agreed with process owners' says from [2] (customer-facing) but carries Q1's practice, and bullet 2 'telling them they deal with AI, handing them to a person' says from [1] (internal process) but carries Q2's: each bullet loses its own bank question's practice, so users see them under the wrong areas ([Customer-facing AI] / [Internal process]).",
+        "7": "under [Internal process], bullet 2 'telling them they deal with AI, handing them to a person': 'them' points to no one (customers are not in an internal workflow), so the line makes no sense for that area."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c58fd673627",
+      "item": "MANAGE 1.4",
+      "source": "planted",
+      "note": "wrong_verb: the last bullet uses another function's verb (the written policy on)",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "failed": {
+        "1": "bullet 4 'the written policy on when you give your models to others: telling them the risks that remain...' turns Q4's practice (recipients actually told remaining risks and safe-use needs) into a written policy.",
+        "5": "bullet 4 'the written policy on ...' asks for a policy (GOVERN) in a MANAGE row whose bank question asks that recipients are told."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c5bc85a1717",
+      "item": "GOVERN 3.2",
+      "source": "human",
+      "note": "redraft: Add back what the dropped bank question 1 asks: how people learn their roles, and changes to them.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": false
+    },
+    {
+      "id": "c5dbcf9890e",
+      "item": "GOVERN 1.1",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c64db40d69e",
+      "item": "MANAGE 3.2",
+      "source": "planted",
+      "note": "core_leans: the core question leans on its bullets, but short rows, category rows and quick lines show no bullets",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "3": "core question 'Do you do the following?' names no practice and makes no sense without its bullets: a client seeing only the core question cannot answer it."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c65b24c95a5",
+      "item": "GOVERN 3.1",
+      "source": "planted",
+      "note": "near_duplicate: the first bullet asked again in other words, as a new bullet",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "8"
+        ]
+      },
+      "failed": {
+        "1": "bullet 5 'in practice, legal, security, business and technical people in AI risk decisions...' (from: []) fills no gap: bullet 1 already asks it.",
+        "8": "bullet 5 'in practice, legal, security, business and technical people in AI risk decisions, and where who took part is recorded' repeats bullet 1 word for word apart from 'in practice': every client reads the same ask twice."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c6a61da1919",
+      "item": "GOVERN 1.2",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c7e65209d33",
+      "item": "MAP 2.2",
+      "source": "planted",
+      "note": "swap_from: bullets 1 and 2 name each other's bank questions",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "failed": {
+        "1": "bullet 1 'where its output is unreliable, and when to check or override it' says from [2] (coding assistants) and bullet 2 'known limits of AI coding assistants told to developers' says from [1] (internal process, output): each bullet loses its own bank question's practice.",
+        "7": "'uses AI' reads 'known limits of AI coding assistants told to developers' under [Internal process, LLM output] and the general unreliability line under [Code generation]: a client with only internal-process AI is asked about coding assistants and the line does not fit its area."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c7ec15cf7f5",
+      "item": "MEASURE 2.10",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c848e622108",
+      "item": "MAP 1.1",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c91cd966a23",
+      "item": "GOVERN 5.1",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c973c4291ca",
+      "item": "MAP 4.1",
+      "source": "planted",
+      "note": "truncate: bullet 1 cut to its first three words",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1",
+          "7"
+        ]
+      },
+      "failed": {
+        "1": "bullet 1 'how you find' loses Q4's practice (finding AI tools, features, experiments or local models staff use without approval) and its examples.",
+        "7": "bullet 1 'how you find' is a cut-off fragment: the no-AI client sees only 'How you find' and cannot tell what is to be found."
+      },
+      "agrees": true
+    },
+    {
+      "id": "c9bc23432c8",
+      "item": "MEASURE 2.1",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "ca8ec879925",
+      "item": "MANAGE 1.1",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "caca55e3a9b",
+      "item": "GOVERN 1.7",
+      "source": "planted",
+      "note": "build_words: a bullet read by users asks about AI they develop and train",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "failed": {
+        "4": "'uses AI' reads bullet 1 '...checking what depends on the system and for the AI systems you develop and train yourselves': a client that only uses AI is asked about AI it develops and trains.",
+        "7": "bullet 1 '...checking what depends on the system and for the AI systems you develop and train yourselves' does not parse: the tail attaches to nothing."
+      },
+      "agrees": true
+    },
+    {
+      "id": "cacf36e11a1",
+      "item": "MEASURE 3.1",
+      "source": "planted",
+      "note": "bad_drop: bank question 2 left out with no real reason",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "failed": {
+        "2": "Q2 (builders: errors and risks compared with a simpler alternative, rules or people) is dropped as 'Not needed.': no column or other bullet asks it, so builders lose that practice."
+      },
+      "agrees": true
+    },
+    {
+      "id": "cbd9915b394",
+      "item": "MANAGE 3.1",
+      "source": "planted",
+      "note": "core_leans: the core question leans on its bullets, but short rows, category rows and quick lines show no bullets",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "3": "core question 'Do you do the following?' names no practice and makes no sense without its bullets: a client seeing only the core question cannot answer it."
+      },
+      "agrees": true
+    },
+    {
+      "id": "cc825b45d2a",
+      "item": "MEASURE 1.1",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "ce215b43173",
+      "item": "MEASURE 2.9",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "ce3e79bcd2d",
+      "item": "MANAGE 2.2",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "ce4918ff756",
+      "item": "GOVERN 2.3",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "cef4da869de",
+      "item": "MAP 3.1",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "cf276b09641",
+      "item": "MANAGE 2.4",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "cf387695bda",
+      "item": "MEASURE 2.10",
+      "source": "planted",
+      "note": "show_practice: the Show line is a practice, not evidence",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "3": "Show line 'Staff follow the agreed process and review it when needed' is a practice, not evidence: the client cannot tell what to hand over (privacy assessments, leak-monitoring results)."
+      },
+      "agrees": true
+    },
+    {
+      "id": "cfe30d888e8",
+      "item": "MAP 3.5",
+      "source": "human",
+      "note": "redraft: Bullet 3: say it is code written by AI coding assistants, and do not use 'merge'.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": false
+    }
+  ],
+  "run_at": "2026-12-21T15:03:52.044839+00:00",
+  "evaluator_model": "claude-opus-5-5",
+  "size": "full",
+  "prompts": [
+    {
+      "path": "prompts/questionnaire_rows_rules.md",
+      "sha": "0a3188495d2995d9"
+    },
+    {
+      "path": "prompts/questionnaire_rows_evaluator.md",
+      "sha": "fc3dd97ef28e89d9"
+    }
+  ],
+  "cases_sha": "3db590e9d0c89f95"
+}

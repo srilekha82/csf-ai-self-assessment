@@ -1,0 +1,94 @@
+{
+  "recorded_at": "2026-12-21T16:35:04.766929+00:00",
+  "step": "harness_review_questionnaire_rows",
+  "decided_by": "human",
+  "model": "human",
+  "session": null,
+  "prompts": [],
+  "input_file": {
+    "path": "/home/user/csf-ai-self-assessment/data/ai/bank_build/work/questionnaire_rows/review_import.json",
+    "sha": "252bfa7fee93aec6"
+  },
+  "store": {
+    "path": "data/ai/bank_build/review/questionnaire_rows.json",
+    "sha": "e0244eda6bd39ac1"
+  },
+  "output_snapshot": {
+    "GOVERN 1.2": {
+      "decision": "redraft",
+      "note": "Fix: check 6: bullet 1 'where the rules are kept and how the people they apply to learn of them and their changes' bundles two asks (where they are kept; how people learn of them): a client who briefs staff but keeps no central copy cannot tick it | check 9: bullet 1 'where the rules are kept' asks where the policy is written down, which R3 gives to the Evidence column ('policies included'); keep only how people learn of the rules and their changes"
+    },
+    "GOVERN 1.5": {
+      "decision": "redraft",
+      "note": "Fix: check 8: bullet 1 'the monitoring plan: which AI systems are monitored, what is checked for each and how often' and bullet 2 'what monitoring looks for: performance, bias and security problems' ask the same thing (what monitoring checks) in other words; a client ticks both for one answer | check 9: bullet 3 'where the roles for monitoring AI and responding to AI incidents are written down' asks where it is recorded; the Who and Evidence columns answer it, and the core question already asks that roles are assigned"
+    },
+    "MEASURE 2.8": {
+      "decision": "redraft",
+      "note": "Fix: check 7: bullet 4 'next to the person who reviewed and merged them' uses the code-review term 'merged', which R10 names as team-internal jargon; say e.g. 'approved them'"
+    },
+    "MANAGE 4.1": {
+      "decision": "redraft",
+      "note": "Fix: check 6: bullet 6 'new tools, permissions or configuration for the AI approved, and what is no longer needed retired' bundles two practices (approving additions; retiring unused ones): a client who approves but never retires cannot tick it"
+    },
+    "GOVERN 1.4": {
+      "decision": "redraft",
+      "note": "Fix: check 7: bullet 3 'what you tell their users about the risks' : 'their' points to nothing in the line or the core question ('outcomes of your AI risk management'); a builder cannot tell whose users are meant (the models'? customers'?) | check 9: bullet 1 'where decisions, accepted risks and open actions are recorded' asks where it is recorded, which the Evidence column answers; ask how they are made visible to people outside the AI team"
+    },
+    "GOVERN 1.7": {
+      "decision": "redraft",
+      "note": "Fix: check 6: bullet 3 'what happens to its models, data and records, for how long, and how users are told' bundles two practices (keeping/disposing of a retired model's artefacts, and telling users); a builder doing one cannot tick it | check 9: bullet 2 'where the procedure is kept and how the people it applies to learn of it' asks where the procedure is kept, which the Evidence column answers (R3); keep only how people learn of it and its changes"
+    },
+    "GOVERN 3.1": {
+      "decision": "redraft",
+      "note": "Fix: check 9: bullet 1 'legal, security, business and technical people in AI risk decisions, and where who took part is recorded' adds where participation is recorded, which the Evidence column answers (R3); it also makes the bullet two asks"
+    },
+    "GOVERN 4.1": {
+      "decision": "redraft",
+      "note": "Fix: check 1: bullet 1 'where your safety-first rules for AI are kept' replaces Q1's practice of how staff come to know the rules and their changes with where they are kept, so the client is never asked how the rules reach people | check 9: bullet 1 'where your safety-first rules for AI are kept' asks where the rules are kept, and bullet 4 'how harms are reviewed at each stage, and who can stop the work' adds who; the Evidence and Who columns answer these (R3)"
+    },
+    "MAP 1.2": {
+      "decision": "redraft",
+      "note": "Fix: check 9: bullet 1 '..., and where it is recorded' asks where who took part is recorded, which the Evidence column answers (R3)"
+    },
+    "MAP 1.6": {
+      "decision": "redraft",
+      "note": "Fix: check 4: 'uses AI' reads the theme title 'Security of what you build and host' over the hosting bullet: a user is told about building AI (R7) | check 7: theme title 'Data requirements' does not fit bullet 3's 'notice of changes, limits on its agents' (not data requirements); and bullet 2 'telling them they deal with AI' has 'them' pointing to no one in the line, theme or core question (customers are never named)"
+    },
+    "MAP 2.1": {
+      "decision": "redraft",
+      "note": "Fix: check 1: new bullet 2 adds 'where each training run is logged', which neither the bank question nor the outcome (task and method defined) asks | check 6: bullet 2 'the model's known security limits ... and where each training run is logged' bundles two asks | check 9: bullet 2 'where each training run is logged' asks where something is recorded, which the Evidence column answers (R3)"
+    },
+    "MAP 3.5": {
+      "decision": "redraft",
+      "note": "Fix: check 1: bullet 2 'which staff ... are identified for training to challenge it' turns Q2's practice (how staff are trained to challenge AI output, and how often) into picking staff for training, and drops 'how often' | check 6: bullet 3 'how code written by AI coding assistants is identified ... and who must review it before it is accepted' bundles identifying AI code with reviewing it; bullet 2 bundles training with where it is documented | check 9: bullet 2 'where that training is documented' asks where it is recorded, and bullet 3 'who must review it' asks who; the Evidence and Who columns answer these (R3)"
+    },
+    "MAP 4.1": {
+      "decision": "redraft",
+      "note": "Fix: check 9: the Shadow AI bullet 'how you find AI tools, features, experiments or local models staff use without approval, and who keeps that list' adds 'who keeps that list' (bank Q4's who part). Every client reads it, 'no AI' included, so they would name a team in a bullet when the 'Who does it (team)' column answers that"
+    },
+    "MEASURE 1.1": {
+      "decision": "redraft",
+      "note": "Fix: check 9: bullet 1 adds 'and where the choice is recorded' (the script hint confirmed): the Evidence column answers that. Bullet 2 adds 'and who confirms they are suitable': the 'Who does it (team)' column answers that. The client is asked for a location and a person in bullets they tick"
+    },
+    "MEASURE 2.6": {
+      "decision": "redraft",
+      "note": "Fix: check 6: builder bullet 'safety behaviour kept after tuning, safe failure beyond its knowledge' lists two separate tests (safety kept after retuning, and safe failure out of scope) as two asks rather than as bracketed examples. A builder who does only one cannot tick it correctly"
+    },
+    "MEASURE 2.12": {
+      "decision": "redraft",
+      "note": "Fix: check 4: a 'uses AI' client (Model hosting area) reads the core question 'Do you estimate and record the energy use of training and running your models?'. A user is asked about training models, which is building AI. The core question needs a user wording about running the models they host"
+    },
+    "MANAGE 1.4": {
+      "decision": "redraft",
+      "note": "Fix: check 6: 'accepted or partly reduced risks recorded with who accepted each, and how often reviewed' bundles recording the remaining risks with reviewing that record periodically: a client that records risks but never reviews them cannot tick the bullet as done or not"
+    },
+    "MANAGE 2.3": {
+      "decision": "redraft",
+      "note": "Fix: check 6: 'poisoned or unlawfully used data: find affected models, restore clean data, tell those concerned' bundles three asks (tracing affected models, restoring the data, notifying people); 'a tampered or leaked model: take it out of use and restore a known-good version, and how often tested' and 'handled while still serving customers, and how often rehearsed' add a separate restore-testing or rehearsal practice to the response: a client that does one part but not the other cannot tick the bullet"
+    },
+    "MANAGE 3.2": {
+      "decision": "redraft",
+      "note": "Fix: check 6: 'third-party base weights verified untampered and licensed for each new version' bundles an integrity check (checksums) with a licence review, two practices done by different people: a client that checks checksums but not licences cannot tick it"
+    }
+  }
+}

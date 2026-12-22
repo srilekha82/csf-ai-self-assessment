@@ -27,3 +27,6 @@ rule and the file and line for each breach. Report only real breaches; do not re
 11. **Tests use frozen copies.** Unit tests read their rules from `tests/fixtures/` (one frozen copy per rule file),
     never the real `data/` files, and write only to a temp dir.
 12. **Commands are thin.** A command file holds only its steps; the why lives in a script header or the wiki.
+13. **One harness process.** A new agent harness is a file in `data/harnesses/`, a module with the hooks, two
+    prompts and an eval set, run by `scripts/harness.py`; copying its steps (prepare, assemble, record, review) into
+    new code or a new command is a breach. Eval sets (`data/evals/`) hold generic content only.

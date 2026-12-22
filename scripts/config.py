@@ -103,6 +103,15 @@ AI_EXTERNAL_XLSX = AI_AUTHORING / "questions_external.xlsx"   # the External AI 
 AI_QUESTIONNAIRE_ROWS = _rules(AI / "questionnaire_rows.json")   # how the AI RMF and External AI sheets show the bank questions:
                                                         # one row per subcategory, core question, bullets, themes
 SHEET_SPECS = _rules(COMMON / "sheet_specs.json")   # columns and allowed values of every spreadsheet sheet_io.py converts
+AI_ROWS_REVIEW_XLSX = AI_AUTHORING / "review_questionnaire_rows.xlsx"   # the rows harness's review sheet (harness.py review)
+
+# Agent harnesses (harness.py): one process for every drafter and evaluator, and their eval sets
+HARNESS_COMMON = _rules(DATA / "harnesses" / "common.json")   # what every harness shares: verdicts, decisions, wordings
+HARNESSES = HARNESS_COMMON.parent        # one file per harness, <harness>.json: its module, prompts, checks, folders, eval gate
+EVALS = DATA / "evals"                   # one eval set per harness: <harness>/cases.json and results/ (generic content only)
+HARNESS_WORK = "work"                    # in a harness's build folder: work/<harness>/ (gitignored, cleared after a run)
+HARNESS_REVIEW = "review"                # in a harness's build folder: review/<harness>.json, the drafts waiting for a person
+HARNESS_LOG = "judgement_log"            # in a harness's build folder: the write-once records
 
 # Scoring and reports (Stage 2: score.py; Stage 3: roadmap.py, report.py)
 SCORING_RULES = _rules(COMMON / "scoring_rules.json")   # the numbers: worst case per answer, steps, caps, targets, lowering

@@ -42,6 +42,8 @@ lines); this page says where to look.
 | `common/dependency_build/` | `judgement_log/` (each draft as handed in, each accept; write-once) and `audit.jsonl`; `work/` (the drafter's input, built from the core JSON) is temporary |
 | `common/run_steps.json` | `run.py`: the client steps in order, the files each makes and reads, and its wording ([Running a client](Running-a-client.md#with-runpy)) |
 | `common/report_style.json` | Colours, fills and fonts of the profiles and the report pages |
+| `harnesses/` | The agent harnesses: `common.json` (what all share: verdicts, decisions, the review sheet, wordings) and one file per harness (its module, prompts, checks, batch size, folders, eval set and gate) ([Harnesses](Harnesses.md)) |
+| `evals/<harness>/` | Each harness's eval set (`cases.json`) and its eval runs (`results/`, write-once); generic content only ([Harnesses](Harnesses.md#eval-sets)) |
 | `common/prefill_rules.json` | Stage 2 prefill: the SoA template's columns and how other SoAs (Excel, CSV, Word) are read; what lands on a CSF row from the SoA, and the shading |
 
 **CSF** (`data/csf/`)
@@ -72,9 +74,9 @@ lines); this page says where to look.
 | `category_profiles.json` | How a gap in each AI RMF category leads to harm, and subcategory exceptions (scoring) |
 | `external_ai_subcategories.json` | The CSF subcategories External AI covers |
 | `scope_rules.json` | Which areas and roles a client gets |
-| `questionnaire_rows.json` | How the AI RMF and External AI sheets lay out the bank questions |
+| `questionnaire_rows.json` | How the AI RMF and External AI sheets lay out the bank questions (AI RMF rows: the [rows harness](Harnesses.md#the-questionnaire-rows-harness)) |
 | `banks/` | The foundation, areas and External AI banks (review copies in `authoring/`) |
-| `bank_build/` | Acceptances (`mapping_accepted.json`, `pilot_accepted.json`) and `judgement_log/`; `work/` is temporary |
+| `bank_build/` | Acceptances (`mapping_accepted.json`, `pilot_accepted.json`), `judgement_log/` and `review/` (harness drafts waiting for a person); `work/` is temporary |
 
 ## A run folder
 `runs/<Org>_<date>/`: the intake files, the scope and draft files, the rows, copies of the banks used, the workbook
@@ -90,5 +92,5 @@ both reports and copies of the profiles). File by file: [Making a questionnaire]
   by scoring.
 - `templates/report/`: the report pages' HTML layouts, style and script.
 - `tests/fixtures/`: inputs for the unit tests, including frozen copies of the rule and decision files (`fixtures/rules/`,
-  laid out like `data/`; `tests/frozen_rules.py`), the questionnaire template the AI tests write into (`fixtures/ai/`), a sample SoA, and a sample run (`fixtures/sample_run/`: its run folder and the expected
+  laid out like `data/`; `tests/frozen_rules.py`), the questionnaire template the AI tests write into (`fixtures/ai/`), a sample SoA, three AI RMF rows for the harness tests (`fixtures/harness/`), and a sample run (`fixtures/sample_run/`: its run folder and the expected
   profiles, profile data, score note and `priority_scored.json`).

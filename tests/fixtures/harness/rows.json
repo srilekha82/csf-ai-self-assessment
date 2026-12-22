@@ -1,0 +1,157 @@
+{
+ "description": "Three rows of data/ai/questionnaire_rows.json for tests/test_harness.py: a foundation row, one with a row joined into it, a themed area row.",
+ "ai_rmf": {
+  "GOVERN 1.1": {
+   "bank": "foundation",
+   "question": {
+    "consumer": "Do you keep track of the laws and regulations that apply to the AI you use?",
+    "producer": "Do you keep track of the laws and regulations that apply to the AI models you build, including their training data?",
+    "both": "Do you keep track of the laws and regulations that apply to the AI you use and the models you build?"
+   },
+   "show": "Register of AI legal requirements with its last review; training records",
+   "bullets": [
+    {
+     "text": "how you learn of new or changed rules (EU AI Act, data protection, sector rules)",
+     "from": [1],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "where the requirements are recorded, linked to the AI systems they affect, and how often it is reviewed",
+     "from": [2],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how staff who choose, use or oversee AI are trained on them, and how often",
+     "from": [3],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "rules on personal or copyrighted training data",
+     "from": [5],
+     "roles": ["producer"]
+    },
+    {
+     "text": "the notices and safeguard documents you give its users",
+     "from": [4],
+     "roles": ["producer"]
+    }
+   ],
+   "decided_by": "human"
+  },
+  "GOVERN 1.3": {
+   "bank": "foundation",
+   "question": {
+    "consumer": "Do you have a method for rating the risk and potential harm of the AI you use, that decides how much oversight each system gets?",
+    "producer": "Do you have a method for rating the risk and potential harm of the models you build, that decides how much testing each gets before release?",
+    "both": "Do you have a method for rating the risk and potential harm of the AI you use and build, that decides how much oversight and testing each gets?"
+   },
+   "show": "AI risk rating method; ratings and impact assessments per AI system with review dates",
+   "bullets": [
+    {
+     "text": "how the rating is produced: the criteria (impact, likelihood, business criticality), the method and who gives input",
+     "from": [],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how the rating sets the level of assessment, testing and oversight before an AI system goes into use",
+     "from": [1, 3],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "how ratings are kept comparable across AI systems",
+     "from": [2],
+     "roles": ["consumer", "producer"]
+    },
+    {
+     "text": "when a rating or harm assessment is revisited: before use, after a change in use, or a new AI version",
+     "from": [2, 4],
+     "roles": ["consumer", "producer"]
+    }
+   ],
+   "decided_by": "human"
+  },
+  "GOVERN 4.2": {
+   "bank": "foundation",
+   "joined_into": "GOVERN 1.3",
+   "bullets": [
+    {
+     "text": "where the results are recorded (e.g. model cards) and who they are shared with (leadership, affected users, customers)",
+     "from": [2, 3, 5, 6],
+     "roles": ["consumer", "producer"]
+    }
+   ],
+   "not_bullets": {
+    "1": {
+     "kind": "merge",
+     "note": "GOVERN 1.3 bullet 'when a rating or harm assessment is revisited' (same row)."
+    },
+    "4": {
+     "kind": "merge",
+     "note": "GOVERN 1.3 bullet 'when a rating or harm assessment is revisited' (same row)."
+    }
+   },
+   "decided_by": "human"
+  },
+  "MAP 1.1": {
+   "bank": "areas",
+   "question": "Do you document what each AI system is for and the setting it works in?",
+   "show": "Purpose description per AI system with owner and date",
+   "bullets": [
+    {
+     "text": "what the AI does in each internal decision or workflow (scores, classifies, recommends) and whose decisions it affects",
+     "from": [1]
+    },
+    {
+     "text": "the customers it serves, their expectations, the consumer laws that apply",
+     "from": [2]
+    },
+    {
+     "text": "its business purpose and the data and processes it acts on",
+     "from": [3]
+    },
+    {
+     "text": "intended uses, users and the settings it will be released into",
+     "from": [4]
+    },
+    {
+     "text": "what a correct answer looks like for its intended use",
+     "from": [5]
+    },
+    {
+     "text": "its intended task and how much it may do on its own",
+     "from": [6]
+    },
+    {
+     "text": "where it runs, the data residency laws there and the products that call it",
+     "from": [7]
+    }
+   ],
+   "themes": [
+    {
+     "title": "What it is for",
+     "bullets": [
+      ["MAP 1.1", 1],
+      ["MAP 1.1", 3],
+      ["MAP 1.1", 4],
+      ["MAP 1.1", 6]
+     ]
+    },
+    {
+     "title": "Who it serves and where it runs",
+     "bullets": [
+      ["MAP 1.1", 2],
+      ["MAP 1.1", 7]
+     ]
+    },
+    {
+     "title": "What a correct answer looks like for its intended use",
+     "bullets": [
+      ["MAP 1.1", 5]
+     ]
+    }
+   ],
+   "decided_by": "human"
+  }
+ },
+ "external": {}
+}

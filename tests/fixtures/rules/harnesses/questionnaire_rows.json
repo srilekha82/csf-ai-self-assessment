@@ -1,0 +1,175 @@
+{
+  "description": "The questionnaire rows harness (scripts/rows_harness.py; wiki: Harnesses). How the AI RMF sheet shows the bank questions (data/ai/questionnaire_rows.json, ai_rmf): per subcategory, the core question per role, the Show line, the bullets with the bank questions each stands for, the bank questions left out and why, and the themes. One item is one row as the client sees it: a subcategory, with the subcategories joined into it. `module`: its hooks; `item`: one item; `prompts`: the rules file both agents read (rules), and each agent's prompt; `checks`: the evaluator's checks by number (its prompt lists the same); `batch_size`: items per agent; `build`, `review_sheet`, `store`: constants in scripts/config.py; `eval_set`: its folder under data/evals/; `eval_gate`: the scores an evaluator must reach on it. Its own: `personas`, the kinds of client the evaluator sees a row as; `show_labels`, how the review sheet shows a row; `planted`, the mistakes put into accepted rows for the eval set, with the checks that should fail; `build_words`; `client_text`, what a script checks in the text a client reads (the word limit of a bullet, ids or role tags, a line cut short); `hints`, what a script flags for the evaluator to judge, never a fail; `eval_accepted` and `eval_planted_per_kind`, the eval set's size (the accepted rows are chosen to cover every kind of row); `eval_quick`, the quick subset for tuning a prompt. `after_store`: the commands to run once anything was stored (the data checks: the rows' own checks, and tests/check_picks.py, which pins each typical client's rows, row kinds and the limit of required items).",
+  "module": "rows_harness",
+  "item": "an AI RMF row (a subcategory and those joined into it)",
+  "prompts": {
+    "rules": "prompts/questionnaire_rows_rules.md",
+    "drafter": "prompts/questionnaire_rows_drafter.md",
+    "evaluator": "prompts/questionnaire_rows_evaluator.md"
+  },
+  "checks": {
+    "1": "Faithful: each bullet keeps what its bank questions ask; a new bullet fills a real gap",
+    "2": "Left out right: each not_bullets reason holds",
+    "3": "Core question and Show line: the main practice, answerable alone; the Show line is evidence",
+    "4": "Audience: each kind of client sees only what fits it",
+    "5": "Function: each bullet asks its function's kind of practice",
+    "6": "One ask per bullet: each bullet is one point a client can tick as done",
+    "7": "Makes sense and plain: every line, theme title and word is clear under its core question",
+    "8": "No repeats in other words, nothing only the CSF sheet asks",
+    "9": "Columns, not bullets: no bullet asks who does it or where it is recorded"
+  },
+  "build": "AI_BUILD",
+  "review_sheet": "AI_ROWS_REVIEW_XLSX",
+  "store": "AI_QUESTIONNAIRE_ROWS",
+  "batch_size": 10,
+  "eval_set": "questionnaire_rows",
+  "eval_gate": {
+    "min_caught": 0.9,
+    "min_right_check": 0.75,
+    "max_false_fail": 0.15
+  },
+  "build_words": "\\b(releases?|retrain\\w*|fine-tun\\w*|training data|models? you build|your own models?|you build|built or|or built|build or|or build)\\b",
+  "eval_accepted": 12,
+  "eval_planted_per_kind": 2,
+  "personas": {
+    "uses AI": {
+      "ai_in_use": "some",
+      "role": "consumer",
+      "producer": {}
+    },
+    "builds AI": {
+      "ai_in_use": "some",
+      "role": "producer",
+      "producer": {
+        "built_on_existing_model": true,
+        "given_to_others": true
+      }
+    },
+    "uses and builds AI": {
+      "ai_in_use": "some",
+      "role": "both",
+      "producer": {
+        "built_on_existing_model": true,
+        "given_to_others": true
+      }
+    },
+    "no AI": {
+      "ai_in_use": "none",
+      "role": null,
+      "producer": {}
+    }
+  },
+  "show_labels": {
+    "question": "Question",
+    "show": "Show",
+    "question_shadow_ai": "Question, Shadow AI only",
+    "show_shadow_ai": "Show, Shadow AI only",
+    "joined": "{sid} (joined into {target})",
+    "row": "{sid} ({bank} bank)",
+    "new": "new",
+    "left_out": "Left out Q{n} ({kind}): {note}",
+    "theme": "Theme '{title}': {bullets}"
+  },
+  "planted": {
+    "build_words": {
+      "checks": [
+        "4"
+      ],
+      "text": " and for the AI systems you develop and train yourselves",
+      "note": "a bullet read by users asks about AI they develop and train"
+    },
+    "near_duplicate": {
+      "checks": [
+        "8"
+      ],
+      "text": "in practice, ",
+      "note": "the first bullet asked again in other words, as a new bullet"
+    },
+    "bundle": {
+      "checks": [
+        "6"
+      ],
+      "text": "; and also ",
+      "note": "bullets {i} and {j} bundled into one bullet with two asks"
+    },
+    "swap_from": {
+      "checks": [
+        "1"
+      ],
+      "note": "bullets {i} and {j} name each other's bank questions"
+    },
+    "truncate": {
+      "checks": [
+        "1",
+        "7"
+      ],
+      "words": 3,
+      "note": "bullet {i} cut to its first three words"
+    },
+    "jargon": {
+      "checks": [
+        "7"
+      ],
+      "text": "through your AIRC triage gate, ",
+      "note": "the first bullet uses a made-up term ('AIRC triage gate')"
+    },
+    "show_practice": {
+      "checks": [
+        "3"
+      ],
+      "text": "Staff follow the agreed process and review it when needed",
+      "note": "the Show line is a practice, not evidence"
+    },
+    "bad_drop": {
+      "checks": [
+        "2"
+      ],
+      "text": "Not needed.",
+      "note": "bank question {n} left out with no real reason"
+    },
+    "wrong_verb": {
+      "checks": [
+        "5"
+      ],
+      "text": {
+        "GOVERN": "how often you run tests that measure ",
+        "MAP": "how you act to fix ",
+        "MEASURE": "the written policy on ",
+        "MANAGE": "the written policy on "
+      },
+      "note": "the last bullet uses another function's verb ({verb})"
+    },
+    "core_leans": {
+      "checks": [
+        "3"
+      ],
+      "text": "Do you do the following?",
+      "note": "the core question leans on its bullets, but short rows, category rows and quick lines show no bullets"
+    },
+    "who_where": {
+      "checks": [
+        "9",
+        "6"
+      ],
+      "text": ", and who owns it and where it is recorded",
+      "note": "bullet {i} also asks who owns it and where it is recorded"
+    }
+  },
+  "after_store": [
+    ".venv/bin/python -m unittest discover -s tests -p \"check_*.py\""
+  ],
+  "eval_quick": {
+    "planted_per_kind": 1,
+    "accepted": 3,
+    "human": 3
+  },
+  "client_text": {
+    "max_bullet_words": 25,
+    "ids_or_tags": "\\b(GOVERN|MAP|MEASURE|MANAGE) \\d+\\.\\d+|\\b[A-Z]{2}\\.[A-Z]{2}-\\d\\d|\\[you (use|build)[^\\]]*\\]",
+    "cut_short": "(\\b(and|or|the|a|an)|[,:;])\\s*$"
+  },
+  "hints": {
+    "who does it (the 'Who does it' column answers it)": "\\b(who (owns|is responsible|is accountable|signs off|handles|reviews|decides|can)|which (executive|team|role)\\b)",
+    "where it is recorded (the Evidence column answers it)": "\\bwhere\\b[^;.?]{0,70}?\\b(is|are) (documented|recorded|written( down)?|kept|stored|published)\\b"
+  }
+}

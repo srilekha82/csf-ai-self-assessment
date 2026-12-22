@@ -52,6 +52,8 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    enforces it); two turns at most; what still fails goes to a person (a review sheet), whose decisions are never
    overwritten. An evaluator is never the same conversation that generated the draft. Exception: the dependency tree
    has one evaluator pass and no revision turn, because the maintainer reviews every flagged link in the sheet.
+   **New harnesses use the one process** (`scripts/harness.py`, Harnesses below); the older ones move onto it one at
+   a time.
    **Questions are reviewed once, when a bank is built, never per client run.** A client run only picks from the banks
    by fixed rules, so the picks are verified by a data check (`tests/check_picks.py`, typical clients against the
    committed banks, run after a rebuild), not on every run. Never edit a run's drafts by hand: re-run the step that wrote them.
@@ -85,6 +87,39 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
 13. **Reviews against these rules.** GitHub Copilot reviews each PR against a short checklist of these rules
     (`.github/copilot-instructions.md`, and `.github/instructions/` per folder). When a rule here changes, change the
     checklist in the same PR.
+
+## Harnesses
+0. **When a harness is needed:** judgement no fixed rule can make, on generic content made at maintenance time and
+   reused for every client, with enough items, redone often enough, that a second check and an eval set pay off.
+   Not for what a person decides directly in a sheet, a one-off data edit the data checks guard, content copied word
+   for word, or anything in a client run (wiki: Harnesses, When a harness is needed).
+1. **One process for every harness** (`scripts/harness.py`; `data/harnesses/`; wiki: Harnesses): drafter,
+   the script's checks, evaluator in a fresh context with a verdict on every check of every item, one revision of the
+   failed items, record through `audit.record_agent_output`, and the same review sheet for what still fails. A
+   harness adds only its file in `data/harnesses/`, a module with the hooks, two prompts and its eval set; the steps are never
+   copied into a harness's own code or command.
+2. **The steps are the script's, not the agent tool's.** `harness.py next` prints the agent steps as JSON; any agent
+   tool, or a driver calling a model API, can follow it. Commands only loop over it (`/harness`, `/harness-eval`).
+   Every agent step is split into parts of `batch_size` items, each part a fresh agent with only its part's input.
+3. **A person decides what still fails, without editing the draft:** pass (stored as decided by a person), redraft
+   with a note (the drafter's instruction), or keep_old. A draft waiting for review is never stored. A person's
+   decision is never overwritten unless they agree (`--replace-human`).
+4. **Every harness has an eval set** (`data/evals/<harness>/`: accepted items, accepted items with a planted mistake,
+   and the person's review decisions; generic content only, never client data). An evaluator prompt change or a new
+   model is run on it (`/harness-eval`) and checked against the harness's gate before it is trusted.
+5. **Rules before prompts.** A new harness, or an existing one moving onto the process, starts from the sessions and
+   PRs where a person made the decisions: its rules file (must-fix list, with worked examples from those decisions
+   only) is written from them and reviewed by the person as text, before any agent runs. Where decisions conflict,
+   the latest wins, and the rules file names the one it replaces.
+6. **The golden items follow the rules before they are used.** A script checks every rule it can; the items it
+   flags are decided by the person before the eval set is built, and never serve as accepted cases until then. The
+   eval set holds the person's own decisions only, never an evaluator's reasons copied as notes.
+7. **Cheap before costly.** Every rule a script can check is a script check or hint, not an agent's. A prompt is
+   tuned on the quick eval; the full eval runs once, when it is done, in as few parts as fit (`--batch-size`), since
+   each agent first reads the prompt and rules. The evaluator never sees the stored item (no comparing to find a
+   planted mistake). After a rules change, `--recheck` updates the reasons waiting for review.
+8. **One session per harness.** Build or move a harness in a fresh session that starts from the repo (its rules
+   file, wiki: Harnesses, `TODO.md`), not from a long earlier one: each turn rereads the session's context.
 
 ## The questionnaire (all three sheets)
 The layout is `data/ai/questionnaire_rows.json` (AI RMF and
