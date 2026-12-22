@@ -108,7 +108,8 @@ used without approval never has it. For a builder's own model: "for the models b
 the question. The readers are IT and security staff, so established security terms are fine (red teaming, prompt
 injection, MCP server, OAuth). A made-up term, or a word from inside one team ("merge" for code), is not.
 
-**A16. Few questions.** Every question becomes a point a client has to read and tick, and a row should show a client
+**A16. Few questions for each client.** The bank covers every AI area and every kind of client, and the intake picks the ones
+that fit. Every question picked becomes a point the client has to read and tick, and a row should show a client
 about 5 or 6 of them.
 - **Areas bank: one question per mapping row.** A second one only as an exception: the `why` holds another practice that
   matters just as much, and leaving it out would hide a serious gap (switching an AI off, and keeping the work running
