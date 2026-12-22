@@ -42,7 +42,7 @@
     "RS.MI": {"impacts": ["data", "operations", "assets"], "directness": "by_itself", "harm": "continues", "reach": "outside", "decided_by": "human",
       "line": "If an incident is not contained quickly, automated attacks spread the harm to {data} and {operations} faster."},
     "RC.RP": {"impacts": ["data", "operations", "assets"], "directness": "by_itself", "harm": "continues", "reach": "outside", "decided_by": "human",
-      "line": "If recovery is not carried out to a plan, {operations} stays down longer and data may not come back, for example after ransomware."},
+      "line": "If recovery is not carried out to a plan, {operations} can stay down longer and data may not come back, for example after ransomware."},
     "RC.CO": {"impacts": ["operations", "people"], "directness": "with_another", "reach": "outside", "decided_by": "human",
       "line": "If people are not kept informed during recovery, {people} and partners cannot plan around the outage, and fake updates can fill the gap."}
   },
@@ -66,7 +66,7 @@
     "DE.AE-07": {"directness": "with_another", "reach": "inside",
       "reason": "Analysis still happens without it, only less sharp"},
     "RS.CO-03": {"directness": "with_another",
-      "reason": "It helps partners protect themselves; harm needs them to be attacked too"},
+      "reason": "It helps partners protect themselves; harm follows only if their own protection fails too"},
     "RC.RP-03": {"directness": "with_another",
       "reason": "Harm only if the backup was already corrupted, so backup protection also failed"},
     "RC.RP-04": {"directness": "with_another", "reach": "inside",

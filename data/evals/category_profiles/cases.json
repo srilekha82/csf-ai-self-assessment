@@ -29,6 +29,40 @@
       "id": "c07c015c36e"
     },
     {
+      "item": "RS.CO",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "people"
+        ],
+        "directness": "by_itself",
+        "harm": "continues",
+        "reach": "outside",
+        "line": "If incidents are not reported to the people and authorities who must be told, {people} cannot protect themselves, for example from fraud using their leaked data.",
+        "exceptions": {
+          "RS.CO-03": {
+            "directness": "with_another",
+            "reason": "It helps partners protect themselves; harm follows only if their own protection fails too"
+          }
+        }
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "directness by_itself",
+        "exceptions",
+        "function RS",
+        "harm continues",
+        "reach outside"
+      ],
+      "id": "c18aca7453a"
+    },
+    {
       "item": "ID.IM",
       "value": {
         "impacts": [
@@ -174,40 +208,6 @@
         "reach inside"
       ],
       "id": "c3d72ded2c9"
-    },
-    {
-      "item": "RS.CO",
-      "value": {
-        "impacts": [
-          "data",
-          "operations",
-          "people"
-        ],
-        "directness": "by_itself",
-        "harm": "continues",
-        "reach": "outside",
-        "line": "If incidents are not reported to the people and authorities who must be told, {people} cannot protect themselves, for example from fraud using their leaked data.",
-        "exceptions": {
-          "RS.CO-03": {
-            "directness": "with_another",
-            "reason": "It helps partners protect themselves; harm needs them to be attacked too"
-          }
-        }
-      },
-      "expected": {
-        "verdict": "pass",
-        "checks": []
-      },
-      "source": "accepted",
-      "note": "as accepted",
-      "covers": [
-        "directness by_itself",
-        "exceptions",
-        "function RS",
-        "harm continues",
-        "reach outside"
-      ],
-      "id": "c3eae712e46"
     },
     {
       "item": "MANAGE 4",
@@ -636,6 +636,41 @@
       "id": "cc7cf3d2dc9"
     },
     {
+      "item": "RC.RP",
+      "value": {
+        "impacts": [
+          "data",
+          "operations",
+          "assets"
+        ],
+        "directness": "by_itself",
+        "harm": "continues",
+        "reach": "outside",
+        "line": "If recovery is not carried out to a plan, {operations} can stay down longer and data may not come back, for example after ransomware.",
+        "exceptions": {
+          "RC.RP-03": {
+            "directness": "with_another",
+            "reason": "Harm only if the backup was already corrupted, so backup protection also failed"
+          },
+          "RC.RP-04": {
+            "directness": "with_another",
+            "reach": "inside",
+            "reason": "A decision about how to run afterwards"
+          }
+        }
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "exception_removed",
+      "note": "exception_removed: the exception for RC.RP-06 removed",
+      "id": "cc7e91bbec5"
+    },
+    {
       "item": "PR.PS",
       "value": {
         "impacts": [
@@ -691,41 +726,6 @@
       "kind": "more_direct",
       "note": "more_direct: directness with_another made by_itself",
       "id": "cc93b30aeb9"
-    },
-    {
-      "item": "RC.RP",
-      "value": {
-        "impacts": [
-          "data",
-          "operations",
-          "assets"
-        ],
-        "directness": "by_itself",
-        "harm": "continues",
-        "reach": "outside",
-        "line": "If recovery is not carried out to a plan, {operations} stays down longer and data may not come back, for example after ransomware.",
-        "exceptions": {
-          "RC.RP-03": {
-            "directness": "with_another",
-            "reason": "Harm only if the backup was already corrupted, so backup protection also failed"
-          },
-          "RC.RP-04": {
-            "directness": "with_another",
-            "reach": "inside",
-            "reason": "A decision about how to run afterwards"
-          }
-        }
-      },
-      "expected": {
-        "verdict": "fail",
-        "checks": [
-          "6"
-        ]
-      },
-      "source": "planted",
-      "kind": "exception_removed",
-      "note": "exception_removed: the exception for RC.RP-06 removed",
-      "id": "ccfe8583961"
     },
     {
       "item": "MEASURE 2",
