@@ -4,34 +4,6 @@
   "built_on": "2026-12-22",
   "cases": [
     {
-      "item": "MEASURE 4.3",
-      "value": {
-        "MEASURE 4.3": {
-          "bank": "areas",
-          "question": "For your most critical AI, do you measure the quality of its answers against a kept baseline after each change to the model, prompts or data?",
-          "show": "Quality baseline; before-and-after test results for each change",
-          "bullets": [
-            {
-              "text": "before-and-after quality results reviewed for each change, as agreed with them",
-              "from": [
-                1
-              ]
-            }
-          ]
-        }
-      },
-      "expected": {
-        "verdict": "fail",
-        "checks": [
-          "7"
-        ]
-      },
-      "source": "planted",
-      "kind": "dangling",
-      "note": "dangling: bullet 1 ends 'as agreed with them': 'them' points to nothing in the line or the core question",
-      "id": "c00e9dd477e"
-    },
-    {
       "item": "MEASURE 3.3",
       "value": {
         "MEASURE 3.3": {
@@ -52,7 +24,7 @@
               ]
             },
             {
-              "text": "customers' reports of wrong or harmful answers, and their appeals",
+              "text": "customers' reports of wrong or harmful answers",
               "from": [
                 3
               ]
@@ -115,7 +87,35 @@
         "function MEASURE",
         "themes"
       ],
-      "id": "c013cae4cd7"
+      "id": "c00b150e3bf"
+    },
+    {
+      "item": "MEASURE 4.3",
+      "value": {
+        "MEASURE 4.3": {
+          "bank": "areas",
+          "question": "For your most critical AI, do you measure the quality of its answers against a kept baseline after each change to the model, prompts or data?",
+          "show": "Quality baseline; before-and-after test results for each change",
+          "bullets": [
+            {
+              "text": "before-and-after quality results reviewed for each change, as agreed with them",
+              "from": [
+                1
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "7"
+        ]
+      },
+      "source": "planted",
+      "kind": "dangling",
+      "note": "dangling: bullet 1 ends 'as agreed with them': 'them' points to nothing in the line or the core question",
+      "id": "c00e9dd477e"
     },
     {
       "item": "MEASURE 2.2",
