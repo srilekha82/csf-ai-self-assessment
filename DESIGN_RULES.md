@@ -107,6 +107,19 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
 4. **Every harness has an eval set** (`data/evals/<harness>/`: accepted items, accepted items with a planted mistake,
    and the person's review decisions; generic content only, never client data). An evaluator prompt change or a new
    model is run on it (`/harness-eval`) and checked against the harness's gate before it is trusted.
+5. **Rules before prompts.** A new harness, or an existing one moving onto the process, starts from the sessions and
+   PRs where a person made the decisions: its rules file (must-fix list, with worked examples from those decisions
+   only) is written from them and reviewed by the person as text, before any agent runs. Where decisions conflict,
+   the latest wins, and the rules file names the one it replaces.
+6. **The golden items follow the rules before they are used.** A script checks every rule it can; the items it
+   flags are decided by the person before the eval set is built, and never serve as accepted cases until then. The
+   eval set holds the person's own decisions only, never an evaluator's reasons copied as notes.
+7. **Cheap before costly.** Every rule a script can check is a script check or hint, not an agent's. A prompt is
+   tuned on the quick eval; the full eval runs once, when it is done, in as few parts as fit (`--batch-size`), since
+   each agent first reads the prompt and rules. The evaluator never sees the stored item (no comparing to find a
+   planted mistake). After a rules change, `--recheck` updates the reasons waiting for review.
+8. **One session per harness.** Build or move a harness in a fresh session that starts from the repo (its rules
+   file, wiki: Harnesses, `TODO.md`), not from a long earlier one: each turn rereads the session's context.
 
 ## The questionnaire (all three sheets)
 The layout is `data/ai/questionnaire_rows.json` (AI RMF and

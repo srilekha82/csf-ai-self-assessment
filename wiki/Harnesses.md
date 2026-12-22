@@ -191,6 +191,18 @@ stored changes. A check-only line that now passes leaves the review (fine as sto
 in the sheet, and you choose pass (store it) or keep_old.
 
 ## Adding a harness
+The order (`DESIGN_RULES.md`, Harnesses 5–8), in a fresh session:
+1. **Rules first.** Gather the sessions and PRs where the decisions were made; write the rules file from them, with
+   worked examples from those decisions only, and have the person review it as text. Where decisions conflict, the
+   latest wins.
+2. **Check the golden items.** Put every rule a script can check into the module (`validate` or `hints`); the person
+   decides each flagged item before the eval set is built.
+3. **Build** the pieces below, then the eval set, a quick eval to tune the prompts, and one full eval at the end.
+
+An existing harness moving onto the process (mapping, dependency tree, External AI questions) keeps its prompts as
+the base of its rules file: step 1 is mostly checking that its golden data follows the latest decisions.
+
+The pieces:
 1. Its file, `data/harnesses/<harness>.json`: its module, item, prompts (and its rules file), checks, batch size,
    folders (constants in `scripts/config.py`), eval set, its quick subset and gate.
 2. A module with the hooks: `all_ids`, `missing_ids`, `current` (the stored value and who decided it), `prepare` (the
