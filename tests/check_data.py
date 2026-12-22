@@ -130,7 +130,7 @@ class QuestionnaireTemplate(unittest.TestCase):
         self.assertEqual(set(inv["help"]), set(heads))                   # each column's help is in the file
 
     def test_the_file_explains_every_term_it_shows(self):
-        # a client, or a Stage 2 agent with only the file, can fill every row (decided by the user 2026-12-04): every
+        # a client, or a Stage 2 agent with only the file, can fill every row: every
         # column has a header note, every sheet a line in the Read me
         text = WQ.TEXT
         layout = WQ.LAYOUT

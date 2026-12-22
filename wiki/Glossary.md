@@ -30,7 +30,7 @@ The one place each term is defined. Other pages link here.
 | **Producer / consumer** | Consumer: uses AI built by others. Producer: builds or tunes its own model. On the sheet: user and builder. An organisation can be both. |
 | **Producer details** | For a builder: is the model built on an existing model, and is it given to others. Stored as `producer_flags`. |
 | **Question type** | Hidden, for the assessor, per CSF subcategory: `full_discovery` (nothing covered) or `confirmatory` (a certification held relates to it; its evidence may be enough; the client sees a ✓ line on the row). `gap` is defined but no state uses it. Every AI question is `full_discovery`. |
-| **Recording** | Checking an agent's whole output file, storing it only if all valid, and keeping a write-once record. |
+| **Recording** | Checking an agent's whole output file, storing it only if all valid, and keeping a record of the latest. |
 | **Required check** | A subcategory the rules say certain AI areas must map, e.g. an audit trail for every area (`mapping_rules.json` `required_checks`). |
 | **Review sheet** | A spreadsheet in `data/ai/authoring/` for checking or editing the AI areas, mapping, questions or threats. See [Review sheets](Review-sheets.md). |
 | **Run folder** | `runs/<Org>_<date>/`: everything one client run produced. Client data, never committed. |

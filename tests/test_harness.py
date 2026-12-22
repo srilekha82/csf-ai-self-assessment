@@ -215,7 +215,7 @@ class HarnessRun(unittest.TestCase):
         self.assertEqual(self.stored()["GOVERN 1.1"]["decided_by"], "agent")
         self.assertEqual(self.stored()["MAP 1.1"]["decided_by"], "human")  # unchanged: still the person's
         self.assertFalse((config.AI_BUILD / "work" / "questionnaire_rows" / tag).exists())
-        self.assertTrue(list((config.AI_BUILD / "judgement_log").glob("*_questionnaire_rows.json")))
+        self.assertTrue(list((config.AI_BUILD / "judgement_log").glob("questionnaire_rows.json")))
 
         wb = openpyxl.load_workbook(config.AI_ROWS_REVIEW_XLSX)
         ws = wb["Review"]
@@ -411,7 +411,7 @@ class HarnessRun(unittest.TestCase):
         answer(s, lambda inp: verdicts(inp["items"], fail))
         s = step("ev")
         self.assertEqual(s["step"], "done")
-        result = json.loads(next((config.EVALS / "questionnaire_rows" / "results").glob("*_eval.json")).read_text())
+        result = json.loads(next((config.EVALS / "questionnaire_rows" / "results").glob("full.json")).read_text())
         n = len(planted)
         self.assertEqual(result["scores"]["caught"], 1.0)
         self.assertEqual(result["scores"]["right_check"], round((n - 1) / n, 3))

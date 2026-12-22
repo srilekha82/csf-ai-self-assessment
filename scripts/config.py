@@ -107,7 +107,7 @@ HARNESSES = HARNESS_COMMON.parent        # one file per harness, <harness>.json:
 EVALS = DATA / "evals"                   # one eval set per harness: <harness>/cases.json and results/ (generic content only)
 HARNESS_WORK = "work"                    # in a harness's build folder: work/<harness>/ (gitignored, cleared after a run)
 HARNESS_REVIEW = "review"                # in a harness's build folder: review/<harness>.json, the drafts waiting for a person
-HARNESS_LOG = "judgement_log"            # in a harness's build folder: the write-once records
+HARNESS_LOG = "judgement_log"            # in a harness's build folder: the latest record of each kind
 
 # Scoring and reports (Stage 2: score.py; Stage 3: roadmap.py, report.py)
 SCORING_RULES = _rules(COMMON / "scoring_rules.json")   # the numbers: worst case per answer, steps, caps, targets, lowering
@@ -136,7 +136,7 @@ DEPENDENCY_AUTHORING = COMMON / "authoring"
 DEPENDENCIES_DRAFT = DEPENDENCY_AUTHORING / "dependencies_draft.json"   # the drafted tree under review
 DEPENDENCIES_XLSX = DEPENDENCY_AUTHORING / "dependencies.xlsx"         # the review sheet (sheet_io.py)
 DEPENDENCY_BUILD = COMMON / "dependency_build"   # audit.jsonl of every step
-DEPENDENCY_LOG = DEPENDENCY_BUILD / "judgement_log"   # write-once records: each draft as handed in, each accept
+DEPENDENCY_LOG = DEPENDENCY_BUILD / "judgement_log"   # the latest records: each framework's draft as handed in, the accepted tree
 DEPENDENCY_WORK = DEPENDENCY_BUILD / "work"   # not committed: the drafter's input (from the core JSON), agent files
 DEPENDENCY_PROMPTS = ["prompts/dependency_drafter.md", "prompts/dependency_evaluator.md"]
 AI_RMF_DOC = AI_SOURCE / "NIST.AI.100-1.pdf"            # AI RMF 1.0 (quoted by NIST-stated links)

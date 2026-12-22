@@ -8,7 +8,7 @@ rule and the file and line for each breach. Report only real breaches; do not re
 2. **Scripts never decide.** They parse, look up, validate, format and write. Judgement goes to an agent: a prepare
    script writes its input, the agent hands in a file, a record script validates and stores it.
 3. **One door for agent output.** Agent output is stored only through a record script that uses
-   `audit.record_agent_output` (a write-once judgement record). Never stored by hand or inline.
+   `audit.record_agent_output` (it keeps the latest judgement record). Never stored by hand or inline.
 4. **Everything is audited.** Every script calls `audit.begin`, then `finish` or `fail`, refusals included. No other
    logging scheme.
 5. **Rules and text live in data files, not code.** Limits, rules, menus, wordings and column names belong in

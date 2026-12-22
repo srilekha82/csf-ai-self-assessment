@@ -15,7 +15,7 @@ What every mode does
   1. Check   the whole file against the rules (the check function named below). Any problem: it lists them, saves
              nothing and exits 1, so the agent can fix the file and hand it in again.
   2. Save    the file into its bank file. A line a person decided is never overwritten by an agent.
-  3. Record  a write-once copy in judgement_log/ (data/ai/bank_build/): who decided, with
+  3. Record  a copy of the latest in judgement_log/ (data/ai/bank_build/): who decided, with
              which prompt and inputs, and exactly what they handed in. Plus one line in that folder's audit.jsonl.
 
 AI RMF and External AI (/ai-mapping, /build-ai-bank; the checks are in ai_mapping.py, ai_questions.py,

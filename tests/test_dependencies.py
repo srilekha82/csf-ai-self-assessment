@@ -125,7 +125,7 @@ class RecordAndAccept(unittest.TestCase):
         code, out = self.run_mode("record", "csf", links, "--evaluation", evaluation, "--model", "test-model")
         self.assertEqual(code, 0, out)
         self.assertIn("csf: 3 links drafted, 1 added as missing, 3 for your review", out)
-        records = list(config.DEPENDENCY_LOG.glob("*_dependencies_csf.json"))  # write-once: as handed in
+        records = list(config.DEPENDENCY_LOG.glob("dependencies_csf.json"))  # as handed in
         self.assertEqual(len(records), 1)
         record = json.loads(records[0].read_text(encoding="utf-8"))
         self.assertEqual(record["model"], "test-model")
@@ -169,7 +169,7 @@ class RecordAndAccept(unittest.TestCase):
         self.assertFalse(config.DEPENDENCIES_DRAFT.exists())                   # review closed: one copy of the tree
         self.assertFalse(config.DEPENDENCIES_XLSX.exists())
         self.assertNotIn("status", accepted[("ID.AM", "PR")])
-        records = list(config.DEPENDENCY_LOG.glob("*_dependencies_accepted.json"))
+        records = list(config.DEPENDENCY_LOG.glob("dependencies_accepted.json"))
         self.assertEqual(len(records), 1)
         self.assertEqual(len(json.loads(records[0].read_text(encoding="utf-8"))["accepted_snapshot"]), 3)
 

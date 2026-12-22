@@ -21,21 +21,25 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
 3. **Agents return patches, not full lists.** Output tokens are the expensive ones. The agent returns only the entries it
    changed (or only new entries); a script validates and merges them.
 4. **A recording script is the only door for agent output.** The agent hands in a file; the script validates the WHOLE
-   file, rejects it if anything is wrong (exit 1, nothing stored), otherwise stores it and writes a write-once record
+   file, rejects it if anything is wrong (exit 1, nothing stored), otherwise stores it and keeps a record of the latest
    (model, prompt hash, input hash, output snapshot). The contract lives once, in `audit.record_agent_output`; a recording
    script supplies only its validator and its store. The bank builds: `record_bank.py` (one mode per kind of agent
    output; the checks live next to the data they guard: `build_csf_bank.py` for CSF, `ai_external.py` for External AI);
    the harnesses: `harness.py` (their modules hold the checks; the AI mapping's and questions' are in `ai_mapping.py` and
-   `ai_questions.py`); the roadmap's dependency tree: `record_dependencies.py`. A client run has no agent output (Two kinds of use, above): its scope, picks and scores
+   `ai_questions.py`); the roadmap's dependency tree: `record_dependencies.py`. A client run has no agent output (Two
+   kinds of use, above): its scope, picks and scores
    are fixed rules. The client's ISO 27001 SoA is read in Stage 2 by `read_soa.py`, best effort: our SoA template
    (`templates/soa_template.xlsx`) is the reliable path, other SoAs in Excel, CSV or Word are read by their column
    names (`data/common/prefill_rules.json`), and with nothing read the run carries on without SoA prefill. Every
    control id is checked against the ISO 27001:2022 controls; a value it cannot read is stored as unknown with the
    SoA's own words, never guessed, and a note lists what was read and skipped for a person to check. SoA layouts are
    tried out in the unit tests (our template filled in, other Excel layouts, CSV, Word, `tests/fixtures/sample_soa.xlsx`).
-5. **Everything is audited.** Every script calls `scripts/audit.py` (`begin`, then `finish` or `fail`, refusals included), which
-   appends to the folder's `audit.jsonl`. Do not invent another logging scheme. Use `audit.write_once_record` for
-   write-once records.
+5. **Everything is audited.** Every script calls `scripts/audit.py` (`begin`, then `finish` or `fail`, refusals
+   included), which
+   appends to the folder's `audit.jsonl`. Do not invent another logging scheme. **Keep the latest,
+   not every run:** a log or record of maintenance work replaces the one before (`audit.latest_record`; the logs under
+   `data/`), and git holds the earlier ones. A client run's log keeps every line. **Docs, prompts and rules say what holds
+   now,** not when or how it was decided or what it replaced; that is in git and the PRs.
 6. **Policy and content live in data files, not code.** Max questions per type, scope rules, categories, definitions,
    evidence hints, expected counts: `data/csf/*.json`, `data/ai/*.json`; facts both tracks share (intake menus, sectors,
    certifications, question types) in `data/common/intake_options.json`. Changing a rule means editing JSON. Keep each
@@ -57,7 +61,8 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    a time.
    **Questions are reviewed once, when a bank is built, never per client run.** A client run only picks from the banks
    by fixed rules, so the picks are verified by a data check (`tests/check_picks.py`, typical clients against the
-   committed banks, run after a rebuild), not on every run. Never edit a run's drafts by hand: re-run the step that wrote them.
+   committed banks, run after a rebuild), not on every run. Never edit a run's drafts by hand: re-run the step that
+   wrote them.
    **A client run never builds or rebuilds a bank.** It checks only the banks' age (`check_bank_age.py`,
    limits in `data/metadata.json`) and stops if one is missing or too old, naming the build command to run.
 8. **Few scripts, small files, one job each.** Reuse by importing a shared helper when the logic is the same; do not
@@ -73,7 +78,8 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    (`data/ai/bank_build/work/`) and are deleted when the build ends; a client run's whole folder is gitignored.
    Only kept inputs, approvals and results are committed.
 10. **Prompts and docs stand alone.** A prompt carries its own rules; it does not point to a design document. Shared
-    definitions (AI areas in `data/ai/ai_areas.json`; roles, producer details and impacts in `data/ai/question_rules.json` `definitions`)
+    definitions (AI areas in `data/ai/ai_areas.json`; roles, producer details and impacts in
+    `data/ai/question_rules.json` `definitions`)
     reach agents through the files scripts prepare.
 11. **Keeping the wiki in step.** `wiki/` is the source of the GitHub wiki (published on merge by
     `.github/workflows/wiki.yml`; edits made in the wiki itself are overwritten). Each fact lives in one place: a
@@ -99,7 +105,7 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    failed items, record through `audit.record_agent_output`, and the same review sheet for what still fails. A
    harness adds only its file in `data/harnesses/`, a module with the hooks, its rules file, two prompts (drafter and
    evaluator) and its eval set; the steps are never copied into a harness's own code or command. The rules file holds
-   the rules both agents read on every run, as they stand now (how they came about is in the wiki). The older
+   the rules both agents read on every run, as they stand now (how they came about is in git). The older
    generator/evaluator pairs (the dependency tree, the External AI questions) follow the same
    pattern with their rules inside their prompts; each moves its rules into a rules file when it moves onto the process.
 2. **The steps are the script's, not the agent tool's.** `harness.py next` prints the agent steps as JSON; any agent
@@ -114,7 +120,7 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
 5. **Rules before prompts.** A new harness, or an existing one moving onto the process, starts from the sessions and
    PRs where a person made the decisions: its rules file (must-fix list, with worked examples from those decisions
    only) is written from them and reviewed by the person as text, before any agent runs. Where decisions conflict,
-   the latest wins, and the rules file names the one it replaces.
+   the latest wins, and the rules file states only that one.
 6. **The golden items follow the rules before they are used.** A script checks every rule it can; the items it
    flags are decided by the person before the eval set is built, and never serve as accepted cases until then. The
    eval set holds the person's own decisions only, never an evaluator's reasons copied as notes.
@@ -129,8 +135,8 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
 The layout is `data/ai/questionnaire_rows.json` (AI RMF and
 External AI), the CSF banks and `scope_rules.json` (CSF), `data/common/questionnaire_layout.json` (every sheet's
 shape, the row kinds and the limit) and `data/common/questionnaire_text.json` (the client text).
-1. **One line per subcategory, in four kinds** (agreed in the design "Questionnaire for one session"; `questionnaire_layout.json`
-   `row_kinds`). Each AI RMF, CSF and External AI subcategory is one line with one answer. By the priority worked out
+1. **One line per subcategory, in four kinds** (`questionnaire_layout.json` `row_kinds`). Each AI RMF, CSF and
+   External AI subcategory is one line with one answer. By the priority worked out
    from the intake (`priority_intake.json`, written once before the questions): a High or Critical outcome is a
    **full row**; a category with 3 or more Low or Medium outcomes (`min_group_size`) gets a **category row** ("Overall,
    ..." with NIST's category text) and those outcomes become **quick lines** under it, indented and grouped; fewer
@@ -164,26 +170,26 @@ shape, the row kinds and the limit) and `data/common/questionnaire_text.json` (t
 5. **Themes.** A row that covers several AI areas groups its bullets into themes (for example "What goes in" or
    "Unapproved AI"). Each theme lists examples only for the client's own areas, tagged with the area's short name
    after the text. A theme with no matching area is left out; a theme of one bullet shows the bullet only, so its
-   text must stand alone. A row that covers one of the client's areas carries no tags (decided by the user
-   2026-12-07).
+   text must stand alone. A row that covers one of the client's areas carries no tags.
 6. **What each AI RMF function asks.** GOVERN: a policy, process, forum or role exists. MAP: it is identified and
    documented. MEASURE: it is tested or measured. MANAGE: it is acted on. A bullet belongs to the function whose
    verb it uses.
 7. **Roles.** Organisation-wide rows have one core question per role (uses AI / builds AI / both). A client who only
-   uses AI never sees words about building AI. An area row that reaches a client only through Shadow AI (for example an organisation with no
+   uses AI never sees words about building AI. An area row that reaches a client only through Shadow AI (for example
+   an organisation with no
    AI) asks its `question_shadow_ai` and shows its `show_shadow_ai` (evidence a company with no AI can have). An
-   organisation with no AI, or unsure, is asked GOVERN 1.2 as its rule on AI use (the core question for `none`,
-   decided by the user 2026-12-07); `tests/check_picks.py` fails if building words reach a client who does not build
+   organisation with no AI, or unsure, is asked GOVERN 1.2 as its rule on AI use (the core question for `none`);
+   `tests/check_picks.py` fails if building words reach a client who does not build
    AI. Role tags are never shown to the client. General bullets go to users
    and builders. A bullet is user-only only when it is about AI the client uses or buys.
-8. **Priority is not asked per row** (decided by the user 2026-12-16 to 18). The client answers the intake once (the
+8. **Priority is not asked per row.** The client answers the intake once (the
    data it holds, counting data held for others by its own kind; its committed recovery time; who a failure can
    harm; what others rely on it for; physical equipment) and, with AI in use, the AI usage sheet. Every row's priority
    follows from those answers, its category's profile (`category_profiles.json`) and the exposure rules
    (`exposure_rules.json`), by one method for CSF and AI RMF (`scripts/priority.py`; [Scoring](wiki/Scoring.md)). An
    unlikely intake answer is confirmed (`intake_options.json` `checks`: a finance or healthcare organisation without
    regulated data). A Critical row must be justified: an impact at 4, harm by itself, harm that can be irreversible.
-9. **The AI usage sheet limits the AI RMF priorities** (decided by the user 2026-12-14 to 18). One row per AI usage
+9. **The AI usage sheet limits the AI RMF priorities.** One row per AI usage
    and area (a usage in two areas takes two rows): its name, its Area (a drop-down of the six usage areas), its IP and
    data assets and where they are kept, and four drop-downs: People, Data, Operations, and Systems and assets impact
    (what it can reach). When AI is in use, each answer gives a level (`scoring_rules.json` `ai_usage_limits`), and an
@@ -192,10 +198,11 @@ shape, the row kinds and the limit) and `data/common/questionnaire_text.json` (t
    worst case and lowers GOVERN 1.6 to 1, and the answer check lists the sheet's gaps without stopping scoring. A
    drop-down choice never contains a comma (Excel splits the list on it).
 10. **"Who does it (team)" is filled by people.** The prefill may put a starting value in a blank cell, light blue,
-    taken from the client's own SoA, never from our data: on CSF rows, the owners its ISO 27001 SoA names. People keep, change or replace it like any cell. Beside it, **Suggested team** is filled by the run as a guide to
+    taken from the client's own SoA, never from our data: on CSF rows, the owners its ISO 27001 SoA names. People
+    keep, change or replace it like any cell. Beside it, **Suggested team** is filled by the run as a guide to
     split the work: who usually answers the row, by CSF or AI RMF category, decided by a person in
-    `data/common/suggested_teams.json` (Data science shown as IT for a client that does not build AI; decided by
-    the user 2026-12-07). **Who does it** itself: free text, lead team first; the sheet's instructions and its
+    `data/common/suggested_teams.json` (Data science shown as IT for a client that does not build AI). **Who does it**
+    itself: free text, lead team first; the sheet's instructions and its
     header note name the teams usually involved.
 11. **The file is self-contained.** A client with only the file can fill every row. The Read me
     is short: who the file was built for (AI in use, role), the order of work (the AI usage sheet first, then the
@@ -203,13 +210,14 @@ shape, the row kinds and the limit) and `data/common/questionnaire_text.json` (t
     organisations finish in an afternoon; the indented quick lines are optional"), the progress count, what a blank
     Status means, one line per sheet, the client's AI areas as a small table (area, Usage or Component, what it covers, AI
     threat, impact, covered elsewhere; no separate AI areas sheet), what each External AI threat means and the terms
-    used, and The columns: every column with its header note, so the definitions are in one visible place (decided by
-    the user 2026-12-07). Every drop-down refuses a typed value. Every column and the joined rows
+    used, and The columns: every column with its header note, so the definitions are in one visible place. Every
+    drop-down refuses a typed value. Every column and the joined rows
     are explained in the column header notes; the AI usage sheet's headers carry their help. The
     hidden Run sheet keeps only the run folder's name, so a returned workbook is matched to its run. `tests/check_data.py`
     fails if a column has no header note.
 12. **Covered elsewhere.** AI and External AI questions never repeat the CSF sheet. Where a client might look for a
-    topic in the AI sheet, the Read me's AI areas table says where it is asked (`area_client_labels.json` `covered_elsewhere`,
+    topic in the AI sheet, the Read me's AI areas table says where it is asked (`area_client_labels.json`
+    `covered_elsewhere`,
     e.g. secure development for code generation is CSF PR.PS-06).
 13. **External AI stays its own sheet.** It is never merged into the CSF sheet. A row may name the CSF category it
     relates to.
@@ -225,9 +233,9 @@ shape, the row kinds and the limit) and `data/common/questionnaire_text.json` (t
    and short rows get nothing), when an SoA was read into the run folder: its lines in the Note, its owners in Who
    does it, and the documents it names as the client's own (Y01, ...) on the Documents sheet, named by ID in
    Evidence. Otherwise nothing is prefilled (Suggested team is on every row anyway). Nothing is prefilled from the
-   client's answers: prompts from them did not help (decided by the user 2026-12-11). The one exception is the AI
-   usage sheet's starter rows: their Area, from the intake's AI usage answer, so the person only names the usage
-   (decided 2026-12-19). Not found means not shared, never "has none": no prefilled line says the client lacks a
+   client's answers: prompts from them did not help. The one exception is the AI
+   usage sheet's starter rows: their Area, from the intake's AI usage answer, so the person only names the usage. Not
+   found means not shared, never "has none": no prefilled line says the client lacks a
    document.
 2. **Gaps first.** A row's controls are listed by status, gaps first; the Implemented ones share one line.
 3. **Rules in data, not code.** What is read from the SoA and every line's wording are in
@@ -251,7 +259,8 @@ shape, the row kinds and the limit) and `data/common/questionnaire_text.json` (t
   questions. Stage 1 sets each row's hidden question type and confidence from the certifications held only
   (`confirmatory`, LOW where a certification relates to the subcategory); the questions are the same with or
   without a certification, and a `confirmatory` row starts with a ✓ line saying a short answer naming the evidence
-  is enough. Status is never pre-filled. CSET links sector questions to CSF 2.0 only for finance (ACET) and SaaS / cloud (SSG IT); CSET's
+  is enough. Status is never pre-filled. CSET links sector questions to CSF 2.0 only for finance (ACET) and SaaS /
+  cloud (SSG IT); CSET's
   health (HHS 405d) and OT (SP 800-82, ISA/IEC 62443) sets are not linked to CSF 2.0 in its public source, so other
   sectors get CSET's CSF 2.0 question only and the sector sets priority. A CSET sector
   question linked to several subcategories is a bullet under the first only.
@@ -259,7 +268,8 @@ shape, the row kinds and the limit) and `data/common/questionnaire_text.json` (t
 ## AI RMF track
 How it works, with a worked example (AI area → AI RMF statement → question): `wiki/AI-RMF-model.md`. The rules:
 - **Scope comes from how AI is used, never sector or certifications.** Sector only sets the minimum priority of findings.
-- **Selection only filters** (role, producer details, AI areas). `pick_questions.py (--framework ai)` never ranks or rewrites.
+- **Selection only filters** (role, producer details, AI areas). `pick_questions.py (--framework ai)` never ranks or
+  rewrites.
 - **Every AI question is `full_discovery`; there is no gap rule.** AI questions never repeat what the
   CSF sheet or ISO 27001 covers.
 - **Ask about practice, not checkboxes** (how, how often). A policy is asked as practice: how people learn of it and its
@@ -273,7 +283,8 @@ How it works, with a worked example (AI area → AI RMF statement → question):
   waits for a person.
 - **Profile XLS schemas are fixed by the Stage 2 writer;** reporting reads them as they are.
 - **Every question sheet asks for a scorable answer:** the same columns on every sheet (see The questionnaire). Its
-  first row is the instructions as short bullets, one a line, and the headers the client fills carry notes (`data/common/questionnaire_text.json`).
+  first row is the instructions as short bullets, one a line, and the headers the client fills carry notes
+  (`data/common/questionnaire_text.json`).
 
 ## External AI track
 Unknown AI outside the organisation coming in after its information, directly (scrapers, other people's agents and MCP
@@ -281,7 +292,8 @@ clients reaching its applications) or through its people (AI-made phishing, deep
 CSF outcome. Every organisation gets it, whether it uses AI or not.
 - **External AI has no AI area.** An area is how the organisation uses AI; for AI outside, how it came about does not
   matter, only what it hits. Each subcategory has its **threat** and its **impact** on the organisation (data,
-  process, assets, people, as in `question_rules.json` `definitions.impacts`). Business continuity is the **process** impact: a
+  process, assets, people, as in `question_rules.json` `definitions.impacts`). Business continuity is the **process**
+  impact: a
   business process or application must change (identity proofing that relies on seeing or hearing a person, customers
   reaching the business through AI platforms).
 - **Not External AI:** a supplier's or vendor's AI (known, under contract: the vendor AI area of the AI RMF sheet); an
@@ -292,7 +304,8 @@ CSF outcome. Every organisation gets it, whether it uses AI or not.
   outside changes what the organisation must do, its security controls and the business itself (how customers reach
   it through AI, its legal position, identity proofing, how its risks are recorded and rated). Any active CSF 2.0
   subcategory may be added. The questions come from the threat and the outcome.
-- **The threat and its impact are a person's decision;** agents write only the questions, from the threat (one, or two when the threat
+- **The threat and its impact are a person's decision;** agents write only the questions, from the threat (one, or two
+  when the threat
   holds two practices). A threat an agent seeds or carries over is stored as `needs_human_review`, and no question is
   written from it until a person sets it pass in the review sheet.
 - **What to show comes from the row, not the bank:** the sheet's row shows the row's "Show:" line

@@ -11,6 +11,8 @@ Output:    audit.jsonl lines; judgement_log/ copies of agent output
 Where the log is: runs/<Org>_<date>/audit.jsonl (a client run), data/csf/bank_build/, data/ai/bank_build/ and
 data/common/dependency_build/ (builds), data/audit.jsonl (data refreshes and freshness checks). No audit.jsonl is
 committed; the judgement_log/ folders of the AI bank build and the dependency tree are.
+What is kept: a client run's log keeps every line (run.py reads it to see what is out of date). The logs under data/
+keep the latest line of each step, and judgement_log/ the latest record of each kind, so neither grows with every run.
 
 An agent's work reaches the data in three steps: a prepare script writes the agent's input, the agent writes its file,
 and a record script stores it through record_agent_output (record_bank.py, record_dependencies.py).
@@ -20,8 +22,8 @@ In a script:
     ev.finish(inputs=[...], outputs=[...], detail="one line")   # success
     ev.fail("message")                                           # error: logs, prints, exits 1
 
-A script that crashes or exits without finish still leaves an "incomplete" line. Lines are only ever added. Agent
-output is stored with record_agent_output(), which also keeps a write-once copy in judgement_log/.
+A script that crashes or exits without finish still leaves an "incomplete" line. Agent output is stored with
+record_agent_output(), which also keeps a copy of the latest in judgement_log/.
 """
 
 import atexit
@@ -32,7 +34,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import AUDIT_FILE, REPO_ROOT  # noqa: E402
+from config import AUDIT_FILE, DATA, REPO_ROOT  # noqa: E402
+
+KEEP_LATEST_UNDER = DATA   # logs in here keep one line per step, the latest
 
 
 def sha(path) -> str | None:
@@ -81,6 +85,8 @@ class Event:
             **extra,
         }
         base.mkdir(parents=True, exist_ok=True)
+        if self.log_path.resolve().is_relative_to(Path(KEEP_LATEST_UNDER).resolve()):
+            drop_older_lines(self.log_path, self.step)
         with open(self.log_path, "a", encoding="utf-8") as f:
             f.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
 
@@ -97,6 +103,15 @@ class Event:
     def _incomplete(self) -> None:
         if not self.done:
             self.finish("incomplete", detail="exited before finishing (error, or an unhandled exception)")
+
+
+def drop_older_lines(log_path: Path, step: str) -> None:
+    """Take the lines of `step` out of a log: the line about to be added replaces them."""
+    if not log_path.is_file():
+        return
+    mark = f'"step": {json.dumps(step)}, "args"'   # as finish() writes a line
+    kept = [x for x in log_path.read_text(encoding="utf-8").splitlines() if x.strip() and mark not in x]
+    log_path.write_text("".join(x + "\n" for x in kept), encoding="utf-8")
 
 
 def report_problems(label: str, problems: list, what: str, verb: str = "written", limit: int = 40) -> None:
@@ -117,14 +132,14 @@ def log_in(folder) -> Path:
     return Path(folder) / AUDIT_FILE
 
 
-def write_once_record(log_dir, step: str, record: dict) -> Path:
-    """Write `record` as <log_dir>/<UTC timestamp>_<step>.json and never overwrite an existing record.
-    The generic half of the judgement log: callers build the record (model, prompt hash, output snapshot)."""
+def latest_record(log_dir, name: str, record: dict) -> Path:
+    """Write `record` as <log_dir>/<name>.json, in place of the one before it: only the latest of each kind is kept, so
+    the folder does not grow with every run (git keeps the earlier ones). Written whole, then moved into place."""
     log_dir = Path(log_dir)
     log_dir.mkdir(parents=True, exist_ok=True)
-    path = log_dir / f"{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')}_{step}.json"  # microseconds: no clash within a second
-    with open(path, "x", encoding="utf-8") as f:  # "x": fails rather than overwrite
-        json.dump(record, f, indent=2, ensure_ascii=False)
+    path, new = log_dir / f"{name}.json", log_dir / f"{name}.json.new"
+    new.write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    new.replace(path)
     return path
 
 
@@ -135,8 +150,8 @@ def record_agent_output(*, log_path, log_dir, step: str, args: dict, file, valid
 
     Reads the agent's JSON `file`, calls validate(data) -> list of problems, and if there are any rejects the WHOLE
     file: audit line "rejected", nothing stored, exit 1. Otherwise calls store(data) -> (store path, one-line summary),
-    writes a write-once record (model, session, prompt hashes, input and store hashes, the output exactly as submitted
-    under `snapshot_key`, plus `extra_record`) to `log_dir` as <timestamp>_<log_name>.json, and appends an audit line
+    writes a record (model, session, prompt hashes, input and store hashes, the output exactly as submitted
+    under `snapshot_key`, plus `extra_record`) to `log_dir` as <log_name>.json (the latest replaces the one before), and appends an audit line
     (actor "agent"). `prompts` are repo-relative paths; `log_name` is a string or a function of the data (default: step).
     decided_by "human" records a person's decisions the same way (actor "human"; `model` is then "human").
     """
@@ -158,11 +173,11 @@ def record_agent_output(*, log_path, log_dir, step: str, args: dict, file, valid
         "prompts": [{"path": p, "sha": sha(REPO_ROOT / p)} for p in prompts],
         "input_file": {"path": str(file), "sha": sha(file)},
         "store": _ref(store_path, REPO_ROOT),
-        snapshot_key: data,  # the file can be replaced later; this copy cannot
+        snapshot_key: data,  # the file can be replaced later; this copy stays until the next record of its kind
         **(extra_record or {}),
     }
     name = log_name(data) if callable(log_name) else (log_name or step)
-    log_file = write_once_record(log_dir, name, record)
+    log_file = latest_record(log_dir, name, record)
     print(f"[{step}] {summary} → {_ref(store_path, REPO_ROOT)['path']}; audit record → {log_file.name}")
     ev.finish(inputs=[file, *[REPO_ROOT / p for p in prompts], *extra_inputs], outputs=[store_path, log_file], detail=summary)
     return store_path, summary

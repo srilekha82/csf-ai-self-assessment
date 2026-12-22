@@ -29,7 +29,7 @@ One bank per sector: finance, healthcare, manufacturing / OT, SaaS / cloud, cons
 ISO 27001 and PCI DSS set two hidden columns for the assessor, per subcategory, using NIST's crosswalks
 (`data/csf/crosswalks/`). The question and bullets are the same with or without a certification, and Status is never
 pre-filled. A `confirmatory` row starts its Cover in your answer with a ✓ line: a short answer naming the evidence
-(e.g. the control in the SoA) is enough; the Read me says so when a certification is held (decided 2026-12-07).
+(e.g. the control in the SoA) is enough; the Read me says so when a certification is held.
 
 | State | Question type | Confidence |
 |---|---|---|
@@ -41,7 +41,7 @@ With several certifications the most demanding type wins (`scope_rules.json` `st
 `compute_scope.py`).
 
 ## The SoA
-The ISO 27001 Statement of Applicability is **not read in Stage 1** (decided 2026-12-05): it is evidence for the
+The ISO 27001 Statement of Applicability is **not read in Stage 1**: it is evidence for the
 answers. Stage 2 reads it with `read_soa.py`, best effort, to prefill the CSF rows:
 
 - **Our SoA template** (`templates/soa_template.xlsx`): one row per Annex A control (A.5.1 to A.8.34), with
@@ -67,5 +67,4 @@ On each CSF row, `prefill.py` lists the Annex A controls NIST's ISO 27001 crossw
 gaps first, one line each in the Note ("A.5.15 (Partial): how it is implemented", or "(not applicable)" with
 the SoA's reason), the Implemented ones together on one line ("A.5.1, A.8.2 (Implemented)"); their owners go in Who does it, and the documents the SoA names as evidence go on the Documents sheet as the client's own (Y01, …) and by ID in Evidence. A category row gets the controls of all its quick lines; quick lines and short rows get nothing. A row mapped only to clauses 4 to 10
 (7 rows) says it is covered by the certification, not by an SoA control. Wording: `prefill_rules.json` `csf`. No agent
-reads a client's SoA (the agent reader, `record_soa.py` and `prompts/soa_reader.md`, was removed
-on 2026-12-07). Other SoA layouts are tried out in `tests/test_read_soa.py`.
+reads a client's SoA. Other SoA layouts are tried out in `tests/test_read_soa.py`.

@@ -4,7 +4,7 @@ The assessment pipeline for a client: Stage 1, one questionnaire (CSF 2.0, AI RM
 2, the answers scored into two self-rated profiles; Stage 3, the reports. The wiki
 (`wiki/`, published to the GitHub wiki) has the design, flows and file layout. **Before changing a script, prompt, command or data file, or adding a stage, read
 `DESIGN_RULES.md`.** You do not need it to run the flows below. A new agent step hands its output to a record
-script that uses `audit.record_agent_output` (a write-once judgement record); a new script uses `audit.begin`/`finish`.
+script that uses `audit.record_agent_output` (it keeps the latest judgement record); a new script uses `audit.begin`/`finish`.
 
 A client run is scripts only, never an agent (`DESIGN_RULES.md`, Two kinds of use). When you run a client step for a
 user, report the scripts' summary lines; do not read the client's intake, SoA or answers unless the user asks.

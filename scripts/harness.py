@@ -9,7 +9,7 @@ Why:       every harness follows the same steps, so the steps live here once, in
 Called by: /harness, /harness-eval (maintenance only; never in a client run)
 Input:     data/harnesses/ (common.json and one file per harness), each harness's module (its hooks), the agents' files
 Output:    the harness's store (through its module), review/<harness>.json and its review sheet, judgement_log/ records,
-           data/evals/<harness>/ (the eval set and the results of each eval run)
+           data/evals/<harness>/ (the eval set and the latest eval result: full.json, and quick.json when it is newer)
 
 Usage: .venv/bin/python ./scripts/harness.py <command> <harness> [options]
   start <h> --tag T (--ids ID ... | --missing | --all | --redraft) --drafter-model M --evaluator-model M [--replace-human]
@@ -43,7 +43,7 @@ verdict fails nothing) → record: the passing items are stored through the modu
 in review/<h>.json for you, and the review sheet is exported. An item a person decided is never overwritten unless the
 run was started with --replace-human. A harness with `always_review` stores nothing by itself: a draft that passes waits
 for you too, with the evaluator's verdict as advice (one that passes and changes nothing is dropped), so its runs need
-no --replace-human. The record goes through audit.record_agent_output (one write-once record).
+no --replace-human. The record goes through audit.record_agent_output, which keeps the latest record of each harness.
 Every agent step is split into parts of the harness's batch_size items, each part a separate agent with only its
 part's input (compact JSON); the script merges the parts. A harness with a rules file (prompts.rules) hands it to both
 agents with their input: the drafter writes by the same rules the evaluator checks against. A module with a `hints`
@@ -638,7 +638,9 @@ def next_eval(h: Harness, d: Path, state: dict) -> None:
                    "size": "quick" if state.get("quick") else "full",
                    "prompts": [{"path": p, "sha": audit.sha(config.REPO_ROOT / p)} for p in h.evaluator_prompts],
                    "cases_sha": state["cases_sha"]})
-    out = audit.write_once_record(h.evals / "results", "eval", result)
+    out = audit.latest_record(h.evals / "results", result["size"], result)
+    if result["size"] == "full":   # the quick runs that led to this full one are done with
+        (h.evals / "results" / "quick.json").unlink(missing_ok=True)
     audit.begin(h.log, f"harness_eval_{h.name}", {"tag": d.name}, actor="agent").finish(
         inputs=[h.cases_file()], outputs=[out], detail=result["summary"])
     shutil.rmtree(d)
