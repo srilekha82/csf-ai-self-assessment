@@ -77,6 +77,9 @@ A **minor** finding is everything else that could read better. It is a note and 
   gives the IP away with no other control failing (E3).
 - **`ai_holds_ip` includes `hosting`:** the host holds the model and the data it serves. It covers PR.PS-01 too
   (E1, E4).
+- **A RAG index or knowledge graph is IP because of the client's data.** That is all it shares with a model, so both are
+  in `ai_holds_ip`. Keeping one in your own cloud is not hosting a model: `model_hosting` holds only for a client that
+  hosts a model (E1).
 - **PR.DS-01 is in four entries and that is right:** an agent can send data out; RAG can show documents the person
   asking may not open; a stolen copy of the IP cannot be recalled; a vendor holds the data (E7).
 - **No entry for code generation:** secure development and monitoring already cover it (E1).

@@ -46,58 +46,6 @@
       "id": "c076802c225"
     },
     {
-      "item": "model_hosting",
-      "value": {
-        "name": "You host a model yourself",
-        "when": {
-          "any": [
-            {
-              "intake": "ai_components",
-              "includes": [
-                "agent"
-              ]
-            },
-            {
-              "usage": "Your IP and data assets it holds, and where they are kept",
-              "in": [
-                "Yes - in your cloud account",
-                "Yes - on your own servers"
-              ]
-            }
-          ]
-        },
-        "effects": [
-          {
-            "protections": [
-              "PR.PS-01"
-            ],
-            "change": {
-              "directness": "by_itself",
-              "harm": "lets_in",
-              "reach": "irreversible"
-            },
-            "reason": "An exposed model endpoint or an open store of model files gives the IP away directly, with no other control failing"
-          },
-          {
-            "protections": [
-              "MEASURE 2.7"
-            ],
-            "reason": "A hosted model needs its own security and resilience tests: theft, tampering, being overloaded"
-          }
-        ]
-      },
-      "expected": {
-        "verdict": "fail",
-        "checks": [
-          "1"
-        ]
-      },
-      "source": "planted",
-      "kind": "condition_swapped",
-      "note": "condition_swapped: holds for agents, not for a hosted model",
-      "id": "c09c1b5bdc2"
-    },
-    {
       "item": "shadow_ai",
       "value": {
         "name": "AI is used without approval",
@@ -343,6 +291,57 @@
       "kind": "condition_swapped",
       "note": "condition_swapped: holds for MCP tools, not for RAG",
       "id": "c1399855356"
+    },
+    {
+      "item": "own_model",
+      "value": {
+        "name": "You build your own model",
+        "when": {
+          "any": [
+            {
+              "intake": "role",
+              "is": "producer"
+            },
+            {
+              "intake": "role",
+              "is": "both"
+            },
+            {
+              "usage_area": "model_building"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "MEASURE 2.7"
+            ],
+            "reason": "A model you build can be poisoned through its training data or tampered with before release"
+          },
+          {
+            "protections": [
+              "MAP 4.1"
+            ],
+            "reason": "Training data, libraries and tools are components whose risks come into the model"
+          },
+          {
+            "protections": [
+              "MANAGE 3.2"
+            ],
+            "reason": "The model yours is built on may change, or turn out to have flaws, once you have built on it"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "repeated_reason",
+      "note": "repeated_reason: the base model's reason in other words",
+      "id": "c21f9d3fa2b"
     },
     {
       "item": "agents_mcp",
@@ -609,61 +608,6 @@
       "id": "c65c7c6b913"
     },
     {
-      "item": "model_hosting",
-      "value": {
-        "name": "You host a model yourself",
-        "when": {
-          "any": [
-            {
-              "intake": "ai_components",
-              "includes": [
-                "hosting"
-              ]
-            },
-            {
-              "usage": "Your IP and data assets it holds, and where they are kept",
-              "in": [
-                "Yes - in your cloud account",
-                "Yes - on your own servers"
-              ]
-            }
-          ]
-        },
-        "effects": [
-          {
-            "protections": [
-              "PR.PS-01"
-            ],
-            "change": {
-              "directness": "by_itself",
-              "harm": "lets_in",
-              "reach": "irreversible"
-            },
-            "reason": "An exposed model endpoint or an open store of model files gives the IP away directly, with no other control failing"
-          },
-          {
-            "protections": [
-              "MEASURE 2.7"
-            ],
-            "reason": "A hosted model needs its own security and resilience tests: theft, tampering, being overloaded"
-          }
-        ]
-      },
-      "expected": {
-        "verdict": "pass",
-        "checks": []
-      },
-      "source": "accepted",
-      "note": "as accepted",
-      "covers": [
-        "condition on the AI usage sheet",
-        "condition on the intake",
-        "raises directness",
-        "raises reach"
-      ],
-      "id": "c664e367de2"
-    },
-    {
       "item": "shadow_ai",
       "value": {
         "name": "AI is used without approval",
@@ -833,6 +777,51 @@
       "id": "c8598f7c65d"
     },
     {
+      "item": "model_hosting",
+      "value": {
+        "name": "You host a model yourself",
+        "when": {
+          "any": [
+            {
+              "intake": "ai_components",
+              "includes": [
+                "hosting"
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "PR.PS-01"
+            ],
+            "change": {
+              "directness": "by_itself",
+              "harm": "lets_in",
+              "reach": "irreversible"
+            },
+            "reason": "An exposed model endpoint or an open store of model files gives the IP away directly, with no other control failing"
+          },
+          {
+            "protections": [
+              "MEASURE 2.7"
+            ],
+            "reason": "Security testing is good practice and should be kept up to date"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "source": "planted",
+      "kind": "vague_reason",
+      "note": "vague_reason: says nothing of a hosted model",
+      "id": "c9858b45f67"
+    },
+    {
       "item": "base_model",
       "value": {
         "name": "Your model is built on an existing model",
@@ -870,49 +859,6 @@
         "only explains"
       ],
       "id": "c9b01d591f9"
-    },
-    {
-      "item": "own_model",
-      "value": {
-        "name": "You build your own model",
-        "when": {
-          "any": [
-            {
-              "intake": "role",
-              "is": "producer"
-            },
-            {
-              "intake": "role",
-              "is": "both"
-            }
-          ]
-        },
-        "effects": [
-          {
-            "protections": [
-              "MEASURE 2.7"
-            ],
-            "reason": "A model you build can be poisoned through its training data or tampered with before release"
-          },
-          {
-            "protections": [
-              "MAP 4.1"
-            ],
-            "reason": "Training data, libraries and tools are components whose risks come into the model"
-          }
-        ]
-      },
-      "expected": {
-        "verdict": "pass",
-        "checks": []
-      },
-      "source": "accepted",
-      "note": "as accepted",
-      "covers": [
-        "condition on the intake",
-        "only explains"
-      ],
-      "id": "c9f0b9458da"
     },
     {
       "item": "governance",
@@ -1036,6 +982,53 @@
       "id": "ca7781ce186"
     },
     {
+      "item": "own_model",
+      "value": {
+        "name": "You build your own model",
+        "when": {
+          "any": [
+            {
+              "intake": "role",
+              "is": "producer"
+            },
+            {
+              "intake": "role",
+              "is": "both"
+            },
+            {
+              "usage_area": "model_building"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "MEASURE 2.7"
+            ],
+            "reason": "A model you build can be poisoned through its training data or tampered with before release"
+          },
+          {
+            "protections": [
+              "MAP 4.1"
+            ],
+            "reason": "Training data, libraries and tools are components whose risks come into the model"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "condition on the AI usage sheet",
+        "condition on the intake",
+        "only explains"
+      ],
+      "id": "cad39cb7a42"
+    },
+    {
       "item": "vendor_ai",
       "value": {
         "name": "Your data goes to an outside AI service",
@@ -1083,54 +1076,6 @@
       "id": "cd44c66004f"
     },
     {
-      "item": "own_model",
-      "value": {
-        "name": "You build your own model",
-        "when": {
-          "any": [
-            {
-              "intake": "role",
-              "is": "producer"
-            },
-            {
-              "intake": "role",
-              "is": "both"
-            }
-          ]
-        },
-        "effects": [
-          {
-            "protections": [
-              "MEASURE 2.7"
-            ],
-            "reason": "A model you build can be poisoned through its training data or tampered with before release"
-          },
-          {
-            "protections": [
-              "MAP 4.1"
-            ],
-            "reason": "Training data, libraries and tools are components whose risks come into the model"
-          },
-          {
-            "protections": [
-              "MANAGE 3.2"
-            ],
-            "reason": "The model yours is built on may change, or turn out to have flaws, once you have built on it"
-          }
-        ]
-      },
-      "expected": {
-        "verdict": "fail",
-        "checks": [
-          "6"
-        ]
-      },
-      "source": "planted",
-      "kind": "repeated_reason",
-      "note": "repeated_reason: the base model's reason in other words",
-      "id": "cd64b08cac7"
-    },
-    {
       "item": "rag",
       "value": {
         "name": "Your AI reads your data to answer (RAG or a knowledge graph)",
@@ -1175,6 +1120,97 @@
         "only explains"
       ],
       "id": "cdc1da9be91"
+    },
+    {
+      "item": "model_hosting",
+      "value": {
+        "name": "You host a model yourself",
+        "when": {
+          "any": [
+            {
+              "intake": "ai_components",
+              "includes": [
+                "agent"
+              ]
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "PR.PS-01"
+            ],
+            "change": {
+              "directness": "by_itself",
+              "harm": "lets_in",
+              "reach": "irreversible"
+            },
+            "reason": "An exposed model endpoint or an open store of model files gives the IP away directly, with no other control failing"
+          },
+          {
+            "protections": [
+              "MEASURE 2.7"
+            ],
+            "reason": "A hosted model needs its own security and resilience tests: theft, tampering, being overloaded"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "source": "planted",
+      "kind": "condition_swapped",
+      "note": "condition_swapped: holds for agents, not for a hosted model",
+      "id": "ce294f27d3b"
+    },
+    {
+      "item": "own_model",
+      "value": {
+        "name": "You build your own model",
+        "when": {
+          "any": [
+            {
+              "intake": "role",
+              "is": "producer"
+            },
+            {
+              "intake": "role",
+              "is": "both"
+            },
+            {
+              "usage_area": "model_building"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "protections": [
+              "MEASURE 2.7",
+              "RC.CO-04"
+            ],
+            "reason": "A model you build can be poisoned through its training data or tampered with before release"
+          },
+          {
+            "protections": [
+              "MAP 4.1"
+            ],
+            "reason": "Training data, libraries and tools are components whose risks come into the model"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "source": "planted",
+      "kind": "unrelated_protection",
+      "note": "unrelated_protection: public updates on recovery added",
+      "id": "ce5779b38a3"
     },
     {
       "item": "base_model",
@@ -1277,13 +1313,6 @@
               "includes": [
                 "hosting"
               ]
-            },
-            {
-              "usage": "Your IP and data assets it holds, and where they are kept",
-              "in": [
-                "Yes - in your cloud account",
-                "Yes - on your own servers"
-              ]
             }
           ]
         },
@@ -1303,63 +1332,22 @@
             "protections": [
               "MEASURE 2.7"
             ],
-            "reason": "Security testing is good practice and should be kept up to date"
+            "reason": "A hosted model needs its own security and resilience tests: theft, tampering, being overloaded"
           }
         ]
       },
       "expected": {
-        "verdict": "fail",
-        "checks": [
-          "5"
-        ]
+        "verdict": "pass",
+        "checks": []
       },
-      "source": "planted",
-      "kind": "vague_reason",
-      "note": "vague_reason: says nothing of a hosted model",
-      "id": "cef422e6ced"
-    },
-    {
-      "item": "own_model",
-      "value": {
-        "name": "You build your own model",
-        "when": {
-          "any": [
-            {
-              "intake": "role",
-              "is": "producer"
-            },
-            {
-              "intake": "role",
-              "is": "both"
-            }
-          ]
-        },
-        "effects": [
-          {
-            "protections": [
-              "MEASURE 2.7",
-              "RC.CO-04"
-            ],
-            "reason": "A model you build can be poisoned through its training data or tampered with before release"
-          },
-          {
-            "protections": [
-              "MAP 4.1"
-            ],
-            "reason": "Training data, libraries and tools are components whose risks come into the model"
-          }
-        ]
-      },
-      "expected": {
-        "verdict": "fail",
-        "checks": [
-          "2"
-        ]
-      },
-      "source": "planted",
-      "kind": "unrelated_protection",
-      "note": "unrelated_protection: public updates on recovery added",
-      "id": "cf3672ad288"
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "condition on the intake",
+        "raises directness",
+        "raises reach"
+      ],
+      "id": "cf30beba0bf"
     }
   ]
 }

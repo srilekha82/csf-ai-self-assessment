@@ -84,8 +84,7 @@
       "name": "You host a model yourself",
       "decided_by": "human",
       "when": {"any": [
-        {"intake": "ai_components", "includes": ["hosting"]},
-        {"usage": "Your IP and data assets it holds, and where they are kept", "in": ["Yes - in your cloud account", "Yes - on your own servers"]}
+        {"intake": "ai_components", "includes": ["hosting"]}
       ]},
       "effects": [
         {"protections": ["PR.PS-01"], "change": {"directness": "by_itself", "harm": "lets_in", "reach": "irreversible"},
@@ -99,7 +98,8 @@
       "decided_by": "human",
       "when": {"any": [
         {"intake": "role", "is": "producer"},
-        {"intake": "role", "is": "both"}
+        {"intake": "role", "is": "both"},
+        {"usage_area": "model_building"}
       ]},
       "effects": [
         {"protections": ["MEASURE 2.7"],
