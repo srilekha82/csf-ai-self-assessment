@@ -1,9 +1,7 @@
 # The rules of the AI RMF questions
 
-DRAFT, for the person's review. No agent uses this file yet.
-
 Both agents read this file. The drafter writes questions by these rules, and the evaluator checks questions against
-them. A script already checks the parts marked *(script)*, so do not judge those.
+them. A person decided the rules. A script already checks the parts marked *(script)*, so do not judge those.
 
 The question banks hold every question that could be asked. A script picks a client's questions by role, AI area and
 producer details, and the questionnaire rows are built from them: usually one question becomes one bullet the client
@@ -29,7 +27,7 @@ answered by "yes" or "we have a policy".
 - A policy is asked by how the people it applies to learn of it and of its changes.
 
 **A2. Never ask who does it, or where it is recorded.** The client answers those in the "Who does it (team)" and Evidence
-columns. *(script: flags likely wording as a hint)*
+columns. *(script: a sentence that starts with "Who ..." or asks "Where is ... kept"; other likely wording is a hint)*
 - Not allowed: who owns, decides, approves, signs off, reviews, leads or keeps something; where it is kept, written down
   or published; which record shows it. This holds for policies too.
 - **"How often" may stay,** and so may how people learn of the rules.
@@ -47,7 +45,7 @@ columns. *(script: flags likely wording as a hint)*
 **A4. Ask what the `why` or the outcome asks.**
 - **Areas bank:** every row is asked, for every role its area allows *(script: that a question names the row)*. The
   question asks the main practice of the `why`. When a `why` holds several practices, each gets its own question, up to
-  the limit *(script)*.
+  three per row and role *(script)*. Beyond three, the least important becomes an example in another question.
 - **Foundation bank:** the questions together ask the main practice of the outcome, for users and for builders.
 - Nothing is asked that neither the `why`, the outcome nor a cited suggested action asks.
 - What an area's `scope` gives to another area is not asked here.
@@ -72,10 +70,12 @@ other words. The same words twice: *(script)*.
 **A8. Each role reads only what fits it.**
 - **A user, or an organisation with no AI, never reads about building, training, tuning or releasing AI,** not even as
   one of two options ("use or build", "built or bought"). A supplier training on the client's data, and staff
-  training, are fine. *(script: a list of building words)*
+  training, are fine. *(script: the clearest building words)*
 - A practice that differs for builders gets its own builder question, about the model they build.
-- **General practice is asked of both.** A question is for users only when it is about AI bought or used from others, or
-  when builders have their own question on the same practice.
+- **General practice is asked of both, in words that fit both.** One question for users and builders when the same words
+  read right for each ("which laws apply to AI in your organisation"). When they do not, write two on the same practice:
+  one about the AI a user uses, one about the models a builder builds. A question is for users only when it is about AI
+  bought or used from others, or when builders have their own version.
 
 **A9. Producer details are set only when the whole question depends on them,** and always when it does *(script: only
 on questions for producers)*. Licences, customers of the model and withdrawing a release need `given_to_others`. Watching
@@ -83,7 +83,7 @@ a base model needs `built_on_existing_model`. A base model as one example among 
 
 **A10. No AI.** A question for `none` makes sense in an organisation with no AI and no AI policy.
 - It asks only two things: the rule on whether staff may use AI, and finding and handling AI used without approval.
-- Never "your AI" or "your AI systems". Say "AI tools staff use without approval".
+- Never "your AI" or "your AI systems" *(script)*. Say "AI tools staff use without approval".
 
 **A11. `needs_areas` (foundation bank)** is set only when the question makes sense just for some ways of using AI. Name
 every area that needs it. Never on a question for `none` *(script)*.

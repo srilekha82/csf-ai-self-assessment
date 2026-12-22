@@ -24,8 +24,9 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    file, rejects it if anything is wrong (exit 1, nothing stored), otherwise stores it and writes a write-once record
    (model, prompt hash, input hash, output snapshot). The contract lives once, in `audit.record_agent_output`; a recording
    script supplies only its validator and its store. The bank builds: `record_bank.py` (one mode per kind of agent
-   output; the checks live next to the data they guard: `build_csf_bank.py` for CSF, `ai_mapping.py`,
-   `ai_questions.py`, `ai_external.py` for AI); the roadmap's dependency tree: `record_dependencies.py`. A client run has no agent output (Two kinds of use, above): its scope, picks and scores
+   output; the checks live next to the data they guard: `build_csf_bank.py` for CSF, `ai_external.py` for External AI);
+   the harnesses: `harness.py` (their modules hold the checks; the AI mapping's and questions' are in `ai_mapping.py` and
+   `ai_questions.py`); the roadmap's dependency tree: `record_dependencies.py`. A client run has no agent output (Two kinds of use, above): its scope, picks and scores
    are fixed rules. The client's ISO 27001 SoA is read in Stage 2 by `read_soa.py`, best effort: our SoA template
    (`templates/soa_template.xlsx`) is the reliable path, other SoAs in Excel, CSV or Word are read by their column
    names (`data/common/prefill_rules.json`), and with nothing read the run carries on without SoA prefill. Every
@@ -99,7 +100,7 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    harness adds only its file in `data/harnesses/`, a module with the hooks, its rules file, two prompts (drafter and
    evaluator) and its eval set; the steps are never copied into a harness's own code or command. The rules file holds
    the rules both agents read on every run, as they stand now (how they came about is in the wiki). The older
-   generator/evaluator pairs (the AI questions, the dependency tree, the External AI questions) follow the same
+   generator/evaluator pairs (the dependency tree, the External AI questions) follow the same
    pattern with their rules inside their prompts; each moves its rules into a rules file when it moves onto the process.
 2. **The steps are the script's, not the agent tool's.** `harness.py next` prints the agent steps as JSON; any agent
    tool, or a driver calling a model API, can follow it. Commands only loop over it (`/harness`, `/harness-eval`).
@@ -261,13 +262,14 @@ How it works, with a worked example (AI area → AI RMF statement → question):
 - **Selection only filters** (role, producer details, AI areas). `pick_questions.py (--framework ai)` never ranks or rewrites.
 - **Every AI question is `full_discovery`; there is no gap rule.** AI questions never repeat what the
   CSF sheet or ISO 27001 covers.
-- **Ask about practice, not checkboxes** (how, who, how often, what evidence). A policy is asked as practice: where it
-  is kept and how people learn about it.
+- **Ask about practice, not checkboxes** (how, how often). A policy is asked as practice: how people learn of it and its
+  changes. Never who does it or where it is recorded, in the bank or on the sheet: the columns answer those
+  (`prompts/ai_rmf_questions_rules.md`).
 - **Sources:** the Playbook sets what good looks like; the AI RMF questions come from it only.
   OWASP LLM Top 10 is not a source. A source is used only if its licence lets this repository share what is built
   from it.
-- **The maintainer rebuilds a bank when a source it was built from changed, or when it passes its age limit.** Editing a
-  prompt only marks it stale. The pilot (`record_bank.py ai-accept-pilot`) is the one human gate.
+- **The maintainer rebuilds a bank when a source it was built from changed, or when it passes its age limit.** The AI RMF
+  questions are redrafted on their harness (`/harness ai_rmf_questions`), and every change waits for a person.
 - **Profile XLS schemas are fixed by the Stage 2 writer;** reporting reads them as they are.
 - **Every question sheet asks for a scorable answer:** the same columns on every sheet (see The questionnaire). Its
   first row is the instructions as short bullets, one a line, and the headers the client fills carry notes (`data/common/questionnaire_text.json`).

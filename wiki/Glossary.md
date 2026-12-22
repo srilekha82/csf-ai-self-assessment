@@ -25,7 +25,6 @@ The one place each term is defined. Other pages link here.
 | **Mapping row** | One AI area × one MAP, MEASURE or MANAGE subcategory: why it matters for the area. All rows: the mapping (`data/ai/mapping.json`). |
 | **Needs human review** | An item the evaluator still failed after the revision turn; kept and decided by a person in the review sheet. |
 | **needs_areas** | On a foundation question: the AI areas, any of which makes it relevant; asked only of organisations with one. |
-| **Pilot** | A first AI bank run on a few chosen subcategories, reviewed by a person. Accepting it approves the question prompts; changing them needs a new pilot. |
 | **Prefill** | Stage 2, before people fill the workbook: when the client shared its ISO 27001 SoA, a script puts its controls, owners and evidence in the blank Note, Who does it and Evidence cells of the CSF full and category rows, light blue (the evidence as documents on the Documents sheet, named by ID). People keep, change or replace each one; Status is never prefilled. See [Prefilling](Prefilling.md). |
 | **Profile spreadsheet (Stage 2)** | Built from the answered questionnaire, one for CSF and one for AI RMF (`templates/`), with maturity and priority. See [Scoring](Scoring.md). |
 | **Producer / consumer** | Consumer: uses AI built by others. Producer: builds or tunes its own model. On the sheet: user and builder. An organisation can be both. |

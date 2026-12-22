@@ -3,11 +3,12 @@ The External AI question bank: per CSF 2.0 subcategory in external_ai_subcategor
 person keeps), the threat AI outside the organisation brings there (other people's agents, MCP clients, scrapers, AI-enabled attackers) and one or two questions
 on how the organisation's practice has changed for it. Every organisation gets them, whether it uses AI or not. Checks
 the generated questions before they are stored, says whether the bank is complete, and converts the bank to and from
-its review spreadsheet.
+its review spreadsheet. It also joins the question writer's and checker's files (assemble), until these questions move
+onto the shared harness process.
 
 Why:       the questions reach every client. A script checks what agents get wrong (known subcategories, one or two
            distinct questions, a person's decisions kept) before anything is stored.
-Called by: record_bank.py (ai-external, ai-assemble --kind external, ai-check, ai-confirm-current), prepare_ai_bank.py
+Called by: record_bank.py (ai-external, ai-assemble, ai-check, ai-confirm-current), prepare_ai_bank.py
            (external), sheet_io.py (the external_questions sheet), check_freshness.py (bank external)
 Input:     data/ai/banks/question_bank_external.json, data/csf/csf2_core.json, data/ai/external_ai_subcategories.json,
            data/ai/question_rules.json (limits.external_questions, limits.text, definitions.impacts)
@@ -22,6 +23,7 @@ Terms (needs human review, decided by a person): see wiki/Glossary.md.
 """
 
 import json
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -63,6 +65,95 @@ def load_bank(path: Path | None = None) -> dict:
 
 # ── agent output ────────────────────────────────────────────────────────────
 
+def words_match(quote, text: str) -> bool:
+    """True if quote is the start of text (at least three words, ignoring case and punctuation)."""
+    norm = lambda s: re.findall(r"[a-z0-9]+", str(s).lower())   # noqa: E731
+    q = norm(quote or "")
+    return len(q) >= 3 and norm(text)[:len(q)] == q
+
+
+
+
+def verdict_failures(gen: dict, verdicts, name: str) -> dict[tuple[str, int], list[tuple[str, str]]]:
+    """{(subcategory, question number): [(check, reason), ...]} of the failures in an evaluator verdict file, which must
+    hold a verdict on every check (EXTERNAL_CHECKS) for every question of `gen`, quoting the start of that question and of no other
+    (`starts_with`), and a
+    `complete` verdict per subcategory (number 0)."""
+    if not isinstance(verdicts, list):
+        sys.exit(f"[record_bank] ERROR: {name} must be a JSON list of verdicts")
+    want = {(sid, n) for sid, v in gen.items() for n in range(len(v["questions"]) + 1)}
+    got, problems = {}, []
+    for v in verdicts:
+        key = (v.get("subcategory_id"), v.get("question_number")) if isinstance(v, dict) else None
+        if key not in want or key in got:
+            problems.append(f"unexpected or repeated verdict {key}")
+            continue
+        keys = ["complete"] if key[1] == 0 else EXTERNAL_CHECKS
+        checks, reasons = v.get("checks"), v.get("reasons") or {}
+        starts = [n for n, q in enumerate(gen[key[0]]["questions"], 1)
+                  if words_match(v.get("starts_with"), q["question_text"])]
+        if key[1] and starts != [key[1]]:
+            problems.append(f"{key}: starts_with {v.get('starts_with')!r} must be the start of question {key[1]} and of no "
+                            f"other (matches {starts})")
+            continue
+        if not isinstance(checks, dict) or sorted(checks) != sorted(keys) or \
+                not set(checks.values()) <= {"pass", "fail", "n/a"}:
+            problems.append(f"{key}: checks must be exactly {keys}, each pass, fail or n/a")
+            continue
+        fails = [c for c in keys if checks[c] == "fail"]
+        if not all(str(reasons.get(c, "")).strip() for c in fails):
+            problems.append(f"{key}: every failed check needs a reason")
+            continue
+        got[key] = [(c, str(reasons[c]).strip()) for c in fails]
+    problems += [f"no verdict for {k}" for k in sorted(want - set(got), key=str)]
+    if problems:
+        sys.exit(f"[record_bank] ERROR: {name}:\n  - " + "\n  - ".join(problems))
+    return {k: f for k, f in got.items() if f}
+
+
+def assemble(gen1: Path, eval1: Path, gen2: Path | None, eval2: Path | None, out: Path) -> str:
+    """The file `ai-external` records, from generator output and evaluator verdicts. No judgement: a
+    subcategory passes iff the last evaluation fails nothing in it.
+
+    An evaluator file must hold a verdict on every check (EXTERNAL_CHECKS) for
+    every question and a `complete` verdict per subcategory. A second-round file may fail a question that is unchanged
+    and passed round 1 only on EXTERNAL_TURN_TWO_RECHECKS. A revision (gen2) replaces the subcategories it
+    covers."""
+    g1 = load_json(gen1)
+    if not isinstance(g1, dict):
+        sys.exit("[record_bank] ERROR: generator output has the wrong JSON type")
+    if bool(gen2) != bool(eval2):
+        sys.exit("[record_bank] ERROR: --gen2 and --eval2 go together")
+    f1 = verdict_failures(g1, load_json(eval1), "turn 1 verdicts")
+    final, last_fail, turns = {sid: v["questions"] for sid, v in g1.items()}, f1, {sid: 1 for sid in g1}
+    if gen2:
+        g2 = load_json(gen2)
+        if not isinstance(g2, dict) or set(g2) - set(final):
+            sys.exit("[record_bank] ERROR: revision output must be an object of turn 1 subcategories")
+        f2 = verdict_failures(g2, load_json(eval2), "turn 2 verdicts")
+        flipped = [f"{sid} Q{n} check {c}" for (sid, n), fails in f2.items() if n
+                   and g2[sid]["questions"][n - 1] in g1[sid]["questions"]
+                   and (sid, g1[sid]["questions"].index(g2[sid]["questions"][n - 1]) + 1) not in f1
+                   for c, _ in fails if c not in EXTERNAL_TURN_TWO_RECHECKS]
+        if flipped:
+            sys.exit("[record_bank] ERROR: turn 2 verdicts fail questions that are unchanged and passed turn 1 (only "
+                     f"checks {sorted(EXTERNAL_TURN_TWO_RECHECKS)} may change): {', '.join(flipped)}")
+        for sid, v in g2.items():
+            final[sid], turns[sid] = v["questions"], 2
+        last_fail = {k: f for k, f in f1.items() if k[0] not in g2} | f2
+    failing: dict[str, dict[str, str]] = {}   # subcategory -> {question number ("0": the whole subcategory): reason}
+    for (sid, n), fails in sorted(last_fail.items(), key=lambda kv: (kv[0][0], kv[0][1])):
+        failing.setdefault(sid, {})[str(n)] = "; ".join(r if c == "complete" else f"check {c}: {r}" for c, r in fails)
+    result = {}
+    for sid in final:
+        entry = {"status": "needs_human_review" if sid in failing else "pass", "turns": turns[sid], "questions": final[sid]}
+        if sid in failing:
+            entry["reasons"] = failing[sid]
+        result[sid] = entry
+    out.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
+    return f"{len(result)} subcategories: {len(result) - len(failing)} pass, {len(failing)} need human review → {out.name}"
+
+
 def check_questions(sid: str, qs, r: dict) -> list[str]:
     if not isinstance(qs, list) or not r["questions"]["min"] <= len(qs) <= r["questions"]["max"]:
         return [f"{sid}: questions must be a list of {r['questions']['min']} to {r['questions']['max']}"]
@@ -79,7 +170,7 @@ def check_questions(sid: str, qs, r: dict) -> list[str]:
 
 
 def validate_external(data, replace_human: bool = False) -> list[str]:
-    """The assembled file (record_bank.py ai-assemble --kind external): {subcategory: {status, turns, questions,
+    """The assembled file (record_bank.py ai-assemble): {subcategory: {status, turns, questions,
     reasons}}. A subcategory must be in the bank with a threat; it gets questions_per_subcategory min to max distinct
     questions; needs_human_review carries the evaluator's reasons by question number. Refused: a subcategory with no
     questions yet that still needs human review (its threat is not accepted), and one whose questions a person decided

@@ -252,6 +252,14 @@ class PriorityData(unittest.TestCase):
         self.assertEqual(X.missing_ids(), [])
         self.assertEqual(X.validate({}, {i: X.current(i)[0] for i in X.all_ids()}), [])
 
+    def test_the_questions_stored_by_their_harness_pass_its_checks(self):
+        """The script's checks of the AI RMF questions harness (questions_harness.validate) on what it stored
+        (`recorded_on`). Older questions are listed by record_bank.py ai-check until they are redrafted."""
+        import questions_harness as X
+        from config import AI_QUESTION_BANKS
+        stored = [i for b in AI_QUESTION_BANKS for i, e in X._bank(b)["subcategories"].items() if e.get("recorded_on")]
+        self.assertEqual(X.validate({}, {i: X.current(i)[0] for i in stored if i not in X.missing_ids()}), [])
+
     def test_every_exposure_rule_passes_its_harness_s_checks_and_raises_something(self):
         """The script's checks of the exposure rules harness (exposure_harness.entry_problems) on what is stored."""
         import exposure_harness as X
@@ -424,8 +432,8 @@ class ProfileTemplateOutcomes(unittest.TestCase):
 
 
 class EvaluatorChecks(unittest.TestCase):
-    """The checks a question evaluator's verdicts are read against (ai_questions.py, ai_external.py) are the numbered
-    checks its prompt lists, and the round 2 rechecks are among them."""
+    """The checks the External AI question evaluator's verdicts are read against (ai_external.py) are the numbered checks
+    its prompt lists, and the round 2 rechecks are among them. (A harness's: Harnesses, below.)"""
 
     @staticmethod
     def numbered(prompt: str) -> list[str]:
@@ -435,14 +443,11 @@ class EvaluatorChecks(unittest.TestCase):
         section = text.split("## Fail a question", 1)[1].split("\n## ", 1)[0]
         return re.findall(r"^(\d+)\. \*\*", section, re.M)
 
-    def test_the_scripts_read_the_checks_the_prompts_list(self):
+    def test_the_script_reads_the_checks_the_prompt_lists(self):
         import ai_external
-        import ai_questions
-        for script_checks, rechecks, prompt in (
-                (ai_questions.QUESTION_CHECKS, ai_questions.TURN_TWO_RECHECKS, OPT.AI_PROMPTS["questions"][1]),
-                (ai_external.EXTERNAL_CHECKS, ai_external.EXTERNAL_TURN_TWO_RECHECKS, OPT.AI_PROMPTS["external"][1])):
-            self.assertEqual(script_checks, self.numbered(prompt), prompt)
-            self.assertLessEqual(set(rechecks), set(script_checks), prompt)
+        prompt = OPT.AI_PROMPTS["external"][1]
+        self.assertEqual(ai_external.EXTERNAL_CHECKS, self.numbered(prompt), prompt)
+        self.assertLessEqual(set(ai_external.EXTERNAL_TURN_TWO_RECHECKS), set(ai_external.EXTERNAL_CHECKS), prompt)
 
 
 class Harnesses(unittest.TestCase):

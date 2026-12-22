@@ -14,7 +14,7 @@ Usage: .venv/bin/python ./scripts/check_freshness.py --ai-bank
        .venv/bin/python ./scripts/check_freshness.py --csf [--cset-path PATH]
 
   --ai-bank    for the maintainer (/build-ai-bank): one line per part of the AI build (parsed sources, each AI RMF
-               bank, the External AI bank, pilot, AI areas, mapping): current, stale, missing or incomplete. Current
+               bank, the External AI bank, AI areas, mapping): current, stale, missing or incomplete. Current
                means built from the source files as they are now (compared by fingerprint), complete, and approved
                where an approval is needed. Needs the Playbook PDF.
   --csf        for the maintainer (/build-csf-bank): the age of NIST's CSF download (data/metadata.json; parsed into
@@ -32,14 +32,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from config import (read_json, CSET_COPY, CSF_CORE, AI_AREAS, AI_AREAS_XLSX, AI_BANK_EXTERNAL, AI_BANKS, AI_CORE, AI_EXTERNAL_XLSX,  # noqa: E402
-                    AI_PILOT, AI_PLAYBOOK, AI_QUESTIONS_AREAS_XLSX, AI_QUESTIONS_FOUNDATION_XLSX,
+                    AI_PLAYBOOK, AI_QUESTIONS_AREAS_XLSX, AI_QUESTIONS_FOUNDATION_XLSX,
                     AI_QUESTION_BANKS, CERT_FILES, CSF_SOURCE, DATA, DATA_AUDIT, SECTORS, METADATA, ai_bank_path,
                     bank_path)
 import audit  # noqa: E402
 from sheet_io import sheet_status  # noqa: E402
 from extract_cset_candidates import git, sql_changed  # noqa: E402
 from ai_mapping import mapping_status  # noqa: E402
-from ai_questions import pilot_status  # noqa: E402
 
 AI_QUESTIONS_XLSX = {"areas": (AI_QUESTIONS_AREAS_XLSX, "area_questions"),           # review sheet, sheet_io name
                      "foundation": (AI_QUESTIONS_FOUNDATION_XLSX, "foundation_questions")}
@@ -87,7 +86,6 @@ def ai_stages() -> list[tuple[str, bool, str]]:
         if ok and AI_EXTERNAL_XLSX.is_file() and audit.sha(AI_EXTERNAL_XLSX) != doc.get("source_sha"):
             ok, text = False, "review sheet edited but not imported (sheet_io.py import external_questions)"
     stages.append((stage, ok, text))
-    stages.append(("pilot", *pilot_status(AI_PILOT)))
     stages.append(("ai areas", *sheet_status("ai_areas", AI_AREAS_XLSX, AI_AREAS)))
     stages.append(("mapping", *mapping_status()))
     return stages

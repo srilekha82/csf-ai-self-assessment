@@ -33,7 +33,7 @@ A client run is four commands, in order; the user runs only these, and the check
   heatmap and roadmap, in `<run_dir>/report/`).
 
 Maintainer and other commands:
-- **Build or refresh the AI banks (AI RMF and External AI):** `/build-ai-bank` (pilot first; it needs the AI mapping accepted:
+- **Build or refresh the AI banks (AI RMF and External AI):** `/build-ai-bank` (it needs the AI mapping accepted:
   `/ai-mapping` drafts it and you review and accept it, rarely redone). CSF banks: `/build-csf-bank`.
 - **A whole client run, step by step:** `wiki/Running-a-client.md`; as one command, `scripts/run.py` (`new`, `status`, `next`,
   `accept`).

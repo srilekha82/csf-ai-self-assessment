@@ -85,8 +85,9 @@ def load_registry() -> dict:
 REGISTRY = load_registry()
 # what only the drafter gets: the stored item (beside a planted copy it would show the evaluator what was changed) and
 # your note on a redraft (the evaluator judges the draft, not the instruction); for the mapping, the area's other
-# functions as stored (the evaluator gets them as drafted, in as_seen) and the rows you removed
-DRAFTER_ONLY = ("stored", "your_note", "previous_draft", "rest_of_area", "removed_by_person")
+# functions as stored (the evaluator gets them as drafted, in as_seen) and the rows you removed; for the questions, the
+# nearest questions elsewhere, picked with the stored ones (the evaluator gets those nearest to the draft, in as_seen)
+DRAFTER_ONLY = ("stored", "your_note", "previous_draft", "rest_of_area", "removed_by_person", "asked_elsewhere")
 TEXTS = REGISTRY["texts"]   # every wording this script writes
 
 
@@ -318,13 +319,16 @@ def chunks(ids: list, size: int) -> list[list]:
     return [ids[i:i + size] for i in range(0, len(ids), size)]
 
 
-def eval_parts(items: dict, size: int) -> list[list]:
+def eval_parts(items: dict, size: int, apart: dict | None = None) -> list[list]:
     """An eval run's case ids in parts of at most size, with never two cases of one item in a part: an accepted item
-    beside its planted copy would give the mistake away. items: {case id: its item, or its module's eval_group}."""
+    beside its planted copy would give the mistake away. items: {case id: its item, or its module's eval_group}. apart:
+    {case id: the items it quotes as stored} (the module's eval_apart): no case of those in its part either."""
+    apart = apart or {}
+    clash = lambda a, b: (items[a] == items[b] or items[b] in apart.get(a, ()) or items[a] in apart.get(b, ()))  # noqa: E731
     most = max((list(items.values()).count(i) for i in items.values()), default=1)
     parts = [[] for _ in range(max(most, -(-len(items) // size)))]
-    for case, item in sorted(items.items(), key=lambda c: -list(items.values()).count(c[1])):   # the hardest to place first
-        free = [p for p in parts if len(p) < size and item not in {items[x] for x in p}]
+    for case, _ in sorted(items.items(), key=lambda c: -list(items.values()).count(c[1])):   # the hardest to place first
+        free = [p for p in parts if len(p) < size and not any(clash(case, x) for x in p)]
         if not free:
             parts.append([])
             free = parts[-1:]
@@ -617,8 +621,10 @@ def next_eval(h: Harness, d: Path, state: dict) -> None:
     evalin = load(d / "evalin.json")
     group = getattr(h.module, "eval_group", lambda item: item)   # items that would give each other's mistakes away
     item_of = {c["id"]: group(c["item"]) for c in load(h.cases_file())["cases"] if c["id"] in evalin["items"]}
+    apart = {c: h.module.eval_apart(item_of[c], evalin["items"][c]["as_seen"]) for c in item_of} \
+        if hasattr(h.module, "eval_apart") else {}
     parts = [{"context": evalin["context"], "checks": evalin["checks"], "items": {i: evalin["items"][i] for i in c}}
-             for c in eval_parts(item_of, state.get("batch_size") or h.cfg["batch_size"])]
+             for c in eval_parts(item_of, state.get("batch_size") or h.cfg["batch_size"], apart)]
     if stage(h, d, state, "eval1", "evaluator", state["evaluator_model"], parts,
              lambda inp, out: verdict_problems(h, inp, out)) is None:
         return
@@ -700,6 +706,28 @@ def pick_covering(kinds: dict, n: int) -> list[str]:
     need = n - len(picked)
     picked += list(dict.fromkeys(rest[k * len(rest) // need] for k in range(need))) if need > 0 and rest else []
     return picked
+
+
+def made_cases(cfg: dict, gold: dict, covers, plant, refused) -> list[dict]:
+    """For a module whose planted mistakes are written per item in its file: accepted items that between them are every
+    kind (`accepted_always` first: items that look odd and are right), then copies of accepted items with one mistake
+    each. gold: {item: value} a person decided; plant(value, mistake) gives the copy, or None when the item has changed
+    and the mistake no longer fits; a copy the script refuses (refused(item, value)) is skipped."""
+    kinds = {i: covers(i, v) for i, v in gold.items()}
+    always = [i for i in cfg["accepted_always"] if i in gold]
+    held = {k for i in always for k in kinds[i]}
+    rest = {i: [k for k in ks if k not in held] for i, ks in kinds.items() if i not in always}
+    cases = [{"item": i, "value": gold[i], "expected": {"verdict": "pass", "checks": []}, "source": "accepted",
+              "note": "as accepted", "covers": kinds[i]}
+             for i in always + pick_covering(rest, max(0, cfg["eval_accepted"] - len(always)))]
+    for kind, p in cfg["planted"].items():
+        for made in p["cases"]:
+            value = plant(gold[made["item"]], made) if made["item"] in gold else None
+            if value and not refused(made["item"], value):
+                cases.append({"item": made["item"], "value": value,
+                              "expected": {"verdict": "fail", "checks": made.get("checks", p["checks"])},
+                              "source": "planted", "kind": kind, "note": f"{kind}: {made['note']}"})
+    return cases
 
 
 def untested_checks(cfg: dict, cases: list) -> list[str]:

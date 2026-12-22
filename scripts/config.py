@@ -67,14 +67,12 @@ CSET_COPY = "~/workstuff/cset"            # where your local CSET copy is, unles
 # AI track
 AI = DATA / "ai"
 AI_SOURCE = AI / "source"                # the AI RMF Playbook and NIST AI 100-1 (committed)
-AI_PILOT = _rules(AI / "bank_build" / "pilot_accepted.json")  # written by record_bank.py ai-accept-pilot
 AI_CORE = AI / "ai_rmf_core.json"        # 72 subcategories + Playbook suggested actions (parse_ai_rmf_sources.py)
 AI_SCOPE_RULES = _rules(AI / "scope_rules.json")        # engagement-time policy for the AI RMF questionnaire
 AI_BANKS = AI / "banks"                  # question_bank_ai_rmf_<foundation|areas>.json
-AI_BUILD = AI / "bank_build"             # kept: mapping_accepted.json, pilot_accepted.json; logs
+AI_BUILD = AI / "bank_build"             # kept: mapping_accepted.json; logs
 AI_WORK = AI_BUILD / "work"              # temporary build files (gitignored; cleared after a build)
-AI_WORK_FILES = {"batch": "batch_{bank}_{tag}.json",   # prepare_ai_bank.py
-                 "external": "batch_external.json"}
+AI_WORK_FILES = {"external": "batch_external.json"}   # prepare_ai_bank.py
 AI_AUTHORING = AI / "authoring"          # spreadsheets a person writes or reviews (committed; not source/)
 AI_AREAS_XLSX = _rules(AI_AUTHORING / "ai_areas.xlsx")   # AI areas (usage and ecosystem components): the decision, by a person
 AI_AREAS = _rules(AI / "ai_areas.json")          # generated from ai_areas.xlsx by sheet_io.py import; scripts read this
@@ -83,17 +81,16 @@ AI_MAPPING_RULES = _rules(AI / "mapping_rules.json")   # required checks per AI 
 AI_MAPPING = _rules(AI / "mapping.json")         # AI area x AI RMF function -> subcategory, why (the ai_rmf_mapping harness)
 AI_MAPPING_XLSX = _rules(AI_AUTHORING / "mapping.xlsx")   # the mapping for review: one line per area x subcategory (sheet_io.py)
 AI_MAPPING_ACCEPTED = _rules(AI / "bank_build" / "mapping_accepted.json")   # written by record_bank.py ai-accept-mapping
-# The prompts each agent step follows. `questions` (generator and evaluator) is also what the pilot acceptance is tied to;
+# The prompts of the agent steps not yet on the harness process (a harness names its own in data/harnesses/);
 # record_bank.py keeps a hash of the prompts an agent followed with what it handed in.
 AI_PROMPTS = {
-    "questions": ["prompts/ai_rmf_question_generator.md", "prompts/ai_rmf_question_evaluator.md"],
     "external": ["prompts/ai_external_question_generator.md", "prompts/ai_external_question_evaluator.md"],
 }
 AI_QUESTION_RULES = _rules(AI / "question_rules.json")   # question banks: definitions for the agents, limits (step 4)
 AI_USAGE_RULES = _rules(AI / "ai_usage_rules.json")   # what the AI usage sheet's answers mean (its shape and text: questionnaire_layout/text)
 AI_EXTERNAL_SUBCATEGORIES = _rules(AI / "external_ai_subcategories.json")   # the CSF subcategories External AI covers
-AI_BANK_FOUNDATION = AI_BANKS / "question_bank_ai_rmf_foundation.json"   # foundation questions (record_bank.py ai-questions)
-AI_BANK_AREAS = AI_BANKS / "question_bank_ai_rmf_areas.json"             # area questions (record_bank.py ai-questions)
+AI_BANK_FOUNDATION = AI_BANKS / "question_bank_ai_rmf_foundation.json"   # foundation questions (the ai_rmf_questions harness)
+AI_BANK_AREAS = AI_BANKS / "question_bank_ai_rmf_areas.json"             # area questions (the ai_rmf_questions harness)
 AI_QUESTIONS_FOUNDATION_XLSX = AI_AUTHORING / "questions_foundation.xlsx"   # the foundation bank for review (sheet_io.py)
 AI_QUESTIONS_AREAS_XLSX = AI_AUTHORING / "questions_areas.xlsx"             # the area bank for review (sheet_io.py)
 AI_BANK_EXTERNAL = AI_BANKS / "question_bank_external.json"   # External AI: per CSF subcategory, the threat from AI
@@ -120,6 +117,7 @@ SCORING_BUILD = COMMON / "scoring_build"   # the category profiles and exposure 
 PROFILES_REVIEW_XLSX = COMMON / "authoring" / "review_category_profiles.xlsx"   # its review sheet (harness.py review)
 EXPOSURE_REVIEW_XLSX = COMMON / "authoring" / "review_exposure_rules.xlsx"   # the exposure rules harness's review sheet
 MAPPING_REVIEW_XLSX = AI_AUTHORING / "review_ai_rmf_mapping.xlsx"   # the AI RMF mapping harness's review sheet
+QUESTIONS_REVIEW_XLSX = AI_AUTHORING / "review_ai_rmf_questions.xlsx"   # the AI RMF questions harness's review sheet
 EXPOSURE_RULES = _rules(COMMON / "exposure_rules.json")   # answers that raise a protection's priority or explain it
 PROFILE_WORDING = _rules(COMMON / "profile_sheets.json")  # the profiles' column names and all their wording, reasons included
 REPORT_STYLE = _rules(COMMON / "report_style.json")     # colours, fills and fonts of the profiles and the report pages

@@ -77,7 +77,7 @@ lines); this page says where to look.
 | `scope_rules.json` | Which areas and roles a client gets |
 | `questionnaire_rows.json` | How the AI RMF and External AI sheets lay out the bank questions (AI RMF rows: the [rows harness](Harnesses.md#the-questionnaire-rows-harness)) |
 | `banks/` | The foundation, areas and External AI banks (review copies in `authoring/`) |
-| `bank_build/` | Acceptances (`mapping_accepted.json`, `pilot_accepted.json`), `judgement_log/` and `review/` (harness drafts waiting for a person); `work/` is temporary |
+| `bank_build/` | Acceptances (`mapping_accepted.json`), `judgement_log/` and `review/` (harness drafts waiting for a person); `work/` is temporary |
 
 ## A run folder
 `runs/<Org>_<date>/`: the intake files, the scope and draft files, the rows, copies of the banks used, the workbook

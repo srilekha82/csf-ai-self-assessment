@@ -511,16 +511,15 @@ class QuestionSheets(unittest.TestCase):
         self.edit("foundation", 1, **{"Asked of": "none, consumer, producer", "Producer flag": None})
         self.assertEqual(self.do_import("foundation"), 0)
 
-    def test_a_human_decision_is_not_overwritten_by_agent_output(self):
-        import argparse
-        self.edit("foundation", 1, **{"Question": "Where is your AI policy kept, and how do staff learn of changes?"})
+    def test_a_question_edited_in_the_sheet_is_a_persons_decision_for_the_harness(self):
+        """harness.py never replaces an item its module says a person decided, unless they agreed."""
+        import questions_harness as X
+        self.edit("foundation", 1, **{"Question": "How do staff learn of your AI policy and its changes?"})
         self.assertEqual(self.do_import("foundation"), 0)
-        real = self.R.AI_BANKS
-        self.R.AI_BANKS = self.tmp / "banks"
-        self.addCleanup(setattr, self.R, "AI_BANKS", real)
-        self.R.AI_BANKS.mkdir()
-        shutil.copy(self.files["foundation"][2], self.R.AI_BANKS / "question_bank_ai_rmf_foundation.json")
-        data = {"GOVERN 1.2": {"status": "pass", "turns": 1, "questions": []}}
-        args = argparse.Namespace(bank="foundation", replace_human=False)
-        self.assertTrue(self.R.human_decided(data, args))
-        self.assertEqual(self.R.human_decided(data, argparse.Namespace(bank="foundation", replace_human=True)), [])
+        self.addCleanup(setattr, X.Q, "AI_BANKS", X.Q.AI_BANKS)
+        X.Q.AI_BANKS = self.tmp / "banks"
+        X.Q.AI_BANKS.mkdir()
+        shutil.copy(self.files["foundation"][2], X.Q.AI_BANKS / "question_bank_ai_rmf_foundation.json")
+        value, decided_by = X.current("GOVERN 1.2")
+        self.assertEqual(decided_by, "human")
+        self.assertIn("How do staff learn", value["questions"][0]["question_text"])

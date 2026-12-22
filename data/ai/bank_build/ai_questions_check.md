@@ -1,7 +1,9 @@
-# Check of the stored AI RMF questions against the draft rules
+# Check of the stored AI RMF questions against the rules
 
-Temporary working paper for the person's review of `prompts/ai_rmf_questions_rules.md` (22 Dec 2026). It is deleted when the
-harness is built. Nothing in the bank has been changed. "GOVERN 1.2 Q4" is question 4 of that subcategory in the bank.
+Temporary working paper (22 Dec 2026): what to fix in the banks so that they follow `prompts/ai_rmf_questions_rules.md`. The
+person approved the rules, and decided: general practice is asked of users and builders, with separate wording where one
+does not fit both; up to three questions per mapping row; the repeats merged in the rows are removed. It is deleted when
+the questions are fixed. Nothing in the bank has been changed. "GOVERN 1.2 Q4" is question 4 of that subcategory in the bank.
 
 How it was checked: a script found the "who" and "where" wording and compared the mapping, roles and building words. The
 rest was read by one agent, question by question, against the rules, the mapping's `why` and the approved questionnaire
@@ -129,5 +131,3 @@ You asked for these bullets, and they have no question behind them. Suggested fi
 | A16 few questions | Your limits per group (3 Dec) | Carried over |
 | Must fix or minor | The split comes from the rows and mapping harnesses | **Added:** a wrong suggested-action number and a missing criticality frame are now minor. They failed a question before |
 
-Two older texts still say the opposite of A2, and change when the harness is built: `DESIGN_RULES.md` ("AI RMF track": "where it
-is kept") and `prompts/ai_rmf_question_generator.md` (rule 2 and "Policies as practice").

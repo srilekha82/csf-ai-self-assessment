@@ -101,8 +101,8 @@ Two banks of every possible question; a client run only filters them.
   group only, e.g. the same practice worded for an organisation with no AI and for one that uses AI. `needs_areas` is
   never set on a question asked of `none`.
 - **Areas** (`question_bank_ai_rmf_areas.json`): per area subcategory, the questions for its mapping rows. Similar
-  rows of different areas share one question that names no area; each row is asked once per role its area allows (twice
-  when its why holds two practices).
+  rows of different areas share one question that names no area; each row is asked once per role its area allows (up to
+  three times when its why holds several practices).
 - **The criticality frame** (`definitions.criticality_frame`): an area question about systems the organisation runs
   starts "for your highest-criticality AI systems", once for all systems, never per system. `optional_areas` may leave
   it out: code generation; vendor AI, which usually sits inside another use (an internal process, a customer-facing
@@ -110,7 +110,8 @@ Two banks of every possible question; a client run only filters them.
   badly (frame by the model instead, e.g. "for the models behind your most critical AI systems"); and invisible AI
   usage, which is not in the AI system inventory, so it has no criticality to frame by.
 - Every question carries `roles` and any `producer_flags`; a question for users never mentions building, training or
-  releasing AI. Questions ask about practice (how, who, how often, what evidence), never "do you have a policy".
+  releasing AI. Questions ask about practice (how, how often), never "do you have a policy", who does it or where it is recorded. The
+  full rules: `prompts/ai_rmf_questions_rules.md`.
 - **No gap rule:** every AI question is `full_discovery` and asks what is done for AI, so it never repeats the CSF
   sheet or ISO 27001.
 - **Show lines:** what the client is asked to show is the Show line of its row in `questionnaire_rows.json`. Bank
@@ -128,7 +129,7 @@ answers from": the **customer-facing** area.
 |---|---|
 | AI RMF statement | **MEASURE 2.4:** "The functionality and behavior of the AI system and its components are monitored when in production." |
 | Mapping row | Customer-facing × MEASURE 2.4: production behaviour is monitored for abuse patterns, unusual answers and high-impact answers, with alerts. |
-| Question | "For your highest-criticality AI systems, how is the AI's behaviour with the public monitored in production, for example for abuse patterns or unusual answers? Who gets the alerts?" |
+| Question | "For your highest-criticality AI systems, how is the AI's behaviour with the public monitored in production, for example for abuse patterns or unusual answers?" |
 | Evidence | The monitoring rules and alert routing, the named recipients, an extract from the latest review or alert. |
 | Sources | AI RMF Playbook, MEASURE 2.4 suggested actions. |
 
