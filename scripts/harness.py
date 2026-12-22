@@ -418,7 +418,8 @@ def next_step(h: Harness, tag: str) -> None:
         draft = stage(h, d, state, f"gen{turn}", "drafter", state["drafter_model"], parts, check_draft)
         if draft is None:
             return
-        seen = h.module.views(batch, draft)
+        # beside the whole run's drafts: on turn 2 the items that passed turn 1 count as drafted, not as stored
+        seen = h.module.views(batch, {**load(d / "gen1.json"), **draft})
         items = {i: {**eval_item(h, batch["items"][i], draft[i], seen[i]),
                      **({"turn1_draft": load(d / "gen1.json")[i],
                          "turn1_failures": failures(load(d / "eval1.json"))[i]} if turn == 2 else {})}

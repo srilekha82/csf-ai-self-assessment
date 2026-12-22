@@ -11,6 +11,7 @@ import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
@@ -201,7 +202,9 @@ class HarnessRun(unittest.TestCase):
         self.assertEqual((list(inp["items"]), inp["revise"]), (["MAP 1.1"], True))
         self.assertEqual(inp["items"]["MAP 1.1"]["turn1_failures"], {"6": "theme 2 reads as a fragment"})
         answer(s, lambda inp: {"MAP 1.1": good["MAP 1.1"]})
-        s = step(tag)
+        with mock.patch.object(R, "views", wraps=R.views) as views:
+            s = step(tag)
+        self.assertEqual(set(views.call_args.args[1]), {"GOVERN 1.1", "MAP 1.1"})   # the item that passed too, as drafted
         self.assertEqual(s["tasks"][0]["role"], "evaluator")
         answer(s, lambda inp: verdicts(inp["items"], {"MAP 1.1": {"6": "still a fragment"}}))
 

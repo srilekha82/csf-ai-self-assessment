@@ -1,0 +1,1480 @@
+{
+  "GOVERN 1.2": {
+    "value": {
+      "questions": [
+        {
+          "question_text": "How do the people your organisation's rules for managing AI risk apply to come to know them and their changes?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.2 — suggested action 1",
+            "GOVERN 1.2 — suggested action 14"
+          ]
+        },
+        {
+          "question_text": "When an AI system is approved or changed, how is it checked against qualities you expect of trustworthy AI, for example safety, privacy, fairness and being explainable?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.2 — suggested action 14",
+            "GOVERN 1.2 — suggested action 6",
+            "GOVERN 1.2 — suggested action 9"
+          ]
+        },
+        {
+          "question_text": "How do your rules for AI tie into your existing risk and data governance, for example the handling of sensitive data used with AI or AI supplied by third parties?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.2 — suggested action 2",
+            "GOVERN 1.2 — suggested action 3",
+            "GOVERN 1.2 — suggested action 15"
+          ]
+        },
+        {
+          "question_text": "How do staff learn whether they may use AI tools for their work, and of any change to that rule?",
+          "roles": [
+            "none"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.2 — suggested action 1",
+            "GOVERN 1.2 — suggested action 14"
+          ]
+        },
+        {
+          "question_text": "What do your rules require before staff may start using a new AI tool or feature, for example a request, a risk check and an approval?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.2 — suggested action 7",
+            "GOVERN 1.2 — suggested action 14"
+          ]
+        },
+        {
+          "question_text": "For the models you build or tune, how are your standards for training applied, for example data quality checks, experiment design and the tests a model must pass before use?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.2 — suggested action 4",
+            "GOVERN 1.2 — suggested action 6"
+          ]
+        }
+      ]
+    },
+    "status": "pass",
+    "reasons": {},
+    "turns": 1,
+    "notes": {
+      "9": "question 1 'How do the people your organisation's rules for managing AI risk apply to come to know them': the sentence has to be read twice before 'them' is clearly the rules; the client still answers correctly"
+    },
+    "decided_by": "agent",
+    "recorded": "2026-12-22",
+    "decision": null,
+    "note": null
+  },
+  "GOVERN 1.4": {
+    "value": {
+      "questions": [
+        {
+          "question_text": "How are the outcomes of your AI risk management (decisions, accepted risks, open actions) recorded so that people outside the AI team can see them?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.4 — suggested action 17",
+            "GOVERN 1.4 — suggested action 18"
+          ]
+        },
+        {
+          "question_text": "How do you decide what to tell customers, regulators or the public about your use of AI and its risks?",
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.4 — suggested action 19"
+          ]
+        },
+        {
+          "question_text": "How do you decide what to tell customers, regulators or the public about the models you build or tune and their risks?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.4 — suggested action 19"
+          ]
+        }
+      ]
+    },
+    "status": "pass",
+    "reasons": {},
+    "turns": 1,
+    "notes": {},
+    "decided_by": "agent",
+    "recorded": "2026-12-22",
+    "decision": null,
+    "note": null
+  },
+  "GOVERN 1.6": {
+    "value": {
+      "questions": [
+        {
+          "question_text": "In the 'AI usage' sheet, list each AI system your organisation uses.",
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.6 — suggested action 1",
+            "GOVERN 1.6 — suggested action 3"
+          ]
+        },
+        {
+          "question_text": "In the 'AI usage' sheet, list each model your organisation builds or tunes.",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.6 — suggested action 1",
+            "GOVERN 1.6 — suggested action 3"
+          ]
+        },
+        {
+          "question_text": "How are new or changed AI systems added to your list of AI systems, for example when an AI feature is bought?",
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.6 — suggested action 1"
+          ]
+        },
+        {
+          "question_text": "How is your list of models updated when you train a new model or tune an existing one?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.6 — suggested action 1"
+          ]
+        },
+        {
+          "question_text": "How is the detail kept about each AI system matched to its risk, for example links to its documentation, the data it uses and who to contact in an incident for the highest-criticality ones?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.6 — suggested action 3",
+            "GOVERN 1.6 — suggested action 4"
+          ]
+        }
+      ]
+    },
+    "status": "pass",
+    "reasons": {},
+    "turns": 1,
+    "notes": {
+      "9": "question 5 'How is the detail kept about each AI system matched to its risk': 'kept about' and 'matched' run together, so it is first read as where detail is kept; asking how much more detail is held for higher-risk systems would read better. The examples still make the ask clear"
+    },
+    "decided_by": "agent",
+    "recorded": "2026-12-22",
+    "decision": null,
+    "note": null
+  },
+  "GOVERN 1.7": {
+    "value": {
+      "questions": [
+        {
+          "question_text": "When an AI system is retired or replaced, how do you carry it out safely, for example moving to the replacement and checking what depends on it?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.7 — suggested action 1",
+            "GOVERN 1.7 — suggested action 7",
+            "GOVERN 1.7 — suggested action 4"
+          ]
+        },
+        {
+          "question_text": "When you retire a model you have given to others, how do you tell those who use it, for example the end date, the replacement and what happens to their data?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [
+            "given_to_others"
+          ],
+          "playbook_refs": [
+            "GOVERN 1.7 — suggested action 1",
+            "GOVERN 1.7 — suggested action 2",
+            "GOVERN 1.7 — suggested action 7"
+          ]
+        },
+        {
+          "question_text": "What happens to the models, data and records of a retired AI system, for example what is deleted and how long the rest is kept?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.7 — suggested action 8",
+            "GOVERN 1.7 — suggested action 10"
+          ]
+        },
+        {
+          "question_text": "How do the people your procedure for retiring AI systems applies to come to know it and its changes (for example onboarding, training, announcements)?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.7 — suggested action 1"
+          ]
+        },
+        {
+          "question_text": "What happens to the data and records of an AI system you stop using, for example what is deleted and how long the rest is kept?",
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.7 — suggested action 8",
+            "GOVERN 1.7 — suggested action 10"
+          ]
+        }
+      ]
+    },
+    "status": "pass",
+    "reasons": {},
+    "turns": 1,
+    "notes": {
+      "9": "question 4 'How do the people your procedure for retiring AI systems applies to come to know it': the word order has to be read twice; the client still answers correctly"
+    },
+    "decided_by": "agent",
+    "recorded": "2026-12-22",
+    "decision": null,
+    "note": null
+  },
+  "MEASURE 1.1": {
+    "value": {
+      "questions": [
+        {
+          "question_text": "How does your organisation choose which AI risks to measure first?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 1.1 — suggested action 1",
+            "MEASURE 1.1 — suggested action 2"
+          ]
+        },
+        {
+          "question_text": "How do you choose the metrics and test methods for each prioritised AI risk?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 1.1 — suggested action 2",
+            "MEASURE 1.1 — suggested action 3",
+            "MEASURE 1.1 — suggested action 8"
+          ]
+        },
+        {
+          "question_text": "How are the AI risks you will not or cannot measure recorded, together with the reason?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 1.1 — suggested action 12"
+          ]
+        }
+      ]
+    },
+    "status": "pass",
+    "reasons": {},
+    "turns": 1,
+    "notes": {},
+    "decided_by": "agent",
+    "recorded": "2026-12-22",
+    "decision": null,
+    "note": null
+  },
+  "MAP 3.5": {
+    "value": {
+      "questions": [
+        {
+          "question_text": "For your highest-criticality AI systems, how do you define the human sign-off on high-impact internal decisions made on AI output, for example at which step it happens and what must be checked first in an HR or finance decision?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 3.5 — suggested action 1",
+            "MAP 3.5 — suggested action 2"
+          ],
+          "rows": [
+            "internal_process|MAP 3.5"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how are staff who use AI output in internal decisions trained to challenge it? How often?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 3.5 — suggested action 3"
+          ],
+          "rows": [
+            "internal_process|MAP 3.5"
+          ]
+        },
+        {
+          "question_text": "How are code and other work written by AI coding assistants marked as such before they are added to your codebase, for example by tagging AI-assisted commits or pull requests?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 3.5 — suggested action 1",
+            "MAP 3.5 — suggested action 2"
+          ],
+          "rows": [
+            "code_generation|MAP 3.5"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how do you decide which high-impact answers to customers are caught for human review or handed to a person, before or after they reach the customer?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 3.5 — suggested action 1",
+            "MAP 3.5 — suggested action 2"
+          ],
+          "rows": [
+            "customer_facing|MAP 3.5"
+          ]
+        },
+        {
+          "question_text": "How do you define which actions a supplier's AI may take on your systems or data only with a person's approval, for example admin or destructive changes, or bulk data access?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 3.5 — suggested action 1",
+            "MAP 3.5 — suggested action 2"
+          ],
+          "rows": [
+            "vendor_ai|MAP 3.5"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how do you decide which of the AI's actions need a person's approval before they run, for example writes, deletes, payments or other irreversible changes?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 3.5 — suggested action 1",
+            "MAP 3.5 — suggested action 2"
+          ],
+          "rows": [
+            "mcp_tools|MAP 3.5",
+            "agent|MAP 3.5"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how do you make sure that a tool action needing a person's confirmation cannot run without it?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 3.5 — suggested action 2"
+          ],
+          "rows": [
+            "mcp_tools|MAP 3.5"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how do you define the way a person approves or reviews an AI agent's actions, for example what they are shown and what happens if they do not respond?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 3.5 — suggested action 2"
+          ],
+          "rows": [
+            "agent|MAP 3.5"
+          ]
+        }
+      ]
+    },
+    "status": "needs_human_review",
+    "reasons": {
+      "6": "question 3 'How are code and other work written by AI coding assistants marked as such ... for example by tagging AI-assisted commits or pull requests' repeats MEASURE 2.8 'How do commits or pull requests record that an AI assistant helped write the change, for example a tag': both ask how AI-written changes are marked, at the same step and with the same example, so a client answers 'we tag the pull request' twice. Question 3 fits its why, so the overlap may be better removed in MEASURE 2.8"
+    },
+    "turns": 2,
+    "notes": {
+      "5": "question 1 'how do you define the human sign-off on high-impact internal decisions' asks the sign-off but no longer asks which AI outputs are reviewed (why: 'who reviews which outputs'). MANAGE 2.2 asks 'where AI output may drive an internal decision without a person reviewing it', so the client is still asked where review applies"
+    },
+    "decided_by": "agent",
+    "recorded": "2026-12-22",
+    "decision": null,
+    "note": null
+  },
+  "MAP 5.1": {
+    "value": {
+      "questions": [
+        {
+          "question_text": "For your highest-criticality AI systems, how do you rate internal decisions made on AI output by the likelihood and size of harm, for example the cost of errors, the harm to the staff and others affected, or the harm if the process cannot run without the AI?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 5.1 — suggested action 1",
+            "MAP 5.1 — suggested action 3"
+          ],
+          "rows": [
+            "internal_process|MAP 5.1"
+          ]
+        },
+        {
+          "question_text": "How do you rate the likelihood and size of harm from each supplier's AI, for example data leaked, kept or used for training, or systems damaged by a supplier AI with admin access, using the supplier's history and public incident reports? How often is this rated again?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 5.1 — suggested action 1",
+            "MAP 5.1 — suggested action 3"
+          ],
+          "rows": [
+            "vendor_ai|MAP 5.1"
+          ]
+        },
+        {
+          "question_text": "For AI use found that nobody approved, how do you assess how likely and how serious the harm is, to decide what is dealt with first, for example by what data was involved, how often and what access the tool holds?",
+          "roles": [
+            "none",
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 5.1 — suggested action 1",
+            "MAP 5.1 — suggested action 3"
+          ],
+          "rows": [
+            "invisible_usage|MAP 5.1"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how do you assess the likelihood and impact of what is sent to the AI causing harm, for example sensitive data leaving in prompts or hidden instructions in uploaded files?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 5.1 — suggested action 3",
+            "MAP 5.1 — suggested action 4"
+          ],
+          "rows": [
+            "input|MAP 5.1"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how do you work out how likely it is that wrong, made-up, inconsistent, biased or attacker-steered answers from the AI cause harm, for example from threat modelling, red teaming or known public incidents? How often is this repeated?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 5.1 — suggested action 2",
+            "MAP 5.1 — suggested action 3",
+            "MAP 5.1 — suggested action 4"
+          ],
+          "rows": [
+            "output|MAP 5.1"
+          ]
+        },
+        {
+          "question_text": "For the models behind your most critical AI systems, how do you assess the likelihood and impact of the model being stolen, extracted through its API or tampered with?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 5.1 — suggested action 3",
+            "MAP 5.1 — suggested action 4"
+          ],
+          "rows": [
+            "model|MAP 5.1"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how do you assess, against your risk tolerance, how likely and how harmful an AI agent's actions could be, for example chained or irreversible actions, actions triggered by manipulated input, or actions taken with a privileged person's rights?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 5.1 — suggested action 3",
+            "MAP 5.1 — suggested action 4"
+          ],
+          "rows": [
+            "agent|MAP 5.1"
+          ]
+        },
+        {
+          "question_text": "For the models you build or tune, how do you rate the likelihood and harm of a poisoned or backdoored component getting into the model, for example through a base model or a third-party library?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 5.1 — suggested action 1",
+            "MAP 5.1 — suggested action 3"
+          ],
+          "rows": [
+            "model_building|MAP 5.1"
+          ]
+        },
+        {
+          "question_text": "For the models you give to others, how do you rate the likelihood and harm of a release going wrong, for example a release that hides the model's limits or that cannot be withdrawn?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [
+            "given_to_others"
+          ],
+          "playbook_refs": [
+            "MAP 5.1 — suggested action 1",
+            "MAP 5.1 — suggested action 3"
+          ],
+          "rows": [
+            "model_building|MAP 5.1"
+          ]
+        },
+        {
+          "question_text": "For the models you build or tune, how do you rate the likelihood and harm of problems in the training, tuning and evaluation data, for example poisoned data, a tampered test set, sensitive data in reused feedback or data used without the right to it?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 5.1 — suggested action 1",
+            "MAP 5.1 — suggested action 3"
+          ],
+          "rows": [
+            "test_tuning_data|MAP 5.1"
+          ]
+        }
+      ]
+    },
+    "status": "pass",
+    "reasons": {},
+    "turns": 2,
+    "notes": {
+      "5": "question 5 'how do you work out how likely it is that ... answers from the AI cause harm' leaves out the size of the harm, 'who they could harm' and the risk tolerance in the output why. MAP 3.2 asks these ('would cost and who they could harm ... against your risk tolerance'), so the client is still asked about them"
+    },
+    "decided_by": "agent",
+    "recorded": "2026-12-22",
+    "decision": null,
+    "note": null
+  },
+  "MAP 3.1": {
+    "value": {
+      "questions": [
+        {
+          "question_text": "How do you work out and document the benefit you expect from AI code generation, for example developer productivity or code quality, so it can be weighed against what it actually delivers?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 3.1 — suggested action 1",
+            "MAP 3.1 — suggested action 5"
+          ],
+          "rows": [
+            "code_generation|MAP 3.1"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how do you find out what benefit customers get from AI that answers them directly, so it can be weighed against the harms, for example by asking them what they value?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 3.1 — suggested action 1",
+            "MAP 3.1 — suggested action 6"
+          ],
+          "rows": [
+            "customer_facing|MAP 3.1"
+          ]
+        },
+        {
+          "question_text": "Before switching on a supplier's AI feature or letting the supplier's AI act with the access you give it, how do you assess and document the benefit you expect from it, so it can be weighed against the risks?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 3.1 — suggested action 1"
+          ],
+          "rows": [
+            "vendor_ai|MAP 3.1"
+          ]
+        },
+        {
+          "question_text": "When staff turn to AI tools nobody approved, how do you check whether an approved tool could meet the same need?",
+          "roles": [
+            "none",
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 3.1 — suggested action 1",
+            "MAP 3.1 — suggested action 6"
+          ],
+          "rows": [
+            "invisible_usage|MAP 3.1"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how do you document the benefit of connecting a data store to the AI, so it can be weighed against the data it exposes?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 3.1 — suggested action 1"
+          ],
+          "rows": [
+            "source_data|MAP 3.1"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how do you check with users that an AI agent's benefit justifies its autonomy, for example time saved or its error rate against a person doing the task? How often is this checked?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 3.1 — suggested action 1",
+            "MAP 3.1 — suggested action 5"
+          ],
+          "rows": [
+            "agent|MAP 3.1"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how do you examine the benefits expected of AI in an internal process with the staff who use it, so they can be weighed against the harm, for example by comparing it with doing the work by hand?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MAP 3.1 — suggested action 1",
+            "MAP 3.1 — suggested action 5"
+          ],
+          "rows": [
+            "internal_process|MAP 3.1"
+          ]
+        }
+      ]
+    },
+    "status": "pass",
+    "reasons": {},
+    "turns": 1,
+    "notes": {},
+    "decided_by": "agent",
+    "recorded": "2026-12-22",
+    "decision": null,
+    "note": null
+  },
+  "MEASURE 2.8": {
+    "value": {
+      "questions": [
+        {
+          "question_text": "For your highest-criticality AI systems that support internal decisions, how is each use of the AI's output recorded with who acted on it and whether they overrode it, and reviewed for over-reliance or misuse?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1",
+            "MEASURE 2.8 — suggested action 6"
+          ],
+          "rows": [
+            "internal_process|MEASURE 2.8"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, when AI contributes to an internal decision about a person, for example in HR or approvals, how is that person told AI was involved?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 3"
+          ],
+          "rows": [
+            "internal_process|MEASURE 2.8"
+          ]
+        },
+        {
+          "question_text": "How is the activity of your AI coding assistants logged, for example the commands or code they run on developers' machines or in pipelines?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1"
+          ],
+          "rows": [
+            "code_generation|MEASURE 2.8"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems used by customers, how are customers told they are dealing with AI, for example by a notice in the conversation?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 3"
+          ],
+          "rows": [
+            "customer_facing|MEASURE 2.8"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems used by customers, how are customer conversations logged and kept so that high-impact answers can be audited afterwards, for example a refund promised or advice on money or health?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1",
+            "MEASURE 2.8 — suggested action 7"
+          ],
+          "rows": [
+            "customer_facing|MEASURE 2.8"
+          ]
+        },
+        {
+          "question_text": "How are actions a supplier's AI takes on your systems and data logged under its own identity, separate from the supplier's staff and your own users?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1"
+          ],
+          "rows": [
+            "vendor_ai|MEASURE 2.8"
+          ]
+        },
+        {
+          "question_text": "How do you get suppliers to tell you where their products use AI on your data, for example which model provider and version, and which actions or content their AI produced?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1",
+            "MEASURE 2.8 — suggested action 9"
+          ],
+          "rows": [
+            "vendor_ai|MEASURE 2.8"
+          ]
+        },
+        {
+          "question_text": "For the models you build or tune, how are training and tuning runs, changes and releases logged with who did them, for example the base model, components and settings used and the version produced?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1",
+            "MEASURE 2.8 — suggested action 9"
+          ],
+          "rows": [
+            "model_building|MEASURE 2.8"
+          ]
+        },
+        {
+          "question_text": "How is use of AI services and AI software that nobody approved logged and tied to the person using it, for example web traffic to AI sites or AI tools installed on laptops?",
+          "roles": [
+            "none",
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1"
+          ],
+          "rows": [
+            "invisible_usage|MEASURE 2.8"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how are prompts and the AI's answers logged with who sent each request and who received the answer?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1"
+          ],
+          "rows": [
+            "input|MEASURE 2.8",
+            "output|MEASURE 2.8"
+          ]
+        },
+        {
+          "question_text": "How are changes to your training, tuning and evaluation datasets and test cases logged with who made them and when?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1"
+          ],
+          "rows": [
+            "test_tuning_data|MEASURE 2.8"
+          ]
+        },
+        {
+          "question_text": "How is access to your model's weights, system prompts and configurations logged with who accessed them and what they did, for example copying the weights or changing a model version?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1"
+          ],
+          "rows": [
+            "model|MEASURE 2.8"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how are retrievals from the data the AI searches logged with who asked and which documents were returned?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1"
+          ],
+          "rows": [
+            "source_data|MEASURE 2.8"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is each action the AI takes, for example a call to one of your own tools or to one run by others, logged with the person it acts for and the identity or credentials it used?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1"
+          ],
+          "rows": [
+            "mcp_tools|MEASURE 2.8",
+            "agent|MEASURE 2.8"
+          ]
+        },
+        {
+          "question_text": "For the models you host for your highest-criticality AI systems, how is access to the servers, model registry, serving endpoints and keys logged with the identity behind it, for example the tokens used per key or models pulled from the registry?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1"
+          ],
+          "rows": [
+            "hosting|MEASURE 2.8"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how can people affected by an AI answer or decision get an explanation of it?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 3"
+          ],
+          "rows": [
+            "internal_process|MEASURE 2.8",
+            "customer_facing|MEASURE 2.8"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is access to the logs of prompts and answers limited to the people who need it?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1"
+          ],
+          "rows": [
+            "input|MEASURE 2.8"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how are changes to the data the AI searches recorded, for example documents added, edited or removed?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1"
+          ],
+          "rows": [
+            "source_data|MEASURE 2.8"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how are the steps an AI agent takes between its actions logged under its own identity, for example reading or writing its memory or handing work to another agent?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.8 — suggested action 1"
+          ],
+          "rows": [
+            "agent|MEASURE 2.8"
+          ]
+        }
+      ]
+    },
+    "status": "pass",
+    "reasons": {},
+    "turns": 1,
+    "notes": {},
+    "decided_by": "agent",
+    "recorded": "2026-12-22",
+    "decision": null,
+    "note": null
+  },
+  "MEASURE 2.10": {
+    "value": {
+      "questions": [
+        {
+          "question_text": "For your highest-criticality AI systems that support internal decisions about people, how is the privacy risk to those people examined, for example profiling, use of their data beyond the decision, or staff using the AI to look people up?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.10 — suggested action 2",
+            "MEASURE 2.10 — suggested action 5"
+          ],
+          "rows": [
+            "internal_process|MEASURE 2.10"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems used by customers, how is the privacy risk examined, for example which personal data customers give the AI, what its answers could reveal about them or others, and whether that is allowed?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.10 — suggested action 2",
+            "MEASURE 2.10 — suggested action 6"
+          ],
+          "rows": [
+            "customer_facing|MEASURE 2.10"
+          ]
+        },
+        {
+          "question_text": "How do you check whether personal or sensitive data is being sent to AI tools that nobody approved, for example public AI chat services?",
+          "roles": [
+            "none",
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.10 — suggested action 2",
+            "MEASURE 2.10 — suggested action 6"
+          ],
+          "rows": [
+            "invisible_usage|MEASURE 2.10"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how do you examine what personal or sensitive data is sent to the AI in prompts and files, for example where it ends up at the provider or in logs and whether that use is allowed?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.10 — suggested action 2"
+          ],
+          "rows": [
+            "input|MEASURE 2.10"
+          ]
+        },
+        {
+          "question_text": "How do you examine the privacy risk of personal or sensitive data in your training and tuning data, for example which data is in reused feedback or logs and whether its use for training is allowed?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.10 — suggested action 2",
+            "MEASURE 2.10 — suggested action 4"
+          ],
+          "rows": [
+            "test_tuning_data|MEASURE 2.10"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how do you find personal data in the documents and data the AI retrieves answers from and examine the risk of it being disclosed in, or inferred from, answers?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.10 — suggested action 2",
+            "MEASURE 2.10 — suggested action 6"
+          ],
+          "rows": [
+            "source_data|MEASURE 2.10"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how do you work out which personal data each tool the AI can call is able to read or send out with its credentials?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.10 — suggested action 2",
+            "MEASURE 2.10 — suggested action 4"
+          ],
+          "rows": [
+            "mcp_tools|MEASURE 2.10"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how are the AI's tool calls watched for personal data being sent outside the organisation?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.10 — suggested action 6"
+          ],
+          "rows": [
+            "mcp_tools|MEASURE 2.10"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is the privacy risk from personal data your AI agents keep in memory across sessions or move between systems examined?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.10 — suggested action 2",
+            "MEASURE 2.10 — suggested action 6"
+          ],
+          "rows": [
+            "agent|MEASURE 2.10"
+          ]
+        },
+        {
+          "question_text": "How do you examine the privacy risk of each supplier's AI, for example which personal data it processes, whether that data reaches the supplier's model provider, and whether keeping it or training on it is allowed?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 2.10 — suggested action 2"
+          ],
+          "rows": [
+            "vendor_ai|MEASURE 2.10"
+          ]
+        }
+      ]
+    },
+    "status": "pass",
+    "reasons": {},
+    "turns": 1,
+    "notes": {},
+    "decided_by": "agent",
+    "recorded": "2026-12-22",
+    "decision": null,
+    "note": null
+  },
+  "MANAGE 2.4": {
+    "value": {
+      "questions": [
+        {
+          "question_text": "For your highest-criticality AI systems, how is the AI switched off or bypassed when it behaves outside its intended use or its answers fall below the agreed quality, for example when set thresholds are crossed?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MANAGE 2.4 — suggested action 2",
+            "MANAGE 2.4 — suggested action 4"
+          ],
+          "rows": [
+            "internal_process|MANAGE 2.4",
+            "customer_facing|MANAGE 2.4",
+            "output|MANAGE 2.4",
+            "agent|MANAGE 2.4"
+          ]
+        },
+        {
+          "question_text": "How do you disable an AI coding assistant or withdraw its access to your repositories and credentials when it produces unsafe output, for example when set thresholds are crossed?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MANAGE 2.4 — suggested action 2",
+            "MANAGE 2.4 — suggested action 4"
+          ],
+          "rows": [
+            "code_generation|MANAGE 2.4"
+          ]
+        },
+        {
+          "question_text": "When a supplier's AI misbehaves, how do you quickly switch the feature off or revoke the access its agents and tools use?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MANAGE 2.4 — suggested action 4"
+          ],
+          "rows": [
+            "vendor_ai|MANAGE 2.4"
+          ]
+        },
+        {
+          "question_text": "When a released version of your model behaves outside its intended use, how is it withdrawn or replaced, for example when set thresholds are crossed?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [
+            "given_to_others"
+          ],
+          "playbook_refs": [
+            "MANAGE 2.4 — suggested action 2",
+            "MANAGE 2.4 — suggested action 7"
+          ],
+          "rows": [
+            "model_building|MANAGE 2.4"
+          ]
+        },
+        {
+          "question_text": "How is AI software that was not approved, for example AI tools, browser extensions, agent frameworks or MCP servers, removed or blocked on your devices and systems?",
+          "roles": [
+            "none",
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MANAGE 2.4 — suggested action 7"
+          ],
+          "rows": [
+            "invisible_usage|MANAGE 2.4"
+          ]
+        },
+        {
+          "question_text": "When staff leave or change role, how is the access they gave AI tools to your data and accounts revoked, for example OAuth consents and tokens?",
+          "roles": [
+            "none",
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MANAGE 2.4 — suggested action 4"
+          ],
+          "rows": [
+            "invisible_usage|MANAGE 2.4"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is a way of sending input to the AI, such as file uploads or the provider receiving your prompts, blocked quickly when it leaks data or is used for prompt injection, for example when set thresholds are crossed?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MANAGE 2.4 — suggested action 2",
+            "MANAGE 2.4 — suggested action 4"
+          ],
+          "rows": [
+            "input|MANAGE 2.4"
+          ]
+        },
+        {
+          "question_text": "When a dataset is found poisoned, tampered with or used unlawfully, how is it quickly pulled from training and evaluation?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MANAGE 2.4 — suggested action 4",
+            "MANAGE 2.4 — suggested action 7"
+          ],
+          "rows": [
+            "test_tuning_data|MANAGE 2.4"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is a knowledge base the AI retrieves from, or part of its content, disconnected quickly when it leaks data or feeds poisoned answers?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MANAGE 2.4 — suggested action 2",
+            "MANAGE 2.4 — suggested action 4"
+          ],
+          "rows": [
+            "source_data|MANAGE 2.4"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is a tool or MCP server the AI uses disabled quickly, with its tokens and sessions revoked?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MANAGE 2.4 — suggested action 4"
+          ],
+          "rows": [
+            "mcp_tools|MANAGE 2.4"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is a model endpoint you host taken offline and its keys revoked when set thresholds are crossed, for example signs of model extraction, tampered model files or unsafe answers?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MANAGE 2.4 — suggested action 2",
+            "MANAGE 2.4 — suggested action 4"
+          ],
+          "rows": [
+            "hosting|MANAGE 2.4"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is service from a model endpoint you host restored after it has been taken offline, for example by failover or from a protected, known-good copy of the model files and serving configuration?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MANAGE 2.4 — suggested action 1"
+          ],
+          "rows": [
+            "hosting|MANAGE 2.4"
+          ]
+        },
+        {
+          "question_text": "For your highest-criticality AI systems, how is the work kept running when the AI is switched off or withdrawn, for example by a manual route or a backup channel?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MANAGE 2.4 — suggested action 1"
+          ],
+          "rows": [
+            "internal_process|MANAGE 2.4",
+            "customer_facing|MANAGE 2.4",
+            "vendor_ai|MANAGE 2.4",
+            "agent|MANAGE 2.4"
+          ]
+        },
+        {
+          "question_text": "When a model was trained or evaluated on a dataset later found poisoned, tampered with or used unlawfully, how is the model stopped or rolled back to a version built without that data?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MANAGE 2.4 — suggested action 4",
+            "MANAGE 2.4 — suggested action 7"
+          ],
+          "rows": [
+            "test_tuning_data|MANAGE 2.4"
+          ]
+        }
+      ]
+    },
+    "status": "pass",
+    "reasons": {},
+    "turns": 1,
+    "notes": {},
+    "decided_by": "agent",
+    "recorded": "2026-12-22",
+    "decision": null,
+    "note": null
+  },
+  "MANAGE 3.2": {
+    "value": {
+      "questions": [
+        {
+          "question_text": "How are the pre-trained base models you build on watched for new vulnerabilities and problems, for example published flaws in a model family or ended support?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [
+            "built_on_existing_model"
+          ],
+          "playbook_refs": [
+            "MANAGE 3.2 — suggested action 2"
+          ],
+          "rows": [
+            "model_building|MANAGE 3.2"
+          ]
+        },
+        {
+          "question_text": "How are the AI components your model building relies on, for example tokenizers and fine-tuning or serving frameworks, watched for AI-specific vulnerabilities such as model file formats that run code when loaded?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MANAGE 3.2 — suggested action 3",
+            "MANAGE 3.2 — suggested action 4"
+          ],
+          "rows": [
+            "model_building|MANAGE 3.2"
+          ]
+        },
+        {
+          "question_text": "When a component your models are built with becomes too risky, for example a base model or a fine-tuning framework, how is it replaced?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "MANAGE 3.2 — suggested action 4",
+            "MANAGE 3.2 — suggested action 5"
+          ],
+          "rows": [
+            "model_building|MANAGE 3.2"
+          ]
+        }
+      ]
+    },
+    "status": "pass",
+    "reasons": {},
+    "turns": 1,
+    "notes": {},
+    "decided_by": "agent",
+    "recorded": "2026-12-22",
+    "decision": null,
+    "note": null
+  }
+}
