@@ -9,6 +9,10 @@ These are the rules special to the External AI questions. Read them with the sha
 people's agents and MCP clients) or through its people (AI-made phishing, deepfakes). Every organisation is asked every
 question, whether it uses AI or not.
 
+**Its place in CSF.** The CSF assessment is CSET's questions plus what AI changes. The CSF sheet asks CSET's question on an
+outcome; this one asks what AI outside **adds** to that outcome, and it is there because AI outside makes the outcome matter
+more. So a question never stands beside CSF as a separate AI topic, and never asks CSET's question again.
+
 - **One item** is one CSF 2.0 subcategory with all its questions.
 - Its **threat** says what AI outside changes for the outcome, and its **impact** what that hits. Both are a person's
   decision: write from them, never change them or argue with them.
@@ -19,7 +23,9 @@ question, whether it uses AI or not.
 answered by "yes" or "we have a policy". Do not ask what was changed: an organisation that already did it well has changed
 nothing, and must still be able to answer.
 
-**E2. Ask what the threat changes in the outcome.**
+**E2. Ask what the threat adds to the outcome.**
+- Read CSET's question on the outcome first. Ask what an organisation that already does that well must also do now, because
+  of the threat. The client should see from the question which CSF practice it is about and what AI outside changes in it.
 - The question asks the **main practice** the threat calls for: the one an assessor would ask first. Its smaller points
   become examples, or are left out.
 - It asks the outcome's own kind of practice. If the outcome is that something is set, ask how it is set; if it is
@@ -54,11 +60,11 @@ nothing, and must still be able to answer.
 1. **Who or where:** it asks who does it or where it is recorded, alone or added to another ask (S1).
 2. **Two asks** in one question (S2).
 3. **Checkbox:** "yes" or "we have a policy" answers it (E1).
-4. **Wrong practice:** it misses the main practice of the threat or the outcome, asks something neither supports, or asks
+4. **Wrong practice:** it misses what the threat adds to the outcome, does not show which CSF practice it is about, asks something neither supports, or asks
    what was changed instead of what is done (E1, E2).
 5. **The wrong number of questions:** a main practice is not asked, a question asks only a smaller point, or a second
    question is not the exception (E4). A smaller point that nobody asks is never a finding.
-6. **Asked twice,** here or in another sheet (S3, E3).
+6. **Asked twice,** here or in another sheet, CSET's question on the outcome included (S3, E2, E3).
 7. **Wrong reader:** an organisation with no AI cannot answer it, or it is about the organisation's own or a supplier's AI
    (E3, E5).
 8. **Not about AI outside:** it reads the same with the threat taken out (E3).
