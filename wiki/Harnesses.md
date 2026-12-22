@@ -137,6 +137,9 @@ kinds held and names any check no planted case tests. Mistakes a script catches 
 accepted item beside its planted copy would give the mistake away. Nor a case that quotes another case's stored item
 (the module's `eval_apart`).
 
+**Tuning and exam.** A harness may name `tuning_items`: quick runs then use only those items and full runs only the others,
+so a prompt is never examined on what it was tuned on (the AI RMF questions: 11 subcategories for tuning, 17 for the exam).
+
 **Quick and full.** `--eval --quick` runs only the harness's `eval_quick` subset (one planted case per kind and a few
 accepted and decided items), for trying a prompt change; the full set decides whether the change is kept. Each result
 records its size, the model and the hashes of the prompts and rules file, so runs on different models can be compared

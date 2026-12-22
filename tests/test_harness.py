@@ -375,6 +375,14 @@ class HarnessRun(unittest.TestCase):
         shown = {i for t in s["tasks"] for i in json.loads(Path(t["inputs"][0]).read_text(encoding="utf-8"))["items"]}
         self.assertEqual(shown, {c["id"] for c in H.quick_cases(H.Harness("questionnaire_rows"), cases)})
 
+    def test_items_kept_for_tuning_are_never_in_the_exam(self):
+        h = H.Harness("questionnaire_rows")
+        cases = [{"id": f"c{n}", "item": i} for n, i in enumerate(("GOVERN 1.1", "MAP 1.1", "GOVERN 1.1"))]
+        self.assertEqual((H.eval_pool(h, cases, True), H.eval_pool(h, cases, False)), (cases, cases))   # none named
+        h.cfg = {**h.cfg, "tuning_items": ["MAP 1.1"]}
+        self.assertEqual([c["id"] for c in H.eval_pool(h, cases, True)], ["c1"])
+        self.assertEqual([c["id"] for c in H.eval_pool(h, cases, False)], ["c0", "c2"])
+
     def test_an_eval_run_is_scored_against_the_eval_set(self):
         R.CONFIG.update(eval_accepted=1, eval_planted_per_kind=1)
         run("eval-build", "questionnaire_rows")

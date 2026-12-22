@@ -1,0 +1,22 @@
+{
+  "recorded_at": "2026-12-22T17:13:08.763662+00:00",
+  "step": "harness_review_ai_rmf_questions",
+  "decided_by": "human",
+  "model": "human",
+  "session": null,
+  "prompts": [],
+  "input_file": {
+    "path": "/home/user/csf-ai-self-assessment/data/ai/bank_build/work/ai_rmf_questions/review_import.json",
+    "sha": "9374b29fb17bf58f"
+  },
+  "store": {
+    "path": "data/ai/banks/question_bank_ai_rmf_foundation.json",
+    "sha": "8f17cba875b08701"
+  },
+  "output_snapshot": {
+    "GOVERN 1.2": {
+      "decision": "pass",
+      "note": ""
+    }
+  }
+}

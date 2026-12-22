@@ -91,19 +91,6 @@
           ]
         },
         {
-          "question_text": "How do your rules for AI tie into your existing risk and data governance, for example the handling of sensitive data used with AI or AI supplied by third parties?",
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": [],
-          "playbook_refs": [
-            "GOVERN 1.2 — suggested action 2",
-            "GOVERN 1.2 — suggested action 3",
-            "GOVERN 1.2 — suggested action 15"
-          ]
-        },
-        {
           "question_text": "How do staff learn whether they may use AI tools for their work, and of any change to that rule?",
           "roles": [
             "none"
@@ -157,17 +144,6 @@
           "playbook_refs": [
             "GOVERN 1.2 — suggested action 7",
             "GOVERN 1.2 — suggested action 14"
-          ]
-        },
-        {
-          "question_text": "How does your rule on AI tools deal with AI features that are switched on inside software you already use?",
-          "roles": [
-            "none"
-          ],
-          "producer_flags": [],
-          "playbook_refs": [
-            "GOVERN 1.2 — suggested action 1",
-            "GOVERN 1.2 — suggested action 15"
           ]
         }
       ]

@@ -16,7 +16,8 @@ Usage: .venv/bin/python ./scripts/harness.py <command> <harness> [options]
                        prepares the drafter's input in work/<h>/<T>/
   start <h> --tag T --eval [--quick] [--batch-size N] --evaluator-model M
                        an eval run: the evaluator judges the eval set's cases (it is not told which are planted);
-                       --quick: only the harness's quick subset (eval_quick), for tuning a prompt
+                       --quick: only the harness's quick subset (eval_quick), for tuning a prompt; with
+                       `tuning_items` in its file, quick runs use only those items and full runs only the others
   start <h> --tag T --check [ID ...] --evaluator-model M
                        check only: the evaluator judges what is stored (all items, or the ids), no drafter; what it
                        fails waits in the review sheet as stored (pass or redraft); nothing stored changes
@@ -156,7 +157,7 @@ def start(h: Harness, args) -> None:
     if args.eval:
         if not h.cases_file().is_file():
             ev.fail(f"[harness] ERROR: no eval set at {rel(h.cases_file())}: run `eval-build {h.name}` first")
-        cases = load(h.cases_file())["cases"]
+        cases = eval_pool(h, load(h.cases_file())["cases"], bool(args.quick))
         if args.quick:
             cases = quick_cases(h, cases)
         batch = h.module.prepare(sorted({c["item"] for c in cases}))
@@ -676,6 +677,13 @@ def score(h: Harness, cases: list, verdicts: dict) -> dict:
             "summary": summary, "disagreements": [p for p in per_case if not p["agrees"]], "cases": per_case}
 
 
+def eval_pool(h: Harness, cases: list, quick: bool) -> list:
+    """A harness may keep items for tuning (`tuning_items` in its file): a quick run then uses only their cases and a
+    full run, the exam, only the others, so a prompt is never examined on what it was tuned on."""
+    tuning = set(h.cfg.get("tuning_items", []))
+    return [c for c in cases if (c["item"] in tuning) == quick] if tuning else cases
+
+
 def quick_cases(h: Harness, cases: list) -> list:
     """The quick subset (the harness's eval_quick): per planted kind its first planted_per_kind cases, and the first
     accepted and human cases, by id (an id says nothing of what a case is). For tuning a prompt; the full eval set
@@ -774,11 +782,12 @@ def eval_build(h: Harness) -> None:
     ev.finish(outputs=[h.cases_file()], detail=str(counts) + (f"; dropped, changed since passed: "
                                                              f"{', '.join(c['item'] for c in stale)}" if stale else ""))
     print(f"[harness] eval set {h.name}: {len(cases)} cases ({', '.join(f'{k} {v}' for k, v in counts.items())}; "
-          f"quick {len(quick_cases(h, cases))}) → {rel(h.cases_file())}")
+          f"quick {len(quick_cases(h, eval_pool(h, cases, True)))}, full {len(eval_pool(h, cases, False))}) → "
+          f"{rel(h.cases_file())}")
     if stale:
         print(f"[harness]   dropped your passes on items changed since (a later decision wins): "
               f"{', '.join(c['item'] for c in stale)}")
-    for line in coverage(h, cases):
+    for line in coverage(h, eval_pool(h, cases, False)):
         print(f"[harness]   {line}")
 
 
