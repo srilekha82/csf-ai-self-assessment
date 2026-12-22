@@ -116,6 +116,10 @@ class QuestionsHarness(unittest.TestCase):
             "How is it agreed? How often?", "How are staff trained on what they may send?")]}
         said = X.hints(value)
         self.assertEqual([h.split(":")[0] for h in said], ["question 1", "question 2", "question 4"])
+        value = self.value()
+        self.assertEqual(X.hints(value), [])
+        value["questions"].append(question("MAP 1.6", "How do you check what was sent?", ["consumer"], rows=["input|MAP 1.6"]))
+        self.assertEqual(X.hints(value), ["input|MAP 1.6 has 2 questions for consumer: 1, 3. Is each needed (A16)?"])
 
     def test_the_agents_input(self):
         h, batch = H.Harness(X.NAME), X.prepare(["MAP 1.6", "GOVERN 1.1", "GOVERN 1.6"])
@@ -124,7 +128,7 @@ class QuestionsHarness(unittest.TestCase):
         self.assertEqual((area["bank"], org["bank"]), ("areas", "foundation"))
         self.assertNotIn("rows", org)
         self.assertEqual(batch["items"]["GOVERN 1.6"]["inventory_sheet"], "AI usage")
-        self.assertEqual(batch["context"]["limits"]["questions_per_row_and_role"], 3)
+        self.assertEqual(batch["context"]["limits"]["questions_per_row_and_role"], 2)
         seen = X.views(batch, {"MAP 1.6": area["stored"]})["MAP 1.6"]
         shown = H.eval_item(h, area, area["stored"], seen)
         self.assertEqual(set(shown["input"]), {"bank", "outcome", "suggested_actions", "rows"})   # nothing stored

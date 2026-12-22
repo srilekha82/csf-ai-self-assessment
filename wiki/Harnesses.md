@@ -250,7 +250,8 @@ passed its exam. Both agents read `prompts/ai_rmf_questions_rules.md` (A1–A16)
   questionnaire rows follow since 21 Dec; it replaces "where a policy is kept" of 3 Dec), one ask per question, no words
   about building AI for users, what an organisation with no AI is asked, and code review left to CSF PR.PS-06. Decided
   with the rules: a general practice is asked of users and builders, in two wordings when one does not fit both (it
-  replaces the users-only tags of 3 Dec); up to three questions per mapping row; a practice the rows had merged with
+  replaces the users-only tags of 3 Dec); one question per mapping row, two only as an exception, because every
+  question becomes a point a client reads (the same aim as the shorter questionnaire); a practice the rows had merged with
   another subcategory's is asked once in the banks too.
 - **Both agents** get NIST's outcome and suggested actions and, in the areas bank, the mapping rows to ask. Only the drafter
   sees the stored questions. Each gets the nearest questions of other subcategories (`asked_elsewhere`), picked by a script

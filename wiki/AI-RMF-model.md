@@ -101,8 +101,8 @@ Two banks of every possible question; a client run only filters them.
   group only, e.g. the same practice worded for an organisation with no AI and for one that uses AI. `needs_areas` is
   never set on a question asked of `none`.
 - **Areas** (`question_bank_ai_rmf_areas.json`): per area subcategory, the questions for its mapping rows. Similar
-  rows of different areas share one question that names no area; each row is asked once per role its area allows (up to
-  three times when its why holds several practices).
+  rows of different areas share one question that names no area; each row is asked once per role its area allows (twice only
+  as an exception, when its why holds two practices that matter as much).
 - **The criticality frame** (`definitions.criticality_frame`): an area question about systems the organisation runs
   starts "for your highest-criticality AI systems", once for all systems, never per system. `optional_areas` may leave
   it out: code generation; vendor AI, which usually sits inside another use (an internal process, a customer-facing

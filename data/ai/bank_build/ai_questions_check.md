@@ -2,7 +2,7 @@
 
 Temporary working paper (22 Dec 2026): what to fix in the banks so that they follow `prompts/ai_rmf_questions_rules.md`. The
 person approved the rules, and decided: general practice is asked of users and builders, with separate wording where one
-does not fit both; up to three questions per mapping row; the repeats merged in the rows are removed. It is deleted when
+does not fit both; one question per mapping row, two only as an exception; the repeats merged in the rows are removed. It is deleted when
 the questions are fixed. Nothing in the bank has been changed. "GOVERN 1.2 Q4" is question 4 of that subcategory in the bank.
 
 How it was checked: a script found the "who" and "where" wording and compared the mapping, roles and building words. The

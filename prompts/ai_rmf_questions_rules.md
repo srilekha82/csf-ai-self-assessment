@@ -38,14 +38,15 @@ columns. *(script: a sentence that starts with "Who ..." or asks "Where is ... k
   reviewed for misuse". Keep it only when the `why` or the outcome asks for it; otherwise delete it.
 
 **A3. One question, one ask.** If a client could honestly do one part and not the other, it is two questions.
+- **Do not split by habit.** Keep the main ask; make the lesser one an example, or leave it out (A16).
 - The steps of one job are one ask: "found, reviewed and reversed", "switched off and its keys revoked".
 - Examples after "for example" are one ask, however many there are.
 - "How often" after the practice is not a second ask.
 
 **A4. Ask what the `why` or the outcome asks.**
 - **Areas bank:** every row is asked, for every role its area allows *(script: that a question names the row)*. The
-  question asks the main practice of the `why`. When a `why` holds several practices, each gets its own question, up to
-  three per row and role *(script)*. Beyond three, the least important becomes an example in another question.
+  question asks the **main practice** of the `why`: the one an assessor would ask first. The smaller points of the `why`
+  become examples, or are left out.
 - **Foundation bank:** the questions together ask the main practice of the outcome, for users and for builders.
 - Nothing is asked that neither the `why`, the outcome nor a cited suggested action asks.
 - What an area's `scope` gives to another area is not asked here.
@@ -58,7 +59,7 @@ columns. *(script: a sentence that starts with "Who ..." or asks "Where is ... k
 
 The verb of the `why` decides. If the `why` of a MAP row says a control is applied or checked, the question may too.
 
-**A6. Share a question between areas only when they check the same practice.** A shared question names no area, reads
+**A6. Share one question between areas wherever they check the same practice.** Different practices are not shared. A shared question names no area, reads
 right for a client with only one of them, and asks only what all its rows ask. Two questions that read the same apart
 from the area's name become one shared question.
 
@@ -107,8 +108,14 @@ used without approval never has it. For a builder's own model: "for the models b
 the question. The readers are IT and security staff, so established security terms are fine (red teaming, prompt
 injection, MCP server, OAuth). A made-up term, or a word from inside one team ("merge" for code), is not.
 
-**A16. As few questions as cover the subcategory** *(script: the limits)*. Never write one to fill a number. A question for
-builders beyond the general limit is there only because their practice really differs.
+**A16. Few questions.** Every question becomes a point a client has to read and tick, and a row should show a client
+about 5 or 6 of them.
+- **Areas bank: one question per mapping row.** A second one only as an exception: the `why` holds another practice that
+  matters just as much, and leaving it out would hide a serious gap (switching an AI off, and keeping the work running
+  without it). Never three *(script)*.
+- **Foundation bank: at most three questions** for each kind of client *(script)*. A question for builders beyond that is
+  there only because their practice really differs.
+- Never write a question for a smaller point, to cover every word of a `why`, or to fill a number.
 
 ## Must fix, or minor (for the evaluator)
 
@@ -119,16 +126,15 @@ what would be asked wrongly or not at all:
 3. **Checkbox:** "yes" or "we have a policy" answers it (A1).
 4. **Wrong practice:** it misses the main practice of the `why` or outcome, asks something none of its sources ask, or
    asks another function's or area's practice (A4, A5).
-5. **Something is not asked:** a practice in a `why`, or the main practice of the outcome for users or for builders. Quote
-   it (A4, A2).
+5. **The wrong number of questions:** the main practice of a `why`, or of the outcome for users or for builders, is not
+   asked; or a question asks only a smaller point, or is a second one on a row without being the exception. Quote it (A4,
+   A16). A smaller point that nobody asks is never a finding.
 6. **Asked twice,** or a shared question that does not fit all its rows (A6, A7).
 7. **Wrong reader:** a user or a no-AI organisation reads about building AI or "your AI"; a general practice is asked of
    one role only; a producer detail or `needs_areas` is missing or wrong (A8 to A11).
 8. **Not about AI,** or the CSF or External AI sheet asks it (A14).
 9. **Not understandable:** a word points to nothing, a term is made up or team-internal, or the wrong sheet is named
    (A12, A15).
-
-Before failing 5, look at the other questions of the subcategory, and at the limit on their number.
 
 A **minor** finding is everything else that could read better while the client still answers correctly: awkward wording,
 a spelling mistake, a better example, a missing or extra criticality frame, a suggested action with the wrong number. It
@@ -148,12 +154,16 @@ is a note and never fails the item.
 - "Who decides what is dealt with first?" (MAP 5.1, AI used without approval) hides one too: deciding what is dealt with
   first.
 
+**Few questions (A16)**
+- "Incidents involving tools are reported, contained, reviewed and shared with the server's operators" (MANAGE 4.3) is one
+  question, on how such incidents are handled. Telling the operators is an example, not a second question.
+- Switching an AI off, and the manual route that keeps the work running (MANAGE 2.4), are two: having the first without
+  the second is a serious gap.
+
 **One ask (A3)**
 - What must stay confidential in the model, and what its API may expose (MAP 1.6): two questions.
 - Which unapproved AI tools staff use, and what data goes into them (MAP 4.1): two. The data is asked in MEASURE 2.10.
-- The thresholds that switch an AI off, and the manual route that keeps work running (MANAGE 2.4): two.
-- New tools approved, and unused ones retired (MANAGE 4.1): two.
-- Poisoned data traced to the models built on it, and clean data restored (MANAGE 2.3): two.
+- New tools approved, and unused ones retired (MANAGE 4.1): two asks. Approving is the main one; retiring may be left out.
 - Decisions made on a wrong answer found, reviewed and reversed (MANAGE 2.3): one.
 
 **Asked twice (A7)**

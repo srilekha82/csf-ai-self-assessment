@@ -28,7 +28,7 @@ words about building AI are not in a user's question. You judge only meaning.
 3. **Practice** (A1): would "yes" or "we have a policy" answer it?
 4. **Right practice** (A4, A5): each question against the `why` of the rows it names, or the outcome, and against its
    function's kind of practice
-5. **Nothing missing** (A4, A2): from the list you write in `asked`, below
+5. **The right number** (A4, A16): from the list you write in `asked`, below
 6. **Asked once** (A6, A7): each question against the others here and in `asked_elsewhere`; each shared question against
    the `why` of every row it names
 7. **Right reader** (A8 to A11): read each question as each of its roles. Also what is not said: a general practice asked
@@ -36,10 +36,11 @@ words about building AI are not in a user's question. You judge only meaning.
 8. **About AI** (A14): read the question without the AI in it. Is it still the same question?
 9. **Understandable** (A12, A15)
 
-**Before you judge check 5, write `asked`:** every practice the `why` of each row holds (areas bank), or the main practice
-of the outcome for users and for builders (foundation bank), each with the number of the question that asks it, or
-`"gap"`. Give a number only when you can point to the words. A detail or an example of a practice is not a practice of its
-own. Each gap is a fail on check 5, unless the row already has as many questions as `limits` allows.
+**Before you judge check 5, write `asked`:** the **one main practice** of each row's `why` (areas bank), or of the outcome for
+users and for builders (foundation bank), with the numbers of the questions on it, or `"gap"`. Give a number only when you
+can point to the words. A gap is a fail. So is a question that asks only a smaller point of a `why`, or a second question
+on a row that is not the exception A16 allows: say why the row does not need it. Smaller points nobody asks are left out
+on purpose: do not report them, not even as minor.
 
 For each check, give `pass`, `fail` or `n/a` (only when it cannot apply). A fail has a `reason` that names the question
 number, **quotes the words** and says what a client would misread, or what would be asked wrongly or not at all, and a
@@ -51,7 +52,8 @@ number, **quotes the words** and says what a client would misread, or what would
 Where the line is, for the checks that need most judgement:
 - **Check 2:** must fix when two practices done by different people or at different times are in one question. Two verbs
   for one job ("found and removed") are not.
-- **Check 5:** must fix when nobody would be asked about the practice at all. A detail left out is minor.
+- **Check 5:** a second question on a row stands only when leaving it out would hide a serious gap. If a client could do
+  without the question, it fails.
 - **Check 6:** must fix when a client would give the same answer twice. The same topic at another step (chosen, tested,
   applied) is not a repeat.
 
@@ -61,10 +63,10 @@ If you cannot say what a client would get wrong, or what nobody would be asked, 
 ONE JSON object to the output path, keyed by item (exactly the keys of `items`), with `asked` and a verdict on every check:
 
 ```json
-{"MEASURE 2.12": {"asked": {"energy of training and tuning": 1, "energy of the servers against a baseline": "gap"}, "checks": {
+{"MEASURE 2.12": {"asked": {"model_building: energy of training and tuning estimated": [1], "hosting: energy of the servers measured": "gap"}, "checks": {
   "1": {"verdict": "pass"},
   "2": {"verdict": "fail", "severity": "must_fix", "reason": "question 1 'estimated, and offset by buying credits': estimating and offsetting are two practices; a client that only estimates cannot answer"},
   "3": {"verdict": "pass"}, "4": {"verdict": "pass"},
-  "5": {"verdict": "fail", "severity": "must_fix", "reason": "hosting: 'measured against set baselines' is asked by no question, so nobody is asked about the energy use of the servers"},
+  "5": {"verdict": "fail", "severity": "must_fix", "reason": "hosting: the main practice, 'energy use ... measured', is asked by no question, so nobody is asked about the energy use of the servers"},
   "6": {"verdict": "pass"}, "7": {"verdict": "pass"}, "8": {"verdict": "pass"}, "9": {"verdict": "pass"}}}}
 ```

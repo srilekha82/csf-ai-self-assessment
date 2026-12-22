@@ -84,8 +84,8 @@ class Recording(unittest.TestCase):
         q_model = next(q for q in qs if model_row in q["rows"])
         bad = lambda **k: {sid: dict(good[sid], questions=[dict(qs[0], **k)] + qs[1:])}   # noqa: E731
         cases = {
-            "row asked four times": {sid: dict(good[sid], questions=qs + [
-                self.question(sid, n, rows=[model_row], roles=["producer"]) for n in (8, 9, 10)])},
+            "row asked three times": {sid: dict(good[sid], questions=qs + [
+                self.question(sid, n, rows=[model_row], roles=["producer"]) for n in (8, 9)])},
             "row not asked": {sid: dict(good[sid], questions=[dict(q_model, rows=[model_row])] +
                                         [q for q in qs if q is not q_model])},
             "role the area does not allow": {sid: dict(good[sid], questions=[dict(q_model, roles=["consumer", "producer"])]

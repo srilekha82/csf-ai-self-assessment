@@ -21,13 +21,16 @@ When the input has `"revise": true`, each item also carries `turn1_draft` (your 
 (the checks the evaluator failed, with why): fix each failure and keep what passed.
 
 ## Steps, per item
-1. List the practices to ask: areas bank, from each `why`; foundation bank, from the outcome (A4).
+1. Name the **main practice** of each `why` (areas bank) or of the outcome (foundation bank): one each (A4, A16). Note where a
+   second one matters just as much; that is rare.
 2. Go through `stored`, question by question: does a practice still ask for it? Then take out who and where (A2), split two
    asks (A3), and check its readers (A8 to A11).
-3. Write a question for each practice nobody asks yet. In the areas bank, first see which rows ask the same practice, and
-   share one question between them (A6).
+   Remove a question that asks only a smaller point.
+3. Write a question for each main practice nobody asks yet. In the areas bank, first see which rows ask the same practice,
+   and share one question between them (A6).
 4. Compare the questions with each other and with `asked_elsewhere` (A7).
 5. Read each question as each of its roles would. Does every word fit?
+6. Count. More than one question on a row, or more questions than are stored now: can you defend each one?
 
 ## Output
 ONE JSON object to the output path, keyed by subcategory, each with all its questions:

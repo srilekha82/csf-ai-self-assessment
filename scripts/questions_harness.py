@@ -165,8 +165,15 @@ def text_problems(item: str, value: dict) -> list[str]:
 
 
 def hints(value: dict) -> list[str]:
-    """What the script suspects but cannot decide, for the evaluator to judge (never a fail by itself)."""
-    return [f"question {n}: {r['why']}: '{m.group(0).strip()}'"
+    """What the script suspects but cannot decide, for the evaluator to judge (never a fail by itself): wording, and a
+    mapping row with more than one question."""
+    on_row: dict[tuple, list] = {}
+    for n, q in enumerate(value["questions"], 1):
+        for key in ((r, role) for r in q.get("rows", []) for role in q["roles"]):
+            on_row.setdefault(key, []).append(n)
+    twice = {(row, tuple(ns)): role for (row, role), ns in on_row.items() if len(ns) > 1}
+    return [CONFIG["second_question"].format(row=row, n=len(ns), role=role, questions=", ".join(map(str, ns)))
+            for (row, ns), role in twice.items()] + [f"question {n}: {r['why']}: '{m.group(0).strip()}'"
             for n, q in enumerate(value["questions"], 1) for r in SUSPECT
             if set(r.get("readers", q["roles"])) & set(q["roles"]) and (m := r["rx"].search(q["question_text"]))]
 
