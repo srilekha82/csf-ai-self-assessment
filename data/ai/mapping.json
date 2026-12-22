@@ -1,7 +1,7 @@
 {
   "areas": {
     "internal_process": {
-      "recorded_on": "2026-12-01",
+      "recorded_on": "2026-12-22",
       "inputs": {
         "area": "c89f825ebb85d37e",
         "ai_areas": "3bdb0ae09b8a7acd",
@@ -14,11 +14,11 @@
           "subcategory": "MAP 1.1",
           "why": "The internal decisions and workflows (HR, finance, approvals, operations) that AI output feeds are documented with their purpose and business value, the task the AI performs in them (such as scoring, classifying, summarising or recommending), the staff who use it and the people those decisions affect.",
           "status": "pass",
+          "decided_by": "human",
           "also_covers": [
             "MAP 1.4",
             "MAP 2.1"
-          ],
-          "decided_by": "human"
+          ]
         },
         {
           "function": "MAP",
@@ -51,12 +51,12 @@
         {
           "function": "MAP",
           "subcategory": "MAP 5.1",
-          "why": "Internal decisions made on AI output are rated by likelihood and magnitude of harm, the cost of errors to the organisation and the harm to staff and others affected, so high-impact decisions are known and treated differently.",
+          "why": "Internal decisions made on AI output are rated by likelihood and magnitude of harm, the cost of errors to the organisation, the harm to staff and others affected, and the harm if the process cannot run without the AI, so high-impact decisions are known and treated differently.",
           "status": "pass",
+          "decided_by": "human",
           "also_covers": [
             "MAP 3.2"
-          ],
-          "decided_by": "human"
+          ]
         },
         {
           "function": "MEASURE",
@@ -151,7 +151,7 @@
       ]
     },
     "code_generation": {
-      "recorded_on": "2026-11-27",
+      "recorded_on": "2026-12-22",
       "inputs": {
         "area": "a514eff43379693f",
         "ai_areas": "3bdb0ae09b8a7acd",
@@ -176,13 +176,13 @@
         {
           "function": "MAP",
           "subcategory": "MAP 3.3",
-          "why": "Which repositories, languages and coding tasks AI code generation may be used for, and where it is not allowed, are specified and documented.",
+          "why": "Which repositories, languages and coding tasks AI code generation may be used for, and where it is not allowed, are specified and documented, and that secrets and credentials are kept out of what the assistant is given.",
+          "status": "pass",
+          "decided_by": "human",
           "also_covers": [
             "MAP 1.1",
             "MAP 2.1"
-          ],
-          "status": "pass",
-          "decided_by": "human"
+          ]
         },
         {
           "function": "MAP",
@@ -420,7 +420,7 @@
       ]
     },
     "vendor_ai": {
-      "recorded_on": "2026-12-01",
+      "recorded_on": "2026-12-22",
       "inputs": {
         "area": "dd276128ac0ee725",
         "ai_areas": "3bdb0ae09b8a7acd",
@@ -528,7 +528,7 @@
         {
           "function": "MANAGE",
           "subcategory": "MANAGE 1.1",
-          "why": "At onboarding and at each review, the organisation determines from the mapped benefits and the assessment, monitoring and incident results whether each supplier's AI feature or acting AI delivers its intended purpose with acceptable risk to the organisation's data and systems, and whether to keep using it, restrict it or stop.",
+          "why": "Before a supplier's AI feature or acting AI is first used, the organisation decides from the mapped benefits and the assessment whether it delivers its intended purpose with acceptable risk to the organisation's data and systems, and whether to use it, use it with restrictions or not at all.",
           "status": "pass",
           "decided_by": "human"
         },
@@ -549,7 +549,7 @@
         {
           "function": "MANAGE",
           "subcategory": "MANAGE 3.1",
-          "why": "Each supplier's AI is re-assessed on a set cycle, shorter than for software without AI given faster attacks and a larger attack surface, and whenever the supplier gives notice of a change or one is detected; the agreement gives a right to audit or requires the supplier's own audit reports covering its AI, and notice of AI incidents or issues; the agreed controls are checked as still applied, and a decision is recorded to accept, adjust the controls, or switch the feature off.",
+          "why": "Each supplier's AI is re-assessed on a set cycle, shorter than for software without AI given faster attacks and a larger attack surface, and whenever the supplier gives notice of a change or one is detected; the agreement gives a right to audit or requires the supplier's own audit reports covering its AI; the agreed controls are checked as still applied, and a decision is recorded to accept, adjust the controls, or switch the feature off.",
           "status": "pass",
           "decided_by": "human"
         },
@@ -724,7 +724,7 @@
         {
           "function": "MANAGE",
           "subcategory": "MANAGE 4.3",
-          "why": "Incidents and errors in a released model are handled, and its recipients are told.",
+          "why": "Incidents and errors in a released model are communicated to its recipients.",
           "status": "pass",
           "decided_by": "human"
         }
@@ -732,7 +732,7 @@
       "no_question": []
     },
     "invisible_usage": {
-      "recorded_on": "2026-11-27",
+      "recorded_on": "2026-12-22",
       "inputs": {
         "area": "2c8164b6700d5ed4",
         "ai_areas": "3bdb0ae09b8a7acd",
@@ -750,7 +750,7 @@
         {
           "function": "MAP",
           "subcategory": "MAP 4.1",
-          "why": "The org finds and lists the AI tools, features, PoCs and local models staff use without approval, what data they receive and where it goes, not only the approved ones.",
+          "why": "The org finds and lists the AI tools, features, PoCs and local models staff use without approval, what data they receive and where it goes, what access they hold, not only the approved ones.",
           "status": "pass",
           "decided_by": "human"
         },
@@ -764,7 +764,7 @@
         {
           "function": "MAP",
           "subcategory": "MAP 5.1",
-          "why": "For the unapproved AI use it finds, the org assesses how likely and how serious the harm is (what data, how sensitive, how often), to prioritise treatment.",
+          "why": "For the unapproved AI use it finds, the org assesses how likely and how serious the harm is (what data, how sensitive, how often, what access they hold), to prioritise treatment.",
           "status": "pass",
           "decided_by": "human"
         },
@@ -1521,7 +1521,7 @@
       "no_question": []
     },
     "mcp_tools": {
-      "recorded_on": "2026-11-27",
+      "recorded_on": "2026-12-22",
       "inputs": {
         "area": "8f7c6fd9ddcf84ad",
         "ai_areas": "3bdb0ae09b8a7acd",
@@ -1532,7 +1532,7 @@
         {
           "function": "MAP",
           "subcategory": "MAP 2.2",
-          "why": "The connections each AI tool or MCP server opens to internal systems, outside providers and the internet are documented, with which tool actions people oversee.",
+          "why": "The connections each AI tool or MCP server opens to internal systems, outside providers and the internet are documented.",
           "status": "pass",
           "decided_by": "human"
         },
@@ -1540,11 +1540,11 @@
           "function": "MAP",
           "subcategory": "MAP 3.2",
           "why": "The harm a tool call could do if the AI misuses its permissions, or is steered by an attacker, is assessed for how likely and how severe it is, against the assets and data the tool reaches and the users whose machines run it.",
+          "status": "pass",
+          "decided_by": "human",
           "also_covers": [
             "MAP 5.1"
-          ],
-          "status": "pass",
-          "decided_by": "human"
+          ]
         },
         {
           "function": "MAP",
@@ -1980,5 +1980,5 @@
       "no_question": []
     }
   },
-  "source_sha": "2437b5c95baab730"
+  "source_sha": "6a4815413a0ae5b9"
 }

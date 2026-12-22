@@ -39,7 +39,9 @@ When the draft has no rows, checks 1 to 5 are `n/a`.
 row, each with one of:
 - the row that asks its outcome (`"MANAGE 2.2"`), only when you can point to the words in that row's `why` or its
   `also_covers`;
-- `"not for this area"`: an assessor would not ask it here, or M2 gives it to another area or sheet;
+- `"not here: <why>"`: an assessor would not ask it here, or M2 gives it to another area or sheet. The why is one short
+  clause about this subcategory's outcome and this area. Write each one separately after reading NIST's outcome, never the
+  same words for a list of them: a subcategory you cannot give a reason for is a gap;
 - `"gap"`: an assessor would clearly ask it of this area, and no row does. Each gap is a fail on check 6.
 
 For each check, give `pass`, `fail` or `n/a` (only when it cannot apply). A fail has a `reason` that names the
@@ -50,10 +52,11 @@ subcategory, **quotes the words** and says what would be asked wrongly or not at
   the person and does not fail the item.
 
 Where the line is, for the checks that need most judgement:
-- **Check 4:** must fix when a whole clause, one that would become a question of its own, is asked by another row. Two
-  rows that only mention the same thing in passing are minor.
-- **Checks 6 and 7:** must fix when nobody would be asked about the practice or the threat part at all. When a row asks it
-  in broader words, or leaves out one detail or example of it, that is minor.
+- **Check 4:** must fix when the same practice, one that would become a question of its own, is asked by two rows, also
+  when one of them adds a source, a detail or an example. Two rows that only mention the same thing in passing are minor.
+- **Checks 6 and 7:** must fix when nobody would be asked about the practice or the threat part at all. When a row
+  leaves out one detail or example of it, that is minor. Broad words that would fit any area do not handle a part the
+  `threat` names: the row must let an assessor ask about that part.
 
 If you cannot say what nobody would be asked, or what would be asked wrongly, it is not a must-fix.
 
@@ -61,7 +64,7 @@ If you cannot say what nobody would be asked, or what would be asked wrongly, it
 ONE JSON object to the output path, keyed by item (exactly the keys of `items`), with `absent` and a verdict on every check:
 
 ```json
-{"mcp_tools MEASURE": {"absent": {"MEASURE 2.12": "not for this area", "MEASURE 2.6": "gap"}, "checks": {
+{"mcp_tools MEASURE": {"absent": {"MEASURE 2.12": "not here: calling a tool uses no notable energy of its own", "MEASURE 2.6": "gap"}, "checks": {
   "1": {"verdict": "pass"}, "2": {"verdict": "pass"},
   "3": {"verdict": "fail", "severity": "must_fix", "reason": "MEASURE 2.4 'tools are listed with their owners': that is the inventory MAP 4.1 asks, not watching them in use"},
   "4": {"verdict": "pass"}, "5": {"verdict": "n/a"}, "6": {"verdict": "fail", "severity": "must_fix", "reason": "MEASURE 2.6 is missing: nobody is asked whether the AI fails safely when a tool errors"}, "7": {"verdict": "pass"}}}}

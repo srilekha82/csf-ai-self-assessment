@@ -1,8 +1,8 @@
 {
   "accepted_on": "2026-12-22",
-  "note": "Fix all three rows (customer-facing MEASURE 2.10, model building MANAGE 4.3, source data MANAGE 2.2)",
+  "note": "Store all six fixes (MCP MAP 2.2; code generation MAP 3.3; invisible usage MAP 4.1, 5.1; vendor AI MANAGE 1.1, 3.1; internal process MAP 5.1; model building MANAGE 4.3)",
   "areas": 14,
   "rows": 241,
   "unreached": [],
-  "mapping_sha": "4bcb16b1181af053"
+  "mapping_sha": "25ac5d29ef31a1f6"
 }

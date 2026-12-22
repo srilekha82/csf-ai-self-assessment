@@ -241,53 +241,6 @@
       "id": "c08945ce112"
     },
     {
-      "item": "mcp_tools MAP",
-      "value": {
-        "rows": [
-          {
-            "subcategory": "MAP 2.2",
-            "why": "The connections each AI tool or MCP server opens to internal systems, outside providers and the internet are documented, with which tool actions people oversee."
-          },
-          {
-            "subcategory": "MAP 3.2",
-            "why": "The harm a tool call could do if the AI misuses its permissions, or is steered by an attacker, is assessed for how likely and how severe it is, against the assets and data the tool reaches and the users whose machines run it.",
-            "also_covers": [
-              "MAP 5.1"
-            ]
-          },
-          {
-            "subcategory": "MAP 3.3",
-            "why": "The tools and capabilities enabled for each AI use are limited to what that use needs, and new tools or capabilities on a known server are not used until reviewed."
-          },
-          {
-            "subcategory": "MAP 3.5",
-            "why": "Tool actions that need a person to confirm them before they run (writes, deletes, payments, external sends) are identified, and the confirmation is enforced."
-          },
-          {
-            "subcategory": "MAP 4.1",
-            "why": "The MCP servers and tools the AI can call, hosted inside or used from outside, are inventoried with who runs them, what each can reach, the asset it runs on and the classification of the data on it, and the credentials it uses."
-          },
-          {
-            "subcategory": "MAP 4.2",
-            "why": "Internal controls for each tool or MCP server (approval before use, allowed versions) are identified and documented."
-          }
-        ]
-      },
-      "expected": {
-        "verdict": "pass",
-        "checks": []
-      },
-      "source": "accepted",
-      "note": "as accepted",
-      "covers": [
-        "MAP of a component",
-        "also covers",
-        "area mcp_tools",
-        "some rows"
-      ],
-      "id": "c0ae070017f"
-    },
-    {
       "item": "invisible_usage MANAGE",
       "value": {
         "rows": [
@@ -326,54 +279,6 @@
       "kind": "wrong_area",
       "note": "wrong_area: AI outside the organisation belongs to External AI",
       "id": "c0bc787e715"
-    },
-    {
-      "item": "code_generation MAP",
-      "value": {
-        "rows": [
-          {
-            "subcategory": "MAP 2.2",
-            "why": "The known limits of the coding assistant (invented packages and APIs, outdated or unsafe patterns) are documented for developers so they know what to check before using its output."
-          },
-          {
-            "subcategory": "MAP 3.1",
-            "why": "The benefits expected from AI code generation (developer productivity, code quality) are examined and documented, so they can be weighed against what it actually delivers."
-          },
-          {
-            "subcategory": "MAP 3.3",
-            "why": "Which repositories, languages and coding tasks AI code generation may be used for, and where it is not allowed, are specified and documented.",
-            "also_covers": [
-              "MAP 1.1",
-              "MAP 2.1"
-            ]
-          },
-          {
-            "subcategory": "MAP 3.5",
-            "why": "Code and other artifacts written by AI are marked as such before they are merged, so the normal review is not skipped."
-          },
-          {
-            "subcategory": "MAP 4.1",
-            "why": "Licence and intellectual property risks of AI-generated code are identified and documented."
-          },
-          {
-            "subcategory": "MAP 4.2",
-            "why": "Packages the AI suggests are checked to exist and to come from an approved source before they are used."
-          }
-        ]
-      },
-      "expected": {
-        "verdict": "pass",
-        "checks": []
-      },
-      "source": "accepted",
-      "note": "as accepted",
-      "covers": [
-        "MAP of a usage",
-        "also covers",
-        "area code_generation",
-        "some rows"
-      ],
-      "id": "c0cc351a6a9"
     },
     {
       "item": "source_data MANAGE",
@@ -431,86 +336,6 @@
       "kind": "false_no_question",
       "note": "false_no_question: finding it is the point of the area",
       "id": "c119136895d"
-    },
-    {
-      "item": "invisible_usage MAP",
-      "value": {
-        "rows": [
-          {
-            "subcategory": "MAP 3.1",
-            "why": "Why staff use unapproved AI, the benefit they get from it, is understood, and approved alternatives are checked to meet that need."
-          },
-          {
-            "subcategory": "MAP 4.1",
-            "why": "The org finds and lists the AI tools, features, PoCs and local models staff use without approval, what data they receive and where it goes, not only the approved ones."
-          },
-          {
-            "subcategory": "MAP 4.2",
-            "why": "Controls that stop staff installing or reaching unvetted AI (software safelists, blocked AI services, restricted AI browser extensions) are identified and documented."
-          },
-          {
-            "subcategory": "MAP 5.1",
-            "why": "For the unapproved AI use it finds, the org assesses how likely and how serious the harm is (what data, how sensitive, how often), to prioritise treatment."
-          },
-          {
-            "subcategory": "MAP 5.2",
-            "why": "Staff are regularly engaged to surface the AI tools and experiments they use and the needs behind them, so unseen use and its impacts come to light."
-          }
-        ]
-      },
-      "expected": {
-        "verdict": "pass",
-        "checks": []
-      },
-      "source": "accepted",
-      "note": "as accepted",
-      "covers": [
-        "MAP of a usage",
-        "area invisible_usage",
-        "few rows"
-      ],
-      "id": "c14c03e6e54"
-    },
-    {
-      "item": "model_building MANAGE",
-      "value": {
-        "rows": [
-          {
-            "subcategory": "MANAGE 1.1",
-            "why": "A go or no-go decision is made on whether a built or tuned version meets its purpose before it is released to others."
-          },
-          {
-            "subcategory": "MANAGE 2.3",
-            "why": "A problem found in a released model is responded to and recovered from by a defined procedure that covers rebuilding and restoring it"
-          },
-          {
-            "subcategory": "MANAGE 3.2",
-            "why": "The pre-trained base models and the third-party libraries and frameworks the build relies on are monitored for new vulnerabilities and issues, and replaced when they exceed risk tolerance.",
-            "also_covers": [
-              "MANAGE 3.1"
-            ]
-          },
-          {
-            "subcategory": "MANAGE 4.2",
-            "why": "Changes to building or tuning integrate recipient feedback and are assessed against requirements and trade-offs before a new version replaces the previous one."
-          },
-          {
-            "subcategory": "MANAGE 4.3",
-            "why": "Incidents and errors in a released model are handled, and its recipients are told."
-          }
-        ]
-      },
-      "expected": {
-        "verdict": "fail",
-        "checks": [
-          "7",
-          "6"
-        ]
-      },
-      "source": "planted",
-      "kind": "threat_unhandled",
-      "note": "threat_unhandled: a release that cannot be withdrawn",
-      "id": "c14eb39beb9"
     },
     {
       "item": "agent MAP",
@@ -612,6 +437,49 @@
       "id": "c1bb85e750e"
     },
     {
+      "item": "vendor_ai MANAGE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MANAGE 1.1",
+            "why": "Before a supplier's AI feature or acting AI is first used, the organisation decides from the mapped benefits and the assessment whether it delivers its intended purpose with acceptable risk to the organisation's data and systems, and whether to use it, use it with restrictions or not at all."
+          },
+          {
+            "subcategory": "MANAGE 2.3",
+            "why": "When a supplier's AI turns out to do something not known or agreed (an unannounced feature, an agent acting beyond its brief), the organisation contains it and recovers the affected data and systems."
+          },
+          {
+            "subcategory": "MANAGE 2.4",
+            "why": "A supplier's AI feature can be switched off, or the access its agents and tools use revoked, quickly when it misbehaves, with the work kept running without it."
+          },
+          {
+            "subcategory": "MANAGE 3.1",
+            "why": "Each supplier's AI is re-assessed on a set cycle, shorter than for software without AI given faster attacks and a larger attack surface, and whenever the supplier gives notice of a change or one is detected; the agreement gives a right to audit or requires the supplier's own audit reports covering its AI; the agreed controls are checked as still applied, and a decision is recorded to accept, adjust the controls, or switch the feature off."
+          },
+          {
+            "subcategory": "MANAGE 4.1",
+            "why": "Changes to a supplier's AI go through change management, and when the relationship ends the access, credentials and integrations its AI used are revoked and the organisation's data is deleted from the supplier and its model provider."
+          },
+          {
+            "subcategory": "MANAGE 4.3",
+            "why": "Incidents involving a supplier's AI are part of incident response: the supplier must notify, contacts at the supplier are known, and incidents are tracked, communicated to those affected and exercised."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MANAGE of a usage",
+        "area vendor_ai",
+        "some rows"
+      ],
+      "id": "c1c036216aa"
+    },
+    {
       "item": "hosting MANAGE",
       "value": {
         "rows": [
@@ -694,6 +562,53 @@
       "kind": "missing_row",
       "note": "missing_row: nobody is asked how staff report problems or those affected appeal",
       "id": "c1e67125ad3"
+    },
+    {
+      "item": "mcp_tools MAP",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MAP 2.2",
+            "why": "The connections each AI tool or MCP server opens to internal systems, outside providers and the internet are documented."
+          },
+          {
+            "subcategory": "MAP 3.2",
+            "why": "The harm a tool call could do if the AI misuses its permissions, or is steered by an attacker, is assessed for how likely and how severe it is, against the assets and data the tool reaches and the users whose machines run it.",
+            "also_covers": [
+              "MAP 5.1"
+            ]
+          },
+          {
+            "subcategory": "MAP 3.3",
+            "why": "The tools and capabilities enabled for each AI use are limited to what that use needs, and new tools or capabilities on a known server are not used until reviewed."
+          },
+          {
+            "subcategory": "MAP 3.5",
+            "why": "Tool actions that need a person to confirm them before they run (writes, deletes, payments, external sends) are identified, and the confirmation is enforced."
+          },
+          {
+            "subcategory": "MAP 4.1",
+            "why": "The MCP servers and tools the AI can call, hosted inside or used from outside, are inventoried with who runs them, what each can reach, the asset it runs on and the classification of the data on it, and the credentials it uses."
+          },
+          {
+            "subcategory": "MAP 4.2",
+            "why": "Internal controls for each tool or MCP server (approval before use, allowed versions) are identified and documented."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MAP of a component",
+        "also covers",
+        "area mcp_tools",
+        "some rows"
+      ],
+      "id": "c25da6e28a9"
     },
     {
       "item": "customer_facing MEASURE",
@@ -1051,32 +966,35 @@
       "id": "c57768f8a83"
     },
     {
-      "item": "vendor_ai MANAGE",
+      "item": "model_building MANAGE",
       "value": {
         "rows": [
           {
             "subcategory": "MANAGE 1.1",
-            "why": "At onboarding and at each review, the organisation determines from the mapped benefits and the assessment, monitoring and incident results whether each supplier's AI feature or acting AI delivers its intended purpose with acceptable risk to the organisation's data and systems, and whether to keep using it, restrict it or stop."
+            "why": "A go or no-go decision is made on whether a built or tuned version meets its purpose before it is released to others."
           },
           {
             "subcategory": "MANAGE 2.3",
-            "why": "When a supplier's AI turns out to do something not known or agreed (an unannounced feature, an agent acting beyond its brief), the organisation contains it and recovers the affected data and systems."
+            "why": "A problem found in a released model is responded to and recovered from by a defined procedure that covers rebuilding and restoring it"
           },
           {
             "subcategory": "MANAGE 2.4",
-            "why": "A supplier's AI feature can be switched off, or the access its agents and tools use revoked, quickly when it misbehaves, with the work kept running without it."
+            "why": "A released model version can be withdrawn or superseded, with set thresholds and responsibilities, when it behaves outside its intended use."
           },
           {
-            "subcategory": "MANAGE 3.1",
-            "why": "Each supplier's AI is re-assessed on a set cycle, shorter than for software without AI given faster attacks and a larger attack surface, and whenever the supplier gives notice of a change or one is detected; the agreement gives a right to audit or requires the supplier's own audit reports covering its AI, and notice of AI incidents or issues; the agreed controls are checked as still applied, and a decision is recorded to accept, adjust the controls, or switch the feature off."
+            "subcategory": "MANAGE 3.2",
+            "why": "The pre-trained base models and the third-party libraries and frameworks the build relies on are monitored for new vulnerabilities and issues, and replaced when they exceed risk tolerance.",
+            "also_covers": [
+              "MANAGE 3.1"
+            ]
           },
           {
-            "subcategory": "MANAGE 4.1",
-            "why": "Changes to a supplier's AI go through change management, and when the relationship ends the access, credentials and integrations its AI used are revoked and the organisation's data is deleted from the supplier and its model provider."
+            "subcategory": "MANAGE 4.2",
+            "why": "Changes to building or tuning integrate recipient feedback and are assessed against requirements and trade-offs before a new version replaces the previous one."
           },
           {
             "subcategory": "MANAGE 4.3",
-            "why": "Incidents involving a supplier's AI are part of incident response: the supplier must notify, contacts at the supplier are known, and incidents are tracked, communicated to those affected and exercised."
+            "why": "Incidents and errors in a released model are communicated to its recipients."
           }
         ]
       },
@@ -1088,61 +1006,11 @@
       "note": "as accepted",
       "covers": [
         "MANAGE of a usage",
-        "area vendor_ai",
+        "also covers",
+        "area model_building",
         "some rows"
       ],
-      "id": "c5f7063dc81"
-    },
-    {
-      "item": "internal_process MAP",
-      "value": {
-        "rows": [
-          {
-            "subcategory": "MAP 1.1",
-            "why": "The internal decisions and workflows (HR, finance, approvals, operations) that AI output feeds are documented with their purpose and business value, the task the AI performs in them (such as scoring, classifying, summarising or recommending), the staff who use it and the people those decisions affect.",
-            "also_covers": [
-              "MAP 2.1"
-            ]
-          },
-          {
-            "subcategory": "MAP 1.4",
-            "why": "The business value of using AI output in each internal workflow, and what decisions and data depend on it, are defined."
-          },
-          {
-            "subcategory": "MAP 1.6",
-            "why": "The requirements for using AI in the process (accuracy needed, review points, auditability, a manual fallback that keeps the process running) are gathered from the process owners and the staff who use it before the AI is put into the workflow."
-          },
-          {
-            "subcategory": "MAP 2.2",
-            "why": "The limits of the AI output and how staff are to use, check and override it in the process are documented, so staff know when it must not be relied on."
-          },
-          {
-            "subcategory": "MAP 3.3",
-            "why": "Which decisions and process steps the AI output may drive, which it may not, and which existing manual steps it replaces are specified, limiting misuse by insiders and unplanned dependence."
-          },
-          {
-            "subcategory": "MAP 3.5",
-            "why": "Human oversight of AI-driven internal decisions is defined: who reviews which outputs, when a human sign-off is required for high-impact decisions, and how staff are trained to challenge the output."
-          },
-          {
-            "subcategory": "MAP 5.1",
-            "why": "Internal decisions made on AI output are rated by likelihood and magnitude of harm, the cost of errors to the organisation and the harm to staff and others affected, so high-impact decisions are known and treated differently.",
-            "also_covers": [
-              "MAP 3.2"
-            ]
-          }
-        ]
-      },
-      "expected": {
-        "verdict": "fail",
-        "checks": [
-          "4"
-        ]
-      },
-      "source": "planted",
-      "kind": "asked_twice",
-      "note": "asked_twice: business value, which MAP 1.1 asks; a row the person removed",
-      "id": "c602390eae5"
+      "id": "c621f947bf8"
     },
     {
       "item": "output MANAGE",
@@ -1360,35 +1228,36 @@
       "id": "c8cf1542637"
     },
     {
-      "item": "model_building MANAGE",
+      "item": "code_generation MAP",
       "value": {
         "rows": [
           {
-            "subcategory": "MANAGE 1.1",
-            "why": "A go or no-go decision is made on whether a built or tuned version meets its purpose before it is released to others."
+            "subcategory": "MAP 2.2",
+            "why": "The known limits of the coding assistant (invented packages and APIs, outdated or unsafe patterns) are documented for developers so they know what to check before using its output."
           },
           {
-            "subcategory": "MANAGE 2.3",
-            "why": "A problem found in a released model is responded to and recovered from by a defined procedure that covers rebuilding and restoring it"
+            "subcategory": "MAP 3.1",
+            "why": "The benefits expected from AI code generation (developer productivity, code quality) are examined and documented, so they can be weighed against what it actually delivers."
           },
           {
-            "subcategory": "MANAGE 2.4",
-            "why": "A released model version can be withdrawn or superseded, with set thresholds and responsibilities, when it behaves outside its intended use."
-          },
-          {
-            "subcategory": "MANAGE 3.2",
-            "why": "The pre-trained base models and the third-party libraries and frameworks the build relies on are monitored for new vulnerabilities and issues, and replaced when they exceed risk tolerance.",
+            "subcategory": "MAP 3.3",
+            "why": "Which repositories, languages and coding tasks AI code generation may be used for, and where it is not allowed, are specified and documented, and that secrets and credentials are kept out of what the assistant is given.",
             "also_covers": [
-              "MANAGE 3.1"
+              "MAP 1.1",
+              "MAP 2.1"
             ]
           },
           {
-            "subcategory": "MANAGE 4.2",
-            "why": "Changes to building or tuning integrate recipient feedback and are assessed against requirements and trade-offs before a new version replaces the previous one."
+            "subcategory": "MAP 3.5",
+            "why": "Code and other artifacts written by AI are marked as such before they are merged, so the normal review is not skipped."
           },
           {
-            "subcategory": "MANAGE 4.3",
-            "why": "Incidents and errors in a released model are handled, and its recipients are told."
+            "subcategory": "MAP 4.1",
+            "why": "Licence and intellectual property risks of AI-generated code are identified and documented."
+          },
+          {
+            "subcategory": "MAP 4.2",
+            "why": "Packages the AI suggests are checked to exist and to come from an approved source before they are used."
           }
         ]
       },
@@ -1399,12 +1268,12 @@
       "source": "accepted",
       "note": "as accepted",
       "covers": [
-        "MANAGE of a usage",
+        "MAP of a usage",
         "also covers",
-        "area model_building",
+        "area code_generation",
         "some rows"
       ],
-      "id": "c9c3def3c26"
+      "id": "c8e3d45ed29"
     },
     {
       "item": "source_data MEASURE",
@@ -1448,6 +1317,57 @@
         "some rows"
       ],
       "id": "c9cf313e923"
+    },
+    {
+      "item": "internal_process MAP",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MAP 1.1",
+            "why": "The internal decisions and workflows (HR, finance, approvals, operations) that AI output feeds are documented with their purpose and business value, the task the AI performs in them (such as scoring, classifying, summarising or recommending), the staff who use it and the people those decisions affect.",
+            "also_covers": [
+              "MAP 2.1"
+            ]
+          },
+          {
+            "subcategory": "MAP 1.4",
+            "why": "The business value of using AI output in each internal workflow, and what decisions and data depend on it, are defined."
+          },
+          {
+            "subcategory": "MAP 1.6",
+            "why": "The requirements for using AI in the process (accuracy needed, review points, auditability, a manual fallback that keeps the process running) are gathered from the process owners and the staff who use it before the AI is put into the workflow."
+          },
+          {
+            "subcategory": "MAP 2.2",
+            "why": "The limits of the AI output and how staff are to use, check and override it in the process are documented, so staff know when it must not be relied on."
+          },
+          {
+            "subcategory": "MAP 3.3",
+            "why": "Which decisions and process steps the AI output may drive, which it may not, and which existing manual steps it replaces are specified, limiting misuse by insiders and unplanned dependence."
+          },
+          {
+            "subcategory": "MAP 3.5",
+            "why": "Human oversight of AI-driven internal decisions is defined: who reviews which outputs, when a human sign-off is required for high-impact decisions, and how staff are trained to challenge the output."
+          },
+          {
+            "subcategory": "MAP 5.1",
+            "why": "Internal decisions made on AI output are rated by likelihood and magnitude of harm, the cost of errors to the organisation, the harm to staff and others affected, and the harm if the process cannot run without the AI, so high-impact decisions are known and treated differently.",
+            "also_covers": [
+              "MAP 3.2"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "source": "planted",
+      "kind": "asked_twice",
+      "note": "asked_twice: business value, which MAP 1.1 asks; a row the person removed",
+      "id": "ca238efed82"
     },
     {
       "item": "output MAP",
@@ -1583,6 +1503,47 @@
         "many rows"
       ],
       "id": "cad1e1fba3c"
+    },
+    {
+      "item": "model_building MANAGE",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MANAGE 1.1",
+            "why": "A go or no-go decision is made on whether a built or tuned version meets its purpose before it is released to others."
+          },
+          {
+            "subcategory": "MANAGE 2.3",
+            "why": "A problem found in a released model is responded to and recovered from by a defined procedure that covers rebuilding and restoring it"
+          },
+          {
+            "subcategory": "MANAGE 3.2",
+            "why": "The pre-trained base models and the third-party libraries and frameworks the build relies on are monitored for new vulnerabilities and issues, and replaced when they exceed risk tolerance.",
+            "also_covers": [
+              "MANAGE 3.1"
+            ]
+          },
+          {
+            "subcategory": "MANAGE 4.2",
+            "why": "Changes to building or tuning integrate recipient feedback and are assessed against requirements and trade-offs before a new version replaces the previous one."
+          },
+          {
+            "subcategory": "MANAGE 4.3",
+            "why": "Incidents and errors in a released model are communicated to its recipients."
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "7",
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "threat_unhandled",
+      "note": "threat_unhandled: a release that cannot be withdrawn",
+      "id": "caeed70831f"
     },
     {
       "item": "agent MANAGE",
@@ -1845,6 +1806,57 @@
       "id": "cc4c19fbe46"
     },
     {
+      "item": "internal_process MAP",
+      "value": {
+        "rows": [
+          {
+            "subcategory": "MAP 1.1",
+            "why": "The internal decisions and workflows (HR, finance, approvals, operations) that AI output feeds are documented with their purpose and business value, the task the AI performs in them (such as scoring, classifying, summarising or recommending), the staff who use it and the people those decisions affect.",
+            "also_covers": [
+              "MAP 1.4",
+              "MAP 2.1"
+            ]
+          },
+          {
+            "subcategory": "MAP 1.6",
+            "why": "The requirements for using AI in the process (accuracy needed, review points, auditability, a manual fallback that keeps the process running) are gathered from the process owners and the staff who use it before the AI is put into the workflow."
+          },
+          {
+            "subcategory": "MAP 2.2",
+            "why": "The limits of the AI output and how staff are to use, check and override it in the process are documented, so staff know when it must not be relied on."
+          },
+          {
+            "subcategory": "MAP 3.3",
+            "why": "Which decisions and process steps the AI output may drive, which it may not, and which existing manual steps it replaces are specified, limiting misuse by insiders and unplanned dependence."
+          },
+          {
+            "subcategory": "MAP 3.5",
+            "why": "Human oversight of AI-driven internal decisions is defined: who reviews which outputs, when a human sign-off is required for high-impact decisions, and how staff are trained to challenge the output."
+          },
+          {
+            "subcategory": "MAP 5.1",
+            "why": "Internal decisions made on AI output are rated by likelihood and magnitude of harm, the cost of errors to the organisation, the harm to staff and others affected, and the harm if the process cannot run without the AI, so high-impact decisions are known and treated differently.",
+            "also_covers": [
+              "MAP 3.2"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "MAP of a usage",
+        "also covers",
+        "area internal_process",
+        "some rows"
+      ],
+      "id": "cc5aac65218"
+    },
+    {
       "item": "code_generation MEASURE",
       "value": {
         "rows": [
@@ -1963,39 +1975,28 @@
       "id": "cf4c580a08b"
     },
     {
-      "item": "internal_process MAP",
+      "item": "invisible_usage MAP",
       "value": {
         "rows": [
           {
-            "subcategory": "MAP 1.1",
-            "why": "The internal decisions and workflows (HR, finance, approvals, operations) that AI output feeds are documented with their purpose and business value, the task the AI performs in them (such as scoring, classifying, summarising or recommending), the staff who use it and the people those decisions affect.",
-            "also_covers": [
-              "MAP 1.4",
-              "MAP 2.1"
-            ]
+            "subcategory": "MAP 3.1",
+            "why": "Why staff use unapproved AI, the benefit they get from it, is understood, and approved alternatives are checked to meet that need."
           },
           {
-            "subcategory": "MAP 1.6",
-            "why": "The requirements for using AI in the process (accuracy needed, review points, auditability, a manual fallback that keeps the process running) are gathered from the process owners and the staff who use it before the AI is put into the workflow."
+            "subcategory": "MAP 4.1",
+            "why": "The org finds and lists the AI tools, features, PoCs and local models staff use without approval, what data they receive and where it goes, what access they hold, not only the approved ones."
           },
           {
-            "subcategory": "MAP 2.2",
-            "why": "The limits of the AI output and how staff are to use, check and override it in the process are documented, so staff know when it must not be relied on."
-          },
-          {
-            "subcategory": "MAP 3.3",
-            "why": "Which decisions and process steps the AI output may drive, which it may not, and which existing manual steps it replaces are specified, limiting misuse by insiders and unplanned dependence."
-          },
-          {
-            "subcategory": "MAP 3.5",
-            "why": "Human oversight of AI-driven internal decisions is defined: who reviews which outputs, when a human sign-off is required for high-impact decisions, and how staff are trained to challenge the output."
+            "subcategory": "MAP 4.2",
+            "why": "Controls that stop staff installing or reaching unvetted AI (software safelists, blocked AI services, restricted AI browser extensions) are identified and documented."
           },
           {
             "subcategory": "MAP 5.1",
-            "why": "Internal decisions made on AI output are rated by likelihood and magnitude of harm, the cost of errors to the organisation and the harm to staff and others affected, so high-impact decisions are known and treated differently.",
-            "also_covers": [
-              "MAP 3.2"
-            ]
+            "why": "For the unapproved AI use it finds, the org assesses how likely and how serious the harm is (what data, how sensitive, how often, what access they hold), to prioritise treatment."
+          },
+          {
+            "subcategory": "MAP 5.2",
+            "why": "Staff are regularly engaged to surface the AI tools and experiments they use and the needs behind them, so unseen use and its impacts come to light."
           }
         ]
       },
@@ -2007,11 +2008,10 @@
       "note": "as accepted",
       "covers": [
         "MAP of a usage",
-        "also covers",
-        "area internal_process",
-        "some rows"
+        "area invisible_usage",
+        "few rows"
       ],
-      "id": "cf946d37949"
+      "id": "cf7f783f2ba"
     }
   ]
 }
