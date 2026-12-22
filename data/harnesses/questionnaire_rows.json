@@ -103,8 +103,19 @@
         "1",
         "7"
       ],
-      "words": 3,
-      "note": "bullet {i} cut to its first three words"
+      "note": "bullet {i} cut short after a word that needs more",
+      "after": [
+        "by",
+        "for",
+        "of",
+        "to",
+        "with",
+        "from",
+        "when",
+        "whether",
+        "that",
+        "which"
+      ]
     },
     "jargon": {
       "checks": [

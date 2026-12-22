@@ -388,10 +388,16 @@ def _swap_from(sid, spec, fn, p):
 
 
 def _truncate(sid, spec, fn, p):
-    i = _first(spec, lambda b: len(b["text"].split()) >= 8)
+    # cut right after a word that needs more ("set by", "used for"), so the bullet plainly breaks off; a script
+    # catches a line ending in and/or/the or a comma, so those are not used
+    def cut(text):
+        w = text.split()
+        return next((k + 1 for k in range(2, len(w) - 2) if w[k].lower() in p["after"]), None)
+    i = _first(spec, lambda b: cut(b["text"]) is not None)
     if i is None:
         return None
-    spec["bullets"][i]["text"] = " ".join(spec["bullets"][i]["text"].split()[:p["words"]])
+    text = spec["bullets"][i]["text"]
+    spec["bullets"][i]["text"] = " ".join(text.split()[:cut(text)])
     return p["note"].format(i=i + 1)
 
 

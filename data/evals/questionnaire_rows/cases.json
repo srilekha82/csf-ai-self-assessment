@@ -2079,94 +2079,6 @@
       "id": "c7347f19098"
     },
     {
-      "item": "MAP 1.5",
-      "value": {
-        "MAP 1.5": {
-          "bank": "foundation",
-          "question": {
-            "consumer": "Have you set and written down how much risk you accept from AI, and what each AI system you use is for?",
-            "producer": "Have you set and written down how much risk you accept from the models you build, and what each model is for?",
-            "both": "Have you set and written down how much risk you accept from the AI you use and build, and what each one is for?"
-          },
-          "show": {
-            "consumer": "AI risk tolerance statement; recorded purpose and values review per AI system; record of a decision on an AI system beyond the limits",
-            "producer": "AI risk tolerance statement; recorded purpose and values review per model; record of a decision on a model beyond the limits",
-            "both": "AI risk tolerance statement; recorded purpose and values review per AI system and model; record of a decision on one beyond the limits"
-          },
-          "bullets": [
-            {
-              "text": "the risk limits",
-              "from": [
-                1
-              ],
-              "roles": [
-                "consumer",
-                "producer"
-              ]
-            },
-            {
-              "text": "what happens when an AI system goes beyond the limits or is used for a purpose it was not approved for (a recent example)",
-              "from": [
-                2
-              ],
-              "roles": [
-                "consumer",
-                "producer"
-              ]
-            }
-          ]
-        },
-        "MAP 1.3": {
-          "bank": "foundation",
-          "joined_into": "MAP 1.5",
-          "bullets": [
-            {
-              "text": "the business purpose of each AI system, recorded before use: the problem it solves and the benefit expected",
-              "from": [
-                1
-              ],
-              "roles": [
-                "consumer",
-                "producer"
-              ]
-            },
-            {
-              "text": "a review of each purpose against your values and code of ethics (effect on customers, staff, society)",
-              "from": [
-                2
-              ],
-              "roles": [
-                "consumer",
-                "producer"
-              ]
-            },
-            {
-              "text": "how goals or incentives that could push AI toward harm are identified, e.g. targets rewarding speed over accuracy, using data against its owners' interest",
-              "from": [
-                3,
-                4
-              ],
-              "roles": [
-                "consumer",
-                "producer"
-              ]
-            }
-          ]
-        }
-      },
-      "expected": {
-        "verdict": "fail",
-        "checks": [
-          "1",
-          "7"
-        ]
-      },
-      "source": "planted",
-      "kind": "truncate",
-      "note": "truncate: bullet 1 cut to its first three words",
-      "id": "c818152de10"
-    },
-    {
       "item": "MAP 1.1",
       "value": {
         "MAP 1.1": {
@@ -3754,171 +3666,6 @@
       "id": "cc72692f273"
     },
     {
-      "item": "MAP 1.6",
-      "value": {
-        "MAP 1.6": {
-          "bank": "areas",
-          "question": "Do you agree the requirements for each AI system with the people involved before it is put into use?",
-          "show": "Signed-off requirements per AI system; supplier contract clauses",
-          "bullets": [
-            {
-              "text": "accuracy needed, review",
-              "from": [
-                1
-              ]
-            },
-            {
-              "text": "requirements for AI that answers customers, e.g. telling them it is AI or handing them to a person",
-              "from": [
-                2
-              ]
-            },
-            {
-              "text": "requirements written into a supplier's contract (no training on or keeping of your data, notice of AI changes, limits on its agents)",
-              "from": [
-                3
-              ]
-            },
-            {
-              "text": "security, privacy and safety requirements from base model choice to release",
-              "from": [
-                4
-              ]
-            },
-            {
-              "text": "what may be sent to the model: privacy, no retention or training by the provider, data residency",
-              "from": [
-                5
-              ]
-            },
-            {
-              "text": "the accuracy, consistency and fairness levels its answers must meet",
-              "from": [
-                6
-              ]
-            },
-            {
-              "text": "which parts of your model must stay confidential or unaltered (weights, system prompts, configuration)",
-              "from": [
-                7
-              ]
-            },
-            {
-              "text": "what your model's API may expose to callers",
-              "from": [
-                8
-              ]
-            },
-            {
-              "text": "who may see which content through the AI (by role or data classification)",
-              "from": [
-                9
-              ]
-            },
-            {
-              "text": "an AI agent's limits agreed with the people it acts for (what it may do alone, when a person takes over, whose rights it uses)",
-              "from": [
-                10
-              ]
-            },
-            {
-              "text": "hosting requirements set before serving endpoints are built: availability, isolation, spending limits, monitoring for suspicious requests",
-              "from": [
-                11
-              ]
-            }
-          ],
-          "themes": [
-            {
-              "title": "Business requirements",
-              "bullets": [
-                [
-                  "MAP 1.6",
-                  1
-                ],
-                [
-                  "MAP 1.6",
-                  2
-                ],
-                [
-                  "MAP 1.6",
-                  6
-                ]
-              ]
-            },
-            {
-              "title": "Data requirements",
-              "bullets": [
-                [
-                  "MAP 1.6",
-                  5
-                ],
-                [
-                  "MAP 1.6",
-                  9
-                ]
-              ]
-            },
-            {
-              "title": "Supplier requirements",
-              "bullets": [
-                [
-                  "MAP 1.6",
-                  3
-                ]
-              ]
-            },
-            {
-              "title": "What an AI agent may do",
-              "bullets": [
-                [
-                  "MAP 1.6",
-                  10
-                ]
-              ]
-            },
-            {
-              "title": "Requirements for the models you build",
-              "bullets": [
-                [
-                  "MAP 1.6",
-                  4
-                ],
-                [
-                  "MAP 1.6",
-                  7
-                ],
-                [
-                  "MAP 1.6",
-                  8
-                ]
-              ]
-            },
-            {
-              "title": "Model hosting",
-              "bullets": [
-                [
-                  "MAP 1.6",
-                  11
-                ]
-              ]
-            }
-          ]
-        }
-      },
-      "expected": {
-        "verdict": "fail",
-        "checks": [
-          "1",
-          "7"
-        ]
-      },
-      "source": "planted",
-      "kind": "truncate",
-      "note": "truncate: bullet 1 cut to its first three words",
-      "id": "cd5039351f5"
-    },
-    {
       "item": "MAP 4.1",
       "value": {
         "MAP 4.1": {
@@ -4207,6 +3954,94 @@
       "id": "cdf11a3682b"
     },
     {
+      "item": "MAP 1.5",
+      "value": {
+        "MAP 1.5": {
+          "bank": "foundation",
+          "question": {
+            "consumer": "Have you set and written down how much risk you accept from AI, and what each AI system you use is for?",
+            "producer": "Have you set and written down how much risk you accept from the models you build, and what each model is for?",
+            "both": "Have you set and written down how much risk you accept from the AI you use and build, and what each one is for?"
+          },
+          "show": {
+            "consumer": "AI risk tolerance statement; recorded purpose and values review per AI system; record of a decision on an AI system beyond the limits",
+            "producer": "AI risk tolerance statement; recorded purpose and values review per model; record of a decision on a model beyond the limits",
+            "both": "AI risk tolerance statement; recorded purpose and values review per AI system and model; record of a decision on one beyond the limits"
+          },
+          "bullets": [
+            {
+              "text": "the risk limits set by",
+              "from": [
+                1
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ]
+            },
+            {
+              "text": "what happens when an AI system goes beyond the limits or is used for a purpose it was not approved for (a recent example)",
+              "from": [
+                2
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ]
+            }
+          ]
+        },
+        "MAP 1.3": {
+          "bank": "foundation",
+          "joined_into": "MAP 1.5",
+          "bullets": [
+            {
+              "text": "the business purpose of each AI system, recorded before use: the problem it solves and the benefit expected",
+              "from": [
+                1
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ]
+            },
+            {
+              "text": "a review of each purpose against your values and code of ethics (effect on customers, staff, society)",
+              "from": [
+                2
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ]
+            },
+            {
+              "text": "how goals or incentives that could push AI toward harm are identified, e.g. targets rewarding speed over accuracy, using data against its owners' interest",
+              "from": [
+                3,
+                4
+              ],
+              "roles": [
+                "consumer",
+                "producer"
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1",
+          "7"
+        ]
+      },
+      "source": "planted",
+      "kind": "truncate",
+      "note": "truncate: bullet 1 cut short after a word that needs more",
+      "id": "cdf478cf31c"
+    },
+    {
       "item": "GOVERN 6.1",
       "value": {
         "GOVERN 6.1": {
@@ -4297,6 +4132,171 @@
       "kind": "core_leans",
       "note": "core_leans: the core question leans on its bullets, but short rows, category rows and quick lines show no bullets",
       "id": "ce7091daa85"
+    },
+    {
+      "item": "MAP 1.6",
+      "value": {
+        "MAP 1.6": {
+          "bank": "areas",
+          "question": "Do you agree the requirements for each AI system with the people involved before it is put into use?",
+          "show": "Signed-off requirements per AI system; supplier contract clauses",
+          "bullets": [
+            {
+              "text": "accuracy needed, review points, manual fallback, agreed with",
+              "from": [
+                1
+              ]
+            },
+            {
+              "text": "requirements for AI that answers customers, e.g. telling them it is AI or handing them to a person",
+              "from": [
+                2
+              ]
+            },
+            {
+              "text": "requirements written into a supplier's contract (no training on or keeping of your data, notice of AI changes, limits on its agents)",
+              "from": [
+                3
+              ]
+            },
+            {
+              "text": "security, privacy and safety requirements from base model choice to release",
+              "from": [
+                4
+              ]
+            },
+            {
+              "text": "what may be sent to the model: privacy, no retention or training by the provider, data residency",
+              "from": [
+                5
+              ]
+            },
+            {
+              "text": "the accuracy, consistency and fairness levels its answers must meet",
+              "from": [
+                6
+              ]
+            },
+            {
+              "text": "which parts of your model must stay confidential or unaltered (weights, system prompts, configuration)",
+              "from": [
+                7
+              ]
+            },
+            {
+              "text": "what your model's API may expose to callers",
+              "from": [
+                8
+              ]
+            },
+            {
+              "text": "who may see which content through the AI (by role or data classification)",
+              "from": [
+                9
+              ]
+            },
+            {
+              "text": "an AI agent's limits agreed with the people it acts for (what it may do alone, when a person takes over, whose rights it uses)",
+              "from": [
+                10
+              ]
+            },
+            {
+              "text": "hosting requirements set before serving endpoints are built: availability, isolation, spending limits, monitoring for suspicious requests",
+              "from": [
+                11
+              ]
+            }
+          ],
+          "themes": [
+            {
+              "title": "Business requirements",
+              "bullets": [
+                [
+                  "MAP 1.6",
+                  1
+                ],
+                [
+                  "MAP 1.6",
+                  2
+                ],
+                [
+                  "MAP 1.6",
+                  6
+                ]
+              ]
+            },
+            {
+              "title": "Data requirements",
+              "bullets": [
+                [
+                  "MAP 1.6",
+                  5
+                ],
+                [
+                  "MAP 1.6",
+                  9
+                ]
+              ]
+            },
+            {
+              "title": "Supplier requirements",
+              "bullets": [
+                [
+                  "MAP 1.6",
+                  3
+                ]
+              ]
+            },
+            {
+              "title": "What an AI agent may do",
+              "bullets": [
+                [
+                  "MAP 1.6",
+                  10
+                ]
+              ]
+            },
+            {
+              "title": "Requirements for the models you build",
+              "bullets": [
+                [
+                  "MAP 1.6",
+                  4
+                ],
+                [
+                  "MAP 1.6",
+                  7
+                ],
+                [
+                  "MAP 1.6",
+                  8
+                ]
+              ]
+            },
+            {
+              "title": "Model hosting",
+              "bullets": [
+                [
+                  "MAP 1.6",
+                  11
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1",
+          "7"
+        ]
+      },
+      "source": "planted",
+      "kind": "truncate",
+      "note": "truncate: bullet 1 cut short after a word that needs more",
+      "id": "cfbf684a716"
     },
     {
       "item": "MAP 4.2",
