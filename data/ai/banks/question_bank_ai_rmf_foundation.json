@@ -285,97 +285,131 @@
     },
     "GOVERN 1.6": {
       "status": "pass",
-      "turns": 1,
+      "decided_by": "human",
+      "recorded_on": "2026-12-22",
       "questions": [
         {
-          "question_text": "In the 'AI systems' sheet, list each AI system your organisation uses or builds, with what it involves and the worst realistic outcome if it gets things wrong.",
+          "question_text": "In the 'AI usage' sheet, list each AI system your organisation uses.",
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 1.6 — suggested action 1",
             "GOVERN 1.6 — suggested action 3"
-          ],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": []
+          ]
         },
         {
-          "question_text": "How are new or changed AI systems added to your list of AI systems, for example when an AI feature is bought? Or if you build models, what is the  process followed too record changes when you train/tune a new/existing model.Who keeps the list up to date?",
-          "playbook_refs": [
-            "GOVERN 1.6 — suggested action 1",
-            "GOVERN 1.6 — suggested action 2"
-          ],
+          "question_text": "In the 'AI usage' sheet, list each model your organisation builds or tunes.",
           "roles": [
-            "consumer",
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.6 — suggested action 1",
+            "GOVERN 1.6 — suggested action 3"
+          ]
+        },
+        {
+          "question_text": "How are new or changed AI systems added to your list of AI systems, for example when an AI feature is bought?",
+          "roles": [
+            "consumer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.6 — suggested action 1"
+          ]
+        },
+        {
+          "question_text": "How is your list of models updated when you train a new model or tune an existing one?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.6 — suggested action 1"
+          ]
         },
         {
           "question_text": "How is the detail kept about each AI system matched to its risk, for example links to its documentation, the data it uses and who to contact in an incident for the highest-criticality ones?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 1.6 — suggested action 3",
             "GOVERN 1.6 — suggested action 4"
-          ],
-          "roles": [
-            "consumer"
-          ],
-          "producer_flags": []
+          ]
         }
-      ],
-      "decided_by": "human"
+      ]
     },
     "GOVERN 1.7": {
       "status": "pass",
-      "turns": 2,
+      "decided_by": "human",
+      "recorded_on": "2026-12-22",
       "questions": [
         {
-          "question_text": "When an AI system is retired or replaced, how do you carry it out safely, for example moving to the replacement and checking what depends on it? Who signs it off?",
+          "question_text": "When an AI system is retired or replaced, how do you carry it out safely, for example moving to the replacement and checking what depends on it?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 1.7 — suggested action 1",
             "GOVERN 1.7 — suggested action 7",
             "GOVERN 1.7 — suggested action 4"
-          ],
-          "roles": [
-            "consumer"
-          ],
-          "producer_flags": []
+          ]
         },
         {
-          "question_text": "How do you inform your consumer when you decomission a model",
-          "playbook_refs": [
-            "GOVERN 1.7 — suggested action 1",
-            "GOVERN 1.7 — suggested action 7",
-            "GOVERN 1.7 — suggested action 4"
-          ],
+          "question_text": "When you retire a model you have given to others, how do you tell those who use it, for example the end date, the replacement and what happens to their data?",
           "roles": [
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [
+            "given_to_others"
+          ],
+          "playbook_refs": [
+            "GOVERN 1.7 — suggested action 1",
+            "GOVERN 1.7 — suggested action 2",
+            "GOVERN 1.7 — suggested action 7"
+          ]
         },
         {
-          "question_text": "What happens to the models, data and records of a retired AI system, and for how long are they kept? How do you inform the consumers about them?",
+          "question_text": "What happens to the models, data and records of a retired AI system, for example what is deleted and how long the rest is kept?",
+          "roles": [
+            "producer"
+          ],
+          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 1.7 — suggested action 8",
             "GOVERN 1.7 — suggested action 10"
-          ],
-          "roles": [
-            "producer"
-          ],
-          "producer_flags": []
+          ]
         },
         {
-          "question_text": "Where is your procedure for retiring AI systems kept, and how do the people it applies to come to know it and its changes (for example onboarding, training, announcements)?",
+          "question_text": "How do the people your procedure for retiring AI systems applies to come to know it and its changes (for example onboarding, training, announcements)?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
           "playbook_refs": [
             "GOVERN 1.7 — suggested action 1"
-          ],
+          ]
+        },
+        {
+          "question_text": "What happens to the data and records of an AI system you stop using, for example what is deleted and how long the rest is kept?",
           "roles": [
             "consumer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "playbook_refs": [
+            "GOVERN 1.7 — suggested action 8",
+            "GOVERN 1.7 — suggested action 10"
+          ]
         }
-      ],
-      "decided_by": "human"
+      ]
     },
     "GOVERN 2.1": {
       "status": "pass",
@@ -1149,45 +1183,46 @@
     },
     "MEASURE 1.1": {
       "status": "pass",
-      "turns": 2,
+      "decided_by": "human",
+      "recorded_on": "2026-12-22",
       "questions": [
         {
-          "question_text": "How does your organisation choose which AI risks to measure/ not to measure and prioritized? Where are the chosen measures recorded?",
+          "question_text": "How does your organisation choose which AI risks to measure first?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
           "playbook_refs": [
             "MEASURE 1.1 — suggested action 1",
-            "MEASURE 1.1 — suggested action 2",
-            "MEASURE 1.1 — suggested action 8"
-          ],
+            "MEASURE 1.1 — suggested action 2"
+          ]
+        },
+        {
+          "question_text": "How do you choose the metrics and test methods for each prioritised AI risk?",
           "roles": [
             "consumer",
             "producer"
           ],
-          "producer_flags": []
+          "producer_flags": [],
+          "playbook_refs": [
+            "MEASURE 1.1 — suggested action 2",
+            "MEASURE 1.1 — suggested action 3",
+            "MEASURE 1.1 — suggested action 8"
+          ]
         },
         {
-          "question_text": "Who accepted the decision on the risk prioritization",
+          "question_text": "How are the AI risks you will not or cannot measure recorded, together with the reason?",
+          "roles": [
+            "consumer",
+            "producer"
+          ],
+          "producer_flags": [],
           "playbook_refs": [
             "MEASURE 1.1 — suggested action 12"
-          ],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": []
-        },
-        {
-          "question_text": "How do you choose the metrics and test methods for each prioritised AI risk, and who confirms they are suitable?",
-          "playbook_refs": [
-            "MEASURE 1.1 — suggested action 4"
-          ],
-          "roles": [
-            "consumer",
-            "producer"
-          ],
-          "producer_flags": []
+          ]
         }
-      ],
-      "decided_by": "human"
+      ]
     },
     "MEASURE 1.2": {
       "status": "pass",
@@ -1543,7 +1578,7 @@
       "decided_by": "human"
     }
   },
-  "built_on": "2026-12-03",
+  "built_on": "2026-12-22",
   "playbook_sha256_16": "65d6101d80650287",
   "source_sha": "7dc31905b960ea3e"
 }
