@@ -245,6 +245,7 @@ class PriorityData(unittest.TestCase):
                 value = {**{k: v for k, v in prof.items() if k != "decided_by"},
                          "exceptions": {s: e for s, e in doc["exceptions"].items() if P.category_of(s) == cat}}
                 self.assertEqual(F.profile_problems(cat, value, out[fw][cat]["subcategories"]), [], cat)
+                self.assertEqual(F.text_problems(cat, value), [], cat)
 
     def clause_ok(self, clause: dict, where: str):
         if "all" in clause or "any" in clause:
@@ -264,6 +265,7 @@ class PriorityData(unittest.TestCase):
             self.assertEqual(clause, {"usage_rows": "none"}, where)
 
     def test_every_exposure_rule_has_a_condition_and_reasons_on_real_protections(self):
+        import profiles_harness as F
         core = set(self.core["csf"]) | set(self.core["ai_rmf"])
         entries = {**self.exposure["ai_usages"], **self.exposure["other_conditions"]}
         self.assertIn(self.rules["governance"]["condition"], entries)
@@ -273,6 +275,7 @@ class PriorityData(unittest.TestCase):
             for eff in e["effects"]:
                 self.assertTrue(eff["protections"] and set(eff["protections"]) <= core, key)
                 self.assertTrue(eff.get("reason", "").strip(), key)   # it only raises or explains: always says why
+                self.assertIsNone(F.CODES.search(eff["reason"]), key)   # a client reads it: no framework codes
                 for fact, value in eff.get("change", {}).items():
                     self.assertIn(fact, {"directness", "harm", "reach", "worst_case"}, key)
                     if fact == "harm":

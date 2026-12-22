@@ -10,7 +10,7 @@
       ]},
       "effects": [
         {"protections": ["DE.CM-01", "DE.CM-03", "DE.CM-06", "DE.CM-09"], "change": {"reach": "irreversible"},
-          "reason": "Data pasted into unapproved AI services or apps leaves unseen and cannot be recalled; nobody watches those services (DE.CM-06) or the AI apps and extensions installed on devices (DE.CM-09)"},
+          "reason": "Data pasted into unapproved AI services or apps leaves unseen and cannot be recalled; nobody watches those services or the AI apps and extensions installed on devices"},
         {"protections": ["ID.AM-02", "ID.AM-03", "PR.AT-01", "GOVERN 1.6"],
           "reason": "Unapproved AI tools are services nobody listed, used by staff nobody trained for them"}
       ]

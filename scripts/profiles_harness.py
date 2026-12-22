@@ -389,6 +389,8 @@ def eval_cases() -> list[dict]:
         first = n * len(others) // len(PLANT)   # each kind starts at its own place: every function gets some
         made = []
         for item in others[first:] + others[:first]:
+            if item in p.get("skip", []):   # the rules file's worked examples give its answer away
+                continue
             value = copy.deepcopy(gold[item])
             note = MAKE[kind](value, batch["items"][item]["subcategories"], p)
             if note is not None and not validate(batch, {item: value}):

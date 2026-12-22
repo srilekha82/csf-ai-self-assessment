@@ -7,7 +7,7 @@ Covers: `scripts/harness.py`, `scripts/rows_harness.py`, `scripts/profiles_harne
 For the maintainer: the one process every agent harness follows, and the eval sets that measure the agents. A
 **harness** is an agent that drafts an item (a row, a question, a profile), a second agent that checks it, and a
 person who decides what still fails. Today the questionnaire rows and the category profiles run on it (the profiles'
-eval set is still to be built); the exposure rules join next, then the mapping, the AI and External AI questions and
+full eval is still to be run); the exposure rules join next, then the mapping, the AI and External AI questions and
 the dependency tree are moved onto it, one at a time.
 
 ## When a harness is needed

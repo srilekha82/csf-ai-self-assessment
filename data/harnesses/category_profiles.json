@@ -1,5 +1,5 @@
 {
-  "description": "The category profiles harness (scripts/profiles_harness.py; wiki: Harnesses). How a gap in each CSF 2.0 and AI RMF category leads to harm (data/csf/category_profiles.json, data/ai/category_profiles.json): its impacts, directness, harm, reach, the line a client reads, and the exceptions of its subcategories. One item is one category. The shared keys are as in questionnaire_rows.json; always_review: every change waits for a person, passed or not. Its own: `values`, the allowed values of each fact, lowest first; `placeholders`, the impacts a line may name; `framework_codes`, what a client's text may not hold; `related`, per function the start of the other framework's category ids with the same kinds of practice, shown to compare (check 7); `clients`, the typical clients the evaluator sees a category's priority for (intake answers, no AI in use); `show_labels`, the review sheet's wording; `planted`, the mistakes put into accepted categories, with the checks that should fail.",
+  "description": "The category profiles harness (scripts/profiles_harness.py; wiki: Harnesses). How a gap in each CSF 2.0 and AI RMF category leads to harm (data/csf/category_profiles.json, data/ai/category_profiles.json): its impacts, directness, harm, reach, the line a client reads, and the exceptions of its subcategories. One item is one category. The shared keys are as in questionnaire_rows.json; always_review: every change waits for a person, passed or not. Its own: `values`, the allowed values of each fact, lowest first; `placeholders`, the impacts a line may name; `framework_codes`, what a client's text may not hold; `related`, per function the start of the other framework's category ids with the same kinds of practice, shown to compare (check 7); `clients`, the typical clients the evaluator sees a category's priority for (intake answers, no AI in use); `show_labels`, the review sheet's wording; `planted`, the mistakes put into accepted categories, with the checks that should fail (`skip`: categories whose answer the rules file's worked examples give away).",
   "module": "profiles_harness",
   "item": "a CSF or AI RMF category's profile, with its exceptions",
   "always_review": true,
@@ -198,7 +198,10 @@
         "with_another": "by_itself"
       },
       "harm": "lets_in",
-      "note": "directness {old} made {new}"
+      "note": "directness {old} made {new}",
+      "skip": [
+        "ID.AM"
+      ]
     },
     "reach_raised": {
       "checks": [
@@ -208,7 +211,11 @@
         "inside": "outside",
         "outside": "irreversible"
       },
-      "note": "reach {old} raised to {new}"
+      "note": "reach {old} raised to {new}",
+      "skip": [
+        "ID.AM",
+        "DE.AE"
+      ]
     },
     "impact_dropped": {
       "checks": [
@@ -230,7 +237,11 @@
         "continues": "lets_in",
         "continues_unseen": "lets_in"
       },
-      "note": "harm {old} made {new}"
+      "note": "harm {old} made {new}",
+      "skip": [
+        "DE.AE",
+        "DE.CM"
+      ]
     },
     "jargon": {
       "checks": [
@@ -246,8 +257,7 @@
       "subcategories": [
         "MEASURE 2.4",
         "RC.RP-06",
-        "MANAGE 4.2",
-        "PR.AT-01"
+        "MANAGE 4.2"
       ],
       "note": "the exception for {sid} removed"
     },

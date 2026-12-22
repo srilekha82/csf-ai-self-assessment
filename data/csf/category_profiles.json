@@ -54,7 +54,7 @@
     "PR.DS-11": {"add_impacts": ["operations"],
       "reason": "Without backups, systems cannot be brought back either"},
     "PR.PS-04": {"reach": "inside",
-      "reason": "Logs are the organisation's own records for watching; DE.CM is the watching"},
+      "reason": "Logs are the organisation's own records; it is watching them, a separate control, that stops harm going on unseen"},
     "PR.IR-01": {"add_impacts": ["data"],
       "reason": "Getting into the network is the main route to data"},
     "PR.IR-03": {"reach": "outside",
