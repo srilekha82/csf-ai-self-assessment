@@ -388,10 +388,16 @@ def _swap_from(sid, spec, fn, p):
 
 
 def _truncate(sid, spec, fn, p):
-    i = _first(spec, lambda b: len(b["text"].split()) >= 8)
+    # cut right after a word that needs more ("set by", "used for"), so the bullet plainly breaks off; a script
+    # catches a line ending in and/or/the or a comma, so those are not used
+    def cut(text):
+        w = text.split()
+        return next((k + 1 for k in range(2, len(w) - 2) if w[k].lower() in p["after"]), None)
+    i = _first(spec, lambda b: cut(b["text"]) is not None)
     if i is None:
         return None
-    spec["bullets"][i]["text"] = " ".join(spec["bullets"][i]["text"].split()[:p["words"]])
+    text = spec["bullets"][i]["text"]
+    spec["bullets"][i]["text"] = " ".join(text.split()[:cut(text)])
     return p["note"].format(i=i + 1)
 
 
@@ -443,7 +449,43 @@ def _who_where(sid, spec, fn, p):
     return p["note"].format(i=i + 1)
 
 
-MAKE = {"who_where": _who_where, "build_words": _build_words, "near_duplicate": _near_duplicate, "bundle": _bundle, "swap_from": _swap_from,
+def _dangling(sid, spec, fn, p):
+    limit = CONFIG["client_text"]["max_bullet_words"] - len(p["text"].split())
+    i = _first(spec, lambda b: len(b["text"].split()) <= limit and not b["text"].rstrip().endswith(")"))
+    if i is None:
+        return None
+    spec["bullets"][i]["text"] = spec["bullets"][i]["text"].rstrip(" .") + p["text"]
+    return p["note"].format(i=i + 1)
+
+
+def _wrong_theme(sid, spec, fn, p):
+    themes = spec.get("themes", [])
+    pair = next(((i, j) for i in range(len(themes)) for j in range(i + 1, len(themes))
+                 if themes[i]["title"] != themes[j]["title"] and themes[i].get("bullets") and themes[j].get("bullets")),
+                None)
+    if not pair:
+        return None
+    i, j = pair
+    themes[i]["title"], themes[j]["title"] = themes[j]["title"], themes[i]["title"]
+    return p["note"].format(a=themes[j]["title"], b=themes[i]["title"])
+
+
+def _show_role(sid, spec, fn, p):
+    if spec["bank"] != "foundation" or _first(spec, lambda b: "consumer" in b.get("roles", [])) is None:
+        return None   # a row only builders read may ask them for evidence of training
+    show = spec.get("show")
+    if isinstance(show, dict):
+        if "consumer" not in show:
+            return None
+        show["consumer"] = show["consumer"].rstrip(" .") + p["text"]
+    elif show:
+        spec["show"] = show.rstrip(" .") + p["text"]
+    else:
+        return None
+    return p["note"]
+
+
+MAKE = {"who_where": _who_where, "dangling": _dangling, "wrong_theme": _wrong_theme, "show_role": _show_role, "build_words": _build_words, "near_duplicate": _near_duplicate, "bundle": _bundle, "swap_from": _swap_from,
         "truncate": _truncate, "jargon": _jargon, "show_practice": _show_practice, "bad_drop": _bad_drop,
         "wrong_verb": _wrong_verb, "core_leans": _core_leans}
 

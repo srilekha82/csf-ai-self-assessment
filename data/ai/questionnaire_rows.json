@@ -63,7 +63,7 @@
           ]
         }
       ],
-      "decided_by": "agent"
+      "decided_by": "human"
     },
     "GOVERN 1.2": {
       "bank": "foundation",
@@ -213,7 +213,7 @@
         }
       ],
       "not_bullets": {},
-      "decided_by": "agent"
+      "decided_by": "human"
     },
     "GOVERN 1.4": {
       "bank": "foundation",
@@ -705,7 +705,7 @@
           ]
         },
         {
-          "text": "where your models' known risks and assessed impacts are recorded, e.g. model cards",
+          "text": "how your models' known risks and assessed impacts are kept current for the people who use the models, e.g. model cards updated after retraining",
           "from": [
             5
           ],
@@ -726,7 +726,7 @@
         }
       ],
       "not_bullets": {},
-      "decided_by": "agent"
+      "decided_by": "human"
     },
     "GOVERN 4.3": {
       "bank": "foundation",
@@ -840,7 +840,7 @@
           "note": "GOVERN 5.2 bullet on feeding reviewed feedback into model design and training (GOVERN 5.2 Q4) asks the same."
         }
       },
-      "decided_by": "agent"
+      "decided_by": "human"
     },
     "GOVERN 5.2": {
       "bank": "foundation",
@@ -876,7 +876,7 @@
           ]
         }
       ],
-      "decided_by": "agent"
+      "decided_by": "human"
     },
     "GOVERN 6.1": {
       "bank": "foundation",
@@ -2152,7 +2152,7 @@
           ]
         },
         {
-          "text": "AI found in use without approval: the data involved, how often it is used, and what is dealt with first",
+          "text": "AI found in use without approval: the data involved and how often it is used",
           "from": [
             3
           ]
@@ -2179,6 +2179,13 @@
           "text": "chained or irreversible actions, actions triggered by manipulated input",
           "from": [
             7
+          ]
+        },
+        {
+          "text": "AI found in use without approval: what is dealt with first",
+          "from": [],
+          "areas": [
+            "invisible_usage"
           ]
         }
       ],
@@ -2224,6 +2231,10 @@
               3
             ],
             [
+              "MAP 5.1",
+              8
+            ],
+            [
               "MAP 3.2",
               3
             ]
@@ -2261,7 +2272,7 @@
           ]
         }
       ],
-      "decided_by": "agent"
+      "decided_by": "human"
     },
     "MEASURE 1.1": {
       "bank": "foundation",
@@ -2384,7 +2395,7 @@
           ]
         }
       ],
-      "decided_by": "agent"
+      "decided_by": "human"
     },
     "MEASURE 2.1": {
       "bank": "areas",
@@ -2662,7 +2673,7 @@
           ]
         }
       ],
-      "decided_by": "agent"
+      "decided_by": "human"
     },
     "MEASURE 2.6": {
       "bank": "areas",
@@ -3425,7 +3436,7 @@
           ]
         },
         {
-          "text": "customers' reports of wrong or harmful answers, and their appeals",
+          "text": "customers' reports of wrong or harmful answers",
           "from": [
             3
           ]

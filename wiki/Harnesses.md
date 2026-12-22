@@ -111,7 +111,7 @@ content only (rows, questions, profiles), never client data; a data check refuse
 | Source | What | Expected |
 |---|---|---|
 | accepted | an item as accepted, chosen so that between them they are every kind of item (the module's `covers`) | pass |
-| planted | an accepted item with one mistake put in (`planted` in its file: words about building AI for users, a bullet asked again in other words, two asks bundled in one bullet, a bullet that also asks who owns it and where it is recorded, bullets naming each other's bank questions, a bullet cut short, a made-up term, a Show line that is a practice, a bank question dropped for no reason, another function's verb, a core question that leans on its bullets) | fail, on the named checks |
+| planted | an accepted item with one mistake put in (`planted` in its file: words about building AI for users, a bullet asked again in other words, two asks bundled in one bullet, a bullet that also asks who owns it and where it is recorded, bullets naming each other's bank questions, a bullet cut short after a word that needs more ("set by"), a made-up term, a Show line that is a practice, a Show line a user reads asking for evidence of training models, a word ("them") that points to nothing, theme titles swapped so neither fits its bullets, a bank question dropped for no reason, another function's verb, a core question that leans on its bullets) | fail, on the named checks |
 | human | your decision in the review sheet | pass, or fail for redraft and keep_old |
 
 **The gold is what a person decided.** Every stored item says who decided it (`decided_by`: human, or agent when it
