@@ -10,13 +10,13 @@
       "matters_more": "AI can take your content for training or answers, which older terms may not cover.",
       "decided_by": "human",
       "status": "pass",
-      "turns": 1,
+      "recorded_on": "2026-12-23",
       "questions": [
         {
           "question_text": "How do your terms of use, contracts and licences set out what outside AI may do with your content and services, for example training on your content, using it in AI answers, scraping your site, or agents calling your services and APIs on behalf of users? How often are they reviewed against your legal position?"
         },
         {
-          "question_text": "How do you enforce and monitor what your terms allow outside AI to do with your content and services, for example rules for AI crawlers, API terms and usage limits, spotting misuse, or legal follow-up? Who owns this?"
+          "question_text": "How do you enforce what your terms allow outside AI to do with your content and services, for example rules for AI crawlers, API terms and usage limits, spotting misuse, or legal follow-up?"
         }
       ]
     },
@@ -28,13 +28,13 @@
       "matters_more": "Customers increasingly reach you through AI platforms you do not control.",
       "decided_by": "human",
       "status": "pass",
-      "turns": 2,
+      "recorded_on": "2026-12-23",
       "questions": [
         {
-          "question_text": "How do you check that AI assistants and answer services describe your business and services correctly to customers, for example by asking them about you and reviewing how they read your site and documentation? Who does this?"
+          "question_text": "How do you keep your site and documentation structured so that AI assistants and answer services read them correctly and describe your business and services accurately to customers, for example clear, up-to-date service pages, corrected after asking the assistants about you? How often?"
         },
         {
-          "question_text": "How do you plan to keep serving customers if a change at an AI platform you have no say over suddenly stops it sending customers to you, for example other ways for customers to reach you? Who owns that plan?"
+          "question_text": "How do you plan to keep serving customers if a change at an AI platform you have no say over suddenly stops it sending customers to you, for example other ways for customers to reach you?"
         }
       ]
     },
@@ -48,10 +48,10 @@
       "matters_more": "Limits set before AI do not say how much AI fraud or platform dependence you accept.",
       "decided_by": "human",
       "status": "pass",
-      "turns": 2,
+      "recorded_on": "2026-12-23",
       "questions": [
         {
-          "question_text": "When a risk from AI outside the organisation comes up, for example AI-enabled fraud and impersonation or dependence on AI platforms between you and your customers, how do you decide whether it is within the level of risk you accept? Who makes that call?"
+          "question_text": "How do you state in your risk appetite and tolerance statements how much risk from AI outside the organisation you accept, for example from AI-enabled fraud and impersonation, content taken by AI, or dependence on AI platforms between you and your customers? How often is this reviewed?"
         }
       ]
     },
@@ -63,10 +63,11 @@
       ],
       "matters_more": "Outside agents can abuse your services, so someone must be able to block them quickly.",
       "status": "pass",
-      "turns": 1,
+      "decided_by": "human",
+      "recorded_on": "2026-12-23",
       "questions": [
         {
-          "question_text": "Who has the authority to block or disable outside access quickly when automated callers, for example other people's AI agents calling your services, abuse it, and how is that authority made known to the people who must act on it?"
+          "question_text": "How do you give people the authority to block or disable outside access quickly when automated callers, such as other people's AI agents calling your services, abuse it, for example by agreeing it in advance and telling those who must act?"
         }
       ]
     },
@@ -78,10 +79,11 @@
       ],
       "matters_more": "Bots and AI agents can now reach more of your systems, through APIs and MCP servers.",
       "status": "pass",
-      "turns": 1,
+      "decided_by": "human",
+      "recorded_on": "2026-12-23",
       "questions": [
         {
-          "question_text": "How does your inventory of software, services and systems record which of them outside callers, including bots and AI agents, can reach and through what interface, for example an API or an MCP server in front of cloud resources? Who keeps that part of the inventory current?"
+          "question_text": "How does your inventory of software, services and systems record which of them outside callers, including bots and AI agents, can reach and through what interface, for example an API or an MCP server in front of cloud resources? How often is this updated?"
         }
       ]
     },
@@ -112,10 +114,10 @@
       "matters_more": "AI makes rare attacks cheap and frequent, so older ratings are too low.",
       "decided_by": "human",
       "status": "pass",
-      "turns": 2,
+      "recorded_on": "2026-12-23",
       "questions": [
         {
-          "question_text": "How have you re-rated the likelihood and impact of threats, and the priorities set from those ratings, now that outside AI makes some attacks cheap and frequent, for example personalised phishing, deepfake calls, automated probing, or a change at an AI platform cutting off your customers at once? Where are the new ratings recorded, for example a risk register or knowledge base?"
+          "question_text": "How do you keep your ratings of the likelihood and impact of threats up to date as outside AI makes some of them more likely or more damaging, for example personalised phishing, deepfake calls, automated probing, or a change at an AI platform cutting off your customers at once? How often are they updated?"
         }
       ]
     },
@@ -128,10 +130,10 @@
       "matters_more": "A face, voice or document can be faked well enough to pass a check.",
       "decided_by": "human",
       "status": "pass",
-      "turns": 1,
+      "recorded_on": "2026-12-23",
       "questions": [
         {
-          "question_text": "When you confirm who someone is by seeing or hearing them, for example at customer onboarding, a help-desk password reset or a supplier asking to change bank details, how do you check that the face, voice or document is not an AI-made fake? Who decides which of these requests need that extra check?"
+          "question_text": "How do you confirm who someone is without relying only on seeing or hearing them, now that AI can fake a face, voice or document, for example by calling back a number already on file or using a deepfake check when someone asks for a password reset or a change of bank details?"
         }
       ]
     },
@@ -194,17 +196,15 @@
       ],
       "matters_more": "The cause may be hidden instructions an agent read, not a stolen password.",
       "status": "pass",
-      "turns": 1,
+      "decided_by": "human",
+      "recorded_on": "2026-12-23",
       "questions": [
         {
-          "question_text": "When an outside AI agent has caused harm, how do you trace its actions back to the content that steered it, for example an email, document or web page with hidden instructions, using records of which agent acted, what it read and what it did?"
-        },
-        {
-          "question_text": "How is what each such incident shows about new ways of steering AI recorded and fed back into detection and the response plan? Who makes sure it happens?"
+          "question_text": "How do you trace the actions of an outside AI agent that has caused harm back to the content that steered it, for example an email, document or web page with hidden instructions, using records of which agent acted, what it read and what it did?"
         }
       ]
     }
   },
   "source_sha": "803ca7656ce4cfa6",
-  "built_on": "2026-12-03"
+  "built_on": "2026-12-23"
 }

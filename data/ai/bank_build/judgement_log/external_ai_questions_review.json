@@ -1,0 +1,22 @@
+{
+  "recorded_at": "2026-12-23T08:10:23.843772+00:00",
+  "step": "harness_review_external_ai_questions",
+  "decided_by": "human",
+  "model": "human",
+  "session": null,
+  "prompts": [],
+  "input_file": {
+    "path": "/home/user/csf-ai-self-assessment/data/ai/bank_build/work/external_ai_questions/review_import.json",
+    "sha": "64978e58c6ef2fc8"
+  },
+  "store": {
+    "path": "data/ai/bank_build/review/external_ai_questions.json",
+    "sha": "1df8e8db0aa59351"
+  },
+  "output_snapshot": {
+    "RS.MA-01": {
+      "decision": "redraft",
+      "note": "Question 2: ask only how the response plan is updated from each new AI-enabled attack, your own and those reported publicly. Name the detection rules only as an example after \"for example\". Keep question 1 as it is."
+    }
+  }
+}
