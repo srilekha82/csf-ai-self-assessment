@@ -4,11 +4,7 @@ Builds or refreshes the two AI RMF question banks and the External AI bank, from
 No argument. How it works: `wiki/Building-the-AI-banks.md` (read only if the user asks).
 
 Tools: Bash, Read, Write, Agent. Working directory: repo root. Say little: the script summary lines and the final report.
-- Agents hand every result in through `scripts/record_bank.py`; never parse, validate or store anything inline.
-- Pass subagents paths, not content. Every writer and evaluator is a fresh subagent; an evaluator never sees the
-  writer's prompt.
-- `<model id>` in record commands: the model id of the agent that produced the file.
-- Temporary files go in `data/ai/bank_build/work/`; delete that folder at the end.
+- Agents hand every result in through their harness (`/harness`); never parse, validate or store anything inline.
 - **Review sheets** (`data/ai/authoring/*.xlsx`): when the user says a sheet is saved, run
   `.venv/bin/python ./scripts/sheet_io.py import <sheet>` and show what it reports. Never edit a review sheet or the
   JSON behind it yourself.
@@ -46,23 +42,13 @@ still fails waits in `data/ai/authoring/review_ai_rmf_questions.xlsx`. After the
    `incomplete` names what is left.
 
 ## Step 5 — External AI questions (only when the `bank external` line is not current)
-Threats are the user's (`questions_external.xlsx`); agents write only questions. If the gate names subcategories,
-use the `--ids` it names (or `--all`); otherwise `--missing`.
-1. `.venv/bin/python ./scripts/prepare_ai_bank.py external (--missing | --ids ... | --all)` → `work/batch_external.json`.
-2. **Generator:** `prompts/ai_external_question_generator.md` with the batch → `work/external_gen1.json`.
-3. **Evaluator:** `prompts/ai_external_question_evaluator.md` with the batch and gen1 → `work/external_eval1.json`.
-4. Only if eval1 fails anything: revise and check once more (→ `external_gen2.json`, `external_eval2.json`).
-5. Record (if a command lists problems, send them back: evaluator file problems to the evaluator, question problems to the
-   generator, and record again):
-   ```bash
-   .venv/bin/python ./scripts/record_bank.py ai-assemble --gen1 data/ai/bank_build/work/external_gen1.json \
-       --eval1 data/ai/bank_build/work/external_eval1.json [--gen2 ... --eval2 ...] --out data/ai/bank_build/work/external_record.json
-   .venv/bin/python ./scripts/record_bank.py ai-external data/ai/bank_build/work/external_record.json \
-       --model <generator model id> --session "evaluator=<evaluator model id>"
-   ```
-   A subcategory the user decided is refused: leave it out, or `--replace-human` only if the user agreed.
-6. `.venv/bin/python ./scripts/sheet_io.py export external_questions`; point the user to
-   `data/ai/authoring/questions_external.xlsx` for what needs review.
+Threats are the user's (`questions_external.xlsx`); agents write only questions. Follow `/harness external_ai_questions` with
+`--missing`, or the subcategories the user names. Every draft waits for the user in
+`data/ai/authoring/review_external_ai_questions.xlsx`. After their decisions are imported:
+1. `.venv/bin/python ./scripts/sheet_io.py export external_questions` (if it refuses, ask whether the sheet is finished, import
+   it, then export).
+2. The points the client ticks (`data/ai/questionnaire_rows.json` `external`) are written from these questions: propose the
+   changed ones to the user, and store only what they approve.
 
 ## Step 6 — Report
 What was rebuilt or skipped, the counts (passed, needs human review), and what is left. List each subcategory that

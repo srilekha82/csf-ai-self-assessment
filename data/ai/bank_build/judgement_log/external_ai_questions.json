@@ -1,0 +1,191 @@
+{
+  "recorded_at": "2026-12-23T07:55:35.201555+00:00",
+  "step": "harness_external_ai_questions",
+  "decided_by": "agent",
+  "model": "session-subagent",
+  "session": "evaluator=session-subagent",
+  "prompts": [
+    {
+      "path": "prompts/question_writing_rules.md",
+      "sha": "20fd9e6003959891"
+    },
+    {
+      "path": "prompts/external_ai_questions_rules.md",
+      "sha": "413016c97967520b"
+    },
+    {
+      "path": "prompts/external_ai_questions_drafter.md",
+      "sha": "fcfcccb519a043e2"
+    },
+    {
+      "path": "prompts/external_ai_questions_evaluator.md",
+      "sha": "3c8293f926253cc8"
+    }
+  ],
+  "input_file": {
+    "path": "/home/user/csf-ai-self-assessment/data/ai/bank_build/work/external_ai_questions/redraft/record.json",
+    "sha": "75fea706adae909c"
+  },
+  "store": {
+    "path": "data/ai/bank_build/review/external_ai_questions.json",
+    "sha": "6c7b2109bf572257"
+  },
+  "output_snapshot": {
+    "GV.OC-03": {
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do your terms of use, contracts and licences set out what outside AI may do with your content and services, for example training on your content, using it in AI answers, scraping your site, or agents calling your services and APIs on behalf of users? How often are they reviewed against your legal position?"
+          },
+          {
+            "question_text": "How do you enforce what your terms allow outside AI to do with your content and services, for example rules for AI crawlers, API terms and usage limits, spotting misuse, or legal follow-up?"
+          }
+        ]
+      },
+      "status": "pass",
+      "turns": 1,
+      "notes": {
+        "7": "question 1 'agents calling your services and APIs on behalf of users': can be read as a customer's agent using that customer's own access, which is out of scope; the rest of the question still keeps the client on outside AI"
+      }
+    },
+    "GV.OC-04": {
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do you keep your site and documentation structured so that AI assistants and answer services read them correctly and describe your business and services accurately to customers, for example clear, up-to-date service pages, corrected after asking the assistants about you? How often?"
+          },
+          {
+            "question_text": "How do you plan to keep serving customers if a change at an AI platform you have no say over suddenly stops it sending customers to you, for example other ways for customers to reach you?"
+          }
+        ]
+      },
+      "status": "pass",
+      "turns": 2,
+      "notes": {
+        "4": "question 1 'clear, up-to-date service pages, corrected after asking the assistants about you': the example is compressed and takes a second read (check what the assistants say, then correct the pages); the main ask is still clear and the client answers correctly"
+      }
+    },
+    "GV.RM-02": {
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do you state in your risk appetite and tolerance statements how much risk from AI outside the organisation you accept, for example from AI-enabled fraud and impersonation, content taken by AI, or dependence on AI platforms between you and your customers? How often is this reviewed?"
+          }
+        ]
+      },
+      "status": "pass",
+      "turns": 2
+    },
+    "GV.RR-02": {
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do you give people the authority to block or disable outside access quickly when automated callers, such as other people's AI agents calling your services, abuse it, for example by agreeing it in advance and telling those who must act?"
+          }
+        ]
+      },
+      "status": "pass",
+      "turns": 1,
+      "notes": {
+        "5": "'How do you give people the authority to block or disable outside access': 'we agreed it once' would answer it; nothing asks how the authority is kept up"
+      }
+    },
+    "ID.AM-02": {
+      "value": {
+        "questions": [
+          {
+            "question_text": "How does your inventory of software, services and systems record which of them outside callers, including bots and AI agents, can reach and through what interface, for example an API or an MCP server in front of cloud resources? How often is this updated?"
+          }
+        ]
+      },
+      "status": "pass",
+      "turns": 1
+    },
+    "ID.RA-03": {
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do you identify and record threats from AI outside the organisation, for example AI-enabled attackers, other organisations' agents and scrapers, or AI platforms between you and your customers? How often is the record updated?"
+          }
+        ]
+      },
+      "status": "pass",
+      "turns": 1
+    },
+    "ID.RA-04": {
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do you keep your ratings of the likelihood and impact of threats up to date as outside AI makes some of them more likely or more damaging, for example personalised phishing, deepfake calls, automated probing, or a change at an AI platform cutting off your customers at once? How often are they updated?"
+          }
+        ]
+      },
+      "status": "pass",
+      "turns": 1
+    },
+    "PR.AA-02": {
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do you confirm who someone is without relying only on seeing or hearing them, now that AI can fake a face, voice or document, for example by calling back a number already on file or using a deepfake check when someone asks for a password reset or a change of bank details?"
+          }
+        ]
+      },
+      "status": "pass",
+      "turns": 2
+    },
+    "PR.AT-01": {
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do you train staff to check a request for money, access or data through a second, known channel, even when the message is fluent and personal or the voice or video seems to be a manager or supplier they know? How often?"
+          }
+        ]
+      },
+      "status": "pass",
+      "turns": 1,
+      "notes": {
+        "7": "'even when the message is fluent and personal or the voice or video seems to be a manager or supplier they know': never says the message, voice or video may be made by AI, so it reads close to general payment-fraud training; the client would still describe the right practice"
+      }
+    },
+    "PR.DS-01": {
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do you review what your public web pages and documents give away when AI tools can collect and combine them at scale, for example staff names, internal structure, technology used or pricing logic? How often?"
+          },
+          {
+            "question_text": "How do you find and close off stored data that was never meant to be public but that outside AI crawlers could reach and analyse in minutes, for example open storage, shared links or exposed backups? How often do you check?"
+          }
+        ]
+      },
+      "status": "pass",
+      "turns": 1
+    },
+    "RS.MA-01": {
+      "value": {
+        "questions": [
+          {
+            "question_text": "How does your incident response plan handle an incident caused by AI from outside, for example blocking an outside agent or automated source quickly, and quarantining an email or web page whose hidden instructions steered an agent, so that it cannot steer the next one?"
+          },
+          {
+            "question_text": "How do you update the response plan from each new AI-enabled attack, whether on you or reported publicly, such as a new deepfake or agent technique?"
+          }
+        ]
+      },
+      "status": "pass",
+      "turns": 1
+    },
+    "RS.AN-03": {
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do you trace the actions of an outside AI agent that has caused harm back to the content that steered it, for example an email, document or web page with hidden instructions, using records of which agent acted, what it read and what it did?"
+          }
+        ]
+      },
+      "status": "pass",
+      "turns": 1
+    }
+  }
+}

@@ -165,9 +165,9 @@
       "key": null,
       "freeze": "C2",
       "readme": [
-        "The External AI questions for review: one line per question. Every client gets them, whether it uses AI or not: they ask how the organisation's practice for a CSF outcome has changed for unknown AI outside it coming in after its information, directly (scrapers, outside agents and MCP clients reaching its applications) or through its people (AI-made phishing, deepfakes). A supplier's AI is not here: it is the vendor AI area of the AI RMF sheet. External AI has no AI area: each subcategory has its threat and the impact it has on the organisation.",
+        "The External AI questions for review: one line per question. Every client gets them, whether it uses AI or not: they ask what unknown AI outside the organisation adds to a CSF outcome, when it comes in after its information, directly (scrapers, outside agents and MCP clients reaching its applications) or through its people (AI-made phishing, deepfakes). A supplier's AI is not here: it is the vendor AI area of the AI RMF sheet. External AI has no AI area: each subcategory has its threat and the impact it has on the organisation.",
         "Only the CSF subcategories listed in data/ai/external_ai_subcategories.json can be here (a person keeps that list; any active CSF 2.0 subcategory may be added to it). The AI threat is yours to decide; the questions are written from it by /build-ai-bank and checked by a second agent.",
-        "Filter Status = needs_human_review for what the evaluator still failed.",
+        "Drafts by the agents wait in review_external_ai_questions.xlsx (/harness external_ai_questions), not here.",
         "data/ai/banks/question_bank_external.json is the decision; this sheet is exported from it. After editing, run",
         "  .venv/bin/python ./scripts/sheet_io.py import external_questions",
         "which checks every line (a subcategory listed in external_ai_subcategories.json, one threat per subcategory, 1 or 2 distinct questions) and writes the bank. If anything is wrong it lists the problems and writes nothing.",

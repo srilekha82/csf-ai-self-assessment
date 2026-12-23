@@ -3,7 +3,7 @@
 Covers: `data/ai/banks/question_bank_external.json`, `data/ai/external_ai_subcategories.json`, `data/ai/question_rules.json` (`limits.external_questions`),
 `scripts/ai_external.py`
 
-AI outside the organisation, and what it changes for a CSF outcome. Every client gets this sheet, whether it uses AI
+AI outside the organisation, and what it adds to a CSF outcome. Every client gets this sheet, whether it uses AI
 or not. Building the bank: [Building the AI banks](Building-the-AI-banks.md#external-ai).
 
 ## What it is, and is not

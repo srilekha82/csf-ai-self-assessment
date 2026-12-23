@@ -1,0 +1,70 @@
+{
+  "description": "The External AI questions harness (scripts/external_harness.py; wiki: Harnesses). The questions of data/ai/banks/question_bank_external.json: one item is one CSF subcategory with its questions. The shared keys are as in questionnaire_rows.json; `prompts.rules` names two files, the shared question rules and its own; always_review: every change waits for a person. As in ai_rmf_questions.json: `refused_words` and `hints` (added to common.json question_words), `asked_elsewhere`, `eval_accepted`, `accepted_always`, `planted`. Its own: `cset_bank`, the CSF bank CSET's question on each outcome is read from (the same in every bank); `show_labels`, how a CSF question is named to the agents and the review sheet's wording. The checks are the rules in order: S1 to S4, then E1 to E6.",
+  "module": "external_harness",
+  "item": "a CSF subcategory External AI covers: its questions",
+  "prompts": {
+    "rules": [
+      "prompts/question_writing_rules.md",
+      "prompts/external_ai_questions_rules.md"
+    ],
+    "drafter": "prompts/external_ai_questions_drafter.md",
+    "evaluator": "prompts/external_ai_questions_evaluator.md"
+  },
+  "checks": {
+    "1": "Who or where: no question asks who does it or where it is recorded",
+    "2": "One ask in each question",
+    "3": "Asked once, here and on the other sheets",
+    "4": "Plain words",
+    "5": "Asks how it is done now and kept up",
+    "6": "The main practice the threat calls for, beyond CSET's question",
+    "7": "About AI outside the organisation",
+    "8": "The right number of questions",
+    "9": "Any organisation can answer",
+    "10": "Clear without the threat"
+  },
+  "always_review": true,
+  "build": "AI_BUILD",
+  "review_sheet": "EXTERNAL_REVIEW_XLSX",
+  "store": "AI_BANK_EXTERNAL",
+  "batch_size": 12,
+  "eval_set": "external_ai_questions",
+  "eval_gate": {
+    "min_caught": 0.9,
+    "min_right_check": 0.75,
+    "max_false_fail": 0.15
+  },
+  "eval_quick": {
+    "planted_per_kind": 1,
+    "accepted": 3,
+    "human": 3
+  },
+  "after_store": [
+    ".venv/bin/python -m unittest discover -s tests -p \"check_*.py\""
+  ],
+  "cset_bank": "other",
+  "refused_words": [
+    {
+      "pattern": "\\byour (?:own )?(?:AI|agents?|models?)\\b(?!-)",
+      "why": "not every organisation uses AI"
+    }
+  ],
+  "hints": [
+    {
+      "pattern": "\\b(?:have|has) (?:you|your \\w+) (?:\\w+ )?changed\\b|\\bwhat (?:has|have) .{0,30}changed\\b",
+      "why": "may ask what was changed, not what is done"
+    }
+  ],
+  "asked_elsewhere": {
+    "word_start": 4,
+    "same_area": 0,
+    "per_question": 3,
+    "max": 6
+  },
+  "show_labels": {
+    "csf_sheet": "{id} (CSF sheet)",
+    "rows": "Script: the points the client ticks are written from these questions and have to follow. Now: {points}"
+  },
+  "eval_accepted": 6,
+  "accepted_always": [],
+  "planted": {}
+}

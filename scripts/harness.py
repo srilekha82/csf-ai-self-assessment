@@ -45,7 +45,7 @@ run was started with --replace-human. A harness with `always_review` stores noth
 for you too, with the evaluator's verdict as advice (one that passes and changes nothing is dropped), so its runs need
 no --replace-human. The record goes through audit.record_agent_output, which keeps the latest record of each harness.
 Every agent step is split into parts of the harness's batch_size items, each part a separate agent with only its
-part's input (compact JSON); the script merges the parts. A harness with a rules file (prompts.rules) hands it to both
+part's input (compact JSON); the script merges the parts. A harness hands its rules files (prompts.rules) to both
 agents with their input: the drafter writes by the same rules the evaluator checks against. A module with a `hints`
 hook adds, per item, what its script flagged but cannot decide (script_hints), for the evaluator to judge. A module
 with a `flags` hook adds lines to the review sheet that only you see (what a draft would change), never the evaluator.
@@ -92,6 +92,16 @@ DRAFTER_ONLY = ("stored", "stored_by", "your_note", "previous_draft", "rest_of_a
 TEXTS = REGISTRY["texts"]   # every wording this script writes
 
 
+def rules_files(cfg: dict) -> list[str]:
+    """A harness's rules files: `prompts.rules` names one, or several (rules harnesses share, then its own)."""
+    rules = cfg["prompts"].get("rules") or []
+    return [rules] if isinstance(rules, str) else rules
+
+
+def prompt_files(cfg: dict) -> list[str]:
+    return rules_files(cfg) + [cfg["prompts"]["drafter"], cfg["prompts"]["evaluator"]]
+
+
 # ── the harness ─────────────────────────────────────────────────────────────
 
 class Harness:
@@ -109,7 +119,7 @@ class Harness:
         self.evals = config.EVALS / self.cfg["eval_set"]
         self.checks = list(self.cfg["checks"])
         self.always_review = bool(self.cfg.get("always_review"))   # every change waits for a person, passed or not
-        self.prompts = [self.cfg["prompts"][k] for k in ("rules", "drafter", "evaluator") if self.cfg["prompts"].get(k)]
+        self.prompts = prompt_files(self.cfg)
         self.evaluator_prompts = [p for p in self.prompts if p != self.cfg["prompts"]["drafter"]]
 
     def run_dir(self, tag: str) -> Path:
@@ -338,9 +348,8 @@ def eval_parts(items: dict, size: int, apart: dict | None = None) -> list[list]:
 
 
 def task(h: Harness, role: str, inputs: list, output: Path, model: str, instruction: str = "") -> dict:
-    rules = [h.cfg["prompts"]["rules"]] if h.cfg["prompts"].get("rules") else []   # the same rules for both agents
     files = [rel(p) for p in inputs]
-    return {"role": role, "prompt": h.cfg["prompts"][role], "inputs": files[:1] + rules + files[1:],
+    return {"role": role, "prompt": h.cfg["prompts"][role], "inputs": files[:1] + rules_files(h.cfg) + files[1:],
             "output": rel(output),
             "model": model,
             "instruction": instruction or TEXTS["task"]}
