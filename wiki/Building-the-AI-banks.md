@@ -1,8 +1,8 @@
 # Building the AI banks
 
 Covers: `.claude/commands/ai-mapping.md`, `.claude/commands/build-ai-bank.md`, `scripts/parse_ai_rmf_sources.py`,
-`scripts/prepare_ai_bank.py`, `scripts/record_bank.py`, `scripts/ai_mapping.py`, `scripts/ai_questions.py`,
-`scripts/ai_bank_common.py`, `scripts/check_freshness.py` (`--ai-bank`), `prompts/ai_external_*.md`,
+`scripts/record_bank.py`, `scripts/ai_mapping.py`, `scripts/ai_questions.py`,
+`scripts/ai_bank_common.py`, `scripts/check_freshness.py` (`--ai-bank`),
 `data/ai/bank_build/`, `data/ai/banks/`, `data/ai/ai_rmf_core.json`
 
 For the maintainer: the AI mapping (`/ai-mapping`, rarely), the two AI RMF banks and the External AI bank
@@ -25,8 +25,8 @@ flowchart TD
     U1 --> PB["harness.py<br/><small>ai_rmf_questions</small>"]:::script --> AQ["agents: question drafter + evaluator"]:::agent
     AQ --> U2["you: review sheet"]:::you --> RQ["harness.py: import"]:::script --> BANKS([foundation and areas banks]):::file
 
-    U3["you: decide each threat in questions_external.xlsx"]:::you --> PX["prepare_ai_bank.py external"]:::script
-    PX --> AX["agents: question generator + evaluator"]:::agent --> RX["record_bank.py ai-assemble + ai-external"]:::script --> EXT([External AI bank]):::file
+    U3["you: decide each threat in questions_external.xlsx"]:::you --> PX["harness.py<br/><small>external_ai_questions</small>"]:::script
+    PX --> AX["agents: question drafter + evaluator"]:::agent --> U4["you: review sheet"]:::you --> RX["harness.py: import"]:::script --> EXT([External AI bank]):::file
 
     classDef cmd fill:#e5e7eb,stroke:#6b7280,color:#111
     classDef script fill:#dbeafe,stroke:#2563eb,color:#111
@@ -40,16 +40,7 @@ The exact calls and the order of steps are in the command files:
 [`/build-ai-bank`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/.claude/commands/build-ai-bank.md).
 Each script's header says what it reads and writes.
 
-## The loop every agent step follows
-The mapping and the AI RMF questions run on the shared [harness process](Harnesses.md). The External AI questions still
-run on the older loop below.
-1. A script prepares a small input file with only what the step needs (`prepare_ai_bank.py`, into the gitignored
-   `data/ai/bank_build/work/`).
-2. A writer agent works from its prompt in `prompts/`; an evaluator agent, in a fresh context and never seeing the
-   writer's prompt, gives a verdict on every item.
-3. One revision turn on the failures; round 2 judges only what changed. Two turns at most.
-4. `record_bank.py` checks the whole file and stores it only if all of it is valid; what still fails is stored as
-   needs human review, for a person to decide in the review sheet.
+Every agent step runs on the shared [harness process](Harnesses.md).
 
 ## The mapping
 `/ai-mapping`, on the [AI RMF mapping harness](Harnesses.md#the-ai-rmf-mapping-harness): one item is one AI area in one
@@ -74,8 +65,10 @@ Bank questions carry no evidence line. What the client is asked to show is the "
 `/harness questionnaire_rows` (`--missing`; changed ones by id, with your agreement to replace them) ([Harnesses](Harnesses.md)).
 
 ## External AI
-You decide each threat and its impact in `questions_external.xlsx`; agents write questions only for threats set to
-pass.
+You decide each threat, its impact and why it matters more in `questions_external.xlsx`; agents write questions only for
+threats set to pass, on the [External AI questions harness](Harnesses.md#the-external-ai-questions-harness). Every draft waits
+for you in `authoring/review_external_ai_questions.xlsx`. Afterwards the points the client ticks (`questionnaire_rows.json`
+`external`) follow the new questions.
 
 ## What needs redoing
 - `check_freshness.py --ai-bank` prints one line per stage (parsed sources, each bank, AI areas, mapping):

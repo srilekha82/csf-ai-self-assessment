@@ -24,7 +24,6 @@ import math
 import re
 import sys
 from collections import Counter
-from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -32,14 +31,29 @@ import ai_questions as Q  # noqa: E402
 from ai_bank_common import load_inputs, load_json  # noqa: E402
 from ai_mapping import mapping_status  # noqa: E402
 from config import (AI_AREA_LABELS, AI_AREAS, AI_QUESTION_BANKS, AI_QUESTION_RULES, AI_QUESTIONNAIRE_ROWS,  # noqa: E402
-                    AI_USAGE_RULES, HARNESSES, QUESTIONNAIRE_LAYOUT, ai_bank_path)
+                    AI_USAGE_RULES, HARNESS_COMMON, HARNESSES, QUESTIONNAIRE_LAYOUT,
+                    ai_bank_path)
 
 NAME = "ai_rmf_questions"
 CONFIG = json.loads((HARNESSES / f"{NAME}.json").read_text(encoding="utf-8"))
 LABELS = CONFIG["show_labels"]
-REFUSED = [{**r, "rx": re.compile(r["pattern"], re.I)} for r in CONFIG["refused_words"]]
-SUSPECT = [{**r, "rx": re.compile(r["pattern"], re.I)} for r in CONFIG["hints"]]
 NEAR = CONFIG["asked_elsewhere"]
+
+
+def word_rules(cfg: dict, kind: str) -> list[dict]:
+    """The wording a question harness refuses (refused_words) or points out (hints): every question harness's
+    (common.json question_words), then its own."""
+    return [{**r, "rx": re.compile(r["pattern"], re.I)} for r in load_json(HARNESS_COMMON)["question_words"][kind] + cfg[kind]]
+
+
+def word_lines(value: dict, rules: list[dict], start: str = "") -> list[str]:
+    """A line per question and word rule it meets (`readers`: only where one of those roles reads the question)."""
+    return [f"{start}question {n}: {r['why']}: '{m.group(0).strip()}'"
+            for n, q in enumerate(value["questions"], 1) for r in rules
+            if ("readers" not in r or set(r["readers"]) & set(q["roles"])) and (m := r["rx"].search(q["question_text"]))]
+
+
+REFUSED, SUSPECT = word_rules(CONFIG, "refused_words"), word_rules(CONFIG, "hints")
 
 
 # ── the items ───────────────────────────────────────────────────────────────
@@ -78,36 +92,36 @@ def current(item: str) -> tuple[dict | None, str | None]:
 
 # ── what is asked elsewhere ─────────────────────────────────────────────────
 
-def _words(text: str) -> set[str]:
+def _words(text: str, start: int) -> set[str]:
     """The starts of a text's words, so "log" and "logged", "approve" and "approval" meet."""
-    return {w[:NEAR["word_start"]] for w in re.findall(r"[a-z]{3,}", text.lower())}
+    return {w[:start] for w in re.findall(r"[a-z]{3,}", text.lower())}
 
 
 def _areas(q: dict) -> set[str]:
     return {r.split("|")[0] for r in q.get("rows", [])}
 
 
-def asked_elsewhere(item: str, own: list[dict], draft: dict, stored: dict) -> list[dict]:
+def asked_elsewhere(item: str, own: list[dict], draft: dict, stored: dict, near: dict = NEAR) -> list[dict]:
     """The questions of other subcategories nearest to each of an item's own (`own`: {question_text, rows}), by the rarer
     words they share, a little nearer when they are on the same AI area: as in this draft, else as stored ({subcategory:
-    value}). Whether one asks the same is the reader's judgement."""
+    value}). near: how many, and how they are compared (a harness's asked_elsewhere). Whether one asks the same is the reader's judgement."""
     others = [(s, q) for s, v in {**stored, **draft}.items() if s != item for q in v["questions"]]
-    words = [_words(q["question_text"]) for _, q in others]
+    words = [_words(q["question_text"], near["word_start"]) for _, q in others]
     seen = Counter(w for ws in words for w in ws)
     weight = {w: math.log(len(others) / n) ** 2 for w, n in seen.items()}
     total = lambda ws: sum(weight.get(w, 0) for w in ws)  # noqa: E731
     size = [total(ws) or 1 for ws in words]
     best: dict[int, float] = {}
     for mine in own:
-        ws = _words(mine["question_text"])
+        ws = _words(mine["question_text"], near["word_start"])
         length = total(ws) or 1
-        near = sorted(((total(ws & words[k]) / math.sqrt(length * size[k])
-                        + (NEAR["same_area"] if _areas(mine) & _areas(q) else 0), k)
+        closest = sorted(((total(ws & words[k]) / math.sqrt(length * size[k])
+                        + (near["same_area"] if _areas(mine) & _areas(q) else 0), k)
                        for k, (_, q) in enumerate(others)), reverse=True)
-        for score, k in near[:NEAR["per_question"]]:
+        for score, k in closest[:near["per_question"]]:
             best[k] = max(score, best.get(k, 0))
     return [{"subcategory": others[k][0], "question": others[k][1]["question_text"]}
-            for k in sorted(best, key=best.get, reverse=True)[:NEAR["max"]]]
+            for k in sorted(best, key=best.get, reverse=True)[:near["max"]]]
 
 
 def _stored() -> dict:
@@ -159,9 +173,7 @@ def prepare(ids: list[str]) -> dict:
 def text_problems(item: str, value: dict) -> list[str]:
     """What the words of a question alone show to be wrong (CONFIG["refused_words"]; `readers`: only where one of them
     reads the question). The one copy: record_bank.py ai-check and tests/check_data.py use it on what is stored."""
-    return [f"{item} question {n}: {r['why']}: '{m.group(0).strip()}'"
-            for n, q in enumerate(value["questions"], 1) for r in REFUSED
-            if set(r.get("readers", q["roles"])) & set(q["roles"]) and (m := r["rx"].search(q["question_text"]))]
+    return word_lines(value, REFUSED, f"{item} ")
 
 
 def hints(value: dict) -> list[str]:
@@ -173,9 +185,7 @@ def hints(value: dict) -> list[str]:
             on_row.setdefault(key, []).append(n)
     twice = {(row, tuple(ns)): role for (row, role), ns in on_row.items() if len(ns) > 1}
     return [CONFIG["second_question"].format(row=row, n=len(ns), role=role, questions=", ".join(map(str, ns)))
-            for (row, ns), role in twice.items()] + [f"question {n}: {r['why']}: '{m.group(0).strip()}'"
-            for n, q in enumerate(value["questions"], 1) for r in SUSPECT
-            if set(r.get("readers", q["roles"])) & set(q["roles"]) and (m := r["rx"].search(q["question_text"]))]
+            for (row, ns), role in twice.items()] + word_lines(value, SUSPECT)
 
 
 def validate(batch: dict, draft: dict) -> list[str]:
@@ -251,7 +261,7 @@ def show(value: dict | None) -> str:
 
 def store(entries: dict) -> Path:
     """Write items into their banks: {item: {"value": ..., "decided_by": agent|human}}. An area entry records the mapping
-    rows it was written for. `recorded_on` marks what came through the harness (tests/check_data.py checks its words)."""
+    rows it was written for."""
     inp, where = load_inputs(), _where()
     ctx, path = Q.question_context(inp), None
     for bank in dict.fromkeys(where[i] for i in entries):
@@ -259,7 +269,7 @@ def store(entries: dict) -> Path:
         for i, e in entries.items():
             if where[i] == bank:
                 doc["subcategories"][i] = {
-                    "status": "pass", "decided_by": e["decided_by"], "recorded_on": date.today().isoformat(),
+                    "status": "pass", "decided_by": e["decided_by"],
                     **(Q.rows_record(ctx, i) if bank == "areas" else {}),
                     "questions": [Q.without_empty_needs(q) for q in e["value"]["questions"]]}
         path = Q.save_bank(bank, doc, inp)

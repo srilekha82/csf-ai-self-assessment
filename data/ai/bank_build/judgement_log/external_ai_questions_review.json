@@ -1,0 +1,30 @@
+{
+  "recorded_at": "2026-12-23T08:17:08.873840+00:00",
+  "step": "harness_review_external_ai_questions",
+  "decided_by": "human",
+  "model": "human",
+  "session": null,
+  "prompts": [],
+  "input_file": {
+    "path": "/home/user/csf-ai-self-assessment/data/ai/bank_build/work/external_ai_questions/review_import.json",
+    "sha": "bdf7d09e7be49acc"
+  },
+  "store": {
+    "path": "data/ai/banks/question_bank_external.json",
+    "sha": "e0d4f2976e21053d"
+  },
+  "output_snapshot": {
+    "PR.AT-01": {
+      "decision": "pass",
+      "note": ""
+    },
+    "PR.DS-01": {
+      "decision": "pass",
+      "note": ""
+    },
+    "RS.MA-01": {
+      "decision": "pass",
+      "note": ""
+    }
+  }
+}

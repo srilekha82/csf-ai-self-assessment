@@ -1,5 +1,5 @@
 {
-  "description": "The AI RMF questions harness (scripts/questions_harness.py; wiki: Harnesses). The questions of the two AI RMF banks (data/ai/banks/): one item is one subcategory with all its questions. The shared keys are as in questionnaire_rows.json. A draft that passes is stored. Its own: `refused_words`, wording the script refuses, and `hints`, wording it only points out to the evaluator (`pattern`; `why`; `readers`: only questions one of these roles reads); `second_question`, the hint on a mapping row with more than one question; `asked_elsewhere`, how the nearest questions of other subcategories are picked (compared by the first `word_start` letters of their words, rarer words counting more, with `same_area` added when they share an AI area; the closest `per_question` of each question, at most `max` in all); `show_labels`, the review sheet's wording; `eval_accepted`, how many accepted items the eval set holds, `accepted_always`, the ones always in it; `tuning_items`, the items only quick eval runs use (a full run, the exam, uses only the others); `planted`, the mistakes put into copies of accepted items, written per item (`was`: how each question it touches starts; `set` a question's fields, `drop` or `add` questions), with the checks that should fail (none is given away by the rules file's worked examples).",
+  "description": "The AI RMF questions harness (scripts/questions_harness.py; wiki: Harnesses). The questions of the two AI RMF banks (data/ai/banks/): one item is one subcategory with all its questions. The shared keys are as in questionnaire_rows.json. A draft that passes is stored. Its own: `refused_words`, wording the script refuses, and `hints`, wording it only points out to the evaluator, both added to common.json question_words (`pattern`; `why`; `readers`: only questions one of these roles reads); `second_question`, the hint on a mapping row with more than one question; `asked_elsewhere`, how the nearest questions of other subcategories are picked (compared by the first `word_start` letters of their words, rarer words counting more, with `same_area` added when they share an AI area; the closest `per_question` of each question, at most `max` in all); `show_labels`, the review sheet's wording; `eval_accepted`, how many accepted items the eval set holds, `accepted_always`, the ones always in it; `tuning_items`, the items only quick eval runs use (a full run, the exam, uses only the others); `planted`, the mistakes put into copies of accepted items, written per item (`was`: how each question it touches starts; `set` a question's fields, `drop` or `add` questions), with the checks that should fail (none is given away by the rules file's worked examples).",
   "module": "questions_harness",
   "item": "an AI RMF subcategory: all its questions in the foundation or the areas bank",
   "prompts": {
@@ -38,18 +38,6 @@
   ],
   "refused_words": [
     {
-      "pattern": "(?:^|[.?!]\\s*)who\\b(?! (?:is|are) (?:told|informed)\\b)(?! (?:can|may) (?:read|see|access|use)\\b)[^?.]*",
-      "why": "asks who does it (the 'Who does it' column answers it)"
-    },
-    {
-      "pattern": "(?:^|[.?!]\\s*)where (?:is|are|do|does)\\b[^?.]*\\b(?:kept|keep|recorded|record|written|stored|store|published|documented|held|tracked)\\b",
-      "why": "asks where it is recorded (the Evidence column answers it)"
-    },
-    {
-      "pattern": "\\b(?:GOVERN|MAP|MEASURE|MANAGE) \\d+\\.\\d+|\\b[A-Z]{2}\\.[A-Z]{2}-\\d\\d",
-      "why": "names a framework code"
-    },
-    {
       "readers": [
         "none",
         "consumer"
@@ -67,28 +55,12 @@
   ],
   "hints": [
     {
-      "pattern": "\\b(?:and|,) who (?:owns|is responsible|is accountable|signs|approves|handles|reviews|decides|checks|keeps|maintains|confirms)\\b|\\bwhich (?:executive|team|role|person)s?\\b",
-      "why": "may ask who does it"
-    },
-    {
-      "pattern": "\\bwhere\\b[^;.?]{0,90}?\\b(?:documented|recorded|written|kept|stored|published|held)\\b|\\b(?:what|which) records?\\b",
-      "why": "may ask where it is recorded"
-    },
-    {
-      "pattern": "[?.]\\s+(?:how(?! often)|what|when|which|is|are|do|does|can)\\b[^?]*|, and (?:how(?! often)|what|whether)\\b",
-      "why": "may ask a second thing"
-    },
-    {
       "readers": [
         "none",
         "consumer"
       ],
       "pattern": "\\b(?:train(?:ed|ing|s)?|tun(?:e|ed|ing)|releas\\w+|develop(?:ed|ing)?|build(?:ing|s)?|built)\\b",
       "why": "may tell a user about building AI (staff training and a supplier's training are fine)"
-    },
-    {
-      "pattern": "^(?:do|does|is|are|have|has)\\b",
-      "why": "may be answered by yes"
     },
     {
       "pattern": "\\bfor each AI system\\b",

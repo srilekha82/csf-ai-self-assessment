@@ -461,7 +461,8 @@ class Workbook(unittest.TestCase):
         threat = {"PR.AA-02": {"PR.AA-02": "Deepfakes"}, "PR.AA-05": {"PR.AA-05": "Agent sign-ins"},
                   "PR.AT-01": {"PR.AT-01": "AI phishing"}}
         rows = [r for sid in ("PR.AA-01", "PR.AA-02", "PR.AA-03", "PR.AA-05", "PR.AT-01")
-                for r in self.rows("PR", sid, f"Q {sid}?", ai_threats=threat.get(sid, {}))]
+                for r in self.rows("PR", sid, f"Q {sid}?", ai_threats=threat.get(sid, {}),
+                                   ai_matters_more={sid: f"More {sid}."} if sid in threat else {})]
         csf.write_text(json.dumps(rows), encoding="utf-8")
         self.write("csf", csf, out)
         _, got = self.sheet(openpyxl.load_workbook(out)["CSF Questionnaire"])
@@ -471,6 +472,9 @@ class Workbook(unittest.TestCase):
         self.assertEqual(cover["PR.AA-05"][1], f"{lead}: PR.AA-05 Agent sign-ins")      # a full row, after Why
         self.assertEqual(cover["PR.AA overall"][1], f"{lead}: PR.AA-02 Deepfakes")      # a category row: its quick lines'
         self.assertEqual(cover["PR.AT-01"][1], f"{lead}: PR.AT-01 AI phishing")         # a short row
+        for shown, sid in (("PR.AA-05", "PR.AA-05"), ("PR.AA overall", "PR.AA-02"), ("PR.AT-01", "PR.AT-01")):   # and why
+            self.assertEqual(cover[shown][2], WQ.TEXT["ai_matters_more"].format(id=sid, line=f"More {sid}."))
+        self.assertEqual({r["Subcategory"]: r["Question"] for r in got}["PR.AA-05"], "Q PR.AA-05?")   # the question as it was
         self.assertEqual(cover["PR.AA-02"], [])                                         # a quick line: the question only
         self.assertFalse(any(lead in line for line in cover["PR.AA-01"]))
 

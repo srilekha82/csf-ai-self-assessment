@@ -24,7 +24,7 @@ flowchart TD
     PIJ --> AQ["/ai-questionnaire"]:::cmd
 
     CQ --> SC[compute_scope.py]:::script --> SCJ([csf_scope.json]):::file
-    SCJ --> PC["pick_questions.py --framework csf<br/><small>the sector's CSF bank</small>"]:::script --> CR([csf_rows.json]):::file
+    SCJ --> PC["pick_questions.py --framework csf<br/><small>the sector's CSF bank, the External AI threats</small>"]:::script --> CR([csf_rows.json]):::file
 
     AQ --> PA["pick_questions.py --framework ai<br/><small>the two AI RMF banks, questionnaire_rows.json</small>"]:::script
     AI --> PA --> AR([ai_rows.json]):::file
@@ -51,7 +51,7 @@ Each step's detail is in the file it links to.
 | Bank age check | Stops if a bank the run uses is missing or older than its limit; never rebuilds | [`check_bank_age.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/check_bank_age.py) |
 | Priority from the intake | Every outcome's priority (CSF and AI RMF) and its Why it matters line, from the intake alone; written once (kept when the intake is unchanged). It sets each line's kind and the Priority column | [`priority_intake.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/priority_intake.py) |
 | CSF scope | A hidden question type and confidence per CSF subcategory, from the certifications | [`compute_scope.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/compute_scope.py) |
-| CSF rows | One row per CSF subcategory from the sector's bank | [`pick_questions.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/pick_questions.py) `--framework csf` |
+| CSF rows | One row per CSF subcategory from the sector's bank; where External AI covers it, also the threat's name and why it matters more, from the External AI bank | [`pick_questions.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/pick_questions.py) `--framework csf` |
 | AI RMF rows | One row per AI RMF subcategory the client's role and AI areas call for | `pick_questions.py --framework ai` |
 | External AI rows | Every reviewed External AI subcategory, one row each | `pick_questions.py --framework external` |
 | Write | Each sheet into the workbook: lines laid out by kind (full, category, quick, short), the Priority column, the usual documents (`documents.py`) and the Documents sheet; the AI usage sheet's starter rows; the Read me and hidden Run sheet every time. Its summary line gives the workbook's required items and the limit (100). Stops, writing nothing and logging it, if `priority_intake.json` is missing or the workbook would be over the limit | [`write_questionnaire.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/write_questionnaire.py) |

@@ -23,10 +23,8 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
 4. **A recording script is the only door for agent output.** The agent hands in a file; the script validates the WHOLE
    file, rejects it if anything is wrong (exit 1, nothing stored), otherwise stores it and keeps a record of the latest
    (model, prompt hash, input hash, output snapshot). The contract lives once, in `audit.record_agent_output`; a recording
-   script supplies only its validator and its store. The bank builds: `record_bank.py` (one mode per kind of agent
-   output; the checks live next to the data they guard: `build_csf_bank.py` for CSF, `ai_external.py` for External AI);
-   the harnesses: `harness.py` (their modules hold the checks; the AI mapping's and questions' are in `ai_mapping.py` and
-   `ai_questions.py`); the roadmap's dependency tree: `record_dependencies.py`. A client run has no agent output (Two
+   script supplies only its validator and its store. The harnesses: `harness.py` (their modules hold the checks; the
+   AI banks' own are in `ai_mapping.py`, `ai_questions.py` and `ai_external.py`); the roadmap's dependency tree: `record_dependencies.py`. A client run has no agent output (Two
    kinds of use, above): its scope, picks and scores
    are fixed rules. The client's ISO 27001 SoA is read in Stage 2 by `read_soa.py`, best effort: our SoA template
    (`templates/soa_template.xlsx`) is the reliable path, other SoAs in Excel, CSV or Word are read by their column
@@ -39,7 +37,8 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    appends to the folder's `audit.jsonl`. Do not invent another logging scheme. **Keep the latest,
    not every run:** a log or record of maintenance work replaces the one before (`audit.latest_record`; the logs under
    `data/`), and git holds the earlier ones. A client run's log keeps every line. **Docs, prompts and rules say what holds
-   now,** not when or how it was decided or what it replaced; that is in git and the PRs.
+   now,** not when or how it was decided or what it replaced; that is in git and the PRs. **A data file holds only what something reads:** no history, and a date or hash only when a
+   script uses it (a bank's age, whether a source or sheet changed).
 6. **Policy and content live in data files, not code.** Max questions per type, scope rules, categories, definitions,
    evidence hints, expected counts: `data/csf/*.json`, `data/ai/*.json`; facts both tracks share (intake menus, sectors,
    certifications, question types) in `data/common/intake_options.json`. Changing a rule means editing JSON. Keep each
@@ -106,8 +105,10 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    harness adds only its file in `data/harnesses/`, a module with the hooks, its rules file, two prompts (drafter and
    evaluator) and its eval set; the steps are never copied into a harness's own code or command. The rules file holds
    the rules both agents read on every run, as they stand now (how they came about is in git). The older
-   generator/evaluator pairs (the dependency tree, the External AI questions) follow the same
-   pattern with their rules inside their prompts; each moves its rules into a rules file when it moves onto the process.
+   dependency tree pair follows the same pattern with its rules inside its prompts, and moves them into a rules file when it
+   moves onto the process. Rules several harnesses share live once, in a shared rules file (`prompts/question_writing_rules.md`);
+   a harness's own file adds only what is special to it. A rules file holds only what the agents need: they read it on every
+   run.
 2. **The steps are the script's, not the agent tool's.** `harness.py next` prints the agent steps as JSON; any agent
    tool, or a driver calling a model API, can follow it. Commands only loop over it (`/harness`, `/harness-eval`).
    Every agent step is split into parts of `batch_size` items, each part a fresh agent with only its part's input.
@@ -290,6 +291,9 @@ How it works, with a worked example (AI area → AI RMF statement → question):
 Unknown AI outside the organisation coming in after its information, directly (scrapers, other people's agents and MCP
 clients reaching its applications) or through its people (AI-made phishing, deepfakes), and what that changes for a
 CSF outcome. Every organisation gets it, whether it uses AI or not.
+- **It calls out what AI adds to CSF; it does not change CSF.** CSET's question text stays word for word. The CSF row names the
+  AI threat and says why the outcome matters more (`matters_more`, a person's decision). A priority is raised only by a
+  rule (a category profile's exception), never by the call-out.
 - **External AI has no AI area.** An area is how the organisation uses AI; for AI outside, how it came about does not
   matter, only what it hits. Each subcategory has its **threat** and its **impact** on the organisation (data,
   process, assets, people, as in `question_rules.json` `definitions.impacts`). Business continuity is the **process**

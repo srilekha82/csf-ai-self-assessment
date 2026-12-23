@@ -1,5 +1,5 @@
 {
-  "description": "What every agent harness shares (scripts/harness.py; wiki: Harnesses). Each harness is its own file in this folder, <harness>.json. `verdicts`: what the evaluator may say on a check; `severities`: how bad a fail is (must_fix fails the item; minor is a note, never a fail; a fail with none is must_fix); `max_fix_attempts`: how often a file with problems goes back to its agent; `decisions`: what a person may decide in the review sheet; `review_columns`: the review sheet's columns; `texts`: every wording the harness script writes.",
+  "description": "What every agent harness shares (scripts/harness.py; wiki: Harnesses). Each harness is its own file in this folder, <harness>.json. `verdicts`: what the evaluator may say on a check; `severities`: how bad a fail is (must_fix fails the item; minor is a note, never a fail; a fail with none is must_fix); `max_fix_attempts`: how often a file with problems goes back to its agent; `decisions`: what a person may decide in the review sheet; `review_columns`: the review sheet's columns; `texts`: every wording the harness script writes; `question_words`: the wording every question harness refuses (refused_words) or points out to its evaluator (hints).",
   "verdicts": [
     "pass",
     "fail",
@@ -39,5 +39,39 @@
     "note": "minor, check {check} ({name}): {reason}",
     "always_review_pass": "Passes the evaluator, which is advice here: pass stores this draft, keep_old keeps what is stored.",
     "rechecked_pass": "Passes under the current rules (re-checked): pass stores this draft, keep_old keeps what is stored."
+  },
+  "question_words": {
+    "refused_words": [
+      {
+        "pattern": "(?:^|[.?!]\\s*)who\\b(?! (?:is|are) (?:told|informed)\\b)(?! (?:can|may) (?:read|see|access|use)\\b)[^?.]*",
+        "why": "asks who does it (the 'Who does it' column answers it)"
+      },
+      {
+        "pattern": "(?:^|[.?!]\\s*)where (?:is|are|do|does)\\b[^?.]*\\b(?:kept|keep|recorded|record|written|stored|store|published|documented|held|tracked)\\b",
+        "why": "asks where it is recorded (the Evidence column answers it)"
+      },
+      {
+        "pattern": "\\b(?:GOVERN|MAP|MEASURE|MANAGE) \\d+\\.\\d+|\\b[A-Z]{2}\\.[A-Z]{2}-\\d\\d",
+        "why": "names a framework code"
+      }
+    ],
+    "hints": [
+      {
+        "pattern": "\\b(?:and|,) who (?:owns|is responsible|is accountable|signs|approves|handles|reviews|decides|checks|keeps|maintains|confirms)\\b|\\bwhich (?:executive|team|role|person)s?\\b",
+        "why": "may ask who does it"
+      },
+      {
+        "pattern": "\\bwhere\\b[^;.?]{0,90}?\\b(?:documented|recorded|written|kept|stored|published|held)\\b|\\b(?:what|which) records?\\b",
+        "why": "may ask where it is recorded"
+      },
+      {
+        "pattern": "[?.]\\s+(?:how(?! often)|what|when|which|is|are|do|does|can)\\b[^?]*|, and (?:how(?! often)|what|whether)\\b",
+        "why": "may ask a second thing"
+      },
+      {
+        "pattern": "^(?:do|does|is|are|have|has)\\b",
+        "why": "may be answered by yes"
+      }
+    ]
   }
 }

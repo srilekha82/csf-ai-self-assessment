@@ -13,7 +13,7 @@ All in `data/ai/authoring/`. Columns and allowed values: `data/common/sheet_spec
 | `mapping` | `mapping.xlsx` | Mapping row | For changes you make directly (agent drafts wait in the harness's own sheet); a Coverage sheet shows every subcategory against every area |
 | `foundation_questions` | `questions_foundation.xlsx` | Foundation question | Asked of, producer flag, needs AI areas, status |
 | `area_questions` | `questions_areas.xlsx` | Area question | Areas covered, asked of, producer flag, status |
-| `external_questions` | `questions_external.xlsx` | External AI question | Threat and impact (your decision), question, status |
+| `external_questions` | `questions_external.xlsx` | External AI question | Threat, impact and why it matters more (your decision), question, status |
 
 ## Export, edit, import
 ```bash

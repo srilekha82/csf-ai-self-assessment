@@ -132,9 +132,15 @@ def threat_line(row: dict) -> str:
     return f"{label}: " + "; ".join(f"{sid} {name}" for sid, name in threats.items())
 
 
+def matters_more_lines(row: dict) -> list[str]:
+    """Under the pointer: one line per outcome on why it matters more with AI outside (pick_questions.py
+    ai_matters_more). CSET's question stays as it is, and so does the priority."""
+    return [TEXT["ai_matters_more"].format(id=sid, line=line) for sid, line in (row.get("ai_matters_more") or {}).items()]
+
+
 def cover(framework: str, row: dict, kind: str, why: str, team: str) -> str:
     """'Cover in your answer', in order: Why it matters; on the CSF sheet, the AI threat its outcome has on the
-    External AI sheet (threat_line); on a CSF row a held certification relates to, the
+    External AI sheet (threat_line) and why the outcome matters more (matters_more_lines); on a CSF row a held certification relates to, the
     confirmatory mark; the points (CSF: CSET's bullets, then 'Examples:' with NIST's Ex lines; elsewhere the bullets
     numbered, then 'Show:'); Usual documents; Suggested team. A quick line has none; a short row and a category row
     have no points."""
@@ -142,7 +148,7 @@ def cover(framework: str, row: dict, kind: str, why: str, team: str) -> str:
         return ""
     lines = [f"{TEXT['why_label']}: {why}"] if why else []
     threat = threat_line(row) if framework == "csf" else ""
-    lines += [threat] if threat else []
+    lines += [threat, *matters_more_lines(row)] if threat else []
     if kind in ("full", "external"):
         if framework == "csf":
             if row.get("question_type") == "confirmatory":
@@ -219,7 +225,8 @@ def line_values(framework: str, line: dict, builds: bool) -> dict:
                 COL["priority"]: line["priority"],
                 COL["question"]: f"{TEXT['header']['lead_in']}\n{category_text(framework, line['category'])}",
                 COL["cover"]: cover(framework, {"subcategories": subs,
-                                                "ai_threats": {k: v for r in members for k, v in r.get("ai_threats", {}).items()}},
+                                                **{key: {k: v for r in members for k, v in r.get(key, {}).items()}
+                                                   for key in ("ai_threats", "ai_matters_more")}},
                                     "header", line["why"], team),
                 COL["kind"]: KIND_LABEL["header"], COL["team"]: team}
     row = line["row"]

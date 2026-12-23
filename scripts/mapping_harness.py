@@ -23,7 +23,6 @@ area never go to the same evaluator (eval_group): a stored row beside its plante
 import copy
 import json
 import sys
-from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -241,8 +240,7 @@ def store(entries: dict) -> Path:
         if value.get("no_question"):
             skips.append({"function": function, "reason": value["no_question"].strip()})
         kept = {k: v for k, v in entry.items() if k not in ("rows", "no_question", "removed_by_human")}
-        doc["areas"][area] = {**kept, "recorded_on": date.today().isoformat(),
-                              "inputs": entry.get("inputs") or M.mapping_input_hashes(inp, area),
+        doc["areas"][area] = {**kept, "inputs": entry.get("inputs") or M.mapping_input_hashes(inp, area),
                               "rows": sorted(rows, key=lambda r: order.index(r["subcategory"])), "no_question": skips,
                               **({"removed_by_human": sorted(removed, key=order.index)} if removed else {})}
     doc["areas"] = {a["id"]: doc["areas"][a["id"]] for a in load_json(M.AI_AREAS)["ai_areas"] if a["id"] in doc["areas"]}

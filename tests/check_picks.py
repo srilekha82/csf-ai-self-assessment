@@ -332,6 +332,8 @@ class Picks(unittest.TestCase):
                 pointed = {s: n for r in load(run / "csf_rows.json") for s, n in r["ai_threats"].items()}
                 csf_ids = {s for r in load(run / "csf_rows.json") for s in r["subcategories"]}
                 self.assertEqual(pointed, {r["row_id"]: r["label"] for r in ext if r["row_id"] in csf_ids})
+                more = {s for r in load(run / "csf_rows.json") for s in r["ai_matters_more"]}
+                self.assertEqual(more, set(pointed))   # each one says why the outcome matters more
 
     def test_the_clients_differ(self):
         # guard against a check that passes on anything: the five clients really get different questionnaires

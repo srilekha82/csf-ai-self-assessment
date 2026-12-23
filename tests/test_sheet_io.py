@@ -142,7 +142,7 @@ class MappingSheet(unittest.TestCase):
         rows = [row("MAP 2.2"), dict(row("MAP 4.1"), also_covers=["MAP 1.6"]),
                 row("MEASURE 2.7", "needs_human_review"),
                 row("MEASURE 2.8"), row("MANAGE 2.4"), row("MANAGE 4.3")]
-        self.json.write_text(json.dumps({"areas": {"mcp_tools": {"recorded_on": "2026-10-22", "inputs": {},
+        self.json.write_text(json.dumps({"areas": {"mcp_tools": {"inputs": {},
                                                                  "rows": rows, "no_question": []}}}), encoding="utf-8")
         self.export()
 

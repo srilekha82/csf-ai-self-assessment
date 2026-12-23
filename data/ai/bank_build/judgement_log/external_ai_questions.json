@@ -1,0 +1,52 @@
+{
+  "recorded_at": "2026-12-23T08:10:42.272133+00:00",
+  "step": "harness_external_ai_questions",
+  "decided_by": "agent",
+  "model": "session-subagent",
+  "session": "evaluator=session-subagent",
+  "prompts": [
+    {
+      "path": "prompts/question_writing_rules.md",
+      "sha": "20fd9e6003959891"
+    },
+    {
+      "path": "prompts/external_ai_questions_rules.md",
+      "sha": "413016c97967520b"
+    },
+    {
+      "path": "prompts/external_ai_questions_drafter.md",
+      "sha": "fcfcccb519a043e2"
+    },
+    {
+      "path": "prompts/external_ai_questions_evaluator.md",
+      "sha": "3c8293f926253cc8"
+    }
+  ],
+  "input_file": {
+    "path": "/home/user/csf-ai-self-assessment/data/ai/bank_build/work/external_ai_questions/r3/record.json",
+    "sha": "75c05eda13997cdd"
+  },
+  "store": {
+    "path": "data/ai/bank_build/review/external_ai_questions.json",
+    "sha": "85201eb5073c9c04"
+  },
+  "output_snapshot": {
+    "RS.MA-01": {
+      "value": {
+        "questions": [
+          {
+            "question_text": "How does your incident response plan handle an incident caused by AI from outside, for example blocking an outside agent or automated source quickly, and quarantining an email or web page whose hidden instructions steered an agent, so that it cannot steer the next one?"
+          },
+          {
+            "question_text": "How do you update the incident response plan from each new AI-enabled attack, your own and those reported publicly, for example a new deepfake or agent technique that calls for a new response step or a change to the detection rules?"
+          }
+        ]
+      },
+      "status": "pass",
+      "turns": 1,
+      "notes": {
+        "6": "question 2 'or a change to the detection rules': the threat asks for the response plan to be updated, not detection rules; the client still answers about the plan correctly, so the example only needs dropping"
+      }
+    }
+  }
+}

@@ -45,7 +45,7 @@ run was started with --replace-human. A harness with `always_review` stores noth
 for you too, with the evaluator's verdict as advice (one that passes and changes nothing is dropped), so its runs need
 no --replace-human. The record goes through audit.record_agent_output, which keeps the latest record of each harness.
 Every agent step is split into parts of the harness's batch_size items, each part a separate agent with only its
-part's input (compact JSON); the script merges the parts. A harness with a rules file (prompts.rules) hands it to both
+part's input (compact JSON); the script merges the parts. A harness hands its rules files (prompts.rules) to both
 agents with their input: the drafter writes by the same rules the evaluator checks against. A module with a `hints`
 hook adds, per item, what its script flagged but cannot decide (script_hints), for the evaluator to judge. A module
 with a `flags` hook adds lines to the review sheet that only you see (what a draft would change), never the evaluator.
@@ -65,7 +65,6 @@ import importlib
 import json
 import shutil
 import sys
-from datetime import date, datetime, timezone
 from pathlib import Path
 
 import openpyxl
@@ -92,6 +91,16 @@ DRAFTER_ONLY = ("stored", "stored_by", "your_note", "previous_draft", "rest_of_a
 TEXTS = REGISTRY["texts"]   # every wording this script writes
 
 
+def rules_files(cfg: dict) -> list[str]:
+    """A harness's rules files: `prompts.rules` names one, or several (rules harnesses share, then its own)."""
+    rules = cfg["prompts"].get("rules") or []
+    return [rules] if isinstance(rules, str) else rules
+
+
+def prompt_files(cfg: dict) -> list[str]:
+    return rules_files(cfg) + [cfg["prompts"]["drafter"], cfg["prompts"]["evaluator"]]
+
+
 # ── the harness ─────────────────────────────────────────────────────────────
 
 class Harness:
@@ -109,7 +118,7 @@ class Harness:
         self.evals = config.EVALS / self.cfg["eval_set"]
         self.checks = list(self.cfg["checks"])
         self.always_review = bool(self.cfg.get("always_review"))   # every change waits for a person, passed or not
-        self.prompts = [self.cfg["prompts"][k] for k in ("rules", "drafter", "evaluator") if self.cfg["prompts"].get(k)]
+        self.prompts = prompt_files(self.cfg)
         self.evaluator_prompts = [p for p in self.prompts if p != self.cfg["prompts"]["drafter"]]
 
     def run_dir(self, tag: str) -> Path:
@@ -338,9 +347,8 @@ def eval_parts(items: dict, size: int, apart: dict | None = None) -> list[list]:
 
 
 def task(h: Harness, role: str, inputs: list, output: Path, model: str, instruction: str = "") -> dict:
-    rules = [h.cfg["prompts"]["rules"]] if h.cfg["prompts"].get("rules") else []   # the same rules for both agents
     files = [rel(p) for p in inputs]
-    return {"role": role, "prompt": h.cfg["prompts"][role], "inputs": files[:1] + rules + files[1:],
+    return {"role": role, "prompt": h.cfg["prompts"][role], "inputs": files[:1] + rules_files(h.cfg) + files[1:],
             "output": rel(output),
             "model": model,
             "instruction": instruction or TEXTS["task"]}
@@ -477,8 +485,8 @@ def finish_build(h: Harness, d: Path, state: dict, record_path: Path) -> None:
             pending.pop(i, None)
         for i, e in data.items():
             if i not in passed and i not in unchanged:
-                pending[i] = {"value": e["value"], "status": e["status"], "reasons": e.get("reasons", {}), "turns": e["turns"],
-                              "notes": e.get("notes", {}), "decided_by": "agent", "recorded": date.today().isoformat(), "decision": None,
+                pending[i] = {"value": e["value"], "status": e["status"], "reasons": e.get("reasons", {}),
+                              "notes": e.get("notes", {}), "decided_by": "agent", "decision": None,
                               "note": None}
         h.save_pending(pending)
         return path, (f"{len(passed)} stored, {len(data) - len(passed) - len(unchanged)} waiting for your review"
@@ -524,9 +532,8 @@ def next_check(h: Harness, d: Path, state: dict) -> None:
         pending = h.pending()
         for i, e in data.items():
             if e["status"] != "pass":
-                pending[i] = {"value": e["value"], "status": e["status"], "reasons": e["reasons"], "turns": 0,
-                              "notes": e.get("notes", {}), "check": True, "decided_by": h.module.current(i)[1],
-                              "recorded": date.today().isoformat(), "decision": None, "note": None}
+                pending[i] = {"value": e["value"], "status": e["status"], "reasons": e["reasons"],
+                              "notes": e.get("notes", {}), "check": True, "decided_by": h.module.current(i)[1], "decision": None, "note": None}
         h.save_pending(pending)
         return h.review_file, f"{sum(e['status'] == 'pass' for e in data.values())} pass, " \
                               f"{sum(e['status'] != 'pass' for e in data.values())} waiting for your review"
@@ -596,7 +603,7 @@ def next_recheck(h: Harness, d: Path, state: dict) -> None:
                 pending.pop(i)
                 gone.append(i)
                 continue
-            p.update(status=e["status"], reasons=e["reasons"], notes=e.get("notes", {}), rechecked=date.today().isoformat())
+            p.update(status=e["status"], reasons=e["reasons"], notes=e.get("notes", {}), rechecked=True)
         h.save_pending(pending)
         return h.review_file, f"{len(gone)} no longer fail and left the review, {len(data) - len(gone)} still waiting"
 
@@ -634,7 +641,7 @@ def next_eval(h: Harness, d: Path, state: dict) -> None:
     ids = set(state.get("case_ids") or [])
     cases = [c for c in load(h.cases_file())["cases"] if not ids or c["id"] in ids]
     result = score(h, cases, load(d / "eval1.json"))
-    result.update({"run_at": datetime.now(timezone.utc).isoformat(), "evaluator_model": state["evaluator_model"],
+    result.update({"evaluator_model": state["evaluator_model"],
                    "size": "quick" if state.get("quick") else "full",
                    "prompts": [{"path": p, "sha": audit.sha(config.REPO_ROOT / p)} for p in h.evaluator_prompts],
                    "cases_sha": state["cases_sha"]})
@@ -787,7 +794,7 @@ def eval_build(h: Harness) -> None:
     cases = sorted({c["id"]: c for c in made + kept}.values(), key=lambda c: c["id"])
     h.evals.mkdir(parents=True, exist_ok=True)
     dump(h.cases_file(), {"description": TEXTS["eval_set"].format(harness=h.name),
-                          "harness": h.name, "built_on": date.today().isoformat(), "cases": cases})
+                          "harness": h.name, "cases": cases})
     counts = {s: sum(c["source"] == s for c in cases) for s in ("accepted", "planted", "human")}
     ev.finish(outputs=[h.cases_file()], detail=str(counts) + (f"; dropped, changed since passed: "
                                                              f"{', '.join(c['item'] for c in stale)}" if stale else ""))

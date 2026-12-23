@@ -164,7 +164,7 @@ class QuestionsHarness(unittest.TestCase):
         self.assertEqual(X.current("MAP 1.6"), (value, "agent"))
         self.assertEqual(after["MEASURE 2.8"], before["MEASURE 2.8"])
         self.assertEqual(list(after), ["MAP 1.6", "MEASURE 2.8"])
-        self.assertTrue(after["MAP 1.6"]["rows_sha"] and after["MAP 1.6"]["recorded_on"])
+        self.assertTrue(after["MAP 1.6"]["rows_sha"])
         self.assertEqual(X.current("GOVERN 1.1")[1], "human")
 
     def test_the_review_sheet_says_what_a_draft_changes(self):

@@ -3,7 +3,7 @@
 Covers: `data/ai/banks/question_bank_external.json`, `data/ai/external_ai_subcategories.json`, `data/ai/question_rules.json` (`limits.external_questions`),
 `scripts/ai_external.py`
 
-AI outside the organisation, and what it changes for a CSF outcome. Every client gets this sheet, whether it uses AI
+AI outside the organisation, and what it adds to a CSF outcome. Every client gets this sheet, whether it uses AI
 or not. Building the bank: [Building the AI banks](Building-the-AI-banks.md#external-ai).
 
 ## What it is, and is not
@@ -29,6 +29,15 @@ Each CSF subcategory in the bank has:
 Both are a person's decision, in the review sheet. A threat an agent proposes is stored as needs human review, and no
 question is written from it until a person sets it to pass. Agents write only the questions (one, or two when the
 threat holds two practices).
+
+## Why the outcome matters more
+The CSF assessment is CSET's questions plus what AI changes, called out beside them:
+- **CSET's question is never changed.** The CSF row adds the AI threat's name and one line on why the outcome matters
+  more (`matters_more` in the bank, a person's decision, in the review sheet). The External AI row then asks what to do about it.
+- **The call-out changes no priority.** AI outside raises an outcome only where a rule says so: a category profile's
+  exception (today PR.AT-01, staff training). An External AI row takes its CSF outcome's priority ([Scoring](Scoring.md)).
+- **All of CSF matters more with AI, all year round.** The CSF sheet's instructions say so. How often is a column of every
+  row, and a row with no set schedule stays at level 2.
 
 ## Which CSF subcategories
 A list a person keeps (`external_ai_subcategories.json`): the CSF outcomes where AI outside changes

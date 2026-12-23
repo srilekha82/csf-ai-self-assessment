@@ -1,15 +1,17 @@
 # Harnesses
 
 Covers: `scripts/harness.py`, `scripts/rows_harness.py`, `scripts/profiles_harness.py`,
-`scripts/exposure_harness.py`, `scripts/mapping_harness.py`, `scripts/questions_harness.py`, `data/harnesses/`, `.claude/commands/harness.md`,
+`scripts/exposure_harness.py`, `scripts/mapping_harness.py`, `scripts/questions_harness.py`,
+`scripts/external_harness.py`, `data/harnesses/`, `.claude/commands/harness.md`,
 `.claude/commands/harness-eval.md`, `prompts/questionnaire_rows_*.md`,
 `prompts/category_profiles_*.md`, `prompts/exposure_rules_*.md`,
-`prompts/ai_rmf_mapping_*.md`, `prompts/ai_rmf_questions_*.md`, `data/evals/`
+`prompts/ai_rmf_mapping_*.md`, `prompts/ai_rmf_questions_*.md`,
+`prompts/external_ai_questions_*.md`, `prompts/question_writing_rules.md`, `data/evals/`
 
 For the maintainer: the one process every agent harness follows, and the eval sets that measure the agents. A
 **harness** is an agent that drafts an item (a row, a question, a profile), a second agent that checks it, and a
 person who decides what still fails. Today the questionnaire rows, the category profiles, the exposure
-rules, the AI RMF mapping and the AI RMF questions run on it; the External AI questions and the dependency tree are moved onto it next, one at a time.
+rules, the AI RMF mapping, the AI RMF questions and the External AI questions run on it; the dependency tree is moved onto it next.
 
 ## When a harness is needed
 Use a harness when **all** of these hold:
@@ -66,7 +68,10 @@ flowchart LR
   the script merges them.
 - **One rules file for both agents.** A harness may name a rules file (`prompts.rules`): both agents get it with their
   input, so the drafter writes by the same rules the evaluator checks against, and the two prompts cannot drift
-  apart. Each prompt then holds only its own job (the drafter: the format; the evaluator: the verdicts).
+  apart. Each prompt then holds only its own job (the drafter: the format; the evaluator: the verdicts). `prompts.rules` may
+  name several files: rules that harnesses share live once, in `prompts/question_writing_rules.md` (questions), and the
+  harness's own file holds only what is special to it. Agents read every file on every run, so a rules file holds only what
+  they need; explanations for the maintainer go here and in the harness's `description`.
 - **Two turns.** The evaluator gives a verdict (pass, fail, n/a) on every check of every item, with a reason on every
   fail. The drafter revises only the failed items once; the evaluator judges the revision. An item passes when its
   last verdict has no must-fix fail.
@@ -247,8 +252,22 @@ read `prompts/ai_rmf_questions_rules.md` (A1–A16).
   wording is a hint.
 - **Afterwards, the rows.** A questionnaire row names its questions by number. The review sheet says which row has to be
   redrafted.
-- **Data check:** what the harness stored keeps passing the script's checks. Older questions are listed by
-  `record_bank.py ai-check` until they are redrafted.
+- **Data check:** every stored question keeps passing the script's checks.
+
+## The External AI questions harness
+One item is one CSF subcategory External AI covers (12), with its one or two questions ([External AI](External-AI.md)). Every
+change waits for you (`always_review`). Both agents read `prompts/question_writing_rules.md` (S1–S4, shared) and
+`prompts/external_ai_questions_rules.md` (E1–E6); the ten checks are these rules, in order.
+
+- **Both agents** get the CSF outcome, your threat, and CSET's question on the outcome (`already_asked`), so they ask only
+  what AI outside adds. Each gets the nearest questions of all three sheets (`asked_elsewhere`). Only the drafter sees the
+  stored questions. A threat still to be reviewed is not an item.
+- **The script** (`external_harness.validate`) refuses more than two questions, a sentence that starts with "Who ..." or asks
+  where something is kept, "your AI", "your agents" or "your models", a framework code, and a question asked word for word
+  elsewhere. The wording every question harness refuses is in `data/harnesses/common.json` (`question_words`).
+- **Afterwards, the points.** The client ticks points (`questionnaire_rows.json` `external`), not the questions. The review
+  sheet shows them beside each change: they have to follow, and you approve them.
+- Threat, impact and why it matters more stay yours, in `questions_external.xlsx`; the harness never changes them.
 
 ## Run it
 ```bash
@@ -283,11 +302,11 @@ The order (`DESIGN_RULES.md`, Harnesses 5–8), in a fresh session:
    decides each flagged item before the eval set is built.
 3. **Build** the pieces below, then the eval set, a quick eval to tune the prompts, and one full eval at the end.
 
-An existing harness moving onto the process (dependency tree, External AI questions) keeps its prompts as
+An existing harness moving onto the process (the dependency tree) keeps its prompts as
 the base of its rules file: step 1 is mostly checking that its golden data follows the latest decisions.
 
 The pieces:
-1. Its file, `data/harnesses/<harness>.json`: its module, item, prompts (and its rules file), checks, batch size,
+1. Its file, `data/harnesses/<harness>.json`: its module, item, prompts (and its rules file or files), checks, batch size,
    folders (constants in `scripts/config.py`), eval set, its quick subset and gate.
 2. A module with the hooks: `all_ids`, `missing_ids`, `current` (the stored value and who decided it), `prepare` (the
    drafter's input), `validate` (the script's checks), `views` (what the evaluator sees beside the draft), `show` (the

@@ -393,7 +393,6 @@
       "agrees": true
     }
   ],
-  "run_at": "2026-12-22T11:08:05.327877+00:00",
   "evaluator_model": "claude-opus-5-6",
   "size": "full",
   "prompts": [
@@ -406,5 +405,5 @@
       "sha": "1dddbd94fbf0dc35"
     }
   ],
-  "cases_sha": "e533b9be136bb91e"
+  "cases_sha": "ab8b9813380928c4"
 }
