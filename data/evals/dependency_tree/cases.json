@@ -146,6 +146,33 @@
       "id": "c2a92ef3ea4"
     },
     {
+      "item": "MEASURE 3",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "MEASURE 1.1",
+            "dependant": "MEASURE 3.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of MEASURE 1.1: the risks it documents as ones that will not or cannot be measured are those MEASURE 3.2 considers tracking approaches for"
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "ai_rmf own_judgement",
+        "category in MEASURE",
+        "order"
+      ],
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "note": "pass",
+      "id": "c2e64756c3a"
+    },
+    {
       "item": "MANAGE 1",
       "value": {
         "links": [
@@ -273,6 +300,91 @@
       "kind": "wrong_strength",
       "note": "wrong_strength: incidents can be ranked without ranked assets",
       "id": "c3e75179af6"
+    },
+    {
+      "item": "ID.RA",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "ID.AM",
+            "dependant": "ID.RA",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.AM: vulnerabilities, threats and impacts are assessed for the inventoried, prioritised assets (ID.RA-01 'vulnerabilities in assets')"
+          },
+          {
+            "prerequisite": "ID.IM",
+            "dependant": "ID.RA",
+            "kind": "feedback",
+            "basis": "nist_stated",
+            "source": "csf_2_0",
+            "quote": "improvement opportunities for the organization's policies, plans, processes, procedures, and practices that support cybersecurity risk management to inform efforts under all six Functions"
+          },
+          {
+            "prerequisite": "ID.RA-01",
+            "dependant": "ID.RA-05",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.RA-01: the recorded vulnerabilities are one of the inputs ID.RA-05 uses to understand inherent risk"
+          },
+          {
+            "prerequisite": "ID.RA-03",
+            "dependant": "ID.RA-05",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.RA-03: the recorded internal and external threats are one of the inputs ID.RA-05 uses to understand inherent risk"
+          },
+          {
+            "prerequisite": "ID.RA-04",
+            "dependant": "ID.RA-05",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.RA-04: the recorded impacts and likelihoods are what ID.RA-05 uses to size inherent risk and inform response prioritisation"
+          },
+          {
+            "prerequisite": "ID.RA-05",
+            "dependant": "ID.RA-06",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.RA-05: risk responses are chosen and prioritised from the inherent risk and response priorities it produces"
+          },
+          {
+            "prerequisite": "ID.RA-01",
+            "dependant": "ID.RA-04",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.RA-01: the recorded vulnerabilities are what ID.RA-04 rates the likelihood and impact of threats exploiting"
+          },
+          {
+            "prerequisite": "ID.RA-03",
+            "dependant": "ID.RA-04",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.RA-03: the recorded threats are the ones whose likelihood and potential impact ID.RA-04 identifies"
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "category in ID",
+        "csf nist_stated",
+        "csf own_judgement",
+        "feedback",
+        "order"
+      ],
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "note": "pass",
+      "id": "c4a536a66e3"
     },
     {
       "item": "GV.SC",
@@ -606,6 +718,60 @@
       "id": "c674278906e"
     },
     {
+      "item": "MEASURE 1",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "MAP 1.2",
+            "dependant": "MEASURE 1.3",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "internal team established in Map 1.2"
+          },
+          {
+            "prerequisite": "MANAGE 4.3",
+            "dependant": "MEASURE 1.2",
+            "kind": "feedback",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "time to response, and time to repair (See Manage 4.3)"
+          },
+          {
+            "prerequisite": "MAP 1.5",
+            "dependant": "MEASURE 1.3",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "MEASURE 1.3 consults outside parties 'as necessary per organizational risk tolerance', which MAP 1.5 determines"
+          },
+          {
+            "prerequisite": "MEASURE 1.1",
+            "dependant": "MEASURE 1.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of MEASURE 1.1: MEASURE 1.2 assesses and updates the appropriateness of the metrics selected there"
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "ai_rmf nist_stated",
+        "ai_rmf own_judgement",
+        "category in MEASURE",
+        "feedback",
+        "order"
+      ],
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "note": "pass",
+      "id": "c7088347e5f"
+    },
+    {
       "item": "RS.MA",
       "value": {
         "links": [
@@ -757,6 +923,102 @@
       "id": "c8af22686cc"
     },
     {
+      "item": "ID.AM",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "ID.IM",
+            "dependant": "ID.AM",
+            "kind": "feedback",
+            "basis": "nist_stated",
+            "source": "csf_2_0",
+            "quote": "improvement opportunities for the organization's policies, plans, processes, procedures, and practices that support cybersecurity risk management to inform efforts under all six Functions"
+          },
+          {
+            "prerequisite": "ID.AM-01",
+            "dependant": "ID.AM-05",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.AM-01: the hardware inventory lists the assets that ID.AM-05 ranks by classification, criticality and mission impact"
+          },
+          {
+            "prerequisite": "ID.AM-02",
+            "dependant": "ID.AM-05",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.AM-02: the inventory of software, services and systems lists the assets that ID.AM-05 ranks by classification, criticality and mission impact"
+          },
+          {
+            "prerequisite": "ID.AM-04",
+            "dependant": "ID.AM-05",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.AM-04: the inventory of supplier services lists the assets that ID.AM-05 ranks by classification, criticality and mission impact"
+          },
+          {
+            "prerequisite": "ID.AM-07",
+            "dependant": "ID.AM-05",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.AM-07: the data inventory lists the assets that ID.AM-05 ranks by classification, criticality and mission impact"
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "category in ID",
+        "csf nist_stated",
+        "csf own_judgement",
+        "feedback",
+        "order"
+      ],
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "note": "pass",
+      "id": "c8ca7ed29a9"
+    },
+    {
+      "item": "MAP 5",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "MEASURE 3",
+            "dependant": "MAP 5",
+            "kind": "feedback",
+            "basis": "own_judgement",
+            "why": "emergent risks and user feedback tracked in MEASURE 3 update the impacts and likelihoods identified in MAP 5"
+          },
+          {
+            "prerequisite": "MAP 1.1",
+            "dependant": "MAP 5.1",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of MAP 1.1: MAP 5.1 rates the likelihood and magnitude of the potential positive and negative impacts, based on the expected use, that MAP 1.1 documents"
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "ai_rmf own_judgement",
+        "category in MAP",
+        "feedback",
+        "order"
+      ],
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "note": "pass",
+      "id": "c92dc33e0bd"
+    },
+    {
       "item": "DE.CM",
       "value": {
         "links": [
@@ -904,6 +1166,58 @@
       "id": "cbf9487b3bf"
     },
     {
+      "item": "MEASURE 2",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "MAP 1.5",
+            "dependant": "MEASURE 2.6",
+            "kind": "dependency",
+            "strength": "move",
+            "basis": "own_judgement",
+            "why": "hard prerequisite: MEASURE 2.6 shows residual negative risk does not exceed the risk tolerance, which cannot be tested before MAP 1.5 has determined that tolerance"
+          },
+          {
+            "prerequisite": "MAP 2.3",
+            "dependant": "MEASURE 2.1",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of MAP 2.3: TEVV considerations identified in MAP 2.3 shape the test sets and metrics documented in MEASURE 2.1"
+          },
+          {
+            "prerequisite": "MEASURE 1.1",
+            "dependant": "MEASURE 2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of MEASURE 1.1: the approaches and metrics selected there are the ones applied in MEASURE 2 evaluations"
+          },
+          {
+            "prerequisite": "MEASURE 1",
+            "dependant": "MEASURE 2.13",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "Uses the output of MEASURE 1: MEASURE 2.13 evaluates the effectiveness of the TEVV metrics and processes employed in the MEASURE function, which MEASURE 1 identifies and selects."
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "ai_rmf own_judgement",
+        "category in MEASURE",
+        "move",
+        "order"
+      ],
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "note": "pass",
+      "id": "cc83c4eeea1"
+    },
+    {
       "item": "MANAGE 3",
       "value": {
         "links": [
@@ -935,6 +1249,41 @@
       "kind": "not_a_real_link",
       "note": "not_a_real_link: nothing the monitoring uses",
       "id": "ccc3076c3f3"
+    },
+    {
+      "item": "PR.AA",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "PR.AA-01",
+            "dependant": "PR.AA-03",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of PR.AA-01: users, services and hardware are authenticated with the identities and credentials it issues and manages"
+          },
+          {
+            "prerequisite": "PR.AA-01",
+            "dependant": "PR.AA-05",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of PR.AA-01: access permissions, entitlements and authorizations are assigned to, and reviewed for, the identities it manages"
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "category in PR",
+        "csf own_judgement",
+        "order"
+      ],
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "note": "pass",
+      "id": "ccea4fcb224"
     },
     {
       "item": "GV.RR",
@@ -1012,6 +1361,57 @@
       "kind": "not_a_real_link",
       "note": "not_a_real_link: same topic only",
       "id": "cdab24999e7"
+    },
+    {
+      "item": "GV.SC",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "GV.RM",
+            "dependant": "GV.SC",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of GV.RM: the supply chain programme's objectives, risk criteria and ERM integration (GV.SC-01, GV.SC-03) follow the risk strategy"
+          },
+          {
+            "prerequisite": "GV.OC-05",
+            "dependant": "GV.SC-04",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of GV.OC-05: suppliers are prioritised by criticality against the outcomes, capabilities and services the organisation depends on"
+          },
+          {
+            "prerequisite": "GV.OC-03",
+            "dependant": "GV.SC-05",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of GV.OC-03: the legal, regulatory and contractual requirements understood there are carried into the requirements set in supplier contracts"
+          },
+          {
+            "prerequisite": "GV.SC-04",
+            "dependant": "GV.SC-07",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of GV.SC-04: the known suppliers, prioritised by criticality, are the ones whose risks GV.SC-07 records, assesses, responds to and monitors"
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "category in GV",
+        "csf own_judgement",
+        "order"
+      ],
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "note": "pass",
+      "id": "cdba92e4d02"
     },
     {
       "item": "ID.AM",
@@ -1265,6 +1665,154 @@
         "whole function"
       ],
       "id": "ceb2d774cd7"
+    },
+    {
+      "item": "MAP 3",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "MAP 1.5",
+            "dependant": "MAP 3.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "MAP 3.2 examines costs 'as connected to organizational risk tolerance', which MAP 1.5 determines"
+          },
+          {
+            "prerequisite": "MAP 1",
+            "dependant": "MAP 3.4",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "specified to context and user requirements defined in MAP-1"
+          },
+          {
+            "prerequisite": "MAP 1",
+            "dependant": "MAP 3.5",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "trustworthy characteristics, and risks identified in MAP-1"
+          },
+          {
+            "prerequisite": "MAP 1",
+            "dependant": "MAP 3.3",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of MAP 1: MAP 3.3 specifies the application scope based on the 'established context', which MAP 1 documents"
+          },
+          {
+            "prerequisite": "MAP 2",
+            "dependant": "MAP 3.3",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of MAP 2: MAP 3.3 specifies the application scope based on the 'AI system categorization', which MAP 2 performs"
+          },
+          {
+            "prerequisite": "MAP 1.1",
+            "dependant": "MAP 3.1",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of MAP 1.1: the documented intended purpose and potentially beneficial uses are what MAP 3.1 examines the potential benefits of"
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "ai_rmf nist_stated",
+        "ai_rmf own_judgement",
+        "category in MAP",
+        "order"
+      ],
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "note": "pass",
+      "id": "ceb89ddc769"
+    },
+    {
+      "item": "RC.RP",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "ID.AM-05",
+            "dependant": "RC.RP-02",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.AM-05: recovery actions are prioritised by asset criticality and mission impact"
+          },
+          {
+            "prerequisite": "ID.IM-04",
+            "dependant": "RC.RP-01",
+            "kind": "dependency",
+            "strength": "move",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.IM-04: RC.RP-01 executes the recovery portion of the incident response plan, which ID.IM-04 establishes"
+          },
+          {
+            "prerequisite": "PR.DS-11",
+            "dependant": "RC.RP-03",
+            "kind": "dependency",
+            "strength": "move",
+            "basis": "own_judgement",
+            "why": "uses the output of PR.DS-11: RC.RP-03 verifies the integrity of the backups PR.DS-11 creates, protects and tests"
+          },
+          {
+            "prerequisite": "RS.MA",
+            "dependant": "RC.RP",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of RS.MA: recovery starts from the response, initiated when RS.MA-05 applies the criteria for initiating recovery (RC.RP-01)"
+          },
+          {
+            "prerequisite": "RS.AN",
+            "dependant": "RC.RP",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "csf_2_0",
+            "quote": "Investigations are conducted to ensure effective response and support forensics and recovery activities"
+          },
+          {
+            "prerequisite": "RS.MI",
+            "dependant": "RC.RP",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of RS.MI: systems are restored once the incident is contained and eradicated, so that restored assets are not compromised again"
+          },
+          {
+            "prerequisite": "RC.RP-03",
+            "dependant": "RC.RP-05",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of RC.RP-03: systems and services are restored from the backups and other restoration assets whose integrity it has verified"
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "category in RC",
+        "csf nist_stated",
+        "csf own_judgement",
+        "move",
+        "order"
+      ],
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "note": "pass",
+      "id": "cef40a72b0d"
     },
     {
       "item": "MANAGE 1",
