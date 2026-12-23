@@ -24,7 +24,7 @@ lines); this page says where to look.
 
 | File | What |
 |---|---|
-| `metadata.json` | Sources, last refresh, and the banks' age limits |
+| `metadata.json` | Sources, last refresh, the banks' age limits and what happens past them, the version and where newer ones are |
 | `common/intake_options.json` | Intake menus, sectors, certifications, question types |
 | `common/questionnaire_layout.json` | Every sheet's shape: sheet and column names, drop-down values, row kinds, the limit of 100 required items |
 | `common/questionnaire_text.json` | All client text in the workbook: instructions, header notes, the Read me |

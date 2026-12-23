@@ -6,36 +6,48 @@ Why:       a client run is a dozen scripts in a fixed order. run.py knows the or
            (answering the intake, filling the questionnaire, reviewing the drafts) it stops and says what to do.
 Called by: you, from the shell (the Claude commands run the same scripts one by one)
 Input:     the run folder's files (config.py RUN_FILES), the step list and wording (data/common/run_steps.json), the
-           intake menus (data/common/intake_options.json), your answers
+           intake menus (data/common/intake_options.json), the version and where newer ones are (data/metadata.json
+           "release"), your answers
 Output:    nothing of its own: each step's script writes its files and its audit line, and prints its summary line
 
-Usage: .venv/bin/python ./scripts/run.py new [--runs-dir DIR | intake.py write options]
+Usage: .venv/bin/python ./scripts/run.py new [--soa FILE | --no-soa] [--runs-dir DIR | intake.py write options]
        .venv/bin/python ./scripts/run.py status <run_dir>
        .venv/bin/python ./scripts/run.py next <run_dir> [--soa FILE | --no-soa] [--answered]
        .venv/bin/python ./scripts/run.py accept <run_dir>
+       .venv/bin/python ./scripts/run.py check-update
 
   new     asks the intake one numbered question at a time (or takes intake.py write's options as they are), then
-          makes the questionnaire and goes on as next does
+          makes the questionnaire and goes on as next does. When the questions are past their age limit and the setting
+          is warn (check_bank_age.py), it asks whether to check for a newer version or carry on
   status  lists every step: done, next, waiting for you, skipped, or out of date (a file it read is newer than what it
           wrote; redo it with next)
   next    runs the steps from the first one not done until one needs a person. It asks for the SoA (--soa FILE or
           --no-soa answer it without asking). At "Teams fill the questionnaire" it needs
           --answered (the run's own workbook is filled; if teams filled separate copies, combine them into it first).
   accept  after you reviewed the drafts: accepts them (score.py --accept), then writes the reports
+  check-update  asks GitHub for the latest version number, and says whether it is newer. It sends nothing about you or
+          a run; no other command uses the network
+
+Without a terminal: new takes the answers as options (refused without them), and a run stops at the SoA step unless
+--soa FILE or --no-soa answers it; the age warning is printed and the run carries on.
 
 A step's script that refuses stops run.py with the script's own message (exit 1). run.py never reads the client's
 answers, and decides nothing a step's script does not.
 """
 
 import argparse
+import http.client
 import json
+import re
 import subprocess
 from datetime import date
 import sys
+import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import INTAKE_CHECKS, INTAKE_QUESTIONS, RUN_STEPS, RUNS, run_file  # noqa: E402
+from config import (DATA_AUDIT, INTAKE_CHECKS, INTAKE_QUESTIONS, METADATA, RUN_STEPS, RUNS, read_json,  # noqa: E402
+                    run_file)
 import audit  # noqa: E402
 import intake  # noqa: E402
 
@@ -189,24 +201,86 @@ def ask_intake() -> list:
     return args
 
 
-def run_questionnaire(run_dir: Path) -> None:
+# ── A newer version ─────────────────────────────────────────────────────────
+
+def version_number(text: str) -> tuple | None:
+    """"v0.2" or "0.2.0" as (0, 2), to compare; None when it is not a version number."""
+    if not re.fullmatch(r"v?\d+(\.\d+)*", text):
+        return None
+    parts = [int(x) for x in text.lstrip("v").split(".")]
+    while parts and parts[-1] == 0:
+        parts.pop()
+    return tuple(parts)
+
+
+def latest_version(url: str) -> str | None:
+    """The latest release's number on GitHub; None when it cannot be looked up (offline, no release)."""
+    try:
+        with urllib.request.urlopen(url, timeout=10) as r:
+            tag = json.load(r)["tag_name"]
+        return tag.lstrip("v") if version_number(tag) is not None else None
+    except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError):
+        return None
+
+
+def check_update() -> bool:
+    """Says whether a newer version is out; True when one is."""
+    release = json.loads(METADATA.read_text(encoding="utf-8"))["release"]
+    latest = latest_version(release["latest_url"])
+    newer = latest is not None and version_number(latest) > version_number(release["version"])
+    key = "update_unknown" if latest is None else "update_newer" if newer else "update_none"
+    print(TEXTS[key].format(latest=latest, version=release["version"], url=release["releases_url"]))
+    return newer
+
+
+def carry_on(run_dir: Path) -> bool:
+    """After check_bank_age.py warned that the questions are too old: asks whether to check for a newer version (1) or
+    carry on (2). False when a newer version is out: the run stops here. With nobody to answer it carries on."""
+    if not (read_json(run_file(run_dir, "tool_version")) or {}).get("too_old"):
+        return True
+    while True:
+        try:
+            choice = input(TEXTS["answer_prompt"]).strip()
+        except EOFError:
+            print()
+            return True
+        if choice == "2":
+            return True
+        if choice == "1":
+            if check_update():
+                return False
+        else:
+            print(TEXTS["again"].format(problems=choice or "-"))
+
+
+def run_questionnaire(run_dir: Path) -> bool:
+    """False when the person chose a newer version over carrying on."""
     q = run_file(run_dir, "questionnaire")
     script("check_bank_age.py", "--run", run_dir)
+    if not carry_on(run_dir):
+        return False
     script("priority_intake.py", run_dir)
     script("compute_scope.py", run_dir)
     for fw, rows in (("csf", "csf_rows"), ("ai", "ai_rows"), ("external", "external_rows")):
         script("pick_questions.py", run_dir, "--framework", fw)
         script("write_questionnaire.py", run_file(run_dir, rows), q, *(["--framework", fw] if fw != "csf" else []))
+    return True
 
 
-def run_soa(run_dir: Path, opts) -> None:
+def run_soa(run_dir: Path, opts) -> bool:
+    """False when nobody can answer whether there is an SoA (no terminal, and neither option given)."""
     path = opts.soa
     if path is None and not opts.no_soa:
-        path = input(TEXTS["soa_prompt"]).strip() or None
+        try:
+            path = input(TEXTS["soa_prompt"]).strip() or None
+        except EOFError:
+            print()
+            return False
     if path:
         script("read_soa.py", run_dir, path)
     else:
         print(TEXTS["soa_none"])
+    return True
 
 
 def run_check(run_dir: Path, opts) -> None:
@@ -234,9 +308,11 @@ def advance(run_dir: Path, opts) -> None:
         if step.get("person"):
             return stop(n, step, run_dir)
         if sid == "questionnaire":
-            run_questionnaire(run_dir)
+            if not run_questionnaire(run_dir):
+                return stop(n, step, run_dir)
         elif sid == "soa":
-            run_soa(run_dir, opts)
+            if not run_soa(run_dir, opts):
+                return stop(n, step, run_dir)
             if not run_file(run_dir, "soa_read_note").exists():
                 script("prefill.py", run_dir)        # no SoA: the prefill notes there is nothing to fill
         elif sid == "prefill":
@@ -274,6 +350,11 @@ def new_run_dir(args: list) -> Path:
     return Path(opt.get("--runs-dir", str(RUNS))) / intake.run_folder_name(opt["--org"], day)
 
 
+def add_soa_options(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--soa", help="the client's ISO 27001 SoA file")
+    p.add_argument("--no-soa", action="store_true", help="no SoA: do not ask")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="One command over a client run: status, the next steps, accept.")
     sub = ap.add_subparsers(dest="mode", required=True)
@@ -281,31 +362,42 @@ def main(argv=None):
     st = sub.add_parser("status", help="where the run is")
     nx = sub.add_parser("next", help="run the steps until a person is needed")
     ac = sub.add_parser("accept", help="accept the reviewed drafts, then write the reports")
+    sub.add_parser("check-update", help="ask GitHub whether a newer version is out")
     for p in (st, nx, ac):
         p.add_argument("run_dir", type=Path)
-    nx.add_argument("--soa", help="the client's ISO 27001 SoA file")
-    nx.add_argument("--no-soa", action="store_true", help="no SoA: do not ask")
+    add_soa_options(nx)
     nx.add_argument("--answered", action="store_true", help="the run's own questionnaire is filled (copies combined "
                                                            "into it by hand)")
     argv = sys.argv[1:] if argv is None else list(argv)
-    if argv[:1] == ["new"]:                    # intake.py write's options pass through as they are
-        a = argparse.Namespace(mode="new", intake_args=argv[1:])
+    if argv[:1] == ["new"]:                    # its own options out; intake.py write's pass through as they are
+        own = argparse.ArgumentParser(prog="run.py new", add_help=False, allow_abbrev=False)
+        add_soa_options(own)
+        a, intake_args = own.parse_known_args(argv[1:])
+        a.mode, a.intake_args, a.answered = "new", intake_args, False
     else:
         a = ap.parse_args(argv)
 
     if a.mode == "new":
         args = split_options(a.intake_args)
         if not args or args[0] == "--runs-dir" and len(args) == 2:      # asked, one question at a time
-            args = ask_intake() + args
+            try:
+                args = ask_intake() + args
+            except EOFError:                   # nobody to answer; no run folder yet to keep a log in
+                print()
+                sys.exit(f"[run] ERROR: {TEXTS['no_answers']}")
         script("intake.py", "write", *args)
         run_dir = new_run_dir(args)
         ev = audit.begin(audit.log_in(run_dir), "run", {"mode": "new"})
-        a.soa, a.no_soa, a.answered = None, False, False
         try:
             advance(run_dir, a)
         except StepFailed as e:
             ev.fail(f"[run] stopped: {e.name} failed (its own message is above)")
         ev.finish(detail=f"new run, now at: {(first_open(run_dir) or [0, {'label': 'done'}])[1]['label']}")
+        return
+
+    if a.mode == "check-update":
+        ev = audit.begin(DATA_AUDIT, "run", {"mode": a.mode})
+        ev.finish(detail="newer version available" if check_update() else "no newer version found")
         return
 
     run_dir = a.run_dir

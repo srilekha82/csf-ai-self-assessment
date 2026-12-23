@@ -73,7 +73,7 @@ for you in `authoring/review_external_ai_questions.xlsx`. Afterwards the points 
 ## What needs redoing
 - `check_freshness.py --ai-bank` prints one line per stage (parsed sources, each bank, AI areas, mapping):
   current, stale, missing or incomplete. Each output records the SHA-256 of the inputs it was built from.
-- All current: `record_bank.py ai-confirm-current` re-stamps the banks' build date, so a client run's age check (90
+- All current: `record_bank.py ai-confirm-current` re-stamps the banks' build date, so a client run's age check (183
   days) passes.
 - **Regression check** (no agent, writes nothing): `record_bank.py ai-check`. It also lists the stored questions whose words
   break the rules (who does it, where it is recorded, building words a user reads).

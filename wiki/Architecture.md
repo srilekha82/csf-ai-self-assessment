@@ -36,7 +36,7 @@ flowchart LR
 ```
 
 - **Bank building** turns structured sources into question banks once, with checks and a person's review, and commits
-  them. It runs when a source changes or a bank passes its age limit (CSF 365 days, AI 90; `data/metadata.json`).
+  them. It runs when a source changes or a bank passes its age limit (183 days, about 6 months; `data/metadata.json`).
 - **A client run** only picks from the banks by fixed rules and writes the workbook. It never builds a bank and needs
   no source files.
 

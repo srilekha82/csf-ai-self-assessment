@@ -20,13 +20,13 @@ marked _rules() are read from that folder instead of data/.
 import json
 import os
 import re
+from datetime import date
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA = REPO_ROOT / "data"
 QUESTIONNAIRE_TEMPLATE = REPO_ROOT / "templates" / "questionnaire_template.xlsx"   # the questionnaire layout
 SOA_TEMPLATE = REPO_ROOT / "templates" / "soa_template.xlsx"   # the SoA layout a client can fill (read_soa.py reads it)
-METADATA = DATA / "metadata.json"
 AUDIT_FILE = "audit.jsonl"                 # every folder's audit log (audit.log_in)
 RUNS = REPO_ROOT / "runs"                  # one folder per engagement: <Org>_<date>/ (client data)
 DATA_AUDIT = DATA / AUDIT_FILE          # reference data refresh and freshness checks (see audit.py)
@@ -40,6 +40,8 @@ def _rules(path: Path) -> Path:
     """A rule file the unit tests freeze: its frozen copy while FROZEN_RULES is set, else the file itself."""
     return Path(FROZEN_RULES) / path.relative_to(DATA) if FROZEN_RULES else path
 
+
+METADATA = _rules(DATA / "metadata.json")   # sources, the banks' age limits, the version and where newer ones are
 
 # Shared by both tracks
 COMMON = DATA / "common"
@@ -202,6 +204,7 @@ RUN_FILES = {"csf_intake": "csf_intake_{org}.json", "ai_intake": "ai_intake_{org
              "csf_question_bank_used": "csf_question_bank_used.json",
              "ai_question_bank_used": "ai_question_bank_used_{bank}.json",
              "external_question_bank_used": "external_question_bank_used.json",
+             "tool_version": "tool_version.json",
              "soa_parsed": "soa_parsed.json", "soa_read_note": "soa_read_note.md",
              "priority_intake": "priority_intake.json", "priority_scored": "priority_scored.json",
              "prefill_cells": "prefill_cells.json", "prefill_note": "prefill_note.md",
@@ -220,6 +223,12 @@ def run_identity(run_dir) -> tuple[str, str]:
 def run_file(run_dir, kind: str, **parts) -> Path:
     """A run's own named file (RUN_FILES), carrying the organisation's name (the folder's name without its date)."""
     return Path(run_dir) / RUN_FILES[kind].format(org=run_identity(run_dir)[0], **parts)
+
+
+def nice_date(iso: str) -> str:
+    """2026-12-22 as people read it: 22 December 2026."""
+    d = date.fromisoformat(iso)
+    return f"{d.day} {d.strftime('%B %Y')}"
 
 
 def read_json(path, default=None):

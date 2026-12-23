@@ -61,7 +61,8 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    committed banks, run after a rebuild), not on every run. Never edit a run's drafts by hand: re-run the step that
    wrote them.
    **A client run never builds or rebuilds a bank.** It checks only the banks' age (`check_bank_age.py`,
-   limits in `data/metadata.json`) and stops if one is missing or too old, naming the build command to run.
+   limits in `data/metadata.json`) and stops if one is missing or too old, naming the build command to run (or
+   warns, if set to, when one is too old).
 8. **Few scripts, small files, one job each.** Reuse by importing a shared helper when the logic is the same; do not
    copy it, and do not merge scripts that do different jobs. Add a script only for a genuinely new deterministic job, and
    do not split one job across scripts unless a step can pause for an agent. Add a command only for a repeated step.

@@ -450,6 +450,8 @@ class Pages(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.run_dir = sample_run()
+        (cls.run_dir / "tool_version.json").write_text(json.dumps({
+            "version": "0.1", "releases_url": "https://example.com/releases", "questions_built": "2026-12-22"}), encoding="utf-8")
         cls.result = report.make_report(cls.run_dir, roadmap.load_rules())
         cls.out = cls.run_dir / "report"
         cls.pages = {p.name: p.read_text(encoding="utf-8") for p in cls.out.glob("*.html")}
@@ -464,6 +466,11 @@ class Pages(unittest.TestCase):
             self.assertNotRegex(page, r'(src|href)="(https?:)?//', name)
             self.assertNotIn("<link", page, name)
             self.assertNotIn("{{", page, name)
+
+    def test_the_hub_names_the_version_and_the_questions_date(self):
+        self.assertIn("Version 0.1, questions built 22 December 2026. Newer versions: https://example.com/releases",
+                      self.pages["hub_Sample_self_rated.html"])
+        self.assertEqual(report.version_note(None), "")                  # a run made before the version was recorded
 
     def test_hub(self):
         hub = self.pages["hub_Sample_self_rated.html"]

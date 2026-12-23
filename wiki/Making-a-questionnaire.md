@@ -17,7 +17,7 @@ flowchart TD
     IN --> CI([csf_intake_&lt;org&gt;.json]):::file
     IN --> AI([ai_intake_&lt;org&gt;.json]):::file
     CI --> AGE["check_bank_age.py<br/><small>reads the banks' build dates</small>"]:::script
-    AGE -- "a bank is missing or too old" --> STOP["stop: run /build-csf-bank or /build-ai-bank"]:::stop
+    AGE -- "a bank is missing, or too old (setting stop)" --> STOP["stop: run /build-csf-bank or /build-ai-bank"]:::stop
     AGE -- ok --> PI["priority_intake.py<br/><small>every outcome's priority from the intake</small>"]:::script
     PI --> PIJ([priority_intake.json]):::file
     PIJ --> CQ["/csf-questionnaire"]:::cmd
@@ -48,7 +48,7 @@ Each step's detail is in the file it links to.
 | Step | What it does | Detail |
 |---|---|---|
 | Intake | Asks the numbered menus once; writes the two intake files into a new run folder | [`intake.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/intake.py) |
-| Bank age check | Stops if a bank the run uses is missing or older than its limit; never rebuilds | [`check_bank_age.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/check_bank_age.py) |
+| Bank age check | Prints the version and the questions' build date; stops if a bank the run uses is missing, and stops or warns if one is [older than its limit](#how-old-the-questions-may-be); never rebuilds | [`check_bank_age.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/check_bank_age.py) |
 | Priority from the intake | Every outcome's priority (CSF and AI RMF) and its Why it matters line, from the intake alone; written once (kept when the intake is unchanged). It sets each line's kind and the Priority column | [`priority_intake.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/priority_intake.py) |
 | CSF scope | A hidden question type and confidence per CSF subcategory, from the certifications | [`compute_scope.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/compute_scope.py) |
 | CSF rows | One row per CSF subcategory from the sector's bank; where External AI covers it, also the threat's name and why it matters more, from the External AI bank | [`pick_questions.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/pick_questions.py) `--framework csf` |
@@ -60,6 +60,15 @@ The command files hold the exact calls:
 [`/generate-questions`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/.claude/commands/generate-questions.md),
 [`/csf-questionnaire`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/.claude/commands/csf-questionnaire.md),
 [`/ai-questionnaire`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/.claude/commands/ai-questionnaire.md).
+
+## How old the questions may be
+`data/metadata.json` `question_banks` has the limits (CSF and AI, in days) and `when_too_old`, what happens past them
+when a new questionnaire is made (never at scoring or reports):
+- `stop`: no questionnaire until the bank is rebuilt; the command to run is named. For a maintainer's repo.
+- `warn`: the run says the questions are old and what the person can do (check for a newer version, or carry on), and
+  carries on. For someone who cannot rebuild a bank.
+
+The date shown is the build date of the bank that reaches its limit first.
 
 ## With Python
 The same run as the Claude commands above, as Python steps (`run.py new` asks the intake and runs them all: [Running a client](Running-a-client.md#with-runpy)). From the repo root:
@@ -104,6 +113,7 @@ RMF, AI usage and External AI sheets. Each replaces only its own sheets, in any 
 |---|---|
 | `csf_intake_<org>.json`, `ai_intake_<org>.json` | The intake answers; every later step reads them |
 | `priority_intake.json` | Every outcome's priority from the intake and why (scoring later writes `priority_scored.json` with the AI usage sheet; the answer check compares them) |
+| `tool_version.json` | The version used, the questions' build date and whether they were past their limit; the report's hub shows the first two |
 | `csf_scope.json` | Question type, reason and confidence per CSF subcategory (for the assessor) |
 | `ai_scope.json` | Why each AI RMF subcategory was picked or left out |
 | `csf_rows.json`, `ai_rows.json`, `external_rows.json` | The rows each sheet shows; each row's `picked` lists the bank questions behind it (not written to the workbook) |

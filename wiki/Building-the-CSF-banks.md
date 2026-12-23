@@ -37,7 +37,7 @@ flowchart TD
 | Banks | All six sector banks at once, by the rules in `bank_rules.json` | [`build_csf_bank.py`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/scripts/build_csf_bank.py) |
 
 ## When to rebuild
-- CSET changed a question, NIST published a new CSF file, or a bank passed its age limit (365 days; a client run
+- CSET changed a question, NIST published a new CSF file, or a bank passed its age limit (183 days; a client run
   stops and names `/build-csf-bank`).
 - **Regression check** (writes nothing): `build_csf_bank.py --check` builds the banks in memory and compares them
   with the committed ones.

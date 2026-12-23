@@ -28,7 +28,8 @@ means, answer from `data/ai/ai_areas.json` (each area's name, scope and AI threa
 
 ## 2 — Bank age check
 `.venv/bin/python ./scripts/check_bank_age.py --run <run_dir>`
-- Exit 0: go on.
+- Exit 0: go on. If it warns that the questions are old, show the warning and ask: check for a newer version
+  (`.venv/bin/python ./scripts/run.py check-update`) or carry on.
 - Exit 1: **stop.** Show its lines and tell the user to run the command each names (`/build-csf-bank`,
   `/build-ai-bank`), then `/generate-questions` again. Never build a bank here.
 

@@ -29,7 +29,8 @@ applicable) is left out of every chart, count and step. Function and category ro
 
 ## The hub
 What to act on first, then the picture; each list is one line per outcome. Top to bottom:
-- **"Self-rated by <Org> on <date>; not an audit"** (the organisation and date from the run folder's name).
+- **"Self-rated by <Org> on <date>; not an audit"** (the organisation and date from the run folder's name), then the version
+  used and the questions' build date (`tool_version.json`; left out for a run without one).
 - **At a glance:** per framework, the outcomes below target, how many are Critical or High, the steps in the
   first phase, and, when any was, how many outcomes were rated with their category ("12 of 106 outcomes rated with
   their category"; `texts` `rated_with`).
