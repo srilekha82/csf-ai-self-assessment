@@ -1,5 +1,7 @@
 {
+  "description": "The eval set of the external_ai_questions harness (harness.py eval-build): cases the evaluator is asked to judge, each with the verdict expected. source accepted: an item as accepted, expected to pass; planted: an accepted item with one mistake put in, expected to fail on the named checks; human: a person's decision in the review sheet (pass: expected to pass; redraft or keep_old: expected to fail). Generic content only, never client data.",
   "harness": "external_ai_questions",
+  "built_on": "2026-12-23",
   "cases": [
     {
       "item": "PR.DS-01",
@@ -9,22 +11,42 @@
             "question_text": "How do you review what your public web pages and documents give away when AI tools can collect and combine them at scale, for example staff names, internal structure, technology used or pricing logic? How often?"
           },
           {
-            "question_text": "How do you find and close off stored data that was never meant to be public but that outside AI crawlers could reach and analyse in minutes, for example open storage, shared links or exposed backups? How often do you check?"
+            "question_text": "How do you check what someone could piece together about your organisation by having AI read everything on your website and in your published files? How often?"
           }
         ]
       },
-      "source": "human",
-      "covers": [
-        "function PR",
-        "two questions"
-      ],
-      "basis": "c1ca7ebc601f7962",
       "expected": {
         "verdict": "fail",
-        "checks": []
+        "checks": [
+          "3",
+          "8"
+        ]
       },
-      "note": "redraft: Question 2: add encrypting the data as an example. Keep question 1 as it is.",
-      "id": "c0e6928bcf9"
+      "source": "planted",
+      "kind": "asked_twice",
+      "note": "asked_twice: question 1 in other words",
+      "id": "c07f7a2f9ee"
+    },
+    {
+      "item": "ID.RA-03",
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do you feed the exo-agent threat lattice, for example AI-enabled attackers, other organisations' agents and scrapers, or AI platforms between you and your customers? How often is the lattice refreshed?"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4",
+          "10"
+        ]
+      },
+      "source": "planted",
+      "kind": "not_plain",
+      "note": "not_plain: made-up term",
+      "id": "c0b682363ec"
     },
     {
       "item": "RS.MA-01",
@@ -50,6 +72,30 @@
       },
       "note": "pass",
       "id": "c13e83ee1d0"
+    },
+    {
+      "item": "RS.MA-01",
+      "value": {
+        "questions": [
+          {
+            "question_text": "How does your incident response plan handle an incident caused by AI from outside, for example blocking an outside agent or automated source quickly, and quarantining an email or web page whose hidden instructions steered an agent, so that it cannot steer the next one?"
+          },
+          {
+            "question_text": "How do you make sure staff are allowed, ahead of time, to cut off other people's AI agents fast when they misuse your services, for example by settling it beforehand and letting them know?"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3",
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "asked_twice",
+      "note": "asked_twice: GV.RR-02's question in other words",
+      "id": "c190f31457e"
     },
     {
       "item": "GV.OC-04",
@@ -81,47 +127,115 @@
       "value": {
         "questions": [
           {
-            "question_text": "How does your incident response plan handle an incident caused by AI from outside, for example blocking an outside agent or automated source quickly, and quarantining an email or web page whose hidden instructions steered an agent, so that it cannot steer the next one?"
-          },
-          {
-            "question_text": "How do you update the response plan from each new AI-enabled attack, whether on you or reported publicly, such as a new deepfake or agent technique?"
+            "question_text": "How do you update the incident response plan from each new AI-enabled attack, your own and those reported publicly, for example a new deepfake or agent technique that calls for a new response step or a change to the detection rules?"
           }
         ]
       },
-      "source": "human",
-      "covers": [
-        "function RS",
-        "two questions"
-      ],
-      "basis": "98eeb1881d8f916b",
       "expected": {
         "verdict": "fail",
-        "checks": []
+        "checks": [
+          "8",
+          "6"
+        ]
       },
-      "note": "redraft: Question 2: ask about updating the response plan and the detection rules from each new AI-enabled attack, as one job. Keep question 1 as it is.",
-      "id": "c35b0977ce5"
+      "source": "planted",
+      "kind": "wrong_number",
+      "note": "wrong_number: how the plan handles such an incident is not asked",
+      "id": "c2357f93f0f"
     },
     {
-      "item": "PR.AT-01",
+      "item": "GV.RR-02",
       "value": {
         "questions": [
           {
-            "question_text": "How do you train staff to check a request for money, access or data through a second, known channel, even when the message is fluent and personal or the voice or video seems to be a manager or supplier they know? How often?"
+            "question_text": "How do you give people the authority to do it quickly when they abuse it, for example by agreeing it in advance and telling those who must act?"
           }
         ]
       },
-      "source": "human",
-      "covers": [
-        "function PR",
-        "one question"
-      ],
-      "basis": "b3db5201a78ea6d4",
       "expected": {
         "verdict": "fail",
-        "checks": []
+        "checks": [
+          "10",
+          "4"
+        ]
       },
-      "note": "redraft: Say in the question that the message, voice or video may be made by AI. Keep the rest.",
-      "id": "c4b9a04b57e"
+      "source": "planted",
+      "kind": "not_clear_alone",
+      "note": "not_clear_alone: words that point to nothing",
+      "id": "c3e27476a92"
+    },
+    {
+      "item": "GV.OC-03",
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do your contracts with the suppliers whose AI tools you buy set out what those tools may do with your content, for example training on it? How often are they reviewed against your legal position?"
+          },
+          {
+            "question_text": "How do you enforce what your terms allow outside AI to do with your content and services, for example rules for AI crawlers, API terms and usage limits, spotting misuse, or legal follow-up?"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "7",
+          "9",
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "not_ai_outside",
+      "note": "not_ai_outside: about a supplier's AI",
+      "id": "c488d6de09d"
+    },
+    {
+      "item": "GV.OC-03",
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do your terms of use, contracts and licences set out what outside AI may do with your content and services, for example training on your content, using it in AI answers, scraping your site, or agents calling your services and APIs on behalf of users? How often are they reviewed against your legal position?"
+          },
+          {
+            "question_text": "How do you run rights-guarding sweeps on outside AI, for example rules for AI crawlers, API terms and usage limits, spotting misuse, or legal follow-up?"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4",
+          "10"
+        ]
+      },
+      "source": "planted",
+      "kind": "not_plain",
+      "note": "not_plain: made-up term",
+      "id": "c4e5744d48b"
+    },
+    {
+      "item": "GV.OC-04",
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do you decide which AI assistants and answer services to pay for advertising or a better place in their answers? How often?"
+          },
+          {
+            "question_text": "How do you plan to keep serving customers if a change at an AI platform you have no say over suddenly stops it sending customers to you, for example other ways for customers to reach you?"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6",
+          "8"
+        ]
+      },
+      "source": "planted",
+      "kind": "wrong_practice",
+      "note": "wrong_practice: asks about advertising on AI platforms",
+      "id": "c5079a01d8a"
     },
     {
       "item": "RS.MA-01",
@@ -147,6 +261,51 @@
       },
       "note": "redraft: Question 2: ask only how the response plan is updated from each new AI-enabled attack, your own and those reported publicly. Name the detection rules only as an example after \"for example\". Keep question 1 as it is.",
       "id": "c6a7337f730"
+    },
+    {
+      "item": "RS.AN-03",
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do you trace the actions of an outside AI agent that has caused harm back to the content that steered it, for example an email, document or web page with hidden instructions, using records of which agent acted, what it read and what it did, and how do you tell the customers it harmed?"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "source": "planted",
+      "kind": "two_asks",
+      "note": "two_asks: adds telling customers",
+      "id": "c6cc687211d"
+    },
+    {
+      "item": "GV.RM-02",
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do you state in your risk appetite and tolerance statements how much risk from AI outside the organisation you accept, for example from AI-enabled fraud and impersonation, content taken by AI, or dependence on AI platforms between you and your customers? How often is this reviewed?"
+          },
+          {
+            "question_text": "How do you explain the wording of the statement on AI outside the organisation to new managers, for example what impersonation means?"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "8",
+          "6",
+          "7"
+        ]
+      },
+      "source": "planted",
+      "kind": "wrong_number",
+      "note": "wrong_number: adds a question on a smaller point",
+      "id": "c706e271001"
     },
     {
       "item": "GV.RR-02",
@@ -237,6 +396,73 @@
       "id": "c85297bba3c"
     },
     {
+      "item": "ID.AM-02",
+      "value": {
+        "questions": [
+          {
+            "question_text": "How does your inventory of software, services and systems record the AI agents you run and the tools each of them can reach, for example an MCP server in front of cloud resources? How often is this updated?"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "9",
+          "7",
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "assumes_ai",
+      "note": "assumes_ai: about the organisation's own agents",
+      "id": "c9612b565f3"
+    },
+    {
+      "item": "RS.MA-01",
+      "value": {
+        "questions": [
+          {
+            "question_text": "How does your incident response plan handle an incident in the chatbot you offer to customers, for example taking it offline quickly when a web page with hidden instructions has steered it?"
+          },
+          {
+            "question_text": "How do you update the incident response plan from each new AI-enabled attack, your own and those reported publicly, for example a new deepfake or agent technique that calls for a new response step or a change to the detection rules?"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "9",
+          "7",
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "assumes_ai",
+      "note": "assumes_ai: assumes the organisation runs a chatbot",
+      "id": "c9f10513a25"
+    },
+    {
+      "item": "PR.AT-01",
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do you train staff to check a request for money, access or data through a second, known channel, even when the message is fluent and personal or the voice or video seems to be a manager or supplier they know, since any of these may be made by AI? How do you get back money that was already sent?"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "source": "planted",
+      "kind": "two_asks",
+      "note": "two_asks: adds getting money back",
+      "id": "ca1af00c793"
+    },
+    {
       "item": "GV.OC-03",
       "value": {
         "questions": [
@@ -284,6 +510,26 @@
       "id": "ca5907d18a1"
     },
     {
+      "item": "GV.RM-02",
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do you state in your risk appetite and tolerance statements how much risk from AI outside the organisation you accept, for example from AI-enabled fraud and impersonation, content taken by AI, or dependence on AI platforms between you and your customers? How often is this reviewed, and which committee signs it off?"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "source": "planted",
+      "kind": "who_or_where",
+      "note": "who_or_where: asks which committee signs it off",
+      "id": "ca614bd1b3f"
+    },
+    {
       "item": "ID.AM-02",
       "value": {
         "questions": [
@@ -304,6 +550,67 @@
       },
       "note": "pass",
       "id": "caa880e444e"
+    },
+    {
+      "item": "PR.AT-01",
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do you train staff to spot phishing, for example unexpected attachments, odd links or a sender's address that does not match? How often?"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "7",
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "not_ai_outside",
+      "note": "not_ai_outside: general phishing training",
+      "id": "caf0ab6834a"
+    },
+    {
+      "item": "PR.AA-02",
+      "value": {
+        "questions": [
+          {
+            "question_text": "Is there a rule that nobody's identity is confirmed only by seeing or hearing them, now that AI can fake a face, voice or document, for example at a password reset or a change of bank details?"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "source": "planted",
+      "kind": "once_not_kept_up",
+      "note": "once_not_kept_up: answered by yes",
+      "id": "cb9e549cc13"
+    },
+    {
+      "item": "ID.RA-04",
+      "value": {
+        "questions": [
+          {
+            "question_text": "What did you alter in your likelihood and impact ratings when AI-made attacks first appeared, for example for personalised phishing, deepfake calls or automated probing?"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "source": "planted",
+      "kind": "once_not_kept_up",
+      "note": "once_not_kept_up: asks for a one-time change",
+      "id": "cbdfec6d0fa"
     },
     {
       "item": "PR.DS-01",
@@ -331,6 +638,46 @@
       "id": "cd6ee90fa1a"
     },
     {
+      "item": "ID.AM-02",
+      "value": {
+        "questions": [
+          {
+            "question_text": "How does your inventory of software, services and systems record which of them outside callers, including bots and AI agents, can reach and through what interface, for example an API or an MCP server in front of cloud resources? How often is this updated, and in which register is it held?"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "source": "planted",
+      "kind": "who_or_where",
+      "note": "who_or_where: asks in which register it is held",
+      "id": "cdc49e7f417"
+    },
+    {
+      "item": "RS.AN-03",
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do you work out how long an outside AI agent that has caused harm had access to your systems, for example from its first call to the moment it was blocked?"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "wrong_practice",
+      "note": "wrong_practice: asks the length of access, not the content behind it",
+      "id": "ce76dc47cd7"
+    },
+    {
       "item": "RS.AN-03",
       "value": {
         "questions": [
@@ -351,6 +698,30 @@
       },
       "note": "pass",
       "id": "cfb0640e5ee"
+    },
+    {
+      "item": "GV.OC-04",
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do you keep your site and documentation structured so that AI assistants and answer services read them correctly and describe your business and services accurately to customers, for example clear, up-to-date service pages, corrected after asking the assistants about you? How often?"
+          },
+          {
+            "question_text": "How do you plan for the overnight cut-off, for example other ways round it?"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "10",
+          "4"
+        ]
+      },
+      "source": "planted",
+      "kind": "not_clear_alone",
+      "note": "not_clear_alone: only the threat explains the cut-off",
+      "id": "cfdc0bc7283"
     }
   ]
 }

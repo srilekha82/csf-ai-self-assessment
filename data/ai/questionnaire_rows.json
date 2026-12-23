@@ -2887,22 +2887,22 @@
    "show": "Terms of use / API terms with AI clauses; crawler rules; enforcement records",
    "bullets": [
     {
-     "text": "training on your content, using it in AI answers, scraping, agents calling your APIs; how often reviewed",
+     "text": "terms that cover training on your content, use in AI answers, scraping, and agents calling your APIs",
      "from": [1]
     },
     {
-     "text": "enforcement and monitoring (AI crawler rules, API limits, spotting misuse, legal follow-up)",
+     "text": "enforcement, e.g. AI crawler rules, API limits, spotting misuse, legal follow-up",
      "from": [2]
     }
    ]
   },
   "GV.OC-04": {
    "short_name": "Losing customers to AI answers",
-   "question": "Do you check how AI assistants describe your business, and plan for an AI platform cutting off customers?",
-   "show": "Checks of AI answers about you; continuity plan for customer channels",
+   "question": "Do you keep your site readable for AI assistants, and plan for an AI platform cutting off customers?",
+   "show": "Checks of AI answers about you and the corrections made; continuity plan for customer channels",
    "bullets": [
     {
-     "text": "asking AI assistants about you and reviewing how they read your site and documentation",
+     "text": "site and documentation structured so AI assistants describe you correctly, and corrected after asking them about you",
      "from": [1]
     },
     {
@@ -2913,22 +2913,26 @@
   },
   "GV.RM-02": {
    "short_name": "AI exposure missing from risk appetite",
-   "question": "Have you set how much risk you accept from AI outside your organisation (not your own AI)?",
+   "question": "Does your risk appetite say how much risk you accept from AI outside your organisation (not your own AI)?",
    "show": "Risk appetite statement covering outside AI",
    "bullets": [
     {
-     "text": "e.g. AI-enabled fraud and impersonation, dependence on AI platforms between you and customers",
+     "text": "a stated level for AI-enabled fraud and impersonation, content taken by AI, and dependence on AI platforms between you and customers",
      "from": [1]
     }
    ]
   },
   "GV.RR-02": {
    "short_name": "No one can block outside agents",
-   "question": "Does someone have the authority to block outside automated access, such as other people's AI agents, quickly when it is abused?",
-   "show": "Named authority; runbook",
+   "question": "Can your people block outside automated access, such as other people's AI agents, quickly when it is abused?",
+   "show": "Written authority to block; runbook",
    "bullets": [
     {
-     "text": "how that authority is made known to the people who must act",
+     "text": "authority to block or disable access agreed in advance",
+     "from": [1]
+    },
+    {
+     "text": "the people who must act told they have it",
      "from": [1]
     }
    ]
@@ -2939,7 +2943,7 @@
    "show": "Inventory with external interfaces (APIs, MCP servers)",
    "bullets": [
     {
-     "text": "e.g. an API or an MCP server in front of cloud resources",
+     "text": "the way in recorded for each system outsiders can reach, e.g. an API or an MCP server in front of cloud resources",
      "from": [1]
     }
    ]
@@ -2950,29 +2954,33 @@
    "show": "Threat register entries",
    "bullets": [
     {
-     "text": "AI-enabled attackers, other organisations' agents and scrapers, AI platforms between you and customers; how often updated",
+     "text": "AI-enabled attackers, other organisations' agents and scrapers, and AI platforms between you and customers",
      "from": [1]
     }
    ]
   },
   "ID.RA-04": {
    "short_name": "Risk ratings understate AI",
-   "question": "Have you re-rated the likelihood and impact of threats now that outside AI makes some attacks cheap and frequent?",
+   "question": "Do you keep your threat ratings up to date as outside AI makes some attacks more likely or more damaging?",
    "show": "Updated risk register ratings",
    "bullets": [
     {
-     "text": "personalised phishing, deepfake calls, automated probing, an AI platform cutting off customers; where recorded",
+     "text": "likelihood and impact rated again for personalised phishing, deepfake calls, automated probing, and an AI platform cutting off customers",
      "from": [1]
     }
    ]
   },
   "PR.AA-02": {
    "short_name": "Deepfakes passing identity checks",
-   "question": "When you confirm who someone is by seeing or hearing them, do you check for AI-made fakes?",
+   "question": "Do you confirm who someone is without relying only on seeing or hearing them, now that AI can fake both?",
    "show": "Identity checks for onboarding, resets and payment changes",
    "bullets": [
     {
-     "text": "customer onboarding, help-desk resets, supplier bank-detail changes; which requests need the extra check",
+     "text": "a second check, e.g. calling back a number already on file or a deepfake check",
+     "from": [1]
+    },
+    {
+     "text": "used for password resets and changes of bank details",
      "from": [1]
     }
    ]
@@ -2983,26 +2991,22 @@
    "show": "Training material; test results (e.g. simulated deepfake or phishing)",
    "bullets": [
     {
-     "text": "fluent personal messages, faked voice or video of a manager or supplier; how often tested",
+     "text": "AI-made messages, voices and videos that seem to come from a manager or supplier they know",
      "from": [1]
     }
    ]
   },
   "PR.DS-01": {
    "short_name": "AI scrapers profiling you",
-   "question": "Have you reviewed what your public and reachable data gives away, now that AI can scrape it faster and analyse it at scale?",
+   "question": "Do you review what your public and reachable data gives away, now that AI can scrape it faster and analyse it at scale?",
    "show": "Public-content review; data exposure checks; encryption decisions",
    "bullets": [
     {
-     "text": "AI scrapes faster than before and combines what it collects into a usable profile of you",
-     "from": [1, 2]
-    },
-    {
-     "text": "public pages and documents (staff names, structure, technology, pricing logic)",
+     "text": "public pages and documents reviewed for what they give away together (staff names, structure, technology, pricing logic)",
      "from": [1]
     },
     {
-     "text": "stored data outsiders could reach (shared links, backups, open storage): checked more often, encrypted",
+     "text": "stored data outsiders could reach found and protected (open storage, shared links or backups closed, data encrypted)",
      "from": [2]
     }
    ]
@@ -3013,27 +3017,23 @@
    "show": "Incident response plan section on outside AI; update log",
    "bullets": [
     {
-     "text": "blocking an outside agent or automated source quickly, quarantining the content that steered it",
+     "text": "blocking the outside agent or automated source quickly, and quarantining the email or page that steered it",
      "from": [1]
     },
     {
-     "text": "updating the plan from each new AI-enabled attack, yours and public ones",
+     "text": "the plan updated from each new AI-enabled attack, yours and public ones",
      "from": [2]
     }
    ]
   },
   "RS.AN-03": {
    "short_name": "Agents misled by hidden instructions",
-   "question": "Can you trace harm by an outside AI agent back to the content that steered it?",
+   "question": "Can you trace harm by an outside AI agent back to the content that steered it, such as an email with hidden instructions?",
    "show": "Logs of agent identity, content read and actions; incident write-ups",
    "bullets": [
     {
      "text": "records of which agent acted, what it read and what it did",
      "from": [1]
-    },
-    {
-     "text": "lessons on new steering techniques fed into detection and the plan",
-     "from": [2]
     }
    ]
   }

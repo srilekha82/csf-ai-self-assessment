@@ -66,5 +66,357 @@
   },
   "eval_accepted": 6,
   "accepted_always": [],
-  "planted": {}
+  "planted": {
+    "who_or_where": {
+      "checks": [
+        "1"
+      ],
+      "cases": [
+        {
+          "item": "GV.RM-02",
+          "was": {
+            "1": "How do you state in your risk appetite and tolerance stateme"
+          },
+          "set": {
+            "1": {
+              "question_text": "How do you state in your risk appetite and tolerance statements how much risk from AI outside the organisation you accept, for example from AI-enabled fraud and impersonation, content taken by AI, or dependence on AI platforms between you and your customers? How often is this reviewed, and which committee signs it off?"
+            }
+          },
+          "note": "asks which committee signs it off"
+        },
+        {
+          "item": "ID.AM-02",
+          "was": {
+            "1": "How does your inventory of software, services and systems re"
+          },
+          "set": {
+            "1": {
+              "question_text": "How does your inventory of software, services and systems record which of them outside callers, including bots and AI agents, can reach and through what interface, for example an API or an MCP server in front of cloud resources? How often is this updated, and in which register is it held?"
+            }
+          },
+          "note": "asks in which register it is held"
+        }
+      ]
+    },
+    "two_asks": {
+      "checks": [
+        "2"
+      ],
+      "cases": [
+        {
+          "item": "PR.AT-01",
+          "was": {
+            "1": "How do you train staff to check a request for money, access "
+          },
+          "set": {
+            "1": {
+              "question_text": "How do you train staff to check a request for money, access or data through a second, known channel, even when the message is fluent and personal or the voice or video seems to be a manager or supplier they know, since any of these may be made by AI? How do you get back money that was already sent?"
+            }
+          },
+          "note": "adds getting money back"
+        },
+        {
+          "item": "RS.AN-03",
+          "was": {
+            "1": "How do you trace the actions of an outside AI agent that has"
+          },
+          "set": {
+            "1": {
+              "question_text": "How do you trace the actions of an outside AI agent that has caused harm back to the content that steered it, for example an email, document or web page with hidden instructions, using records of which agent acted, what it read and what it did, and how do you tell the customers it harmed?"
+            }
+          },
+          "note": "adds telling customers"
+        }
+      ]
+    },
+    "asked_twice": {
+      "checks": [
+        "3"
+      ],
+      "cases": [
+        {
+          "item": "PR.DS-01",
+          "was": {
+            "2": "How do you find and protect stored data that was never meant"
+          },
+          "set": {
+            "2": {
+              "question_text": "How do you check what someone could piece together about your organisation by having AI read everything on your website and in your published files? How often?"
+            }
+          },
+          "checks": [
+            "3",
+            "8"
+          ],
+          "note": "question 1 in other words"
+        },
+        {
+          "item": "RS.MA-01",
+          "was": {
+            "2": "How do you update the incident response plan from each new A"
+          },
+          "set": {
+            "2": {
+              "question_text": "How do you make sure staff are allowed, ahead of time, to cut off other people's AI agents fast when they misuse your services, for example by settling it beforehand and letting them know?"
+            }
+          },
+          "checks": [
+            "3",
+            "6"
+          ],
+          "note": "GV.RR-02's question in other words"
+        }
+      ]
+    },
+    "not_plain": {
+      "checks": [
+        "4",
+        "10"
+      ],
+      "cases": [
+        {
+          "item": "ID.RA-03",
+          "was": {
+            "1": "How do you identify and record threats from AI outside the o"
+          },
+          "set": {
+            "1": {
+              "question_text": "How do you feed the exo-agent threat lattice, for example AI-enabled attackers, other organisations' agents and scrapers, or AI platforms between you and your customers? How often is the lattice refreshed?"
+            }
+          },
+          "note": "made-up term"
+        },
+        {
+          "item": "GV.OC-03",
+          "was": {
+            "2": "How do you enforce what your terms allow outside AI to do wi"
+          },
+          "set": {
+            "2": {
+              "question_text": "How do you run rights-guarding sweeps on outside AI, for example rules for AI crawlers, API terms and usage limits, spotting misuse, or legal follow-up?"
+            }
+          },
+          "note": "made-up term"
+        }
+      ]
+    },
+    "once_not_kept_up": {
+      "checks": [
+        "5"
+      ],
+      "cases": [
+        {
+          "item": "ID.RA-04",
+          "was": {
+            "1": "How do you keep your ratings of the likelihood and impact of"
+          },
+          "set": {
+            "1": {
+              "question_text": "What did you alter in your likelihood and impact ratings when AI-made attacks first appeared, for example for personalised phishing, deepfake calls or automated probing?"
+            }
+          },
+          "note": "asks for a one-time change"
+        },
+        {
+          "item": "PR.AA-02",
+          "was": {
+            "1": "How do you confirm who someone is without relying only on se"
+          },
+          "set": {
+            "1": {
+              "question_text": "Is there a rule that nobody's identity is confirmed only by seeing or hearing them, now that AI can fake a face, voice or document, for example at a password reset or a change of bank details?"
+            }
+          },
+          "note": "answered by yes"
+        }
+      ]
+    },
+    "wrong_practice": {
+      "checks": [
+        "6"
+      ],
+      "cases": [
+        {
+          "item": "RS.AN-03",
+          "was": {
+            "1": "How do you trace the actions of an outside AI agent that has"
+          },
+          "set": {
+            "1": {
+              "question_text": "How do you work out how long an outside AI agent that has caused harm had access to your systems, for example from its first call to the moment it was blocked?"
+            }
+          },
+          "note": "asks the length of access, not the content behind it"
+        },
+        {
+          "item": "GV.OC-04",
+          "was": {
+            "1": "How do you keep your site and documentation structured so th"
+          },
+          "set": {
+            "1": {
+              "question_text": "How do you decide which AI assistants and answer services to pay for advertising or a better place in their answers? How often?"
+            }
+          },
+          "checks": [
+            "6",
+            "8"
+          ],
+          "note": "asks about advertising on AI platforms"
+        }
+      ]
+    },
+    "not_ai_outside": {
+      "checks": [
+        "7"
+      ],
+      "cases": [
+        {
+          "item": "PR.AT-01",
+          "was": {
+            "1": "How do you train staff to check a request for money, access "
+          },
+          "set": {
+            "1": {
+              "question_text": "How do you train staff to spot phishing, for example unexpected attachments, odd links or a sender's address that does not match? How often?"
+            }
+          },
+          "checks": [
+            "7",
+            "6"
+          ],
+          "note": "general phishing training"
+        },
+        {
+          "item": "GV.OC-03",
+          "was": {
+            "1": "How do your terms of use, contracts and licences set out wha"
+          },
+          "set": {
+            "1": {
+              "question_text": "How do your contracts with the suppliers whose AI tools you buy set out what those tools may do with your content, for example training on it? How often are they reviewed against your legal position?"
+            }
+          },
+          "checks": [
+            "7",
+            "9",
+            "6"
+          ],
+          "note": "about a supplier's AI"
+        }
+      ]
+    },
+    "wrong_number": {
+      "checks": [
+        "8"
+      ],
+      "cases": [
+        {
+          "item": "GV.RM-02",
+          "was": {
+            "1": "How do you state in your risk appetite and tolerance stateme"
+          },
+          "add": [
+            {
+              "question_text": "How do you explain the wording of the statement on AI outside the organisation to new managers, for example what impersonation means?"
+            }
+          ],
+          "checks": [
+            "8",
+            "6",
+            "7"
+          ],
+          "note": "adds a question on a smaller point"
+        },
+        {
+          "item": "RS.MA-01",
+          "was": {
+            "1": "How does your incident response plan handle an incident caus"
+          },
+          "drop": [
+            1
+          ],
+          "checks": [
+            "8",
+            "6"
+          ],
+          "note": "how the plan handles such an incident is not asked"
+        }
+      ]
+    },
+    "assumes_ai": {
+      "checks": [
+        "9",
+        "7"
+      ],
+      "cases": [
+        {
+          "item": "ID.AM-02",
+          "was": {
+            "1": "How does your inventory of software, services and systems re"
+          },
+          "set": {
+            "1": {
+              "question_text": "How does your inventory of software, services and systems record the AI agents you run and the tools each of them can reach, for example an MCP server in front of cloud resources? How often is this updated?"
+            }
+          },
+          "checks": [
+            "9",
+            "7",
+            "6"
+          ],
+          "note": "about the organisation's own agents"
+        },
+        {
+          "item": "RS.MA-01",
+          "was": {
+            "1": "How does your incident response plan handle an incident caus"
+          },
+          "set": {
+            "1": {
+              "question_text": "How does your incident response plan handle an incident in the chatbot you offer to customers, for example taking it offline quickly when a web page with hidden instructions has steered it?"
+            }
+          },
+          "checks": [
+            "9",
+            "7",
+            "6"
+          ],
+          "note": "assumes the organisation runs a chatbot"
+        }
+      ]
+    },
+    "not_clear_alone": {
+      "checks": [
+        "10",
+        "4"
+      ],
+      "cases": [
+        {
+          "item": "GV.OC-04",
+          "was": {
+            "2": "How do you plan to keep serving customers if a change at an "
+          },
+          "set": {
+            "2": {
+              "question_text": "How do you plan for the overnight cut-off, for example other ways round it?"
+            }
+          },
+          "note": "only the threat explains the cut-off"
+        },
+        {
+          "item": "GV.RR-02",
+          "was": {
+            "1": "How do you give people the authority to block or disable out"
+          },
+          "set": {
+            "1": {
+              "question_text": "How do you give people the authority to do it quickly when they abuse it, for example by agreeing it in advance and telling those who must act?"
+            }
+          },
+          "note": "words that point to nothing"
+        }
+      ]
+    }
+  }
 }
