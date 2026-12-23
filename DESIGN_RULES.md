@@ -275,7 +275,7 @@ How it works, with a worked example (AI area → AI RMF statement → question):
   CSF sheet or ISO 27001 covers.
 - **Ask about practice, not checkboxes** (how, how often). A policy is asked as practice: how people learn of it and its
   changes. Never who does it or where it is recorded, in the bank or on the sheet: the columns answer those
-  (`prompts/ai_rmf_questions_rules.md`).
+  (`prompts/question_writing_rules.md`).
 - **Sources:** the Playbook sets what good looks like; the AI RMF questions come from it only.
   OWASP LLM Top 10 is not a source. A source is used only if its licence lets this repository share what is built
   from it.

@@ -3,7 +3,10 @@
   "module": "rows_harness",
   "item": "an AI RMF row (a subcategory and those joined into it)",
   "prompts": {
-    "rules": "prompts/questionnaire_rows_rules.md",
+    "rules": [
+      "prompts/question_writing_rules.md",
+      "prompts/questionnaire_rows_rules.md"
+    ],
     "drafter": "prompts/questionnaire_rows_drafter.md",
     "evaluator": "prompts/questionnaire_rows_evaluator.md"
   },

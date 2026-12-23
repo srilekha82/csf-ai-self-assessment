@@ -3,7 +3,7 @@ The AI RMF questions harness's hooks: the questions of the two AI RMF banks (fou
 by agents through the one harness process (harness.py; data/harnesses/ai_rmf_questions.json).
 
 Why:       whether a question asks the right practice, once, of the right reader is judgement, so an agent drafts it and
-           a second checks it, both by one rules file (prompts/ai_rmf_questions_rules.md); what a script can decide (real
+           a second checks it, both by the same rules files (prompts/question_writing_rules.md, shared; prompts/ai_rmf_questions_rules.md); what a script can decide (real
            rows, roles, limits, a sentence that asks who does it, words about building AI a user reads) is here and in
            ai_questions.validate_questions, also used by tests/check_data.py.
 Called by: harness.py (imported, never run); record_bank.py ai-check (text_problems); tests/check_data.py

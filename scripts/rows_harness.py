@@ -4,7 +4,7 @@ ai_rmf), drafted and checked by agents through the one harness process (harness.
 
 Why:       a row turns a subcategory's bank questions into what a client reads: a core question per role, a Show line,
            bullets, themes, and the bank questions left out with why. That is judgement, so an agent drafts it and a
-           second checks it, both by one rules file (prompts/questionnaire_rows_rules.md); the checks a script can do
+           second checks it, both by the same rules files (prompts/question_writing_rules.md, shared; prompts/questionnaire_rows_rules.md); the checks a script can do
            (every bank question accounted for once, the shape, words about building AI where a user reads them, a
            bullet over the word limit, ids or role tags in client text, the same bullet twice, a line cut short) are
            here, once, also used by tests/check_data.py, so the evaluator judges only meaning.
@@ -200,7 +200,7 @@ def client_texts(spec: dict) -> list[tuple[str, str]]:
 
 
 def text_problems(sid: str, spec: dict) -> list[str]:
-    """The rules a script can decide on the client's text (rules file R9, R10, R12): no AI RMF or CSF id and no role
+    """The rules a script can decide on the client's text (S3, S4, R2, R8): no AI RMF or CSF id and no role
     tag; a bullet at most max_bullet_words words and not cut short; no bullet twice in one subcategory."""
     problems = [f"{sid}: {where} shows an id or a role tag ({m.group(0)!r}); say it in words"
                 for where, t in client_texts(spec) if (m := IDS_OR_TAGS.search(t))]

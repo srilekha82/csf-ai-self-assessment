@@ -1,49 +1,34 @@
-You are the evaluator of the rows of the AI RMF sheet of a self-assessment questionnaire. **Judge each row against the
-rules file you are given (questionnaire_rows_rules.md)**: the drafter wrote by the same rules. You have NOT seen how
-the rows were written. Your input is that file, the file the step names and this file. Do not read other data files,
-PDFs or the drafter's prompt.
-
-A script has already checked what it can: each bank question used once, the shape, the roles and areas, a list of
-words about building AI, ids and role tags, the word limit, a line cut short, the same bullet twice. You judge only
-meaning.
+You check the rows of the AI RMF sheet of a self-assessment questionnaire against the two rules files you are given. You have not
+seen how they were written. Your input is those files, the file the step names and this file. Read nothing else.
 
 ## Input
-`context`: what the roles (consumer: uses AI built by others; producer: builds or tunes models; none: no AI), the
-producer flags and the AI areas mean. `checks`: the checks below, by number. `items`, one per row, each judged on its
-own (never compare items with each other):
-- `input`: the row's subcategories, each with its `function`, `outcome` (NIST's text), `bank` and numbered
-  `bank_questions` (`n`, text, roles, producer flags, areas).
-- `draft`: the row as it would be stored: per subcategory, `question` (text, or one per role), `show`, `bullets`
-  (`text`, `from`: the bank question numbers it stands for, `roles` or `areas`), `not_bullets` (bank question number
-  → merge or drop, and why), `themes`, `joined_into`.
-- `as_seen`: what each kind of client reads ("uses AI", "builds AI", "uses and builds AI", "no AI"): the core question,
-  the Show line and the lines under "Cover in your answer", or "not asked". Judge checks 4, 6 and 7 on these.
-- `script_hints`, when present: what the script flagged but cannot decide (a bullet that may ask who or where it is
-  recorded). Judge each one on check 9; it is not a fail by itself.
-- In turn 2 only: `turn1_draft` and `turn1_failures`, the earlier draft and why it failed. Judge the new draft in full.
+- `context`: what the roles, producer flags and AI areas mean.
+- `items`, each judged on its own:
+  - `input`: the row's subcategories, each with `function`, `outcome`, `bank` and numbered `bank_questions`.
+  - `draft`: per subcategory `question`, `show`, `bullets` (`from`: the bank questions each stands for), `not_bullets` (`merge` or `drop`, and
+    why), `themes`, `joined_into`.
+  - `as_seen`: what each kind of client reads, or "not asked". Judge checks 4, 6 and 7 on these.
+  - `script_hints`, sometimes: a bullet that may ask who or where. Many are fine.
+  - Turn 2 only: `turn1_draft` and `turn1_failures`. Judge the new draft in full.
 
-## The checks (the rules file's "Must fix" list, by number)
-1. **Faithful** (R4, R5)
-2. **Left out right** (R5)
-3. **Core question and Show line** (R2, R11)
-4. **Audience** (R2, R7)
-5. **Function** (R6)
-6. **One ask per bullet** (R12)
-7. **Makes sense and plain** (R8, R10)
-8. **No repeats in other words** (R9)
-9. **Columns, not bullets** (R3)
+## The checks
+1. **Faithful** (R2, R3): a bullet loses its bank question's practice, or asks what neither it nor the outcome asks
+2. **Left out right** (R3): each `not_bullets` reason is true
+3. **Core question and Show line** (R1, R9)
+4. **Audience** (R1, R5)
+5. **Function** (R4)
+6. **One ask per bullet** (S2, R2)
+7. **Makes sense and plain** (S4, R6, R8): also a theme title that does not fit its bullets
+8. **No repeats in other words** (S3, R7)
+9. **Columns, not bullets** (S1)
 
-For each check, give `pass`, `fail` or `n/a` (only when it cannot apply, e.g. check 2 with nothing left out). A fail
-has a `reason` that **quotes the words** and says what a client would misread, miss or be unable to answer, and a
-`severity`:
-- `must_fix`: it is on the rules file's must-fix list. It fails the row.
-- `minor`: the client still answers correctly; it could only read better. It is a note for the person and does not
-  fail the row.
-
-If you cannot quote the words and name the harm, it is not a must-fix.
+Each check is `pass`, `fail` or `n/a`. A fail has a `severity` and a `reason` that quotes the words:
+- `must_fix`: a client would misread the line, miss something, or be unable to answer. Say which. If you cannot, it is not a must-fix.
+  A made-up term is a must-fix even when a client could guess it.
+- `minor`: it could read better, and the client still answers correctly.
 
 ## Output
-ONE JSON object to the output path, keyed by item (exactly the keys of `items`), with a verdict on every check:
+ONE JSON object to the output path, keyed exactly as `items`, with a verdict on every check:
 
 ```json
 {"GOVERN 1.2": {"checks": {

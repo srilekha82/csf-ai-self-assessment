@@ -200,7 +200,8 @@ def external_outcomes(csf: dict, data: dict, rules: dict) -> list:
     the CSF outcome itself is counted: a threat with no control in place is still a gap. The entry is the outcome with
     id "<id> (External AI)" (report_pages.json texts external_step_id), its current level the External AI level, and
     outcome_id, threat and ext_level. control_missing: the CSF outcome itself is not counted (marked Not applicable),
-    so no control is known to counter the threat."""
+    so no control is known to counter the threat. The description says why the outcome matters more with AI outside, when the
+    questionnaire did."""
     texts = rules["pages"]["texts"]
     counted = {o["id"] for o in csf["outcomes"]}
     out = []
@@ -213,7 +214,8 @@ def external_outcomes(csf: dict, data: dict, rules: dict) -> list:
         out.append({
             "framework": "csf", "id": texts["external_step_id"].format(id=sid), "outcome_id": sid,
             "function": row["function"], "category": row["category"], "threat": e["threat"], "ext_level": lvl,
-            "description": texts["external_step_description"].format(threat=e["threat"], description=row["description"]),
+            "description": texts["external_step_description"].format(
+                threat=e["threat"], why=f"{e['matters_more']} " if e.get("matters_more") else "", description=row["description"]),
             "priority": e["priority"], "current": lvl, "target": target, "gap": target - lvl,
             "owner": own.get("owner", ""), "todo": [texts["external_step_todo"].format(threat=e["threat"])],
             "proof": "", "references": own.get("references", ""), "notes": row["notes"], "review": None, "detail": [],
