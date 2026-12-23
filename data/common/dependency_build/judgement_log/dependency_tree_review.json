@@ -1,0 +1,62 @@
+{
+  "recorded_at": "2026-12-23T09:45:03.413608+00:00",
+  "step": "harness_review_dependency_tree",
+  "decided_by": "human",
+  "model": "human",
+  "session": null,
+  "prompts": [],
+  "input_file": {
+    "path": "/home/user/csf-ai-self-assessment/data/common/dependency_build/work/dependency_tree/review_import.json",
+    "sha": "ab47fc4a324316c3"
+  },
+  "store": {
+    "path": "data/common/dependencies.json",
+    "sha": "00c8d34a12a814d3"
+  },
+  "output_snapshot": {
+    "GV.SC": {
+      "decision": "redraft",
+      "note": "Replace GV.OC -> GV.SC with two order links: GV.OC-05 -> GV.SC-04 and GV.OC-03 -> GV.SC-05. Keep the other links as they are."
+    },
+    "ID.AM": {
+      "decision": "redraft",
+      "note": "Add four order links to ID.AM-05, from ID.AM-01, ID.AM-02, ID.AM-04 and ID.AM-07: assets are ranked once they are listed. Keep the other links as they are."
+    },
+    "ID.RA": {
+      "decision": "redraft",
+      "note": "Add order links from ID.RA-01, ID.RA-03 and ID.RA-04 to ID.RA-05, and from ID.RA-05 to ID.RA-06. Keep the other links as they are."
+    },
+    "PR.AA": {
+      "decision": "redraft",
+      "note": "Add the order link PR.AA-01 -> PR.AA-03. Keep the other links as they are."
+    },
+    "RC.RP": {
+      "decision": "redraft",
+      "note": "Add the order link RS.MI -> RC.RP: the attack is contained and removed before systems are restored. Keep the other links as they are."
+    },
+    "MAP 3": {
+      "decision": "redraft",
+      "note": "Add the order links MAP 1 -> MAP 3.3 and MAP 2 -> MAP 3.3. Keep the other links as they are."
+    },
+    "MAP 5": {
+      "decision": "redraft",
+      "note": "Add the order link MAP 1.1 -> MAP 5.1. Keep the other links as they are."
+    },
+    "MEASURE 1": {
+      "decision": "redraft",
+      "note": "Add the order link MEASURE 1.1 -> MEASURE 1.2. Keep the other links as they are."
+    },
+    "MEASURE 2": {
+      "decision": "redraft",
+      "note": "Drop MANAGE 4.1 -> MEASURE 2.7: its quote is about sharing information outwards. Keep the other links as they are."
+    },
+    "MEASURE 3": {
+      "decision": "redraft",
+      "note": "Add the order link MEASURE 1.1 -> MEASURE 3.2. Keep the other links as they are."
+    },
+    "MANAGE 4": {
+      "decision": "pass",
+      "note": ""
+    }
+  }
+}

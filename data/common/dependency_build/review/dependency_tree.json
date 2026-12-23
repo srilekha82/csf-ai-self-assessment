@@ -11,22 +11,37 @@
           "why": "uses the output of GV.RM: the supply chain programme's objectives, risk criteria and ERM integration (GV.SC-01, GV.SC-03) follow the risk strategy"
         },
         {
-          "prerequisite": "GV.OC",
-          "dependant": "GV.SC",
+          "prerequisite": "GV.OC-05",
+          "dependant": "GV.SC-04",
           "kind": "dependency",
           "strength": "order",
           "basis": "own_judgement",
-          "why": "Uses the output of GV.OC: suppliers are known and prioritised by criticality (GV.SC-04) against the outcomes, capabilities and services the organisation depends on (GV.OC-05). Supplier contract requirements (GV.SC-05) carry the contractual requirements from GV.OC-03."
+          "why": "uses the output of GV.OC-05: suppliers are prioritised by criticality against the outcomes, capabilities and services the organisation depends on"
+        },
+        {
+          "prerequisite": "GV.OC-03",
+          "dependant": "GV.SC-05",
+          "kind": "dependency",
+          "strength": "order",
+          "basis": "own_judgement",
+          "why": "uses the output of GV.OC-03: the legal, regulatory and contractual requirements understood there are carried into the requirements set in supplier contracts"
+        },
+        {
+          "prerequisite": "GV.SC-04",
+          "dependant": "GV.SC-07",
+          "kind": "dependency",
+          "strength": "order",
+          "basis": "own_judgement",
+          "why": "uses the output of GV.SC-04: the known suppliers, prioritised by criticality, are the ones whose risks GV.SC-07 records, assesses, responds to and monitors"
         }
       ]
     },
-    "status": "needs_human_review",
-    "reasons": {
-      "3": "GV.OC -> GV.SC: the reason, 'suppliers are known and prioritised by criticality (GV.SC-04)' and 'Supplier contract requirements (GV.SC-05)', holds for two of the ten subcategories. A reader would be told a wrong reason for the others, e.g. GV.SC-08 (suppliers in incident planning) and GV.SC-10 (activities after an agreement ends), and the roadmap would hold them behind GV.OC. Link GV.OC-05 -> GV.SC-04 and GV.OC-03 -> GV.SC-05 instead"
+    "status": "pass",
+    "reasons": {},
+    "notes": {
+      "6": "GV.SC-01 -> GV.SC-03 (order) could be added: GV.SC-03 integrates the supply chain risk management whose 'program, strategy, objectives, policies, and processes' GV.SC-01 establishes. A close call: the integration can also be designed as part of setting up the programme"
     },
-    "notes": {},
-    "check": true,
-    "decided_by": "human",
+    "decided_by": "agent",
     "decision": null,
     "note": null
   },
@@ -40,16 +55,47 @@
           "basis": "nist_stated",
           "source": "csf_2_0",
           "quote": "improvement opportunities for the organization's policies, plans, processes, procedures, and practices that support cybersecurity risk management to inform efforts under all six Functions"
+        },
+        {
+          "prerequisite": "ID.AM-01",
+          "dependant": "ID.AM-05",
+          "kind": "dependency",
+          "strength": "order",
+          "basis": "own_judgement",
+          "why": "uses the output of ID.AM-01: the hardware inventory lists the assets that ID.AM-05 ranks by classification, criticality and mission impact"
+        },
+        {
+          "prerequisite": "ID.AM-02",
+          "dependant": "ID.AM-05",
+          "kind": "dependency",
+          "strength": "order",
+          "basis": "own_judgement",
+          "why": "uses the output of ID.AM-02: the inventory of software, services and systems lists the assets that ID.AM-05 ranks by classification, criticality and mission impact"
+        },
+        {
+          "prerequisite": "ID.AM-04",
+          "dependant": "ID.AM-05",
+          "kind": "dependency",
+          "strength": "order",
+          "basis": "own_judgement",
+          "why": "uses the output of ID.AM-04: the inventory of supplier services lists the assets that ID.AM-05 ranks by classification, criticality and mission impact"
+        },
+        {
+          "prerequisite": "ID.AM-07",
+          "dependant": "ID.AM-05",
+          "kind": "dependency",
+          "strength": "order",
+          "basis": "own_judgement",
+          "why": "uses the output of ID.AM-07: the data inventory lists the assets that ID.AM-05 ranks by classification, criticality and mission impact"
         }
       ]
     },
-    "status": "needs_human_review",
-    "reasons": {
-      "6": "The inventories (ID.AM-01, ID.AM-02, ID.AM-04, ID.AM-07) -> ID.AM-05 are missing: 'Assets are prioritized based on classification, criticality, resources, and impact on the mission' ranks the assets the inventories list. Without the links the roadmap could put prioritising assets before listing them"
+    "status": "pass",
+    "reasons": {},
+    "notes": {
+      "5": "ID.IM -> ID.AM 'nist_stated': the quote says 'all six Functions' but names neither ID.AM nor Identify; D6 asks for the id or name, so 'own_judgement' with a why fits better. The link itself is true"
     },
-    "notes": {},
-    "check": true,
-    "decided_by": "human",
+    "decided_by": "agent",
     "decision": null,
     "note": null
   },
@@ -71,30 +117,94 @@
           "basis": "nist_stated",
           "source": "csf_2_0",
           "quote": "improvement opportunities for the organization's policies, plans, processes, procedures, and practices that support cybersecurity risk management to inform efforts under all six Functions"
+        },
+        {
+          "prerequisite": "ID.RA-01",
+          "dependant": "ID.RA-05",
+          "kind": "dependency",
+          "strength": "order",
+          "basis": "own_judgement",
+          "why": "uses the output of ID.RA-01: the recorded vulnerabilities are one of the inputs ID.RA-05 uses to understand inherent risk"
+        },
+        {
+          "prerequisite": "ID.RA-03",
+          "dependant": "ID.RA-05",
+          "kind": "dependency",
+          "strength": "order",
+          "basis": "own_judgement",
+          "why": "uses the output of ID.RA-03: the recorded internal and external threats are one of the inputs ID.RA-05 uses to understand inherent risk"
+        },
+        {
+          "prerequisite": "ID.RA-04",
+          "dependant": "ID.RA-05",
+          "kind": "dependency",
+          "strength": "order",
+          "basis": "own_judgement",
+          "why": "uses the output of ID.RA-04: the recorded impacts and likelihoods are what ID.RA-05 uses to size inherent risk and inform response prioritisation"
+        },
+        {
+          "prerequisite": "ID.RA-05",
+          "dependant": "ID.RA-06",
+          "kind": "dependency",
+          "strength": "order",
+          "basis": "own_judgement",
+          "why": "uses the output of ID.RA-05: risk responses are chosen and prioritised from the inherent risk and response priorities it produces"
+        },
+        {
+          "prerequisite": "ID.RA-01",
+          "dependant": "ID.RA-04",
+          "kind": "dependency",
+          "strength": "order",
+          "basis": "own_judgement",
+          "why": "uses the output of ID.RA-01: the recorded vulnerabilities are what ID.RA-04 rates the likelihood and impact of threats exploiting"
+        },
+        {
+          "prerequisite": "ID.RA-03",
+          "dependant": "ID.RA-04",
+          "kind": "dependency",
+          "strength": "order",
+          "basis": "own_judgement",
+          "why": "uses the output of ID.RA-03: the recorded threats are the ones whose likelihood and potential impact ID.RA-04 identifies"
         }
       ]
     },
-    "status": "needs_human_review",
-    "reasons": {
-      "6": "ID.RA-01, ID.RA-03 and ID.RA-04 -> ID.RA-05 are missing: 'Threats, vulnerabilities, likelihoods, and impacts are used to understand inherent risk' plainly uses what those three record. Without the links the roadmap could put ID.RA-05 before its inputs. ID.RA-05 -> ID.RA-06 follows the same way ('inform risk response prioritization')"
+    "status": "pass",
+    "reasons": {},
+    "notes": {
+      "5": "ID.IM -> ID.RA is 'nist_stated', but the quote says 'to inform efforts under all six Functions' and names neither ID.RA nor IDENTIFY. A close call: 'all six Functions' includes Identify, so the reason itself is true",
+      "6": "ID.RA-02 -> ID.RA-03 (order) could be added: the 'cyber threat intelligence' received is an input to the 'internal and external threats' identified and recorded. A close call: threats can be identified from other sources, so the feed may be only useful"
     },
-    "notes": {},
-    "check": true,
-    "decided_by": "human",
+    "decided_by": "agent",
     "decision": null,
     "note": null
   },
   "PR.AA": {
     "value": {
-      "links": []
+      "links": [
+        {
+          "prerequisite": "PR.AA-01",
+          "dependant": "PR.AA-03",
+          "kind": "dependency",
+          "strength": "order",
+          "basis": "own_judgement",
+          "why": "uses the output of PR.AA-01: users, services and hardware are authenticated with the identities and credentials it issues and manages"
+        },
+        {
+          "prerequisite": "PR.AA-01",
+          "dependant": "PR.AA-05",
+          "kind": "dependency",
+          "strength": "order",
+          "basis": "own_judgement",
+          "why": "uses the output of PR.AA-01: access permissions, entitlements and authorizations are assigned to, and reviewed for, the identities it manages"
+        }
+      ]
     },
-    "status": "needs_human_review",
-    "reasons": {
-      "6": "PR.AA-01 -> PR.AA-03 is missing: 'Users, services, and hardware are authenticated' uses the 'Identities and credentials' PR.AA-01 manages. Without the link the roadmap could put authentication before the identities and credentials it checks"
+    "status": "pass",
+    "reasons": {},
+    "notes": {
+      "6": "PR.AA-01 -> PR.AA-02 (order) could be added: 'identities are proofed and bound to credentials' uses the 'identities and credentials' PR.AA-01 manages. A close call: proofing can equally be seen as a step in issuing those credentials"
     },
-    "notes": {},
-    "check": true,
-    "decided_by": "human",
+    "decided_by": "agent",
     "decision": null,
     "note": null
   },
@@ -141,16 +251,32 @@
           "basis": "nist_stated",
           "source": "csf_2_0",
           "quote": "Investigations are conducted to ensure effective response and support forensics and recovery activities"
+        },
+        {
+          "prerequisite": "RS.MI",
+          "dependant": "RC.RP",
+          "kind": "dependency",
+          "strength": "order",
+          "basis": "own_judgement",
+          "why": "uses the output of RS.MI: systems are restored once the incident is contained and eradicated, so that restored assets are not compromised again"
+        },
+        {
+          "prerequisite": "RC.RP-03",
+          "dependant": "RC.RP-05",
+          "kind": "dependency",
+          "strength": "order",
+          "basis": "own_judgement",
+          "why": "uses the output of RC.RP-03: systems and services are restored from the backups and other restoration assets whose integrity it has verified"
         }
       ]
     },
-    "status": "needs_human_review",
-    "reasons": {
-      "6": "RS.MI -> RC.RP is missing: restoring systems (RC.RP-02, RC.RP-05) relies on the incident being 'contained' and 'eradicated' (RS.MI-01, RS.MI-02), or the restored assets are compromised again. RS.MA and RS.AN are linked but not RS.MI, so the roadmap could put recovery before mitigation"
+    "status": "pass",
+    "reasons": {},
+    "notes": {
+      "4": "PR.DS-11 -> RC.RP-03 'move': RC.RP-03 covers 'backups and other restoration assets', so the other assets could be verified without PR.DS-11, which points to 'order'. A close call: without backups the main part of the outcome cannot be done, and the sequence is right either way",
+      "6": "RC.RP-05 -> RC.RP-06 (order) could be added: 'the end of incident recovery is declared based on criteria' builds on 'normal operating status is confirmed'. A close call: the criteria and documentation can be prepared independently"
     },
-    "notes": {},
-    "check": true,
-    "decided_by": "human",
+    "decided_by": "agent",
     "decision": null,
     "note": null
   },
@@ -182,16 +308,37 @@
           "basis": "nist_stated",
           "source": "ai_rmf_suggested_actions",
           "quote": "trustworthy characteristics, and risks identified in MAP-1"
+        },
+        {
+          "prerequisite": "MAP 1",
+          "dependant": "MAP 3.3",
+          "kind": "dependency",
+          "strength": "order",
+          "basis": "own_judgement",
+          "why": "uses the output of MAP 1: MAP 3.3 specifies the application scope based on the 'established context', which MAP 1 documents"
+        },
+        {
+          "prerequisite": "MAP 2",
+          "dependant": "MAP 3.3",
+          "kind": "dependency",
+          "strength": "order",
+          "basis": "own_judgement",
+          "why": "uses the output of MAP 2: MAP 3.3 specifies the application scope based on the 'AI system categorization', which MAP 2 performs"
+        },
+        {
+          "prerequisite": "MAP 1.1",
+          "dependant": "MAP 3.1",
+          "kind": "dependency",
+          "strength": "order",
+          "basis": "own_judgement",
+          "why": "uses the output of MAP 1.1: the documented intended purpose and potentially beneficial uses are what MAP 3.1 examines the potential benefits of"
         }
       ]
     },
-    "status": "needs_human_review",
-    "reasons": {
-      "6": "MAP 1 -> MAP 3.3 and MAP 2 -> MAP 3.3 (order) are missing: MAP 3.3 specifies the scope 'based on the system's capability, established context, and AI system categorization', which are the results of MAP 1 ('Context is established') and MAP 2 ('Categorization of the AI system is performed'). Without them the roadmap could put scoping before the context and categorization it is based on"
-    },
+    "status": "pass",
+    "reasons": {},
     "notes": {},
-    "check": true,
-    "decided_by": "human",
+    "decided_by": "agent",
     "decision": null,
     "note": null
   },
@@ -204,16 +351,23 @@
           "kind": "feedback",
           "basis": "own_judgement",
           "why": "emergent risks and user feedback tracked in MEASURE 3 update the impacts and likelihoods identified in MAP 5"
+        },
+        {
+          "prerequisite": "MAP 1.1",
+          "dependant": "MAP 5.1",
+          "kind": "dependency",
+          "strength": "order",
+          "basis": "own_judgement",
+          "why": "uses the output of MAP 1.1: MAP 5.1 rates the likelihood and magnitude of the potential positive and negative impacts, based on the expected use, that MAP 1.1 documents"
         }
       ]
     },
-    "status": "needs_human_review",
-    "reasons": {
-      "6": "MAP 1.1 -> MAP 5.1 (order) is missing: MAP 5.1 rates the 'Likelihood and magnitude of each identified impact ... based on expected use', and MAP 1.1 documents the intended uses and the 'potential positive and negative impacts of system uses'. Without it the roadmap could rate impacts before they are identified"
+    "status": "pass",
+    "reasons": {},
+    "notes": {
+      "3": "MEASURE 3 -> MAP 5: the why, 'update the impacts and likelihoods identified in MAP 5', holds for MAP 5.1 only; MAP 5.2 is about engagement practices and personnel, so MAP 5.1 would be the more exact side, though its 'integrating feedback' makes the category defensible"
     },
-    "notes": {},
-    "check": true,
-    "decided_by": "human",
+    "decided_by": "agent",
     "decision": null,
     "note": null
   },
@@ -244,16 +398,23 @@
           "strength": "order",
           "basis": "own_judgement",
           "why": "MEASURE 1.3 consults outside parties 'as necessary per organizational risk tolerance', which MAP 1.5 determines"
+        },
+        {
+          "prerequisite": "MEASURE 1.1",
+          "dependant": "MEASURE 1.2",
+          "kind": "dependency",
+          "strength": "order",
+          "basis": "own_judgement",
+          "why": "uses the output of MEASURE 1.1: MEASURE 1.2 assesses and updates the appropriateness of the metrics selected there"
         }
       ]
     },
-    "status": "needs_human_review",
-    "reasons": {
-      "6": "MEASURE 1.1 -> MEASURE 1.2 (order) is missing: MEASURE 1.2 regularly assesses and updates the 'Appropriateness of AI metrics', and MEASURE 1.1 is where 'Approaches and metrics' are 'selected for implementation'. Without it the roadmap could review the metrics before they are selected"
+    "status": "pass",
+    "reasons": {},
+    "notes": {
+      "6": "Missing MEASURE 4 -> MEASURE 1 (feedback): MEASURE 4 gathers 'feedback about efficacy of measurement', which MEASURE 1.2 can use when metrics are 'regularly assessed and updated'. As feedback it does not change the order of steps"
     },
-    "notes": {},
-    "check": true,
-    "decided_by": "human",
+    "decided_by": "agent",
     "decision": null,
     "note": null
   },
@@ -285,14 +446,6 @@
           "why": "uses the output of MEASURE 1.1: the approaches and metrics selected there are the ones applied in MEASURE 2 evaluations"
         },
         {
-          "prerequisite": "MANAGE 4.1",
-          "dependant": "MEASURE 2.7",
-          "kind": "feedback",
-          "basis": "nist_stated",
-          "source": "ai_rmf_suggested_actions",
-          "quote": "Verify that information about errors and attack patterns is shared with incident databases, other organizations with similar systems, and system users and stakeholders (MANAGE-4.1)."
-        },
-        {
           "prerequisite": "MEASURE 1",
           "dependant": "MEASURE 2.13",
           "kind": "dependency",
@@ -302,45 +455,35 @@
         }
       ]
     },
-    "status": "needs_human_review",
-    "reasons": {
-      "1": "MANAGE 4.1 -> MEASURE 2.7 (feedback): the quote says information about errors and attack patterns 'is shared with incident databases, other organizations with similar systems, and system users and stakeholders (MANAGE-4.1)'. That is information going out, not something MANAGE 4.1 produces that MEASURE 2.7 uses, so a reader is told a wrong reason. Drop the link, or give as own_judgement what comes back from MANAGE 4.1"
-    },
+    "status": "pass",
+    "reasons": {},
     "notes": {
-      "3": "MEASURE 1 -> MEASURE 2.13: the why, metrics 'which MEASURE 1 identifies and selects', holds for MEASURE 1.1 only, not for MEASURE 1.2 (assessing them) or 1.3 (who assesses). Defensible from the category's text, 'Appropriate methods and metrics are identified and applied'",
-      "4": "MAP 1.5 -> MEASURE 2.6 'move': the part 'does not exceed the risk tolerance' needs the tolerance, but the system can still be 'evaluated regularly for safety risks' and shown to 'fail safely' without it, so 'order' can also be defended",
-      "6": "MEASURE 2.1 -> MEASURE 2.13 could be added: MEASURE 2.13 evaluates 'the employed TEVV metrics and processes', and MEASURE 2.1 documents the 'Test sets, metrics, and details about the tools used during' TEVV. A close call, since the link from MEASURE 1 covers the choice of metrics"
+      "3": "MEASURE 1 -> MEASURE 2.13: the why, metrics MEASURE 1 'identifies and selects', holds for MEASURE 1.1, which MEASURE 1.1 -> MEASURE 2 already covers; MEASURE 1.2 and 1.3 are about assessing metrics and who assesses",
+      "4": "MAP 1.5 -> MEASURE 2.6 'move': safety risks can be 'evaluated regularly' without a set tolerance, which points to 'order'; but the outcome also asks that residual risk 'does not exceed the risk tolerance', so 'move' can be defended"
     },
-    "check": true,
-    "decided_by": "human",
+    "decided_by": "agent",
     "decision": null,
     "note": null
   },
   "MEASURE 3": {
     "value": {
-      "links": []
+      "links": [
+        {
+          "prerequisite": "MEASURE 1.1",
+          "dependant": "MEASURE 3.2",
+          "kind": "dependency",
+          "strength": "order",
+          "basis": "own_judgement",
+          "why": "uses the output of MEASURE 1.1: the risks it documents as ones that will not or cannot be measured are those MEASURE 3.2 considers tracking approaches for"
+        }
+      ]
     },
-    "status": "needs_human_review",
-    "reasons": {
-      "6": "MEASURE 1.1 -> MEASURE 3.2 (order) is missing: MEASURE 3.2 considers tracking for risks 'difficult to assess using currently available measurement techniques or where metrics are not yet available', and MEASURE 1.1 documents the risks 'that will not – or cannot – be measured'. Without it the roadmap could plan tracking for unmeasurable risks before they are known"
+    "status": "pass",
+    "reasons": {},
+    "notes": {
+      "6": "Missing MEASURE 2.4 -> MEASURE 3.1 (order): risks are tracked 'based on factors such as intended and actual performance in deployed contexts', which monitoring 'in production' produces. A close call: MEASURE 3.1 asks for approaches and personnel to be in place, which can be set up before monitoring runs"
     },
-    "notes": {},
-    "check": true,
-    "decided_by": "human",
-    "decision": null,
-    "note": null
-  },
-  "MANAGE 4": {
-    "value": {
-      "links": []
-    },
-    "status": "needs_human_review",
-    "reasons": {
-      "6": "MANAGE 1.3 -> MANAGE 4 (order) is missing: in MANAGE 4 'Risk treatments, including response and recovery, and communication plans ... are documented and monitored regularly', and MANAGE 1.3 is where the responses to AI risks 'are developed, planned, and documented'. Without it the roadmap could monitor treatments before they are planned"
-    },
-    "notes": {},
-    "check": true,
-    "decided_by": "human",
+    "decided_by": "agent",
     "decision": null,
     "note": null
   }

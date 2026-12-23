@@ -208,7 +208,8 @@ def eval_apart(seen: dict, item: str, value: dict) -> bool:
 def covers(item: str, value: dict) -> list[str]:
     """The kinds of item one is, for an eval set that holds each kind."""
     fw = _items()[item]
-    return sorted({f"function {D.function_of(fw, item)}", *(x.get("strength") or x["kind"] for x in value["links"]),
+    function = D.function_of(fw, item)
+    return sorted({"whole function" if item == function else f"category in {function}", *(x.get("strength") or x["kind"] for x in value["links"]),
                    *(f"{fw} {x['basis']}" for x in value["links"]), *([] if value["links"] else ["no links"])})
 
 

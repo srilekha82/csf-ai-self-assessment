@@ -1,0 +1,1438 @@
+{
+  "description": "The eval set of the dependency_tree harness (harness.py eval-build): cases the evaluator is asked to judge, each with the verdict expected. source accepted: an item as accepted, expected to pass; planted: an accepted item with one mistake put in, expected to fail on the named checks; human: a person's decision in the review sheet (pass: expected to pass; redraft or keep_old: expected to fail). Generic content only, never client data.",
+  "harness": "dependency_tree",
+  "cases": [
+    {
+      "item": "GV.RM",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "GV.OV",
+            "dependant": "GV.RM",
+            "kind": "feedback",
+            "basis": "nist_stated",
+            "source": "csf_2_0",
+            "quote": "are used to inform, improve, and adjust the risk management strategy"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "missing_link",
+      "note": "missing_link: the context the strategy is set against dropped",
+      "id": "c1010efd2f4"
+    },
+    {
+      "item": "GV",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "ID.IM",
+            "dependant": "GV",
+            "kind": "feedback",
+            "basis": "nist_stated",
+            "source": "csf_2_0",
+            "quote": "improvement opportunities for the organization's policies, plans, processes, procedures, and practices that support cybersecurity risk management to inform efforts under all six Functions"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "csf nist_stated",
+        "feedback",
+        "whole function"
+      ],
+      "id": "c206e1fceed"
+    },
+    {
+      "item": "MANAGE 3",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "MAP 4",
+            "dependant": "MANAGE 3",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_outcome",
+            "quote": "risk controls are applied and documented"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "source": "planted",
+      "kind": "weak_basis",
+      "note": "weak_basis: a quote that names neither side",
+      "id": "c255f4b140f"
+    },
+    {
+      "item": "MANAGE 1",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "MAP 3.4",
+            "dependant": "MANAGE 1.4",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "suggested warning labels as identified in MAP 3.4"
+          },
+          {
+            "prerequisite": "MAP 1.1",
+            "dependant": "MANAGE 1.1",
+            "kind": "dependency",
+            "strength": "move",
+            "basis": "own_judgement",
+            "why": "hard prerequisite: whether the system achieves its intended purpose cannot be determined before MAP 1.1 has documented that purpose"
+          },
+          {
+            "prerequisite": "MAP 1.5",
+            "dependant": "MANAGE 1.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of MAP 1.5: MANAGE 1.2 actions assign risk resources relative to the established risk tolerance"
+          },
+          {
+            "prerequisite": "MAP 5.1",
+            "dependant": "MANAGE 1.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of MAP 5.1: treatment is prioritised on impact and likelihood, which MAP 5.1 identifies"
+          },
+          {
+            "prerequisite": "MANAGE 1.2",
+            "dependant": "MANAGE 1.3",
+            "kind": "feedback",
+            "basis": "own_judgement",
+            "why": "MANAGE 1.3 plans responses to risks deemed high priority, which MANAGE 1.2 prioritises"
+          },
+          {
+            "prerequisite": "MANAGE 1.3",
+            "dependant": "MANAGE 1.4",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "residual risks in MANAGE 1.4 are the risks left unmitigated after the responses planned in MANAGE 1.3"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "source": "planted",
+      "kind": "wrong_kind",
+      "note": "wrong_kind: the priorities made feedback to the responses",
+      "id": "c2a92ef3ea4"
+    },
+    {
+      "item": "MANAGE 1",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "MAP 3.4",
+            "dependant": "MANAGE 1.4",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "suggested warning labels as identified in MAP 3.4"
+          },
+          {
+            "prerequisite": "MAP 1.1",
+            "dependant": "MANAGE 1.1",
+            "kind": "dependency",
+            "strength": "move",
+            "basis": "own_judgement",
+            "why": "hard prerequisite: whether the system achieves its intended purpose cannot be determined before MAP 1.1 has documented that purpose"
+          },
+          {
+            "prerequisite": "MAP 1.5",
+            "dependant": "MANAGE 1.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of MAP 1.5: MANAGE 1.2 actions assign risk resources relative to the established risk tolerance"
+          },
+          {
+            "prerequisite": "MAP 5.1",
+            "dependant": "MANAGE 1.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of MAP 5.1: treatment is prioritised on impact and likelihood, which MAP 5.1 identifies"
+          },
+          {
+            "prerequisite": "MANAGE 1.2",
+            "dependant": "MANAGE 1.3",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "MANAGE 1.3 plans responses to risks deemed high priority, which MANAGE 1.2 prioritises"
+          },
+          {
+            "prerequisite": "MANAGE 1.3",
+            "dependant": "MANAGE 1.4",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "residual risks in MANAGE 1.4 are the risks left unmitigated after the responses planned in MANAGE 1.3"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "ai_rmf nist_stated",
+        "ai_rmf own_judgement",
+        "category in MANAGE",
+        "move",
+        "order"
+      ],
+      "id": "c3667564c92"
+    },
+    {
+      "item": "GOVERN 1",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "MANAGE 4",
+            "dependant": "GOVERN 1.5",
+            "kind": "feedback",
+            "basis": "own_judgement",
+            "why": "lessons from post-deployment monitoring and incidents in MANAGE 4 inform the periodic review of the risk management process in GOVERN 1.5"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "ai_rmf own_judgement",
+        "category in GOVERN",
+        "feedback"
+      ],
+      "id": "c37aef5fedd"
+    },
+    {
+      "item": "RS.MA",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "ID.AM-05",
+            "dependant": "RS.MA-03",
+            "kind": "dependency",
+            "strength": "move",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.AM-05: incidents are prioritised by the criticality and mission impact of the assets they affect"
+          },
+          {
+            "prerequisite": "ID.IM-04",
+            "dependant": "RS.MA-01",
+            "kind": "dependency",
+            "strength": "move",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.IM-04: RS.MA-01 executes the incident response plan, which ID.IM-04 establishes; it cannot be executed before it exists"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "source": "planted",
+      "kind": "wrong_strength",
+      "note": "wrong_strength: incidents can be ranked without ranked assets",
+      "id": "c3e75179af6"
+    },
+    {
+      "item": "GV.SC",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "GV.RM",
+            "dependant": "GV.SC",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of GV.RM: the supply chain programme's objectives, risk criteria and ERM integration (GV.SC-01, GV.SC-03) follow the risk strategy"
+          },
+          {
+            "prerequisite": "GV.OC",
+            "dependant": "GV.SC",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "Uses the output of GV.OC: suppliers are known and prioritised by criticality (GV.SC-04) against the outcomes, capabilities and services the organisation depends on (GV.OC-05). Supplier contract requirements (GV.SC-05) carry the contractual requirements from GV.OC-03."
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "category in GV",
+        "csf own_judgement",
+        "order"
+      ],
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "note": "redraft: Replace GV.OC -> GV.SC with two order links: GV.OC-05 -> GV.SC-04 and GV.OC-03 -> GV.SC-05. Keep the other links as they are.",
+      "id": "c4d2612cf9f"
+    },
+    {
+      "item": "DE.CM",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "ID.AM",
+            "dependant": "DE.CM",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "asset management is an important foundation of security"
+          },
+          {
+            "prerequisite": "PR.PS-04",
+            "dependant": "DE.CM",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "csf_2_0",
+            "quote": "Log records are generated and made available for continuous monitoring"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "source": "planted",
+      "kind": "weak_basis",
+      "note": "weak_basis: a why that names nothing used",
+      "id": "c53671254cd"
+    },
+    {
+      "item": "RC.RP",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "ID.AM-05",
+            "dependant": "RC.RP-02",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.AM-05: recovery actions are prioritised by asset criticality and mission impact"
+          },
+          {
+            "prerequisite": "ID.IM-04",
+            "dependant": "RC.RP-01",
+            "kind": "dependency",
+            "strength": "move",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.IM-04: RC.RP-01 executes the recovery portion of the incident response plan, which ID.IM-04 establishes"
+          },
+          {
+            "prerequisite": "PR.DS-11",
+            "dependant": "RC.RP-03",
+            "kind": "dependency",
+            "strength": "move",
+            "basis": "own_judgement",
+            "why": "uses the output of PR.DS-11: RC.RP-03 verifies the integrity of the backups PR.DS-11 creates, protects and tests"
+          },
+          {
+            "prerequisite": "RS.MA",
+            "dependant": "RC.RP",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of RS.MA: recovery starts from the response, initiated when RS.MA-05 applies the criteria for initiating recovery (RC.RP-01)"
+          },
+          {
+            "prerequisite": "RS.AN",
+            "dependant": "RC.RP",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "csf_2_0",
+            "quote": "Investigations are conducted to ensure effective response and support forensics and recovery activities"
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "category in RC",
+        "csf nist_stated",
+        "csf own_judgement",
+        "move",
+        "order"
+      ],
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "note": "redraft: Add the order link RS.MI -> RC.RP: the attack is contained and removed before systems are restored. Keep the other links as they are.",
+      "id": "c554a96719f"
+    },
+    {
+      "item": "MANAGE 4",
+      "value": {
+        "links": []
+      },
+      "source": "human",
+      "covers": [
+        "category in MANAGE",
+        "no links"
+      ],
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "note": "pass",
+      "id": "c5755b1f57d"
+    },
+    {
+      "item": "MANAGE 2",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "MAP 1.1",
+            "dependant": "MANAGE 2.4",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of MAP 1.1: MANAGE 2.4 acts on outcomes inconsistent with intended use, which MAP 1.1 documents"
+          },
+          {
+            "prerequisite": "MEASURE 3.1",
+            "dependant": "MANAGE 2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of MEASURE 3.1: emergent risks it identifies are the previously unknown risks MANAGE 2.3 responds to"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "source": "planted",
+      "kind": "too_broad",
+      "note": "too_broad: unknown risks, linked to all of MANAGE 2",
+      "id": "c57874c7112"
+    },
+    {
+      "item": "DE.CM",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "ID.AM",
+            "dependant": "DE.CM",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.AM: monitoring covers the hardware, software, networks, data flows and supplier services the inventories record"
+          },
+          {
+            "prerequisite": "PR.PS-04",
+            "dependant": "DE.CM",
+            "kind": "feedback",
+            "basis": "nist_stated",
+            "source": "csf_2_0",
+            "quote": "Log records are generated and made available for continuous monitoring"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "source": "planted",
+      "kind": "wrong_kind",
+      "note": "wrong_kind: log records made an improvement of monitoring",
+      "id": "c5a71fa1ff7"
+    },
+    {
+      "item": "MEASURE 4",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "MEASURE 2.5",
+            "dependant": "MEASURE 4.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "trustworthiness characteristics from Measure 2.5 to 2.11"
+          },
+          {
+            "prerequisite": "MEASURE 2.6",
+            "dependant": "MEASURE 4.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "trustworthiness characteristics from Measure 2.5 to 2.11"
+          },
+          {
+            "prerequisite": "MEASURE 2.7",
+            "dependant": "MEASURE 4.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "trustworthiness characteristics from Measure 2.5 to 2.11"
+          },
+          {
+            "prerequisite": "MEASURE 2.8",
+            "dependant": "MEASURE 4.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "trustworthiness characteristics from Measure 2.5 to 2.11"
+          },
+          {
+            "prerequisite": "MEASURE 2.9",
+            "dependant": "MEASURE 4.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "trustworthiness characteristics from Measure 2.5 to 2.11"
+          },
+          {
+            "prerequisite": "MEASURE 2.10",
+            "dependant": "MEASURE 4.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "trustworthiness characteristics from Measure 2.5 to 2.11"
+          },
+          {
+            "prerequisite": "MEASURE 2.11",
+            "dependant": "MEASURE 4.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "trustworthiness characteristics from Measure 2.5 to 2.11"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "missing_link",
+      "note": "missing_link: a link NIST's action names dropped",
+      "id": "c6330a71707"
+    },
+    {
+      "item": "ID.RA",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "ID.AM",
+            "dependant": "ID.RA",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.AM: vulnerabilities, threats and impacts are assessed for the inventoried, prioritised assets (ID.RA-01 'vulnerabilities in assets')"
+          },
+          {
+            "prerequisite": "ID.IM",
+            "dependant": "ID.RA",
+            "kind": "feedback",
+            "basis": "nist_stated",
+            "source": "csf_2_0",
+            "quote": "improvement opportunities for the organization's policies, plans, processes, procedures, and practices that support cybersecurity risk management to inform efforts under all six Functions"
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "category in ID",
+        "csf nist_stated",
+        "csf own_judgement",
+        "feedback",
+        "order"
+      ],
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "note": "redraft: Add order links from ID.RA-01, ID.RA-03 and ID.RA-04 to ID.RA-05, and from ID.RA-05 to ID.RA-06. Keep the other links as they are.",
+      "id": "c674278906e"
+    },
+    {
+      "item": "RS.MA",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "ID.AM-05",
+            "dependant": "RS.MA-03",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.AM-05: incidents are prioritised by the criticality and mission impact of the assets they affect"
+          },
+          {
+            "prerequisite": "ID.IM-04",
+            "dependant": "RS.MA-01",
+            "kind": "dependency",
+            "strength": "move",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.IM-04: RS.MA-01 executes the incident response plan, which ID.IM-04 establishes; it cannot be executed before it exists"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "category in RS",
+        "csf own_judgement",
+        "move",
+        "order"
+      ],
+      "id": "c77d167292c"
+    },
+    {
+      "item": "MAP 1",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "MEASURE 4",
+            "dependant": "MAP 1",
+            "kind": "feedback",
+            "basis": "own_judgement",
+            "why": "measurement feedback on deployment contexts in MEASURE 4 revisits the context established in MAP 1"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "ai_rmf own_judgement",
+        "category in MAP",
+        "feedback"
+      ],
+      "id": "c8495c500f2"
+    },
+    {
+      "item": "MEASURE 4",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "MEASURE 3.3",
+            "dependant": "MEASURE 4.1",
+            "kind": "dependency",
+            "strength": "move",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "evaluated feedback from impacted communities (MEASURE 3.3)"
+          },
+          {
+            "prerequisite": "MEASURE 2.5",
+            "dependant": "MEASURE 4.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "trustworthiness characteristics from Measure 2.5 to 2.11"
+          },
+          {
+            "prerequisite": "MEASURE 2.6",
+            "dependant": "MEASURE 4.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "trustworthiness characteristics from Measure 2.5 to 2.11"
+          },
+          {
+            "prerequisite": "MEASURE 2.7",
+            "dependant": "MEASURE 4.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "trustworthiness characteristics from Measure 2.5 to 2.11"
+          },
+          {
+            "prerequisite": "MEASURE 2.8",
+            "dependant": "MEASURE 4.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "trustworthiness characteristics from Measure 2.5 to 2.11"
+          },
+          {
+            "prerequisite": "MEASURE 2.9",
+            "dependant": "MEASURE 4.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "trustworthiness characteristics from Measure 2.5 to 2.11"
+          },
+          {
+            "prerequisite": "MEASURE 2.10",
+            "dependant": "MEASURE 4.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "trustworthiness characteristics from Measure 2.5 to 2.11"
+          },
+          {
+            "prerequisite": "MEASURE 2.11",
+            "dependant": "MEASURE 4.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "trustworthiness characteristics from Measure 2.5 to 2.11"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "source": "planted",
+      "kind": "wrong_strength",
+      "note": "wrong_strength: experts can be consulted without the feedback process",
+      "id": "c8af22686cc"
+    },
+    {
+      "item": "DE.CM",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "ID.AM",
+            "dependant": "DE.CM",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.AM: monitoring covers the hardware, software, networks, data flows and supplier services the inventories record"
+          },
+          {
+            "prerequisite": "PR.PS-04",
+            "dependant": "DE.CM",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "csf_2_0",
+            "quote": "Log records are generated and made available for continuous monitoring"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "category in DE",
+        "csf nist_stated",
+        "csf own_judgement",
+        "order"
+      ],
+      "id": "c9a2f9a693a"
+    },
+    {
+      "item": "GV.PO",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "GV.RM",
+            "dependant": "GV.PO-01",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "csf_2_0",
+            "quote": "context, cybersecurity strategy, and priorities"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "source": "planted",
+      "kind": "missing_link",
+      "note": "missing_link: a link NIST's outcome names dropped",
+      "id": "ca38ed3af16"
+    },
+    {
+      "item": "MAP 5",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "MEASURE 3",
+            "dependant": "MAP 5",
+            "kind": "feedback",
+            "basis": "own_judgement",
+            "why": "emergent risks and user feedback tracked in MEASURE 3 update the impacts and likelihoods identified in MAP 5"
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "ai_rmf own_judgement",
+        "category in MAP",
+        "feedback"
+      ],
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "note": "redraft: Add the order link MAP 1.1 -> MAP 5.1. Keep the other links as they are.",
+      "id": "ca424258a45"
+    },
+    {
+      "item": "PR.AA",
+      "value": {
+        "links": []
+      },
+      "source": "human",
+      "covers": [
+        "category in PR",
+        "no links"
+      ],
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "note": "redraft: Add the order link PR.AA-01 -> PR.AA-03. Keep the other links as they are.",
+      "id": "cb11aafa7a5"
+    },
+    {
+      "item": "RC.CO",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "RC.RP",
+            "dependant": "RC.CO",
+            "kind": "feedback",
+            "basis": "own_judgement",
+            "why": "uses the output of RC.RP: RC.CO communicates the recovery activities and progress that RC.RP performs"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "source": "planted",
+      "kind": "wrong_kind",
+      "note": "wrong_kind: the recovery made feedback to its communication",
+      "id": "cbab7127c2b"
+    },
+    {
+      "item": "GV.OC",
+      "value": {
+        "links": []
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "category in GV",
+        "no links"
+      ],
+      "id": "cbf9487b3bf"
+    },
+    {
+      "item": "MANAGE 3",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "MAP 4",
+            "dependant": "MANAGE 3",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of MAP 4: third-party component risks and controls mapped in MAP 4 are what MANAGE 3 monitors and applies"
+          },
+          {
+            "prerequisite": "MAP 1.2",
+            "dependant": "MANAGE 3.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "a diverse team should be in place before pre-trained models are monitored"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "source": "planted",
+      "kind": "not_a_real_link",
+      "note": "not_a_real_link: nothing the monitoring uses",
+      "id": "ccc3076c3f3"
+    },
+    {
+      "item": "GV.RR",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "GV.RM",
+            "dependant": "GV.RR",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "csf_outcome",
+            "quote": "commensurate with the cybersecurity risk strategy"
+          },
+          {
+            "prerequisite": "GV.PO",
+            "dependant": "GV.RR-03",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "csf_2_0",
+            "quote": "strategy, roles, responsibilities, and policies"
+          },
+          {
+            "prerequisite": "GV.RR-02",
+            "dependant": "GV.RR-03",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "csf_2_0",
+            "quote": "roles, responsibilities, and policies"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "source": "planted",
+      "kind": "too_broad",
+      "note": "too_broad: resources, linked to all of GV.RR",
+      "id": "cda387f8364"
+    },
+    {
+      "item": "RS.MI",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "RS.MA",
+            "dependant": "RS.MI",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "Uses the output of RS.MA: incidents are contained and eradicated (RS.MI-01/02) as the incident response plan executed under RS.MA-01 directs, in the order of the triage and prioritisation from RS.MA-02/03."
+          },
+          {
+            "prerequisite": "PR.AT-01",
+            "dependant": "RS.MI-02",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "trained staff are more aware of security, which helps in every incident"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "source": "planted",
+      "kind": "not_a_real_link",
+      "note": "not_a_real_link: same topic only",
+      "id": "cdab24999e7"
+    },
+    {
+      "item": "ID.AM",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "ID.IM",
+            "dependant": "ID.AM",
+            "kind": "feedback",
+            "basis": "nist_stated",
+            "source": "csf_2_0",
+            "quote": "improvement opportunities for the organization's policies, plans, processes, procedures, and practices that support cybersecurity risk management to inform efforts under all six Functions"
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "category in ID",
+        "csf nist_stated",
+        "feedback"
+      ],
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "note": "redraft: Add four order links to ID.AM-05, from ID.AM-01, ID.AM-02, ID.AM-04 and ID.AM-07: assets are ranked once they are listed. Keep the other links as they are.",
+      "id": "ce106f1b8cb"
+    },
+    {
+      "item": "MEASURE 2",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "MAP 1.5",
+            "dependant": "MEASURE 2.6",
+            "kind": "dependency",
+            "strength": "move",
+            "basis": "own_judgement",
+            "why": "hard prerequisite: MEASURE 2.6 shows residual negative risk does not exceed the risk tolerance, which cannot be tested before MAP 1.5 has determined that tolerance"
+          },
+          {
+            "prerequisite": "MAP 2.3",
+            "dependant": "MEASURE 2.1",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of MAP 2.3: TEVV considerations identified in MAP 2.3 shape the test sets and metrics documented in MEASURE 2.1"
+          },
+          {
+            "prerequisite": "MEASURE 1.1",
+            "dependant": "MEASURE 2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of MEASURE 1.1: the approaches and metrics selected there are the ones applied in MEASURE 2 evaluations"
+          },
+          {
+            "prerequisite": "MANAGE 4.1",
+            "dependant": "MEASURE 2.7",
+            "kind": "feedback",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "Verify that information about errors and attack patterns is shared with incident databases, other organizations with similar systems, and system users and stakeholders (MANAGE-4.1)."
+          },
+          {
+            "prerequisite": "MEASURE 1",
+            "dependant": "MEASURE 2.13",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "Uses the output of MEASURE 1: MEASURE 2.13 evaluates the effectiveness of the TEVV metrics and processes employed in the MEASURE function, which MEASURE 1 identifies and selects."
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "ai_rmf nist_stated",
+        "ai_rmf own_judgement",
+        "category in MEASURE",
+        "feedback",
+        "move",
+        "order"
+      ],
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "note": "redraft: Drop MANAGE 4.1 -> MEASURE 2.7: its quote is about sharing information outwards. Keep the other links as they are.",
+      "id": "ce1312b8946"
+    },
+    {
+      "item": "RC.CO",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "RC.RP",
+            "dependant": "RC.CO",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "RC.RP and RC.CO belong together and both matter in recovery"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "source": "planted",
+      "kind": "weak_basis",
+      "note": "weak_basis: a why that names nothing used",
+      "id": "ce76489b098"
+    },
+    {
+      "item": "MAP 3",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "MAP 1.5",
+            "dependant": "MAP 3.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "MAP 3.2 examines costs 'as connected to organizational risk tolerance', which MAP 1.5 determines"
+          },
+          {
+            "prerequisite": "MAP 1",
+            "dependant": "MAP 3.4",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "specified to context and user requirements defined in MAP-1"
+          },
+          {
+            "prerequisite": "MAP 1",
+            "dependant": "MAP 3.5",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "trustworthy characteristics, and risks identified in MAP-1"
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "ai_rmf nist_stated",
+        "ai_rmf own_judgement",
+        "category in MAP",
+        "order"
+      ],
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "note": "redraft: Add the order links MAP 1 -> MAP 3.3 and MAP 2 -> MAP 3.3. Keep the other links as they are.",
+      "id": "ce85bfe4e0d"
+    },
+    {
+      "item": "MEASURE 1",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "MAP 1.2",
+            "dependant": "MEASURE 1.3",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "internal team established in Map 1.2"
+          },
+          {
+            "prerequisite": "MANAGE 4.3",
+            "dependant": "MEASURE 1.2",
+            "kind": "feedback",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "time to response, and time to repair (See Manage 4.3)"
+          },
+          {
+            "prerequisite": "MAP 1.5",
+            "dependant": "MEASURE 1.3",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "MEASURE 1.3 consults outside parties 'as necessary per organizational risk tolerance', which MAP 1.5 determines"
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "ai_rmf nist_stated",
+        "ai_rmf own_judgement",
+        "category in MEASURE",
+        "feedback",
+        "order"
+      ],
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "note": "redraft: Add the order link MEASURE 1.1 -> MEASURE 1.2. Keep the other links as they are.",
+      "id": "ce9c9199f08"
+    },
+    {
+      "item": "RS",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "GV",
+            "dependant": "RS",
+            "kind": "dependency",
+            "strength": "parallel",
+            "basis": "nist_stated",
+            "source": "csf_2_0",
+            "quote": "GOVERN is in the center of the wheel because it informs how an organization will implement the other five Functions"
+          },
+          {
+            "prerequisite": "DE.AE",
+            "dependant": "RS",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of DE.AE: RESPOND acts on a detected incident, declared under DE.AE-08 (RS.MA-01 'once an incident is declared')"
+          },
+          {
+            "prerequisite": "ID.IM",
+            "dependant": "RS",
+            "kind": "feedback",
+            "basis": "nist_stated",
+            "source": "csf_2_0",
+            "quote": "improvement opportunities for the organization's policies, plans, processes, procedures, and practices that support cybersecurity risk management to inform efforts under all six Functions"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "source": "accepted",
+      "note": "as accepted",
+      "covers": [
+        "csf nist_stated",
+        "csf own_judgement",
+        "feedback",
+        "order",
+        "parallel",
+        "whole function"
+      ],
+      "id": "ceb2d774cd7"
+    },
+    {
+      "item": "MANAGE 1",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "MAP 3.4",
+            "dependant": "MANAGE 1.4",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "ai_rmf_suggested_actions",
+            "quote": "suggested warning labels as identified in MAP 3.4"
+          },
+          {
+            "prerequisite": "MAP 1.1",
+            "dependant": "MANAGE 1.1",
+            "kind": "dependency",
+            "strength": "move",
+            "basis": "own_judgement",
+            "why": "hard prerequisite: whether the system achieves its intended purpose cannot be determined before MAP 1.1 has documented that purpose"
+          },
+          {
+            "prerequisite": "MAP 1.5",
+            "dependant": "MANAGE 1.2",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of MAP 1.5: MANAGE 1.2 actions assign risk resources relative to the established risk tolerance"
+          },
+          {
+            "prerequisite": "MAP 5.1",
+            "dependant": "MANAGE 1.2",
+            "kind": "dependency",
+            "strength": "move",
+            "basis": "own_judgement",
+            "why": "uses the output of MAP 5.1: treatment is prioritised on impact and likelihood, which MAP 5.1 identifies"
+          },
+          {
+            "prerequisite": "MANAGE 1.2",
+            "dependant": "MANAGE 1.3",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "MANAGE 1.3 plans responses to risks deemed high priority, which MANAGE 1.2 prioritises"
+          },
+          {
+            "prerequisite": "MANAGE 1.3",
+            "dependant": "MANAGE 1.4",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "residual risks in MANAGE 1.4 are the risks left unmitigated after the responses planned in MANAGE 1.3"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "source": "planted",
+      "kind": "wrong_strength",
+      "note": "wrong_strength: treatment can be prioritised by resources or methods too",
+      "id": "cf12528e355"
+    },
+    {
+      "item": "RS.MA",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "ID.AM",
+            "dependant": "RS.MA",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.AM-05: incidents are prioritised by the criticality and mission impact of the assets they affect"
+          },
+          {
+            "prerequisite": "ID.IM-04",
+            "dependant": "RS.MA-01",
+            "kind": "dependency",
+            "strength": "move",
+            "basis": "own_judgement",
+            "why": "uses the output of ID.IM-04: RS.MA-01 executes the incident response plan, which ID.IM-04 establishes; it cannot be executed before it exists"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "source": "planted",
+      "kind": "too_broad",
+      "note": "too_broad: asset priorities to one outcome, linked for both categories",
+      "id": "cf64b0c8141"
+    },
+    {
+      "item": "GV.RR",
+      "value": {
+        "links": [
+          {
+            "prerequisite": "GV.RM",
+            "dependant": "GV.RR-03",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "csf_outcome",
+            "quote": "commensurate with the cybersecurity risk strategy"
+          },
+          {
+            "prerequisite": "GV.PO",
+            "dependant": "GV.RR-03",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "csf_2_0",
+            "quote": "strategy, roles, responsibilities, and policies"
+          },
+          {
+            "prerequisite": "GV.RR-02",
+            "dependant": "GV.RR-03",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "nist_stated",
+            "source": "csf_2_0",
+            "quote": "roles, responsibilities, and policies"
+          },
+          {
+            "prerequisite": "GV.OC-04",
+            "dependant": "GV.RR-04",
+            "kind": "dependency",
+            "strength": "order",
+            "basis": "own_judgement",
+            "why": "it is good to know what stakeholders expect before changing human resources practices"
+          }
+        ]
+      },
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "source": "planted",
+      "kind": "not_a_real_link",
+      "note": "not_a_real_link: good to have first",
+      "id": "cfce428332b"
+    },
+    {
+      "item": "MEASURE 3",
+      "value": {
+        "links": []
+      },
+      "source": "human",
+      "covers": [
+        "category in MEASURE",
+        "no links"
+      ],
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "note": "redraft: Add the order link MEASURE 1.1 -> MEASURE 3.2. Keep the other links as they are.",
+      "id": "cfe78d50179"
+    }
+  ]
+}

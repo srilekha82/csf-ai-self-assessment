@@ -272,7 +272,7 @@ change waits for you (`always_review`). Both agents read `prompts/question_writi
 ## The dependency tree harness
 One item is one category, or one whole function, with every link into it (51). Every change waits for you
 (`always_review`). What a link is, the agents' input and the script's checks: [Roadmap dependencies](Roadmap-dependencies.md).
-It has no eval set yet, so its evaluator is not measured: take its verdict as advice.
+Its evaluator has not taken its exam yet: take its verdict as advice.
 
 ## Run it
 ```bash
