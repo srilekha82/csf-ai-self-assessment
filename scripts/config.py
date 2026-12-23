@@ -125,15 +125,10 @@ REPORT_TEMPLATES = REPO_ROOT / "templates" / "report"   # the report pages: HTML
 REPORT_LAYOUTS = {k: REPORT_TEMPLATES / n for k, n in (("hub", "hub.html"), ("framework", "framework.html"),
                                                       ("script", "report.js"), ("style", "report.css"))}
 
-# The roadmap's dependency tree (dependencies.py, record_dependencies.py, /dependencies)
-DEPENDENCIES = _rules(COMMON / "dependencies.json")   # the accepted tree, read by roadmap.py and score.py
-DEPENDENCY_AUTHORING = COMMON / "authoring"
-DEPENDENCIES_DRAFT = DEPENDENCY_AUTHORING / "dependencies_draft.json"   # the drafted tree under review
-DEPENDENCIES_XLSX = DEPENDENCY_AUTHORING / "dependencies.xlsx"         # the review sheet (sheet_io.py)
-DEPENDENCY_BUILD = COMMON / "dependency_build"   # audit.jsonl of every step
-DEPENDENCY_LOG = DEPENDENCY_BUILD / "judgement_log"   # the latest records: each framework's draft as handed in, the accepted tree
-DEPENDENCY_WORK = DEPENDENCY_BUILD / "work"   # not committed: the drafter's input (from the core JSON), agent files
-DEPENDENCY_PROMPTS = ["prompts/dependency_drafter.md", "prompts/dependency_evaluator.md"]
+# The roadmap's dependency tree (dependencies.py; its harness: dependency_harness.py)
+DEPENDENCIES = _rules(COMMON / "dependencies.json")   # the tree, read by roadmap.py
+DEPENDENCY_BUILD = COMMON / "dependency_build"   # its harness: judgement_log/, review/, work/ (not committed)
+DEPENDENCY_REVIEW_XLSX = COMMON / "authoring" / "review_dependency_tree.xlsx"   # its review sheet (harness.py review)
 AI_RMF_DOC = AI_SOURCE / "NIST.AI.100-1.pdf"            # AI RMF 1.0 (quoted by NIST-stated links)
 AI_PLAYBOOK = AI_SOURCE / "AI_RMF_Playbook.pdf"         # the AI RMF Playbook (parse_ai_rmf_sources.py; its expected
                                                         # subcategory count is its record_count in metadata.json)

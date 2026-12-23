@@ -15,7 +15,7 @@ What is kept: a client run's log keeps every line (run.py reads it to see what i
 keep the latest line of each step, and judgement_log/ the latest record of each kind, so neither grows with every run.
 
 An agent's work reaches the data in three steps: a prepare script writes the agent's input, the agent writes its file,
-and a record script stores it through record_agent_output (record_bank.py, record_dependencies.py).
+and a record script stores it through record_agent_output (record_bank.py, harness.py).
 
 In a script:
     ev = audit.begin(log_path, "my_script", args={...})        # at the start
@@ -146,7 +146,7 @@ def latest_record(log_dir, name: str, record: dict) -> Path:
 def record_agent_output(*, log_path, log_dir, step: str, args: dict, file, validate, store, model: str,
                         session: str | None = None, prompts=(), log_name=None, extra_inputs=(), extra_record=None,
                         snapshot_key: str = "output_snapshot", decided_by: str = "agent") -> tuple[Path, str]:
-    """The one recording contract for agent output (used by record_bank.py and record_dependencies.py).
+    """The one recording contract for agent output (used by record_bank.py and harness.py).
 
     Reads the agent's JSON `file`, calls validate(data) -> list of problems, and if there are any rejects the WHOLE
     file: audit line "rejected", nothing stored, exit 1. Otherwise calls store(data) -> (store path, one-line summary),

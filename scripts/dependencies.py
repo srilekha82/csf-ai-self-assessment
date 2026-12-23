@@ -3,18 +3,18 @@ The roadmap's dependency tree: which outcomes build on which, and the checks a t
 
 Why:       priority says what matters most, not what has to exist first. The tree adds that path, and every link in it
            must trace back to a NIST text or to a reason a reviewer can check, so it is checked here, by a script.
-Called by: roadmap.py (load, expand, cycle), record_dependencies.py (the checks), tests/check_data.py
-Input:     data/common/dependencies.json (the accepted tree); data/common/roadmap_rules.json dependency_rules (the
-           sources a NIST-stated link may quote); data/ai/ai_rmf_core.json and data/csf/csf2_core.json (the ids, and
+Called by: roadmap.py (load, expand, cycle), dependency_harness.py (the checks, on a draft), tests/check_data.py
+Input:     data/common/dependencies.json (the tree); data/common/roadmap_rules.json dependency_rules (the allowed values,
+           the sources a NIST-stated link may quote, the functions that come first) and scoring_rules.json governance
+           (each framework's governance function); data/ai/ai_rmf_core.json and data/csf/csf2_core.json (the ids, and
            the texts quoted); the AI RMF profile template and the NIST AI 100-1 and CSWP 29 PDFs (texts quoted, when held)
 Output:    - (data for the callers)
 
 A link joins a function, a category or a subcategory to another of the same framework, prerequisite -> dependant, and
 applies to every subcategory under each side. kind: dependency (it orders the roadmap) or feedback (shown as
-"Improves", never orders). strength: parallel (nothing moves; the dependant step says "Revisit when"), order (within a
-phase the prerequisite comes first) or move (the prerequisite is pulled up to the dependant's phase). basis:
-nist_stated (source and quote: the quote must be found in that source) or own_judgement (why). level: the broader
-side's level (function, category or subcategory).
+"Improves", never orders). strength, of a dependency only: parallel (nothing moves; listed once as a foundation), order
+(within a phase the prerequisite comes first) or move (the prerequisite is pulled up to the dependant's phase). basis:
+nist_stated (source and quote: the quote must be found in that source) or own_judgement (why).
 """
 
 import json
@@ -26,11 +26,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import config  # noqa: E402
 
-# The allowed values of a link, as the review sheet offers them (sheet_specs.json dependencies; levels broadest first,
-# frameworks in report order)
-_ALLOWED = {c["key"]: tuple(c["allowed"]) for c in
-            json.loads(config.SHEET_SPECS.read_text(encoding="utf-8"))["sheets"]["dependencies"]["columns"] if "allowed" in c}
-FRAMEWORKS, KINDS, STRENGTHS, BASES, LEVELS = (_ALLOWED[k] for k in ("framework", "kind", "strength", "basis", "level"))
+# The allowed values of a link (frameworks in report order)
+_VALUES = json.loads(config.ROADMAP_RULES.read_text(encoding="utf-8"))["dependency_rules"]["values"]
+FRAMEWORKS, KINDS, STRENGTHS, BASES = (tuple(_VALUES[k]) for k in ("framework", "kind", "strength", "basis"))
+SIDES = ("prerequisite", "dependant")
+REASON = {"nist_stated": ("source", "quote"), "own_judgement": ("why",)}   # the fields that carry each basis
 
 PATTERNS = {
     "csf": {"subcategory": re.compile(r"^[A-Z]{2}\.[A-Z]{2}-\d{2}$"), "category": re.compile(r"^[A-Z]{2}\.[A-Z]{2}$"),
@@ -60,9 +60,9 @@ def covers(framework: str, node: str, sub: str) -> bool:
     return False
 
 
-def link_level(link: dict) -> str | None:
-    lvls = [node_level(link.get("framework"), link.get(side)) for side in ("prerequisite", "dependant")]
-    return None if None in lvls else min(lvls, key=LEVELS.index)
+def under(framework: str, node: str) -> frozenset:
+    """The subcategories a function, category or subcategory covers."""
+    return frozenset(s for s in subcategories().get(framework, []) if covers(framework, node, s))
 
 
 @lru_cache(maxsize=None)
@@ -76,7 +76,7 @@ def subcategories() -> dict:
 
 
 def load(path=None) -> list:
-    """The links of the accepted tree (empty if the file holds none)."""
+    """The links of the tree (empty if the file holds none)."""
     return json.loads(Path(path or config.DEPENDENCIES).read_text(encoding="utf-8"))["links"]
 
 
@@ -128,14 +128,13 @@ def normalise(text: str) -> str:
 
 
 @lru_cache(maxsize=None)
-def _core_texts(field: str) -> dict:
-    """{subcategory id: text of `field`} of the AI RMF core (outcome, or the suggested actions joined)."""
-    out = {}
-    for f in json.loads(config.AI_CORE.read_text(encoding="utf-8"))["functions"]:
-        for s in f["subcategories"]:
-            value = s.get(field, "")
-            out[s["subcategory_id"]] = normalise(" ".join(value) if isinstance(value, list) else value)
-    return out
+def _core_texts(framework: str, field: str) -> dict:
+    """{subcategory id: text of `field`} of a framework's core (the outcome, or the suggested actions joined)."""
+    if framework == "csf":
+        rows = json.loads(config.CSF_CORE.read_text(encoding="utf-8"))["subcategories"]
+    else:
+        rows = [s for f in json.loads(config.AI_CORE.read_text(encoding="utf-8"))["functions"] for s in f["subcategories"]]
+    return {s["subcategory_id"]: normalise(" ".join(v) if isinstance(v := s.get(field, ""), list) else v) for s in rows}
 
 
 @lru_cache(maxsize=None)
@@ -165,7 +164,7 @@ def quote_problem(link: dict, sources: dict) -> str | None:
         return "a NIST-stated link needs the quote that names the other side"
     if src["kind"] == "core_field":
         fw = link["framework"]
-        texts = _core_texts(src["field"])
+        texts = _core_texts(fw, src["field"])
         sides = [s for s in texts if covers(fw, link["prerequisite"], s) or covers(fw, link["dependant"], s)]
         return None if any(quote in texts[s] for s in sides) else \
             f"quote not found in the {src['field']} of the subcategories under either side"
@@ -177,43 +176,95 @@ def quote_problem(link: dict, sources: dict) -> str | None:
 
 # ── the checks ──────────────────────────────────────────────────────────────
 
-def check(links: list, rules: dict, subs: dict | None = None, quotes: bool = True) -> list:
-    """Every problem with the tree, as text: unknown ids, overlapping sides, a level that does not match the ids,
-    repeats, a NIST-stated link without a traceable quote, an own-judgement link without a why, a cycle."""
-    subs = subs or subcategories()
-    sources = rules["sources"]
-    problems, seen, sound = [], {}, []
-    for n, link in enumerate(links, 1):
-        where = f"link {n} ({link.get('prerequisite')} -> {link.get('dependant')})"
-        fw = link.get("framework")
-        bad = [f"{k} {link.get(k)!r} is not one of {allowed}"
-               for k, allowed in (("framework", FRAMEWORKS), ("kind", KINDS), ("strength", STRENGTHS), ("basis", BASES))
-               if link.get(k) not in allowed]
-        problems += [f"{where}: {b}" for b in bad]
-        if "framework" in " ".join(bad):
+def label(link: dict) -> str:
+    return f"{link.get('prerequisite')} -> {link.get('dependant')}"
+
+
+def function_of(framework: str, node: str) -> str:
+    return node[:2] if framework == "csf" else node.split()[0]
+
+
+def shape_problems(link: dict) -> list[str]:
+    """The fields of one link: known values, a strength for a dependency only, and only its basis's own fields, filled."""
+    out = [f"{k} {link.get(k)!r} is not one of {allowed}" for k, allowed in
+           (("framework", FRAMEWORKS), ("kind", KINDS), ("basis", BASES)) if link.get(k) not in allowed]
+    if out:
+        return out
+    if link["kind"] == "dependency" and link.get("strength") not in STRENGTHS:
+        out.append(f"strength {link.get('strength')!r} is not one of {STRENGTHS}")
+    if link["kind"] == "feedback" and "strength" in link:
+        out.append("a feedback link has no strength")
+    needs = REASON[link["basis"]]
+    out += [f"{link['basis']} needs {k}" for k in needs if not isinstance(link.get(k), str) or len(link[k].strip()) < 5]
+    extra = set(link) - {"framework", *SIDES, "kind", "strength", "basis", *needs}
+    return out + ([f"fields it does not have: {', '.join(sorted(extra))}"] if extra else [])
+
+
+def side_problems(link: dict) -> list[str]:
+    """Real ids that do not overlap."""
+    fw = link["framework"]
+    out = [f"{side} {link.get(side)!r} is not a {fw} function, category or subcategory"
+           for side in SIDES if not under(fw, link.get(side) or "")]
+    return out or (["the two sides overlap"] if under(fw, link["prerequisite"]) & under(fw, link["dependant"]) else [])
+
+
+def order_problems(link: dict, rules: dict) -> list[str]:
+    """What the rules fix about a dependency: GOVERN to another function is parallel and nothing else is; a move joins two
+    subcategories; no link into GOVERN, or into a function that comes first, from a later one."""
+    if link["kind"] != "dependency":
+        return []
+    fw = link["framework"]
+    first = [_governance()[fw], *rules["functions_first"][fw]]
+    pre, dep = (function_of(fw, link[side]) for side in SIDES)
+    out = []
+    if (pre == first[0] and dep != pre) != (link["strength"] == "parallel"):
+        out.append(f"parallel is for {first[0]} to another function, always and only")
+    if link["strength"] == "move" and any(node_level(fw, link[side]) != "subcategory" for side in SIDES):
+        out.append("a move joins two subcategories")
+    if dep in first and pre != dep and pre not in first[:first.index(dep)]:
+        out.append(f"{dep} comes before {pre}: only a feedback link runs back")
+    return out
+
+
+@lru_cache(maxsize=None)
+def _governance() -> dict:
+    return json.loads(config.SCORING_RULES.read_text(encoding="utf-8"))["governance"]["functions"]
+
+
+def said_already(link: dict, links: list) -> dict | None:
+    """The broader link of the same kind and strength that already says this one, or None. An order link from a narrower
+    prerequisite is not a repeat: the roadmap names it first."""
+    pre, dep = (under(link["framework"], link[side]) for side in SIDES)
+    for b in links:
+        if b is link or any(b.get(k) != link.get(k) for k in ("framework", "kind", "strength")):
             continue
-        for side in ("prerequisite", "dependant"):
-            node = link.get(side) or ""
-            if not node_level(fw, node) or not any(covers(fw, node, s) for s in subs[fw]):
-                problems.append(f"{where}: {side} {node!r} is not a {fw} function, category or subcategory")
-        if any(p.startswith(where + ": prerequisite") or p.startswith(where + ": dependant") for p in problems):
-            continue
-        sound.append(link)
-        if any(covers(fw, link["prerequisite"], s) and covers(fw, link["dependant"], s) for s in subs[fw]):
-            problems.append(f"{where}: the two sides overlap")
-        if link.get("level") != link_level(link):
-            problems.append(f"{where}: level is {link.get('level')!r}, the ids give {link_level(link)!r}")
-        key = (fw, link["prerequisite"], link["dependant"], link.get("kind"))
-        if key in seen:
-            problems.append(f"{where}: repeats link {seen[key]}")
-        seen.setdefault(key, n)
-        if link.get("basis") == "nist_stated" and quotes:
-            why = quote_problem(link, sources)
-            if why:
-                problems.append(f"{where}: {why}")
-        if link.get("basis") == "own_judgement" and len((link.get("why") or "").strip()) < 10:
-            problems.append(f"{where}: an own-judgement link needs a why a reviewer can check")
-    found = cycle(sound, subs)
-    if found:
-        problems.append(f"the dependency links form a cycle: {' -> '.join(found)}")
-    return problems
+        b_pre, b_dep = (under(b["framework"], b[side]) for side in SIDES)
+        if pre <= b_pre and dep <= b_dep and (pre, dep) != (b_pre, b_dep) \
+                and not (pre < b_pre and link.get("strength") == "order"):
+            return b
+    return None
+
+
+def problems(links: list, rules: dict) -> list[tuple[dict | None, str]]:
+    """[(link, what is wrong with it)] of a whole tree; the link is None for a cycle."""
+    found, sound, seen = [], [], set()
+    for link in links:
+        bad = shape_problems(link) or side_problems(link)
+        if not bad:
+            sound.append(link)
+            bad = order_problems(link, rules)
+            key = tuple(link[k] for k in ("framework", *SIDES, "kind"))
+            bad += ["the same link twice"] if key in seen else []
+            seen.add(key)
+            if link["basis"] == "nist_stated" and (why := quote_problem(link, rules["sources"])):
+                bad.append(why)
+        found += [(link, f"{label(link)}: {b}") for b in bad]
+    found += [(x, f"{label(x)}: {label(b)} already says it") for x in sound if (b := said_already(x, sound))]
+    if ring := cycle(sound):
+        found.append((None, f"the dependency links form a cycle: {' -> '.join(ring)}"))
+    return found
+
+
+def check(links: list, rules: dict) -> list[str]:
+    """Every problem with a tree, as text."""
+    return [text for _, text in problems(links, rules)]

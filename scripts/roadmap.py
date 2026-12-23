@@ -7,7 +7,7 @@ Called by: report.py (imported, never run)
 Input:     <run_dir>/csf_profile_<Org>_self_rated.xlsx, ai_rmf_profile_<Org>_self_rated.xlsx and profile_data.json
            (written by score.py --accept); data/common/roadmap_rules.json (phases, dependency rules),
            report_pages.json (phase names, the detail columns, the texts); data/common/dependencies.json (the
-           accepted dependency tree, through dependencies.py); data/common/report_style.json (function colours, the
+           dependency tree, through dependencies.py); data/common/report_style.json (function colours, the
            review fills); data/common/scoring_rules.json (priority levels, target_levels), profile_sheets.json (the
            profiles' columns)
 Output:    - (data for report.py)
@@ -27,8 +27,8 @@ External AI step takes no part in them: it builds on its own CSF outcome, the co
 the strength in roadmap_rules.json dependency_rules external_ai (so a missing control is built first). A `move` link pulls the prerequisite up: for a dependant's step to level L,
 every prerequisite step to level L or below moves to that step's phase if it was later. `move` and `order` links put
 the prerequisite's steps first within a phase. `parallel` links change nothing: the prerequisites they name are listed once, as the roadmap's foundations
-(foundations()). Feedback links order nothing; they are shown as "Improves". Each step carries its path: Builds on,
-and on an outcome's first step Needed by and Improves (report_pages.json texts).
+(foundations()). Feedback links order nothing; they are shown as "Improves". Each step carries its path: Builds on
+(the outcomes a link names most precisely first: a subcategory, then a category, then a whole function), and on an outcome's first step Needed by and Improves (report_pages.json texts).
 
 Group lines (groups(), display only): outcomes of one category all rated with it (profile_data.json rated
 with_category) that share current level, target and priority, two or more, are one line, "PR.PS (3 outcomes)"; they
@@ -320,6 +320,13 @@ def step_links(outcomes: list, links: list, with_steps: set, external: dict) -> 
     return sorted(out, key=lambda x: (x[0], x[1]))
 
 
+def precision(link: dict, side: str) -> int:
+    """How precisely a link names one side: 2 a subcategory (an External AI step names its own outcome), 1 a category, 0 a
+    whole function."""
+    lvl = D.node_level(link["framework"], link[side]) if side in link else "subcategory"
+    return ("function", "category", "subcategory").index(lvl)
+
+
 def add_paths(steps: list, pairs: list, rules: dict) -> None:
     """s["path"]: the step's Builds on (per step), and on an outcome's first step its Needed by and Improves
     (report_pages.json texts). s["revisit"], on an outcome's first step: [(GOVERN outcome, its target)] of its
@@ -336,11 +343,16 @@ def add_paths(steps: list, pairs: list, rules: dict) -> None:
         extra = len(items) - limit
         return "; ".join(items[:limit] + ([texts["and_more"].format(n=extra)] if extra > 0 else []))
 
-    orders = [(p, d) for p, d, link in pairs if link["kind"] == "dependency" and link["strength"] != "parallel"]
+    # each prerequisite with how precisely its link names it, so the list starts with what the tree names itself
+    orders = {}
+    for p, d, link in pairs:
+        if link["kind"] == "dependency" and link["strength"] != "parallel":
+            orders[(p, d)] = tuple(map(max, orders.get((p, d), (0, 0)), (precision(link, side) for side in D.SIDES)))
+    before, after = (sorted(orders, key=lambda pair: -orders[pair][k]) for k in (0, 1))
     for s in steps:
         mine = sorted(by_id[s["id"]], key=lambda t: t["to"])
         builds = []
-        for pre_id, dep_id in orders:
+        for pre_id, dep_id in before:
             if dep_id != s["id"]:
                 continue
             pre_steps = sorted(by_id[pre_id], key=lambda t: t["to"])
@@ -352,7 +364,7 @@ def add_paths(steps: list, pairs: list, rules: dict) -> None:
             builds.append(texts["external_control_missing"].format(id=s["outcome"]["outcome_id"]))
         path = {"builds_on": listed(builds)}
         if s is mine[0]:
-            path["needed_by"] = listed([d for p, d in orders if p == s["id"]])
+            path["needed_by"] = listed([d for p, d in after if p == s["id"]])
             s["revisit"] = list(dict.fromkeys((p, by_id[p][0]["outcome"]["target"]) for p, d, link in pairs
                                               if d == s["id"] and link["kind"] == "dependency"
                                               and link["strength"] == "parallel"))

@@ -13,7 +13,8 @@ Only when the user asks, or there is none yet (`data/evals/<h>/cases.json`):
 `.venv/bin/python ./scripts/harness.py eval-build <h>` (your past decisions are kept).
 
 ## 2 — Run
-Each eval run costs tokens. While a prompt is being tuned, run the quick subset (`--quick`); run the full set (no
+Each eval run costs tokens: tell the user how many agents it takes and the likely tokens (70,000 to 105,000 each) first,
+and wait for their yes. While a prompt is being tuned, run the quick subset (`--quick`); run the full set (no
 `--quick`) once, to decide whether a change is kept, or when the user asks.
 ```bash
 .venv/bin/python ./scripts/harness.py start <h> --tag eval-<t> --eval [--quick] --evaluator-model <evaluator model id>

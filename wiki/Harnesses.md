@@ -2,7 +2,7 @@
 
 Covers: `scripts/harness.py`, `scripts/rows_harness.py`, `scripts/profiles_harness.py`,
 `scripts/exposure_harness.py`, `scripts/mapping_harness.py`, `scripts/questions_harness.py`,
-`scripts/external_harness.py`, `data/harnesses/`, `.claude/commands/harness.md`,
+`scripts/external_harness.py`, `scripts/dependency_harness.py`, `data/harnesses/`, `.claude/commands/harness.md`,
 `.claude/commands/harness-eval.md`, `prompts/questionnaire_rows_*.md`,
 `prompts/category_profiles_*.md`, `prompts/exposure_rules_*.md`,
 `prompts/ai_rmf_mapping_*.md`, `prompts/ai_rmf_questions_*.md`,
@@ -11,7 +11,7 @@ Covers: `scripts/harness.py`, `scripts/rows_harness.py`, `scripts/profiles_harne
 For the maintainer: the one process every agent harness follows, and the eval sets that measure the agents. A
 **harness** is an agent that drafts an item (a row, a question, a profile), a second agent that checks it, and a
 person who decides what still fails. Today the questionnaire rows, the category profiles, the exposure
-rules, the AI RMF mapping, the AI RMF questions and the External AI questions run on it; the dependency tree is moved onto it next.
+rules, the AI RMF mapping, the AI RMF questions, the External AI questions and the roadmap's dependency tree run on it.
 
 ## When a harness is needed
 Use a harness when **all** of these hold:
@@ -269,6 +269,19 @@ change waits for you (`always_review`). Both agents read `prompts/question_writi
   sheet shows them beside each change: they have to follow, and you approve them.
 - Threat, impact and why it matters more stay yours, in `questions_external.xlsx`; the harness never changes them.
 
+## The dependency tree harness
+One item is one category, or one whole function, with every link into it (51). Every change waits for you
+(`always_review`). What a link is, the agents' input and the script's checks: [Roadmap dependencies](Roadmap-dependencies.md).
+**The evaluator only advises:** its gate has not passed. It finds wrong links well, but which missing link matters is a close
+call: it asks for more than you do, mostly between outcomes of one category. Run its exam again only with new cases, because the
+present ones have been used.
+
+## What a run costs
+An agent costs about 70,000 to 105,000 tokens whatever the size of its part, so few, large parts are cheapest. A draft run
+takes one drafter and one evaluator per part, and up to one more of each when something fails; a check-only run or an exam
+takes one evaluator per part. `next` shows the number of parts before any agent runs. Claude tells you the number of agents and
+the likely tokens before each run, and waits for your yes.
+
 ## Run it
 ```bash
 .venv/bin/python ./scripts/harness.py list
@@ -301,9 +314,6 @@ The order (`DESIGN_RULES.md`, Harnesses 5–8), in a fresh session:
 2. **Check the golden items.** Put every rule a script can check into the module (`validate` or `hints`); the person
    decides each flagged item before the eval set is built.
 3. **Build** the pieces below, then the eval set, a quick eval to tune the prompts, and one full eval at the end.
-
-An existing harness moving onto the process (the dependency tree) keeps its prompts as
-the base of its rules file: step 1 is mostly checking that its golden data follows the latest decisions.
 
 The pieces:
 1. Its file, `data/harnesses/<harness>.json`: its module, item, prompts (and its rules file or files), checks, batch size,

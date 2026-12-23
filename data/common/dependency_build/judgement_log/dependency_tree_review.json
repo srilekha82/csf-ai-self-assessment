@@ -1,0 +1,58 @@
+{
+  "recorded_at": "2026-12-23T09:53:07.978635+00:00",
+  "step": "harness_review_dependency_tree",
+  "decided_by": "human",
+  "model": "human",
+  "session": null,
+  "prompts": [],
+  "input_file": {
+    "path": "/home/user/csf-ai-self-assessment/data/common/dependency_build/work/dependency_tree/review_import.json",
+    "sha": "f4c7daa1ca7f6b2b"
+  },
+  "store": {
+    "path": "data/common/dependencies.json",
+    "sha": "5da9dc6c60037c1e"
+  },
+  "output_snapshot": {
+    "GV.SC": {
+      "decision": "pass",
+      "note": ""
+    },
+    "ID.AM": {
+      "decision": "pass",
+      "note": ""
+    },
+    "ID.RA": {
+      "decision": "pass",
+      "note": ""
+    },
+    "PR.AA": {
+      "decision": "pass",
+      "note": ""
+    },
+    "RC.RP": {
+      "decision": "pass",
+      "note": ""
+    },
+    "MAP 3": {
+      "decision": "pass",
+      "note": ""
+    },
+    "MAP 5": {
+      "decision": "pass",
+      "note": ""
+    },
+    "MEASURE 1": {
+      "decision": "pass",
+      "note": ""
+    },
+    "MEASURE 2": {
+      "decision": "pass",
+      "note": ""
+    },
+    "MEASURE 3": {
+      "decision": "pass",
+      "note": ""
+    }
+  }
+}

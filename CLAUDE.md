@@ -43,8 +43,8 @@ Maintainer and other commands:
 - **The same client run as Python steps:** `wiki/Making-a-questionnaire.md`, "With Python".
 - **An agent harness (draft, check, review what fails), e.g. the AI RMF rows:** `/harness <name> [items]`
   (`scripts/harness.py list`); measure its evaluator on the eval set: `/harness-eval <name>` (`wiki/Harnesses.md`).
-- **The roadmap's dependency tree (what comes first):** `/dependencies <csf|ai_rmf>` drafts it for you to review in
-  `data/common/authoring/dependencies.xlsx` and accept (rarely redone).
+- **The roadmap's dependency tree (what comes first):** `/dependencies <items>` has links redrafted by their
+  harness for you to review (rarely redone).
 
 ## Never
 - Commit `runs/` or copy it into `data/`: it holds client data.

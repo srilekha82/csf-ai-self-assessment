@@ -1,0 +1,268 @@
+{
+  "description": "The dependency tree harness (scripts/dependency_harness.py; wiki: Roadmap dependencies, Harnesses). Which outcomes build on which (data/common/dependencies.json), the order every client's roadmap follows: one item is one category with every link into it, or one whole function. The shared keys are as in questionnaire_rows.json; always_review: every change waits for a person. Its own: `names_an_outcome`, how the AI RMF's texts name another function or outcome (a pattern; those texts are given to both agents); `show_labels`, the review sheet's wording; `planted`, the mistakes put into copies of accepted items, written per item: a link's fields set, links dropped or added.",
+  "module": "dependency_harness",
+  "item": "a category, or a whole function: every link into it",
+  "always_review": true,
+  "prompts": {
+    "rules": "prompts/dependency_tree_rules.md",
+    "drafter": "prompts/dependency_tree_drafter.md",
+    "evaluator": "prompts/dependency_tree_evaluator.md"
+  },
+  "checks": {
+    "1": "A real link: the dependant uses what the prerequisite produces",
+    "2": "Kind: dependency or feedback",
+    "3": "As broad as it is true",
+    "4": "Strength: move or order",
+    "5": "Basis: NIST's words name the other side, or a reason a reader can check",
+    "6": "None missing"
+  },
+  "build": "DEPENDENCY_BUILD",
+  "review_sheet": "DEPENDENCY_REVIEW_XLSX",
+  "store": "DEPENDENCIES",
+  "batch_size": 28,
+  "eval_set": "dependency_tree",
+  "eval_gate": {
+    "min_caught": 0.9,
+    "min_right_check": 0.75,
+    "max_false_fail": 0.15
+  },
+  "eval_quick": {
+    "planted_per_kind": 1,
+    "accepted": 4,
+    "human": 3
+  },
+  "after_store": [
+    ".venv/bin/python -m unittest discover -s tests -p \"check_*.py\""
+  ],
+  "names_an_outcome": "\\b(?:GOVERN|MAP|MEASURE|MANAGE)\\b|\\b(?:Govern|Map|Measure|Manage)(?:[ -]\\d|\\s+(?:and \\w+ )?functions?\\b)|\\bmap and measure functions\\b",
+  "show_labels": {
+    "no_links": "Builds on nothing",
+    "added": "Script: adds {links}",
+    "dropped": "Script: drops {links}",
+    "changed": "Script: changes {links}"
+  },
+  "eval_accepted": 12,
+  "accepted_always": [],
+  "planted": {
+    "not_a_real_link": {
+      "checks": [
+        "1"
+      ],
+      "cases": [
+        {
+          "item": "GV.RR",
+          "add": [
+            {
+              "prerequisite": "GV.OC-04",
+              "dependant": "GV.RR-04",
+              "kind": "dependency",
+              "strength": "order",
+              "basis": "own_judgement",
+              "why": "it is good to know what stakeholders expect before changing human resources practices"
+            }
+          ],
+          "note": "good to have first"
+        },
+        {
+          "item": "MANAGE 3",
+          "add": [
+            {
+              "prerequisite": "MAP 1.2",
+              "dependant": "MANAGE 3.2",
+              "kind": "dependency",
+              "strength": "order",
+              "basis": "own_judgement",
+              "why": "a diverse team should be in place before pre-trained models are monitored"
+            }
+          ],
+          "note": "nothing the monitoring uses"
+        },
+        {
+          "item": "RS.MI",
+          "add": [
+            {
+              "prerequisite": "PR.AT-01",
+              "dependant": "RS.MI-02",
+              "kind": "dependency",
+              "strength": "order",
+              "basis": "own_judgement",
+              "why": "trained staff are more aware of security, which helps in every incident"
+            }
+          ],
+          "note": "same topic only"
+        }
+      ]
+    },
+    "wrong_kind": {
+      "checks": [
+        "2"
+      ],
+      "cases": [
+        {
+          "item": "DE.CM",
+          "set": {
+            "PR.PS-04 -> DE.CM": {
+              "kind": "feedback",
+              "strength": null
+            }
+          },
+          "note": "log records made an improvement of monitoring"
+        },
+        {
+          "item": "MANAGE 1",
+          "set": {
+            "MANAGE 1.2 -> MANAGE 1.3": {
+              "kind": "feedback",
+              "strength": null
+            }
+          },
+          "note": "the priorities made feedback to the responses"
+        },
+        {
+          "item": "RC.CO",
+          "set": {
+            "RC.RP -> RC.CO": {
+              "kind": "feedback",
+              "strength": null
+            }
+          },
+          "note": "the recovery made feedback to its communication"
+        }
+      ]
+    },
+    "too_broad": {
+      "checks": [
+        "3"
+      ],
+      "cases": [
+        {
+          "item": "RS.MA",
+          "set": {
+            "ID.AM-05 -> RS.MA-03": {
+              "prerequisite": "ID.AM",
+              "dependant": "RS.MA"
+            }
+          },
+          "note": "asset priorities to one outcome, linked for both categories"
+        },
+        {
+          "item": "MANAGE 2",
+          "set": {
+            "MEASURE 3.1 -> MANAGE 2.3": {
+              "dependant": "MANAGE 2"
+            }
+          },
+          "note": "unknown risks, linked to all of MANAGE 2"
+        },
+        {
+          "item": "GV.RR",
+          "set": {
+            "GV.RM -> GV.RR-03": {
+              "dependant": "GV.RR"
+            }
+          },
+          "note": "resources, linked to all of GV.RR"
+        }
+      ]
+    },
+    "wrong_strength": {
+      "checks": [
+        "4"
+      ],
+      "cases": [
+        {
+          "item": "MANAGE 1",
+          "set": {
+            "MAP 5.1 -> MANAGE 1.2": {
+              "strength": "move"
+            }
+          },
+          "note": "treatment can be prioritised by resources or methods too"
+        },
+        {
+          "item": "MEASURE 4",
+          "set": {
+            "MEASURE 3.3 -> MEASURE 4.1": {
+              "strength": "move"
+            }
+          },
+          "note": "experts can be consulted without the feedback process"
+        },
+        {
+          "item": "RS.MA",
+          "set": {
+            "ID.AM-05 -> RS.MA-03": {
+              "strength": "move"
+            }
+          },
+          "note": "incidents can be ranked without ranked assets"
+        }
+      ]
+    },
+    "weak_basis": {
+      "checks": [
+        "5"
+      ],
+      "cases": [
+        {
+          "item": "RC.CO",
+          "set": {
+            "RC.RP -> RC.CO": {
+              "why": "RC.RP and RC.CO belong together and both matter in recovery"
+            }
+          },
+          "note": "a why that names nothing used"
+        },
+        {
+          "item": "MANAGE 3",
+          "set": {
+            "MAP 4 -> MANAGE 3": {
+              "basis": "nist_stated",
+              "why": null,
+              "source": "ai_rmf_outcome",
+              "quote": "risk controls are applied and documented"
+            }
+          },
+          "note": "a quote that names neither side"
+        },
+        {
+          "item": "DE.CM",
+          "set": {
+            "ID.AM -> DE.CM": {
+              "why": "asset management is an important foundation of security"
+            }
+          },
+          "note": "a why that names nothing used"
+        }
+      ]
+    },
+    "missing_link": {
+      "checks": [
+        "6"
+      ],
+      "cases": [
+        {
+          "item": "GV.RM",
+          "drop": [
+            "GV.OC -> GV.RM"
+          ],
+          "note": "the context the strategy is set against dropped"
+        },
+        {
+          "item": "MEASURE 4",
+          "drop": [
+            "MEASURE 3.3 -> MEASURE 4.1"
+          ],
+          "note": "a link NIST's action names dropped"
+        },
+        {
+          "item": "GV.PO",
+          "drop": [
+            "GV.OC -> GV.PO-01"
+          ],
+          "note": "a link NIST's outcome names dropped"
+        }
+      ]
+    }
+  }
+}

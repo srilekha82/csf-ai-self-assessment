@@ -86,8 +86,10 @@ REGISTRY = load_registry()
 # what only the drafter gets: the stored item (beside a planted copy it would show the evaluator what was changed) and
 # your note on a redraft (the evaluator judges the draft, not the instruction); for the mapping, the area's other
 # functions as stored (the evaluator gets them as drafted, in as_seen) and the rows you removed; for the questions, the
-# nearest questions elsewhere, picked with the stored ones (the evaluator gets those nearest to the draft, in as_seen)
-DRAFTER_ONLY = ("stored", "stored_by", "your_note", "previous_draft", "rest_of_area", "removed_by_person", "asked_elsewhere")
+# nearest questions elsewhere, picked with the stored ones (the evaluator gets those nearest to the draft, in as_seen);
+# for the dependency tree, the links of the other items (the evaluator gets them as drafted, in as_seen)
+DRAFTER_ONLY = ("stored", "stored_by", "your_note", "previous_draft", "rest_of_area", "removed_by_person", "asked_elsewhere",
+                "other_links")
 TEXTS = REGISTRY["texts"]   # every wording this script writes
 
 
