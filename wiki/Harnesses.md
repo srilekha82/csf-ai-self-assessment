@@ -75,7 +75,7 @@ flowchart LR
 - **Two turns.** The evaluator gives a verdict (pass, fail, n/a) on every check of every item, with a reason on every
   fail. The drafter revises only the failed items once; the evaluator judges the revision. An item passes when its
   last verdict has no must-fix fail.
-- **Must fix, or minor.** Every fail has a `severity`. **must_fix** (on the harness's must-fix list: the reason quotes
+- **Must fix, or minor.** Every fail has a `severity`. **must_fix** (it breaks a rule so that a reader gets something wrong: the reason quotes
   the words and says what a reader would get wrong) fails the item. **minor** (it could read better; the reader still
   gets it right) is a note: kept in the judgement record and shown, marked "minor", beside the reasons of an item that
   waits for review. It never fails an item. A fail with no severity counts as must-fix, so a harness whose prompt
