@@ -121,7 +121,7 @@ class TheHarness(unittest.TestCase):
         self.assertEqual(batch["items"]["PR.AA"]["other_links"], {"PR": ["ID.AM -> PR (order)", "GV -> PR (parallel)"]})
         value = T.current("PR.AA")[0]
         shown = H.eval_item(h, batch["items"]["PR.AA"], value, T.views(batch, {"PR.AA": value})["PR.AA"])
-        self.assertEqual(set(shown["input"]), {"framework"})                       # nothing stored
+        self.assertEqual(shown["input"], {"item": "PR.AA", "framework": "csf"})     # which item, and nothing stored
         named = T.prepare(["MAP 3"])["items"]["MAP 3"]["named_in_text"]
         self.assertIn(("MAP 3.5", "ai_rmf_outcome"), {(n["subcategory"], n["source"]) for n in named})
 

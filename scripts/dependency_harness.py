@@ -115,8 +115,8 @@ def _named_in_text(item: str) -> list[dict]:
 
 
 def prepare(ids: list[str]) -> dict:
-    """Both agents' input: every outcome of the frameworks asked about, the sources a link may quote, and per item the
-    texts under it that name another outcome. Only the drafter gets the stored links."""
+    """Both agents' input: every outcome of the frameworks asked about, the sources a link may quote, and per item its id
+    (an eval case has another key) and the texts under it that name another outcome. Only the drafter gets the stored links."""
     items, stored, cats, functions = _items(), _stored(), outcomes(), _functions()
     asked = [fw for fw in D.FRAMEWORKS if fw in {items[i] for i in ids}]
     return {"context": {"outcomes": {fw: {f: {"text": text, "categories": {c: v for c, v in cats[fw].items()
@@ -124,7 +124,7 @@ def prepare(ids: list[str]) -> dict:
                                           for f, text in functions[fw].items()} for fw in asked},
                         "sources": {fw: {n: s["note"] for n, s in _rules()["sources"].items() if s["framework"] == fw}
                                     for fw in asked}},
-            "items": {i: {"framework": items[i], **({"named_in_text": named} if (named := _named_in_text(i)) else {}),
+            "items": {i: {"item": i, "framework": items[i], **({"named_in_text": named} if (named := _named_in_text(i)) else {}),
                           "stored": stored[i], "other_links": _other_links(i, {})} for i in ids}}
 
 

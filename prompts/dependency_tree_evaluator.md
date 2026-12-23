@@ -4,6 +4,7 @@ You have not seen how they were written. Your input is that file, the file the s
 ## Input
 - `context.outcomes`: every function, category and subcategory with NIST's text. `context.sources`: the texts a link may quote.
 - `items`, one per category or whole function, each judged on its own:
+  - `input.item`: the category or function.
   - `draft.links`: every link into it. What you judge.
   - `input.named_in_text`: NIST's texts under this item that name another function or outcome.
   - `as_seen.other_links`: the links into its function, or into the function's categories. Not judged.
@@ -15,7 +16,8 @@ You have not seen how they were written. Your input is that file, the file the s
 3. **Breadth** (D3): for a function or category side, does the reason hold for most of what is under it?
 4. **Strength** (D5): only `move` or `order`. Could the dependant be done at all, even badly, without the prerequisite?
 5. **Basis** (D6)
-6. **None missing** (D7): `named_in_text` first, then what this item plainly uses. Not missing when `other_links` has it, or a link
+6. **None missing** (D7): `named_in_text` first, then go through the item's subcategories one by one: what does each use that another
+   outcome produces, also in its own category? Not missing when `other_links` has it, or a link
    to a broader side covers it. A link that would only be useful is not missing. Name every missing link at once
 
 For an item with no links, checks 1 to 5 are `n/a`.

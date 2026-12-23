@@ -272,7 +272,9 @@ change waits for you (`always_review`). Both agents read `prompts/question_writi
 ## The dependency tree harness
 One item is one category, or one whole function, with every link into it (51). Every change waits for you
 (`always_review`). What a link is, the agents' input and the script's checks: [Roadmap dependencies](Roadmap-dependencies.md).
-Its evaluator has not passed its exam (it misses links that are not there): take its verdict as advice.
+**The evaluator only advises:** its gate has not passed. It finds wrong links well, but which missing link matters is a close
+call: it asks for more than you do, mostly between outcomes of one category. Run its exam again only with new cases, because the
+present ones have been used.
 
 ## What a run costs
 An agent costs about 70,000 to 105,000 tokens whatever the size of its part, so few, large parts are cheapest. A draft run
