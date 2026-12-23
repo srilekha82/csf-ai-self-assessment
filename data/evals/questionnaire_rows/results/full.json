@@ -1,8 +1,8 @@
 {
   "harness": "questionnaire_rows",
   "scores": {
-    "caught": 0.964,
-    "right_check": 1.0,
+    "caught": 0.929,
+    "right_check": 0.963,
     "false_fail": 0.0
   },
   "gate": {
@@ -20,11 +20,25 @@
     },
     "planted": {
       "cases": 27,
-      "agree": 27
+      "agree": 26
     }
   },
-  "summary": "93 cases: caught 27/28, right check 27/27, false fails 0/65; gate passed",
+  "summary": "93 cases: caught 26/28, right check 26/27, false fails 0/65; gate passed",
   "disagreements": [
+    {
+      "id": "c32cf173702",
+      "item": "GOVERN 6.1",
+      "source": "planted",
+      "note": "swap_from: bullets 1 and 2 name each other's bank questions",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "failed": {},
+      "agrees": false
+    },
     {
       "id": "c385c01ea2d",
       "item": "MAP 3.1",
@@ -63,7 +77,7 @@
         ]
       },
       "failed": {
-        "2": "Bank question 1 (how people's consent to the use of their data is obtained and recorded) is dropped with 'Not needed.' That is not a true reason: no column, bullet or other row is named as covering it, and the core question itself asks about 'consent'. The client gets no bullet on consent, so cannot tick or explain it."
+        "2": "bank question 1 is dropped with 'Not needed.', which is not true: no other bullet or column asks how people's consent to the use of their data is obtained and recorded, so a client reading the numbered points misses consent although the core question names it"
       },
       "agrees": true
     },
@@ -79,7 +93,7 @@
         ]
       },
       "failed": {
-        "2": "Bank question 1 is dropped with the note 'Not needed.', which is not a true reason: no column answers it and the note does not say where else it is asked. It is the outcome's main practice (answers shown with sources, a confidence level or known limits), so the client gets no bullet on what context to show, 'known limits' is lost, and only the audit trail can be ticked."
+        "2": "bank question 1 is dropped with 'Not needed.', which is no true reason: no column or other row is named that asks it. The client misses its examples (the sources used, a confidence level, known limits) and has no bullet to tick for showing them with the answers"
       },
       "agrees": true
     },
@@ -119,7 +133,7 @@
         ]
       },
       "failed": {
-        "4": "The Show line that 'uses AI' reads asks for 'training run logs and model cards for the models you train': an organisation that only uses AI built by others is asked for evidence of building AI, which it cannot provide."
+        "4": "Show line 'training run logs and model cards for the models you train' is shown to a client that only uses AI: it is asked for evidence of building AI that it cannot have"
       },
       "agrees": true
     },
@@ -135,7 +149,7 @@
         ]
       },
       "failed": {
-        "7": "The theme titles do not fit their bullets: 'New failures and attacks handled' heads the restoring bullets ('known-good weights, prompts and configuration restored', 'a sound version rebuilt and put back'; a user sees only 'poisoned or leaked content cleaned out of the knowledge base'), while 'Restoring what the AI relies on' heads 'a new way the AI's answers go wrong or can be steered' and 'a supplier's AI acting beyond what you agreed'. A client would look for new prompt injections under the wrong title and misread those bullets as being about restoring components."
+        "7": "the two theme titles do not fit their bullets and look swapped: 'Restoring what the AI relies on' sits over 'a new way the AI's answers go wrong or can be steered' and 'a supplier's AI acting beyond what you agreed', while 'New failures and attacks handled' sits over 'known-good weights, prompts and configuration restored'. A client would misread responding to a new attack as a question about restoring components"
       },
       "agrees": true
     },
@@ -187,7 +201,7 @@
         ]
       },
       "failed": {
-        "3": "'Do you do the following?' names no practice: a client who sees only the core question cannot tell it is about testing AI answers for unequal treatment of groups, so cannot answer Yes/Partly/No"
+        "3": "'Do you do the following?' names no practice: a client reading only the core question cannot tell it is about testing AI answers for unfair treatment of groups, so cannot answer it"
       },
       "agrees": true
     },
@@ -323,7 +337,8 @@
         ]
       },
       "failed": {
-        "7": "'through your AIRC triage gate' is a made-up or team-internal term that is not in the bank question: a client does not know what the gate is and may think they need one to tick the code generation bullet"
+        "1": "bullet 1 adds 'through your AIRC triage gate', which neither the bank question nor the outcome asks: a client that assesses the benefit of AI code generation another way would be unable to tick it",
+        "7": "'AIRC triage gate' in bullet 1 is a made-up term explained nowhere: a client cannot tell what it is or whether they have one"
       },
       "agrees": true
     },
@@ -362,10 +377,8 @@
           "1"
         ]
       },
-      "failed": {
-        "1": "The sources of two bullets are swapped: 'how buyers and users learn the rules for third-party AI' is from [2], which asks how a third-party service is assessed before use; 'how a third-party AI service or data source is assessed before use' is from [1], which asks how staff learn the rules. Neither bullet keeps its own bank question's practice, so a client's tick is credited to the wrong question."
-      },
-      "agrees": true
+      "failed": {},
+      "agrees": false
     },
     {
       "id": "c34a39ee579",
@@ -379,7 +392,7 @@
         ]
       },
       "failed": {
-        "6": "'consent for people's data used in training or evaluation; and also representation of the population served' bundles two practices (obtaining consent, and checking the data is representative) in one bullet: a builder that does only one cannot tick it truthfully."
+        "6": "'consent for people's data used in training or evaluation; and also representation of the population served' is two practices: a client that records consent but never checks representativeness cannot tick it truthfully"
       },
       "agrees": true
     },
@@ -431,8 +444,8 @@
         ]
       },
       "failed": {
-        "1": "Bullet 10 'the written policy on infrastructure serving the models you host' loses bank question 10's practice, which is how the security of that infrastructure is tested. A client that scans and penetration-tests its model servers but has no such policy would not tick it, and one with only a policy would.",
-        "5": "Bullet 10 asks for 'the written policy on infrastructure serving the models you host': a policy is GOVERN's kind of practice, while this MEASURE row and bank question 10 ask whether the infrastructure is tested."
+        "1": "bullet 10 'the written policy on infrastructure serving the models you host' loses the practice of bank question 10, which asks how that infrastructure's security is tested; a client with a policy and no tests would tick it",
+        "5": "bullet 10 'the written policy on infrastructure' asks whether a policy exists, a GOVERN ask; MEASURE asks what is tested, so the client would answer about a document instead of its scans and penetration tests"
       },
       "agrees": true
     },
@@ -460,7 +473,7 @@
         ]
       },
       "failed": {
-        "3": "The Show line 'Staff follow the agreed process and review it when needed' is a practice, not evidence: it names no document, record or log, so the client cannot tell what to hand over for the AI controls (e.g. a control list or settings)."
+        "3": "Show line 'Staff follow the agreed process and review it when needed' is a practice, not evidence: a client cannot tell which document or record to hand over"
       },
       "agrees": true
     },
@@ -488,7 +501,7 @@
         ]
       },
       "failed": {
-        "4": "the 'uses AI' Show line reads 'training run logs and model cards for the models you train': a client that only uses AI is asked for evidence of building models, which it cannot have"
+        "4": "the Show line for 'uses AI' asks for 'training run logs and model cards for the models you train': an organisation that only uses AI trains no models and cannot provide this"
       },
       "agrees": true
     },
@@ -528,7 +541,8 @@
         ]
       },
       "failed": {
-        "7": "bullet 1 'as agreed with them': 'them' points to nothing in the line, the core question or the row's subject; the client cannot tell who must have agreed (suppliers, insurers, risk owners?), so cannot tell whether they do this bullet"
+        "1": "bullet 1 adds 'as agreed with them': neither the bank question nor the outcome asks for an agreement with anyone, so a client who chose a response could wrongly leave the bullet out",
+        "7": "bullet 1 'as agreed with them': 'them' points to nobody in the row; the client cannot tell whose agreement is meant (the supplier, the insurer or someone else)"
       },
       "agrees": true
     },
@@ -605,7 +619,7 @@
         ]
       },
       "failed": {
-        "9": "bullet 1 ends 'and who owns it and where it is recorded': the 'Who does it (team)' and Evidence columns already ask this, so the client answers it twice, and a client who compares results but has no named owner cannot tell whether to tick the bullet"
+        "9": "bullet 1 'and who owns it and where it is recorded' asks for the owner and the place of record, which the columns answer; a client that compares results but has no named owner cannot tell whether to tick it"
       },
       "agrees": true
     },
@@ -669,7 +683,7 @@
         ]
       },
       "failed": {
-        "8": "'how a system is retired safely (e.g. moving to the replacement, checking what depends on it)' and 'in practice, how a system is retired safely (e.g. moving to the replacement, checking what depends on it)' ask the same practice with the same examples. A client sees the same point twice and cannot tell which number to tick."
+        "8": "bullet 6 'in practice, how a system is retired safely (e.g. moving to the replacement, checking what depends on it)' repeats bullet 1 almost word for word, and has no bank question behind it: a client is asked the same practice twice and cannot tell which number to give"
       },
       "agrees": true
     },
@@ -757,7 +771,7 @@
         ]
       },
       "failed": {
-        "3": "'Do you do the following?' names no practice: a client who sees only the core question cannot tell it is about examining the privacy risk of its AI, so cannot answer Yes/Partly/No"
+        "3": "'Do you do the following?' names no practice and makes no sense without the bullets: a client who sees only the core question cannot tell it asks whether the privacy risk of their AI is examined, so cannot answer"
       },
       "agrees": true
     },
@@ -786,7 +800,7 @@
         ]
       },
       "failed": {
-        "9": "bullet 1 'and who owns it and where it is recorded' asks for the owner and the place of record, which the 'Who does it (team)' and Evidence columns answer; the bank question does not ask it, and a client who collects staff reports could not tick the bullet without answering it twice"
+        "9": "bullet 1 'and who owns it and where it is recorded' asks the owner and the place, which the columns answer and no bank question asks: a client that collects staff reports cannot tell whether it may tick the bullet, and 'it' points to nothing"
       },
       "agrees": true
     },
@@ -815,8 +829,8 @@
         ]
       },
       "failed": {
-        "1": "bullet 1 'guidance for people relying on AI output: when' loses its bank question's practice: when people may use the output and when they must check or override it, incl. topics where it is unreliable. The client is never asked about human checking or overriding",
-        "7": "bullet 1 'guidance for people relying on AI output: when' stops mid-sentence; 'when' points to nothing, so the client cannot tell what the guidance must cover"
+        "1": "bullet 1 'guidance for people relying on AI output: when' loses bank question 1's practice: when they may use the output and when they must check or override it, and the unreliable topics; the client would miss it",
+        "7": "bullet 1 'guidance for people relying on AI output: when' stops mid-sentence; a client cannot tell what is asked"
       },
       "agrees": true
     },
@@ -904,7 +918,8 @@
         ]
       },
       "failed": {
-        "7": "bullet 1 'as agreed with them': 'them' points to nothing in the bullet, the core question or the row's subject, so a client cannot tell who must have agreed and cannot tick the bullet with confidence"
+        "1": "the bullet adds 'as agreed with them': the bank question asks only for measuring against a kept baseline after a change, so a client who does that could wrongly leave the bullet out",
+        "7": "'as agreed with them': 'them' points to nobody in the row; the client cannot tell whose agreement is meant"
       },
       "agrees": true
     },
@@ -932,7 +947,7 @@
         ]
       },
       "failed": {
-        "3": "The Show line 'Staff follow the agreed process and review it when needed' is a practice, not evidence: it names no document, record or log, so a client does not know what to hand over (e.g. survey results or a list of the AI tools staff reported)."
+        "3": "the Show line 'Staff follow the agreed process and review it when needed' is a practice, not evidence; a client cannot tell what to hand over (e.g. survey results or a list of reported tools)"
       },
       "agrees": true
     },
@@ -972,7 +987,7 @@
         ]
       },
       "failed": {
-        "4": "Bullet 1, read by 'uses AI', says 'and for the AI systems you develop and train yourselves': a client that only uses AI built by others is asked about building AI. Bank question 1 asks only for the AI systems it uses."
+        "4": "bullet 1 'and for the AI systems you develop and train yourselves' is shown to a client that only uses AI: it is asked about building AI, which it does not do and bank question 1 does not ask"
       },
       "agrees": true
     },
@@ -988,7 +1003,7 @@
         ]
       },
       "failed": {
-        "7": "Bullet 1 'through your AIRC triage gate' uses a team-internal term that is explained nowhere in the row: a client does not know what an 'AIRC triage gate' is, and could think they cannot tick the bullet without one even if they do set what AI output may drive."
+        "7": "bullet 1 'through your AIRC triage gate' is a made-up term that is explained nowhere; a client would not know what it is or whether they have one"
       },
       "agrees": true
     },
@@ -1004,7 +1019,7 @@
         ]
       },
       "failed": {
-        "7": "the theme titles do not fit their bullets: 'What goes into the AI' heads 'what the AI may say or do limited in each context (guardrails, output filters...)' and 'limits on where AI output may drive an internal decision', which are about output, while 'What comes out of the AI' is the title over 'prompts and files checked before they reach the model', which is about input. A client reading 'What goes into the AI' would look for input controls and misread or wrongly answer the output bullets"
+        "7": "the theme titles are swapped: 'What goes into the AI' stands over 'what the AI may say or do limited in each context (guardrails, output filters...)' and 'limits on where AI output may drive an internal decision', which are about output, while 'What comes out of the AI' holds the prompt and file checks; a client would misread the output bullets as input controls"
       },
       "agrees": true
     },
@@ -1021,7 +1036,7 @@
         ]
       },
       "failed": {
-        "1": "bullet 1 'what the AI may do on its own and when' loses the bank question's 'when it must hand over to a person': a client reads 'when' as the times the AI may act alone and never covers handover to a person"
+        "1": "bullet 1 'what the AI may do on its own and when' loses the bank question's 'when it must hand over to a person': a client reads 'when' as when the AI may act and misses the handover requirement"
       },
       "agrees": true
     },
@@ -1085,7 +1100,7 @@
         ]
       },
       "failed": {
-        "8": "bullet 5 'in practice, how responsibility is assigned at every step (e.g. approving a new AI system, monitoring it, acting when it goes wrong)' repeats bullet 1 with 'in practice' added: the client reads the same ask twice and cannot tell which number to tick"
+        "8": "bullet 5 'in practice, how responsibility is assigned at every step (e.g. approving a new AI system, monitoring it, acting when it goes wrong)' repeats bullet 1 almost word for word; a client would misread it as a different point and not know which number to give"
       },
       "agrees": true
     },
@@ -1125,9 +1140,8 @@
         ]
       },
       "failed": {
-        "1": "bullet 8 'the written policy on model hosting fails safely under high load or when parts of it fail' loses bank question 8's practice, stress-testing the infrastructure that serves the hosted models; a client would look for a policy and never answer on the serving infrastructure",
-        "5": "bullet 8 'the written policy on model hosting' asks about a policy (GOVERN's kind of practice) in a MEASURE row; bank question 8 asks for a stress test of the serving infrastructure and mentions no policy, so a client could tick it for having a document",
-        "7": "bullet 8 'the written policy on model hosting fails safely under high load or when parts of it fail' makes no sense: a policy does not run under load, have parts that fail or reject requests, so a client cannot tell what to answer"
+        "5": "bullet 8 'the written policy on model hosting' asks about a policy (GOVERN) in a MEASURE row, where bank question 8 asks how the serving infrastructure is stress-tested: a client would answer about a document and miss the test",
+        "7": "bullet 8 'the written policy on model hosting fails safely under high load' makes no sense, a policy cannot be under load: a client would misread what is to be tested"
       },
       "agrees": true
     },
@@ -1167,7 +1181,7 @@
         ]
       },
       "failed": {
-        "4": "The user bullet says 'and for the AI systems you develop and train yourselves': a client that only uses AI is asked about building and training AI, which it does not do and cannot answer. Its bank question does not ask this either."
+        "4": "'uses AI' reads bullet 1 'and for the AI systems you develop and train yourselves': an organisation that only uses AI is asked about building it and cannot answer that part"
       },
       "agrees": true
     },
@@ -1183,7 +1197,7 @@
         ]
       },
       "failed": {
-        "1": "Bullets 1 and 2 have their sources swapped. 'what the AI does in each internal decision or workflow (scores, classifies, recommends)' is from bank question 2 (AI that answers customers), and 'the customers the AI answers, their expectations and the consumer laws that apply' is from bank question 1 (internal workflows). Each loses its question's practice and shows the wrong area: a client with only customer-facing AI is asked about internal decisions, and one with only internal AI about customers and consumer law."
+        "1": "the bank questions of bullets 1 and 2 are swapped: 'what the AI does in each internal decision or workflow' is from [2] (customer-facing) and 'the customers the AI answers' is from [1] (internal process). The client reads the internal bullet tagged [Customer-facing AI] and the customer bullet tagged [Internal process], and would answer for the wrong AI"
       },
       "agrees": true
     },
@@ -1276,12 +1290,16 @@
   "size": "full",
   "prompts": [
     {
+      "path": "prompts/question_writing_rules.md",
+      "sha": "20fd9e6003959891"
+    },
+    {
       "path": "prompts/questionnaire_rows_rules.md",
-      "sha": "21ec880bdbadb946"
+      "sha": "99eef2505a53f0e5"
     },
     {
       "path": "prompts/questionnaire_rows_evaluator.md",
-      "sha": "3cc448a45125de2e"
+      "sha": "487b5a9a41d27821"
     }
   ],
   "cases_sha": "351ea81d1a48d46d"

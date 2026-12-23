@@ -24,7 +24,8 @@ written. Your input is those files, the file the step names and this file. Read 
 
 **Before check 5, write `asked`:** the one main practice of each row's `why` (areas bank), or of the outcome for users and for builders
 (foundation bank), with the numbers of the questions on it, or `"gap"`. Give a number only when you can point to the words.
-- Must fix: a gap; in the areas bank also a question on a smaller point, or a second one on a row the client could do without.
+- Must fix: a gap; in the areas bank also a question on a smaller point, and any second question on a row, unless you can name the
+  serious gap that leaving it out would hide.
 - Never a finding: a smaller point nobody asks; in the foundation bank a second or third question the outcome or an action
   supports.
 
