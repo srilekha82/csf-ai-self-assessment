@@ -145,10 +145,11 @@
       ],
       "matters_more": "Poor wording or an unknown voice no longer gives an attack away.",
       "status": "pass",
-      "turns": 1,
+      "decided_by": "human",
+      "recorded_on": "2026-12-23",
       "questions": [
         {
-          "question_text": "How do you train staff to check a request for money, access or data through a second, known channel, even when the message is fluent and personal or the voice or video seems to be a manager or supplier they know? How often is this tested?"
+          "question_text": "How do you train staff to check a request for money, access or data through a second, known channel, even when the message is fluent and personal or the voice or video seems to be a manager or supplier they know, since any of these may be made by AI? How often?"
         }
       ]
     },
@@ -160,13 +161,13 @@
       "matters_more": "AI can find and analyse exposed data in minutes.",
       "decided_by": "human",
       "status": "pass",
-      "turns": 2,
+      "recorded_on": "2026-12-23",
       "questions": [
         {
-          "question_text": "How do you review what your public web pages and documents give away when AI tools can collect and combine them at scale, for example staff names, internal structure, technology used or pricing logic? Who decides what is removed?"
+          "question_text": "How do you review what your public web pages and documents give away when AI tools can collect and combine them at scale, for example staff names, internal structure, technology used or pricing logic? How often?"
         },
         {
-          "question_text": "Now that AI gives attackers more ways in, works faster and can quickly analyse any data it collects, what have you changed in how you find and protect stored data outsiders could reach, for example checking more often, covering shared links and backups, or encrypting more of it? Who decided?"
+          "question_text": "How do you find and protect stored data that was never meant to be public but that outside AI crawlers could reach and analyse in minutes, for example by closing open storage, shared links or exposed backups, or encrypting the data? How often do you check?"
         }
       ]
     },
@@ -178,13 +179,14 @@
       ],
       "matters_more": "Attacks by outside AI need their own response steps and keep changing.",
       "status": "pass",
-      "turns": 1,
+      "decided_by": "human",
+      "recorded_on": "2026-12-23",
       "questions": [
         {
-          "question_text": "How does your incident response plan handle an incident caused by AI from outside, for example blocking an outside agent or automated source quickly and quarantining the content that steered it so it cannot steer the next one?"
+          "question_text": "How does your incident response plan handle an incident caused by AI from outside, for example blocking an outside agent or automated source quickly, and quarantining an email or web page whose hidden instructions steered an agent, so that it cannot steer the next one?"
         },
         {
-          "question_text": "How do you update the response plan from each new AI-enabled attack, your own and those reported publicly, such as a new deepfake or agent technique? Who owns those updates?"
+          "question_text": "How do you update the incident response plan from each new AI-enabled attack, your own and those reported publicly, for example a new deepfake or agent technique that calls for a new response step or a change to the detection rules?"
         }
       ]
     },
@@ -205,6 +207,6 @@
       ]
     }
   },
-  "source_sha": "803ca7656ce4cfa6",
+  "source_sha": "2490d9567b451e3d",
   "built_on": "2026-12-23"
 }

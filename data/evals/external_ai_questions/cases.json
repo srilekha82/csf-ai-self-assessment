@@ -27,6 +27,31 @@
       "id": "c0e6928bcf9"
     },
     {
+      "item": "RS.MA-01",
+      "value": {
+        "questions": [
+          {
+            "question_text": "How does your incident response plan handle an incident caused by AI from outside, for example blocking an outside agent or automated source quickly, and quarantining an email or web page whose hidden instructions steered an agent, so that it cannot steer the next one?"
+          },
+          {
+            "question_text": "How do you update the incident response plan from each new AI-enabled attack, your own and those reported publicly, for example a new deepfake or agent technique that calls for a new response step or a change to the detection rules?"
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "function RS",
+        "two questions"
+      ],
+      "basis": "98eeb1881d8f916b",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "note": "pass",
+      "id": "c13e83ee1d0"
+    },
+    {
       "item": "GV.OC-04",
       "value": {
         "questions": [
@@ -146,6 +171,28 @@
       "id": "c709e0266b5"
     },
     {
+      "item": "PR.AT-01",
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do you train staff to check a request for money, access or data through a second, known channel, even when the message is fluent and personal or the voice or video seems to be a manager or supplier they know, since any of these may be made by AI? How often?"
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "function PR",
+        "one question"
+      ],
+      "basis": "b3db5201a78ea6d4",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "note": "pass",
+      "id": "c7f5e8c9011"
+    },
+    {
       "item": "PR.AA-02",
       "value": {
         "questions": [
@@ -257,6 +304,31 @@
       },
       "note": "pass",
       "id": "caa880e444e"
+    },
+    {
+      "item": "PR.DS-01",
+      "value": {
+        "questions": [
+          {
+            "question_text": "How do you review what your public web pages and documents give away when AI tools can collect and combine them at scale, for example staff names, internal structure, technology used or pricing logic? How often?"
+          },
+          {
+            "question_text": "How do you find and protect stored data that was never meant to be public but that outside AI crawlers could reach and analyse in minutes, for example by closing open storage, shared links or exposed backups, or encrypting the data? How often do you check?"
+          }
+        ]
+      },
+      "source": "human",
+      "covers": [
+        "function PR",
+        "two questions"
+      ],
+      "basis": "c1ca7ebc601f7962",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "note": "pass",
+      "id": "cd6ee90fa1a"
     },
     {
       "item": "RS.AN-03",
