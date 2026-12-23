@@ -4,7 +4,9 @@ scripts themselves have their own tests. Everything is written to temp folders."
 
 import frozen_rules  # noqa: F401  (first: the frozen rule files, tests/fixtures/rules/)
 import io
+import json
 import os
+import subprocess
 import sys
 import tempfile
 import time
@@ -213,6 +215,113 @@ class Intake(unittest.TestCase):
         self.assertNotEqual(stop.exception.code, 0)
         last = run.json.loads(run.audit.log_in(run_dir).read_text(encoding="utf-8").splitlines()[-1])
         self.assertEqual((last["step"], last["status"]), ("run", "error"))
+
+# a finance firm with regulated data and no AI: every intake question answered as an option
+ANSWERS = ["--org", "Acme", "--sector", "1", "--certs", "1", "--data-sensitivity", "2 4", "--business-criticality", "4",
+           "--people-harm", "3", "--supplier-reliance", "1", "--physical-equipment", "2", "--ai-in-use", "1",
+           "--ai-energy", "3", "--date", "2026-12-10"]
+
+
+class NoTerminal(unittest.TestCase):
+    """run.py new as a real command with nobody at the keyboard (stdin closed): every script runs, on the committed
+    banks; the frozen metadata.json has an age limit they never reach."""
+
+    def new(self, *args):
+        self.runs = Path(tempfile.mkdtemp())
+        r = subprocess.run([sys.executable, str(ROOT / "scripts" / "run.py"), "new", *args, "--runs-dir", str(self.runs)],
+                           stdin=subprocess.DEVNULL, capture_output=True, text=True, cwd=ROOT)
+        self.assertNotIn("Traceback", r.stdout + r.stderr)
+        return r, self.runs / "Acme_2026-12-10"
+
+    def test_no_soa_stops_at_the_teams(self):
+        r, run_dir = self.new(*ANSWERS, "--no-soa")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("Stopped at step 5, Teams fill the questionnaire", r.stdout)
+        self.assertFalse(run_file(run_dir, "soa_read_note").exists())
+        self.assertIn("Version 0.1, questions built ", r.stdout)                  # one line on every run
+
+    def test_an_soa_is_prefilled_then_it_stops_at_the_teams(self):
+        r, run_dir = self.new("--soa", "tests/fixtures/sample_soa.xlsx", *ANSWERS)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("Stopped at step 5, Teams fill the questionnaire", r.stdout)
+        self.assertTrue(run_file(run_dir, "soa_read_note").exists())
+        self.assertTrue(json.loads(run_file(run_dir, "prefill_cells").read_text(encoding="utf-8")))
+
+    def test_neither_option_stops_at_the_soa_step_and_names_them(self):
+        r, run_dir = self.new(*ANSWERS)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("Stopped at step 3, ISO 27001 SoA", r.stdout)
+        self.assertIn("--soa FILE", r.stdout)
+        self.assertIn("--no-soa", r.stdout)
+        self.assertEqual(run.first_open(run_dir)[1]["id"], "soa")
+
+    def test_no_answers_is_refused_and_makes_no_run(self):
+        r, _ = self.new("--no-soa")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("Without a terminal, give the answers as options", r.stderr)
+        self.assertEqual(list(self.runs.iterdir()), [])
+
+
+class OldQuestions(unittest.TestCase):
+    """After check_bank_age.py warned (tool_version.json too_old), run.py asks: check for a newer version, or carry on."""
+
+    def go(self, answers, latest=None, too_old=True):
+        run_dir = new_run()
+        run_file(run_dir, "tool_version").write_text(json.dumps({"too_old": too_old}), encoding="utf-8")
+        self.stand_in, out = Stand_in(run_dir), io.StringIO()
+        with mock.patch.object(run, "script", self.stand_in), mock.patch("builtins.input", side_effect=answers), \
+                mock.patch.object(run, "latest_version", return_value=latest) as self.lookup, redirect_stdout(out):
+            run.advance(run_dir, opts())
+        return out.getvalue()
+
+    def test_carry_on(self):
+        self.assertIn("Stopped at step 5", self.go(["2"]))
+        self.lookup.assert_not_called()                                 # looked up only when the person asks
+
+    def test_no_terminal_carries_on(self):
+        self.assertIn("Stopped at step 5", self.go(EOFError))
+        self.lookup.assert_not_called()
+
+    def test_a_newer_version_stops_before_the_questionnaire(self):
+        out = self.go(["1"], latest="0.2")
+        self.assertIn("Version 0.2 is available", out)
+        self.assertIn("Stopped at step 2", out)
+        self.assertEqual([c[0] for c in self.stand_in.calls], ["check_bank_age.py"])
+
+    def test_without_a_newer_version_it_asks_again(self):
+        for latest, says in (("0.1", "This is the latest version"), (None, "Could not look up")):
+            with self.subTest(latest=latest):
+                out = self.go(["9", "1", "2"], latest=latest)
+                self.assertIn("Not valid", out)
+                self.assertIn(says, out)
+                self.assertIn("Stopped at step 5", out)
+
+    def test_recent_questions_ask_nothing(self):
+        self.assertIn("Stopped at step 5", self.go([], too_old=False))
+
+
+class CheckUpdate(unittest.TestCase):
+    def go(self, reply):
+        out, log = io.StringIO(), Path(tempfile.mkdtemp()) / "audit.jsonl"
+        with mock.patch.object(run, "DATA_AUDIT", log), redirect_stdout(out), \
+                mock.patch.object(run.urllib.request, "urlopen", side_effect=[reply]) as self.urlopen:
+            run.main(["check-update"])
+        self.assertEqual(json.loads(log.read_text(encoding="utf-8"))["status"], "ok")
+        return out.getvalue()
+
+    def test_a_newer_version_is_named(self):
+        self.assertIn("Version 0.2 is available", self.go(io.BytesIO(b'{"tag_name": "v0.2"}')))
+        self.assertEqual(self.urlopen.call_args.args,                   # the address only: nothing is sent
+                         ("https://api.github.com/repos/srilekha82/csf-ai-self-assessment/releases/latest",))
+
+    def test_the_same_version_is_the_latest(self):
+        self.assertIn("This is the latest version", self.go(io.BytesIO(b'{"tag_name": "v0.1.0"}')))
+
+    def test_offline_or_an_unknown_answer_shows_the_link(self):
+        for reply in (OSError("offline"), io.BytesIO(b"{}"), io.BytesIO(b"<html>"), io.BytesIO(b'{"tag_name": "nightly"}')):
+            out = self.go(reply)
+            self.assertIn("Could not look up", out)
+            self.assertIn("/releases", out)
 
 
 if __name__ == "__main__":

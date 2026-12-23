@@ -23,7 +23,7 @@ wording live in data files, not code; each file's own `description` says what it
 | The answer check's problem texts (`follow_up.md`) | `data/common/answer_check.json` | Nothing |
 | The workbook's look: sheets, headers, colours, widths | `templates/questionnaire_template.xlsx`, in Excel | The data checks |
 | Intake menus, sectors, certifications | `data/common/intake_options.json` | A new sector also needs a bank (`/build-csf-bank`); a new certification its crosswalk (`parse_csf_source.py`) |
-| How old a bank may be | `data/metadata.json` (`question_banks`) | Nothing |
+| How old a bank may be, and whether an older one stops a run or warns; the version number and releases address | `data/metadata.json` (`question_banks`, `release`) | Nothing |
 | The AI areas (scope, AI threat, impact) | `data/ai/authoring/ai_areas.xlsx`, then `sheet_io.py import ai_areas` | `/ai-mapping <area>` (you review and accept), then `/build-ai-bank`. Keep `area_client_labels.json` and the template's AI systems sheet in step (data check) |
 | The label or short name a client sees for an AI area; where a topic is covered elsewhere | `data/ai/area_client_labels.json` | Update the template's AI usage sheet to match (data check) |
 | Required checks per area, foundation subcategories, drafter input | `data/ai/mapping_rules.json` | `record_bank.py ai-revalidate`; re-draft only the areas it names |

@@ -7,7 +7,8 @@ Why:       the profiles are long spreadsheets. The pages show where the organisa
            open offline in any browser.
 Called by: /report, or from the shell
 Input:     <run_dir>/csf_profile_<Org>_self_rated.xlsx, ai_rmf_profile_<Org>_self_rated.xlsx and profile_data.json
-           (score.py --accept), nothing else of the run; data/common/roadmap_rules.json, report_pages.json,
+           (score.py --accept), and tool_version.json (check_bank_age.py: the version and the questions' date, shown
+           on the hub when the run has it), nothing else of the run; data/common/roadmap_rules.json, report_pages.json,
            report_style.json, scoring_rules.json (priority levels, target_levels), profile_sheets.json (the
            profiles' columns), dependencies.json; templates/report/ (the page
            layouts, style and script). The audit line lists every one of them, the dependency tree included.
@@ -45,8 +46,9 @@ from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import REPORT_LAYOUTS as LAYOUTS, run_file, run_identity  # noqa: E402
+from config import REPORT_LAYOUTS as LAYOUTS, nice_date, read_json, run_file, run_identity  # noqa: E402
 import audit  # noqa: E402
+from check_bank_age import version_line  # noqa: E402
 import roadmap  # noqa: E402
 
 FRAMEWORKS = roadmap.FRAMEWORKS
@@ -55,9 +57,10 @@ esc = html.escape
 
 # ── Reading the run ─────────────────────────────────────────────────────────
 
-def nice_date(iso: str) -> str:
-    d = date.fromisoformat(iso)
-    return f"{d.day} {d.strftime('%B %Y')}"
+def version_note(info: dict | None) -> str:
+    """The version line of the run (tool_version.json, check_bank_age.py); "" for a run without. The address is text,
+    not a link: the pages link to nothing outside their folder."""
+    return f'<p class="muted">{esc(version_line(info))}</p>' if info else ""
 
 
 # ── Figures ─────────────────────────────────────────────────────────────────
@@ -606,6 +609,7 @@ def make_report(run_dir, rules: dict) -> dict:
 
     texts = rm["texts"]
     hub = fill(LAYOUTS["hub"].read_text(encoding="utf-8"), **common,
+               version=version_note(read_json(run_file(run_dir, "tool_version"))),
                spider_csf=spider_svg(*spider_values(profiles["csf"], "function"), spoke_colours(profiles["csf"], "function"),
                                      function_legend(profiles["csf"]), rules),
                spider_ai_rmf=spider_svg(*spider_values(profiles["ai_rmf"], "category"),
@@ -626,7 +630,8 @@ def make_report(run_dir, rules: dict) -> dict:
     (out_dir / names["hub"]).write_text(hub, encoding="utf-8")
     written.append(out_dir / names["hub"])
     layouts = list(LAYOUTS.values())
-    return {"inputs": [*paths.values(), run_file(run_dir, "profile_data"), *layouts], "outputs": written, "hub": out_dir / names["hub"],
+    used = [p for p in (run_file(run_dir, "profile_data"), run_file(run_dir, "tool_version")) if p.is_file()]
+    return {"inputs": [*paths.values(), *used, *layouts], "outputs": written, "hub": out_dir / names["hub"],
             "outcomes": {f: len(profiles[f]["outcomes"]) for f in FRAMEWORKS},
             "left_out": {f: profiles[f]["left_out"] for f in FRAMEWORKS},
             "steps": {f: sum(counts[f].values()) for f in FRAMEWORKS}, "points": points, "counts": counts}

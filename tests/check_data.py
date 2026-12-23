@@ -54,6 +54,14 @@ class CommittedBanks(unittest.TestCase):
         self.assertEqual(BA.bank_problems("finance", limits={"csf_max_age_days": 10**6, "ai_max_age_days": 10**6},
                                           csf_file=bank_path("finance")), [])
         self.assertTrue({"csf_max_age_days", "ai_max_age_days"} <= set(limits))
+        self.assertIn(limits["when_too_old"], ("stop", "warn"))
+
+    def test_the_version_is_a_number_and_its_links_are_set(self):
+        import run
+        from config import METADATA
+        release = json.loads(METADATA.read_text(encoding="utf-8"))["release"]
+        self.assertIsNotNone(run.version_number(release["version"]))
+        self.assertTrue(release["releases_url"].startswith("https://") and release["latest_url"].startswith("https://"))
 
 
 class AiAreasSpreadsheet(unittest.TestCase):

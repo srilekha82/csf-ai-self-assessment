@@ -26,7 +26,7 @@ In Claude Code: `/generate-questions`. It asks the intake as numbered menus and 
 way: [Making a questionnaire](Making-a-questionnaire.md); what is in the file: [The questionnaire](The-questionnaire.md).
 
 A client run needs no source files: the banks are committed. It stops if a bank is missing or older than its limit
-and names the build command to run.
+and names the build command to run (or only warns: [How old the questions may be](Making-a-questionnaire.md#how-old-the-questions-may-be)).
 
 ## Only for rebuilding the banks
 - **CSF banks:** a copy of CISA's public CSET repository (`~/workstuff/cset` by default); `/build-csf-bank` clones it

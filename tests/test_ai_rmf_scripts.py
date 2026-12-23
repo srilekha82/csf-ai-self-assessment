@@ -978,3 +978,60 @@ class BankAge(unittest.TestCase):
     def test_a_missing_bank_names_the_command_to_build_it(self):
         self.assertIn("CSF bank finance is missing: run /build-csf-bank", self.problems())
 
+    def main(self, csf_built, ai_built, when, ai_limit=90):
+        """check_bank_age.py --run on banks of these dates, as of self.today: (exit code, what it printed)."""
+        import contextlib
+        import io
+        from datetime import date
+        from unittest import mock
+        self.write_all(csf_built, ai_built)
+        settings = {"question_banks": {**self.limits, "ai_max_age_days": ai_limit, "when_too_old": when},
+                    "release": {"version": "0.1", "releases_url": "https://example.com/releases"}}
+        (self.tmp / "metadata.json").write_text(json.dumps(settings), encoding="utf-8")
+        self.run_dir = self.tmp / "Acme_2026-11-17"
+        self.run_dir.mkdir(exist_ok=True)
+        run_file(self.run_dir, "csf_intake").write_text('{"sector": "finance"}', encoding="utf-8")
+        today, out = self.today, io.StringIO()
+
+        class Today(date):
+            @classmethod
+            def today(cls):
+                return today
+        with mock.patch.multiple(BA, METADATA=self.tmp / "metadata.json", AI_BANKS=self.tmp, date=Today,
+                                 bank_path=lambda sector: self.csf), \
+                mock.patch.object(sys, "argv", ["x", "--run", str(self.run_dir)]), contextlib.redirect_stdout(out):
+            try:
+                BA.main()
+            except SystemExit as e:
+                return e.code, out.getvalue()
+        return 0, out.getvalue()
+
+    def recorded(self):
+        return json.loads(run_file(self.run_dir, "tool_version").read_text(encoding="utf-8"))
+
+    def test_every_run_prints_the_version_and_records_it(self):
+        code, out = self.main("2026-01-01", "2026-09-01", "stop")
+        self.assertEqual((code, out), (0, "Version 0.1, questions built 1 September 2026. "   # the bank nearest its limit
+                                          "Newer versions: https://example.com/releases\n"))
+        self.assertEqual((self.recorded()["questions_built"], self.recorded()["too_old"]), ("2026-09-01", False))
+
+    def test_too_old_stops_when_the_setting_is_stop(self):
+        code, out = self.main("2026-01-01", "2026-08-01", "stop")
+        self.assertEqual(code, 1)
+        self.assertIn("run /build-ai-bank", out)
+        self.assertFalse(run_file(self.run_dir, "tool_version").exists())
+
+    def test_too_old_warns_and_carries_on_when_the_setting_is_warn(self):
+        code, out = self.main("2026-01-01", "2026-05-01", "warn", ai_limit=183)
+        self.assertEqual(code, 0)
+        self.assertIn("more than 6 months old (built 1 May 2026)", out)
+        self.assertIn("run.py check-update", out)
+        self.assertNotIn("/build-ai-bank", out)                          # nobody with the package can rebuild a bank
+        self.assertTrue(self.recorded()["too_old"])
+
+    def test_a_missing_bank_stops_even_when_the_setting_is_warn(self):
+        self.write_all = lambda csf, ai: self.write(self.csf, csf)       # no AI banks
+        code, out = self.main("2026-01-01", "", "warn")
+        self.assertEqual(code, 1)
+        self.assertIn("External AI bank is missing", out)
+
