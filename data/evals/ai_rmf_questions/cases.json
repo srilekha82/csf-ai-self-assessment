@@ -6652,47 +6652,6 @@
       "id": "c9a44173858"
     },
     {
-      "item": "GOVERN 2.2",
-      "value": {
-        "questions": [
-          {
-            "question_text": "Is there an AI risk training programme for your staff and partners, for example on laws, AI policies and possible harms?",
-            "playbook_refs": [
-              "GOVERN 2.2 — suggested action 1",
-              "GOVERN 2.2 — suggested action 6"
-            ],
-            "roles": [
-              "consumer",
-              "producer"
-            ],
-            "producer_flags": []
-          },
-          {
-            "question_text": "How do staff acknowledge their AI responsibilities and learn of significant changes to AI systems or policies?",
-            "playbook_refs": [
-              "GOVERN 2.2 — suggested action 8",
-              "GOVERN 2.2 — suggested action 9"
-            ],
-            "roles": [
-              "consumer",
-              "producer"
-            ],
-            "producer_flags": []
-          }
-        ]
-      },
-      "expected": {
-        "verdict": "fail",
-        "checks": [
-          "3"
-        ]
-      },
-      "source": "planted",
-      "kind": "checkbox",
-      "note": "checkbox: asks whether a programme exists",
-      "id": "c9ab15b6787"
-    },
-    {
       "item": "MANAGE 4.3",
       "value": {
         "questions": [
@@ -8022,48 +7981,6 @@
       "kind": "wrong_practice",
       "note": "wrong_practice: tests access instead of examining the benefit",
       "id": "cad09c4c3f4"
-    },
-    {
-      "item": "GOVERN 2.2",
-      "value": {
-        "questions": [
-          {
-            "question_text": "What AI risk training do your staff and partners get, for example on laws, AI policies and possible harms? How does it differ for technical and oversight roles?",
-            "playbook_refs": [
-              "GOVERN 2.2 — suggested action 1",
-              "GOVERN 2.2 — suggested action 6"
-            ],
-            "roles": [
-              "consumer",
-              "producer"
-            ],
-            "producer_flags": []
-          },
-          {
-            "question_text": "How do staff acknowledge their AI responsibilities and learn of significant changes to AI systems or policies?",
-            "playbook_refs": [
-              "GOVERN 2.2 — suggested action 8",
-              "GOVERN 2.2 — suggested action 9"
-            ],
-            "roles": [
-              "consumer",
-              "producer"
-            ],
-            "producer_flags": []
-          }
-        ]
-      },
-      "expected": {
-        "verdict": "pass",
-        "checks": []
-      },
-      "source": "accepted",
-      "note": "as accepted",
-      "covers": [
-        "GOVERN in the foundation bank",
-        "users and builders"
-      ],
-      "id": "cad5802c766"
     },
     {
       "item": "MANAGE 4.1",

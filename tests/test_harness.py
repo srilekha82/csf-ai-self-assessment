@@ -327,7 +327,7 @@ class HarnessRun(unittest.TestCase):
         (self.tmp / "rows.json").write_text(R.dumps(rows), encoding="utf-8")
         run("start", "questionnaire_rows", "--tag", "m", "--check", "--evaluator-model", "e")
         s = step("m")
-        self.assertEqual(s["tasks"][0]["inputs"][1], R.CONFIG["prompts"]["rules"])
+        self.assertEqual(s["tasks"][0]["inputs"][1:3], R.CONFIG["prompts"]["rules"])
         items = json.loads(Path(s["tasks"][0]["inputs"][0]).read_text())["items"]
         self.assertFalse(any("stored" in it["input"] for it in items.values()))   # never shown beside the draft
         self.assertIn("script_hints", items["GOVERN 1.1"])

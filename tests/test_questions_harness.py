@@ -119,7 +119,7 @@ class QuestionsHarness(unittest.TestCase):
         value = self.value()
         self.assertEqual(X.hints(value), [])
         value["questions"].append(question("MAP 1.6", "How do you check what was sent?", ["consumer"], rows=["input|MAP 1.6"]))
-        self.assertEqual(X.hints(value), ["input|MAP 1.6 has 2 questions for consumer: 1, 3. Is each needed (A16)?"])
+        self.assertEqual(X.hints(value), ["input|MAP 1.6 has 2 questions for consumer: 1, 3. Is each needed (A4)?"])
 
     def test_the_agents_input(self):
         h, batch = H.Harness(X.NAME), X.prepare(["MAP 1.6", "GOVERN 1.1", "GOVERN 1.6"])

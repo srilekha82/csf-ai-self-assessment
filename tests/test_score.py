@@ -113,6 +113,17 @@ class SampleRun(unittest.TestCase):
         self.assertEqual(got["external"][0]["level"], 0)          # level 0: not done at all
         self.assertEqual((got["external"][0]["priority"], got["external"][0]["target"]), SAMPLE_PRIORITIES["ID.RA-03"])
 
+    def test_why_an_outcome_matters_more_with_ai_reaches_the_report_and_changes_no_priority(self):
+        rows = json.loads((self.run_dir / "csf_rows.json").read_text(encoding="utf-8"))
+        next(r for r in rows if r["row_id"] == "ID.RA-03")["ai_matters_more"] = {"ID.RA-03": "Old lists miss them."}
+        (self.run_dir / "csf_rows.json").write_text(json.dumps(rows), encoding="utf-8")
+        code, out = run_score(self.run_dir)
+        self.assertEqual(code, 0, out)
+        got = json.loads((self.run_dir / "profile_data_draft.json").read_text(encoding="utf-8"))
+        answer = next(e for e in got["external"] if e["subcategory"] == "ID.RA-03")
+        self.assertEqual(answer["matters_more"], "Old lists miss them.")
+        self.assertEqual((answer["priority"], answer["target"]), SAMPLE_PRIORITIES["ID.RA-03"])
+
     def test_accept_refused_once_the_answers_changed(self):
         self.assertEqual(run_score(self.run_dir)[0], 0)
         book = self.run_dir / "filled_questionnaire_Sample.xlsx"

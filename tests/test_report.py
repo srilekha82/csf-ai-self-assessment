@@ -113,6 +113,16 @@ class SampleRoadmap(unittest.TestCase):
         self.assertEqual(counts["csf"], {"0-3": 3, "3-6": 6, "6-12": 1, "later": 1})
         self.assertEqual(counts["ai_rmf"], {"0-3": 1, "3-6": 2, "6-12": 0, "later": 0})
 
+    def test_an_external_ai_step_says_why_the_outcome_matters_more(self):
+        o = outcome("ID.RA-03", "Medium", 2, 2)
+        csf = {"rows": {"ID.RA-03": {"function": "ID", "category": "ID.RA", "description": "Threats are recorded", "notes": "",
+                                     "row": 1}}, "outcomes": [o]}
+        answer = {"subcategory": "ID.RA-03", "threat": "New threats", "level": 0, "priority": "Medium", "target": 2}
+        said = lambda e: roadmap.external_outcomes(csf, {"csf": {}, "external": [e]}, self.rules)[0]["description"]  # noqa: E731
+        self.assertEqual(said(answer), "External AI: New threats. Threats are recorded")
+        self.assertEqual(said({**answer, "matters_more": "Old lists miss them."}),
+                         "External AI: New threats. Old lists miss them. Threats are recorded")
+
     def test_an_external_ai_answer_below_target_gets_its_own_steps(self):
         # ID.RA-03 is at 4 for CSF (no steps) but at 0 for External AI, below its target 3
         ext = [s for s in self.steps if s["id"] == "ID.RA-03 (External AI)"]

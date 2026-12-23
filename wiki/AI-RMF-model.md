@@ -111,7 +111,7 @@ Two banks of every possible question; a client run only filters them.
   usage, which is not in the AI system inventory, so it has no criticality to frame by.
 - Every question carries `roles` and any `producer_flags`; a question for users never mentions building, training or
   releasing AI. Questions ask about practice (how, how often), never "do you have a policy", who does it or where it is recorded. The
-  full rules: `prompts/ai_rmf_questions_rules.md`.
+  full rules: `prompts/question_writing_rules.md` and `prompts/ai_rmf_questions_rules.md`.
 - **No gap rule:** every AI question is `full_discovery` and asks what is done for AI, so it never repeats the CSF
   sheet or ISO 27001.
 - **Show lines:** what the client is asked to show is the Show line of its row in `questionnaire_rows.json`. Bank

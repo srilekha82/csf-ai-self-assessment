@@ -33,7 +33,8 @@ threat holds two practices).
 ## Why the outcome matters more
 The CSF assessment is CSET's questions plus what AI changes, called out beside them:
 - **CSET's question is never changed.** The CSF row adds the AI threat's name and one line on why the outcome matters
-  more (`matters_more` in the bank, a person's decision, in the review sheet). The External AI row then asks what to do about it.
+  more (`matters_more` in the bank, a person's decision, in the review sheet). The External AI row then asks what to do about it,
+  and the report's External AI steps repeat the line.
 - **The call-out changes no priority.** AI outside raises an outcome only where a rule says so: a category profile's
   exception (today PR.AT-01, staff training). An External AI row takes its CSF outcome's priority ([Scoring](Scoring.md)).
 - **All of CSF matters more with AI, all year round.** The CSF sheet's instructions say so. How often is a column of every

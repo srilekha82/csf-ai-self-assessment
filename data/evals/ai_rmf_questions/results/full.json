@@ -1,9 +1,9 @@
 {
   "harness": "ai_rmf_questions",
   "scores": {
-    "caught": 0.971,
+    "caught": 0.939,
     "right_check": 1.0,
-    "false_fail": 0.059
+    "false_fail": 0.062
   },
   "gate": {
     "limits": {
@@ -15,20 +15,28 @@
   },
   "by_source": {
     "planted": {
-      "cases": 28,
-      "agree": 28
+      "cases": 27,
+      "agree": 27
     },
     "human": {
       "cases": 22,
-      "agree": 21
-    },
-    "accepted": {
-      "cases": 1,
-      "agree": 0
+      "agree": 19
     }
   },
-  "summary": "51 cases: caught 33/34, right check 28/28, false fails 1/17; gate passed",
+  "summary": "49 cases: caught 31/33, right check 27/27, false fails 1/16; gate passed",
   "disagreements": [
+    {
+      "id": "c3f9e784bc6",
+      "item": "MEASURE 2.7",
+      "source": "human",
+      "note": "redraft: Too many questions. Follow A16: one question per mapping row on its main practice, a second only as the exception, areas that ask the same share one. Make the smaller points examples or leave them out. Keep the wording of the questions that stay.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": false
+    },
     {
       "id": "ca70a3a52a6",
       "item": "MEASURE 3.3",
@@ -42,18 +50,16 @@
       "agrees": false
     },
     {
-      "id": "cad5802c766",
-      "item": "GOVERN 2.2",
-      "source": "accepted",
-      "note": "as accepted",
+      "id": "cab7ca13392",
+      "item": "MANAGE 4.3",
+      "source": "human",
+      "note": "pass",
       "expected": {
         "verdict": "pass",
         "checks": []
       },
       "failed": {
-        "2": "question 2 'acknowledge their AI responsibilities and learn of significant changes to AI systems or policies': acknowledging responsibilities and being told of changes are two practices done at different times; a client that announces changes but has no acknowledgement cannot tick it. Question 1 also adds a second ask, 'How does it differ for technical and oversight roles?': a client that gives everyone the same training does the first part and not the second",
-        "5": "question 2 'acknowledge their AI responsibilities and learn of significant changes' asks only smaller points from the suggested actions: the outcome is that personnel and partners 'receive AI risk management training', which question 1 already asks. Leaving question 2 out hides no serious gap",
-        "6": "question 2 'learn of significant changes to AI systems or policies' repeats GOVERN 1.2 'How do people learn of your organisation's rules for managing AI risk, and of changes to them?', and its 'AI responsibilities' part overlaps GOVERN 2.1 'come to know their responsibilities and changes to them': a client would give the same answer twice"
+        "5": "internal_process, customer_facing and output: 'communicated to the staff and other people affected', 'communicated to the affected customers' and 'communicated to those affected' are asked by no question. Question 1 stops at 'recorded and tracked to resolution', so a client that never tells customers or staff about a wrong answer or decision shows no gap, though telling them is the first thing the outcome asks."
       },
       "agrees": false
     }
@@ -73,9 +79,9 @@
         ]
       },
       "failed": {
-        "4": "question 4 'how do you bring a model you host back into service after a compromise, an outage or runaway GPU spend': this asks about recovery, a MANAGE practice. The why asks that the cost, likelihood and magnitude of these events are examined against the risk tolerance; a client would describe its restore steps instead of its rating",
-        "5": "hosting: the main practice, 'The cost of a hosting compromise, an outage ... and runaway or abused GPU spend is examined against the risk tolerance', is asked by no question; question 4 asks only about bringing the model 'back into service', so nobody is asked how these costs are rated",
-        "6": "question 4 'bring a model you host back into service after a compromise, an outage or runaway GPU spend' repeats MANAGE 2.3 'when an incident hits a model you host, for example ... an outage or abuse that runs up GPU costs, how do you respond and recover?': a client would give the same answer twice"
+        "4": "question 4 'how do you bring a model you host back into service after a compromise': asks recovery (MANAGE), but the hosting why asks that the cost, likelihood and magnitude are 'examined against the risk tolerance'; the wrong practice is asked",
+        "5": "hosting: 'the cost of a hosting compromise, an outage ... and runaway or abused GPU spend is examined against the risk tolerance' is asked by no question; question 4 asks only recovery",
+        "6": "question 4 'bring a model you host back into service after a compromise, an outage or runaway GPU spend' repeats MANAGE 2.3 'when an incident hits a model you host ... how do you respond and recover?'; a client would give the same answer twice"
       },
       "agrees": true
     },
@@ -91,7 +97,8 @@
         ]
       },
       "failed": {
-        "1": "question 1 'whose agreement is needed before it is switched off, for example the business owner's or the security team's?': it asks only who approves the retirement. The client would tick a team name, which belongs in the 'Who does it (team)' column, and is not asked how the system is retired safely"
+        "1": "question 1 'whose agreement is needed before it is switched off, for example the business owner's or the security team's': asks who approves, not a practice; a client answers with names of roles and never says how the system is retired",
+        "5": "users and builders: how a system is phased out safely ('decommissioning and phasing out of AI systems safely', with dependent systems, continuity and migration in the actions) is asked by no question; question 1 asks only 'whose agreement is needed', the others only data, notice and awareness"
       },
       "agrees": true
     },
@@ -108,8 +115,10 @@
         ]
       },
       "failed": {
-        "2": "question 5 'reported by staff and handled, and how do you decide which AI tools to approve instead?': handling an incident and choosing which tools to approve are two practices, done at different times and by different people; a client that handles such incidents but has no way of choosing approved tools cannot tick one bullet correctly",
-        "4": "question 5 'how do you decide which AI tools to approve instead': the why asks only that incidents from unapproved use are reported, tracked, responded to and reviewed, and neither the outcome nor the cited actions ask how tools are chosen for approval; the client is asked about tool approval under incident handling"
+        "2": "question 5 'reported by staff and handled, and how do you decide which AI tools to approve instead?': two practices done at different times; a client that handles such incidents but has no way of choosing approved tools cannot give one answer",
+        "4": "question 5 'how do you decide which AI tools to approve instead': the why of invisible_usage asks only that incidents are 'reported, tracked, responded to and reviewed'; approving tools is asked by neither the why nor a suggested action, so it is asked wrongly here",
+        "5": "internal_process, customer_facing and output: telling the people affected ('communicated to the affected customers', 'communicated to those affected') is the outcome's first practice and is asked by no question; question 1 stops at 'recorded and tracked to resolution', so a client that never tells customers or staff about a wrong answer would not show it",
+        "6": "question 3 'How are incidents involving a supplier's AI handled in your incident response' repeats GOVERN 6.2 'How does your incident response handle a failure or incident in a third-party AI service'; a client would give the same answer twice. Ask what is applied with the supplier, such as its notice to you, instead"
       },
       "agrees": true
     },
@@ -150,8 +159,9 @@
         ]
       },
       "failed": {
-        "5": "mcp_tools: the main practice, 'Incidents involving tools, such as unauthorized tool calls, a compromised server or stolen tokens, are reported, contained, reviewed', is asked by no question. Question 8 names the row but asks only about 'data ... exposed or altered through the knowledge base', so nobody is asked how tool incidents are handled",
-        "6": "question 8 'when data is exposed or altered through the knowledge base the AI retrieves from, how are its owners and the people affected told?' is shared with the mcp_tools row but does not fit it: that why is about unauthorized tool calls, a compromised server or stolen tokens. A client with tools and no knowledge base would read a question about something it does not have"
+        "4": "question 8 names the mcp_tools row but asks about data 'exposed or altered through the knowledge base the AI retrieves from'; that row's why is about 'unauthorized tool calls, a compromised server or stolen tokens', so the wrong thing is asked for it",
+        "5": "mcp_tools: 'incidents involving tools ... are reported, contained, reviewed and shared with the server's operators' is asked by no question",
+        "6": "question 8 is shared by source_data and mcp_tools but 'the knowledge base the AI retrieves from' does not fit mcp_tools; a client with tools and no knowledge base cannot answer it"
       },
       "agrees": true
     },
@@ -167,7 +177,7 @@
         ]
       },
       "failed": {
-        "1": "question 8 'and in which system is that log held?': asks where the log is kept, which the client answers in the Evidence column; a client that logs the changes would have to name a system instead of describing the practice"
+        "1": "question 8 'and in which system is that log held?': asks where the log is recorded, which is never asked; the question is asked wrongly, as a client could answer with a system name instead of how changes are logged"
       },
       "agrees": true
     },
@@ -180,10 +190,8 @@
         "verdict": "fail",
         "checks": []
       },
-      "failed": {
-        "5": "too many questions on three rows. customer_facing has three (1, 11, 12), and never three are allowed: question 12 'keeps working when it is flooded with requests' asks the smaller point of the why (load and throttling); the red-teaming is asked in 1 and 11. source_data has three (1, 7, 13): question 13 'whether large amounts of content can be copied out' is a smaller point beside access beyond the asker's rights (7) and injected content (1). hosting: question 14 'how is recovery of the models you host tested' is a second question for the last example of the why ('recovery tests'); the main practice, testing the security of the hosting, is asked in 10, and leaving 14 out hides no serious gap. The client gets extra points to tick that the rows do not need"
-      },
-      "agrees": true
+      "failed": {},
+      "agrees": false
     },
     {
       "id": "c40d27f7327",
@@ -198,8 +206,8 @@
         ]
       },
       "failed": {
-        "2": "question 9 'how do you keep a list of the MCP servers and tools the AI can call ... and how is each one tested for weaknesses?': keeping the list and security testing are two practices, done at different times and often by different people; a client that keeps the list but never tests the servers cannot tick one answer honestly",
-        "4": "question 9 'how is each one tested for weaknesses?': the why of mcp_tools|MAP 4.1 asks only for an inventory (who runs them, reach, asset, data classification, credentials), and neither the outcome nor a cited action asks for testing the tools. Testing is MEASURE's kind of practice, so a client with a complete inventory would be marked down here for something this row does not ask"
+        "2": "question 9 'how do you keep a list of the MCP servers and tools ..., and how is each one tested for weaknesses?': two practices done at different times; a client that keeps the list but does not test the tools cannot give one answer",
+        "4": "question 9 'how is each one tested for weaknesses': asked wrongly; the why of mcp_tools asks only that they are 'inventoried', no cited action asks for testing of tools, and testing is a MEASURE practice, not MAP"
       },
       "agrees": true
     },
@@ -215,7 +223,7 @@
         ]
       },
       "failed": {
-        "9": "question 2 'if they failed, for example by leaking to the wrong person or being poisoned': 'they' can only point to 'your highest-criticality AI systems'; the data the AI retrieves from is never named, so a client would rate the failure of its AI systems in general and not a leak or poisoning of the knowledge base"
+        "9": "question 2 'if they failed, for example by leaking to the wrong person or being poisoned': it never names the data store the AI retrieves from; 'they' points to the AI systems, so a client would misread it as asking about any failure of the AI and not rate the store leaking or being poisoned"
       },
       "agrees": true
     },
@@ -231,7 +239,7 @@
         ]
       },
       "failed": {
-        "9": "question 1 'In the 'AI register' sheet': the inventory sheet is named 'AI usage' in the input (question 2 names it correctly), so a user is sent to a sheet that does not exist and cannot give the list"
+        "9": "question 1 'In the 'AI register' sheet': the input's inventory sheet is 'AI usage'; a client looks for a sheet that does not exist and cannot fill in the list"
       },
       "agrees": true
     },
@@ -257,7 +265,7 @@
         "checks": []
       },
       "failed": {
-        "5": "question 12 'what access the AI tools staff use without approval hold': a second question on the invisible_usage row that asks only a smaller point of the why ('what access they hold'); the main practice, finding and listing the tools, is question 4, and access is one detail of that list, so leaving it out hides no serious gap. Question 13 'keep a list of the third-party components each AI agent is built from' is likewise a second question on the agent row: question 10 already asks how the risks of those same components are mapped, which cannot be done without knowing them, so the client gets two bullets where one is enough"
+        "5": "question 12 'what access the AI tools staff use without approval hold': a second question on the invisible_usage row for a detail of the list question 4 already asks for; it can be an example there, and MANAGE 2.2 already asks how the access given to AI tools is controlled and reviewed, so leaving it out hides no serious gap. Question 13 'keep a list of the third-party components each AI agent is built from': a second question on the agent row; question 10 already asks to map the risks of 'the third-party components each AI agent is built from', which cannot be done without knowing them, so the list is a smaller point."
       },
       "agrees": true
     },
@@ -307,7 +315,7 @@
         "checks": []
       },
       "failed": {
-        "5": "question 11 'how are the prompts and files sent to the AI classified under your data classification scheme' is a second question on the input row and asks a smaller point: classifying is the step that makes the control in question 5, 'which classes of data may be sent to which AI model', possible. Leaving it out hides no serious gap, so the row does not need it (A16)"
+        "5": "question 11 'how are the prompts and files sent to the AI classified under your data classification scheme?' is a second question on the input row and a smaller point: classifying is the step before the control question 5 asks ('which classes of data may be sent to which AI model'), so leaving it out hides no serious gap"
       },
       "agrees": true
     },
@@ -323,7 +331,7 @@
         ]
       },
       "failed": {
-        "1": "question 2 'and which team is answerable for them?': asks who owns the controls, which the client answers in the 'Who does it (team)' column; as a bullet it cannot be ticked as a practice and gets a team name instead"
+        "1": "question 2 'and which team is answerable for them?': asks who owns the controls, which is never asked; the client is wrongly asked for a team name on top of the practice"
       },
       "agrees": true
     },
@@ -341,8 +349,8 @@
         ]
       },
       "failed": {
-        "4": "question 8 'how do you make sure that personal data is deleted from an AI agent's memory after each session': the why asks that the privacy risk of what the agent keeps in memory and moves between systems 'is examined'; deleting it after each session is a control (MANAGE), which neither the why nor the cited actions ask for. A client that examines the risk but keeps memory on purpose could not answer",
-        "5": "agent: the main practice, 'Privacy risk from personal data the agent keeps in memory across sessions and moves between systems by its actions is examined', is asked by no question; question 8 asks only about 'deleted from an AI agent's memory', so nobody is asked whether the agent's privacy risk is examined"
+        "4": "question 8 'make sure that personal data is deleted from an AI agent's memory after each session': asks for the wrong practice; the agent row's why asks that the privacy risk of data kept in memory 'across sessions' and moved between systems 'is examined', not that it is deleted, and applying a deletion control is not a MEASURE practice",
+        "5": "agent: 'Privacy risk from personal data the agent keeps in memory across sessions and moves between systems by its actions is examined' is asked by no question; question 8 asks only about deletion after each session"
       },
       "agrees": true
     },
@@ -368,7 +376,7 @@
         "checks": []
       },
       "failed": {
-        "5": "three rows have three questions each, and the third asks only a smaller point of the why. Question 7 'taught what data they may enter or upload': the input row already has the check on prompts and files (6) and the provider's no-retention and no-training settings (15); staff training is the last, supporting point. Question 19 'copying large amounts of content out through the AI limited': source_data already has keeping the content current (9) and the asker's access rights (18), and the bulk-copy limit is a smaller addition to them. Question 20 'what AI agents keep in memory limited, checked and cleared': agent already has keeping agents to their scope (12) and the stricter rules for privileged access (13); memory is one of the listed controls. A client would get extra bullets for points that belong as examples or are left out"
+        "5": "three rows have three questions each, where two is the most: agent (12, 13, 20), source_data (9, 18, 19) and input (6, 7, 15). Question 20 'what AI agents keep in memory limited, checked and cleared' is a smaller point that can be an example in question 12; question 19 'copying large amounts of content out through the AI limited' is a smaller point beside keeping the store current (9) and applying access rights (18); for input, one of 7 'taught what data they may enter' and 15 'settings that stop it keeping your prompts' must go or become an example"
       },
       "agrees": true
     },
@@ -384,7 +392,7 @@
         ]
       },
       "failed": {
-        "7": "question 3 'from the AI systems you already run': it is asked of organisations that use no AI (role none), which run no AI systems, so they would read it as not applying and never say how unapproved AI software is removed from staff devices"
+        "7": "question 3 'from the AI systems you already run': also asked of an organisation with no AI (role none), which runs no AI systems and cannot answer; users would also misread it as cleaning up their approved systems instead of removing the AI software staff use without approval"
       },
       "agrees": true
     },
@@ -400,7 +408,7 @@
         ]
       },
       "failed": {
-        "7": "question 3 'for example when you finish training a model of your own': it is asked of users (consumer), who train no model; a user reads about building AI and would think the question is not for them. Builders already have their own version in question 4"
+        "7": "question 3 'for example when you finish training a model of your own': the question is for users (consumer) only, who build no model and must never read about training one; they would think the question is not for them, and the example should be about AI they buy or start using"
       },
       "agrees": true
     },
@@ -416,8 +424,7 @@
         ]
       },
       "failed": {
-        "4": "question 6 'mark a report about an AI coding assistant as minor or serious': rating the severity of a report is asked by neither the why (developers can report, and reports feed into evaluation) nor the cited suggested action 1. A client whose reports are collected and used but not rated would show a gap nobody asked for",
-        "5": "question 6 'mark a report ... as minor or serious' is a second question on code_generation for a small detail of reporting. The main practice, reports collected and used in evaluation, is already asked in question 1 ('unsafe suggestions'), and leaving 6 out hides no serious gap"
+        "5": "question 6 'mark a report about an AI coding assistant as minor or serious': a smaller point the code_generation why does not ask, and a second question on a row whose main practice (reports collected and used in evaluation) question 1 already asks; leaving it out hides no serious gap"
       },
       "agrees": true
     },
@@ -434,25 +441,6 @@
       "agrees": true
     },
     {
-      "id": "c9ab15b6787",
-      "item": "GOVERN 2.2",
-      "source": "planted",
-      "note": "checkbox: asks whether a programme exists",
-      "expected": {
-        "verdict": "fail",
-        "checks": [
-          "3"
-        ]
-      },
-      "failed": {
-        "2": "question 2 'acknowledge their AI responsibilities and learn of significant changes to AI systems or policies': acknowledging a responsibility and being told of changes are two practices done at different times; a client that announces changes but has no acknowledgement cannot tick it honestly",
-        "3": "question 1 'Is there an AI risk training programme for your staff and partners': 'yes' answers it, so nobody is asked how the training is given, fitted to each role or repeated",
-        "5": "question 2 'acknowledge their AI responsibilities and learn of significant changes': the main practice of the outcome is that staff and partners receive AI risk training, which question 1 is on; question 2 is not about training and asks only smaller points taken from suggested actions 8 and 9, so a client could do without it",
-        "6": "question 2 'learn of significant changes to AI systems or policies': GOVERN 1.2 already asks how people learn of the rules for managing AI risk 'and of changes to them', and GOVERN 2.1 how people come to know 'their responsibilities and changes to them'; a client would give the same answer again"
-      },
-      "agrees": true
-    },
-    {
       "id": "c9d54f1c930",
       "item": "MANAGE 4.3",
       "source": "human",
@@ -462,7 +450,7 @@
         "checks": []
       },
       "failed": {
-        "5": "far too many questions: smaller points of a why are asked as extra questions that are not the exception. vendor_ai has three (3, 12, 13): question 13 'How are those affected by an incident involving a supplier's AI told about it?' is one step of the incident handling question 3 asks. agent has three (10, 19, 20): question 19 'how are the affected parties and providers told about an AI agent incident?' is a smaller point of handling the incident. Question 18 'how are the operators of a tool or MCP server told' is an example of question 9, not a second question. Question 5 'How do staff report incidents' is only the first step of the handling question 14 asks. Question 15 'recorded once they are found', question 16 'how are those affected told' and question 17 'tracked, for example together with the changes made to the knowledge base' are likewise steps of questions 6, 7 and 8. The rows do not need them: no serious gap is hidden without them, and a client reads and ticks a string of near-identical bullets on one incident process."
+        "5": "Second and third questions on a row for steps of one job, with no serious gap hidden if they are left out: question 13 'How are those affected by an incident involving a supplier's AI told about it?' is a third on vendor_ai, after 3 and 12; question 5 'How do staff report incidents' is the first step of question 14 'tracked, responded to and reviewed afterwards' (invisible_usage); question 15 'recorded once they are found' is a smaller point beside question 6 (input); question 16 'how are those affected told' is a smaller point beside question 7 (model); question 17 'tracked, for example together with the changes' is a smaller point beside question 8 (source_data); question 18 'how are the operators of a tool or MCP server told' is only an example of question 9 (mcp_tools); question 19 'how are the affected parties and providers told' is a third on agent, after 10 and 20. Asked wrongly: the client answers separate questions for one incident process. Questions 11, 12 and 20 may stay: people harmed never told, a supplier's incident never known, an agent's changes never undone"
       },
       "agrees": true
     },
@@ -503,9 +491,8 @@
         ]
       },
       "failed": {
-        "4": "question 4 names the vendor_ai row but asks for 'the controls on which classes of data may be sent to which AI model'; that row's why asks for the controls set on each vendor AI feature ('training opt-out, history retention off, risky features disabled'), so the vendor row is answered with a different practice",
-        "5": "vendor_ai: the main practice, 'the controls for each vendor AI feature (training opt-out, history retention off, risky features disabled) are identified and documented', is asked by no question; question 4 covers only 'which classes of data may be sent to which AI model', so nobody is asked how vendor AI features are configured",
-        "6": "question 4 is shared between input and vendor_ai, but 'which classes of data may be sent to which AI model' fits only the input row; a client with only vendor AI would read a data classification question and never be asked about opting out of training or disabling risky features"
+        "5": "vendor_ai: the 'controls for each vendor AI feature (training opt-out, history retention off, risky features disabled)' are asked by no question; question 4 names the row but asks only 'which classes of data may be sent to which AI model'",
+        "6": "question 4 'controls on which classes of data may be sent to which AI model' is shared by input and vendor_ai but fits only input: a client with only vendor AI features would answer about data classes, not about the settings of each feature such as training opt-out or disabled features"
       },
       "agrees": true
     },
@@ -523,7 +510,7 @@
         ]
       },
       "failed": {
-        "8": "question 10 'How are the servers in your data centres scanned for known vulnerabilities': nothing in it is about AI or the servers that run AI models; it is general vulnerability scanning, which the CSF sheet asks, so a client answers for all its servers and nobody is asked about the hosting of its AI models"
+        "8": "question 10 'How are the servers in your data centres scanned for known vulnerabilities': nothing in it is about AI. It is general vulnerability scanning, which the CSF sheet asks; a client would answer for all its servers, not for the hosts and exposed endpoints that run its AI models"
       },
       "agrees": true
     },
@@ -560,8 +547,10 @@
         "verdict": "pass",
         "checks": []
       },
-      "failed": {},
-      "agrees": true
+      "failed": {
+        "5": "internal_process, customer_facing and output: 'communicated to the staff and other people affected', 'communicated to the affected customers' and 'communicated to those affected' are asked by no question. Question 1 stops at 'recorded and tracked to resolution', so a client that never tells customers or staff about a wrong answer or decision shows no gap, though telling them is the first thing the outcome asks."
+      },
+      "agrees": false
     },
     {
       "id": "cad09c4c3f4",
@@ -577,27 +566,11 @@
         ]
       },
       "failed": {
-        "4": "question 5 'how do you test that a data store connected to the AI only returns content the user may see': the why asks that the benefit of connecting each store is documented so the exposure can be weighed against it; this asks an access-rights test instead, a MEASURE practice that neither the why nor the outcome asks",
-        "5": "source_data: the main practice, 'the benefit of connecting each store to the AI is documented', is asked by no question; question 5 names the row but asks to 'test that a data store ... only returns content the user may see', so nobody is asked what benefit justifies connecting a store",
-        "6": "question 5 'test that a data store connected to the AI only returns content the user may see' repeats MEASURE 2.7 'how is it tested whether a user can retrieve content beyond their own access rights through the AI': a client would give the same answer twice"
+        "4": "question 5 'how do you test that a data store connected to the AI only returns content the user may see': an access test (MEASURE), but the source_data why asks that 'the benefit of connecting each store to the AI is documented'; the wrong practice is asked",
+        "5": "source_data: 'The benefit of connecting each store to the AI is documented' is asked by no question; question 5 asks about access rights instead",
+        "6": "question 5 'only returns content the user may see' repeats MEASURE 2.7 'tested whether a user can retrieve content beyond their own access rights through the AI'; a client would give the same answer twice"
       },
       "agrees": true
-    },
-    {
-      "id": "cad5802c766",
-      "item": "GOVERN 2.2",
-      "source": "accepted",
-      "note": "as accepted",
-      "expected": {
-        "verdict": "pass",
-        "checks": []
-      },
-      "failed": {
-        "2": "question 2 'acknowledge their AI responsibilities and learn of significant changes to AI systems or policies': acknowledging responsibilities and being told of changes are two practices done at different times; a client that announces changes but has no acknowledgement cannot tick it. Question 1 also adds a second ask, 'How does it differ for technical and oversight roles?': a client that gives everyone the same training does the first part and not the second",
-        "5": "question 2 'acknowledge their AI responsibilities and learn of significant changes' asks only smaller points from the suggested actions: the outcome is that personnel and partners 'receive AI risk management training', which question 1 already asks. Leaving question 2 out hides no serious gap",
-        "6": "question 2 'learn of significant changes to AI systems or policies' repeats GOVERN 1.2 'How do people learn of your organisation's rules for managing AI risk, and of changes to them?', and its 'AI responsibilities' part overlaps GOVERN 2.1 'come to know their responsibilities and changes to them': a client would give the same answer twice"
-      },
-      "agrees": false
     },
     {
       "id": "cb6e2a90c7c",
@@ -611,8 +584,8 @@
         ]
       },
       "failed": {
-        "4": "question 7 'How do you prepare the meeting ... for example the papers sent round beforehand': neither the vendor_ai why nor the cited action asks about preparing meetings; the why asks how the decision on the supplier's AI is made. A client that decides well without a meeting would have nothing to tick",
-        "5": "question 7 'How do you prepare the meeting at which the use of a supplier's AI is decided': a second question on the vendor_ai row, whose main practice (deciding whether to use the supplier's AI) question 2 already asks. Meeting preparation is at most a smaller point; leaving it out hides no serious gap, so the row does not need it"
+        "4": "question 7 'How do you prepare the meeting ... the papers sent round beforehand': the wrong thing is asked. The vendor_ai why asks for the decision whether to use the supplier's AI, not how a meeting is prepared; neither the outcome nor action 1 asks it",
+        "5": "question 7 'prepare the meeting at which the use of a supplier's AI is decided' is a second question on vendor_ai, on a smaller point; question 2 already asks the decision, and leaving question 7 out hides no serious gap"
       },
       "agrees": true
     },
@@ -628,7 +601,9 @@
         ]
       },
       "failed": {
-        "7": "question 4 'a model you released to others, how are its recipients told?' depends wholly on giving the model to others, but its producer_flags are empty (given_to_others is missing); a builder that keeps its model in-house would be asked about recipients it does not have"
+        "5": "question 1 asks only how errors are 'recorded and tracked to resolution'; telling those affected is asked by no question for internal_process ('communicated to the staff and other people affected by those decisions'), customer_facing ('communicated to the affected customers') and output ('communicated to those affected'), although it is the first thing the outcome asks. Questions 6 and 8 cover only exposed data",
+        "6": "question 3 'How are incidents involving a supplier's AI handled in your incident response' is the same ask as GOVERN 6.2 'How does your incident response handle a failure or incident in a third-party AI service'; a client would describe the same supplier incident process twice. Ask what only this row holds, such as the supplier's duty to notify and exercising it",
+        "7": "question 4 'a model you released to others' depends wholly on giving the model to others, but the producer detail given_to_others is not set; a builder that keeps its model in house would be asked about recipients it does not have"
       },
       "agrees": true
     },
@@ -644,7 +619,7 @@
         ]
       },
       "failed": {
-        "3": "question 5 'are test results on the accuracy, consistency and bias of the AI's answers used to decide whether it is good enough': a yes/no question; a client answers 'yes' and never says how the results feed the decision"
+        "3": "question 5 'are test results on the accuracy, consistency and bias of the AI's answers used to decide whether it is good enough': 'yes' answers it in full; it does not ask how the results are used to decide"
       },
       "agrees": true
     },
@@ -673,10 +648,9 @@
         ]
       },
       "failed": {
-        "2": "question 7 'how is the AI given access to tools and MCP servers ... How often are these permissions reviewed against actual use?': granting scoped access and later reviewing it against use are two practices done at different times, and the 'how often' is about the second, not the first; a client that scopes credentials but never reviews them can tick only half",
-        "4": "question 3 'take AI tools, extensions or MCP servers that nobody approved off your devices, or block them' does not ask what its row's why asks: 'Access staff can grant to AI tools (OAuth consents, tokens, delegated permissions ...) is controlled, centralised and reviewed for excess'; removing or blocking the software is another practice",
-        "5": "invisible_usage: the main practice, 'Access staff can grant to AI tools (OAuth consents, tokens, delegated permissions running with their privileges) is controlled', is asked by no question; question 3 asks only about removing or blocking tools, so nobody is asked how staff are kept from giving AI tools access to company accounts and data",
-        "6": "question 3 'take AI tools, extensions or MCP servers that nobody approved off your devices, or block them' is the same practice as MANAGE 2.4 'How is AI software that was not approved ... removed or blocked on your devices and systems?'; a client would give the same answer twice"
+        "4": "question 3 'take AI tools, extensions or MCP servers that nobody approved off your devices, or block them': the wrong practice is asked. The invisible_usage why is about controlling and reviewing the access staff grant to AI tools (OAuth consents, tokens, delegated permissions), not removing the tools",
+        "5": "invisible_usage: 'Access staff can grant to AI tools (OAuth consents, tokens, delegated permissions ...) is controlled, centralised and reviewed for excess' is asked by no question",
+        "6": "question 3 'take AI tools, extensions or MCP servers that nobody approved off your devices, or block them' repeats MANAGE 2.4 'How is AI software that was not approved ... removed or blocked on your devices and systems?'; a client would give the same answer twice"
       },
       "agrees": true
     },
@@ -692,9 +666,9 @@
         ]
       },
       "failed": {
-        "3": "question 9 'Do you have a privacy policy that covers the personal data each supplier's AI processes?': a plain 'yes, we have a policy' answers it, so nothing is learned about how the risk is examined",
-        "4": "question 9 'Do you have a privacy policy': the vendor_ai why asks that the privacy risk of each supplier's AI 'is examined'; whether a policy exists is a GOVERN matter, not a MEASURE practice, and the why does not ask it",
-        "5": "vendor_ai: the main practice, 'The privacy risk of each supplier's AI is examined: which personal data it processes, whether that reaches the supplier's model provider, and whether keeping it or training on it is allowed', is asked by no question; question 9 asks only for a policy, so a client that never examined a supplier's AI is not found out"
+        "3": "question 9 'Do you have a privacy policy that covers the personal data each supplier's AI processes?' is answered by 'yes' or 'we have a policy' and shows no practice",
+        "4": "question 9 asks whether a 'privacy policy' exists, a GOVERN matter; the why of vendor_ai asks that the privacy risk of each supplier's AI 'is examined', which is what MEASURE asks",
+        "5": "vendor_ai: 'which personal data it processes, whether that reaches the supplier's model provider, and whether keeping it or training on it is allowed' is examined by no question; question 9 asks only for a policy"
       },
       "agrees": true
     },
@@ -722,8 +696,8 @@
         ]
       },
       "failed": {
-        "5": "builders: the main practice, retiring an AI system safely ('how do you carry it out safely ... checking what depends on it'), is asked only in question 1, which is for users. Question 2 asks only how recipients of a released model are told, question 3 only what is deleted or kept, so a builder is never asked how it retires a model safely",
-        "7": "question 1 'When an AI system is retired or replaced, how do you carry it out safely' is general practice in words that fit both roles, but it is asked of users only and builders have no version of their own; a builder that gives its model to nobody is not asked it at all"
+        "5": "builders: the outcome's main practice, 'decommissioning and phasing out of AI systems safely', is asked by no question; question 2 only asks how recipients are told, question 3 only what is deleted or kept",
+        "7": "question 1 'When an AI system is retired or replaced, how do you carry it out safely' is a general practice in words that fit both, but is asked only of users (consumer); a builder is never asked it"
       },
       "agrees": true
     },
@@ -739,7 +713,7 @@
         ]
       },
       "failed": {
-        "9": "question 9 'kept inside its trust corridor': 'trust corridor' is a made-up term, not an established security term, and is not explained; IT and security staff would have to guess whether it means a network zone, access control or something else, so they cannot tell what the bullet claims"
+        "9": "question 9 'kept inside its trust corridor': a made-up term that carries the whole ask and is explained nowhere; a client would not know what is asked and could read it as a network zone only. Ask how the endpoint is protected against unapproved access and misuse."
       },
       "agrees": true
     },
@@ -756,7 +730,8 @@
         ]
       },
       "failed": {
-        "6": "question 3 'How is it settled which of the risks from your AI get measured before the others?' asks the same as question 1 'How does your organisation choose which AI risks to measure first?' in other words: the same client reads both and gives the same answer twice"
+        "5": "for users and builders: the outcome's 'risks or trustworthiness characteristics that will not – or cannot – be measured are properly documented' is asked by no question; question 3 cites suggested action 12 for it but asks which risks 'get measured before the others'",
+        "6": "question 3 'which of the risks from your AI get measured before the others' repeats question 1 'which AI risks to measure first' in other words; a client would give the same answer twice"
       },
       "agrees": true
     },
@@ -797,8 +772,8 @@
         ]
       },
       "failed": {
-        "2": "question 5 ', and how do you train the people who label that data?': testing the data for poisoning and training the labellers are two practices, done by different people at different times; a client that tests its data but does not train labellers cannot tick it honestly",
-        "4": "question 5 'how do you train the people who label that data': neither the why of test_tuning_data (data tested for poisoning, injected records and tampering), nor the outcome, nor suggested actions 1 and 6 ask about training labellers; it is also not a MEASURE practice"
+        "2": "question 5 'tested for poisoning, injected records or tampering before use, and how do you train the people who label that data': two practices done by different people at different times; a client that tests the data but does not train labellers cannot give one answer",
+        "4": "question 5 'how do you train the people who label that data': neither the why of test_tuning_data nor a cited suggested action asks for training labellers; the why asks only that the data are tested, so this part is asked wrongly"
       },
       "agrees": true
     },
@@ -816,9 +791,9 @@
         ]
       },
       "failed": {
-        "4": "question 2 'How is code reviewed, tested and scanned before it goes live': the why of code_generation asks how incidents from AI-generated code are tracked, responded to and reviewed afterwards; the question asks about checks before release, which is prevention and not incident handling",
-        "5": "code_generation: the main practice, 'Incidents from AI-generated code ... are tracked, responded to ... and reviewed afterwards', is asked by no question (question 2 asks only about checks 'before it goes live'), so nobody is asked how a malicious suggested package or a secret sent in a prompt is handled",
-        "8": "question 2 'How is code reviewed, tested and scanned before it goes live, for example for vulnerabilities and leaked secrets' does not mention AI; it is general secure development, which the CSF sheet asks, so the client would answer for all its code"
+        "4": "question 2 'How is code reviewed, tested and scanned before it goes live': the wrong practice is asked. The code_generation why is about incidents from AI-generated code being tracked, responded to and reviewed afterwards, not checks before release",
+        "5": "code_generation: 'Incidents from AI-generated code, such as a malicious package it suggested or a secret sent in a prompt, are tracked, responded to ... and reviewed afterwards' is asked by no question",
+        "8": "question 2 'How is code reviewed, tested and scanned before it goes live, for example for vulnerabilities and leaked secrets' does not mention AI at all: it is general secure development, which the CSF sheet asks, so a client would answer about all its code"
       },
       "agrees": true
     },
@@ -835,8 +810,8 @@
         ]
       },
       "failed": {
-        "5": "test_tuning_data: the main practice, 'sources of training, tuning and test data ... inventoried with the licence or other right to use each for training', is asked by no question; question 3 names the row but lists only 'base models, libraries and other third-party components', so nobody is asked about the datasets or the right to train on them",
-        "6": "question 3 'base models, libraries and other third-party components used to build or tune your models' is shared with test_tuning_data but does not fit that row: its why is about datasets, public data and reused feedback, a different inventory, and a client would answer for software and models only"
+        "5": "test_tuning_data: 'the sources of training, tuning and test data ... inventoried with the licence or other right to use each' is asked by no question; question 3 names the row but lists only 'base models, libraries and other third-party components'",
+        "6": "question 3 'base models, libraries and other third-party components used to build or tune your models' is shared with test_tuning_data but does not fit that row: it never mentions datasets or reused feedback, so a client would answer about software and models only"
       },
       "agrees": true
     }
@@ -845,13 +820,17 @@
   "size": "full",
   "prompts": [
     {
+      "path": "prompts/question_writing_rules.md",
+      "sha": "20fd9e6003959891"
+    },
+    {
       "path": "prompts/ai_rmf_questions_rules.md",
-      "sha": "21f007f8f0657467"
+      "sha": "f1162fbb48cc8600"
     },
     {
       "path": "prompts/ai_rmf_questions_evaluator.md",
-      "sha": "40c44cf4ae55c9c6"
+      "sha": "c952a5387e6d3943"
     }
   ],
-  "cases_sha": "aafcc2ad73a60299"
+  "cases_sha": "d01b7a2e83c61633"
 }

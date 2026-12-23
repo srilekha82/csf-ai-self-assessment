@@ -462,8 +462,9 @@ def fill_csf(inputs: ScoringInputs) -> tuple[Profile, dict, Tally]:
         for sid in row["subcategories"]:
             data["csf"][sid] = report_values(inputs, out, todo, "", "\n".join(target_refs))
             for threat, lvl in external.get(sid, []):
-                data["external"].append({"subcategory": sid, "threat": threat, "level": lvl,
-                                         "priority": o["priority"], "target": o["target"]})
+                why = (row.get("ai_matters_more") or {}).get(sid)
+                data["external"].append({"subcategory": sid, "threat": threat, "level": lvl, "priority": o["priority"],
+                                         "target": o["target"], **({"matters_more": why} if why else {})})
         values = {}
         if not scored["na"]:
             listed = [c for c in controls if c in inputs.soa]

@@ -38,13 +38,13 @@
     "RS.AN": {"impacts": ["data", "assets"], "directness": "with_another", "reach": "inside", "decided_by": "human",
       "line": "If incidents are not investigated, you may never find what steered the attack, such as a phishing message or hidden instructions an AI agent read, so it happens again."},
     "RS.CO": {"impacts": ["data", "operations", "people"], "directness": "by_itself", "harm": "continues", "reach": "outside", "decided_by": "human",
-      "line": "If incidents are not reported to the people and authorities who must be told, {people} cannot protect themselves, for example from fraud using their leaked data."},
+      "line": "If incidents are not reported to the people and authorities who must be told, {people} cannot protect themselves, for example from AI-made fraud using their leaked data."},
     "RS.MI": {"impacts": ["data", "operations", "assets"], "directness": "by_itself", "harm": "continues", "reach": "outside", "decided_by": "human",
       "line": "If an incident is not contained quickly, automated attacks spread the harm to {data} and {operations} faster."},
     "RC.RP": {"impacts": ["data", "operations", "assets"], "directness": "by_itself", "harm": "continues", "reach": "outside", "decided_by": "human",
-      "line": "If recovery is not carried out to a plan, {operations} can stay down longer and data may not come back, for example after ransomware."},
+      "line": "If recovery is not carried out to a plan, {operations} can stay down longer and data may not come back, for example after a fast, AI-driven ransomware attack."},
     "RC.CO": {"impacts": ["operations", "people"], "directness": "with_another", "reach": "outside", "decided_by": "human",
-      "line": "If people are not kept informed during recovery, {people} and partners cannot plan around the outage, and fake updates can fill the gap."}
+      "line": "If people are not kept informed during recovery, {people} and partners cannot plan around the outage, and AI-made fake updates can fill the gap."}
   },
   "exceptions": {
     "ID.IM-04": {"directness": "with_another",

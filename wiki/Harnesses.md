@@ -171,9 +171,9 @@ One item is one AI RMF row as the client sees it: a subcategory, with the subcat
 line, the bullets (each naming the bank questions it stands for), the bank questions left out and why, and the themes.
 The evaluator sees each row as four kinds of client see it (uses AI, builds AI, both, no AI), from the real picker
 (`pick_questions.ai_rows`), and judges nine checks of meaning (`data/harnesses/questionnaire_rows.json`; the prompt
-lists the same numbers, a data check keeps them equal). Both agents read the rules file,
-`prompts/questionnaire_rows_rules.md`: rules R1–R12, the must-fix list
-and worked examples, as they stand now. The person's review decisions are not copied into it as examples: they stay in the
+lists the same numbers, a data check keeps them equal). Both agents read the shared rules
+(`prompts/question_writing_rules.md`, S1–S4) and `prompts/questionnaire_rows_rules.md` (R1–R10). The person's review
+decisions are not copied into them as examples: they stay in the
 eval set, so the evaluator is not scored on what it was shown. The
 script's checks (`rows_harness.row_problems`, `build_word_problems`, `text_problems`: each bank question used once,
 words about building AI where a user reads them, ids or role tags in client text, a bullet over 25 words or cut
@@ -181,9 +181,9 @@ short, the same bullet twice) are the ones the data checks run on the committed 
 it or where it is recorded is a hint.
 
 **The shorter questionnaire.** Most clients see a row without its bullets: a Low or Medium outcome is a short row or a
-quick line, showing only the core question. So the core question must stand on its own (rules file R2, evaluator
+quick line, showing only the core question. So the core question must stand on its own (rule R1, evaluator
 check 3, and a planted case). The client ticks the numbers of the bullets they do, so each bullet asks one thing
-(R12, check 6) and has at most 25 words (the script). The harness never changes how many lines a client gets or their kinds: it cannot change
+(S2, check 6) and has at most 25 words (the script). The harness never changes how many lines a client gets or their kinds: it cannot change
 which subcategories are joined, and `tests/check_picks.py` (run after every store) pins each typical client's rows,
 row kinds and required items.
 
@@ -241,7 +241,7 @@ secure development life cycle (CSF PR.PS-06).
 ## The AI RMF questions harness
 One item is one AI RMF subcategory, in the one bank it belongs to (foundation or areas; 72 items), with all its questions
 ([AI RMF model](AI-RMF-model.md), The question banks). A draft that passes is stored; what still fails waits for you. Both agents
-read `prompts/ai_rmf_questions_rules.md` (A1–A16).
+read the shared rules (`prompts/question_writing_rules.md`, S1–S4) and `prompts/ai_rmf_questions_rules.md` (A1–A11).
 
 - **Both agents** get NIST's outcome and suggested actions and, in the areas bank, the mapping rows to ask. Only the drafter
   sees the stored questions. Each gets the nearest questions of other subcategories (`asked_elsewhere`), picked by a script

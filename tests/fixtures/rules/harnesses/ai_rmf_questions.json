@@ -3,7 +3,10 @@
   "module": "questions_harness",
   "item": "an AI RMF subcategory: all its questions in the foundation or the areas bank",
   "prompts": {
-    "rules": "prompts/ai_rmf_questions_rules.md",
+    "rules": [
+      "prompts/question_writing_rules.md",
+      "prompts/ai_rmf_questions_rules.md"
+    ],
     "drafter": "prompts/ai_rmf_questions_drafter.md",
     "evaluator": "prompts/ai_rmf_questions_evaluator.md"
   },
@@ -681,7 +684,7 @@
       ]
     }
   },
-  "second_question": "{row} has {n} questions for {role}: {questions}. Is each needed (A16)?",
+  "second_question": "{row} has {n} questions for {role}: {questions}. Is each needed (A4)?",
   "tuning_items": [
     "GOVERN 1.2",
     "GOVERN 1.4",
