@@ -2,8 +2,8 @@
 
 **Draft, waiting for the person's approval. No agent uses it yet.**
 
-These are the rules special to the External AI questions. Read them with the shared rules (S1 to S5,
-`question_writing_rules.md`), which come with this file.
+Only the rules special to the External AI questions are here. The shared rules (S1 to S5, `question_writing_rules.md`) come
+with this file and are not repeated.
 
 **External AI** is unknown AI outside the organisation that comes in after its information: directly (scrapers, other
 people's agents and MCP clients) or through its people (AI-made phishing, deepfakes). Every organisation is asked every
@@ -38,11 +38,12 @@ nothing, and must still be able to answer.
 - A question that reads the same with the threat taken out is general security. The CSF sheet asks that.
 - Not External AI: a supplier's AI, and the organisation's own AI (both are in the AI RMF sheet); an agent acting with a real
   customer's own access (the CSF sheet).
-- Not a repeat (S3): the risk accepted (GV.RM-02), the threat identified (ID.RA-03) and the risk rated (ID.RA-04).
+- Not a repeat: the risk accepted (GV.RM-02), the threat identified (ID.RA-03) and the risk rated (ID.RA-04).
 
 **E4. Few questions.** Every organisation gets all of them, so each one costs every client.
 - **One question per subcategory.** A second one only when the threat holds another practice that matters just as much,
   and leaving it out would hide a serious gap. Never three *(script)*.
+- A main practice nobody asks breaks this rule. A smaller point nobody asks does not.
 - Never write a question for a smaller point, to cover every word of a threat, or to fill a number.
 - A stored question that a person wrote or decided stays, unless it breaks another rule: fix its wording, do not drop
   it to be short.
@@ -56,21 +57,6 @@ nothing, and must still be able to answer.
 - A phrase that needs it ("the content that steered it") is explained where it is used.
 - Start with the ask, not with background on the threat. No vendor names.
 - The readers are IT, security, legal and business staff.
-
-## Must fix (S5)
-
-1. **Who or where:** it asks who does it or where it is recorded, alone or added to another ask (S1).
-2. **Two asks** in one question (S2).
-3. **Checkbox:** "yes" or "we have a policy" answers it (E1).
-4. **Wrong practice:** it misses what the threat adds to the outcome, does not show which CSF practice it is about, asks
-   something neither supports, or asks what was changed instead of what is done (E1, E2).
-5. **The wrong number of questions:** a main practice is not asked, a question asks only a smaller point, or a second
-   question is not the exception (E4). A smaller point that nobody asks is never a finding.
-6. **Asked twice,** here or in another sheet, CSET's question on the outcome included (S3, E2, E3).
-7. **Wrong reader:** an organisation with no AI cannot answer it, or it is about the organisation's own or a supplier's AI
-   (E3, E5).
-8. **Not about AI outside:** it reads the same with the threat taken out (E3).
-9. **Not understandable:** a word points to nothing, or a term is made up or unexplained (S4, E6).
 
 ## Worked examples
 

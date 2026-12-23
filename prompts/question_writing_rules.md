@@ -14,6 +14,7 @@ things, or the wrong thing, is one nobody can tick correctly.
 columns. *(script: a sentence that starts with "Who ..." or asks "Where is ... recorded"; other likely wording is a hint)*
 - Not allowed: who owns, decides, approves, reviews or updates something; where it is kept, written down or published.
 - "How often" may stay. "Recorded" is fine when recording is the practice.
+- **Who is told, and who may see or use something, are practices,** not ownership: "how are the people affected told?"
 - **When a "who" hides a practice, keep the practice,** if the line's source asks for it: "who reviews these records for
   misuse?" becomes "recorded, and reviewed for misuse".
 
@@ -29,7 +30,7 @@ columns. *(script: a sentence that starts with "Who ..." or asks "Where is ... r
 **S4. Plain words.** No CSF or AI RMF ids *(script)*. Every "it" or "their" points to something the reader can see.
 Established terms are fine (API, MCP server, prompt injection). A made-up term, or a word from inside one team, is not.
 
-**S5. Must fix, or minor (for the evaluator).** A **must-fix** finding is on the must-fix list of the harness's own file, and
-fails the item. It names the line, quotes the words, and says what a client would misread, or what would be asked wrongly
-or not at all. If you cannot say that, it is not a must-fix. A **minor** finding is everything else that could read better
-while the client still answers correctly. It is a note and never fails the item.
+**S5. Must fix, or minor (for the evaluator).** Each rule, here and in the harness's own file, is one check. Breaking a rule
+is a **must-fix** finding, and fails the item, when a client would misread the line, or something would be asked wrongly or
+not at all. Name the line, quote the words and say which. If you cannot, it is not a must-fix. A **minor** finding is
+everything else that could read better while the client still answers correctly. It is a note and never fails the item.
