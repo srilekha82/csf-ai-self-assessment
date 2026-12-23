@@ -25,6 +25,9 @@ judged under older checks; only their reasons change.
     --drafter-model <drafter model id> --evaluator-model <evaluator model id>
 ```
 
+Before the first agent runs, tell the user how many agents it takes (`next` lists the parts) and the likely tokens
+(70,000 to 105,000 each), and wait for their yes, unless they already agreed to that cost.
+
 ## 2 — Loop
 Run `.venv/bin/python ./scripts/harness.py next <h> --tag <t>` and act on the JSON it prints:
 - `"step": "agents"`: for each of its `tasks`, start a fresh subagent (subagent_type general-purpose), all of them in

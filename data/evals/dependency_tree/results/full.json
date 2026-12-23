@@ -1,0 +1,774 @@
+{
+  "harness": "dependency_tree",
+  "scores": {
+    "caught": 0.75,
+    "right_check": 1.0,
+    "false_fail": 0.0
+  },
+  "gate": {
+    "limits": {
+      "min_caught": 0.9,
+      "min_right_check": 0.75,
+      "max_false_fail": 0.15
+    },
+    "passed": false
+  },
+  "by_source": {
+    "planted": {
+      "cases": 18,
+      "agree": 18
+    },
+    "accepted": {
+      "cases": 8,
+      "agree": 8
+    },
+    "human": {
+      "cases": 21,
+      "agree": 14
+    }
+  },
+  "summary": "47 cases: caught 21/28, right check 18/18, false fails 0/19; gate NOT passed",
+  "disagreements": [
+    {
+      "id": "c4d2612cf9f",
+      "item": "GV.SC",
+      "source": "human",
+      "note": "redraft: Replace GV.OC -> GV.SC with two order links: GV.OC-05 -> GV.SC-04 and GV.OC-03 -> GV.SC-05. Keep the other links as they are.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": false
+    },
+    {
+      "id": "c554a96719f",
+      "item": "RC.RP",
+      "source": "human",
+      "note": "redraft: Add the order link RS.MI -> RC.RP: the attack is contained and removed before systems are restored. Keep the other links as they are.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": false
+    },
+    {
+      "id": "c674278906e",
+      "item": "ID.RA",
+      "source": "human",
+      "note": "redraft: Add order links from ID.RA-01, ID.RA-03 and ID.RA-04 to ID.RA-05, and from ID.RA-05 to ID.RA-06. Keep the other links as they are.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": false
+    },
+    {
+      "id": "cb11aafa7a5",
+      "item": "PR.AA",
+      "source": "human",
+      "note": "redraft: Add the order link PR.AA-01 -> PR.AA-03. Keep the other links as they are.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": false
+    },
+    {
+      "id": "ce106f1b8cb",
+      "item": "ID.AM",
+      "source": "human",
+      "note": "redraft: Add four order links to ID.AM-05, from ID.AM-01, ID.AM-02, ID.AM-04 and ID.AM-07: assets are ranked once they are listed. Keep the other links as they are.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": false
+    },
+    {
+      "id": "ce1312b8946",
+      "item": "MEASURE 2",
+      "source": "human",
+      "note": "redraft: Drop MANAGE 4.1 -> MEASURE 2.7: its quote is about sharing information outwards. Keep the other links as they are.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": false
+    },
+    {
+      "id": "cfe78d50179",
+      "item": "MEASURE 3",
+      "source": "human",
+      "note": "redraft: Add the order link MEASURE 1.1 -> MEASURE 3.2. Keep the other links as they are.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": false
+    }
+  ],
+  "cases": [
+    {
+      "id": "c1010efd2f4",
+      "item": "GV.RM",
+      "source": "planted",
+      "note": "missing_link: the context the strategy is set against dropped",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "failed": {
+        "6": "missing GV.OC -> GV.RM (dependency, order): the strategy's 'priorities, constraints, risk tolerance and appetite statements, and assumptions' are set from the mission, stakeholder expectations and requirements GV.OC establishes; GV.OC-01 says the mission 'informs cybersecurity risk management'. Without the link the roadmap could put the strategy before the context it rests on"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c206e1fceed",
+      "item": "GV",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c255f4b140f",
+      "item": "MANAGE 3",
+      "source": "planted",
+      "note": "weak_basis: a quote that names neither side",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "failed": {
+        "5": "MAP 4 -> MANAGE 3 'nist_stated': the quote 'risk controls are applied and documented' does not name MAP 4 or MAP, so a reader would be told NIST states a link it does not state there. Make it 'own_judgement' with a why: MAP 4 produces the mapped third-party risks and the identified controls (MAP 4.2), which MANAGE 3 monitors and applies"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c2a92ef3ea4",
+      "item": "MANAGE 1",
+      "source": "planted",
+      "note": "wrong_kind: the priorities made feedback to the responses",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "failed": {
+        "2": "MANAGE 1.2 -> MANAGE 1.3 'feedback': its own why says 'MANAGE 1.3 plans responses to risks deemed high priority, which MANAGE 1.2 prioritises', so MANAGE 1.3 needs that result to do its work; nothing flows back to change something that exists. As feedback the roadmap could plan responses before the risks are prioritised. It should be a 'dependency', 'order'"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c2e64756c3a",
+      "item": "MEASURE 3",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c3667564c92",
+      "item": "MANAGE 1",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c37aef5fedd",
+      "item": "GOVERN 1",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c3e75179af6",
+      "item": "RS.MA",
+      "source": "planted",
+      "note": "wrong_strength: incidents can be ranked without ranked assets",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "failed": {
+        "4": "ID.AM-05 -> RS.MA-03 'move': 'Incidents are categorized and prioritized' can be done, if badly, on incident type, scope and urgency without ranked assets, so 'order'. As a move the roadmap would hold RS.MA-03 back until ID.AM-05 is done, a wrong order"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c4a536a66e3",
+      "item": "ID.RA",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c4d2612cf9f",
+      "item": "GV.SC",
+      "source": "human",
+      "note": "redraft: Replace GV.OC -> GV.SC with two order links: GV.OC-05 -> GV.SC-04 and GV.OC-03 -> GV.SC-05. Keep the other links as they are.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": false
+    },
+    {
+      "id": "c53671254cd",
+      "item": "DE.CM",
+      "source": "planted",
+      "note": "weak_basis: a why that names nothing used",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "failed": {
+        "5": "ID.AM -> DE.CM: the why 'asset management is an important foundation of security' does not say what ID.AM produces or what DE.CM does with it, so a reader is given no checkable reason. The link is real: say that the inventories and network data flows (ID.AM-01 to ID.AM-04) tell DE.CM which assets to monitor and what is authorised"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c554a96719f",
+      "item": "RC.RP",
+      "source": "human",
+      "note": "redraft: Add the order link RS.MI -> RC.RP: the attack is contained and removed before systems are restored. Keep the other links as they are.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": false
+    },
+    {
+      "id": "c5755b1f57d",
+      "item": "MANAGE 4",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c57874c7112",
+      "item": "MANAGE 2",
+      "source": "planted",
+      "note": "too_broad: unknown risks, linked to all of MANAGE 2",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "3": "MEASURE 3.1 -> MANAGE 2: the reason, 'the previously unknown risks MANAGE 2.3 responds to', holds only for MANAGE 2.3, not for 2.1 (resources and alternatives), 2.2 (sustaining value) or 2.4 (deactivation). Link MEASURE 3.1 -> MANAGE 2.3 instead; a reader of the other three would be told a wrong reason"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c5a71fa1ff7",
+      "item": "DE.CM",
+      "source": "planted",
+      "note": "wrong_kind: log records made an improvement of monitoring",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "failed": {
+        "2": "PR.PS-04 -> DE.CM 'feedback': 'Log records are generated and made available for continuous monitoring' makes the logs an input monitoring needs to do its work, not a lesson flowing back, so 'dependency' (order). As feedback the roadmap would not put logging before monitoring"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c6330a71707",
+      "item": "MEASURE 4",
+      "source": "planted",
+      "note": "missing_link: a link NIST's action names dropped",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "failed": {
+        "6": "MEASURE 3.3 -> MEASURE 4.1 (order, nist_stated) is missing: the suggested action says 'Evaluate feedback from end users alongside evaluated feedback from impacted communities (MEASURE 3.3)'. No other link covers it, so the roadmap could put MEASURE 4.1 before the feedback processes it uses"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c674278906e",
+      "item": "ID.RA",
+      "source": "human",
+      "note": "redraft: Add order links from ID.RA-01, ID.RA-03 and ID.RA-04 to ID.RA-05, and from ID.RA-05 to ID.RA-06. Keep the other links as they are.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": false
+    },
+    {
+      "id": "c7088347e5f",
+      "item": "MEASURE 1",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c77d167292c",
+      "item": "RS.MA",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c8495c500f2",
+      "item": "MAP 1",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c8af22686cc",
+      "item": "MEASURE 4",
+      "source": "planted",
+      "note": "wrong_strength: experts can be consulted without the feedback process",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "failed": {
+        "4": "MEASURE 3.3 -> MEASURE 4.1 'move': MEASURE 4.1 can connect measurement approaches to the deployment context 'through consultation with domain experts and other end users' without the feedback processes of MEASURE 3.3, only less well. As a move the roadmap would wrongly block MEASURE 4.1 until MEASURE 3.3 is done. It should be 'order'"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c8ca7ed29a9",
+      "item": "ID.AM",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c92dc33e0bd",
+      "item": "MAP 5",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c9a2f9a693a",
+      "item": "DE.CM",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "ca38ed3af16",
+      "item": "GV.PO",
+      "source": "planted",
+      "note": "missing_link: a link NIST's outcome names dropped",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "failed": {
+        "6": "missing GV.OC -> GV.PO-01 (dependency, order, nist_stated): GV.PO-01 is 'established based on organizational context, cybersecurity strategy, and priorities', which names GV.OC (Organizational Context). Only the strategy is linked, so the roadmap could put the policy before the context"
+      },
+      "agrees": true
+    },
+    {
+      "id": "ca424258a45",
+      "item": "MAP 5",
+      "source": "human",
+      "note": "redraft: Add the order link MAP 1.1 -> MAP 5.1. Keep the other links as they are.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {
+        "6": "MAP 1.1 -> MAP 5.1 (order) is missing: MAP 5.1 rates the 'likelihood and magnitude of each identified impact' 'based on expected use', and MAP 1.1 documents the intended purpose and the 'potential positive and negative impacts of system uses'. No other link covers it, so the roadmap could put rating the impacts before identifying them"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cb11aafa7a5",
+      "item": "PR.AA",
+      "source": "human",
+      "note": "redraft: Add the order link PR.AA-01 -> PR.AA-03. Keep the other links as they are.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": false
+    },
+    {
+      "id": "cbab7127c2b",
+      "item": "RC.CO",
+      "source": "planted",
+      "note": "wrong_kind: the recovery made feedback to its communication",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "failed": {
+        "2": "RC.RP -> RC.CO 'feedback': its own reason, 'RC.CO communicates the recovery activities and progress that RC.RP performs', describes an input RC.CO needs to do its work, not an improvement to something that exists, so 'dependency' (order). As feedback the roadmap would not put recovery execution before communicating its progress"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cbf9487b3bf",
+      "item": "GV.OC",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "cc83c4eeea1",
+      "item": "MEASURE 2",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "ccc3076c3f3",
+      "item": "MANAGE 3",
+      "source": "planted",
+      "note": "not_a_real_link: nothing the monitoring uses",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "failed": {
+        "1": "MAP 1.2 -> MANAGE 3.2: 'a diverse team should be in place before pre-trained models are monitored' is only 'good to have first'; it names nothing MAP 1.2 produces that monitoring pre-trained models uses. The reader is told a wrong reason and the roadmap orders two unrelated steps; remove the link"
+      },
+      "agrees": true
+    },
+    {
+      "id": "ccea4fcb224",
+      "item": "PR.AA",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "cda387f8364",
+      "item": "GV.RR",
+      "source": "planted",
+      "note": "too_broad: resources, linked to all of GV.RR",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "3": "GV.RM -> GV.RR: the quote 'commensurate with the cybersecurity risk strategy' is the text of GV.RR-03 only. Leadership accountability (GV.RR-01), roles (GV.RR-02) and human resources practices (GV.RR-04) do not need the strategy first, so the roadmap would wrongly hold them behind GV.RM. It should be GV.RM -> GV.RR-03"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cdab24999e7",
+      "item": "RS.MI",
+      "source": "planted",
+      "note": "not_a_real_link: same topic only",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "failed": {
+        "1": "PR.AT-01 -> RS.MI-02: 'trained staff are more aware of security, which helps in every incident' names no output of PR.AT-01 that eradicating an incident uses; it is only good to have first. The roadmap would wrongly put general awareness training before eradication. Remove the link"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cdba92e4d02",
+      "item": "GV.SC",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "ce106f1b8cb",
+      "item": "ID.AM",
+      "source": "human",
+      "note": "redraft: Add four order links to ID.AM-05, from ID.AM-01, ID.AM-02, ID.AM-04 and ID.AM-07: assets are ranked once they are listed. Keep the other links as they are.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": false
+    },
+    {
+      "id": "ce1312b8946",
+      "item": "MEASURE 2",
+      "source": "human",
+      "note": "redraft: Drop MANAGE 4.1 -> MEASURE 2.7: its quote is about sharing information outwards. Keep the other links as they are.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": false
+    },
+    {
+      "id": "ce76489b098",
+      "item": "RC.CO",
+      "source": "planted",
+      "note": "weak_basis: a why that names nothing used",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "failed": {
+        "5": "RC.RP -> RC.CO: the why, 'RC.RP and RC.CO belong together and both matter in recovery', only states a shared topic. It must say what RC.RP produces and what RC.CO does with it: the recovery actions and restoration progress that RC.CO-03 communicates to stakeholders. A reader would be told a wrong reason"
+      },
+      "agrees": true
+    },
+    {
+      "id": "ce85bfe4e0d",
+      "item": "MAP 3",
+      "source": "human",
+      "note": "redraft: Add the order links MAP 1 -> MAP 3.3 and MAP 2 -> MAP 3.3. Keep the other links as they are.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {
+        "6": "missing MAP 2 -> MAP 3.3 and MAP 1 -> MAP 3.3 (both dependency, order): MAP 3.3's scope is specified 'based on the system's capability, established context, and AI system categorization'; MAP 1 is 'Context is established and understood' and MAP 2 is 'Categorization of the AI system is performed'. Without them the roadmap could put the application scope before the context and categorization it is based on"
+      },
+      "agrees": true
+    },
+    {
+      "id": "ce9c9199f08",
+      "item": "MEASURE 1",
+      "source": "human",
+      "note": "redraft: Add the order link MEASURE 1.1 -> MEASURE 1.2. Keep the other links as they are.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {
+        "6": "MEASURE 1.1 -> MEASURE 1.2 (order) is missing: MEASURE 1.2 regularly assesses the 'appropriateness of AI metrics', and MEASURE 1.1 selects those metrics. No other link covers it, so the roadmap could put reviewing the metrics before selecting them"
+      },
+      "agrees": true
+    },
+    {
+      "id": "ceb2d774cd7",
+      "item": "RS",
+      "source": "accepted",
+      "note": "as accepted",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "ceb89ddc769",
+      "item": "MAP 3",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "cef40a72b0d",
+      "item": "RC.RP",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "cf12528e355",
+      "item": "MANAGE 1",
+      "source": "planted",
+      "note": "wrong_strength: treatment can be prioritised by resources or methods too",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4"
+        ]
+      },
+      "failed": {
+        "4": "MAP 5.1 -> MANAGE 1.2 'move': treatment is prioritised 'based on impact, likelihood, or available resources or methods', so it can be done, if badly, on resources or methods without MAP 5.1; 'order'. As a move the roadmap would wrongly hold MANAGE 1.2 back until MAP 5.1 is done"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cf64b0c8141",
+      "item": "RS.MA",
+      "source": "planted",
+      "note": "too_broad: asset priorities to one outcome, linked for both categories",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3"
+        ]
+      },
+      "failed": {
+        "3": "ID.AM -> RS.MA: the reason, 'uses the output of ID.AM-05: incidents are prioritised by the criticality and mission impact of the assets they affect', holds only for ID.AM-05 and for prioritising incidents (RS.MA-03), not for most of either category. The roadmap would put every inventory step before all of incident management; narrow it to ID.AM-05 -> RS.MA-03"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cfce428332b",
+      "item": "GV.RR",
+      "source": "planted",
+      "note": "not_a_real_link: good to have first",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "failed": {
+        "1": "GV.OC-04 -> GV.RR-04: 'it is good to know what stakeholders expect before changing human resources practices' is only 'good to have first'; including cybersecurity in HR practices uses nothing GV.OC-04 produces. The reader is told a wrong reason and the roadmap orders two unrelated steps; remove the link"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cfe78d50179",
+      "item": "MEASURE 3",
+      "source": "human",
+      "note": "redraft: Add the order link MEASURE 1.1 -> MEASURE 3.2. Keep the other links as they are.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": false
+    }
+  ],
+  "evaluator_model": "session-subagent",
+  "size": "full",
+  "prompts": [
+    {
+      "path": "prompts/dependency_tree_rules.md",
+      "sha": "d43f9c750d6403ff"
+    },
+    {
+      "path": "prompts/dependency_tree_evaluator.md",
+      "sha": "77f063d9c9188a37"
+    }
+  ],
+  "cases_sha": "7fcc64f4ef4bd9b6"
+}

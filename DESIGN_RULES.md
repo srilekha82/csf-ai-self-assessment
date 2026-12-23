@@ -125,6 +125,8 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    tuned on the quick eval; the full eval runs once, when it is done, in as few parts as fit (`--batch-size`), since
    each agent first reads the prompt and rules. The evaluator never sees the stored item (no comparing to find a
    planted mistake). After a rules change, `--recheck` updates the reasons waiting for review.
+   **Say the cost first:** before any maintenance run with agents, the person is told how many agents it takes and the
+   likely tokens, and agrees (wiki: Harnesses, What a run costs).
 8. **One session per harness.** Build or move a harness in a fresh session that starts from the repo (its rules
    file, wiki: Harnesses, `TODO.md`), not from a long earlier one: each turn rereads the session's context.
 

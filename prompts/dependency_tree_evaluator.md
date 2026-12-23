@@ -16,7 +16,7 @@ You have not seen how they were written. Your input is that file, the file the s
 4. **Strength** (D5): only `move` or `order`. Could the dependant be done at all, even badly, without the prerequisite?
 5. **Basis** (D6)
 6. **None missing** (D7): `named_in_text` first, then what this item plainly uses. Not missing when `other_links` has it, or a link
-   to a broader side covers it. A link that would only be useful is not missing
+   to a broader side covers it. A link that would only be useful is not missing. Name every missing link at once
 
 For an item with no links, checks 1 to 5 are `n/a`.
 
