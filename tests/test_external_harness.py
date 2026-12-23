@@ -35,7 +35,7 @@ class ExternalHarness(unittest.TestCase):
                                            encoding="utf-8")
         person = {"threat": THREAT, "impact": ["people"], "matters_more": "A voice can be faked."}
         X.write_bank({"bank": "external", "source_sha": "kept", "subcategories": {
-            "PR.AA-02": {**person, "status": "pass", "decided_by": "human", "turns": 1, **value(PROOF)},
+            "PR.AA-02": {**person, "status": "pass", "decided_by": "human", **value(PROOF)},
             "PR.AT-01": {**person, "status": "pass"},
             "RS.MA-01": {**person, "status": "needs_human_review", "review_reasons": {"0": "check it"}}}})
 
@@ -92,8 +92,7 @@ class ExternalHarness(unittest.TestCase):
         self.assertEqual(E.current("PR.AA-02"), (value(TRAIN), "agent"))
         for k in ("threat", "impact", "matters_more"):
             self.assertEqual(after["subcategories"]["PR.AA-02"][k], before["subcategories"]["PR.AA-02"][k])
-        self.assertNotIn("turns", after["subcategories"]["PR.AA-02"])
-        self.assertTrue(after["subcategories"]["PR.AA-02"]["recorded_on"] and after["built_on"])
+        self.assertTrue(after["built_on"])
         self.assertEqual(after["subcategories"]["PR.AT-01"], before["subcategories"]["PR.AT-01"])
         self.assertEqual(after["source_sha"], "kept")
 

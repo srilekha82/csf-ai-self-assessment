@@ -1272,7 +1272,6 @@
       "agrees": true
     }
   ],
-  "run_at": "2026-12-22T17:41:52.084129+00:00",
   "evaluator_model": "session-subagent",
   "size": "full",
   "prompts": [
@@ -1285,5 +1284,5 @@
       "sha": "3cc448a45125de2e"
     }
   ],
-  "cases_sha": "3f3f3fff7ec982eb"
+  "cases_sha": "351ea81d1a48d46d"
 }

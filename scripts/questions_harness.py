@@ -24,7 +24,6 @@ import math
 import re
 import sys
 from collections import Counter
-from datetime import date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -262,7 +261,7 @@ def show(value: dict | None) -> str:
 
 def store(entries: dict) -> Path:
     """Write items into their banks: {item: {"value": ..., "decided_by": agent|human}}. An area entry records the mapping
-    rows it was written for. `recorded_on` marks what came through the harness (tests/check_data.py checks its words)."""
+    rows it was written for."""
     inp, where = load_inputs(), _where()
     ctx, path = Q.question_context(inp), None
     for bank in dict.fromkeys(where[i] for i in entries):
@@ -270,7 +269,7 @@ def store(entries: dict) -> Path:
         for i, e in entries.items():
             if where[i] == bank:
                 doc["subcategories"][i] = {
-                    "status": "pass", "decided_by": e["decided_by"], "recorded_on": date.today().isoformat(),
+                    "status": "pass", "decided_by": e["decided_by"],
                     **(Q.rows_record(ctx, i) if bank == "areas" else {}),
                     "questions": [Q.without_empty_needs(q) for q in e["value"]["questions"]]}
         path = Q.save_bank(bank, doc, inp)

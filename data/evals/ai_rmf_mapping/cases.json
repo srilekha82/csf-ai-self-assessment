@@ -1,7 +1,6 @@
 {
   "description": "The eval set of the ai_rmf_mapping harness (harness.py eval-build): cases the evaluator is asked to judge, each with the verdict expected. source accepted: an item as accepted, expected to pass; planted: an accepted item with one mistake put in, expected to fail on the named checks; human: a person's decision in the review sheet (pass: expected to pass; redraft or keep_old: expected to fail). Generic content only, never client data.",
   "harness": "ai_rmf_mapping",
-  "built_on": "2026-12-22",
   "cases": [
     {
       "item": "input MAP",

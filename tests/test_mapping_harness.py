@@ -30,7 +30,7 @@ class MappingHarness(unittest.TestCase):
         self.saved = M.AI_MAPPING
         M.AI_MAPPING = self.tmp / "mapping.json"
         inp = M_inputs()
-        doc = {"areas": {a: {"recorded_on": "2026-12-01", "inputs": M.mapping_input_hashes(inp, a),
+        doc = {"areas": {a: {"inputs": M.mapping_input_hashes(inp, a),
                              "rows": [row(s) for s in ids], "no_question": []} for a, ids in AREAS.items()}}
         doc["areas"]["agent"]["rows"][1]["also_covers"] = ["MAP 3.2"]
         doc["areas"]["agent"]["removed_by_human"] = ["MAP 3.2", "MEASURE 2.9"]

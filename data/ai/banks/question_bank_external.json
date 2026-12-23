@@ -10,7 +10,6 @@
       "matters_more": "AI can take your content for training or answers, which older terms may not cover.",
       "decided_by": "human",
       "status": "pass",
-      "recorded_on": "2026-12-23",
       "questions": [
         {
           "question_text": "How do your terms of use, contracts and licences set out what outside AI may do with your content and services, for example training on your content, using it in AI answers, scraping your site, or agents calling your services and APIs on behalf of users? How often are they reviewed against your legal position?"
@@ -28,7 +27,6 @@
       "matters_more": "Customers increasingly reach you through AI platforms you do not control.",
       "decided_by": "human",
       "status": "pass",
-      "recorded_on": "2026-12-23",
       "questions": [
         {
           "question_text": "How do you keep your site and documentation structured so that AI assistants and answer services read them correctly and describe your business and services accurately to customers, for example clear, up-to-date service pages, corrected after asking the assistants about you? How often?"
@@ -48,7 +46,6 @@
       "matters_more": "Limits set before AI do not say how much AI fraud or platform dependence you accept.",
       "decided_by": "human",
       "status": "pass",
-      "recorded_on": "2026-12-23",
       "questions": [
         {
           "question_text": "How do you state in your risk appetite and tolerance statements how much risk from AI outside the organisation you accept, for example from AI-enabled fraud and impersonation, content taken by AI, or dependence on AI platforms between you and your customers? How often is this reviewed?"
@@ -64,7 +61,6 @@
       "matters_more": "Outside agents can abuse your services, so someone must be able to block them quickly.",
       "status": "pass",
       "decided_by": "human",
-      "recorded_on": "2026-12-23",
       "questions": [
         {
           "question_text": "How do you give people the authority to block or disable outside access quickly when automated callers, such as other people's AI agents calling your services, abuse it, for example by agreeing it in advance and telling those who must act?"
@@ -80,7 +76,6 @@
       "matters_more": "Bots and AI agents can now reach more of your systems, through APIs and MCP servers.",
       "status": "pass",
       "decided_by": "human",
-      "recorded_on": "2026-12-23",
       "questions": [
         {
           "question_text": "How does your inventory of software, services and systems record which of them outside callers, including bots and AI agents, can reach and through what interface, for example an API or an MCP server in front of cloud resources? How often is this updated?"
@@ -97,7 +92,6 @@
       "matters_more": "AI brings new kinds of threat that older threat lists do not have.",
       "decided_by": "human",
       "status": "pass",
-      "turns": 1,
       "questions": [
         {
           "question_text": "How do you identify and record threats from AI outside the organisation, for example AI-enabled attackers, other organisations' agents and scrapers, or AI platforms between you and your customers? How often is the record updated?"
@@ -114,7 +108,6 @@
       "matters_more": "AI makes rare attacks cheap and frequent, so older ratings are too low.",
       "decided_by": "human",
       "status": "pass",
-      "recorded_on": "2026-12-23",
       "questions": [
         {
           "question_text": "How do you keep your ratings of the likelihood and impact of threats up to date as outside AI makes some of them more likely or more damaging, for example personalised phishing, deepfake calls, automated probing, or a change at an AI platform cutting off your customers at once? How often are they updated?"
@@ -130,7 +123,6 @@
       "matters_more": "A face, voice or document can be faked well enough to pass a check.",
       "decided_by": "human",
       "status": "pass",
-      "recorded_on": "2026-12-23",
       "questions": [
         {
           "question_text": "How do you confirm who someone is without relying only on seeing or hearing them, now that AI can fake a face, voice or document, for example by calling back a number already on file or using a deepfake check when someone asks for a password reset or a change of bank details?"
@@ -146,7 +138,6 @@
       "matters_more": "Poor wording or an unknown voice no longer gives an attack away.",
       "status": "pass",
       "decided_by": "human",
-      "recorded_on": "2026-12-23",
       "questions": [
         {
           "question_text": "How do you train staff to check a request for money, access or data through a second, known channel, even when the message is fluent and personal or the voice or video seems to be a manager or supplier they know, since any of these may be made by AI? How often?"
@@ -161,7 +152,6 @@
       "matters_more": "AI can find and analyse exposed data in minutes.",
       "decided_by": "human",
       "status": "pass",
-      "recorded_on": "2026-12-23",
       "questions": [
         {
           "question_text": "How do you review what your public web pages and documents give away when AI tools can collect and combine them at scale, for example staff names, internal structure, technology used or pricing logic? How often?"
@@ -180,7 +170,6 @@
       "matters_more": "Attacks by outside AI need their own response steps and keep changing.",
       "status": "pass",
       "decided_by": "human",
-      "recorded_on": "2026-12-23",
       "questions": [
         {
           "question_text": "How does your incident response plan handle an incident caused by AI from outside, for example blocking an outside agent or automated source quickly, and quarantining an email or web page whose hidden instructions steered an agent, so that it cannot steer the next one?"
@@ -199,7 +188,6 @@
       "matters_more": "The cause may be hidden instructions an agent read, not a stolen password.",
       "status": "pass",
       "decided_by": "human",
-      "recorded_on": "2026-12-23",
       "questions": [
         {
           "question_text": "How do you trace the actions of an outside AI agent that has caused harm back to the content that steered it, for example an email, document or web page with hidden instructions, using records of which agent acted, what it read and what it did?"

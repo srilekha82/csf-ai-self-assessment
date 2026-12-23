@@ -15,7 +15,7 @@ Output:    data/ai/banks/question_bank_external.json
 A bank entry: `threat` (decided by a person: what AI outside changes for this outcome), `impact` (decided by a person:
 what the threat hits in the organisation, one or more of question_rules.json definitions.impacts; process = a business process or
 application must change), `matters_more` (decided by a person: one sentence on why the CSF outcome matters more now, shown on
-its CSF row; it changes no priority), and, once generated, `questions` [{question_text}], `status`, `review_reasons`, `decided_by`, `recorded_on` (stored through the harness). An entry with no
+its CSF row; it changes no priority), and, once generated, `questions` [{question_text}], `status`, `review_reasons`, `decided_by`. An entry with no
 questions yet is waiting for /build-ai-bank. The client's Show line is the row's in questionnaire_rows.json.
 
 Terms (needs human review, decided by a person): see wiki/Glossary.md.

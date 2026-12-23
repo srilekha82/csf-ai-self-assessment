@@ -37,7 +37,8 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    appends to the folder's `audit.jsonl`. Do not invent another logging scheme. **Keep the latest,
    not every run:** a log or record of maintenance work replaces the one before (`audit.latest_record`; the logs under
    `data/`), and git holds the earlier ones. A client run's log keeps every line. **Docs, prompts and rules say what holds
-   now,** not when or how it was decided or what it replaced; that is in git and the PRs.
+   now,** not when or how it was decided or what it replaced; that is in git and the PRs. **A data file holds only what something reads:** no history, and a date or hash only when a
+   script uses it (a bank's age, whether a source or sheet changed).
 6. **Policy and content live in data files, not code.** Max questions per type, scope rules, categories, definitions,
    evidence hints, expected counts: `data/csf/*.json`, `data/ai/*.json`; facts both tracks share (intake menus, sectors,
    certifications, question types) in `data/common/intake_options.json`. Changing a rule means editing JSON. Keep each

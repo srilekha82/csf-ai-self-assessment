@@ -254,17 +254,16 @@ class PriorityData(unittest.TestCase):
         self.assertEqual(X.validate({}, {i: X.current(i)[0] for i in X.all_ids()}), [])
 
     def test_the_questions_stored_by_their_harness_pass_its_checks(self):
-        """The script's checks of the AI RMF questions harness (questions_harness.validate) on what it stored
-        (`recorded_on`). Older questions are listed by record_bank.py ai-check until they are redrafted."""
+        """The script's checks of the AI RMF questions harness (questions_harness.validate) on what is stored."""
         import questions_harness as X
         from config import AI_QUESTION_BANKS
-        stored = [i for b in AI_QUESTION_BANKS for i, e in X._bank(b)["subcategories"].items() if e.get("recorded_on")]
+        stored = [i for b in AI_QUESTION_BANKS for i in X._bank(b)["subcategories"]]
         self.assertEqual(X.validate({}, {i: X.current(i)[0] for i in stored if i not in X.missing_ids()}), [])
 
     def test_the_external_questions_stored_by_their_harness_pass_its_checks(self):
-        """The script's checks of the External AI questions harness (external_harness.validate) on what it stored (recorded_on)."""
+        """The script's checks of the External AI questions harness (external_harness.validate) on what is stored."""
         import external_harness as X
-        stored = [i for i, e in X._entries().items() if e.get("recorded_on")]
+        stored = [i for i in X.all_ids() if X.current(i)[0]]
         self.assertEqual(X.validate({}, {i: X.current(i)[0] for i in stored}), [])
 
     def test_every_exposure_rule_passes_its_harness_s_checks_and_raises_something(self):

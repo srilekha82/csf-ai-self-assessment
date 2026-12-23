@@ -252,8 +252,7 @@ read `prompts/ai_rmf_questions_rules.md` (A1–A16).
   wording is a hint.
 - **Afterwards, the rows.** A questionnaire row names its questions by number. The review sheet says which row has to be
   redrafted.
-- **Data check:** what the harness stored keeps passing the script's checks. Older questions are listed by
-  `record_bank.py ai-check` until they are redrafted.
+- **Data check:** every stored question keeps passing the script's checks.
 
 ## The External AI questions harness
 One item is one CSF subcategory External AI covers (12), with its one or two questions ([External AI](External-AI.md)). Every

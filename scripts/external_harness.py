@@ -145,13 +145,12 @@ def flags(item: str, value: dict) -> list[str]:
 # ── store ───────────────────────────────────────────────────────────────────
 
 def store(entries: dict) -> Path:
-    """Write items' questions into the bank: {item: {"value": ..., "decided_by": agent|human}}. `recorded_on` marks what came
-    through the harness."""
+    """Write items' questions into the bank: {item: {"value": ..., "decided_by": agent|human}}. Its threat, impact and
+    matters_more stay."""
     doc = X.load_bank()
     for i, e in entries.items():
-        kept = {k: v for k, v in doc["subcategories"][i].items() if k not in ("turns", "review_reasons", "questions")}
-        doc["subcategories"][i] = {**kept, "status": "pass", "decided_by": e["decided_by"],
-                                   "recorded_on": date.today().isoformat(), "questions": e["value"]["questions"]}
+        kept = {k: v for k, v in doc["subcategories"][i].items() if k not in ("review_reasons", "questions")}
+        doc["subcategories"][i] = {**kept, "status": "pass", "decided_by": e["decided_by"], "questions": e["value"]["questions"]}
     doc["built_on"] = date.today().isoformat()
     X.write_bank(doc)
     return X.AI_BANK_EXTERNAL
