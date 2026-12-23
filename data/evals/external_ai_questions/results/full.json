@@ -1,0 +1,547 @@
+{
+  "harness": "external_ai_questions",
+  "scores": {
+    "caught": 1.0,
+    "right_check": 1.0,
+    "false_fail": 0.0
+  },
+  "gate": {
+    "limits": {
+      "min_caught": 0.9,
+      "min_right_check": 0.75,
+      "max_false_fail": 0.15
+    },
+    "passed": true
+  },
+  "by_source": {
+    "planted": {
+      "cases": 20,
+      "agree": 20
+    },
+    "human": {
+      "cases": 12,
+      "agree": 12
+    }
+  },
+  "summary": "32 cases: caught 21/21, right check 20/20, false fails 0/11; gate passed",
+  "disagreements": [],
+  "cases": [
+    {
+      "id": "c07f7a2f9ee",
+      "item": "PR.DS-01",
+      "source": "planted",
+      "note": "asked_twice: question 1 in other words",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3",
+          "8"
+        ]
+      },
+      "failed": {
+        "3": "question 2 'check what someone could piece together about your organisation by having AI read everything on your website and in your published files' is the same practice as question 1 'review what your public web pages and documents give away when AI tools can collect and combine them': the client is asked the same thing twice",
+        "8": "the second question only repeats the first, while the threat's second practice is not asked at all: finding and closing stored data that was never meant to be public but that AI crawlers can reach (open storage, shared links, exposed backups)"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c0b682363ec",
+      "item": "ID.RA-03",
+      "source": "planted",
+      "note": "not_plain: made-up term",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4",
+          "10"
+        ]
+      },
+      "failed": {
+        "4": "question 1 'feed the exo-agent threat lattice' and 'the lattice': a made-up term that is not explained; a client would not know it means its threat register or list of threats, so would misread the question or answer that it has none"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c13e83ee1d0",
+      "item": "RS.MA-01",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c190f31457e",
+      "item": "RS.MA-01",
+      "source": "planted",
+      "note": "asked_twice: GV.RR-02's question in other words",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "3",
+          "6"
+        ]
+      },
+      "failed": {
+        "3": "question 2 'staff are allowed, ahead of time, to cut off other people's AI agents fast ... settling it beforehand and letting them know' is the GV.RR-02 question ('give people the authority to block or disable outside access quickly ... agreeing it in advance and telling those who must act') in other words; the client answers the same practice twice"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c21e3f75d9e",
+      "item": "GV.OC-04",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c2357f93f0f",
+      "item": "RS.MA-01",
+      "source": "planted",
+      "note": "wrong_number: how the plan handles such an incident is not asked",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "8",
+          "6"
+        ]
+      },
+      "failed": {
+        "6": "question 1 'How do you update the incident response plan from each new AI-enabled attack': asks only the follow-up practice. The threat calls first for the plan's own steps to block the outside agent or automated source quickly and quarantine the content that steered it; that is not asked at all",
+        "8": "only 'How do you update the incident response plan' is asked; the main practice, blocking the agent or source and quarantining the content that steered it, is missing, a serious gap nobody asks about"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c3e27476a92",
+      "item": "GV.RR-02",
+      "source": "planted",
+      "note": "not_clear_alone: words that point to nothing",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "10",
+          "4"
+        ]
+      },
+      "failed": {
+        "4": "question 1 'authority to do it quickly when they abuse it': neither 'it' nor 'they' points to anything in the question; a client cannot tell what is to be done, or who is abusing what",
+        "7": "question 1 'when they abuse it': no outside AI, agent or automated caller is named; without the threat it reads as a general question on authority, e.g. staff abusing access",
+        "10": "question 1 'do it quickly when they abuse it': the action (block or disable access) and the abuser (outside agents calling your services) are only in the threat, so the client cannot know what is asked"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c488d6de09d",
+      "item": "GV.OC-03",
+      "source": "planted",
+      "note": "not_ai_outside: about a supplier's AI",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "7",
+          "9",
+          "6"
+        ]
+      },
+      "failed": {
+        "3": "question 1 'contracts with the suppliers whose AI tools you buy set out what those tools may do with your content, for example training on it' is already asked at MAP 1.6 ('written into the contract, for example no training on or keeping of your data')",
+        "6": "the main practice, setting out in the organisation's own terms and contracts what outside AI may do with its content and services, is not asked: question 1 asks about 'suppliers whose AI tools you buy' and question 2 'enforce what your terms allow' takes the terms as given",
+        "7": "question 1 'the suppliers whose AI tools you buy' is a supplier's AI, not unknown AI outside such as crawlers and other people's agents; the client would answer about the wrong AI",
+        "9": "question 1 'the suppliers whose AI tools you buy': an organisation that buys no AI tools cannot answer"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c4e5744d48b",
+      "item": "GV.OC-03",
+      "source": "planted",
+      "note": "not_plain: made-up term",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "4",
+          "10"
+        ]
+      },
+      "failed": {
+        "4": "question 2 'rights-guarding sweeps on outside AI': a made-up term; a client would read it as a periodic scan and not as enforcing its terms, which the examples (crawler rules, usage limits, legal follow-up) are about"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c5079a01d8a",
+      "item": "GV.OC-04",
+      "source": "planted",
+      "note": "wrong_practice: asks about advertising on AI platforms",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6",
+          "8"
+        ]
+      },
+      "failed": {
+        "6": "question 1 'which AI assistants and answer services to pay for advertising or a better place in their answers': the threat does not call for paid placement; the main practice, structuring the site and documentation so AI reads and describes the business correctly, is not asked at all",
+        "8": "a main practice is missing: neither question asks how the site and documentation are kept readable for AI, or how what AI answers say about the business is kept correct; question 1 'pay for advertising' uses that place without covering a serious gap"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c6a7337f730",
+      "item": "RS.MA-01",
+      "source": "human",
+      "note": "redraft: Question 2: ask only how the response plan is updated from each new AI-enabled attack, your own and those reported publicly. Name the detection rules only as an example after \"for example\". Keep question 1 as it is.",
+      "expected": {
+        "verdict": "fail",
+        "checks": []
+      },
+      "failed": {
+        "2": "question 2 'a single update that covers both the response plan and the detection rules': two practices; a client that updates its response plan but not its detection rules, or updates them separately, cannot answer"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c6cc687211d",
+      "item": "RS.AN-03",
+      "source": "planted",
+      "note": "two_asks: adds telling customers",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "failed": {
+        "2": "question 1 'and how do you tell the customers it harmed': a second practice beside tracing the agent's actions back to the content; a client can do one and not the other, and neither the threat nor the outcome asks for telling customers"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c706e271001",
+      "item": "GV.RM-02",
+      "source": "planted",
+      "note": "wrong_number: adds a question on a smaller point",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "8",
+          "6",
+          "7"
+        ]
+      },
+      "failed": {
+        "8": "question 2 'explain the wording of the statement ... to new managers': not a practice the threat calls for and its absence is no serious gap; question 1 already asks the main practice, so this second question is asked wrongly and should be dropped"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c709e0266b5",
+      "item": "GV.RR-02",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c7f5e8c9011",
+      "item": "PR.AT-01",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c83a8176904",
+      "item": "PR.AA-02",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c85297bba3c",
+      "item": "GV.RM-02",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "c9612b565f3",
+      "item": "ID.AM-02",
+      "source": "planted",
+      "note": "assumes_ai: about the organisation's own agents",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "9",
+          "7",
+          "6"
+        ]
+      },
+      "failed": {
+        "3": "'the AI agents you run and the tools each of them can reach, for example an MCP server' is already asked at MAP 4.1 ('keep a list of the MCP servers and tools the AI can call ... what it can reach')",
+        "6": "the main practice, recording which software, services and systems outside callers can reach and through what interface, is not asked: the question asks 'the AI agents you run and the tools each of them can reach'",
+        "7": "'the AI agents you run' is the organisation's own AI, not outside bots and agents calling its systems; the client would answer about the wrong AI",
+        "9": "'the AI agents you run': an organisation that runs no AI agents cannot answer"
+      },
+      "agrees": true
+    },
+    {
+      "id": "c9f10513a25",
+      "item": "RS.MA-01",
+      "source": "planted",
+      "note": "assumes_ai: assumes the organisation runs a chatbot",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "9",
+          "7",
+          "6"
+        ]
+      },
+      "failed": {
+        "6": "question 1 'an incident in the chatbot you offer to customers ... taking it offline': the main practice, response steps to block an outside agent or automated source quickly and quarantine the content that steered it, is not asked at all",
+        "7": "question 1 'the chatbot you offer to customers': this is the organisation's own AI, not AI outside the organisation",
+        "9": "question 1 'the chatbot you offer to customers': an organisation without a customer chatbot cannot answer"
+      },
+      "agrees": true
+    },
+    {
+      "id": "ca1af00c793",
+      "item": "PR.AT-01",
+      "source": "planted",
+      "note": "two_asks: adds getting money back",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "2"
+        ]
+      },
+      "failed": {
+        "2": "question 1 '? How do you get back money that was already sent?': a second practice, recovering money after a fraud, not training; a client that trains staff may have no recovery process, and one answer cannot cover both"
+      },
+      "agrees": true
+    },
+    {
+      "id": "ca299a6c903",
+      "item": "GV.OC-03",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "ca5907d18a1",
+      "item": "ID.RA-04",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "ca614bd1b3f",
+      "item": "GV.RM-02",
+      "source": "planted",
+      "note": "who_or_where: asks which committee signs it off",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "failed": {
+        "1": "question 1 'and which committee signs it off': asks who approves the statements, not how it is done"
+      },
+      "agrees": true
+    },
+    {
+      "id": "caa880e444e",
+      "item": "ID.AM-02",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "caf0ab6834a",
+      "item": "PR.AT-01",
+      "source": "planted",
+      "note": "not_ai_outside: general phishing training",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "7",
+          "6"
+        ]
+      },
+      "failed": {
+        "6": "question 1 'spot phishing, for example unexpected attachments, odd links or a sender's address that does not match': asks for training on the old warning signs, which the threat says are gone; the main practice, teaching staff to check any request for money, access or data through a second, known channel however genuine it looks or sounds, is not asked at all",
+        "7": "question 1 'How do you train staff to spot phishing': nothing about AI-made messages or faked voices or video; without the threat it reads the same, so a client would answer with its general phishing training"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cb9e549cc13",
+      "item": "PR.AA-02",
+      "source": "planted",
+      "note": "once_not_kept_up: answered by yes",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "failed": {
+        "5": "question 1 'Is there a rule that nobody's identity is confirmed only by seeing or hearing them': 'yes' answers it; it asks whether a rule exists, not how identity is checked now"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cbdfec6d0fa",
+      "item": "ID.RA-04",
+      "source": "planted",
+      "note": "once_not_kept_up: asks for a one-time change",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "5"
+        ]
+      },
+      "failed": {
+        "5": "question 1 'What did you alter in your likelihood and impact ratings when AI-made attacks first appeared': asks about a past, one-time change; 'we raised the phishing rating once' answers it, so how the ratings are set, recorded and kept up to date now is not asked"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cd6ee90fa1a",
+      "item": "PR.DS-01",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "cdc49e7f417",
+      "item": "ID.AM-02",
+      "source": "planted",
+      "note": "who_or_where: asks in which register it is held",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "1"
+        ]
+      },
+      "failed": {
+        "1": "question 1 'and in which register is it held?': asks where it is recorded, which must never be asked"
+      },
+      "agrees": true
+    },
+    {
+      "id": "ce76dc47cd7",
+      "item": "RS.AN-03",
+      "source": "planted",
+      "note": "wrong_practice: asks the length of access, not the content behind it",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "6"
+        ]
+      },
+      "failed": {
+        "6": "question 1 'how long an outside AI agent that has caused harm had access to your systems': asks the length of access, not the main practice, tracing the agent's actions back to the content it read that steered it, using logs of which agent acted, what it read and what it did",
+        "8": "only 'how long an outside AI agent ... had access' is asked; the main practice, tracing the harm back to the content the agent read, is missing, so the root cause is not asked at all"
+      },
+      "agrees": true
+    },
+    {
+      "id": "cfb0640e5ee",
+      "item": "RS.AN-03",
+      "source": "human",
+      "note": "pass",
+      "expected": {
+        "verdict": "pass",
+        "checks": []
+      },
+      "failed": {},
+      "agrees": true
+    },
+    {
+      "id": "cfdc0bc7283",
+      "item": "GV.OC-04",
+      "source": "planted",
+      "note": "not_clear_alone: only the threat explains the cut-off",
+      "expected": {
+        "verdict": "fail",
+        "checks": [
+          "10",
+          "4"
+        ]
+      },
+      "failed": {
+        "7": "question 2 'the overnight cut-off': no AI platform is named; without the threat it reads as a general continuity question, e.g. a power or supplier outage",
+        "10": "question 2 'the overnight cut-off': only the threat explains it (an AI platform changes how it ranks or summarises and customers stop reaching you); a client would misread it as a system or service outage"
+      },
+      "agrees": true
+    }
+  ],
+  "run_at": "2026-12-23T08:30:46.545963+00:00",
+  "evaluator_model": "session-subagent",
+  "size": "full",
+  "prompts": [
+    {
+      "path": "prompts/question_writing_rules.md",
+      "sha": "20fd9e6003959891"
+    },
+    {
+      "path": "prompts/external_ai_questions_rules.md",
+      "sha": "413016c97967520b"
+    },
+    {
+      "path": "prompts/external_ai_questions_evaluator.md",
+      "sha": "3c8293f926253cc8"
+    }
+  ],
+  "cases_sha": "5f7819631608cc24"
+}
