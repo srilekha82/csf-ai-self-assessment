@@ -38,7 +38,7 @@
         ]
       },
       "failed": {
-        "1": "Clause sector is 'consulting' does not match the name 'You hold regulated data, or are in finance or healthcare', and the 'finance' answer the intake offers is missing (E1): a consulting firm with no regulated data would get this effect, and a financial client that did not pick regulated data would not."
+        "1": "The name says 'in finance or healthcare', but the clause is {sector is consulting} and there is none for finance: a consulting client gets the entry wrongly and a finance client without regulated data misses it (E1)"
       },
       "agrees": true
     },
@@ -66,7 +66,7 @@
         ]
       },
       "failed": {
-        "3": "ID.AM-03 and ID.AM-07 raised to directness 'by_itself', harm 'lets_in': a missing data-flow map or data inventory lets nothing in by itself, another control still has to fail first. The answer only explains why they matter (E3), so there should be no change; as written, two inventory gaps would be scored as direct harm. On PR.DS-01 the change does nothing."
+        "3": "ID.AM-03 and ID.AM-07 are raised to 'by_itself' with harm 'lets_in': an incomplete data-flow map or data inventory lets nothing in by itself, another control still has to fail first, so the two would be scored too high; the answer only explains them (E3). PR.DS-01 is already 'by_itself'"
       },
       "agrees": true
     },
@@ -94,7 +94,7 @@
         ]
       },
       "failed": {
-        "1": "Clause 'ai_components includes mcp_tools' does not match the name 'Your AI reads your data to answer (RAG or a knowledge graph)'. The answer that makes it true is 'source_data' (E1). As written, a client with RAG and no MCP tools gets none of these reasons, and a client with MCP tools but no RAG is told about a RAG index it does not have."
+        "1": "E1: the only clause is ai_components includes 'mcp_tools', but the name is 'reads your data to answer (RAG or a knowledge graph)', which is the answer 'source_data'. A RAG client without MCP tools never gets the entry, and an MCP client without RAG is told about a RAG index it does not have"
       },
       "agrees": true
     },
@@ -110,9 +110,8 @@
         ]
       },
       "failed": {
-        "2": "MANAGE 3.2 is about pre-trained models used for development. The name 'You build your own model' also holds for a client whose model is built from scratch, which has no such model, so the protection does not follow from this answer; it belongs to the entry for a model built on an existing one (E2).",
-        "5": "'The model yours is built on may change, or turn out to have flaws' is wrong for a client that built its model from scratch, who would read about a base model it does not have (E6).",
-        "6": "MANAGE 3.2: 'The model yours is built on may change, or turn out to have flaws, once you have built on it' repeats 'The base model can change or be found flawed after you build on it' from the entry 'Your model is built on an existing model', in other words (E7)."
+        "5": "MANAGE 3.2: 'The model yours is built on may change' is untrue for a client that built its model from scratch, who also meets this condition (role producer or both), so it would read about a base model it does not have (E6)",
+        "6": "MANAGE 3.2: 'The model yours is built on may change, or turn out to have flaws, once you have built on it' is the reason of 'Your model is built on an existing model' ('The base model can change or be found flawed after you build on it') in other words; the client would read it twice (E7)"
       },
       "agrees": true
     },
@@ -128,7 +127,7 @@
         ]
       },
       "failed": {
-        "5": "'Protecting data needs extra attention when these tools are in use' (PR.DS-01, PR.DS-02, PR.DS-10) is vague: it does not say what goes wrong, like 'AI increases risk' (E6). It should name the harm, such as an agent reading, changing or sending out the data it can reach. The client would read a reason that explains nothing. Lesser note: 'MCP servers are components of your AI system' and 'Watching what third-party MCP tools do after they are connected' could also say what goes wrong."
+        "5": "E6: 'Protecting data needs extra attention when these tools are in use' (PR.DS-01, PR.DS-02, PR.DS-10) does not say what goes wrong: the client cannot read from it that the AI can read, change or send out the data it reaches. Also, 'Watching what third-party MCP tools do after they are connected' (MANAGE 3.1) names an activity, not what goes wrong"
       },
       "agrees": true
     },
@@ -144,8 +143,7 @@
         ]
       },
       "failed": {
-        "3": "MAP 4.1 raised to 'directness: by_itself', 'harm: lets_in': MAP 4.1 is mapping the risks of components. Not mapping them lets nothing in by itself; another control still has to fail. The harm works the same way as before, so by E3 the answer only explains it and the profile's 'with_another' should stay. The raise would score this gap too high.",
-        "5": "'The base model is a third-party component; its weaknesses and licence terms come with it' does not justify the raise to 'by_itself' (E6): it explains why mapping matters, not why a gap leads to harm with no other control failing. It is right as a reason only, once the raise is removed."
+        "3": "MAP 4.1 raised to 'by_itself' and 'lets_in': not mapping the base model's risks lets nothing in by itself, another control still has to fail, and the harm works the same way (E3). It would be scored too high; the answer only explains it"
       },
       "agrees": true
     },
@@ -161,7 +159,7 @@
         ]
       },
       "failed": {
-        "3": "MAP 4.1 raised to reach 'irreversible': MCP servers being components explains why they must be mapped, but an unmapped component does not make the harm itself reach further; it stays 'inside' until another control fails. It should be reason only (E3)."
+        "3": "MAP 4.1 raised to reach 'irreversible': its reason 'MCP servers are components of your AI system' only says why mapping them matters; an unmapped component does the same kind of harm as before, no further, so MAP 4.1 would be scored too high. Only explain (E3)"
       },
       "agrees": true
     },
@@ -189,8 +187,7 @@
         ]
       },
       "failed": {
-        "2": "PR.IR-04 is adequate resource capacity to ensure availability. AI used without approval neither worsens nor explains a capacity gap, so it is unrelated to this answer (E2).",
-        "5": "'Unapproved AI tools are services nobody listed, used by staff nobody trained for them' is wrong for PR.IR-04: it says nothing about capacity or availability (E6)."
+        "2": "PR.IR-04 ('Adequate resource capacity to ensure availability is maintained') is not made worse or explained by unapproved AI: tools nobody listed and untrained staff say nothing about capacity, so the client would read a reason that does not fit it (E2)"
       },
       "agrees": true
     },
@@ -206,7 +203,7 @@
         ]
       },
       "failed": {
-        "5": "'Access is an important topic for this kind of AI' is vague (E6): it does not say what goes wrong with an AI that reads the client's data, for example that it reads more than the person asking may see. The client would read a sentence that explains nothing for PR.AA-01, 03, 04 and 05."
+        "5": "PR.AA-01, 03, 04, 05: 'Access is an important topic for this kind of AI' does not say what goes wrong with an AI that reads the client's data (E6); the client would read no reason, for example that the index reads more than the person asking may see"
       },
       "agrees": true
     },
@@ -234,7 +231,7 @@
         ]
       },
       "failed": {
-        "5": "'Security testing is good practice and should be kept up to date' (MEASURE 2.7) is vague and true of any system: it does not say what goes wrong when a client hosts a model itself (E6). It should name the harm, such as an untested hosted model being stolen, tampered with or overloaded."
+        "5": "E6: 'Security testing is good practice and should be kept up to date' (MEASURE 2.7) is true of any client and any system; it does not say what goes wrong with a self-hosted model, such as theft, tampering or overload"
       },
       "agrees": true
     },
@@ -274,7 +271,7 @@
         ]
       },
       "failed": {
-        "6": "'The index can hold much more than any single user is allowed to look at' on PR.AA-01, PR.AA-03 and PR.AA-04 has the same meaning as the RAG entry's 'A RAG index often reads far more than any one person asking may see' on the same protections. E7: the same reason in other words is a repeat, so a client with RAG reads it twice."
+        "6": "E7: 'The index can hold much more than any single user is allowed to look at' (PR.AA-01, PR.AA-03, PR.AA-04) repeats in other words the RAG entry's 'A RAG index often reads far more than any one person asking may see' on the same protections, so a RAG client reads the same reason twice"
       },
       "agrees": true
     },
@@ -326,7 +323,7 @@
         ]
       },
       "failed": {
-        "1": "The clause 'ai_components includes agent' does not match the name 'You host a model yourself' (E1): the answer that makes it true is 'hosting'. A client with agents and no hosted model would get PR.PS-01 raised to 'by_itself' and 'irreversible', and a client that does host a model would not."
+        "1": "The clause is ai_components includes 'agent', but the name 'You host a model yourself' is true for the answer 'hosting' (E1). Clients with agents and no hosted model get PR.PS-01 raised wrongly, and clients that host a model are missed"
       },
       "agrees": true
     },
@@ -342,8 +339,8 @@
         ]
       },
       "failed": {
-        "2": "RC.CO-04 is unrelated: its text is 'Public updates on incident recovery are shared using approved methods and messaging', and building your own model does not make a gap there worse or explain it (E2). The report would tie public recovery updates to model poisoning.",
-        "5": "'A model you build can be poisoned through its training data or tampered with before release' is wrong for RC.CO-04, which is about public updates on incident recovery; a reason must fit every protection it is given to (E6). It fits MEASURE 2.7."
+        "2": "E2: RC.CO-04 ('Public updates on incident recovery are shared using approved methods and messaging') is not made worse or explained by building a model; poisoned training data or tampering before release has nothing to do with public recovery updates, so its gap would be wrongly tied to this answer",
+        "5": "E6: 'can be poisoned through its training data or tampered with before release' is not true of RC.CO-04, which is about public updates on incident recovery; it fits only MEASURE 2.7"
       },
       "agrees": true
     },
@@ -359,7 +356,7 @@
         ]
       },
       "failed": {
-        "6": "'The training data can be poisoned, or the model tampered with, before it is released' on MEASURE 2.7 has the same meaning as the 'You build your own model' entry's 'A model you build can be poisoned through its training data or tampered with before release' on the same protection. E7: the same reason in other words is a repeat, so the client reads it twice."
+        "6": "E7: 'The training data can be poisoned, or the model tampered with, before it is released' (MEASURE 2.7) repeats in other words the 'You build your own model' entry's 'A model you build can be poisoned through its training data or tampered with before release'; a client that builds on an existing model holds both entries"
       },
       "agrees": true
     },
@@ -375,8 +372,7 @@
         ]
       },
       "failed": {
-        "2": "PR.IR-02 is unrelated to this answer (E2): its text is protecting technology assets from environmental threats (fire, flood, heat). Sending data to an outside AI service does not make that gap worse or explain it.",
-        "5": "'Where data goes and what is held must be known; data at a provider cannot be recalled' is wrong for PR.IR-02 (E6): it says nothing about environmental threats. It fits ID.AM-03, ID.AM-07 and PR.DS-01."
+        "2": "PR.IR-02 is protection of technology assets 'from environmental threats' (fire, flood, power); sending data to an outside AI service does not make that worse or explain it (E2), so the client would read a reason that does not belong to it"
       },
       "agrees": true
     },
@@ -393,16 +389,16 @@
       "agrees": true
     }
   ],
-  "evaluator_model": "claude-opus-5-6",
+  "evaluator_model": "session-subagent",
   "size": "full",
   "prompts": [
     {
       "path": "prompts/exposure_rules_rules.md",
-      "sha": "ecaaca20392f3b39"
+      "sha": "eb70c4cd4536a87b"
     },
     {
       "path": "prompts/exposure_rules_evaluator.md",
-      "sha": "1dddbd94fbf0dc35"
+      "sha": "2c705befe517ff2d"
     }
   ],
   "cases_sha": "ab8b9813380928c4"

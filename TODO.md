@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 1 | Scoring eval set | Fictitious companies, each with a whole `truth.json`; then the ABCC sample regenerated end to end (with item 4). | – |
 | 2 | Bank check and rebuild steps | Run check_freshness with the sources on your machine. After a rebuild, rows for new or changed questions: `/harness questionnaire_rows`. | 0.5–1 |
-| 3 | Harnesses and eval sets | Move the dependency tree onto the shared process ([Harnesses](wiki/Harnesses.md)), with its rules file and eval set. The category profiles, exposure rules and AI RMF mapping prompts were shortened: run their exams before trusting them (the mapping's evaluator has not passed one yet: only with new cases). Planted cases still missing: check 7 of the category profiles, check 4 of the exposure rules. | 2–3 |
+| 3 | Harnesses and eval sets | Move the dependency tree onto the shared process ([Harnesses](wiki/Harnesses.md)), with its rules file and eval set. AI RMF mapping: the evaluator has not passed its exam; run it again only with new cases. Planted cases still missing: check 7 of the category profiles, check 4 of the exposure rules. | 2–3 |
 | 4 | Standalone local run and CI sample | No traceback without a terminal (--soa/--no-soa on new); a fresh-clone run on your machine; the sample company committed with expected outputs, rerun in CI | 1 |
 | 5 | Documentation | Written after 1–4: the client run; which steps need no Claude; rebuilding the banks (the customisable/fixed table); scripts listed as client run vs bank building; known limitations | 1–1.5 |
 | 6 | Hand-over basics and BOM | Pinned versions and Python version; bom.json (sources, banks, models, rule hashes) and an SBOM; v0.1 tag and changelog; issue templates; NOTICE after CIS; secret scanning and Dependabot | 0.5–1 |
