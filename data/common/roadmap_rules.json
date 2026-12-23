@@ -1,16 +1,20 @@
 {
-  "description": "The rules that build the roadmap (roadmap.py) and its dependency tree (data/common/dependencies.json; dependencies.py, record_dependencies.py). Rules only: what the report pages show and say is in data/common/report_pages.json, how they look in report_style.json; the priorities and the governance functions are data/common/scoring_rules.json priority_levels and governance.functions. phases: the phase ids in order, and the first phase of each priority; a subcategory's later steps go one phase on each, the last phase holds the rest. dependency_rules: sources, the texts a NIST-stated link may quote (core_field: a field of the AI RMF core for the subcategories under either side; template, document: the whole file named by a config.py path); a governance function's links are parallel by default; external_ai: how an External AI step builds on its own CSF outcome, the control that counters the threat (External AI steps take no part in the tree's links).",
+  "description": "The rules that build the roadmap (roadmap.py) and its dependency tree (data/common/dependencies.json; dependencies.py, dependency_harness.py). Rules only: what the report pages show and say is in data/common/report_pages.json, how they look in report_style.json; the priorities and the governance functions are data/common/scoring_rules.json priority_levels and governance.functions. phases: the phase ids in order, and the first phase of each priority; a subcategory's later steps go one phase on each, the last phase holds the rest. dependency_rules: values, what a link's fields may hold; functions_first, the functions no later one may come before, after the governance function; sources, the texts a NIST-stated link may quote (core_field: a field of the framework's core for the subcategories under either side; template, document: the whole file named by a config.py path; note: what it is, for the agents); external_ai: how an External AI step builds on its own CSF outcome, the control that counters the threat (External AI steps take no part in the tree's links).",
   "phases": {
     "order": ["0-3", "3-6", "6-12", "later"],
     "first_phase": {"Critical": "0-3", "High": "0-3", "Medium": "3-6", "Low": "6-12"}
   },
   "dependency_rules": {
+    "values": {"framework": ["csf", "ai_rmf"], "kind": ["dependency", "feedback"], "strength": ["parallel", "order", "move"],
+               "basis": ["nist_stated", "own_judgement"]},
+    "functions_first": {"csf": [], "ai_rmf": ["MAP"]},
     "sources": {
-      "ai_rmf_outcome": {"framework": "ai_rmf", "kind": "core_field", "field": "outcome"},
-      "ai_rmf_suggested_actions": {"framework": "ai_rmf", "kind": "core_field", "field": "suggested_actions"},
-      "ai_rmf_profile_template": {"framework": "ai_rmf", "kind": "template", "path": "AI_RMF_PROFILE_TEMPLATE"},
-      "ai_rmf_1_0": {"framework": "ai_rmf", "kind": "document", "path": "AI_RMF_DOC", "note": "NIST AI 100-1"},
-      "csf_2_0": {"framework": "csf", "kind": "document", "path": "CSF_DOC", "note": "NIST CSWP 29"}
+      "ai_rmf_outcome": {"framework": "ai_rmf", "kind": "core_field", "field": "outcome", "note": "a subcategory's own outcome text"},
+      "ai_rmf_suggested_actions": {"framework": "ai_rmf", "kind": "core_field", "field": "suggested_actions", "note": "the Playbook's suggested actions"},
+      "ai_rmf_profile_template": {"framework": "ai_rmf", "kind": "template", "path": "AI_RMF_PROFILE_TEMPLATE", "note": "NIST's AI RMF profile template"},
+      "ai_rmf_1_0": {"framework": "ai_rmf", "kind": "document", "path": "AI_RMF_DOC", "note": "NIST AI 100-1, AI RMF 1.0"},
+      "csf_outcome": {"framework": "csf", "kind": "core_field", "field": "subcategory_text", "note": "a subcategory's own outcome text"},
+      "csf_2_0": {"framework": "csf", "kind": "document", "path": "CSF_DOC", "note": "NIST CSWP 29, CSF 2.0: its text"}
     },
     "external_ai": {"kind": "dependency", "strength": "move"}
   }

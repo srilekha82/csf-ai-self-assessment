@@ -328,6 +328,13 @@ class Phases(unittest.TestCase):
         self.assertEqual(self.phases(roadmap.build_roadmap(outs, self.rules)),
                          [("GV.OC-01", 3, "0-3"), ("GV.OC-02", 3, "0-3"), ("GV.RM-01", 3, "0-3")])
 
+    def test_builds_on_starts_with_the_outcomes_a_link_names_itself(self):
+        self.rules["dependencies"] = [link("ID", "PR", "order"), link("ID.RA-05", "PR", "order")]
+        outs = [outcome(i, "High", 2, 3, row=n) for n, i in enumerate(("ID.AM-01", "ID.AM-02", "ID.RA-05", "PR.AA-01"))]
+        path = {s["id"]: s["path"] for s in roadmap.build_roadmap(outs, self.rules)}
+        self.assertEqual([x.split(" (")[0] for x in path["PR.AA-01"]["builds_on"].split("; ")],
+                         ["ID.RA-05", "ID.AM-01", "ID.AM-02"])
+
     def test_a_chain_of_three_moves_twice(self):
         self.rules["dependencies"] = [link("GV.OC-03", "GV.OC-02"), link("GV.OC-02", "GV.OC-01")]
         outs = [outcome("GV.OC-01", "Critical", 2, 3), outcome("GV.OC-02", "Medium", 2, 3, row=1),

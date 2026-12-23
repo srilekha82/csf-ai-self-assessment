@@ -24,7 +24,7 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    file, rejects it if anything is wrong (exit 1, nothing stored), otherwise stores it and keeps a record of the latest
    (model, prompt hash, input hash, output snapshot). The contract lives once, in `audit.record_agent_output`; a recording
    script supplies only its validator and its store. The harnesses: `harness.py` (their modules hold the checks; the
-   AI banks' own are in `ai_mapping.py`, `ai_questions.py` and `ai_external.py`); the roadmap's dependency tree: `record_dependencies.py`. A client run has no agent output (Two
+   AI banks' own are in `ai_mapping.py`, `ai_questions.py` and `ai_external.py`, the dependency tree's in `dependencies.py`). A client run has no agent output (Two
    kinds of use, above): its scope, picks and scores
    are fixed rules. The client's ISO 27001 SoA is read in Stage 2 by `read_soa.py`, best effort: our SoA template
    (`templates/soa_template.xlsx`) is the reliable path, other SoAs in Excel, CSV or Word are read by their column
@@ -54,10 +54,8 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    questions, notes, mapping rows. The same loop everywhere: a verdict on every item, fail when unsure; one revision
    turn on the failures; round 2 judges only what changed (an unchanged item keeps its pass, and the recording script
    enforces it); two turns at most; what still fails goes to a person (a review sheet), whose decisions are never
-   overwritten. An evaluator is never the same conversation that generated the draft. Exception: the dependency tree
-   has one evaluator pass and no revision turn, because the maintainer reviews every flagged link in the sheet.
-   **New harnesses use the one process** (`scripts/harness.py`, Harnesses below); the older ones move onto it one at
-   a time.
+   overwritten. An evaluator is never the same conversation that generated the draft.
+   **Every harness uses the one process** (`scripts/harness.py`, Harnesses below).
    **Questions are reviewed once, when a bank is built, never per client run.** A client run only picks from the banks
    by fixed rules, so the picks are verified by a data check (`tests/check_picks.py`, typical clients against the
    committed banks, run after a rebuild), not on every run. Never edit a run's drafts by hand: re-run the step that
@@ -104,9 +102,7 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    failed items, record through `audit.record_agent_output`, and the same review sheet for what still fails. A
    harness adds only its file in `data/harnesses/`, a module with the hooks, its rules file, two prompts (drafter and
    evaluator) and its eval set; the steps are never copied into a harness's own code or command. The rules file holds
-   the rules both agents read on every run, as they stand now (how they came about is in git). The older
-   dependency tree pair follows the same pattern with its rules inside its prompts, and moves them into a rules file when it
-   moves onto the process. Rules several harnesses share live once, in a shared rules file (`prompts/question_writing_rules.md`);
+   the rules both agents read on every run, as they stand now (how they came about is in git). Rules several harnesses share live once, in a shared rules file (`prompts/question_writing_rules.md`);
    a harness's own file adds only what is special to it. A rules file holds only what the agents need: they read it on every
    run.
 2. **The steps are the script's, not the agent tool's.** `harness.py next` prints the agent steps as JSON; any agent

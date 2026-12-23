@@ -408,9 +408,8 @@ def ai_subcategory_ids(core: dict) -> list[str]:
 
 
 class DependencyTree(unittest.TestCase):
-    def test_the_accepted_tree_passes_every_check(self):
-        """Real ids, levels that match them, no cycle, every NIST-stated quote found in its source, a why for the rest
-        (record_dependencies.py check)."""
+    def test_the_tree_passes_its_harness_s_checks(self):
+        """The script's checks of the dependency tree harness (dependencies.check) on what is stored."""
         import dependencies
         from config import ROADMAP_RULES
         rules = json.loads(ROADMAP_RULES.read_text(encoding="utf-8"))["dependency_rules"]

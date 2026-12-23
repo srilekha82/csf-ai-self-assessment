@@ -1,0 +1,47 @@
+{
+  "description": "The dependency tree harness (scripts/dependency_harness.py; wiki: Roadmap dependencies, Harnesses). Which outcomes build on which (data/common/dependencies.json), the order every client's roadmap follows: one item is one category with every link into it, or one whole function. The shared keys are as in questionnaire_rows.json; always_review: every change waits for a person. Its own: `names_an_outcome`, how the AI RMF's texts name another function or outcome (a pattern; those texts are given to both agents); `show_labels`, the review sheet's wording; `planted`, the mistakes put into copies of accepted items, written per item: a link's fields set, links dropped or added.",
+  "module": "dependency_harness",
+  "item": "a category, or a whole function: every link into it",
+  "always_review": true,
+  "prompts": {
+    "rules": "prompts/dependency_tree_rules.md",
+    "drafter": "prompts/dependency_tree_drafter.md",
+    "evaluator": "prompts/dependency_tree_evaluator.md"
+  },
+  "checks": {
+    "1": "A real link: the dependant uses what the prerequisite produces",
+    "2": "Kind: dependency or feedback",
+    "3": "As broad as it is true",
+    "4": "Strength: move or order",
+    "5": "Basis: NIST's words name the other side, or a reason a reader can check",
+    "6": "None missing"
+  },
+  "build": "DEPENDENCY_BUILD",
+  "review_sheet": "DEPENDENCY_REVIEW_XLSX",
+  "store": "DEPENDENCIES",
+  "batch_size": 28,
+  "eval_set": "dependency_tree",
+  "eval_gate": {
+    "min_caught": 0.9,
+    "min_right_check": 0.75,
+    "max_false_fail": 0.15
+  },
+  "eval_quick": {
+    "planted_per_kind": 1,
+    "accepted": 4,
+    "human": 3
+  },
+  "after_store": [
+    ".venv/bin/python -m unittest discover -s tests -p \"check_*.py\""
+  ],
+  "names_an_outcome": "\\b(?:GOVERN|MAP|MEASURE|MANAGE)\\b|\\b(?:Govern|Map|Measure|Manage)(?:[ -]\\d|\\s+(?:and \\w+ )?functions?\\b)|\\bmap and measure functions\\b",
+  "show_labels": {
+    "no_links": "Builds on nothing",
+    "added": "Script: adds {links}",
+    "dropped": "Script: drops {links}",
+    "changed": "Script: changes {links}"
+  },
+  "eval_accepted": 12,
+  "accepted_always": [],
+  "planted": {}
+}

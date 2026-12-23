@@ -99,9 +99,8 @@ step. When the outcome is Not applicable, the first step's Builds on says so: ch
 threat, and build it if none does (`texts` `external_control_missing`). A step without references leaves the line out.
 The wording is in `report_pages.json` `texts` (`external_step_*`).
 
-**Dependencies** come from the accepted dependency tree, `data/common/dependencies.json`
-([Roadmap dependencies](Roadmap-dependencies.md); empty until the first tree is accepted, and then steps are ordered by
-priority and gap only). A link never delays a step. `move`: for a dependant's step to level L, every prerequisite step
+**Dependencies** come from the dependency tree, `data/common/dependencies.json`
+([Roadmap dependencies](Roadmap-dependencies.md)). A link never delays a step. `move`: for a dependant's step to level L, every prerequisite step
 to level L or below moves up to that step's phase if it was later. `move` and `order`: within a phase the prerequisite
 comes first. `parallel` (GOVERN's links) and `feedback` links change no phase and no order. An External AI step takes no part in the
 tree's links: External AI is a threat from AI used by others, countered by its own CSF outcome, so the step builds on
@@ -119,7 +118,8 @@ wording; levels, priority, Included and Notes come from the profiles themselves,
 The report refuses a run without `profile_data.json`, or whose profiles changed after they were accepted. Then its path, from the tree:
 "Builds on" (the prerequisite steps it uses, with their level and phase), and for the outcome "Needed by" (the
 outcomes that build on it) and "Improves" (feedback); the `parallel` prerequisites are the Foundations, shown once.
-Each lists up to `max_listed` (`report_pages.json`) ids, then "and n more".
+Each lists up to `max_listed` (`report_pages.json`) ids, those a link names most precisely first (a subcategory, then a
+category, then a whole function), then "and n more".
 
 ## Changing the rules
 Phases, the first phase per priority and the dependency rules are in `data/common/roadmap_rules.json`; the phase
