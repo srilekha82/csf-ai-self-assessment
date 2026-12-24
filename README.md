@@ -15,9 +15,27 @@ Stage 1: questionnaire  →  Stage 2: answers → maturity profiles  →  Stage 
 You need Python 3.10 or later. There are two ways to run it, the same scripts both: Python steps, or commands in
 [Claude Code](https://claude.com/claude-code). The scripts call no AI and no network service.
 
+Check your version first, as `python3` can be older (on a Mac it is often 3.9):
+
+```bash
+python3 --version
+```
+
+If it is 3.10 or later, set up the environment:
+
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
+
+If it is older, install a newer one (from [python.org](https://www.python.org/downloads/), or `brew install python@3.13`
+on a Mac) and name it in the command, here for 3.13:
+
+```bash
+python3.13 -m venv .venv && .venv/bin/pip install -r requirements.txt
+```
+
+If the install stops with `No matching distribution found for pdfminer.six`, `.venv` was made with a Python older than
+3.10: delete it (`rm -rf .venv`) and run the command for a newer Python.
 
 Then run the Python steps in the wiki ([Making a questionnaire, With
 Python](https://github.com/srilekha82/csf-ai-self-assessment/wiki/Making-a-questionnaire#with-python)), or, in
