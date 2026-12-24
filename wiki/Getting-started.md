@@ -13,9 +13,14 @@ For anyone running the tool for the first time: what you need and your first que
   (for the Claude Code CLI) when the codespace is created.
 
 ## Setup
+Check that `python3 --version` says 3.10 or later, then:
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
+If your version is older (on a Mac it is often 3.9), or the install stops with `No matching distribution found for
+pdfminer.six`, follow [Use it in the README](https://github.com/srilekha82/csf-ai-self-assessment#use-it): it says how
+to set up with a newer Python.
+
 Every script runs as `.venv/bin/python ./scripts/<script>.py` from the repo root. `CLAUDE.md` is the short guide Claude
 Code reads in every session.
 
