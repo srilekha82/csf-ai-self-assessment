@@ -39,6 +39,7 @@ import platform
 import re
 import secrets
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -123,13 +124,16 @@ class Model:
             self.port = s.getsockname()[1]
         self.key = secrets.token_hex(16)      # so no other program on this computer can use it
         self.log = tempfile.TemporaryFile()
+        # a closed terminal or a kill ends this script in order, so that the model does not keep running (and its memory)
+        self.before = {s: signal.signal(s, lambda n, _: sys.exit(128 + n))
+                       for s in (getattr(signal, x, None) for x in ("SIGTERM", "SIGHUP")) if s}
         try:
             self.process = subprocess.Popen(
                 [str(self.server), "--model", str(self.model), "--host", HOST, "--port", str(self.port),
                  *self.cfg["server_options"]],
                 stdin=subprocess.DEVNULL, stdout=self.log, stderr=self.log, env={**os.environ, "LLAMA_API_KEY": self.key})
         except OSError as e:
-            self.log.close()
+            self._restore()
             raise ModelError(f"the llama.cpp program does not start: {e}") from e
         try:
             self._wait()
@@ -160,7 +164,12 @@ class Model:
             except subprocess.TimeoutExpired:
                 self.process.kill()
                 self.process.wait()
+        self._restore()
+
+    def _restore(self) -> None:
         self.log.close()
+        for s, handler in self.before.items():
+            signal.signal(s, handler)
 
     def ask(self, q: dict) -> dict | None:
         """The reply, in the question's form; None when it failed, was late or broke the form."""

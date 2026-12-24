@@ -266,6 +266,20 @@ class Words(unittest.TestCase):
                          ("A.5.2", "See controls 5.2 and A.5.3 here 5.99 no"), ("A.5.3", "See controls 5.2 and A.5.3 here 5.99 no")])
 
 
+@NO_SHELL
+class Stopping(Temp):
+    def test_a_killed_script_leaves_no_model_running(self):
+        env = local_model_rules(self.tmp)
+        code = (f"import sys, time; sys.path.insert(0, {str(ROOT / 'scripts')!r}); import local_model as LM\n"
+                "with LM.Model(LM.settings()) as m:\n    print(m.process.pid, flush=True); time.sleep(60)")
+        p = subprocess.Popen([sys.executable, "-c", code], env=env, stdout=subprocess.PIPE, text=True)
+        model = int(p.stdout.readline())
+        p.terminate()
+        p.communicate(timeout=30)
+        with self.assertRaises(ProcessLookupError):
+            os.kill(model, 0)
+
+
 class Files(Temp):
     def cfg(self, **kw):
         return {**LM.settings(), "folder": str(self.tmp / "m"), **kw}
