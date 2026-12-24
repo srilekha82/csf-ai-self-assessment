@@ -21,7 +21,7 @@ jobs:
       matrix:
         include:
           - {os: ubuntu-latest, start: start.sh}
-          - {os: macos-latest, start: start.command}
+          - {os: macos-15-intel, start: start.command}   # macos-latest often finds no free machine
           - {os: windows-latest, start: start.bat}
     runs-on: ${{ matrix.os }}
     env:
