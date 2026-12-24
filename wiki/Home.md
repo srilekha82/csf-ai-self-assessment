@@ -35,6 +35,8 @@ points to.
 | Make a questionnaire for a client, or redo one sheet | [Making a questionnaire](Making-a-questionnaire.md) |
 | Know what is in the workbook: sheets, columns, intake questions | [The questionnaire](The-questionnaire.md) |
 | Prefill a client's workbook from its SoA, or know which SoA files are read | [Prefilling the questionnaire](Prefilling.md) |
+| Let a small model on this computer read any SoA and the typed answers, or choose which model | [The local model](Local-model.md) |
+| Give the tool to someone as a zip, without git or Claude | [The package](Package.md) |
 | Check the filled workbook and list what each team still has to answer | [Checking the answers](Checking-the-answers.md) |
 | Score the answers into the CSF and AI RMF profiles: levels, priority, targets | [Scoring](Scoring.md) |
 | Make the reports: summary page, heatmap, roadmap | [Reports](Reports.md) |

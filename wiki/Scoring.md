@@ -93,8 +93,8 @@ the reach cap decided the priority ("The harm stays inside your organisation, so
 
 **Known limitations.** The checks look at whether an answer is there, not at how good it is: vague evidence passes,
 a level 4 claim is only marked for review, and evidence counts as SoA text only when it matches the prefill exactly.
-Judging answer quality needs a model, and a client run is scripts only; the reviewer is trusted to read the rows.
-A future checker that runs a model offline could take this on.
+With a [local model](Local-model.md) set, a document or record named in typed text counts, and words that disagree with
+the Status are reported; it reads what is named, not how good it is, so the reviewer still reads the rows.
 
 **Justified Critical.** A row is Critical only when one of its impacts is at 4 for this client, the gap leads to harm
 by itself, and the harm can be irreversible. `score_note.md` lists every Critical row with where each of those three

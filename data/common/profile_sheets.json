@@ -124,7 +124,8 @@
     "no_owner": "no owner named",
     "no_usage_listed": "no AI usage listed in the AI usage sheet",
     "no_record": "no record named",
-    "no_schedule": "no set schedule"
+    "no_schedule": "no set schedule",
+    "disagrees": "the answer's own words disagree with its Status"
   },
   "rated": {
     "with_category": "Rated with its category ({category})",

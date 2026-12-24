@@ -13,7 +13,9 @@ Stage 1: questionnaire  →  Stage 2: answers → maturity profiles  →  Stage 
 ## Use it
 
 You need Python 3.10 or later. There are two ways to run it, the same scripts both: Python steps, or commands in
-[Claude Code](https://claude.com/claude-code). The scripts call no AI and no network service.
+[Claude Code](https://claude.com/claude-code). The scripts call no AI and no network service,
+except an optional small language model that runs on your own computer ([The local model](wiki/Local-model.md)); none is set
+yet.
 
 Check your version first, as `python3` can be older (on a Mac it is often 3.9):
 

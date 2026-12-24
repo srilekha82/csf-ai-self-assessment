@@ -1,5 +1,5 @@
 {
-  "description": "Rules for the Stage 2 prefill from the client's ISO 27001 SoA (read_soa.py, prefill.py). soa: the SoA template's sheet and columns, and the header names and words other SoAs are read by. columns: the only columns the prefill writes on the question sheets: the SoA's lines in the Note, its owners in Who does it, and in Evidence the Document IDs of the SoA's documents; on CSF full rows and category headers only (a header gets the controls of its quick lines; quick lines and short rows get nothing), blank cells only, never Status. documents: the SoA's evidence documents are seeded on the Documents sheet (data/common/questionnaire_layout.json documents), each on a new line with the next own ID, its title in the client's title column and have_it (an id of questionnaire_layout.json documents.have_it) in Have it?, its Kind left blank for the person to pick (the SoA does not say it); a document the SoA names twice is seeded once. shading: light blue for what is taken from the SoA, and the Read me line. csf: the wording of a CSF row's SoA lines; the controls with status collapse_status share one line (collapsed_line). soa_texts: every word read_soa.py writes (the names of the tables, how a file was read, why a row was skipped, and soa_read_note.md). prefill_note: the words of prefill_note.md.",
+  "description": "Rules for the Stage 2 prefill from the client's ISO 27001 SoA (read_soa.py, prefill.py). soa: the SoA template's sheet and columns, and the header names and words other SoAs are read by. columns: the only columns the prefill writes on the question sheets: the SoA's lines in the Note, its owners in Who does it, and in Evidence the Document IDs of the SoA's documents; on CSF full rows and category headers only (a header gets the controls of its quick lines; quick lines and short rows get nothing), blank cells only, never Status. documents: the SoA's evidence documents are seeded on the Documents sheet (data/common/questionnaire_layout.json documents), each on a new line with the next own ID, its title in the client's title column and have_it (an id of questionnaire_layout.json documents.have_it) in Have it?, its Kind left blank for the person to pick (the SoA does not say it); a document the SoA names twice is seeded once. shading: light blue for what is taken from the SoA, and the Read me line. csf: the wording of a CSF row's SoA lines; the controls with status collapse_status share one line (collapsed_line). as_written...: the same line for an SoA the local model read (read_soa_model.py): the SoA's own words under its own headers, in number order. soa_model_texts: every word read_soa_model.py writes. soa_texts: every word read_soa.py writes (the names of the tables, how a file was read, why a row was skipped, and soa_read_note.md). prefill_note: the words of prefill_note.md.",
   "soa": {
     "sheet": "Statement of Applicability",
     "header_row": 2,
@@ -215,6 +215,11 @@
     "applicability_unclear": "applicability not clear in your SoA: {raw}",
     "collapse_status": "Implemented",
     "collapsed_line": "{controls} ({status})",
+    "as_written": "{control} ({words}): {how}",
+    "as_written_no_how": "{control} ({words})",
+    "as_written_no_words": "{control}: {how}",
+    "as_written_only_listed": "{control}: listed in your SoA",
+    "as_written_words": "{header}: {words}",
     "clause_only": "Covered by your ISO 27001 certification (clauses 4 to 10), not by an Annex A control in your SoA: say how you do it and name the evidence."
   },
   "soa_texts": {
@@ -250,6 +255,29 @@
       "unclear_value": "{field} '{raw}'",
       "skipped": "Rows skipped:",
       "item": "- {text}"
+    }
+  },
+  "soa_model_texts": {
+    "pdf_table": "PDF table {n}",
+    "table": "{table}: {columns}",
+    "column": "{label} = '{header}'",
+    "not_used": "{table}, columns not used: {columns}",
+    "passage": "the text on {control}",
+    "text": "Running text: {count} passages on a control",
+    "none": "none",
+    "format_not_read": "{suffix} is not read: only {formats}.",
+    "no_text": "the file has no text that can be read (a scanned PDF holds pictures): save it from the program it was written in.",
+    "no_control": "no ISO 27001:2022 control ID (such as A.5.15) was found. An SoA on the 2013 control numbers (such as A.9.2.1) is not read.",
+    "nothing_found": "control IDs were found, but nothing about them that could be used.",
+    "note": {
+      "title": "# SoA read: {file}",
+      "not_read": "**Not read: no SoA prefill.** The reason: {problem}",
+      "intro": "Read by the local model on this computer; the words are your SoA's own. Check which column was taken for what:",
+      "found": "- Controls found: {count}",
+      "attribute": "- {label}: found for {count}, not found for {missing}",
+      "missing": "- Annex A controls not found ({count}): {controls}",
+      "unanswered": "The model did not answer {count} questions, so more may be in your SoA than is listed here.",
+      "skipped": "Rows left out:"
     }
   },
   "prefill_note": {

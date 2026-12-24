@@ -52,7 +52,9 @@ answers. Stage 2 reads it with `read_soa.py`, best effort, to prefill the CSF ro
   names (`data/common/prefill_rules.json` `header_synonyms`, e.g. "Control ID", "Applicability", "Justification").
   A table needs a control column and an applicability, status or tick column; a tick column is one such as
   "Excluded" or "Planned" where an X sets the value (`tick_columns`).
-- **Anything else** (a PDF, an unclear layout): not read; the run carries on with no SoA prefill. A PDF's table can be
+- **Any other layout, running text or a PDF with text:** read by the [local model](Local-model.md), when one is set; the
+  SoA's words are copied as written.
+- **Anything else** (a scanned PDF; without a local model any PDF or unclear layout): not read; the run carries on with no SoA prefill. A PDF's table can be
   copied into our template.
 
 A new SoA wording (a column name, a status word) is a line in `prefill_rules.json`, not a code change; a new file

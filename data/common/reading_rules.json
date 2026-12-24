@@ -1,0 +1,94 @@
+{
+  "description": "The rules the packaged local model reads by, and who applies each guardrail (reading.py; wiki: The local model). soa: reading an SoA. attributes: what is looked for, each with label (its name in the notes) and means (what the model is told); the control ID is the one an SoA must have, and a script finds it. column: the question asked once per table column; the script then copies that column's text as written. passage: the question asked per control in running text; the words must be in the text or they are dropped. answers: reading the filled questionnaire. named: which documents the typed words name (a written document counts as no_evidence's proof, a record as no_record's: scoring_rules.json evidence_lowering). agree: whether the other columns disagree with the Status; levels: the level a script sets for each disagreement; lowers: false only reports it, true also lowers the level (turn it on when your model passes the agree part of the exam, model_exam.py). examples: worked answers the model is shown; add one when a kind of answer is often misread, never one copied from the exam's cases. guardrails: every check on the filled questionnaire, by its problem id (answer_check.json problems): by, who applies it (script: a plain fact; model: text to understand); listed: whether follow_up.md lists it (the levels are in scoring_rules.json evidence_lowering, whatever is listed).",
+  "soa": {
+    "attributes": {
+      "applicable": {"label": "Applicable", "means": "whether the control applies: yes or no, included or excluded, needed or not"},
+      "status": {"label": "Status", "means": "how far the control is in place today: a word, a colour, a tick or a number on a scale"},
+      "how": {"label": "How it is done", "means": "a description of what is done in practice"},
+      "owner": {"label": "Owner", "means": "the person, role or team responsible"},
+      "evidence": {"label": "Evidence", "means": "the documents or records that describe or show the control: policies, procedures, reports, file names or document numbers"},
+      "reason": {"label": "Reason", "means": "why the control is included or excluded"}
+    },
+    "column": {
+      "intro": [
+        "You see one column of the table in an ISO 27001 Statement of Applicability. Say what the column holds.",
+        "The table can be in any language. Go by the header and the values together."
+      ],
+      "other": {"title": "the name, topic or description of the control itself, in the standard's words (Access control, Backup, Policies for information security), not a document of the organisation", "other": "anything else, or you cannot tell"},
+      "examples": [
+        {"header": "Accountable", "values": ["Facilities", "Legal"], "answer": "owner"},
+        {"header": "Artefacts", "values": ["ISMS-012", "Clean desk guideline"], "answer": "evidence"},
+        {"header": "Opted out", "values": ["x"], "answer": "applicable"},
+        {"header": "Level (1-5)", "values": ["4", "2"], "answer": "status"}
+      ]
+    },
+    "passage": {
+      "intro": [
+        "You read one passage of an ISO 27001 Statement of Applicability. Copy the words it gives about the one control named.",
+        "Copy each answer exactly as written, as short as possible. Never reword, translate or add anything.",
+        "If the passage does not say it, answer with an empty text."
+      ],
+      "examples": [
+        {"control": "A.7.7", "text": "A.7.7 Clear desk. In scope. Desks are checked each Friday by Facilities, see the Clean Desk Guideline.",
+         "answer": {"applicable": "In scope", "status": "", "how": "Desks are checked each Friday", "owner": "Facilities", "evidence": "Clean Desk Guideline", "reason": ""}}
+      ]
+    }
+  },
+  "answers": {
+    "named": {
+      "intro": [
+        "You read what a team typed in a security questionnaire. List the documents and records the words name.",
+        "written: a policy, procedure, plan or standard: a text that says what should be done.",
+        "record: something that shows it was done: a log, ticket, report, export, register, minutes or test result.",
+        "Copy each name exactly as typed. A person, a tool or a habit is not one.",
+        "A document that is a draft, missing or still to be written is not one.",
+        "None named: empty list."
+      ],
+      "examples": [
+        {"note": "Yes, the team does this", "evidence": "", "answer": {"written": [], "record": []}},
+        {"note": "As our Clean Desk Policy says", "evidence": "photo log", "answer": {"written": ["Clean Desk Policy"], "record": ["photo log"]}},
+        {"note": "The visitor rules are still being drafted", "evidence": "ask Reception", "answer": {"written": [], "record": []}}
+      ]
+    },
+    "agree": {
+      "intro": [
+        "A team rated itself in a security questionnaire: its Status says the thing is done today. Do the words in the other columns say otherwise?",
+        "Copy the words that say otherwise exactly as typed. If none do, leave words empty and answer agree.",
+        "Short, vague or incomplete words still agree. Doing it on a schedule, even once a year, agrees. Missing proof is not a disagreement."
+      ],
+      "choices": {
+        "agree": "nothing in the words says otherwise",
+        "not_done": "the words say it is not done today: planned, to be started, still being written or bought, stopped",
+        "now_and_then": "the words say it is done only now and then, when someone remembers, or only after something went wrong"
+      },
+      "examples": [
+        {"status": "3 Done with records", "note": "Desks are checked every Friday", "evidence": "", "answer": {"words": "", "answer": "agree"}},
+        {"status": "3 Done with records", "note": "Will be set up in spring", "evidence": "", "answer": {"words": "Will be set up in spring", "answer": "not_done"}},
+        {"status": "2 Written down", "note": "Reception does this", "evidence": "", "answer": {"words": "", "answer": "agree"}},
+        {"status": "3 Done with records", "note": "Desks get checked if somebody thinks of it", "evidence": "", "answer": {"words": "if somebody thinks of it", "answer": "now_and_then"}}
+      ],
+      "levels": {"not_done": 0, "now_and_then": 1},
+      "lowers": false
+    }
+  },
+  "guardrails": {
+    "unknown_kind": {"by": "script", "listed": true},
+    "no_category_row": {"by": "script", "listed": true},
+    "not_answered": {"by": "script", "listed": true},
+    "invalid": {"by": "script", "listed": true},
+    "no_how": {"by": "script", "listed": true},
+    "bad_points": {"by": "script", "listed": true},
+    "no_owner": {"by": "script", "listed": true},
+    "no_schedule": {"by": "script", "listed": true},
+    "unknown_document": {"by": "script", "listed": true},
+    "document_not_held": {"by": "script", "listed": true},
+    "document_no_kind": {"by": "script", "listed": true},
+    "free_text_not_counted": {"by": "script", "listed": true},
+    "no_reason": {"by": "script", "listed": true},
+    "raised_line": {"by": "script", "listed": true},
+    "rose": {"by": "script", "listed": true},
+    "no_evidence": {"by": "model", "listed": true},
+    "no_record": {"by": "model", "listed": true},
+    "disagrees": {"by": "model", "listed": true}
+  }
+}

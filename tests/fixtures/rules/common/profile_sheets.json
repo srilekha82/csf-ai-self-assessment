@@ -124,7 +124,8 @@
     "no_owner": "no owner named",
     "no_usage_listed": "no AI usage listed in the AI usage sheet",
     "no_record": "no record named",
-    "no_schedule": "no set schedule"
+    "no_schedule": "no set schedule",
+    "disagrees": "the answer's own words disagree with its Status"
   },
   "rated": {"with_category": "Rated with its category ({category})", "own": "Rated on its own"},
   "practices": {"line": "{done_by}, {how_often}.", "done": "Done: {points}.", "point": "{text} ({ref})", "not_yet": "Not yet: {points}.", "with_category": "{done_by}, {how_often} (rated with its category)", "how_often": {"continuous": "continuously", "event": "at every change or event", "monthly": "monthly", "quarterly": "quarterly", "yearly": "yearly", "none": "with no set schedule"}},

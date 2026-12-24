@@ -3,6 +3,8 @@
 Covers: `.claude/commands/score.md` (steps 2 and 3), `scripts/check_answers.py`, `scripts/answers.py`,
 `data/common/answer_check.json`
 
+With a [local model](Local-model.md) set, the words people typed are read too.
+
 Stage 2, after people fill the workbook: a script lists the rows that cannot be scored yet, per team, for one more
 round. It never changes the workbook. People fill one shared workbook (Excel online). If teams filled separate
 copies, a person combines them into one workbook by hand before the check, the AI usage sheet included; no script merges copies.
@@ -21,7 +23,7 @@ its category id (`questionnaire_layout.json` `row_kinds` `category_of`), whereve
 | Invalid value | Status, Done by or How often not a drop-down value |
 | No process | From 2: Done by or How often blank, or, on a row with numbered points, What you do blank |
 | What you do | A number that is not one of the row's points |
-| No document | From 2: no written document in Evidence (an ID of a policy, procedure or plan, held on the Documents sheet; text does not count) |
+| No document | From 2: no written document in Evidence (an ID of a policy, procedure or plan, held on the Documents sheet; typed text counts only when a local model read a name in it) |
 | No record | From 3: no record in Evidence |
 | No team | From 3: Who does it blank |
 | No set schedule | At 3 or 4 with How often "No set schedule": scored as 2 |
@@ -29,6 +31,7 @@ its category id (`questionnaire_layout.json` `row_kinds` `category_of`), whereve
 | Document not held | An ID marked No, or left blank, in Have it? (it does not count; Yes and Partly do) |
 | No Kind | A level lacks a document or record and a cited Y… document has no Kind on the Documents sheet |
 | Text does not count | A level lacks a document or record and Evidence has text besides IDs: add it to the Documents sheet as the client's own (Y…) and cite its ID |
+| Columns disagree | Only with a local model: the row's own words disagree with its Status ("planned for next year" at 3) |
 | No reason | Not applicable and the Note blank |
 | Marked higher than its category | A quick line set above its category row without its own cells |
 | Rose to High or Critical | A quick line whose priority with the AI usage sheet (as scoring will set it) is High or Critical, though it was asked with its category: answer it on its own line. Comparing `priority_intake.json` with the priority worked out now, in memory |
@@ -57,5 +60,5 @@ Status is valid; otherwise it stops at `follow_up.md`.
 With Python (`--xlsx` if the workbook is not the run folder's questionnaire):
 
 ```bash
-.venv/bin/python ./scripts/check_answers.py runs/<Org>_<date> [--xlsx <path>]
+.venv/bin/python ./scripts/run.py check runs/<Org>_<date> [--xlsx <path>]
 ```

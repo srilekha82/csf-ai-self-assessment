@@ -11,11 +11,19 @@ Input:     the filled workbook (default <run_dir>/questionnaire_<Org>.xlsx; if t
            priority rose); the rules (answers.py: questionnaire_layout.json, scoring_rules.json effective_cells and
            evidence_lowering) and the texts (data/common/answer_check.json)
 Output:    <run_dir>/follow_up.md: per team (the first in Suggested team), each row's id and its problems. Never the
-           answers. The workbook is not changed. When every required Status is filled and valid, a copy of it as
+           answers, but for the words that disagree with a Status, quoted so the team can find them. The workbook is not changed. When every required Status is filled and valid, a copy of it as
            <run_dir>/filled_questionnaire_<Org>.xlsx, the only workbook scoring reads; otherwise that copy is removed.
+           With a local model set: with --prepare only <run_dir>/work/answer_questions.json; without it,
+           <run_dir>/answer_findings.json (its replies, by question; scoring reads them too)
 
 Usage: .venv/bin/python ./scripts/check_answers.py <run_dir>
        .venv/bin/python ./scripts/check_answers.py <run_dir> --xlsx PATH             (the workbook elsewhere)
+       With a local model set, run.py check runs the three steps: --prepare, local_model.py ask <run_dir> answers, and
+       this script again.
+
+Who applies each check, and whether it is listed: data/common/reading_rules.json guardrails. The plain facts are this
+script's (empty, not from the list, unknown ID); what needs reading (a document or record named in typed text, columns
+that disagree) is the local model's, if one is set (answers.py). Without one only Document IDs count.
 
 Problems, on the cells a line is rated on (answers.py: a blank quick line takes its category's answer):
   - Status blank on a category row, full row, short row or External AI row (a blank quick line is fine); a Status,
@@ -53,14 +61,17 @@ from pathlib import Path
 import openpyxl
 
 sys.path.insert(0, str(Path(__file__).parent))
-from config import ANSWER_CHECK, AI_USAGE_RULES, QUESTIONNAIRE_LAYOUT, SCORING_RULES, ai_usage_sheet, run_file  # noqa: E402
+from config import (ANSWER_CHECK, AI_USAGE_RULES, QUESTIONNAIRE_LAYOUT, SCORING_RULES, ai_usage_sheet,  # noqa: E402
+                    read_json, run_file)
 import answers as A  # noqa: E402
 import audit  # noqa: E402
 from cells import run_folder, text  # noqa: E402,F401  (score.py imports text from here)
 import priority as P  # noqa: E402
+import reading  # noqa: E402
 
 TEXT = json.loads(ANSWER_CHECK.read_text(encoding="utf-8"))
 PROBLEMS = TEXT["problems"]
+GUARDRAILS = reading.RULES["guardrails"]
 SHEETS = A.SHEETS
 HEADER_ROW, RUN_SHEET, NA = QUESTIONNAIRE_LAYOUT["header_row"], QUESTIONNAIRE_LAYOUT["run_sheet"], QUESTIONNAIRE_LAYOUT["not_applicable"]
 COL = QUESTIONNAIRE_LAYOUT["columns"]
@@ -70,41 +81,60 @@ MESSAGE = {"no_process": "no_how", "no_evidence": "no_evidence", "no_record": "n
            "no_schedule": "no_schedule"}
 
 
-def problems(line: dict, docs: dict, scoring: dict) -> list[str]:
+def say(key: str, **values) -> list[str]:
+    """The follow_up.md line of a problem, or none when reading_rules.json guardrails does not list it."""
+    return [PROBLEMS[key].format(**values)] if GUARDRAILS[key]["listed"] else []
+
+
+def problems(line: dict, docs: dict, scoring: dict, findings=None, prefilled: list | tuple = ()) -> list[str]:
     """One line's problems, as follow_up.md lines (answer_check.json problems)."""
     found = []
     if line["kind"] is None:
-        return [PROBLEMS["unknown_kind"]]
+        return say("unknown_kind")
     if line["kind"] == "quick" and line["header"] is None:
-        return [PROBLEMS["no_category_row"]]
+        return say("no_category_row")
     status = line["cells"]["status"]
     if not status:
-        return [PROBLEMS["not_answered"]] if line["kind"] in A.REQUIRED else []
+        return say("not_answered") if line["kind"] in A.REQUIRED else []
     bad = [h for h, values in LISTS.items() if text(line["values"].get(h)) and text(line["values"].get(h)) not in values]
     if bad:
-        found.append(f"{PROBLEMS['invalid']} ({', '.join(bad)}).")
-    if line["kind"] == "quick" and not A.raised(line):
-        return found                     # rated the same or lower: its category row carries the rest
+        found += [f"{x} ({', '.join(bad)})." for x in say("invalid")]
     cells, _ = A.effective(line, scoring)
+    if line["kind"] == "quick" and not A.raised(line):
+        # rated the same or lower: its category row carries the rest, but its own words may disagree with its Status
+        own = A.check(line, cells, docs, scoring, "", findings, prefilled) if findings and line["cells"]["note"] else {}
+        return found + (disagreement(own) if own.get("disagrees") else [])
     if cells["status"] == NA:
-        return found + ([] if cells["note"] else [PROBLEMS["no_reason"]])
-    result = A.check(line, cells, docs, scoring)
-    found += [PROBLEMS[MESSAGE[k]] for k in result["missing"] if k in MESSAGE]
+        return found + ([] if cells["note"] else say("no_reason"))
+    result = A.check(line, cells, docs, scoring, "", findings, prefilled)
+    found += [x for k in result["missing"] if k in MESSAGE for x in say(MESSAGE[k])]
     if line["points"] and A.bad_points(cells["what_you_do"], line["points"]):
-        found.append(PROBLEMS["bad_points"].format(value=cells["what_you_do"]))
+        found += say("bad_points", value=cells["what_you_do"])
     ev = result["evidence"]
     if ev and ev["unknown"]:
-        found.append(PROBLEMS["unknown_document"].format(ids=", ".join(ev["unknown"])))
+        found += say("unknown_document", ids=", ".join(ev["unknown"]))
     if ev and ev["not_held"]:
-        found.append(PROBLEMS["document_not_held"].format(ids=", ".join(ev["not_held"])))
+        found += say("document_not_held", ids=", ".join(ev["not_held"]))
     short = {"no_evidence", "no_record"} & set(result["missing"])
     if ev and short and ev["no_kind"]:
-        found.append(PROBLEMS["document_no_kind"].format(ids=", ".join(ev["no_kind"])))
+        found += say("document_no_kind", ids=", ".join(ev["no_kind"]))
     if ev and short and ev["free_text"]:
-        found.append(PROBLEMS["free_text_not_counted"].format(own_prefix=QUESTIONNAIRE_LAYOUT["documents"]["own_prefix"]))
+        found += say("free_text_not_counted", own_prefix=QUESTIONNAIRE_LAYOUT["documents"]["own_prefix"])
     if A.raised(line) and result["missing"]:
-        found.insert(0, PROBLEMS["raised_line"])
+        found = say("raised_line") + found
+    if result["disagrees"]:
+        found += disagreement(result)
+    if findings and result["claimed"] is not None and result["level"] < result["claimed"]:
+        found.append(TEXT["model"]["counted_as"].format(level=result["level"], claimed=result["claimed"]))
     return found
+
+
+def disagreement(result: dict) -> list[str]:
+    """The line on words that disagree with the Status (answers.check disagrees)."""
+    d, lowered = result["disagrees"], "disagrees" in result["fails"]
+    key = "disagrees_lowered" if lowered else "disagrees_reported"
+    return say("disagrees", claimed=result["claimed"], words=d["words"],
+               result=TEXT["model"][key].format(level=d["level"]))
 
 
 def scorable(line: dict) -> bool:
@@ -118,15 +148,19 @@ def scorable(line: dict) -> bool:
     return status in QUESTIONNAIRE_LAYOUT["status_values"]
 
 
-def check(wb, rose: dict | None = None) -> tuple[int, int, dict]:
-    """(lines checked, lines that stop scoring, {team: [(sheet, row id, problems)]}). rose: {row id: problem line}."""
+def check(wb, rose: dict | None = None, findings=None, prefill: dict | None = None) -> tuple[int, int, dict]:
+    """(lines checked, lines that stop scoring, {team: [(sheet, row id, problems)]}). rose: {row id: problem line};
+    findings: what the local model read (reading.Findings), or None; prefill: prefill_cells.json."""
     scoring, docs = A.rules(), A.documents_sheet(wb)
     total, unscorable, follow = 0, 0, {}
     for title in SHEETS.values():
         for line in A.read_lines(wb, title):
             total += 1
             unscorable += not scorable(line)
-            found = problems(line, docs, scoring) + ([rose[line["id"]]] if rose and line["id"] in rose else [])
+            if findings:
+                findings.row = f"{title}: {line['id']}"
+            prefilled = A.prefilled_texts(line, (prefill or {}).get(title, {}))
+            found = problems(line, docs, scoring, findings, prefilled) + ([rose[line["id"]]] if rose and line["id"] in rose else [])
             if found:
                 team = text(line["values"].get(COL["team"])).split(",")[0].strip() or "No suggested team"
                 follow.setdefault(team, []).append((title.removesuffix(" Questionnaire"), line["id"], found))
@@ -199,10 +233,69 @@ def check_usage(wb, ai_intake: dict) -> list[str]:
     return out
 
 
-def note(book: Path, total: int, follow: dict, usage: list[str] | None = None) -> str:
+def to_read(wb, findings, prefill: dict) -> dict:
+    """{question id: (question, rows)} still to ask the local model: every line that scoring reads, checked once with
+    what is stored; the replies looked for and not found are what is asked."""
+    findings.asked = {}
+    scoring, docs = A.rules(), A.documents_sheet(wb)
+    for title in SHEETS.values():
+        for line in A.read_lines(wb, title):
+            if scorable(line):
+                findings.row = f"{title}: {line['id']}"
+                cells, _ = A.effective(line, scoring)
+                A.check(line, cells, docs, scoring, "", findings, A.prefilled_texts(line, prefill.get(title, {})))
+    return findings.asked
+
+
+def prepare(ev, run_dir: Path, wb, book: Path, findings, prefill: dict) -> None:
+    """work/answer_questions.json: what the local model has not read yet of these answers."""
+    path = run_file(run_dir, "answer_questions")
+    path.unlink(missing_ok=True)
+    run_file(run_dir, "answer_replies").unlink(missing_ok=True)
+    asked = to_read(wb, findings, prefill)
+    if asked:
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(json.dumps({"questions": [{**q, "rows": rows} for q, rows in asked.values()]}, indent=1,
+                                   ensure_ascii=False) + "\n", encoding="utf-8")
+    detail = f"{len(asked)} questions for the local model"
+    ev.finish(inputs=[book], outputs=[path] if asked else [], detail=detail)
+    print(f"[check_answers] {detail}")
+
+
+def record(ev, run_dir: Path, findings) -> None:
+    """Take the replies into the findings, each under its question's id with the rows it is on; those in the asked
+    form only (local_model.py saved the rest as null). What the words are worth is checked each time they are used
+    (reading.py): words that are not in the row's text never count."""
+    questions, replies = run_file(run_dir, "answer_questions"), run_file(run_dir, "answer_replies")
+    got = read_json(replies)
+    if got is None:
+        return
+    if got["model"] != findings.model:
+        ev.fail(f"[check_answers] ERROR: {replies.name} is from another model ({got['model']}). Nothing written.")
+    for q in read_json(questions)["questions"]:
+        if got["replies"].get(q["id"]) is not None:
+            findings.readings[q["id"]] = {"rows": q["rows"], "reply": got["replies"][q["id"]]}
+    questions.unlink()
+    replies.unlink()
+
+
+def keep_used(run_dir: Path, wb, findings, prefill: dict) -> int:
+    """Write answer_findings.json with the replies the answers still use (an answer changed since takes its old one
+    out), and return how many rows have words the model did not read."""
+    unread = {r for _, rows in to_read(wb, findings, prefill).values() for r in rows}
+    findings.readings = {k: v for k, v in findings.readings.items() if k in findings.used}
+    path = run_file(run_dir, "answer_findings")
+    if findings.readings or path.is_file():
+        path.write_text(json.dumps({"model": findings.model, "readings": findings.readings}, indent=1,
+                                   ensure_ascii=False) + "\n", encoding="utf-8")
+    return len(unread)
+
+
+def note(book: Path, total: int, follow: dict, usage: list[str] | None = None, read: list[str] | None = None) -> str:
     out = [f"# Follow-up: {book.name}\n",
            f"{total} rows checked, {sum(map(len, follow.values()))} to follow up. Each team's section lists its rows "
-           "(by the first team in Suggested team): send it to the team, then check again.\n"]
+           "(by the first team in Suggested team): send it to the team, then check again.\n",
+           *[x + "\n" for x in read or []]]
     if usage:
         texts = TEXT["usage"]
         out += [f"## {texts['title']}: {len(usage)} to check\n", texts["intro"] + "\n", *[f"- {x}" for x in usage], ""]
@@ -217,12 +310,14 @@ def main():
                                              "(<run_dir>/follow_up.md). The workbook is not changed.")
     ap.add_argument("run_dir", help="the run folder, runs/<Org>_<date>")
     ap.add_argument("--xlsx", type=Path, help="the filled workbook, if not the run folder's questionnaire")
+    ap.add_argument("--prepare", action="store_true", help="with a local model set: only write the questions for "
+                                                           "local_model.py, then run this again without it")
     args = ap.parse_args()
     run_dir = Path(args.run_dir)
     if not run_dir.is_dir():
         sys.exit(f"[check_answers] ERROR: {run_dir} is not a folder.")
     book = args.xlsx or run_file(run_dir, "questionnaire")
-    ev = audit.begin(audit.log_in(run_dir), "check_answers", {"run_dir": str(run_dir), "xlsx": str(book)})
+    ev = audit.begin(audit.log_in(run_dir), "check_answers_prepare" if args.prepare else "check_answers", {"run_dir": str(run_dir), "xlsx": str(book)})
     if not book.is_file():
         ev.fail(f"[check_answers] ERROR: {book} not found.")
     wb = openpyxl.load_workbook(book, read_only=True)
@@ -230,7 +325,19 @@ def main():
     if named != run_dir.name:
         ev.fail(f"[check_answers] ERROR: {book.name} is not this run's questionnaire (its Run sheet names "
                 f"{named!r}, not {run_dir.name!r}). Nothing written.")
-    total, unscorable, follow = check(wb, rose_lines(run_dir, wb))
+    findings, prefill = reading.load_findings(run_dir), read_json(run_file(run_dir, "prefill_cells")) or {}
+    if args.prepare:
+        if not findings:
+            ev.fail("[check_answers] ERROR: no local model is set, so there is nothing to prepare.")
+        prepare(ev, run_dir, wb, book, findings, prefill)
+        return
+    read, unread = [], 0
+    if findings:
+        record(ev, run_dir, findings)
+        unread = keep_used(run_dir, wb, findings, prefill)
+        read = [TEXT["model"]["read"].format(read=len(findings.readings))] if findings.readings else []
+        read += [TEXT["model"]["not_read"].format(count=unread)] if unread else []
+    total, unscorable, follow = check(wb, rose_lines(run_dir, wb), findings, prefill)
     usage = check_usage(wb, json.loads(run_file(run_dir, "ai_intake").read_text(encoding="utf-8"))
                         if run_file(run_dir, "ai_intake").is_file() else {})
     counts = {}
@@ -240,11 +347,12 @@ def main():
                 key = f.split(":")[0]
                 counts[key] = counts.get(key, 0) + 1
     out = run_file(run_dir, "follow_up")
-    out.write_text(note(book, total, follow, usage), encoding="utf-8")
+    out.write_text(note(book, total, follow, usage, read), encoding="utf-8")
     todo = sum(map(len, follow.values()))
     detail = f"{total} rows: {total - todo} complete, {todo} to follow up" + \
         (f" ({', '.join(f'{n} {k.lower()}' for k, n in counts.items())})" if counts else "") + \
-        (f"; AI usage sheet: {len(usage)} to check" if usage else "")
+        (f"; AI usage sheet: {len(usage)} to check" if usage else "") + \
+        (f"; {unread} rows not read by the local model" if unread else "")
     filled = run_file(run_dir, "filled_questionnaire")
     if unscorable:
         filled.unlink(missing_ok=True)
@@ -253,7 +361,9 @@ def main():
         if book.resolve() != filled.resolve():
             shutil.copy(book, filled)
         detail += f". Ready to score: {filled.name}"
-    ev.finish(inputs=[book], outputs=[out] + ([filled] if not unscorable else []), detail=detail)
+    kept = run_file(run_dir, "answer_findings")
+    ev.finish(inputs=[book], outputs=[out] + ([filled] if not unscorable else []) +
+              ([kept] if findings and kept.is_file() else []), detail=detail)
     print(f"[check_answers] {detail}. List per team: {out}")
 
 

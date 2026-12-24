@@ -4,7 +4,9 @@ When reviewing a pull request, check each change against these rules (the full t
 rule and the file and line for each breach. Report only real breaches; do not restate the rules.
 
 1. **A client run is scripts only.** Intake, questionnaire, prefill, merge, check, scoring and reports call no AI and
-   no network service, and print counts and paths, never the client's answers.
+   no network service, and print counts and paths, never the client's answers. The one exception: the packaged local model, started and
+   asked only by `scripts/local_model.py`, to read an SoA's listed attributes and to check the filled answers
+   (`reading_rules.json`). It never sets a level; any other use of a model in a client run is a breach.
 2. **Scripts never decide.** They parse, look up, validate, format and write. Judgement goes to an agent: a prepare
    script writes its input, the agent hands in a file, a record script validates and stores it.
 3. **One door for agent output.** Agent output is stored only through a record script that uses

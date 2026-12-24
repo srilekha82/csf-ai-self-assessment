@@ -23,6 +23,8 @@
 - [Building the AI banks](Building-the-AI-banks.md)
 - [Review sheets](Review-sheets.md)
 - [Harnesses](Harnesses.md)
+- [The local model](Local-model.md)
+- [The package](Package.md)
 
 **Change**
 - [Making changes](Making-changes.md)

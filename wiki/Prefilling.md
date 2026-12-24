@@ -21,6 +21,9 @@ The Note lists the row's controls gaps first, one line each: unclear status, Not
 (Implemented)"), then not applicable ones with the SoA's reason. A row mapped only to clauses 4 to 10 says it is
 covered by the certification. Wording: `prefill_rules.json` `csf`.
 
+Controls the [local model](Local-model.md) read stand in number order, each with the SoA's own words under its own column
+names ("A.5.15 (Status: rolling out): by role"): nothing is translated.
+
 Only blank Note, Who does it and Evidence cells (and new rows of the Documents sheet) are written, shaded light blue, to check; Status and every
 other column never (a data check fails if `prefill_rules.json` names any other column). The Read me says so.
 `prefill_note.md` lists every row, column and source for a person to check before the workbook goes out.
@@ -34,10 +37,10 @@ CSF sheet first (`/csf-questionnaire`).
 ## Run it
 With Claude: `/prefill runs/<Org>_<date>`. It asks for the SoA file, then prefills.
 
-With Python, with an SoA (which files it reads: `read_soa.py --help`):
+With Python, with an SoA (which files it reads without a [local model](Local-model.md): `read_soa.py --help`):
 
 ```bash
-.venv/bin/python ./scripts/read_soa.py runs/<Org>_<date> <soa file>
+.venv/bin/python ./scripts/run.py read-soa runs/<Org>_<date> <soa file>
 ```
 Then:
 

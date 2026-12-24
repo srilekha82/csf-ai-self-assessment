@@ -13,7 +13,7 @@
     {"id": "check", "label": "Check the answers", "outputs": ["filled_questionnaire"], "inputs": ["questionnaire"],
      "todo": "Some rows are not ready: send each team its part of {follow_up}, then run.py next {run} --answered."},
     {"id": "score", "label": "Score into two draft profiles", "outputs": ["csf_profile_draft", "ai_rmf_profile_draft"],
-     "inputs": ["filled_questionnaire"]},
+     "inputs": ["filled_questionnaire", "answer_findings"]},
     {"id": "accept", "label": "Review the drafts, then accept", "person": true,
      "outputs": ["csf_profile", "ai_rmf_profile", "profile_data"], "inputs": ["csf_profile_draft", "ai_rmf_profile_draft"],
      "todo": "Review {csf_profile_draft} and {ai_rmf_profile_draft} (and {score_note}); edit them if needed, then run.py accept {run}."},
@@ -22,7 +22,8 @@
   "texts": {
     "state": {"done": "done", "next": "next", "waiting": "waiting for you", "stale": "out of date: redo", "skipped": "skipped", "todo": "to do"},
     "status_line": "{n:>2}. {label:<42} {state}",
-    "soa_prompt": "Path to the client's ISO 27001 SoA (Excel, CSV or Word), or Enter for none: ",
+    "soa_prompt": "Path to the client's ISO 27001 SoA (Excel, CSV or Word; a PDF too with a local model), or Enter for none: ",
+    "model_failed": "The local model could not read this (see above). Going on without it.",
     "soa_none": "No SoA given: nothing is prefilled (the Suggested team column is on every row).",
     "org_prompt": "Organisation name: ",
     "answer_prompt": "Your choice: ",

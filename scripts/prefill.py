@@ -10,7 +10,7 @@ Why:       a client with an ISO 27001 SoA has already written part of the answer
            Status.
 Called by: /prefill, or from the shell
 Input:     <run_dir>/questionnaire_<Org>.xlsx and its CSF rows (csf_rows.json; pick_questions.py); soa_parsed.json
-           (read_soa.py), if an SoA was read; the ISO 27001 crosswalk (data/csf/crosswalks/olir_iso27001.json); the
+           (read_soa.py or read_soa_model.py), if an SoA was read; the ISO 27001 crosswalk (data/csf/crosswalks/olir_iso27001.json); the
            rules, wording and colour (data/common/prefill_rules.json columns, documents, csf, shading); the Documents
            sheet's layout (data/common/questionnaire_layout.json documents)
 Output:    the questionnaire, its blank cells filled and shaded, the SoA's documents on its Documents sheet, and a line
@@ -23,7 +23,8 @@ Usage: .venv/bin/python ./scripts/prefill.py <run_dir>
 Rows (prefill_rules.json documents.rows): full rows, and category rows with the controls of all their quick lines;
 quick lines and short rows get nothing. The Note: one line per Annex A control the crosswalk maps to the row's
 subcategories and the SoA lists, gaps first (soa status_order): "A.5.15 (Partial): how it is implemented", or "(not
-applicable): the SoA's reason", or the SoA's own words when its status is unclear. The controls with status
+applicable): the SoA's reason", or the SoA's own words when its status is unclear. An SoA the local model read
+(read_soa_model.py) is copied as written, in number order: "A.5.15 (Included: Yes; Maturity: 2): how". The controls with status
 csf.collapse_status (Implemented) share one line: "A.5.15, A.8.2 (Implemented)". A row mapped only to clauses 4 to 10
 gets the clause_only line. Who does it: the owners, each once. Evidence: the Document IDs of the documents the SoA names
 as evidence; each is a line of its own on the Documents sheet, with the next own ID (Y01, Y02...), the SoA's words as
@@ -73,7 +74,13 @@ def number(control_id: str) -> tuple:
 
 
 def line(c: dict) -> str:
-    """One Note line for a control the SoA lists."""
+    """One Note line for a control the SoA lists. Read by the local model (as_written), it gives the SoA's own words
+    under its own headers, and the reason when there is no how; else the status read_soa.py understood."""
+    if "as_written" in c:
+        words = "; ".join(CSF["as_written_words"].format(**w) for w in c["as_written"])
+        how = c.get("how") or c.get("reason")
+        key = "as_written" + ("" if words and how else "_no_how" if words else "_no_words" if how else "_only_listed")
+        return CSF[key].format(control=short(c["control_id"]), words=words, how=how)
     if c["applicable"] is False:
         status, how = CSF["not_applicable"], c.get("reason")
     else:
@@ -88,7 +95,8 @@ def line(c: dict) -> str:
 
 
 def rank(c: dict) -> int:
-    """Gaps first: not applicable after every status, unclear ones first of all."""
+    """Gaps first: not applicable after every status, unclear ones first of all. The SoA's own words (as_written) are
+    not ranked: those controls stay in number order."""
     if c["applicable"] is False:
         return len(ORDER) + 1
     return ORDER.index(c["status"]) + 1 if c["status"] in ORDER else 0

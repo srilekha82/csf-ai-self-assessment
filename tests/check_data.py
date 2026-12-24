@@ -47,6 +47,27 @@ class Options(unittest.TestCase):
         self.assertEqual(set(OPT.CERT_FILES), set(menu) - {"none"})
 
 
+class LocalModel(unittest.TestCase):
+    """What the local model is asked, what the checks are, and the exam agree (reading_rules.json)."""
+
+    def test_the_guardrails_are_the_checks_there_are(self):
+        rules = json.loads(OPT.READING_RULES.read_text(encoding="utf-8"))
+        problems = json.loads(OPT.ANSWER_CHECK.read_text(encoding="utf-8"))["problems"]
+        self.assertEqual(set(rules["guardrails"]), set(problems) - {"rose_because"})      # that one is part of rose
+        self.assertEqual({g["by"] for g in rules["guardrails"].values()}, {"script", "model"})
+
+    def test_the_exam_uses_the_rules_answers_and_not_their_examples(self):
+        rules = json.loads(OPT.READING_RULES.read_text(encoding="utf-8"))
+        agree, attributes = rules["answers"]["agree"], set(rules["soa"]["attributes"])
+        self.assertEqual(set(agree["levels"]), set(agree["choices"]) - {"agree"})
+        answers = json.loads((OPT.EVALS / "answer_read" / "cases.json").read_text(encoding="utf-8"))["cases"]
+        self.assertEqual({c["agree"] for c in answers}, set(agree["choices"]))
+        shown = {e[k] for part in ("named", "agree") for e in rules["answers"][part]["examples"] for k in ("note", "evidence")} - {""}
+        self.assertFalse(shown & {c[k] for c in answers for k in ("note", "evidence")})
+        for c in json.loads((OPT.EVALS / "soa_read" / "cases.json").read_text(encoding="utf-8"))["cases"]:
+            self.assertTrue({a for a in c.get("holds", []) if a} | {a for s in c.get("says", {}).values() for a in s} <= attributes)
+
+
 class CommittedBanks(unittest.TestCase):
     def test_the_committed_banks_have_a_build_date_and_the_limits_exist(self):
         from config import METADATA, bank_path
