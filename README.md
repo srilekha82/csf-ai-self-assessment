@@ -60,6 +60,11 @@ roadmap. A GitHub Codespace on this repo sets everything up.
   and how to change it.
 - **[Issues](https://github.com/srilekha82/csf-ai-self-assessment/issues):** bugs, questions and ideas.
 
+## Licence
+
+[Apache License 2.0](LICENSE): you may use, change and share it, also commercially, if you keep the licence and notices.
+The material from the sources below stays under its own terms.
+
 ## Sources
 
 Free, public material from:

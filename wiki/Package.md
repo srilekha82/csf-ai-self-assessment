@@ -23,5 +23,5 @@ It writes `dist/csf-ai-self-assessment-<version>.zip` (the version: `data/metada
 `start.bat model`), which downloads what `local_model.json` `downloads` lists and checks each file's SHA-256; or, for a
 computer without internet, you build with `--with-model`, which gives a zip of several GB for one kind of computer.
 
-**Before giving it to others:** the repository has no licence, so nobody may reuse the package. When a `LICENSE` file is
-added, the package includes it.
+**Licence:** Apache License 2.0. The package includes the repository's `LICENSE`, and `NOTICES.md` for the material and
+libraries from others.
