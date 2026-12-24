@@ -48,12 +48,13 @@ become AI areas: [AI RMF model](AI-RMF-model.md#from-intake-to-ai-areas).
 The layout (headers, colours, widths, drop-downs) is the template, edited in Excel; every sheet's shape (sheet and
 column names, drop-down values, row kinds, the limit) is `questionnaire_layout.json`, and the client text (header
 notes, Read me, instructions) `questionnaire_text.json`. A data check fails if they disagree. Every drop-down refuses
-a typed value (pick from the list or leave blank). The sheet is static: no conditional formatting, no macros; the
+a typed value (pick from the list or leave blank), and Cover in your answer (grey, "read only" in its header) refuses
+any typing; the sheet is not protected, as Excel's protection would also stop the + from opening the optional rows. The sheet is static: no conditional formatting, no macros; the
 one formula is the Read me's progress count ("Required rows answered: 64 of 97").
 
 The Read me: who the file was built for, how to fill it, Answered by and Date, Before you start (the order of work:
 the AI usage sheet first, then the required rows, then the quick lines if there is time; "Most organisations finish
-in an afternoon; the indented quick lines are optional"; the progress count; what a blank Status means, return the
+in an afternoon; the quick lines, closed under their category rows, are optional"; the progress count; what a blank Status means, return the
 file unchanged; the ✓ rows when a certification is held),
 the sheets, The columns (every column with the text of its header note, so the client need not hover), the client's
 AI areas, the External AI threats and the terms used (MCP, RAG, DLP, OAuth, …).
@@ -66,6 +67,7 @@ Every question sheet has the same columns. The first row is short instructions; 
 | Subcategory · Category (CSF) / Area (AI RMF) / AI threat (External AI) · Question | the run |
 | Priority | the run, from the intake (`priority_intake.json`); a category row shows the highest of its quick lines, an External AI row its CSF outcome's. Header note: the AI usage sheet can change it |
 | Cover in your answer | the run. On the CSF sheet, a row whose outcome also has an External AI row says so after Why it matters ("AI threat, asked on the External AI Questionnaire sheet: PR.AA-02 Deepfakes passing identity checks"; a category row names its quick lines'), then why each of those outcomes matters more with AI. Full and External AI rows: Why it matters, the points numbered, "Show: …" (CSF: "Examples: …"), the usual documents (at most 6 IDs, "and n more on the Documents sheet") and the suggested team. Other rows: none |
+| Required? | the run: Required, or Optional on a quick line |
 | Status (the level: 0 Not done, also when not known / 1 Done informally / 2 Written down / 3 Done with records / 4 Measured and improved / Not applicable) | the client; never pre-filled |
 | What you do | the client, from 2: the numbers of the points done ("1, 3" or "All"); full and External AI rows only |
 | Done by (A tool automatically / Staff by hand / A supplier / A mix) · How often (Continuously / At every change or event / Monthly / Quarterly / Yearly / No set schedule) | the client, from 2, drop-downs. No set schedule keeps a row at 2 |
@@ -84,12 +86,12 @@ intake and the AI usage sheet ([Scoring](Scoring.md#priority-and-target)).
   | Kind | When | Shows | The client answers |
   |---|---|---|---|
   | Full row | High or Critical | The question, Cover in your answer in full | Status; What you do, Done by, How often and Evidence from 2; Who from 3 |
-  | Category row (bold, shaded) | A category with 3 or more Low or Medium outcomes | "Overall, …" with NIST's category text (AI RMF: from AI 100-1) | The same, for the whole category (no What you do) |
+  | Category row (bold, yellow) | A category with 3 or more Low or Medium outcomes | "Overall, …" with NIST's category text (AI RMF: from AI 100-1), and how many optional rows are closed below it | The same, for the whole category (no What you do) |
   | Quick line (indented, under its category row) | Each of those outcomes | The question in one line | Nothing, or a Status only when different from the category row |
   | Short row | Low or Medium outcomes of a category with fewer than 3 | The question in one line | Status; Done by, How often and Evidence from 2; Who from 3 |
 
   External AI rows are always full. In a category, full and short rows come first, then the category row and its
-  quick lines (an Excel outline group). A quick line left blank takes its category row's answer; set lower it
+  quick lines (an Excel outline group, closed: the + at the left of the category row opens it). A quick line left blank takes its category row's answer; set lower it
   borrows the category row's cells for its blanks; set higher it needs its own Done by, How often, Evidence and Who
   ("going up must be shown"). A quick line belongs to the category row of its category id
   (`questionnaire_layout.json` `row_kinds` `category_of`: PR.DS-01 to "PR.DS overall", GOVERN 1.2 to "GOVERN 1

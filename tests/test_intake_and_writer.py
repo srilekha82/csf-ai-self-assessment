@@ -392,10 +392,10 @@ class Workbook(unittest.TestCase):
         head, got = self.sheet(ws)
         csf = [c.value for c in wb["CSF Questionnaire"][2]]
         self.assertEqual(head, [("AI threat" if h == "Category" else h) for h in csf])   # the CSF sheet's columns
-        self.assertEqual(head[:12], ["Subcategory", "AI threat", "Priority", "Question", "Cover in your answer",
-                                     "Status", "What you do", "Done by", "How often", "Note", "Who does it (team)",
+        self.assertEqual(head[:13], ["Subcategory", "AI threat", "Priority", "Question", "Cover in your answer",
+                                     "Required?", "Status", "What you do", "Done by", "How often", "Note", "Who does it (team)",
                                      "Evidence (document IDs)"])   # no impact columns: priority is from the intake
-        self.assertTrue(all(ws.column_dimensions[c.column_letter].hidden for c in ws[2][12:]))   # the assessor's
+        self.assertTrue(all(ws.column_dimensions[c.column_letter].hidden for c in ws[2][13:]))   # the assessor's
         self.assertEqual([r["Subcategory"] for r in got], ["PR.AA-05", "DE.AE-02"])   # CSF order
         self.assertEqual({k: got[0][k] for k in ("AI threat", "Priority", "Cover in your answer", "Source", "Status",
                                                  "Who does it (team)", "Suggested team", "Row kind")},
@@ -406,15 +406,15 @@ class Workbook(unittest.TestCase):
                           "Suggested team": "IT, Security", "Row kind": "External AI row"})   # by CSF category (PR.AA)
         self.assertEqual(got[1]["Priority"], "Medium")                    # never grouped: still a full row
         notes = {c.value for c in ws[2] if c.comment}
-        self.assertTrue(set(head[:12]) <= notes)                         # every column explained in its header note
+        self.assertTrue(set(head[:13]) <= notes)                         # every column explained in its header note
         readme = [r[0].value for r in wb["Read me"].iter_rows()]
         self.assertIn("External AI Questionnaire", readme)                # the Read me explains the sheets
         self.assertIn("Sign-ins", readme)                                 # and what each threat means
         lists = {str(dv.sqref).split(":")[0].rstrip("0123456789"): dv.formula1.strip('"').split(",")
                  for dv in ws.data_validations.dataValidation}
-        self.assertEqual(lists["F"], WQ.LAYOUT["status_values"])
-        self.assertEqual(lists["H"], list(WQ.LAYOUT["done_by"].values()))
-        self.assertEqual(lists["I"], list(WQ.LAYOUT["how_often"].values()))
+        self.assertEqual(lists["G"], WQ.LAYOUT["status_values"])
+        self.assertEqual(lists["I"], list(WQ.LAYOUT["done_by"].values()))
+        self.assertEqual(lists["J"], list(WQ.LAYOUT["how_often"].values()))
 
     def test_low_and_medium_rows_are_grouped_under_their_category(self):
         import openpyxl
@@ -446,12 +446,30 @@ class Workbook(unittest.TestCase):
         self.assertEqual(full[3], "Examples:")                            # then NIST's examples, Ex1...
         self.assertTrue(full[4].startswith("Ex1: "))
         self.assertEqual([ws.row_dimensions[n].outlineLevel for n in range(3, 10)], [0, 0, 1, 1, 1, 0, 0])
+        self.assertEqual([ws.row_dimensions[n].hidden for n in range(3, 10)], [False, False, True, True, True, False, False])
+        self.assertTrue(ws.row_dimensions[4].collapsed)                   # closed: the + is on the category row
+        self.assertEqual([r["Required?"] for r in got], ["Required"] * 2 + ["Optional"] * 3 + ["Required"] * 2)
+        self.assertTrue(header["Question"].endswith("\n" + WQ.TEXT["header"]["optional_lines"].format(n=3)))
+        self.assertEqual({ws.cell(n, 5).style for n in range(3, 10)}, {"Read only"})   # Cover: grey on every row
+        self.assertFalse(ws.protection.sheet)                             # protection would block the +
         self.assertEqual(ws.cell(4, 1).style, "Category row")
         self.assertEqual(ws.cell(5, 4).style, "Quick line")
         progress = [r[0].value for r in wb["Read me"].iter_rows() if str(r[0].value).startswith("=")]
         self.assertEqual(len(progress), 1)                                # the one formula in the workbook
-        self.assertIn('COUNTIFS(\'CSF Questionnaire\'!M:M,"Category",\'CSF Questionnaire\'!F:F,"<>")', progress[0])
+        self.assertIn('COUNTIFS(\'CSF Questionnaire\'!N:N,"Category",\'CSF Questionnaire\'!G:G,"<>")', progress[0])
         self.assertEqual(WQ.required_items(wb), 4)                        # the full row, header and two short rows
+
+    def test_a_rewritten_sheet_keeps_no_closed_row_from_before(self):
+        import openpyxl
+        sids = ("PR.AA-01", "PR.AA-02", "PR.AA-03")
+        csf, out = self.tmp / "csf.json", run_file(self.tmp, "questionnaire")
+        csf.write_text(json.dumps([r for s in sids for r in self.rows("PR", s, "Q?")]), encoding="utf-8")
+        write_priorities(self.tmp, dict.fromkeys(sids, "Low"))
+        self.write("csf", csf, out)
+        write_priorities(self.tmp, dict.fromkeys(sids, "High"))           # now full rows, where quick lines were
+        self.write("csf", csf, out)
+        ws = openpyxl.load_workbook(out)["CSF Questionnaire"]
+        self.assertFalse(any(d.hidden or d.collapsed or d.outlineLevel for d in ws.row_dimensions.values()))
 
     def test_a_csf_outcome_asked_on_the_external_ai_sheet_points_to_it(self):
         import openpyxl

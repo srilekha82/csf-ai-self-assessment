@@ -1,8 +1,10 @@
 {
-  "description": "The questionnaire's client-facing text: the sentences people read, written into the template (templates/questionnaire_template.xlsx) by write_questionnaire.py. The names and values scripts read (sheets, columns, drop-downs, row kinds) are in data/common/questionnaire_layout.json; the follow-up texts in data/common/answer_check.json. instructions, instructions_no_ai: the lines above each question sheet's headers (no_ai: the AI RMF sheet's first line for an organisation with no AI). show_label: the word before the evidence line. why_label: the word before the first line of 'Cover in your answer', the outcome's simple line from priority_intake.json (the profile's Rationale). usual_label, team_label: the words before its last two lines, the usual documents and the Suggested team. point_format: how each numbered point is written, the numbers What you do refers to (CSF: NIST's examples keep their own Ex numbers). header: a category row's question (lead_in above NIST's category text; its Subcategory cell is data/common/questionnaire_layout.json row_kinds header_id). confirmatory_mark: the first line of 'Cover in your answer' on a CSF row a held certification relates to. column_notes: the note on each header. question_type_labels: the hidden Question type column. impact_columns: the impact names, for the Read me's table of AI areas. documents: the Documents sheet's instructions and header notes, and the line after a row's usual documents when there are more than usual_max. ai_usage: the AI usage sheet's instructions, its header notes (help) and its grey worked example row (example; its name starts with marker, by which the answer check and scoring skip it). readme: the Read me sheet (progress: the count of required rows with a Status, the workbook's only formula).",
+  "description": "The sentences people read in the questionnaire, written into the template by write_questionnaire.py. The names and values scripts read are in data/common/questionnaire_layout.json; the follow-up texts in data/common/answer_check.json. instructions: the lines above each question sheet's headers; instructions_no_ai: the AI RMF sheet's first line for an organisation with no AI. The labels (show, why, ai_threat, usual, team), point_format and confirmatory_mark: the parts of 'Cover in your answer'. header: a category row's question (NIST's category text goes between lead_in and optional_lines). column_notes: the note on each header, repeated in the Read me. ai_usage: the example row's name starts with marker, by which the answer check and scoring skip it. readme: progress is the workbook's only formula.",
   "instructions": {
     "CSF Questionnaire": [
-      "One line per CSF outcome. Bold shaded rows are categories: rate the category overall. The indented quick lines under them are optional: leave one blank and it takes its category's answer; mark it only when it is clearly different.",
+      "One line per CSF outcome. Required? says which rows to answer. Bold yellow rows are categories: rate the category overall.",
+      "Optional rows are closed under their category row. Leave them closed and each takes its category's answer. Click the + at the left of the category row to open them, and mark one only when it is clearly different.",
+      "Grey cells (Cover in your answer) are help to read, not to fill in.",
       "Status: pick the level, 0 to 4, that is true across the whole row, or Not applicable. If you don't know whether it is done, choose 0 Not done.",
       "From 2: pick What you do (the numbers of the points done, or All), Done by and How often, and put the ID of the policy, procedure or plan in Evidence (Documents sheet).",
       "From 3: also the ID of a record in Evidence, and Who does it.",
@@ -11,7 +13,9 @@
       "The Read me explains every column (also in each header's note)."
     ],
     "AI RMF Questionnaire": [
-      "One line per AI RMF outcome, for the AI your organisation uses or builds. Bold shaded rows are categories: rate the category overall. The indented quick lines under them are optional: leave one blank and it takes its category's answer; mark it only when it is clearly different.",
+      "One line per AI RMF outcome, for the AI your organisation uses or builds. Required? says which rows to answer. Bold yellow rows are categories: rate the category overall.",
+      "Optional rows are closed under their category row. Leave them closed and each takes its category's answer. Click the + at the left of the category row to open them, and mark one only when it is clearly different.",
+      "Grey cells (Cover in your answer) are help to read, not to fill in.",
       "Area: which of your AI areas the row covers. The Read me lists them.",
       "Status: pick the level, 0 to 4, that is true across the whole row, or Not applicable. If you don't know whether it is done, choose 0 Not done.",
       "From 2: pick What you do (the numbers of the points done, or All), Done by and How often, and put the ID of the policy, procedure or plan in Evidence (Documents sheet).",
@@ -20,7 +24,8 @@
     ],
     "External AI Questionnaire": [
       "About AI outside your organisation: other people's AI agents, scrapers, AI-made phishing and deepfakes.",
-      "Asked of every organisation, whether it uses AI or not.",
+      "Asked of every organisation, whether it uses AI or not. Every row is required.",
+      "Grey cells (Cover in your answer) are help to read, not to fill in.",
       "AI threat: the Read me sheet explains each one.",
       "Status: pick the level, 0 to 4, that is true across the whole row, or Not applicable. If you don't know whether it is done, choose 0 Not done; many rows will be 0 or 1, which need nothing more.",
       "From 2: pick What you do (the numbers of the points done, or All), Done by and How often, and put the ID of the policy, procedure or plan in Evidence (Documents sheet).",
@@ -43,7 +48,8 @@
   "team_label": "Suggested team",
   "point_format": "{n}. {text}",
   "header": {
-    "lead_in": "Overall, how far is this done?"
+    "lead_in": "Overall, how far is this done?",
+    "optional_lines": "{n} optional rows below. Click the + at the left to open them, only if one differs from this answer."
   },
   "confirmatory_mark": "✓ Linked to a certification you hold: a short answer naming the evidence (e.g. the control in your Statement of Applicability) is enough.",
   "column_notes": {
@@ -53,7 +59,8 @@
     "AI threat": "The threat from AI outside your organisation. The Read me sheet explains each one.",
     "Priority": "From your intake answers; the AI usage sheet can change it. Critical and High rows ask for more detail. Short of time? Do these first. On a category row: the highest of its lines.",
     "Question": "One question about the practice. Answer it for your organisation as it is today. On a bold category row: how far the whole category is done, overall.",
-    "Cover in your answer": "Help for answering, in this order: why it matters for you; the points a full answer covers, numbered (say in What you do which are done); 'Show:' (what evidence we will ask for; on the CSF sheet 'Examples:', NIST's examples of the practice, Ex1, Ex2...); Usual documents (the documents and records that usually show it, by their ID on the Documents sheet: put the ones you have in Evidence); Suggested team (who usually answers it, to share the work). A guide, not a checklist. A row starting with ✓ relates to a certification you hold. A category row lists no points: its quick lines are its points.",
+    "Cover in your answer": "Read only: help for answering, nothing to fill in. In this order: why it matters for you; the points a full answer covers, numbered (say in What you do which are done); 'Show:' (what evidence we will ask for; on the CSF sheet 'Examples:', NIST's examples of the practice, Ex1, Ex2...); Usual documents (the documents and records that usually show it, by their ID on the Documents sheet: put the ones you have in Evidence); Suggested team (who usually answers it, to share the work). A guide, not a checklist. A row starting with ✓ relates to a certification you hold. A category row lists no points: its quick lines are its points.",
+    "Required?": "Required: pick a Status. Optional: a quick line, closed under its category row; leave it blank and it takes its category's answer.",
     "Status": "The level reached today. 0 Not done: not done at all. 1 Done informally: done informally or only now and then, nothing written down. 2 Written down: a policy, procedure or plan exists, but no records show it is followed; put its ID in Evidence. 3 Done with records: done as written, on a set schedule, and records show it (e.g. logs, tickets, sign-offs, review minutes); put the record's ID in Evidence and say who does it. 4 Measured and improved: level 3, and it is also measured or tested and improved from what is found. If some systems, areas or teams are at a lower level, pick the lower level and say which in the Note. Not applicable: does not apply to you (say why in the Note). If you don't know whether it is done, choose 0 Not done. On a quick line, leave Status blank when it is the same as its category; mark it only when it is clearly different.",
     "What you do": "From 2: the numbers of the points in 'Cover in your answer' that are done, e.g. 1, 3 (CSF: the Ex numbers), or All. Not asked on a category row or a quick line.",
     "Done by": "From 2: who or what does it: a tool automatically, staff by hand, a supplier, or a mix.",
@@ -97,7 +104,7 @@
       "producer": "you build or tune your own AI",
       "both": "you use AI and build your own"
     },
-    "how": "Order of work: first the AI usage sheet (if shown), then on each question sheet the bold category rows, full rows and short rows (the required part), then the indented quick lines if there is time. Rows at 0 or 1 need nothing but the Status. \"The columns\" below says what to write in each (also in each header's note).",
+    "how": "Order of work: first the AI usage sheet (if shown), then on each question sheet the bold category rows, full rows and short rows (the required part), then the optional quick lines if there is time: they are closed under their category row (click the + at its left to open them). The Required? column says which is which; grey cells are to read, not to fill in. Rows at 0 or 1 need nothing but the Status. \"The columns\" below says what to write in each (also in each header's note).",
     "progress": "Required rows answered: {done} of {total}",
     "sheets_heading": "The sheets",
     "columns_heading": "The columns (the same on every question sheet; each header's note says the same)",
@@ -121,7 +128,7 @@
     "threats_heading": "External AI: what each AI threat means",
     "practical_heading": "Before you start",
     "practical": [
-      "Most organisations finish in an afternoon; the indented quick lines are optional.",
+      "Most organisations finish in an afternoon; the quick lines, closed under their category rows, are optional.",
       "One person can fill it in. If you don't know whether something is done, choose 0 Not done. To share the work, each row's 'Cover in your answer' names the team that usually answers it.",
       "A blank Status on a bold category row, full row or short row means it was not answered. A blank quick line takes its category's answer. For Not applicable, say why in the Note.",
       "If only some systems, areas or teams reach a Status level, pick the lower level and say which fall short in the Note.",

@@ -9,7 +9,8 @@ Called by: /csf-questionnaire and /ai-questionnaire (last steps), or from the sh
 Input:     <run_dir>/csf_rows.json, ai_rows.json or external_rows.json (pick_questions.py); <run_dir>/priority_intake.json
            (priority_intake.py: each outcome's priority and Why it matters line, from the intake only); the run
            folder's csf_intake_<org>.json and ai_intake_<org>.json (who the file was built for, the AI usage starter
-           rows); templates/questionnaire_template.xlsx (the layout, and the Category row and Quick line styles);
+           rows); templates/questionnaire_template.xlsx (the layout, and the Category row, Quick line and Read only
+           styles);
            data/common/questionnaire_layout.json (sheets, columns, drop-downs, row kinds);
            data/common/questionnaire_text.json (the client text); data/common/document_catalogue.json (documents.py:
            the Documents sheet, Usual documents); data/common/suggested_teams.json; data/ai/ai_usage_rules.json
@@ -21,14 +22,16 @@ Usage: .venv/bin/python ./scripts/write_questionnaire.py <rows_json> <output_xls
 
 Row kinds (questionnaire_layout.json row_kinds), per category: a High or Critical outcome is a full row; the Low and
 Medium ones are grouped under a category row (bold, shaded: NIST's category text, rated overall) with one indented
-quick line each (the question only; optional, blank means "same as the category") when there are at least
+quick line each (the question only; optional, blank means "same as the category"; closed, an Excel outline group the
+category row's + opens) when there are at least
 min_group_size of them, else each is a short row (no points). External AI rows are always full rows, with their CSF
 outcome's priority. The hidden Row kind column records the kind for the answer check and scoring.
 
 Columns (questionnaire_layout.json visible_columns): Subcategory | Category, Area or AI threat | Priority (from the
 intake) | Question | Cover in your answer (Why it matters; on the CSF sheet, the AI threat its outcome has on the
 External AI sheet, a category row naming its quick lines' threats; the points, numbered: CSF NIST's examples Ex1..., else the
-bullets; Show or Examples; Usual documents, at most usual_max; Suggested team) | then the client's: Status | What you
+bullets; Show or Examples; Usual documents, at most usual_max; Suggested team; grey, and the template refuses typing in it. The sheet is not
+protected: Excel's protection would also block the +) | Required? (Required, or Optional on a quick line) | then the client's: Status | What you
 do | Done by | How often | Note | Who does it | Evidence (document IDs). Hidden, for the assessor: Row kind, Suggested
 team, question type, confidence, source.
 
@@ -75,6 +78,7 @@ TEXT = json.loads(QUESTIONNAIRE_TEXT.read_text(encoding="utf-8"))
 COL = LAYOUT["columns"]
 KINDS = LAYOUT["row_kinds"]
 KIND_LABEL = KINDS["labels"]
+REQUIRED_KINDS = (*KINDS["required"], "external")
 README_SHEET, RUN_SHEET = LAYOUT["readme_sheet"], LAYOUT["run_sheet"]
 WRAP = Alignment(wrap_text=True, vertical="top")
 PRIORITY_ORDER = json.loads(SCORING_RULES.read_text(encoding="utf-8"))["priority_levels"]   # lowest first
@@ -213,6 +217,11 @@ def lay_out(framework: str, rows: list[dict], intake: dict) -> list[dict]:
     return out
 
 
+def required_value(kind: str) -> str:
+    """What the Required? column shows for a row kind."""
+    return KINDS["required_values"]["yes" if kind in REQUIRED_KINDS else "no"]
+
+
 def line_values(framework: str, line: dict, builds: bool) -> dict:
     """{header: value} for one line of the sheet. The client's columns stay blank."""
     label = LAYOUT["label_header"][framework]
@@ -223,7 +232,9 @@ def line_values(framework: str, line: dict, builds: bool) -> dict:
         return {COL["id"]: KINDS["header_id"].format(category=line["category"]),
                 label: ", ".join(dict.fromkeys(r.get("label", "") for r in members if r.get("label"))),
                 COL["priority"]: line["priority"],
-                COL["question"]: f"{TEXT['header']['lead_in']}\n{category_text(framework, line['category'])}",
+                COL["question"]: "\n".join([TEXT["header"]["lead_in"], category_text(framework, line["category"]),
+                                            TEXT["header"]["optional_lines"].format(n=len(members))]),
+                COL["required"]: required_value("header"),
                 COL["cover"]: cover(framework, {"subcategories": subs,
                                                 **{key: {k: v for r in members for k, v in r.get(key, {}).items()}
                                                    for key in ("ai_threats", "ai_matters_more")}},
@@ -234,6 +245,7 @@ def line_values(framework: str, line: dict, builds: bool) -> dict:
     return {COL["id"]: row.get("row_id", ""), label: row.get("label", ""), COL["priority"]: line["priority"],
             COL["question"]: row.get("question", ""),
             COL["cover"]: cover(framework, row, line["kind"], line["why"], team),
+            COL["required"]: required_value(line["kind"]),
             COL["kind"]: KIND_LABEL[line["kind"]], COL["team"]: team,
             COL["question_type"]: TEXT["question_type_labels"].get(row.get("question_type", ""), row.get("question_type", "")),
             COL["confidence"]: row.get("confidence", ""), COL["source"]: row.get("source", "")}
@@ -249,6 +261,7 @@ def fill_questions(ws, framework: str, rows: list[dict], intake: dict, no_ai: bo
                  f"fix {QUESTIONNAIRE_TEMPLATE.name}. Nothing written.")
     if ws.max_row > HEADER_ROW:
         ws.delete_rows(HEADER_ROW + 1, ws.max_row - HEADER_ROW)
+    ws.row_dimensions.clear()                # an earlier run's closed rows (guide sets row 1's height again)
     guide(ws, columns, no_ai)
     order = FRAMEWORKS[framework]["order"]
     rows = sorted(rows, key=lambda r: (order.get(r.get("function", ""), 99), r.get("_order", 0)))
@@ -266,7 +279,10 @@ def fill_questions(ws, framework: str, rows: list[dict], intake: dict, no_ai: bo
         if style:
             for c in range(1, len(LAYOUT["visible_columns"]) + 1):
                 ws.cell(row=n, column=c).style = style
-        ws.row_dimensions[n].outlineLevel = 1 if line["kind"] == "quick" else 0
+        ws.cell(row=n, column=columns[COL["cover"]]).style = KINDS["styles"]["cover"]
+        group = ws.row_dimensions[n]         # quick lines: closed, under their category row's +
+        group.outlineLevel = 1 if line["kind"] == "quick" else 0
+        group.hidden, group.collapsed = line["kind"] == "quick", line["kind"] == "header"
     ws.auto_filter.ref = f"A{HEADER_ROW}:{get_column_letter(len(LAYOUT['visible_columns']))}{HEADER_ROW + len(lines)}"
     return counts
 
@@ -384,7 +400,7 @@ def fill_readme(wb, run_dir: Path, framework: str, rows: list[dict]) -> None:
 def progress_formula(wb) -> str:
     """The workbook's one formula: 'Required rows answered: 64 of 97', counting on each question sheet the lines whose
     hidden Row kind is a required kind (full, header, short, external) and, of those, the ones with a Status."""
-    required = [KIND_LABEL[k] for k in (*KINDS["required"], "external")]
+    required = [KIND_LABEL[k] for k in REQUIRED_KINDS]
     done, total = [], []
     for spec in FRAMEWORKS.values():
         ws = wb[spec["sheet"]]
@@ -479,7 +495,7 @@ def main():
     no_ai = usage.get("ai_in_use") == "none"
     builds = usage.get("ai_in_use") == "some" and usage.get("role") in ("producer", "both")
     counts = fill_questions(wb[sheet], args.framework, rows, priorities["outcomes"], no_ai, builds)
-    required = sum(n for k, n in counts.items() if k in (*KINDS["required"], "external"))
+    required = sum(n for k, n in counts.items() if k in REQUIRED_KINDS)
     line = f"{sheet}: {required} required ({', '.join(f'{n} {KIND_LABEL[k].lower()}' for k, n in counts.items())})"
     if args.framework == "ai":
         line += "; " + show_inventory(wb, rows, usage)
@@ -502,7 +518,7 @@ def main():
 
 def required_items(wb) -> int:
     """The required lines on every question sheet (by their hidden Row kind)."""
-    required = {KIND_LABEL[k] for k in (*KINDS["required"], "external")}
+    required = {KIND_LABEL[k] for k in REQUIRED_KINDS}
     n = 0
     for spec in FRAMEWORKS.values():
         ws = wb[spec["sheet"]]

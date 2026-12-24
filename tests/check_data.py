@@ -96,7 +96,10 @@ class QuestionnaireTemplate(unittest.TestCase):
             self.assertEqual(heads, WQ.headers(framework), framework)
             self.assertIn(spec["sheet"], text["instructions"], framework)               # its instruction line
             lists = {range_boundaries(str(dv.sqref))[0]: dv.formula1.strip('"').split(",")
-                     for dv in ws.data_validations.dataValidation}
+                     for dv in ws.data_validations.dataValidation if dv.type == "list"}
+            refused = [(heads[range_boundaries(str(dv.sqref))[0] - 1], dv.formula1)
+                       for dv in ws.data_validations.dataValidation if dv.type != "list"]
+            self.assertEqual(refused, [(layout["columns"]["cover"], "FALSE")], framework)   # read only: no typing
             self.assertEqual({heads[c - 1]: v for c, v in lists.items()}, drop_downs, framework)   # the rest is typed
             self.assertTrue(all(dv.showErrorMessage for dv in ws.data_validations.dataValidation), framework)
             self.assertEqual([h for h in heads if "impact" in h.lower()], [], framework)   # priority is from the intake
@@ -105,7 +108,7 @@ class QuestionnaireTemplate(unittest.TestCase):
             self.assertEqual(ws.conditional_formatting._cf_rules, {}, framework)    # static: no conditional formats
         self.assertEqual(wb[WQ.RUN_SHEET].sheet_state, "veryHidden")
         self.assertEqual(wb.sheetnames[0], WQ.README_SHEET)
-        self.assertTrue({"Category row", "Quick line"} <= set(wb.named_styles))  # the row styles the writer applies
+        self.assertTrue(set(layout["row_kinds"]["styles"].values()) <= set(wb.named_styles))  # the row styles the writer applies
         docs = wb[layout["sheets"]["documents"]]
         self.assertEqual([c.value for c in docs[WQ.HEADER_ROW]], layout["documents"]["columns"])
         doc_lists = {docs.cell(WQ.HEADER_ROW, range_boundaries(str(dv.sqref))[0]).value: dv.formula1.strip('"').split(",")
