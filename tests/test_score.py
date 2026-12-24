@@ -495,6 +495,24 @@ class PriorityRules(unittest.TestCase):
         self.assertEqual(c.outcome("PR.DS-01")["priority"], "Critical")  # CSF rows keep the intake's worst case
         self.assertEqual(c.outcome("MEASURE 2.4")["priority"], "Low")
 
+    def test_a_blank_usage_answer_leaves_that_impact_unlimited_whatever_the_others_say(self):
+        lowest = {h: v[0] for h, v in self.rules["sheet"]["criticality"].items()}
+        u = lambda name, answers: {"name": name, "area": "internal_process", "answers": answers}  # noqa: E731
+        without = lambda *columns: {h: v for h, v in lowest.items() if h not in columns}  # noqa: E731
+        limits = lambda *usages: {k: v[0] for k, v in priority.usage_limits(list(usages), self.rules).items()}  # noqa: E731
+        agent, chatbot = u("Customer agent", {}), u("Chatbot", lowest)
+        for usages in ([agent, chatbot], [chatbot, agent]):              # in either order
+            self.assertEqual(limits(*usages), {})
+            alone, both = (self.client(x, ai_in_use="some", data_sensitivity=["ip"]) for x in ([agent], usages))
+            self.assertEqual(both.ai_worst, both.worst)
+            self.assertEqual(both.outcome("MEASURE 2.4")["level"], alone.outcome("MEASURE 2.4")["level"])
+        self.assertEqual(limits(u("Agent", without("Data impact")), chatbot),
+                         {"people": 1, "operations": 1, "assets": 1})    # only the blank impact is unlimited
+        self.assertEqual(limits(u("Agent", {**lowest, "Data impact": "typed in"}), chatbot),
+                         {"people": 1, "operations": 1, "assets": 1})    # a value not on the list is no answer
+        self.assertEqual(limits(u("Agent", without("Operations impact")), chatbot),
+                         {"people": 1, "data": 1})                       # assets is never below operations: not known
+
 
 class PrefillCells(unittest.TestCase):
     """prefill.py saves what it wrote, by sheet, row and column, and adds to it on a rerun."""
