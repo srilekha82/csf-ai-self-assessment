@@ -6,11 +6,22 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
 ## Two kinds of use
 - **Maintenance uses Claude:** building and checking the banks, the mapping, rules, data files, code and docs.
 - **A client run is scripts only:** intake, questionnaire, and in Stage 2 and 3 the SoA prefill, check,
-  scoring, profiles, roadmap and reports. The scripts call no AI and no network service. There are two ways to run
+  scoring, profiles, roadmap and reports. The scripts call no AI and no network service, with one exception, the
+  packaged local model (below). There are two ways to run
   them, equal: Python steps from the shell, or the Claude commands, which run the same scripts. The docs give both and
   recommend neither. Client-run scripts print counts and paths, not the client's answers.
   A new client step that seems to need judgement is turned into rules and lookup tables built at maintenance time, or
   left to a person; never an agent in the client run.
+- **The one exception: the packaged local model.** A small language model may run on the client's own computer, started
+  and asked only by `scripts/local_model.py`, for two jobs and no others:
+  1. **SoA reading:** find the attributes `data/common/reading_rules.json` lists in an SoA of any readable format, so
+     that their text can be prefilled into the questionnaire.
+  2. **Answer check:** apply that file's reading rules to the filled questionnaire and quote the words behind each finding.
+
+  A script prepares every question and checks every reply: only words that are in the text are kept. The model never
+  sets a level, never writes a cell and never sees the network; fixed rules lower the level, never raise it, and what
+  was read is reported to the person. What needs no reading (a blank cell, a value not in the drop-down, an ID not on
+  the Documents sheet) stays a script's check. With no model set, or when it fails, the run goes on without it.
 
 ## Design rules (apply to every script, prompt and command)
 1. **Scripts never decide.** They parse, join, look up, validate, format, hash and write; they never guess. Judgement
@@ -28,7 +39,7 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    kinds of use, above): its scope, picks and scores
    are fixed rules. The client's ISO 27001 SoA is read in Stage 2 by `read_soa.py`, best effort: our SoA template
    (`templates/soa_template.xlsx`) is the reliable path, other SoAs in Excel, CSV or Word are read by their column
-   names (`data/common/prefill_rules.json`), and with nothing read the run carries on without SoA prefill. Every
+   names (`data/common/prefill_rules.json`), or by the local model when one is set (`read_soa_model.py`), and with nothing read the run carries on without SoA prefill. Every
    control id is checked against the ISO 27001:2022 controls; a value it cannot read is stored as unknown with the
    SoA's own words, never guessed, and a note lists what was read and skipped for a person to check. SoA layouts are
    tried out in the unit tests (our template filled in, other Excel layouts, CSV, Word, `tests/fixtures/sample_soa.xlsx`).

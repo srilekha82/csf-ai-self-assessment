@@ -9,9 +9,9 @@ command runs, so the Python column does the same. `<run>` is `runs/<Org>_<date>`
 | # | Step | With Claude | With Python (`P=.venv/bin/python`, from the repo root) | Detail |
 |---|---|---|---|---|
 | 1 | Intake and questionnaire | `/generate-questions` | `$P ./scripts/intake.py menu`, then `intake.py write …`, then the sheet steps | [Making a questionnaire](Making-a-questionnaire.md#with-python) |
-| 2 | SoA, prefill | `/prefill <run>` | `read_soa.py <run> <soa file>`, `prefill.py <run>` | [Prefilling](Prefilling.md) |
+| 2 | SoA, prefill | `/prefill <run>` | `run.py read-soa <run> <soa file>`, `prefill.py <run>` | [Prefilling](Prefilling.md) |
 | 3 | Send to the teams | | Each team filters on "Suggested team"; the Read me explains every column | [The questionnaire](The-questionnaire.md) |
-| 4 | Check, list what is missing | `/score <run>` (asks for the filled workbook) | `check_answers.py <run> [--xlsx <path>]` | [Checking the answers](Checking-the-answers.md) |
+| 4 | Check, list what is missing | `/score <run>` (asks for the filled workbook) | `run.py check <run> [--xlsx <path>]` | [Checking the answers](Checking-the-answers.md) |
 | 5 | Follow up | | Send each team its part of `follow_up.md`; run `/score` again (step 4) until every Status is valid | [Checking the answers](Checking-the-answers.md) |
 | 6 | Score into two draft profiles | (`/score`, once the check passes) | `score.py <run>` | [Scoring](Scoring.md) |
 | 7 | Review the drafts, then accept | (`/score` asks you) | `score.py <run> --accept` | [Scoring](Scoring.md) |
@@ -52,6 +52,8 @@ review). It asks the intake questions one at a time, then for the SoA; the step 
   an error.
 - `next` runs from the first open step: `--soa FILE` or `--no-soa`; `--answered` (the run folder's questionnaire is
   filled; copies combined into it by hand) lets it check the answers and score. It never accepts.
+- `read-soa <run> <soa file>` and `check <run> [--xlsx FILE]` do only that step, with the [local model](Local-model.md)
+  when one is set, else (or when it fails) with the scripts alone.
 - `accept` runs only once the drafts are the next step: it accepts them and writes the reports.
 - `check-update` asks GitHub for the latest version number and says whether it is newer; offline it shows the releases
   page's address. It sends nothing about you or a run, and is the only command that uses the network.

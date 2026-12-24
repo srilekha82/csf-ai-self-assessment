@@ -26,6 +26,12 @@ Level checks (evidence_lowering), each from its from_level, a failing one keepin
   soa_only     Evidence not only what the prefill took from the SoA (score.py passes it);
   no_owner     Who does it;
   no_schedule  How often not "No set schedule".
+
+With a local model set (reading.py; local_model.json), two more things count, from its stored replies: a policy,
+procedure or plan, or a record, named in the typed Note or Evidence passes no_evidence or no_record like a held ID
+(never what the SoA prefill wrote); and typed words that disagree with the Status (disagrees: "planned for next year")
+give the level reading_rules.json sets for them, when its lowers is true, and are only reported when it is false.
+Neither ever raises a level above the claim.
 """
 import json
 import re
@@ -36,6 +42,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from config import QUESTIONNAIRE_LAYOUT, SCORING_RULES  # noqa: E402
 from cells import text  # noqa: E402
 import documents  # noqa: E402
+import reading  # noqa: E402
 from priority import category_of  # noqa: E402
 
 POINT = re.compile(r"^(?:Ex(\d+):|(\d+)\. )")
@@ -184,32 +191,55 @@ def bad_points(value: str, points: int) -> bool:
     return not parts or any(not p.isdigit() or not 1 <= int(p) <= points for p in parts)
 
 
-def check(line: dict, cells: dict, docs: dict, scoring: dict | None = None, soa_evidence: str = "") -> dict:
+def check(line: dict, cells: dict, docs: dict, scoring: dict | None = None, soa_evidence: str = "",
+          findings=None, prefilled: list | tuple = ()) -> dict:
     """The line's level on its effective cells: {na, claimed, level, fails (the evidence_lowering checks that lowered
-    it), missing (every check it fails, whatever the level), evidence (evidence())}. claimed is None for a blank or
-    invalid Status."""
+    it, and disagrees), missing (every check it fails, whatever the level), evidence (evidence()), named (the documents
+    and records the typed words name), disagrees (reading.agree_reply, or None)}. claimed is None for a blank or
+    invalid Status. findings: what the local model read (reading.Findings), or None without a model; prefilled: the
+    texts the SoA prefill wrote on the line, which are never proof."""
     scoring = scoring or rules()
     status = cells["status"]
     if status == NA:
-        return {"na": True, "claimed": None, "level": None, "fails": [], "missing": [], "evidence": None}
+        return {"na": True, "claimed": None, "level": None, "fails": [], "missing": [], "evidence": None,
+                "named": {}, "disagrees": None}
     claimed = level(status) if status in LAYOUT["status_values"] else None
     checks = scoring["evidence_lowering"]
     ev = evidence(cells["evidence"], docs, checks["no_evidence"]["held"])
     points_on = line["kind"] in checks["no_process"]["points_on"] and line["points"] > 0
+    named, disagrees = {}, None
+    if findings and claimed:                  # asked only where the reply can change something
+        if claimed >= checks["no_evidence"]["from_level"] and not ev["written"] or \
+                claimed >= checks["no_record"]["from_level"] and not ev["record"]:
+            named = findings.named(cells, list(prefilled))
+        disagrees = findings.disagrees(cells)
+        if disagrees and disagrees["level"] >= claimed:
+            disagrees = None
     failed = {
         "no_process": any(not cells[k] for k in checks["no_process"]["needs"]) or (points_on and not cells["what_you_do"]),
-        "no_evidence": not ev["written"],
-        "no_record": not ev["record"],
-        "soa_only": bool(cells["evidence"]) and cells["evidence"] == text(soa_evidence),
+        "no_evidence": not ev["written"] and not named.get("written"),
+        "no_record": not ev["record"] and not named.get("record"),
+        "soa_only": bool(cells["evidence"]) and cells["evidence"] == text(soa_evidence) and not named.get("record"),
         "no_owner": not cells["who"],
         "no_schedule": cells["how_often"] == LAYOUT["how_often"][checks["no_schedule"]["how_often"]],
     }
     missing = [k for k, f in failed.items() if f and claimed is not None and claimed >= checks[k]["from_level"]]
     if claimed is None:
-        return {"na": False, "claimed": None, "level": None, "fails": [], "missing": missing, "evidence": ev}
+        return {"na": False, "claimed": None, "level": None, "fails": [], "missing": missing, "evidence": ev,
+                "named": named, "disagrees": None}
     fails = list(missing)
     lvl = min([claimed] + [checks[k]["from_level"] - 1 for k in fails])
-    return {"na": False, "claimed": claimed, "level": lvl, "fails": fails, "missing": missing, "evidence": ev}
+    if disagrees and reading.ANSWERS["agree"]["lowers"] and disagrees["level"] < lvl:
+        lvl, fails = disagrees["level"], [*fails, "disagrees"]
+    return {"na": False, "claimed": claimed, "level": lvl, "fails": fails, "missing": missing, "evidence": ev,
+            "named": named, "disagrees": disagrees}
+
+
+def prefilled_texts(line: dict, sheet_cells: dict) -> list[str]:
+    """What the SoA prefill wrote in the Note and Evidence of a line and, for a quick line, of its category row
+    (sheet_cells: one sheet of prefill_cells.json)."""
+    rows = [line["id"], *([line["header"]["id"]] if line.get("header") else [])]
+    return [t for r in rows for h in (COL["note"], COL["evidence"]) if (t := text(sheet_cells.get(r, {}).get(h)))]
 
 
 def read_usages(wb, inventory: dict) -> list[dict]:

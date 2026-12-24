@@ -23,3 +23,6 @@ judgement_log/
 data/*/bank_build/work/
 data/common/dependency_build/work/
 data/common/scoring_build/work/
+# the packaged local model and llama.cpp (several GB; data/common/local_model.json names them), and built packages
+/local_model/
+/dist/

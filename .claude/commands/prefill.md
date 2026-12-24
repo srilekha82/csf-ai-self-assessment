@@ -13,8 +13,9 @@ No folder given: `ls runs/` and ask which.
 ## 2 — SoA
 Run `.venv/bin/python ./scripts/read_soa.py --help` and ask whether the organisation has an ISO 27001 SoA it will
 share; in the same message, tell the user its "What it reads" and "Not read" lines. If so, ask for the file's path.
-With a file:
-`.venv/bin/python ./scripts/read_soa.py <run_dir> <soa file>`
+If `.venv/bin/python ./scripts/local_model.py status` says a model is set, it reads other layouts and PDFs with text too;
+say so. With a file:
+`.venv/bin/python ./scripts/run.py read-soa <run_dir> <soa file>`
 
 ## 3 — Prefill
 `.venv/bin/python ./scripts/prefill.py <run_dir>`

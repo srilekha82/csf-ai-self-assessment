@@ -14,6 +14,8 @@ Usage: .venv/bin/python ./scripts/run.py new [--soa FILE | --no-soa] [--runs-dir
        .venv/bin/python ./scripts/run.py status <run_dir>
        .venv/bin/python ./scripts/run.py next <run_dir> [--soa FILE | --no-soa] [--answered]
        .venv/bin/python ./scripts/run.py accept <run_dir>
+       .venv/bin/python ./scripts/run.py read-soa <run_dir> <soa file>
+       .venv/bin/python ./scripts/run.py check <run_dir> [--xlsx PATH]
        .venv/bin/python ./scripts/run.py check-update
 
   new     asks the intake one numbered question at a time (or takes intake.py write's options as they are), then
@@ -25,6 +27,9 @@ Usage: .venv/bin/python ./scripts/run.py new [--soa FILE | --no-soa] [--runs-dir
           --no-soa answer it without asking). At "Teams fill the questionnaire" it needs
           --answered (the run's own workbook is filled; if teams filled separate copies, combine them into it first).
   accept  after you reviewed the drafts: accepts them (score.py --accept), then writes the reports
+  read-soa, check  one step of next on its own, for /prefill and /score: reading the SoA, and checking the filled
+          answers. With a local model set (data/common/local_model.json) each has the model read the text between two
+          script steps; without one, or when it cannot run, the scripts read what they can
   check-update  asks GitHub for the latest version number, and says whether it is newer. It sends nothing about you or
           a run; no other command uses the network
 
@@ -50,6 +55,7 @@ from config import (DATA_AUDIT, INTAKE_CHECKS, INTAKE_QUESTIONS, METADATA, RUN_S
                     run_file)
 import audit  # noqa: E402
 import intake  # noqa: E402
+from reading import model_name  # noqa: E402
 
 SCRIPTS = Path(__file__).parent
 STEPS = json.loads(RUN_STEPS.read_text(encoding="utf-8"))
@@ -277,14 +283,48 @@ def run_soa(run_dir: Path, opts) -> bool:
             print()
             return False
     if path:
-        script("read_soa.py", run_dir, path)
+        read_soa(run_dir, path)
     else:
         print(TEXTS["soa_none"])
     return True
 
 
+def ask_model(run_dir: Path, job: str) -> bool:
+    """Has the local model answer the questions prepared; False when it could not (its own message says why)."""
+    try:
+        script("local_model.py", "ask", run_dir, job)
+    except StepFailed:
+        print(TEXTS["model_failed"])
+        return False
+    return True
+
+
+def read_soa(run_dir: Path, path) -> None:
+    """The SoA, read by the local model if one is set (prepare, ask, record), whatever its layout. Without one, for our
+    SoA template, or when the model cannot run, read_soa.py reads it by its column names."""
+    if model_name():
+        script("read_soa_model.py", run_dir, path, "--prepare")
+        if run_file(run_dir, "soa_questions").exists():
+            if ask_model(run_dir, "soa"):
+                script("read_soa_model.py", run_dir, path, "--record")
+                return
+        elif run_file(run_dir, "soa_read_note").exists():       # it cannot be read, and the note says why
+            return
+    script("read_soa.py", run_dir, path)
+
+
+def check_answers(run_dir: Path, xlsx=None) -> None:
+    """The answer check; with a local model set, after it read what is typed (prepare, ask, then the check)."""
+    book = ["--xlsx", xlsx] if xlsx else []
+    if model_name():
+        script("check_answers.py", run_dir, *book, "--prepare")
+        if run_file(run_dir, "answer_questions").exists():
+            ask_model(run_dir, "answers")
+    script("check_answers.py", run_dir, *book)
+
+
 def run_check(run_dir: Path, opts) -> None:
-    script("check_answers.py", run_dir)
+    check_answers(run_dir)
 
 
 def advance(run_dir: Path, opts) -> None:
@@ -362,6 +402,12 @@ def main(argv=None):
     st = sub.add_parser("status", help="where the run is")
     nx = sub.add_parser("next", help="run the steps until a person is needed")
     ac = sub.add_parser("accept", help="accept the reviewed drafts, then write the reports")
+    rs = sub.add_parser("read-soa", help="read the client's SoA, with the local model if one is set")
+    rs.add_argument("run_dir", type=Path)
+    rs.add_argument("soa_file", help="the SoA file")
+    ck = sub.add_parser("check", help="check the filled answers, with the local model if one is set")
+    ck.add_argument("run_dir", type=Path)
+    ck.add_argument("--xlsx", type=Path, help="the filled workbook, if not the run folder's questionnaire")
     sub.add_parser("check-update", help="ask GitHub whether a newer version is out")
     for p in (st, nx, ac):
         p.add_argument("run_dir", type=Path)
@@ -411,6 +457,10 @@ def main(argv=None):
             show_status(run_dir)
         elif a.mode == "next":
             advance(run_dir, a)
+        elif a.mode == "read-soa":
+            read_soa(run_dir, a.soa_file)
+        elif a.mode == "check":
+            check_answers(run_dir, a.xlsx)
         else:
             nxt = first_open(run_dir)
             if not nxt or nxt[1]["id"] != "accept":

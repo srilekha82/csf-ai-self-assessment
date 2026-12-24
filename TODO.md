@@ -28,5 +28,6 @@ official assessment); the stages; a worked example (kept in the wiki's AI RMF mo
   across reruns.
 - Unit tests for each `compute_scope.py` state (today tested end to end through `tests/check_picks.py`).
 - Store review reasons in the AI banks as a list per question instead of one joined text.
-- A small local model that reads free-text Evidence, advisory only: it flags a line for a person (for example "sounds
-  like a record: add it to the Documents sheet") and never changes a level. Scoring counts only Document IDs.
+- After a local model is chosen ([The local model](wiki/Local-model.md)): turn on `lowers` if it passes that mark, and
+  remove `read_soa.py`'s matching of other layouts (`prefill_rules.json` `header_synonyms`, `tick_columns`).
+- A licence for the repository, before the package is given to others ([The package](wiki/Package.md)).

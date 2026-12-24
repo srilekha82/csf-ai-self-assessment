@@ -1,0 +1,51 @@
+# Builds the package for people who only run the tool (scripts/build_package.py) and takes a made-up company from the
+# intake to the reports with it, through its start file, on Windows, Mac and Linux. Runs on a pull request that changes the
+# package, on a version tag, and by hand. The zip is kept as this run's artifact; publishing a release is done by a person.
+name: Package
+
+on:
+  pull_request:
+    paths: ["data/package.json", "templates/package/**", "scripts/build_package.py", "scripts/run.py", "scripts/local_model.py",
+            "tests/check_package.py", "requirements.txt", ".github/workflows/package.yml"]
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  try:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, start: start.sh}
+          - {os: macos-latest, start: start.command}
+          - {os: windows-latest, start: start.bat}
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
+      CSF_AI_START_FILE: ${{ matrix.start }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -p "check_package.py"
+
+  zip:
+    needs: try
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: python scripts/build_package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: dist/*.zip

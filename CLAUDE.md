@@ -6,7 +6,8 @@ The assessment pipeline for a client: Stage 1, one questionnaire (CSF 2.0, AI RM
 `DESIGN_RULES.md`.** You do not need it to run the flows below. A new agent step hands its output to a record
 script that uses `audit.record_agent_output` (it keeps the latest judgement record); a new script uses `audit.begin`/`finish`.
 
-A client run is scripts only, never an agent (`DESIGN_RULES.md`, Two kinds of use). When you run a client step for a
+A client run is scripts only, never an agent (`DESIGN_RULES.md`, Two kinds of use); the one exception is the packaged
+local model, which only `scripts/local_model.py` may start (`wiki/Local-model.md`). When you run a client step for a
 user, report the scripts' summary lines; do not read the client's intake, SoA or answers unless the user asks.
 
 ## Running
@@ -41,6 +42,8 @@ Maintainer and other commands:
   only the one page that answers; never the whole wiki). `/how-to` alone lists what you can do.
 - **Has the wiki drifted from the code?** `/docs-check` (reports only).
 - **The same client run as Python steps:** `wiki/Making-a-questionnaire.md`, "With Python".
+- **Choose or test the local model:** `scripts/model_exam.py` (`wiki/Local-model.md`). **Build the package for people who
+  only run the tool:** `scripts/build_package.py` (`wiki/Package.md`).
 - **An agent harness (draft, check, review what fails), e.g. the AI RMF rows:** `/harness <name> [items]`
   (`scripts/harness.py list`); measure its evaluator on the eval set: `/harness-eval <name>` (`wiki/Harnesses.md`).
 - **The roadmap's dependency tree (what comes first):** `/dependencies <items>` has links redrafted by their

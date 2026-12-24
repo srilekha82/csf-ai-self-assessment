@@ -54,6 +54,11 @@ SUGGESTED_TEAMS = _rules(COMMON / "suggested_teams.json")   # the Suggested team
 RUN_STEPS = _rules(COMMON / "run_steps.json")        # the steps of a client run, for run.py
 PREFILL_RULES = _rules(COMMON / "prefill_rules.json")   # Stage 2 prefill rules: the SoA columns and lookups (read_soa.py), the SoA lines (prefill.py)
 
+READING_RULES = _rules(COMMON / "reading_rules.json")   # what the packaged local model looks for, and who applies each check
+LOCAL_MODEL = _rules(COMMON / "local_model.json")   # which local model is set, and how it is started (local_model.py)
+PACKAGE = DATA / "package.json"          # what the package for people who only run the tool holds (build_package.py)
+PACKAGE_FILES = REPO_ROOT / "templates" / "package"   # its start files and guide
+DIST = REPO_ROOT / "dist"                # where build_package.py writes it (gitignored)
 # CSF track
 CSF = DATA / "csf"
 CSF_SOURCE = CSF / "source" / "csf2.xlsx"   # NIST CPRT export; input to parse_csf_source.py (refreshed ~yearly)
@@ -208,7 +213,9 @@ RUN_FILES = {"csf_intake": "csf_intake_{org}.json", "ai_intake": "ai_intake_{org
              "soa_parsed": "soa_parsed.json", "soa_read_note": "soa_read_note.md",
              "priority_intake": "priority_intake.json", "priority_scored": "priority_scored.json",
              "prefill_cells": "prefill_cells.json", "prefill_note": "prefill_note.md",
-             "follow_up": "follow_up.md",
+             "follow_up": "follow_up.md", "answer_findings": "answer_findings.json",
+             "soa_questions": "work/soa_questions.json", "soa_replies": "work/soa_replies.json",   # local_model.py's
+             "answer_questions": "work/answer_questions.json", "answer_replies": "work/answer_replies.json",
              "profile_data_draft": "profile_data_draft.json", "profile_data": "profile_data.json",
              "hub": "report/hub_{org}_self_rated.html", "csf_report": "report/csf_report_{org}_self_rated.html",
              "ai_rmf_report": "report/ai_rmf_report_{org}_self_rated.html"}

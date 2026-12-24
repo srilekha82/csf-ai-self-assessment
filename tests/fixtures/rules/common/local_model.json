@@ -1,0 +1,13 @@
+{
+  "description": "The packaged local model (local_model.py, the only script that starts it; wiki: The local model). model_file: the model's file name in folder (GGUF; for a model in parts, the first part, -00001-of-0000N.gguf); empty: no model, and a client run reads as it does without one. sha256: {file name: its SHA-256}, checked before the model starts; a file not named here is not checked. folder: where the model and the llama.cpp program are, from the repository root (not committed). server_program: llama.cpp's server, looked for in folder and its subfolders (.exe added on Windows). server_options, request: how it is started and asked; the script itself sets the address (this computer only). start_seconds, question_seconds: the time limits. stop_after_failures: questions in a row that may fail before it gives up. downloads: what `local_model.py fetch` gets into folder, once, when a person runs it: {url, file, sha256, unpack (true for the llama.cpp archive), system (Windows, Darwin or Linux; left out: every system), machine (AMD64, x86_64, arm64...; left out: every machine)}.",
+  "model_file": "",
+  "sha256": {},
+  "folder": "local_model",
+  "server_program": "llama-server",
+  "server_options": ["--ctx-size", "4096", "--parallel", "1", "--jinja", "--offline"],
+  "request": {"temperature": 0, "seed": 1, "max_tokens": 400, "chat_template_kwargs": {"enable_thinking": false}},
+  "start_seconds": 180,
+  "question_seconds": 180,
+  "stop_after_failures": 3,
+  "downloads": []
+}

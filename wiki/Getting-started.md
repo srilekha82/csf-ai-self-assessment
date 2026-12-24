@@ -6,7 +6,7 @@ For anyone running the tool for the first time: what you need and your first que
 
 ## What you need
 - **Python 3.10 or later.** A client run is done either of two ways, the same scripts both: Python steps, or commands in
-  **[Claude Code](https://claude.com/claude-code)**, run from the repo root. The scripts call no AI and no network
+  **[Claude Code](https://claude.com/claude-code)**, run from the repo root. Except an optional [local model](Local-model.md) on your own computer, the scripts call no AI and no network
   service.
 - **To maintain it** (rebuild the banks, change rules, code or docs): Claude Code.
 - Or **a GitHub Codespace** on this repo: `.devcontainer/devcontainer.json` installs Python, the requirements and Node

@@ -61,7 +61,7 @@ Every flow diagram in this wiki uses the same colours:
 ## Principles
 Each is a rule in `DESIGN_RULES.md`; this is the one-line why.
 0. **A client run is scripts only.** Claude builds the banks, rules and code; a client run calls no AI and no
-   network service, whether its scripts are run as Python steps or through the Claude commands.
+   network service, except a small [local model](Local-model.md) on the client's own computer (optional), whether its scripts are run as Python steps or through the Claude commands.
 1. **Scripts never decide.** They parse, look up, validate and write. Judgement goes to an agent in three steps: a
    prepare script writes its input, the agent hands in a file, a record script checks and stores it, so judgement is
    always visible.

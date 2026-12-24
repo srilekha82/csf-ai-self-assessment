@@ -11,7 +11,7 @@ Called by: /score, or from the shell
 Input:     <run_dir>/filled_questionnaire_<Org>.xlsx (check_answers.py; its CSF, AI RMF, External AI and AI usage
            sheets, and its Documents sheet), the rows behind its sheets (csf_rows.json, ai_rows.json, external_rows.json), csf_scope.json and
            ai_scope.json, both intakes, and if present soa_parsed.json (read_soa.py) and prefill_cells.json
-           (prefill.py); the ISO 27001 crosswalk, and PCI DSS if the client holds it (data/csf/crosswalks/); the
+           (prefill.py), and with a local model set answer_findings.json (check_answers.py); the ISO 27001 crosswalk, and PCI DSS if the client holds it (data/csf/crosswalks/); the
            profile templates (templates/); data/common/scoring_rules.json, profile_sheets.json, exposure_rules.json,
            data/csf/category_profiles.json, data/ai/category_profiles.json (priority.py), data/common/report_style.json
            (review_fills), data/ai/ai_usage_rules.json, data/ai/ai_areas.json (each area's AI threat, for the
@@ -36,7 +36,7 @@ Status, Done by, How often, Who, Evidence and Note ("Rated with its category (PR
 same or lower fills its blanks from the category row; one rated higher takes none ("Rated on its own"). Then
 scoring_rules.json evidence_lowering: 2 and up needs Done by, How often (and What you do on a row with numbered points)
 and a written document in Evidence (by its Document ID, held on the Documents sheet; only IDs count, text besides
-them never does), else 1; 3 and up needs a record, Evidence that is not only what the prefill took from the SoA
+them only with a local model set, when it names a document or record: answers.py), else 1; 3 and up needs a record, Evidence that is not only what the prefill took from the SoA
 (prefill_cells.json), Who does it and a set schedule, else 2. Level 4 stands, marked for review. Not applicable:
 Included No, the Note as the Rationale, the rest blank. A joined row gives both outcomes the same values.
 
@@ -85,6 +85,7 @@ import answers as A  # noqa: E402
 import audit  # noqa: E402
 import documents as D  # noqa: E402
 import priority as P  # noqa: E402
+import reading  # noqa: E402
 from write_questionnaire import points as row_points  # noqa: E402
 
 AREAS = AI_AREAS
@@ -113,21 +114,23 @@ def read_sheet(wb, title: str) -> dict:
 read_usages = A.read_usages
 
 
-def level_of(line: dict, prefilled: dict, rules: dict, docs: dict) -> dict:
+def level_of(line: dict, prefilled: dict, rules: dict, docs: dict, findings=None) -> dict:
     """The line's level on the cells it is rated on (answers.py): {"na": True, "cells", "rated"} or {"claimed",
     "level", "reasons", "review", "cells", "rated"} (scoring_rules.json evidence_lowering: a check that fails from its
     from_level keeps the level below it; the SoA check compares Evidence with what the prefill wrote on the row the
-    Evidence came from)."""
+    Evidence came from). findings: what the local model read, if one is set (reading.Findings)."""
     cells, rated = A.effective(line, rules)
     source = line["header"] if rated == "with_category" else line
     category = line["header"]["category"] if line.get("header") else ""
     base = {"cells": cells, "rated": rated if line["kind"] == "quick" else "", "category": category}
     if cells["status"] == NA:
         return {"na": True, **base}
-    result = A.check(line, cells, docs, rules, prefilled.get(source["id"], {}).get(EVIDENCE, ""))
+    result = A.check(line, cells, docs, rules, prefilled.get(source["id"], {}).get(EVIDENCE, ""),
+                     findings, A.prefilled_texts(line, prefilled))
     level = result["level"]
     return {"na": False, "claimed": result["claimed"], "level": level, "reasons": result["fails"],
             "review": level == result["claimed"] and level >= rules["review_from_level"], "evidence": result["evidence"],
+            "named": result["named"], "disagrees": result["disagrees"],
             **base}
 
 
@@ -169,6 +172,9 @@ def named_documents(scored: dict, docs: dict, texts: dict) -> tuple[str, str]:
     other = [line(i) for i in ev["ids"] if not D.is_written(docs[i]["kind"])]
     if ev["free_text"]:
         other.append(scored["cells"]["evidence"])
+    named = scored.get("named") or {}         # in typed words (the local model); what Evidence shows is not repeated
+    written += named.get("written", [])
+    other += [n for n in named.get("record", []) if not any(n in x for x in other)]
     return "\n".join(written), "\n".join(other)
 
 
@@ -264,6 +270,7 @@ class ScoringInputs:
     area_names: dict
     threats: dict          # {AI area id: its AI threat} (ai_areas.json)
     fills: dict            # report_style.json review_fills
+    findings: object       # what the local model read (reading.Findings), or None
     input_files: list      # for the audit line
 
 
@@ -282,7 +289,8 @@ def load_run(run_dir: Path, book: Path) -> ScoringInputs:
     inventory = pr["sheet"]
     usages = read_usages(wb, inventory)
     input_files = [book, *(run_file(run_dir, k) for k in (*ROWS.values(), "csf_scope", "ai_scope", "csf_intake",
-                                                             "ai_intake", "soa_parsed", "prefill_cells")),
+                                                             "ai_intake", "soa_parsed", "prefill_cells",
+                                                             "answer_findings")),
                    SCORING_RULES, PROFILE_WORDING, EXPOSURE_RULES, *CATEGORY_PROFILES.values(), REPORT_STYLE,
                    SYSTEMS_SHEET, AREAS]
     return ScoringInputs(
@@ -299,7 +307,8 @@ def load_run(run_dir: Path, book: Path) -> ScoringInputs:
         answers={k: read_sheet(wb, title) for k, title in SHEETS.items()}, docs=A.documents_sheet(wb),
         usages=usages, area_names=inventory["areas"],
         threats={a["id"]: a.get("threat", "") for a in json.loads(AREAS.read_text(encoding="utf-8"))["ai_areas"]},
-        fills={k: v.lstrip("#") for k, v in style["review_fills"].items()}, input_files=input_files,
+        fills={k: v.lstrip("#") for k, v in style["review_fills"].items()},
+        findings=reading.load_findings(run_dir), input_files=input_files,
     )
 
 
@@ -308,7 +317,8 @@ def scored_row(inputs: ScoringInputs, kind: str, rid: str):
     row, answer = inputs.rows[kind].get(rid), inputs.answers[kind].get(rid)
     if row is None or answer is None:
         return None
-    return row, answer, level_of(answer, inputs.prefill.get(SHEETS[kind], {}), inputs.rules, inputs.docs)
+    return row, answer, level_of(answer, inputs.prefill.get(SHEETS[kind], {}), inputs.rules, inputs.docs,
+                                 inputs.findings)
 
 
 @dataclass
@@ -322,6 +332,7 @@ class Tally:
     priority: dict = field(default_factory=dict)
     lowered: list = field(default_factory=list)
     review: list = field(default_factory=list)
+    disagree: list = field(default_factory=list)
     critical: list = field(default_factory=list)
     missing: list = field(default_factory=list)
     not_asked: int | None = None
@@ -346,6 +357,8 @@ class Tally:
                                 f"({', '.join(inputs.texts['lowered_reasons'][r] for r in scored['reasons'])})")
         if scored["review"]:
             self.review.append(rid)
+        if scored["disagrees"]:
+            self.disagree.append(f"{rid}: Status {scored['claimed']}, \"{scored['disagrees']['words']}\"")
 
 
 def fill_of(inputs: ScoringInputs, scored: dict) -> str | None:
@@ -594,6 +607,8 @@ def score_note(tallies: dict, drafts: list[Path], levels: list[str], names: dict
             out.append(f"- Not asked (Included No): {n.not_asked}")
         out += [f"- Lowered: {len(n.lowered)}", *[f"  - {x}" for x in n.lowered],
                 f"- Level 4 for review: {len(n.review)}", *[f"  - {x}" for x in n.review],
+                *([f"- Columns that disagree (local model): {len(n.disagree)}", *[f"  - {x}" for x in n.disagree]]
+                  if n.disagree else []),
                 f"- Critical: {len(n.critical)}", *[f"  - {x}" for x in n.critical]]
         if n.missing:   # subcategory ids, for both frameworks
             out.append("- Left out (not on the filled sheet, the rows file or the profile template): "

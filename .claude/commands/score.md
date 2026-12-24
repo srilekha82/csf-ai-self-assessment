@@ -17,7 +17,7 @@ If the teams filled separate copies, the user combines them into one workbook by
 copies.
 
 ## 3 — Check
-`.venv/bin/python ./scripts/check_answers.py <run_dir> [--xlsx <path>]`
+`.venv/bin/python ./scripts/run.py check <run_dir> [--xlsx <path>]`
 - Exit 1: say the error line and stop.
 - **Not ready to score** (some rows without a valid Status): tell the user the summary line and that `follow_up.md`
   lists, per team, the rows to complete; they send each team its section, and run `/score <run_dir>` again when the

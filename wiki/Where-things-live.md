@@ -10,13 +10,14 @@ lines); this page says where to look.
 |---|---|
 | `scripts/` | The Python scripts: deterministic work only (parse, pick, check, write). Each opens with what it does, Called by, Input, Output, Usage |
 | `.claude/commands/` | The commands you run in Claude Code; each lists its steps. `/how-to` lists them all |
-| `prompts/` | How each agent judges or writes (bank building only; a client run uses none) |
+| `prompts/` | How each agent judges or writes (bank building only; a client run uses none; the local model's questions are in `common/reading_rules.json`) |
 | `data/` | The prepared content and rules, in `common/`, `csf/` and `ai/` (below). Not written by a client run |
 | `templates/` | The questionnaire layout, the SoA template, the two empty profile spreadsheets (Stage 2) and the report page layouts (`report/`, Stage 3) |
 | `tests/` | Unit tests (`test_*.py`) and data checks (`check_*.py`); fixtures in `tests/fixtures/` |
 | `wiki/` | This wiki's source, published on merge |
+| `local_model/`, `dist/` | The local model with llama.cpp, and built packages; never committed |
 | `runs/` | One folder per client run. Created by the intake; client data, never committed |
-| `.github/workflows/` | CI (tests and data checks) and wiki publishing |
+| `.github/workflows/` | CI (tests and data checks), the package on Windows, Mac and Linux, and wiki publishing |
 | `.devcontainer/` | The Codespaces setup |
 
 ## Data files
@@ -30,6 +31,9 @@ lines); this page says where to look.
 | `common/questionnaire_text.json` | All client text in the workbook: instructions, header notes, the Read me |
 | `common/document_catalogue.json` | The usual documents (D01…, R01…), their ISO 27001 controls and AI RMF outcomes |
 | `common/answer_check.json` | The answer check's problem texts |
+| `common/reading_rules.json` | What the local model is asked: the attributes to find in an SoA, the checks on typed answers, and who applies each check ([The local model](Local-model.md)) |
+| `common/local_model.json` | Which local model runs and with what settings; no model file named: none is used |
+| `package.json` | What the package holds ([The package](Package.md)) |
 | `common/suggested_teams.json` | The Suggested team column: teams per CSF and AI RMF category |
 | `common/sheet_specs.json` | Columns and allowed values of every review sheet |
 | `common/scoring_rules.json` | Scoring rules: the worst case per intake answer, directness steps, reach caps, governance, AI usage limits, targets, lowering ([Scoring](Scoring.md)) |
@@ -90,6 +94,7 @@ both reports and copies of the profiles). File by file: [Making a questionnaire]
 - `templates/soa_template.xlsx`: the SoA layout a client can fill, one row per Annex A control ([CSF track](CSF-track.md#the-soa)).
 - `templates/csf_org_profile_template.xlsx`, `ai_rmf_profile_template.xlsx`: NIST's profile templates, emptied, filled
   by scoring.
+- `templates/package/`: the package's start files, guide and notices.
 - `templates/report/`: the report pages' HTML layouts, style and script.
 - `tests/fixtures/`: inputs for the unit tests, including frozen copies of the rule and decision files (`fixtures/rules/`,
   laid out like `data/`; `tests/frozen_rules.py`), the questionnaire template the AI tests write into (`fixtures/ai/`), a sample SoA, three AI RMF rows for the harness tests (`fixtures/harness/`), and a sample run (`fixtures/sample_run/`: its run folder and the expected
