@@ -17,7 +17,7 @@
     "free_text_not_counted": "Evidence: only Document IDs count, not text. If what you wrote is a document or record you have, add it to the Documents sheet as your own (an ID starting with {own_prefix}, with its Kind and Have it?) and put that ID here.",
     "no_reason": "No reason: say in the Note why it does not apply.",
     "raised_line": "Marked higher than its category: give it its own Done by, How often and Evidence (and Who from 3); it does not take its category's.",
-    "rose": "{id} was rated with its category, but is now {priority} {because}: answer it on its own line, with its own Status, Done by, How often and Evidence.",
+    "rose": "{id} was rated with its category, but is now {priority} {because}: answer it on its own line (click the + at the left of its category row to open it), with its own Status, Done by, How often and Evidence.",
     "rose_because": {
       "usage": "because of the AI usage sheet ({usages})",
       "rules": "because the scoring rules changed since the questionnaire was written"
