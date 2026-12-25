@@ -135,7 +135,7 @@ class Run:
         self.h, self.tag, self.settings, self.dir = h, tag, settings, h.run_dir(tag)
         self.calls_file, self.said = self.dir / "calls.json", set()
         exam = h.exam(settings["harnesses"][h.name]["evaluator"])
-        self.examined = {u["reported_model"] for r in exam["runs"] for u in r.get("used", [])} if exam["passed"] else set()
+        self.examined = {m for r in exam["runs"] for m in H.answered_by(r)} if exam["passed"] else set()
 
     def state(self) -> dict:
         return H.load(self.dir / "state.json")
@@ -164,12 +164,14 @@ class Run:
         self.within_limits(calls)
         model, role, output = task["model"], task["role"], REPO_ROOT / task["output"]
         got = ask(model, messages(self.h, task, self.settings["texts"]), self.settings["request"])
-        first = next((c["reported_model"] for c in calls if c["role"] == role), None)   # in this run, else in its exam
-        before = {first} if first is not None else self.examined if role == "evaluator" else set()
+        model_now = got["reported_model"]   # the same as before in this run, and for an evaluator as in its exam
+        before = {c["reported_model"] for c in calls if c["role"] == role and not c.get("not_used")}
+        other = next((known for known in (before, self.examined if role == "evaluator" else set())
+                      if known and model_now not in known), None)
         save(self.calls_file, json.dumps([*calls, {"output": output.name, "role": role, "model": model, **{
-            k: got[k] for k in ("reported_model", "tokens_in", "tokens_out", "cost_usd")}}], indent=1) + "\n")
-        if before and got["reported_model"] not in before:
-            raise Stop(f"{model} was answered by {got['reported_model']}, and before by {', '.join(sorted(before))}. A run never "
+            k: got[k] for k in ("reported_model", "tokens_in", "tokens_out", "cost_usd")}, **({"not_used": True} if other else {})}], indent=1) + "\n")
+        if other:
+            raise Stop(f"{model} was answered by {model_now}, and before by {', '.join(sorted(other))}. A run never "
                        f"changes model: its reply is not used. Run the exam again if the provider changed the model for good")
         if got["cost_usd"] is None and not got["tokens_in"] + got["tokens_out"]:
             raise Stop(f"{model} reports neither tokens nor a cost, so no limit can hold")
@@ -200,7 +202,7 @@ class Run:
 def save(path: Path, text: str) -> None:
     """Written whole, then moved into place: an interrupted write never looks like a reply."""
     new = path.with_name(path.name + ".new")
-    new.write_text(text, encoding="utf-8")
+    new.write_text(text, encoding="utf-8", errors="backslashreplace")   # half a character: the harness hands it back
     new.replace(path)
 
 
@@ -238,6 +240,9 @@ def run(h: H.Harness, args, settings: dict) -> tuple[str, int]:
             return done["summary"], 0
         say(done["summary"])
         save(then_file, json.dumps(done["then"]))
+    else:
+        say(f"only finishing the earlier run {args.tag}, which was interrupted after it stored: nothing new is drafted. For a "
+            f"new run, give the command again")
     failed = [c for c in H.load(then_file) if not passes(c)]
     then_file.unlink()
     return (f"stored, but failing now: {'; '.join(failed)}", 2) if failed else ("stored; the commands after it passed", 0)
@@ -262,6 +267,8 @@ def exam(h: H.Harness, args, settings: dict) -> tuple[str, int]:
         r.examined = set()   # an exam may be of a model the provider has changed
         before = len(h.exam(model)["runs"]) % needed
         if (r.dir / "state.json").is_file():
+            if (r.state()["mode"], bool(r.state().get("quick"))) != ("eval", args.quick):
+                raise Stop(f"{H.rel(r.dir)} is another kind of run, not this exam: finish or delete it first")
             r.check_models()
             say(f"carrying on with {tag}")
         else:

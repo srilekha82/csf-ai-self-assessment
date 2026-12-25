@@ -123,7 +123,7 @@ class Driver(unittest.TestCase):
 
     def test_a_bad_reply_is_handed_back_with_its_problems(self):
         self.examined()
-        bad = [{"GOVERN 1.1": {"GOVERN 1.1": {"bank": "foundation", "bullets": [{"text": "x", "from": ["one", 2]}]}}}, "Sorry, here you go"]
+        bad = [{"GOVERN 1.1": {"GOVERN 1.1": {"bank": "foundation", "bullets": [{"text": "x", "from": ["one", 2]}]}}}, "Sorry, here you go \ud800"]
         fake = FakeLiteLLM(lambda m, i: bad.pop(0) if bad and "GOVERN 1.1" in i["items"] else good(m, i))
         code, said = self.run_rows(fake)
         self.assertEqual(code, 0, said)
@@ -162,6 +162,7 @@ class Driver(unittest.TestCase):
         fake = FakeLiteLLM(good)
         code, said = self.run_rows(fake)
         self.assertEqual((code, fake.calls), (0, []), said)
+        self.assertIn("only finishing the earlier run", said)
         self.assertIn("the commands after it passed", said)
         H.REGISTRY["harnesses"][ROWS]["after_store"] = [f'"{sys.executable}" -c "raise SystemExit(1)"']
         self.assertEqual(self.run_rows(FakeLiteLLM(good), "t2")[0], 2)
@@ -209,11 +210,27 @@ class Driver(unittest.TestCase):
         code, said = self.run_rows(FakeLiteLLM(good, reported=lambda m: next(names)))
         self.assertEqual(code, 1)
         self.assertIn("answered by another", said)   # not the model that passed the exam
+        code, said = self.run_rows(FakeLiteLLM(good, reported=lambda m: "another" if "evaluator" in m else "one"))
+        self.assertEqual(code, 1)                    # nor when the same command is given again
+        self.assertIn("answered by another", said)
+        code, said = self.run_rows(FakeLiteLLM(good, reported=lambda m: "fake/evaluator-2026" if "evaluator" in m else "one"))
+        self.assertEqual(code, 0, said)              # the examined one is back
+        self.assertEqual([(u["reported_model"], u["calls"], u.get("not_used")) for u in self.record()["used"]],
+                         [("one", 2, None), ("another", 2, True), ("fake/evaluator-2026", 2, None)])
+        self.run_rows(FakeLiteLLM(lambda m, i: KeyboardInterrupt()), "t3")
         self.settings["harnesses"][ROWS]["drafter"] = "fake/other"
-        code, said = self.run_rows(FakeLiteLLM(good))
+        code, said = self.run_rows(FakeLiteLLM(good), "t3")
         self.assertIn("was started with the drafter fake/drafter", said)
         self.settings["harnesses"][ROWS]["drafter"] = ""
         self.assertIn("choose the models", self.run_rows(FakeLiteLLM(good), "t2")[1])
+
+    def test_the_exam_never_carries_on_a_drafting_run(self):
+        T.run("start", ROWS, "--tag", "exam", "--ids", "GOVERN 1.1", "--replace-human", "--drafter-model", "fake/drafter",
+              "--evaluator-model", "fake/evaluator")
+        fake = FakeLiteLLM(good)
+        code, said = self.drive(fake, "exam", ROWS)
+        self.assertEqual((code, fake.calls), (1, []), said)
+        self.assertIn("another kind of run", said)
 
     def eval_set(self) -> dict:
         """A small eval set with planted mistakes and one real one; {its case id: a check it fails on}."""

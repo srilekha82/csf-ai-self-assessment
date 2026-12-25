@@ -291,8 +291,8 @@ present ones have been used.
 
 ## What a run costs
 An agent costs about 70,000 to 105,000 tokens whatever the size of its part, so few, large parts are cheapest. A draft run
-takes one drafter and one evaluator per part, and up to one more of each when something fails; a check-only run or an exam
-takes one evaluator per part. `next` shows the number of parts before any agent runs. Claude tells you the number of agents and
+takes one drafter and one evaluator per part, and up to one more of each when something fails; a check-only run or an eval run
+takes one evaluator per part, and an exam is three eval runs. `next` shows the number of parts before any agent runs. Claude tells you the number of agents and
 the likely tokens before each run, and waits for your yes.
 
 ## Run it
@@ -340,7 +340,9 @@ their replies where `harness.py` asks. For the maintainer only: never in a clien
 **With Ollama** (`"evaluator": "ollama_chat/<model>"`). Its default context is too short for these prompts and it cuts them
 without saying so: start it with a longer one, as below.
 ```bash
-OLLAMA_CONTEXT_LENGTH=65536 ollama serve
+OLLAMA_CONTEXT_LENGTH=65536 ollama serve      # leave it running, and go on in a second terminal
+```
+```bash
 export HARNESS_API_BASE=http://localhost:11434
 ```
 **With a provider** (`"evaluator": "openai/<model>"`, or `anthropic/<model>`, ...). `read` keeps the key out of the shell's history:
@@ -350,6 +352,7 @@ read -rs HARNESS_API_KEY && export HARNESS_API_KEY
 
 - **No exam, no run.** The AI RMF questions and the questionnaire rows store passing drafts without you, so their evaluator needs a
   passing exam on today's prompts. For the other harnesses, where every draft waits for you, the driver only warns. The exam
+  always does its three runs, even when the first fails: they show how close the model is. It
   measures the evaluator only; the drafter is measured by your decisions.
 - **Stopped?** The same command carries on: after an interruption, a failed call, or a limit you raised. A limit is checked
   before each call, so a run can pass it by one call.

@@ -47,7 +47,8 @@ lines); this page says where to look.
 | `common/run_steps.json` | `run.py`: the client steps in order, the files each makes and reads, and its wording ([Running a client](Running-a-client.md#with-runpy)) |
 | `common/report_style.json` | Colours, fills and fonts of the profiles and the report pages |
 | `harnesses/` | The agent harnesses: `common.json` (what all share: verdicts, decisions, the review sheet, wordings) and one file per harness (its module, prompts, checks, batch size, folders, eval set and gate) ([Harnesses](Harnesses.md)) |
-| `evals/<harness>/` | Each harness's eval set (`cases.json`) and its latest eval result (`results/`); generic content only ([Harnesses](Harnesses.md#eval-sets)) |
+| `harness_models.json` | The models, limits and wording `harness_driver.py` uses ([Harnesses](Harnesses.md#with-any-model)) |
+| `evals/<harness>/` | Each harness's eval set (`cases.json`) and each evaluator model's latest exam (`results/`); generic content only ([Harnesses](Harnesses.md#eval-sets)) |
 | `common/prefill_rules.json` | Stage 2 prefill: the SoA template's columns and how other SoAs (Excel, CSV, Word) are read; what lands on a CSF row from the SoA, and the shading |
 
 **CSF** (`data/csf/`)

@@ -389,6 +389,7 @@ def stage(h: Harness, d: Path, state: dict, name: str, role: str, model: str, pa
         if fout.is_file():
             try:
                 out = load(fout)
+                json.dumps(out, ensure_ascii=False).encode()   # half a character cannot be stored
             except ValueError as e:
                 out, problems = None, [f"not JSON: {e}"]
             else:
@@ -490,13 +491,14 @@ def written_from(batch: dict, item: str) -> dict:
 
 def used(d: Path) -> dict:
     """What the models a driver called used in a run (its calls.json), per agent and model, with the name the provider
-    reported; nothing for a run whose agents no driver called. cost_usd is null when the cost of a call is not known."""
+    reported; nothing for a run whose agents no driver called. cost_usd is null when the cost of a call is not known;
+    not_used: paid for, but answered by another model than the run's, so its reply was not used."""
     if not (d / "calls.json").is_file():
         return {}
     sums = {}
     for c in load(d / "calls.json"):
-        s = sums.setdefault((c["role"], c["model"], c["reported_model"]), {
-            **{k: c[k] for k in ("role", "model", "reported_model")}, "calls": 0, "tokens_in": 0, "tokens_out": 0, "cost_usd": 0})
+        s = sums.setdefault((c["role"], c["model"], c["reported_model"], c.get("not_used")), {
+            **{k: c[k] for k in ("role", "model", "reported_model", "not_used") if k in c}, "calls": 0, "tokens_in": 0, "tokens_out": 0, "cost_usd": 0})
         s["calls"] += 1
         s["tokens_in"] += c["tokens_in"]
         s["tokens_out"] += c["tokens_out"]
@@ -703,10 +705,15 @@ def next_eval(h: Harness, d: Path, state: dict) -> None:
     emit({"step": "done", "summary": f"{result['summary']}{exam} → {rel(out)}", "gate": result["gate"], "disagreements": result["disagreements"]})
 
 
+def answered_by(result: dict) -> list[str]:
+    """The models that gave an eval run's verdicts, as the provider reported them."""
+    return sorted(u["reported_model"] for u in result.get("used", []) if not u.get("not_used"))
+
+
 def exam_of(result: dict) -> dict:
     """What must be the same in every run of one exam: the prompts, the cases, the gate and the model that answered."""
     return {**{k: result[k] for k in ("prompts", "cases_sha")}, "limits": result["gate"]["limits"],
-            "reported": sorted(u["reported_model"] for u in result.get("used", []))}
+            "reported": answered_by(result)}
 
 
 def save_result(h: Harness, result: dict) -> tuple[Path, str]:
