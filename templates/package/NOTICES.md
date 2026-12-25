@@ -1,5 +1,7 @@
 # Notices
 
+This tool is under the Apache License 2.0 (`LICENSE`). It uses material and libraries from others, under their own terms:
+
 - **NIST:** the Cybersecurity Framework (CSF) 2.0, the AI Risk Management Framework (AI RMF) 1.0 and its Playbook, and
   NIST's informative references. US government works.
 - **CSET (CISA, developed with Idaho National Laboratory):** the cybersecurity questions, from

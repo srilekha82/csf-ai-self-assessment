@@ -49,6 +49,7 @@ class Package(unittest.TestCase):
                 names = z.namelist()
                 z.extractall(Path(tmp) / "a folder")
             here = next((Path(tmp) / "a folder").iterdir())
+            self.assertTrue((here / "LICENSE").is_file() and (here / "NOTICES.md").is_file())
             self.assertFalse([n for n in names if "/runs/" in n or "audit.jsonl" in n or "harness" in n])
             self.assertEqual(json.loads((here / "data" / "metadata.json").read_text(encoding="utf-8"))["question_banks"]["when_too_old"], "warn")
             if START:

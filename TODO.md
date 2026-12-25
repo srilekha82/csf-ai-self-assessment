@@ -30,4 +30,3 @@ official assessment); the stages; a worked example (kept in the wiki's AI RMF mo
 - Store review reasons in the AI banks as a list per question instead of one joined text.
 - After a local model is chosen ([The local model](wiki/Local-model.md)): turn on `lowers` if it passes that mark, and
   remove `read_soa.py`'s matching of other layouts (`prefill_rules.json` `header_synonyms`, `tick_columns`).
-- A licence for the repository, before the package is given to others ([The package](wiki/Package.md)).
