@@ -61,12 +61,12 @@ rules are in `data/common/prefill_rules.json`, so a maintainer can fit them to t
 ## The website
 `docs/` is served as it is by GitHub Pages (Settings, Pages, Deploy from a branch: `main`, `/docs`); nothing is built.
 
-- **The words** are in `docs/index.html`, the look in `docs/style.css`. When a stage, a command, a level or the plan in
+- **The words** are in `docs/*.html`, the look in `docs/style.css`. The home page is only a summary and links: put
+  detail on the page it belongs to, and keep each short. The menu is repeated in every page. When a stage, a command, a level or the plan in
   `TODO.md` changes, check the page still says what holds now.
 - **The example** in `docs/example/` is the `report/` folder of a run for Made-Up Health, an invented organisation. Only
   ever put an invented organisation there, never a client. To redo it, run the tool with that name, copy the `report/`
-  folder in, copy the heatmap out of the CSF report into `docs/assets/heatmap.svg`, and update the figures and bars in
-  `docs/index.html`.
+  folder in, and copy the heatmap out of the CSF report into `docs/assets/heatmap.svg`, without its text.
 
 ## Tests and data checks
 ```bash

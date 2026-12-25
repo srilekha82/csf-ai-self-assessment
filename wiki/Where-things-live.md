@@ -15,7 +15,7 @@ lines); this page says where to look.
 | `templates/` | The questionnaire layout, the SoA template, the two empty profile spreadsheets (Stage 2) and the report page layouts (`report/`, Stage 3) |
 | `tests/` | Unit tests (`test_*.py`) and data checks (`check_*.py`); fixtures in `tests/fixtures/` |
 | `wiki/` | This wiki's source, published on merge |
-| `docs/` | The website (GitHub Pages), for lay readers: one page, and in `docs/example/` the reports of a made-up organisation ([Making changes](Making-changes.md#the-website)) |
+| `docs/` | The website (GitHub Pages), for lay readers: a home page and four short pages, and in `docs/example/` the reports of a made-up organisation ([Making changes](Making-changes.md#the-website)) |
 | `local_model/`, `dist/` | The local model with llama.cpp, and built packages; never committed |
 | `runs/` | One folder per client run. Created by the intake; client data, never committed |
 | `.github/workflows/` | CI (tests and data checks), the package on Windows, Mac and Linux, and wiki publishing |

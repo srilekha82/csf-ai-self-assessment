@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Use it</title>
+<meta name="description" content="How to run the self-assessment with Python or Claude Code.">
+<link rel="icon" href="assets/heatmap.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav aria-label="Main"><a href="./">Security and AI self-assessment</a><a href="why.html">Why</a><a href="how.html">How it works</a><a href="use.html" aria-current="page">Use it</a><a href="next.html">What’s next</a><a href="https://github.com/srilekha82/csf-ai-self-assessment">GitHub</a></nav>
+<main>
+<h1>Use it</h1>
+<p class="lede">You need Python 3.10 or later, and Excel or another app that edits .xlsx files.</p>
+<h2>With Python</h2>
+<ol class="do">
+  <li>Get the code and set it up, once.<pre><code>git clone https://github.com/srilekha82/csf-ai-self-assessment
+cd csf-ai-self-assessment
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt</code></pre></li>
+  <li>Answer the intake. It writes the questionnaire and prints your run folder.<pre><code>.venv/bin/python ./scripts/run.py new</code></pre></li>
+  <li>Have your teams fill in the workbook in that folder.</li>
+  <li>Check and score the answers, using your own run folder.<pre><code>.venv/bin/python ./scripts/run.py next runs/YourOrg_2027-01-15 --answered</code></pre></li>
+  <li>Review the draft profiles, then accept them to get the reports.<pre><code>.venv/bin/python ./scripts/run.py accept runs/YourOrg_2027-01-15</code></pre></li>
+</ol>
+<p class="small">On Windows, use <code>.venv\Scripts\</code> in place of <code>.venv/bin/</code>.</p>
+<h2>With Claude Code</h2>
+<p>Open the project and run these in order:</p>
+<ol>
+  <li><code>/generate-questions</code></li>
+  <li><code>/prefill</code>, if you have an ISO 27001 Statement of Applicability</li>
+  <li><code>/score</code>, once the workbook is filled</li>
+  <li><code>/report</code></li>
+</ol>
+<h2>Keep your answers private</h2>
+<p>They are in the <code>runs/</code> folder, which git ignores. Do not share it publicly.</p>
+<p class="next"><a href="https://github.com/srilekha82/csf-ai-self-assessment/wiki/Running-a-client">Full guide in the wiki →</a></p>
+</main>
+<footer>A self-check, not an audit or an official NIST or CISA assessment. <a href="https://github.com/srilekha82/csf-ai-self-assessment/blob/main/LICENSE">Apache 2.0</a></footer>
+</body>
+</html>
