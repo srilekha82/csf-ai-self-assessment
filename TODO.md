@@ -11,15 +11,9 @@
 | 7 | User-friendly client run | Keep Python only. Simplest: run.py as a guided wizard (asks each step, shows status, opens the files). Heavier: a small local web form; not needed yet. | 0.5–1 |
 | 8 | Model-independent bank building | The driver: calls a model API with the existing prompts; provider and model as settings; pilot or eval set before trusting a new model | 1–2 |
 | 9 | Health report (optional) | One page: sources, bank status, open review items, tests, changes since release | 1 |
-| 10 | GitHub Pages | Exec cut using the sample, then share | 1–2 |
+| 10 | GitHub Pages | The website is in `docs/`. Left: turn Pages on (Settings, Pages: `main`, `/docs`), then share. | – |
 
 Before hand-over: 1–6, about 5–7 days. Nice to have: 7–9. Sharing: 10.
-
-## Notes for item 10 (GitHub Pages)
-For a lay reader, served from main, light to maintain. Ideas: why security matters more now (speed and scale;
-preventing and managing loss, balanced against doing business); what AI changes (faster attacks and analysis, always-on
-security); CSF as the foundation and how AI shifts priorities; what the tool is and is not (a self-check, not an
-official assessment); the stages; a worked example (kept in the wiki's AI RMF model page until then).
 
 ## Parked
 - Test data: a generator of fictitious companies (`tests/generator/`), with outputs and their `truth.json` under

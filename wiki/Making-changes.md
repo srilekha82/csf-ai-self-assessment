@@ -2,7 +2,7 @@
 
 Covers: `DESIGN_RULES.md`, `tests/`, `.github/workflows/unit-tests.yml`, `.github/workflows/wiki.yml`,
 `.claude/settings.json`, `ruff.toml`, `.claude/commands/docs-check.md`, `data/metadata.json`, `.github/copilot-instructions.md`,
-`.github/instructions/`
+`.github/instructions/`, `docs/`
 
 For anyone changing a rule, a wording, a script or the design. Read
 [`DESIGN_RULES.md`](https://github.com/srilekha82/csf-ai-self-assessment/blob/main/DESIGN_RULES.md) first. Rules and
@@ -57,6 +57,16 @@ rules are in `data/common/prefill_rules.json`, so a maintainer can fit them to t
 - **The data checks** (`tests/check_data.py`, `PrefillRules`) fail if a rule would write a column other than How you
   do it, Who does it and Evidence, or if `collapse_status` is not an SoA status. Run them after every change.
 - **A new kind of document** needs code: a reader beside `read_soa.py`; read `DESIGN_RULES.md` first.
+
+## The website
+`docs/` is served as it is by GitHub Pages (Settings, Pages, Deploy from a branch: `main`, `/docs`); nothing is built.
+
+- **The words** are in `docs/index.html`, the look in `docs/style.css`. When a stage, a command, a level or the plan in
+  `TODO.md` changes, check the page still says what holds now.
+- **The example** in `docs/example/` is the `report/` folder of a run for Made-Up Health, an invented organisation. Only
+  ever put an invented organisation there, never a client. To redo it, run the tool with that name, copy the `report/`
+  folder in, copy the heatmap out of the CSF report into `docs/assets/heatmap.svg`, and update the figures and bars in
+  `docs/index.html`.
 
 ## Tests and data checks
 ```bash

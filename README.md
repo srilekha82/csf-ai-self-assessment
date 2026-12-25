@@ -56,6 +56,8 @@ roadmap. A GitHub Codespace on this repo sets everything up.
 
 ## More
 
+- **[Website](https://srilekha82.github.io/csf-ai-self-assessment/):** why security and AI belong together, how the tool
+  works, and an example report, for non-technical readers.
 - **[Wiki](https://github.com/srilekha82/csf-ai-self-assessment/wiki):** how it works, how to run and maintain it,
   and how to change it.
 - **[Issues](https://github.com/srilekha82/csf-ai-self-assessment/issues):** bugs, questions and ideas.

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Made-Up Health: self-assessment summary</title>
+<style>
+:root { --font: "Segoe UI", Helvetica, Arial, sans-serif; --heading: #1B2A4A; --body: #1F2937; --muted: #64748B; --level3: #4F6D92; }
+/* The look of every report page. report.py puts the colours and the font from report_style.json in :root. */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font); color: var(--body); background: #fff; line-height: 1.45; font-size: 15px; }
+main { max-width: 1120px; margin: 0 auto; padding: 24px 28px 48px; }
+header { border-bottom: 3px solid var(--heading); padding-bottom: 12px; margin-bottom: 20px; }
+h1 { color: var(--heading); font-size: 26px; margin: 0 0 4px; }
+h2 { color: var(--heading); font-size: 20px; margin: 32px 0 10px; }
+h3 { color: var(--heading); font-size: 16px; margin: 18px 0 6px; }
+a { color: var(--heading); }
+.banner { margin: 0; color: var(--muted); font-size: 15px; }
+.banner strong { color: var(--body); }
+nav.links { margin-top: 8px; font-size: 14px; }
+nav.links a { margin-right: 18px; }
+.muted { color: var(--muted); }
+.charts { display: flex; flex-wrap: wrap; gap: 24px; }
+.chart { flex: 1 1 460px; min-width: 320px; }
+.chart svg { width: 100%; height: auto; display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); margin: 6px 0; }
+.swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 5px;
+          border: 1px solid rgba(0,0,0,.15); }
+.swatch.line { height: 0; border: 0; border-top: 3px dashed var(--heading); border-radius: 0; vertical-align: 3px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #E5E7EB; vertical-align: top; }
+th { color: var(--heading); font-weight: 600; border-bottom: 2px solid var(--heading); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.values { margin-top: 8px; }
+.points h3 { margin-top: 14px; }
+.points ul { margin: 4px 0 8px; padding-left: 20px; }
+.badge { display: inline-block; color: #fff; border-radius: 3px; padding: 0 6px; font-size: 12px; font-weight: 600;
+         margin-right: 4px; }
+.tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--heading); margin: 8px 0 16px; }
+.tabs button { font: inherit; border: 1px solid #CBD5E1; border-bottom: 0; background: #F1F5F9; color: var(--heading);
+               padding: 7px 18px; cursor: pointer; border-radius: 4px 4px 0 0; }
+.tabs button[aria-selected="true"] { background: var(--heading); color: #fff; border-color: var(--heading); }
+.tabpanel[hidden] { display: none; }
+.heatmap { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.heatmap .wheel { flex: 1 1 560px; min-width: 340px; }
+.heatmap .wheel svg { width: 100%; height: auto; }
+.heatmap .side { flex: 1 1 320px; min-width: 300px; }
+.cell { cursor: pointer; stroke: #fff; stroke-width: 1.5; }
+.cell:hover, .cell:focus { stroke: var(--body); stroke-width: 2.5; outline: none; }
+.cell.empty { cursor: default; }
+.cell.empty:hover { stroke: #fff; stroke-width: 1.5; }
+tr.pick { cursor: pointer; }
+tr.pick:hover, tr.pick:focus { background: #F1F5F9; outline: none; }
+.detail dt { font-weight: 600; color: var(--heading); margin-top: 8px; }
+.detail dd { margin: 2px 0 0; white-space: pre-line; }
+.phase { margin-bottom: 8px; }
+/* Compact lists: one line per outcome; the detail opens in a window */
+.glance p { margin: 4px 0; }
+.columns { display: flex; flex-wrap: wrap; gap: 8px 32px; }
+.columns > div { flex: 1 1 420px; min-width: 300px; }
+.foundations details summary, .points details summary { cursor: pointer; color: var(--heading); margin: 2px 0 6px 20px; }
+table.lines { table-layout: fixed; margin: 4px 0 12px; }
+table.lines td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+table.lines td.id { width: 190px; font-weight: 600; color: var(--heading); }
+table.lines th:nth-child(1) { width: 190px; }
+table.lines th:nth-child(3), table.lines th:nth-child(4) { width: 110px; }
+table.lines th:nth-child(5) { width: 190px; }
+.foundations table.lines th:nth-child(4) { width: 200px; }
+.phase h2 .count { font-size: 14px; font-weight: 400; margin-left: 6px; }
+tr:target { background: #FEF3C7; }
+dialog#outcome { max-width: 760px; width: calc(100% - 32px); max-height: 85vh; border: 0; border-radius: 8px;
+                 padding: 20px 24px; box-shadow: 0 10px 40px rgba(0,0,0,.25); color: var(--body); }
+dialog#outcome::backdrop { background: rgba(15,23,42,.45); }
+dialog#outcome h2 { margin-top: 0; padding-right: 32px; }
+dialog#outcome .close { position: sticky; top: 0; float: right; margin: -6px -10px 0 0; }
+dialog#outcome .close button { font-size: 24px; line-height: 1; border: 0; background: none; cursor: pointer; color: var(--muted); }
+.modal-step { border-left: 4px solid var(--level3); padding: 2px 0 2px 12px; margin: 10px 0; }
+.modal-step h4 { margin: 0; color: var(--heading); font-size: 14px; }
+dialog details { margin-top: 12px; }
+dialog details summary { cursor: pointer; color: var(--heading); font-weight: 600; }
+.pre { white-space: pre-line; }
+.warning { border-left: 4px solid #B7791F; background: #FEF3C7; padding: 6px 12px; }
+@media print {
+  body { font-size: 11pt; }
+  main { max-width: none; padding: 0; }
+  .tabs, nav.links, .noprint { display: none !important; }
+  .tabpanel[hidden] { display: block !important; }
+  .tabpanel { page-break-before: always; }
+  .tabpanel:first-of-type { page-break-before: auto; }
+  a { text-decoration: none; color: inherit; }
+  .chart, tr { page-break-inside: avoid; break-inside: avoid; }
+  table.lines td { white-space: normal; }
+  dialog { display: none !important; }
+}
+
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="banner"><strong>Self-rated by Made-Up Health on 25 December 2026; not an audit</strong></p>
+  <h1>Made-Up Health: CSF 2.0 and AI RMF 1.0 self-assessment</h1>
+  <p class="muted">Version 0.1, questions built 25 November 2026. Newer versions: https://github.com/srilekha82/csf-ai-self-assessment/releases</p>
+</header>
+
+<section class="glance">
+  <p><strong>CSF 2.0:</strong> 70 outcomes below target, 23 of them Critical or High; 26 steps in 0-3 months; 65 of 106 outcomes rated with their category</p>
+  <p><strong>AI RMF 1.0:</strong> 50 outcomes below target, 8 of them Critical or High; 8 steps in 0-3 months; 37 of 66 outcomes rated with their category</p>
+</section>
+
+<section class="points">
+  <h2>Key points</h2>
+  
+  <h3>Top gaps</h3>
+  <div class="columns">
+    <div>
+      <h4>CSF 2.0</h4>
+      <ul><li><span class="badge" style="background:#8B1E1E">Critical</span><a href="csf_report_Made-Up_Health_self_rated.html#step-PR.AA-05-3">PR.AA-05: level 2, target 4</a></li><li><span class="badge" style="background:#8B1E1E">Critical</span><a href="csf_report_Made-Up_Health_self_rated.html#step-PR.DS-01-4">PR.DS-01: level 3, target 4</a></li><li><span class="badge" style="background:#8B1E1E">Critical</span><a href="csf_report_Made-Up_Health_self_rated.html#step-PR.DS-02-4">PR.DS-02: level 3, target 4</a></li><li><span class="badge" style="background:#8B1E1E">Critical</span><a href="csf_report_Made-Up_Health_self_rated.html#step-PR.DS-10-4">PR.DS-10: level 3, target 4</a></li><li><span class="badge" style="background:#C2410C">High</span><a href="csf_report_Made-Up_Health_self_rated.html#step-DE.AE-02-2">DE.AE-02: level 1, target 3</a></li></ul>
+    </div>
+    <div>
+      <h4>AI RMF 1.0</h4>
+      <ul><li><span class="badge" style="background:#C2410C">High</span><a href="ai_rmf_report_Made-Up_Health_self_rated.html#step-MEASURE-3.3-1">MEASURE 3.3: level 0, target 3</a></li><li><span class="badge" style="background:#C2410C">High</span><a href="ai_rmf_report_Made-Up_Health_self_rated.html#step-MEASURE-2.4-2">MEASURE 2.4: level 1, target 3</a></li><li><span class="badge" style="background:#C2410C">High</span><a href="ai_rmf_report_Made-Up_Health_self_rated.html#step-MEASURE-2.11-2">MEASURE 2.11: level 1, target 3</a></li><li><span class="badge" style="background:#C2410C">High</span><a href="ai_rmf_report_Made-Up_Health_self_rated.html#step-MANAGE-2.3-2">MANAGE 2.3: level 1, target 3</a></li><li><span class="badge" style="background:#C2410C">High</span><a href="ai_rmf_report_Made-Up_Health_self_rated.html#step-MANAGE-2.4-2">MANAGE 2.4: level 1, target 3</a></li></ul>
+    </div>
+  </div>
+  <h3>External AI threats below the target</h3>
+  <p class="muted">CSF 2.0 outcomes, against AI used by others.</p>
+  <ul><li><span class="badge" style="background:#B7791F">Medium</span><a href="csf_report_Made-Up_Health_self_rated.html#step-GV.OC-03-External-AI--2">GV.OC-03: External AI (AI taking your content) at level 1, below target 3</a></li><li><span class="badge" style="background:#B7791F">Medium</span><a href="csf_report_Made-Up_Health_self_rated.html#step-GV.OC-04-External-AI--1">GV.OC-04: External AI (Losing customers to AI answers) at level 0, below target 3</a></li><li><span class="badge" style="background:#B7791F">Medium</span><a href="csf_report_Made-Up_Health_self_rated.html#step-GV.RM-02-External-AI--1">GV.RM-02: External AI (AI exposure missing from risk appetite) at level 0, below target 3</a></li><li><span class="badge" style="background:#B7791F">Medium</span><a href="csf_report_Made-Up_Health_self_rated.html#step-GV.RR-02-External-AI--1">GV.RR-02: External AI (No one can block outside agents) at level 0, below target 3</a></li><li><span class="badge" style="background:#B7791F">Medium</span><a href="csf_report_Made-Up_Health_self_rated.html#step-ID.AM-02-External-AI--1">ID.AM-02: External AI (AI agents reaching your systems) at level 0, below target 3</a></li><li><span class="badge" style="background:#B7791F">Medium</span><a href="csf_report_Made-Up_Health_self_rated.html#step-ID.RA-03-External-AI--1">ID.RA-03: External AI (New AI threats not assessed) at level 0, below target 3</a></li><li><span class="badge" style="background:#B7791F">Medium</span><a href="csf_report_Made-Up_Health_self_rated.html#step-ID.RA-04-External-AI--1">ID.RA-04: External AI (Risk ratings understate AI) at level 0, below target 3</a></li><li><span class="badge" style="background:#C2410C">High</span><a href="csf_report_Made-Up_Health_self_rated.html#step-PR.AA-02-External-AI--1">PR.AA-02: External AI (Deepfakes passing identity checks) at level 0, below target 3</a></li></ul><details><summary>and 4 more</summary><ul><li><span class="badge" style="background:#C2410C">High</span><a href="csf_report_Made-Up_Health_self_rated.html#step-PR.AT-01-External-AI--3">PR.AT-01: External AI (AI phishing and fake voices) at level 2, below target 3</a></li><li><span class="badge" style="background:#8B1E1E">Critical</span><a href="csf_report_Made-Up_Health_self_rated.html#step-PR.DS-01-External-AI--2">PR.DS-01: External AI (AI scrapers profiling you) at level 1, below target 4</a></li><li><span class="badge" style="background:#B7791F">Medium</span><a href="csf_report_Made-Up_Health_self_rated.html#step-RS.AN-03-External-AI--1">RS.AN-03: External AI (Agents misled by hidden instructions) at level 0, below target 3</a></li><li><span class="badge" style="background:#B7791F">Medium</span><a href="csf_report_Made-Up_Health_self_rated.html#step-RS.MA-01-External-AI--2">RS.MA-01: External AI (Incidents caused by outside AI) at level 1, below target 3</a></li></ul></details>
+  <h3>Check these levels</h3>
+  <p class="muted">Lowered because the proof asked for is missing, or claimed at level 4: confirm them before acting on the roadmap.</p>
+  <ul><li><span class="badge" style="background:#C2410C">High</span><a href="csf_report_Made-Up_Health_self_rated.html#outcome=PR.AA-01">PR.AA-01 (CSF 2.0): level 2, lowered: the proof asked for is missing</a></li></ul>
+  
+</section>
+
+<section>
+  <h2>Roadmap summary</h2>
+  <p class="muted">Steps per phase; each number opens that report's roadmap at the phase.</p>
+  <table><tr><th>Framework</th><th class="num">0-3 months</th><th class="num">3-6 months</th><th class="num">6-12 months</th><th class="num">Later (12+ months)</th></tr><tr><td>CSF 2.0</td><td class="num"><a href="csf_report_Made-Up_Health_self_rated.html#phase-0-3">26</a></td><td class="num"><a href="csf_report_Made-Up_Health_self_rated.html#phase-3-6">67</a></td><td class="num"><a href="csf_report_Made-Up_Health_self_rated.html#phase-6-12">29</a></td><td class="num"><a href="csf_report_Made-Up_Health_self_rated.html#phase-later">8</a></td></tr><tr><td>AI RMF 1.0</td><td class="num"><a href="ai_rmf_report_Made-Up_Health_self_rated.html#phase-0-3">8</a></td><td class="num"><a href="ai_rmf_report_Made-Up_Health_self_rated.html#phase-3-6">43</a></td><td class="num"><a href="ai_rmf_report_Made-Up_Health_self_rated.html#phase-6-12">9</a></td><td class="num muted">0</td></tr></table>
+</section>
+
+<section>
+  <h2>Where you stand</h2>
+  <p class="muted">Average level today and target, per spoke, of the outcomes included in the profile. An outcome
+  already above its target counts at its current level: it is beyond what its priority needs.</p>
+  <div class="charts">
+    <div class="chart">
+      <h3>CSF 2.0, by function</h3>
+      <svg viewBox="-320 -215 640 430" role="img" aria-label="spider chart" xmlns="http://www.w3.org/2000/svg"><polygon points="0.0,-37.5 32.5,-18.8 32.5,18.7 0.0,37.5 -32.5,18.8 -32.5,-18.8" fill="none" stroke="#E5E7EB"/><text x="4" y="-25.5" font-size="10" fill="#64748B">1</text><polygon points="0.0,-75.0 65.0,-37.5 65.0,37.5 0.0,75.0 -65.0,37.5 -65.0,-37.5" fill="none" stroke="#E5E7EB"/><text x="4" y="-63.0" font-size="10" fill="#64748B">2</text><polygon points="0.0,-112.5 97.4,-56.2 97.4,56.2 0.0,112.5 -97.4,56.3 -97.4,-56.3" fill="none" stroke="#E5E7EB"/><text x="4" y="-100.5" font-size="10" fill="#64748B">3</text><polygon points="0.0,-150.0 129.9,-75.0 129.9,75.0 0.0,150.0 -129.9,75.0 -129.9,-75.0" fill="none" stroke="#E5E7EB"/><text x="4" y="-138.0" font-size="10" fill="#64748B">4</text><line x1="0" y1="0" x2="0.0" y2="-150.0" stroke="#E5E7EB"/><path d="M-80.0,-138.6 A160,160 0 0 1 80.0,-138.6 L77.0,-133.4 A154,154 0 0 0 -77.0,-133.4 Z" fill="#F9F49D"><title>GV</title></path><text x="0.0" y="-168.0" font-size="12" text-anchor="middle" fill="#1F2937">GV <tspan fill="#64748B">2.0 / 3.0</tspan></text><line x1="0" y1="0" x2="129.9" y2="-75.0" stroke="#E5E7EB"/><path d="M80.0,-138.6 A160,160 0 0 1 160.0,-0.0 L154.0,-0.0 A154,154 0 0 0 77.0,-133.4 Z" fill="#4BB2E0"><title>ID</title></path><text x="149.0" y="-82.0" font-size="12" text-anchor="start" fill="#1F2937">ID <tspan fill="#64748B">2.3 / 2.9</tspan></text><line x1="0" y1="0" x2="129.9" y2="75.0" stroke="#E5E7EB"/><path d="M160.0,-0.0 A160,160 0 0 1 80.0,138.6 L77.0,133.4 A154,154 0 0 0 154.0,-0.0 Z" fill="#9292EA"><title>PR</title></path><text x="149.0" y="90.0" font-size="12" text-anchor="start" fill="#1F2937">PR <tspan fill="#64748B">2.5 / 3.2</tspan></text><line x1="0" y1="0" x2="0.0" y2="150.0" stroke="#E5E7EB"/><path d="M80.0,138.6 A160,160 0 0 1 -80.0,138.6 L-77.0,133.4 A154,154 0 0 0 77.0,133.4 Z" fill="#FAB746"><title>DE</title></path><text x="0.0" y="176.0" font-size="12" text-anchor="middle" fill="#1F2937">DE <tspan fill="#64748B">1.5 / 3.0</tspan></text><line x1="0" y1="0" x2="-129.9" y2="75.0" stroke="#E5E7EB"/><path d="M-80.0,138.6 A160,160 0 0 1 -160.0,0.0 L-154.0,0.0 A154,154 0 0 0 -77.0,133.4 Z" fill="#F97367"><title>RS</title></path><text x="-149.0" y="90.0" font-size="12" text-anchor="end" fill="#1F2937">RS <tspan fill="#64748B">2.1 / 3.0</tspan></text><line x1="0" y1="0" x2="-129.9" y2="-75.0" stroke="#E5E7EB"/><path d="M-160.0,-0.0 A160,160 0 0 1 -80.0,-138.6 L-77.0,-133.4 A154,154 0 0 0 -154.0,-0.0 Z" fill="#7DF49F"><title>RC</title></path><text x="-149.0" y="-82.0" font-size="12" text-anchor="end" fill="#1F2937">RC <tspan fill="#64748B">1.1 / 2.8</tspan></text><polygon points="0.0,-112.5 94.2,-54.4 103.9,60.0 0.0,112.5 -97.4,56.3 -90.9,-52.5" fill="none" stroke="#1B2A4A" stroke-width="2" stroke-dasharray="6 4"/><polygon points="0.0,-75.0 74.7,-43.1 81.2,46.9 0.0,56.2 -68.2,39.4 -35.7,-20.6" fill="#9CA3AF" fill-opacity="0.35" stroke="#4B5563" stroke-width="2"/><circle cx="0.0" cy="-75.0" r="4.5" fill="#F9F49D" stroke="#4B5563" stroke-width="1"><title>GV: 2.0 / 3.0</title></circle><circle cx="74.7" cy="-43.1" r="4.5" fill="#4BB2E0" stroke="#4B5563" stroke-width="1"><title>ID: 2.3 / 2.9</title></circle><circle cx="81.2" cy="46.9" r="4.5" fill="#9292EA" stroke="#4B5563" stroke-width="1"><title>PR: 2.5 / 3.2</title></circle><circle cx="0.0" cy="56.2" r="4.5" fill="#FAB746" stroke="#4B5563" stroke-width="1"><title>DE: 1.5 / 3.0</title></circle><circle cx="-68.2" cy="39.4" r="4.5" fill="#F97367" stroke="#4B5563" stroke-width="1"><title>RS: 2.1 / 3.0</title></circle><circle cx="-35.7" cy="-20.6" r="4.5" fill="#7DF49F" stroke="#4B5563" stroke-width="1"><title>RC: 1.1 / 2.8</title></circle></svg><div class="legend"><span><span class="swatch" style="background:#F9F49D"></span>GV</span><span><span class="swatch" style="background:#4BB2E0"></span>ID</span><span><span class="swatch" style="background:#9292EA"></span>PR</span><span><span class="swatch" style="background:#FAB746"></span>DE</span><span><span class="swatch" style="background:#F97367"></span>RS</span><span><span class="swatch" style="background:#7DF49F"></span>RC</span></div><div class="legend"><span><span class="swatch" style="background:#9CA3AF"></span>Current</span><span><span class="swatch line"></span>Target</span></div><table class="values"><tr><th>Spoke</th><th class="num">Current</th><th class="num">Target</th></tr><tr><td>GV</td><td class="num">2.0</td><td class="num">3.0</td></tr><tr><td>ID</td><td class="num">2.3</td><td class="num">2.9</td></tr><tr><td>PR</td><td class="num">2.5</td><td class="num">3.2</td></tr><tr><td>DE</td><td class="num">1.5</td><td class="num">3.0</td></tr><tr><td>RS</td><td class="num">2.1</td><td class="num">3.0</td></tr><tr><td>RC</td><td class="num">1.1</td><td class="num">2.8</td></tr></table>
+    </div>
+    <div class="chart">
+      <h3>AI RMF 1.0, by category</h3>
+      <svg viewBox="-320 -215 640 430" role="img" aria-label="spider chart" xmlns="http://www.w3.org/2000/svg"><polygon points="0.0,-37.5 12.2,-35.5 23.0,-29.6 31.4,-20.5 36.4,-9.2 37.4,3.1 34.3,15.1 27.6,25.4 17.8,33.0 6.2,37.0 -6.2,37.0 -17.8,33.0 -27.6,25.4 -34.3,15.1 -37.4,3.1 -36.4,-9.2 -31.4,-20.5 -23.0,-29.6 -12.2,-35.5" fill="none" stroke="#E5E7EB"/><text x="4" y="-25.5" font-size="10" fill="#64748B">1</text><polygon points="0.0,-75.0 24.4,-70.9 46.1,-59.2 62.8,-41.0 72.7,-18.4 74.7,6.2 68.7,30.1 55.2,50.8 35.7,66.0 12.3,74.0 -12.3,74.0 -35.7,66.0 -55.2,50.8 -68.7,30.1 -74.7,6.2 -72.7,-18.4 -62.8,-41.0 -46.1,-59.2 -24.4,-70.9" fill="none" stroke="#E5E7EB"/><text x="4" y="-63.0" font-size="10" fill="#64748B">2</text><polygon points="0.0,-112.5 36.5,-106.4 69.1,-88.8 94.2,-61.5 109.1,-27.6 112.1,9.3 103.0,45.2 82.8,76.2 53.5,98.9 18.5,111.0 -18.5,111.0 -53.5,98.9 -82.8,76.2 -103.0,45.2 -112.1,9.3 -109.1,-27.6 -94.2,-61.5 -69.1,-88.8 -36.5,-106.4" fill="none" stroke="#E5E7EB"/><text x="4" y="-100.5" font-size="10" fill="#64748B">3</text><polygon points="0.0,-150.0 48.7,-141.9 92.1,-118.4 125.6,-82.0 145.4,-36.8 149.5,12.4 137.4,60.3 110.4,101.6 71.4,131.9 24.7,148.0 -24.7,148.0 -71.4,131.9 -110.4,101.6 -137.4,60.3 -149.5,12.4 -145.4,-36.8 -125.6,-82.0 -92.1,-118.4 -48.7,-141.9" fill="none" stroke="#E5E7EB"/><text x="4" y="-138.0" font-size="10" fill="#64748B">4</text><line x1="0" y1="0" x2="0.0" y2="-150.0" stroke="#E5E7EB"/><path d="M-26.3,-157.8 A160,160 0 0 1 26.3,-157.8 L25.3,-151.9 A154,154 0 0 0 -25.3,-151.9 Z" fill="#4A90B8"><title>GOVERN 1</title></path><text x="0.0" y="-168.0" font-size="12" text-anchor="middle" fill="#1F2937">GOVERN 1 <tspan fill="#64748B">1.9 / 2.0</tspan></text><line x1="0" y1="0" x2="48.7" y2="-141.9" stroke="#E5E7EB"/><path d="M26.3,-157.8 A160,160 0 0 1 76.2,-140.7 L73.3,-135.4 A154,154 0 0 0 25.3,-151.9 Z" fill="#4A90B8"><title>GOVERN 2</title></path><text x="55.8" y="-158.7" font-size="12" text-anchor="start" fill="#1F2937">GOVERN 2 <tspan fill="#64748B">2.0 / 2.0</tspan></text><line x1="0" y1="0" x2="92.1" y2="-118.4" stroke="#E5E7EB"/><path d="M76.2,-140.7 A160,160 0 0 1 117.7,-108.4 L113.3,-104.3 A154,154 0 0 0 73.3,-135.4 Z" fill="#4A90B8"><title>GOVERN 3</title></path><text x="105.6" y="-131.7" font-size="12" text-anchor="start" fill="#1F2937">GOVERN 3 <tspan fill="#64748B">1.0 / 2.0</tspan></text><line x1="0" y1="0" x2="125.6" y2="-82.0" stroke="#E5E7EB"/><path d="M117.7,-108.4 A160,160 0 0 1 146.5,-64.3 L141.0,-61.9 A154,154 0 0 0 113.3,-104.3 Z" fill="#4A90B8"><title>GOVERN 4</title></path><text x="144.0" y="-90.1" font-size="12" text-anchor="start" fill="#1F2937">GOVERN 4 <tspan fill="#64748B">1.3 / 2.0</tspan></text><line x1="0" y1="0" x2="145.4" y2="-36.8" stroke="#E5E7EB"/><path d="M146.5,-64.3 A160,160 0 0 1 159.5,-13.2 L153.5,-12.7 A154,154 0 0 0 141.0,-61.9 Z" fill="#4A90B8"><title>GOVERN 5</title></path><text x="166.7" y="-38.2" font-size="12" text-anchor="start" fill="#1F2937">GOVERN 5 <tspan fill="#64748B">1.0 / 2.0</tspan></text><line x1="0" y1="0" x2="149.5" y2="12.4" stroke="#E5E7EB"/><path d="M159.5,-13.2 A160,160 0 0 1 155.1,39.3 L149.3,37.8 A154,154 0 0 0 153.5,-12.7 Z" fill="#4A90B8"><title>GOVERN 6</title></path><text x="171.4" y="18.2" font-size="12" text-anchor="start" fill="#1F2937">GOVERN 6 <tspan fill="#64748B">1.0 / 2.0</tspan></text><line x1="0" y1="0" x2="137.4" y2="60.3" stroke="#E5E7EB"/><path d="M155.1,39.3 A160,160 0 0 1 133.9,87.5 L128.9,84.2 A154,154 0 0 0 149.3,37.8 Z" fill="#5BB5A2"><title>MAP 1</title></path><text x="157.5" y="73.1" font-size="12" text-anchor="start" fill="#1F2937">MAP 1 <tspan fill="#64748B">2.0 / 2.0</tspan></text><line x1="0" y1="0" x2="110.4" y2="101.6" stroke="#E5E7EB"/><path d="M133.9,87.5 A160,160 0 0 1 98.3,126.3 L94.6,121.5 A154,154 0 0 0 128.9,84.2 Z" fill="#5BB5A2"><title>MAP 2</title></path><text x="126.5" y="120.5" font-size="12" text-anchor="start" fill="#1F2937">MAP 2 <tspan fill="#64748B">1.0 / 2.0</tspan></text><line x1="0" y1="0" x2="71.4" y2="131.9" stroke="#E5E7EB"/><path d="M98.3,126.3 A160,160 0 0 1 52.0,151.3 L50.0,145.7 A154,154 0 0 0 94.6,121.5 Z" fill="#5BB5A2"><title>MAP 3</title></path><text x="81.9" y="155.3" font-size="12" text-anchor="start" fill="#1F2937">MAP 3 <tspan fill="#64748B">1.0 / 2.0</tspan></text><line x1="0" y1="0" x2="24.7" y2="148.0" stroke="#E5E7EB"/><path d="M52.0,151.3 A160,160 0 0 1 0.0,160.0 L0.0,154.0 A154,154 0 0 0 50.0,145.7 Z" fill="#5BB5A2"><title>MAP 4</title></path><text x="28.3" y="173.7" font-size="12" text-anchor="start" fill="#1F2937">MAP 4 <tspan fill="#64748B">1.0 / 2.0</tspan></text><line x1="0" y1="0" x2="-24.7" y2="148.0" stroke="#E5E7EB"/><path d="M0.0,160.0 A160,160 0 0 1 -52.0,151.3 L-50.0,145.7 A154,154 0 0 0 0.0,154.0 Z" fill="#5BB5A2"><title>MAP 5</title></path><text x="-28.3" y="173.7" font-size="12" text-anchor="end" fill="#1F2937">MAP 5 <tspan fill="#64748B">1.0 / 2.0</tspan></text><line x1="0" y1="0" x2="-71.4" y2="131.9" stroke="#E5E7EB"/><path d="M-52.0,151.3 A160,160 0 0 1 -98.3,126.3 L-94.6,121.5 A154,154 0 0 0 -50.0,145.7 Z" fill="#D4A017"><title>MEASURE 1</title></path><text x="-81.9" y="155.3" font-size="12" text-anchor="end" fill="#1F2937">MEASURE 1 <tspan fill="#64748B">0.0 / 1.0</tspan></text><line x1="0" y1="0" x2="-110.4" y2="101.6" stroke="#E5E7EB"/><path d="M-98.3,126.3 A160,160 0 0 1 -133.9,87.5 L-128.9,84.2 A154,154 0 0 0 -94.6,121.5 Z" fill="#D4A017"><title>MEASURE 2</title></path><text x="-126.5" y="120.5" font-size="12" text-anchor="end" fill="#1F2937">MEASURE 2 <tspan fill="#64748B">1.0 / 2.1</tspan></text><line x1="0" y1="0" x2="-137.4" y2="60.3" stroke="#E5E7EB"/><path d="M-133.9,87.5 A160,160 0 0 1 -155.1,39.3 L-149.3,37.8 A154,154 0 0 0 -128.9,84.2 Z" fill="#D4A017"><title>MEASURE 3</title></path><text x="-157.5" y="73.1" font-size="12" text-anchor="end" fill="#1F2937">MEASURE 3 <tspan fill="#64748B">0.0 / 2.3</tspan></text><line x1="0" y1="0" x2="-149.5" y2="12.4" stroke="#E5E7EB"/><path d="M-155.1,39.3 A160,160 0 0 1 -159.5,-13.2 L-153.5,-12.7 A154,154 0 0 0 -149.3,37.8 Z" fill="#D4A017"><title>MEASURE 4</title></path><text x="-171.4" y="18.2" font-size="12" text-anchor="end" fill="#1F2937">MEASURE 4 <tspan fill="#64748B">0.0 / 1.0</tspan></text><line x1="0" y1="0" x2="-145.4" y2="-36.8" stroke="#E5E7EB"/><path d="M-159.5,-13.2 A160,160 0 0 1 -146.5,-64.3 L-141.0,-61.9 A154,154 0 0 0 -153.5,-12.7 Z" fill="#2B4F8C"><title>MANAGE 1</title></path><text x="-166.7" y="-38.2" font-size="12" text-anchor="end" fill="#1F2937">MANAGE 1 <tspan fill="#64748B">1.0 / 2.0</tspan></text><line x1="0" y1="0" x2="-125.6" y2="-82.0" stroke="#E5E7EB"/><path d="M-146.5,-64.3 A160,160 0 0 1 -117.7,-108.4 L-113.3,-104.3 A154,154 0 0 0 -141.0,-61.9 Z" fill="#2B4F8C"><title>MANAGE 2</title></path><text x="-144.0" y="-90.1" font-size="12" text-anchor="end" fill="#1F2937">MANAGE 2 <tspan fill="#64748B">1.0 / 2.5</tspan></text><line x1="0" y1="0" x2="-92.1" y2="-118.4" stroke="#E5E7EB"/><path d="M-117.7,-108.4 A160,160 0 0 1 -76.2,-140.7 L-73.3,-135.4 A154,154 0 0 0 -113.3,-104.3 Z" fill="#2B4F8C"><title>MANAGE 3</title></path><text x="-105.6" y="-131.7" font-size="12" text-anchor="end" fill="#1F2937">MANAGE 3 <tspan fill="#64748B">2.0 / 3.0</tspan></text><line x1="0" y1="0" x2="-48.7" y2="-141.9" stroke="#E5E7EB"/><path d="M-76.2,-140.7 A160,160 0 0 1 -26.3,-157.8 L-25.3,-151.9 A154,154 0 0 0 -73.3,-135.4 Z" fill="#2B4F8C"><title>MANAGE 4</title></path><text x="-55.8" y="-158.7" font-size="12" text-anchor="end" fill="#1F2937">MANAGE 4 <tspan fill="#64748B">1.0 / 2.3</tspan></text><polygon points="0.0,-75.0 24.4,-70.9 46.1,-59.2 62.8,-41.0 72.7,-18.4 74.7,6.2 68.7,30.1 55.2,50.8 35.7,66.0 12.3,74.0 -12.3,74.0 -17.8,33.0 -57.9,53.3 -79.0,34.6 -37.4,3.1 -72.7,-18.4 -78.5,-51.3 -69.1,-88.8 -28.0,-81.6" fill="none" stroke="#1B2A4A" stroke-width="2" stroke-dasharray="6 4"/><polygon points="0.0,-71.2 24.4,-70.9 23.0,-29.6 40.8,-26.7 36.4,-9.2 37.4,3.1 68.7,30.1 27.6,25.4 17.8,33.0 6.2,37.0 -6.2,37.0 -0.0,0.0 -27.6,25.4 -0.0,0.0 -0.0,0.0 -36.4,-9.2 -31.4,-20.5 -46.1,-59.2 -12.2,-35.5" fill="#9CA3AF" fill-opacity="0.35" stroke="#4B5563" stroke-width="2"/><circle cx="0.0" cy="-71.2" r="4.5" fill="#4A90B8" stroke="#4B5563" stroke-width="1"><title>GOVERN 1: 1.9 / 2.0</title></circle><circle cx="24.4" cy="-70.9" r="4.5" fill="#4A90B8" stroke="#4B5563" stroke-width="1"><title>GOVERN 2: 2.0 / 2.0</title></circle><circle cx="23.0" cy="-29.6" r="4.5" fill="#4A90B8" stroke="#4B5563" stroke-width="1"><title>GOVERN 3: 1.0 / 2.0</title></circle><circle cx="40.8" cy="-26.7" r="4.5" fill="#4A90B8" stroke="#4B5563" stroke-width="1"><title>GOVERN 4: 1.3 / 2.0</title></circle><circle cx="36.4" cy="-9.2" r="4.5" fill="#4A90B8" stroke="#4B5563" stroke-width="1"><title>GOVERN 5: 1.0 / 2.0</title></circle><circle cx="37.4" cy="3.1" r="4.5" fill="#4A90B8" stroke="#4B5563" stroke-width="1"><title>GOVERN 6: 1.0 / 2.0</title></circle><circle cx="68.7" cy="30.1" r="4.5" fill="#5BB5A2" stroke="#4B5563" stroke-width="1"><title>MAP 1: 2.0 / 2.0</title></circle><circle cx="27.6" cy="25.4" r="4.5" fill="#5BB5A2" stroke="#4B5563" stroke-width="1"><title>MAP 2: 1.0 / 2.0</title></circle><circle cx="17.8" cy="33.0" r="4.5" fill="#5BB5A2" stroke="#4B5563" stroke-width="1"><title>MAP 3: 1.0 / 2.0</title></circle><circle cx="6.2" cy="37.0" r="4.5" fill="#5BB5A2" stroke="#4B5563" stroke-width="1"><title>MAP 4: 1.0 / 2.0</title></circle><circle cx="-6.2" cy="37.0" r="4.5" fill="#5BB5A2" stroke="#4B5563" stroke-width="1"><title>MAP 5: 1.0 / 2.0</title></circle><circle cx="-0.0" cy="0.0" r="4.5" fill="#D4A017" stroke="#4B5563" stroke-width="1"><title>MEASURE 1: 0.0 / 1.0</title></circle><circle cx="-27.6" cy="25.4" r="4.5" fill="#D4A017" stroke="#4B5563" stroke-width="1"><title>MEASURE 2: 1.0 / 2.1</title></circle><circle cx="-0.0" cy="0.0" r="4.5" fill="#D4A017" stroke="#4B5563" stroke-width="1"><title>MEASURE 3: 0.0 / 2.3</title></circle><circle cx="-0.0" cy="0.0" r="4.5" fill="#D4A017" stroke="#4B5563" stroke-width="1"><title>MEASURE 4: 0.0 / 1.0</title></circle><circle cx="-36.4" cy="-9.2" r="4.5" fill="#2B4F8C" stroke="#4B5563" stroke-width="1"><title>MANAGE 1: 1.0 / 2.0</title></circle><circle cx="-31.4" cy="-20.5" r="4.5" fill="#2B4F8C" stroke="#4B5563" stroke-width="1"><title>MANAGE 2: 1.0 / 2.5</title></circle><circle cx="-46.1" cy="-59.2" r="4.5" fill="#2B4F8C" stroke="#4B5563" stroke-width="1"><title>MANAGE 3: 2.0 / 3.0</title></circle><circle cx="-12.2" cy="-35.5" r="4.5" fill="#2B4F8C" stroke="#4B5563" stroke-width="1"><title>MANAGE 4: 1.0 / 2.3</title></circle></svg><div class="legend"><span><span class="swatch" style="background:#4A90B8"></span>GOVERN</span><span><span class="swatch" style="background:#5BB5A2"></span>MAP</span><span><span class="swatch" style="background:#D4A017"></span>MEASURE</span><span><span class="swatch" style="background:#2B4F8C"></span>MANAGE</span></div><div class="legend"><span><span class="swatch" style="background:#9CA3AF"></span>Current</span><span><span class="swatch line"></span>Target</span></div><table class="values"><tr><th>Spoke</th><th class="num">Current</th><th class="num">Target</th></tr><tr><td>GOVERN 1</td><td class="num">1.9</td><td class="num">2.0</td></tr><tr><td>GOVERN 2</td><td class="num">2.0</td><td class="num">2.0</td></tr><tr><td>GOVERN 3</td><td class="num">1.0</td><td class="num">2.0</td></tr><tr><td>GOVERN 4</td><td class="num">1.3</td><td class="num">2.0</td></tr><tr><td>GOVERN 5</td><td class="num">1.0</td><td class="num">2.0</td></tr><tr><td>GOVERN 6</td><td class="num">1.0</td><td class="num">2.0</td></tr><tr><td>MAP 1</td><td class="num">2.0</td><td class="num">2.0</td></tr><tr><td>MAP 2</td><td class="num">1.0</td><td class="num">2.0</td></tr><tr><td>MAP 3</td><td class="num">1.0</td><td class="num">2.0</td></tr><tr><td>MAP 4</td><td class="num">1.0</td><td class="num">2.0</td></tr><tr><td>MAP 5</td><td class="num">1.0</td><td class="num">2.0</td></tr><tr><td>MEASURE 1</td><td class="num">0.0</td><td class="num">1.0</td></tr><tr><td>MEASURE 2</td><td class="num">1.0</td><td class="num">2.1</td></tr><tr><td>MEASURE 3</td><td class="num">0.0</td><td class="num">2.3</td></tr><tr><td>MEASURE 4</td><td class="num">0.0</td><td class="num">1.0</td></tr><tr><td>MANAGE 1</td><td class="num">1.0</td><td class="num">2.0</td></tr><tr><td>MANAGE 2</td><td class="num">1.0</td><td class="num">2.5</td></tr><tr><td>MANAGE 3</td><td class="num">2.0</td><td class="num">3.0</td></tr><tr><td>MANAGE 4</td><td class="num">1.0</td><td class="num">2.3</td></tr></table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Reports and profiles</h2>
+  <ul>
+    <li><a href="csf_report_Made-Up_Health_self_rated.html">CSF 2.0 report</a> (heatmap and roadmap)</li>
+    <li><a href="ai_rmf_report_Made-Up_Health_self_rated.html">AI RMF 1.0 report</a> (heatmap and roadmap)</li>
+    <li><a href="csf_profile_Made-Up_Health_self_rated.xlsx">CSF 2.0 profile (Excel)</a></li>
+    <li><a href="ai_rmf_profile_Made-Up_Health_self_rated.xlsx">AI RMF 1.0 profile (Excel)</a></li>
+  </ul>
+</section>
+</main>
+</body>
+</html>
