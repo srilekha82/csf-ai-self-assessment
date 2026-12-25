@@ -60,7 +60,7 @@ asks no impact: the priority comes from the intake, the AI usage sheet and fixed
    changes nothing. AI that holds the client's IP or data (`ai_holds_ip`) sets the data worst case to 4 on its
    protections only.
 6. **AI RMF rows and the AI usage sheet**: when AI is in use, the worst case is limited to the highest each usage
-   gives (`ai_usage_limits`; assets never below operations). With no usage listed, the intake's worst case is used
+   gives (`ai_usage_limits`; assets never below operations); an impact any usage leaves blank is not limited. With no usage listed, the intake's worst case is used
    and GOVERN 1.6 is lowered to 1 ("no AI usage listed in the AI usage sheet").
 7. **External AI rows** take their CSF outcome's priority and target.
 

@@ -140,8 +140,9 @@ category's profile in `data/ai/category_profiles.json` (one per AI RMF category,
 whose own text says otherwise), and the exposure rules. Two things are AI RMF only:
 - **The AI usage sheet limits the worst case:** when AI is in use, each usage's People, Data, Operations and Systems
   and assets answers give a level (`scoring_rules.json` `ai_usage_limits`; assets never below operations), and the
-  row's worst case per impact is the intake's, limited to the highest across the usages. A blank answer sets no
-  limit. The Notes name the usage that gives the level: "Your AI usage: data at most 3, from Patient triage chatbot".
+  row's worst case per impact is the intake's, limited to the highest across the usages. An impact
+  that any usage leaves blank is not limited, whatever the other usages say (with Operations blank, neither is Systems
+  and assets). The Notes name the usage that gives the level: "Your AI usage: data at most 3, from Patient triage chatbot".
 - **The usages meet exposure rules** (`exposure_rules.json` `ai_usages`): agents or MCP tools (or a usage that reads or
   changes your systems), RAG, a model you host or build, vendor AI, AI used without approval, and AI that holds your
   IP or data, which sets the data worst case to 4 on its protections only.

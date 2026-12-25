@@ -21,7 +21,8 @@ Output:    returned to the caller; no files written
 The method, per outcome:
 1. Worst case per impact (data, operations, people, assets), 1-4, from the intake answers (scoring_rules.json
    answer_levels; assets starts from operations). On AI RMF outcomes, when AI is in use and the AI usage sheet lists
-   usages, each impact is limited to the highest level the usages give it (ai_usage_limits).
+   usages, each impact is limited to the highest level the usages give it (ai_usage_limits); one that any usage leaves
+   blank is not limited.
 2. The category profile: the impacts it protects, its directness, its reach; a subcategory exception overrides one fact.
 3. The governance rule: CSF GV and AI RMF GOVERN outcomes count as "with another failure" when its condition holds.
 4. The exposure rules: each entry whose condition holds raises the outcome (directness, reach, or for "AI holds your
@@ -150,9 +151,11 @@ def worst_case(answers: dict, rules: dict) -> tuple[dict, dict, dict]:
 
 def usage_limits(usages: list[dict], rules: dict) -> dict:
     """{impact: (level, [(usage name, column, value, area)] the usages that give that level)}: per impact the highest
-    level any usage gives it (ai_usage_limits); a blank answer sets nothing."""
+    level any usage gives it (ai_usage_limits). An impact any usage leaves blank (or answers with a value not on the
+    list) has no limit, whatever the other usages say: that usage could reach the intake's worst case. An impact that
+    is never below another has none either when that other is blank."""
     spec, sheet = rules["scoring"]["ai_usage_limits"]["columns"], rules["sheet"]["criticality"]
-    out = {}
+    out, unlimited = {}, set()
     for u in usages:
         mine = {}
         for column, c in spec.items():
@@ -165,13 +168,15 @@ def usage_limits(usages: list[dict], rules: dict) -> dict:
                 floor = mine[spec[below]["impact"]][0]
                 if floor > mine[c["impact"]][0]:
                     mine[c["impact"]] = (floor, *mine[c["impact"]][1:])
+        unlimited |= {c["impact"] for column, c in spec.items()
+                      if not {c["impact"], spec[c.get("never_below", column)]["impact"]} <= set(mine)}
         for imp, (level, column, value) in mine.items():
             have = out.get(imp)
             if not have or level > have[0]:
                 out[imp] = (level, [(u["name"], column, value, u.get("area"))])
             elif level == have[0]:
                 have[1].append((u["name"], column, value, u.get("area")))
-    return out
+    return {imp: limit for imp, limit in out.items() if imp not in unlimited}
 
 
 def clause_holds(clause: dict, answers: dict, usages: list[dict], rules: dict) -> list:
