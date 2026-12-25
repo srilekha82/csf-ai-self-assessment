@@ -5,17 +5,19 @@ person decides what still fails, in one review sheet whose layout is the same fo
 
 Why:       every harness follows the same steps, so the steps live here once, in a script any agent can follow: `next`
            does the script steps itself and prints the one agent step to do, as JSON. Claude Code follows it with
-           subagents (/harness); another agent, or a driver calling a model API, can follow the same output later.
-Called by: /harness, /harness-eval (maintenance only; never in a client run)
+           subagents (/harness); harness_driver.py follows the same output, calling the models its settings name.
+Called by: /harness, /harness-eval, harness_driver.py (maintenance only; never in a client run)
 Input:     data/harnesses/ (common.json and one file per harness), each harness's module (its hooks), the agents' files
 Output:    the harness's store (through its module), review/<harness>.json and its review sheet, judgement_log/ records,
-           data/evals/<harness>/ (the eval set and the latest eval result: full.json, and quick.json when it is newer)
+           data/evals/<harness>/ (the eval set, and per evaluator model results/<model>.json, its exam: the latest
+           `exam_runs` full runs, and <model>_quick.json when a quick run is newer)
 
 Usage: .venv/bin/python ./scripts/harness.py <command> <harness> [options]
   start <h> --tag T (--ids ID ... | --missing | --all | --redraft) --drafter-model M --evaluator-model M [--replace-human]
                        prepares the drafter's input in work/<h>/<T>/
   start <h> --tag T --eval [--quick] [--batch-size N] --evaluator-model M
-                       an eval run: the evaluator judges the eval set's cases (it is not told which are planted);
+                       an eval run: the evaluator judges the eval set's cases (it is not told which are planted).
+                       A full run is one of the runs (common.json exam_runs) of that model's exam, and all must pass;
                        --quick: only the harness's quick subset (eval_quick), for tuning a prompt; with
                        `tuning_items` in its file, quick runs use only those items and full runs only the others
   start <h> --tag T --check [ID ...] --evaluator-model M
@@ -53,7 +55,8 @@ with a `flags` hook adds lines to the review sheet that only you see (what a dra
 
 The files of one run, in work/<h>/<T>/: state.json, batch.json; per agent step (gen1, eval1, gen2, eval2) the parts'
 inputs <step>_in<k>.json and outputs <step>_<k>.json, the merged <step>.json, and <step>_<k>_problems.json with
-<step>_<k>_rejected<n>.json for a part sent back; record.json. The folder is deleted when the run ends. The verdict
+<step>_<k>_rejected<n>.json for a part sent back; calls.json, only from harness_driver.py: what each call to a model
+used, summed up in the run's record or result; record.json. The folder is deleted when the run ends. The verdict
 format, the same for every harness: {"<item>": {"checks": {"<check>": {"verdict": "pass" | "fail" | "n/a",
 "reason": "...", "severity": "must_fix" | "minor"}}}}, a reason on every fail. Only a must_fix fail (a fail with no
 severity counts as must_fix) fails an item; a minor one is a note: kept in the judgement record, and shown beside the
@@ -64,6 +67,7 @@ import argparse
 import contextlib
 import importlib
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -137,6 +141,19 @@ class Harness:
     def cases_file(self) -> Path:
         return self.evals / "cases.json"
 
+    def result_name(self, model: str) -> str:
+        """The name of one evaluator model's result file: a code is added when the model's name cannot be a file name."""
+        safe = re.sub(r"[^A-Za-z0-9.-]+", "-", model)
+        return safe if safe == model else f"{safe}-{audit.json_sha(model)[:6]}"
+
+    def exam(self, model: str) -> dict:
+        """The exam of one evaluator model as recorded: {"passed", "runs": [the full runs' results]}."""
+        f = self.evals / "results" / f"{self.result_name(model)}.json"
+        return load(f) if f.is_file() else {"evaluator_model": model, "passed": False, "runs": []}
+
+    def evaluator_prompts_now(self) -> list[dict]:
+        return [{"path": p, "sha": audit.sha(config.REPO_ROOT / p)} for p in self.evaluator_prompts]
+
 
 def load(path: Path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
@@ -182,6 +199,7 @@ def start(h: Harness, args) -> None:
         dump(d / "evalin.json", evalin)
         state = {"harness": h.name, "mode": "eval", "evaluator_model": args.evaluator_model, "quick": bool(args.quick),
                  "batch_size": args.batch_size,
+                 "prompts": h.evaluator_prompts_now(),
                  "case_ids": [c["id"] for c in cases], "cases_sha": audit.sha(h.cases_file()), "attempts": {}}
         dump(d / "state.json", state)
         size = "quick" if args.quick else "full"
@@ -374,7 +392,10 @@ def stage(h: Harness, d: Path, state: dict, name: str, role: str, model: str, pa
             except ValueError as e:
                 out, problems = None, [f"not JSON: {e}"]
             else:
-                problems = check(inp, out)
+                try:
+                    problems = check(inp, out)
+                except (TypeError, KeyError, ValueError, AttributeError, IndexError) as e:   # not the shape asked for
+                    problems = [f"not the format the prompt asks for ({type(e).__name__}: {e})"]
             if not problems:
                 pfile.unlink(missing_ok=True)
                 merged.update(out)
@@ -467,6 +488,22 @@ def written_from(batch: dict, item: str) -> dict:
     return {"written_from": batch["written_from"][item]} if "written_from" in batch else {}
 
 
+def used(d: Path) -> dict:
+    """What the models a driver called used in a run (its calls.json), per agent and model, with the name the provider
+    reported; nothing for a run whose agents no driver called. cost_usd is null when the cost of a call is not known."""
+    if not (d / "calls.json").is_file():
+        return {}
+    sums = {}
+    for c in load(d / "calls.json"):
+        s = sums.setdefault((c["role"], c["model"], c["reported_model"]), {
+            **{k: c[k] for k in ("role", "model", "reported_model")}, "calls": 0, "tokens_in": 0, "tokens_out": 0, "cost_usd": 0})
+        s["calls"] += 1
+        s["tokens_in"] += c["tokens_in"]
+        s["tokens_out"] += c["tokens_out"]
+        s["cost_usd"] = None if None in (s["cost_usd"], c["cost_usd"]) else round(s["cost_usd"] + c["cost_usd"], 6)
+    return {"used": list(sums.values())}
+
+
 def e_same(h: Harness, item: str, value) -> bool:
     """True when a draft is what is stored now: nothing to decide."""
     return audit.json_sha(value) == audit.json_sha(h.module.current(item)[0])
@@ -506,7 +543,7 @@ def finish_build(h: Harness, d: Path, state: dict, record_path: Path) -> None:
         audit.record_agent_output(log_path=h.log, log_dir=h.log_dir, step=f"harness_{h.name}", args={"tag": d.name},
                                   file=record_path, validate=validate, store=store, model=state["drafter_model"],
                                   session=f"evaluator={state['evaluator_model']}", prompts=h.prompts,
-                                  log_name=h.name, extra_inputs=[d / "batch.json"])
+                                  log_name=h.name, extra_inputs=[d / "batch.json"], extra_record=used(d))
         waiting = len(h.pending())
         if waiting:
             export_sheet(h, force=True)
@@ -553,7 +590,7 @@ def next_check(h: Harness, d: Path, state: dict) -> None:
         audit.record_agent_output(log_path=h.log, log_dir=h.log_dir, step=f"harness_check_{h.name}",
                                   args={"tag": d.name}, file=record_path, validate=validate, store=store,
                                   model=state["evaluator_model"], prompts=h.evaluator_prompts,
-                                  log_name=f"{h.name}_check", extra_inputs=[d / "batch.json"])
+                                  log_name=f"{h.name}_check", extra_inputs=[d / "batch.json"], extra_record=used(d))
         if failed:
             export_sheet(h, force=True)
     summary = (f"check only: {len(record) - len(failed)} of {len(record)} stored items pass; {len(failed)} more "
@@ -623,7 +660,7 @@ def next_recheck(h: Harness, d: Path, state: dict) -> None:
         audit.record_agent_output(log_path=h.log, log_dir=h.log_dir, step=f"harness_recheck_{h.name}",
                                   args={"tag": d.name}, file=record_path, validate=validate, store=store,
                                   model=state["evaluator_model"], prompts=h.evaluator_prompts,
-                                  log_name=f"{h.name}_recheck", extra_inputs=[d / "batch.json"])
+                                  log_name=f"{h.name}_recheck", extra_inputs=[d / "batch.json"], extra_record=used(d))
         export_sheet(h, force=True)
     stays = h.pending()
     left = [i for i in record if i not in stays]
@@ -639,6 +676,9 @@ def next_recheck(h: Harness, d: Path, state: dict) -> None:
 # ── eval runs ───────────────────────────────────────────────────────────────
 
 def next_eval(h: Harness, d: Path, state: dict) -> None:
+    if state["cases_sha"] != audit.sha(h.cases_file()) or state.get("prompts", h.evaluator_prompts_now()) != h.evaluator_prompts_now():
+        sys.exit(f"[harness] ERROR: the eval set or the evaluator's prompt changed since this eval run started: its result "
+                 f"would count for neither. Delete {rel(d)} and start again")
     evalin = load(d / "evalin.json")
     group = getattr(h.module, "eval_group", lambda item: item)   # items that would give each other's mistakes away
     item_of = {c["id"]: group(c["item"]) for c in load(h.cases_file())["cases"] if c["id"] in evalin["items"]}
@@ -655,20 +695,55 @@ def next_eval(h: Harness, d: Path, state: dict) -> None:
     result = score(h, cases, load(d / "eval1.json"))
     result.update({"evaluator_model": state["evaluator_model"],
                    "size": "quick" if state.get("quick") else "full",
-                   "prompts": [{"path": p, "sha": audit.sha(config.REPO_ROOT / p)} for p in h.evaluator_prompts],
-                   "cases_sha": state["cases_sha"]})
-    out = audit.latest_record(h.evals / "results", result["size"], result)
-    if result["size"] == "full":   # the quick runs that led to this full one are done with
-        (h.evals / "results" / "quick.json").unlink(missing_ok=True)
+                   "prompts": h.evaluator_prompts_now(), "cases_sha": state["cases_sha"], **used(d)})
+    out, exam = save_result(h, result)
     audit.begin(h.log, f"harness_eval_{h.name}", {"tag": d.name}, actor="agent").finish(
         inputs=[h.cases_file()], outputs=[out], detail=result["summary"])
     shutil.rmtree(d)
-    emit({"step": "done", "summary": f"{result['summary']} → {rel(out)}", "gate": result["gate"], "disagreements": result["disagreements"]})
+    emit({"step": "done", "summary": f"{result['summary']}{exam} → {rel(out)}", "gate": result["gate"], "disagreements": result["disagreements"]})
+
+
+def exam_of(result: dict) -> dict:
+    """What must be the same in every run of one exam: the prompts, the cases, the gate and the model that answered."""
+    return {**{k: result[k] for k in ("prompts", "cases_sha")}, "limits": result["gate"]["limits"],
+            "reported": sorted(u["reported_model"] for u in result.get("used", []))}
+
+
+def save_result(h: Harness, result: dict) -> tuple[Path, str]:
+    """Keep an eval run's result with its model's, never in another model's place; (the file, what it means for the exam).
+    A full run joins the model's exam while that has runs to do and nothing it rests on has changed; otherwise it is the
+    first of a new exam, in place of the last one: a finished exam, passed or not, is never topped up."""
+    folder, model, needed = h.evals / "results", result["evaluator_model"], REGISTRY["exam_runs"]
+    name = h.result_name(model)
+    if result["size"] == "quick":
+        return audit.latest_record(folder, f"{name}_quick", result), ""
+    runs = h.exam(model)["runs"]
+    if len(runs) >= needed or any(exam_of(r) != exam_of(result) for r in runs):
+        runs = []
+    runs = [*runs, result]
+    passed = len(runs) == needed and all(r["gate"]["passed"] for r in runs)
+    out = audit.latest_record(folder, name, {"harness": h.name, "evaluator_model": model, "passed": passed, "runs": runs})
+    (folder / f"{name}_quick.json").unlink(missing_ok=True)   # the quick runs that led to this full one are done with
+    verdict = "" if len(runs) < needed else f", exam {'passed' if passed else 'NOT passed'}"
+    return out, f"; run {len(runs)} of {needed} of this model's exam{verdict}"
+
+
+def no_exam(h: Harness, model: str) -> str | None:
+    """Why an evaluator model may not be trusted with this harness today; None when its exam on the current prompts passed."""
+    exam, needed = h.exam(model), REGISTRY["exam_runs"]
+    if not exam["runs"]:
+        return f"{model} has no exam on {h.name}"
+    if exam["runs"][-1]["prompts"] != h.evaluator_prompts_now():
+        return f"the prompts of {h.name} changed since {model}'s exam"
+    if len(exam["runs"]) < needed:
+        return f"{model} has done {len(exam['runs'])} of the {needed} runs of its exam on {h.name}"
+    return None if exam["passed"] else f"{model} did not pass its exam on {h.name}: every run has to pass the gate"
 
 
 def score(h: Harness, cases: list, verdicts: dict) -> dict:
     """How the evaluator's verdicts agree with the eval set: caught (a case expected to fail that it fails), right
-    check (failed on one of the expected checks), false fail (a case expected to pass that it fails)."""
+    check (failed on one of the expected checks), false fail (a case expected to pass that it fails). What it caught is
+    also given apart for planted mistakes and real ones (drafts a person sent back): `mistakes`."""
     fails = failures(verdicts)
     per_case, by_source = [], {}
     exp_fail = [c for c in cases if c["expected"]["verdict"] == "fail"]
@@ -689,13 +764,17 @@ def score(h: Harness, cases: list, verdicts: dict) -> dict:
     rate = lambda a, b: round(len(a) / len(b), 3) if b else None  # noqa: E731
     scores = {"caught": rate(caught, exp_fail), "right_check": rate(right, with_checks),
               "false_fail": rate(false_fail, exp_pass)}
+    kinds = {"planted": [c for c in exp_fail if c["source"] == "planted"], "real": [c for c in exp_fail if c["source"] != "planted"]}
+    mistakes = {k: {"cases": len(of), "caught": len(got), "rate": rate(got, of)}
+                for k, of in kinds.items() for got in [[c for c in caught if c in of]]}
     gate = h.cfg["eval_gate"]
     passed = ((scores["caught"] is None or scores["caught"] >= gate["min_caught"])
               and (scores["right_check"] is None or scores["right_check"] >= gate["min_right_check"])
               and (scores["false_fail"] is None or scores["false_fail"] <= gate["max_false_fail"]))
-    summary = (f"{len(cases)} cases: caught {len(caught)}/{len(exp_fail)}, right check {len(right)}/{len(with_checks)}, "
+    apart = ", ".join(f"{k} {m['caught']}/{m['cases']}" for k, m in mistakes.items())
+    summary = (f"{len(cases)} cases: caught {len(caught)}/{len(exp_fail)} ({apart}), right check {len(right)}/{len(with_checks)}, "
                f"false fails {len(false_fail)}/{len(exp_pass)}; gate {'passed' if passed else 'NOT passed'}")
-    return {"harness": h.name, "scores": scores, "gate": {"limits": gate, "passed": passed}, "by_source": by_source,
+    return {"harness": h.name, "scores": scores, "mistakes": mistakes, "gate": {"limits": gate, "passed": passed}, "by_source": by_source,
             "summary": summary, "disagreements": [p for p in per_case if not p["agrees"]], "cases": per_case}
 
 
@@ -996,8 +1075,8 @@ def parser() -> argparse.ArgumentParser:
     return ap
 
 
-def main():
-    args = parser().parse_args()
+def main(argv: list | None = None):
+    args = parser().parse_args(argv)
     if args.command == "list":
         for name, cfg in REGISTRY["harnesses"].items():
             print(f"{name}: {cfg['item']}")

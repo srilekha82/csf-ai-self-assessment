@@ -1,6 +1,6 @@
 # Harnesses
 
-Covers: `scripts/harness.py`, `scripts/rows_harness.py`, `scripts/profiles_harness.py`,
+Covers: `scripts/harness.py`, `scripts/harness_driver.py`, `data/harness_models.json`, `requirements-maintain.txt`, `scripts/rows_harness.py`, `scripts/profiles_harness.py`,
 `scripts/exposure_harness.py`, `scripts/mapping_harness.py`, `scripts/questions_harness.py`,
 `scripts/external_harness.py`, `scripts/dependency_harness.py`, `data/harnesses/`, `.claude/commands/harness.md`,
 `.claude/commands/harness-eval.md`, `prompts/questionnaire_rows_*.md`,
@@ -62,8 +62,8 @@ flowchart LR
 
 - **The steps live in a script.** `harness.py next <h> --tag <t>` does every script step itself and prints the agent
   steps still to do as JSON (`{"step": "agents", "tasks": [...]}`): the prompt, the input file, where to write. Each
-  task is a fresh agent with only its prompt and its input. `/harness` follows it with Claude subagents; another agent
-  tool, or a small driver calling a model API, can follow the same JSON later without changing the harness.
+  task is a fresh agent with only its prompt and its input. `/harness` follows it with Claude subagents,
+  `harness_driver.py` by calling the models you name ([With any model](#with-any-model)).
 - **Parts.** An agent is given `batch_size` items at a time (compact JSON); the parts of a step run side by side and
   the script merges them.
 - **One rules file for both agents.** A harness may name a rules file (`prompts.rules`): both agents get it with their
@@ -150,6 +150,11 @@ accepted and decided items), for trying a prompt change; the full set decides wh
 records its size, the model and the hashes of the prompts and rules file, so runs on different models can be compared
 on the same cases.
 
+**An exam is three full runs, and all three must pass** (`exam_runs` in `common.json`), because a model does not judge the
+same way twice. The runs of one exam are on the same prompts, cases and gate, answered by the same model; when one of these changes,
+the exam starts again. A finished exam, passed or not, is never topped up: the next full run is the first of a new one, and
+until that is complete the model has no passing exam.
+
 `eval-build` makes the accepted and planted cases again each time and keeps yours. A planted copy the script's own
 checks already refuse is skipped: the eval set measures the evaluator, not the script. Case ids come from their
 content and the cases are sorted by id, so nothing tells the evaluator which are planted. Nor does its input: the stored item, your
@@ -158,9 +163,10 @@ planted copy, the stored item would show what was changed).
 
 `/harness-eval <h>` runs the evaluator on the eval set and scores it: **caught** (planted or sent-back cases it
 fails), **right check** (failed on one of the expected checks), **false fail** (accepted or passed cases it fails).
-The latest full run is kept in `data/evals/<harness>/results/full.json` (with the model and the prompt's hash; a newer quick run
-beside it as `quick.json`, until the next full one) and checked
-against the harness's `eval_gate`. Run it after changing an evaluator prompt or to try a new model, before trusting
+What it caught is also given apart for **planted** mistakes and **real** ones (drafts you sent back), because planted ones are
+easier to find; the gate counts both together. Each model has its own file, `data/evals/<harness>/results/<model>.json`: the runs of
+its exam, each checked against the harness's `eval_gate`, and whether it passed (a newer quick run beside it as
+`<model>_quick.json`, until its next full one). No model's results replace another's. Run it after changing an evaluator prompt or to try a new model, before trusting
 it. A disagreement on an accepted item may be the item's fault, not the evaluator's: you decide which.
 
 The drafter is measured as the decisions come in: your redrafts and keeps against your passes.
@@ -313,6 +319,44 @@ checks are skipped (`--current-too` re-judges them as well). Only reasons change
 written from today's bank questions (`written_from`), since it was judged against them: no decision is made and nothing
 stored changes. A check-only line that now passes leaves the review (fine as stored); a draft that now passes says so
 in the sheet, and you choose pass (store it) or keep_old.
+
+## With any model
+`scripts/harness_driver.py` runs a harness or an exam without Claude Code: it calls the models you name through LiteLLM and saves
+their replies where `harness.py` asks. For the maintainer only: never in a client run, never in the package.
+
+1. **Install it:** `.venv/bin/pip install -r requirements-maintain.txt`.
+2. **Choose the models** in `data/harness_models.json`: one drafter and one evaluator per harness, by LiteLLM's name
+   (`provider/model`). None is set until you choose. The limits are there too: `max_cost_usd` per run, and `max_run_tokens`
+   where the cost is not known (a local model; the driver says so). An exam is three runs, each with its own limit.
+3. **Set the address and the key** as environment variables, never in a file: `HARNESS_API_BASE` (Ollama, or a gateway; not
+   needed for a provider) and `HARNESS_API_KEY`. Both go to the drafter and the evaluator. For two providers, leave them unset
+   and set each provider's own (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`), which LiteLLM reads.
+4. **Run the exam, then the harness:**
+```bash
+.venv/bin/python ./scripts/harness_driver.py exam questionnaire_rows --quick    # one small run, to see that it works
+.venv/bin/python ./scripts/harness_driver.py exam questionnaire_rows            # the exam: three full runs
+.venv/bin/python ./scripts/harness_driver.py run questionnaire_rows --tag t1 --ids "MAP 1.1" --replace-human
+```
+**With Ollama** (`"evaluator": "ollama_chat/<model>"`). Its default context is too short for these prompts and it cuts them
+without saying so: start it with a longer one, as below.
+```bash
+OLLAMA_CONTEXT_LENGTH=65536 ollama serve
+export HARNESS_API_BASE=http://localhost:11434
+```
+**With a provider** (`"evaluator": "openai/<model>"`, or `anthropic/<model>`, ...). `read` keeps the key out of the shell's history:
+```bash
+read -rs HARNESS_API_KEY && export HARNESS_API_KEY
+```
+
+- **No exam, no run.** The AI RMF questions and the questionnaire rows store passing drafts without you, so their evaluator needs a
+  passing exam on today's prompts. For the other harnesses, where every draft waits for you, the driver only warns. The exam
+  measures the evaluator only; the drafter is measured by your decisions.
+- **Stopped?** The same command carries on: after an interruption, a failed call, or a limit you raised. A limit is checked
+  before each call, so a run can pass it by one call.
+- **One model per run.** There is no fallback. If the provider answers with another model than before, or than in the
+  exam, the run stops. For Ollama, LiteLLM reports the name you asked for, so a changed local model does not show.
+- **What is recorded:** per agent, the model asked for, the one the provider reported, the calls, tokens and cost (`used`, in the
+  judgement record or the exam's result). Errors show their kind only: a provider's message can repeat the key.
 
 ## Adding a harness
 The order (`DESIGN_RULES.md`, Harnesses 5–8), in a fresh session:

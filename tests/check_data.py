@@ -488,6 +488,15 @@ class Harnesses(unittest.TestCase):
     its evaluator prompt lists exactly the checks of its file, and its eval set holds only valid cases of generic
     content: real items, known sources, expected checks among the harness's, nothing from a client run."""
 
+    def test_the_driver_s_settings_name_every_harness_and_hold_its_limits(self):
+        import harness
+        settings = json.loads(OPT.HARNESS_MODELS.read_text(encoding="utf-8"))
+        self.assertEqual({n: set(m) for n, m in settings["harnesses"].items()},
+                         {n: {"drafter", "evaluator"} for n in harness.load_registry()["harnesses"]})
+        self.assertTrue(settings["max_cost_usd"] > 0 and settings["max_run_tokens"] > 0)
+        # an address, a key or another model to fall back on never goes in the settings
+        self.assertEqual(set(settings["request"]) & {"api_base", "base_url", "api_key", "fallbacks", "model", "messages"}, set())
+
     HOOKS = ("all_ids", "missing_ids", "prepare", "validate", "views", "show", "current", "store", "eval_cases")
 
     def test_each_harness_is_whole_and_its_eval_set_valid(self):

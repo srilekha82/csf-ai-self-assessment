@@ -118,14 +118,17 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    a harness's own file adds only what is special to it. A rules file holds only what the agents need: they read it on every
    run.
 2. **The steps are the script's, not the agent tool's.** `harness.py next` prints the agent steps as JSON; any agent
-   tool, or a driver calling a model API, can follow it. Commands only loop over it (`/harness`, `/harness-eval`).
+   tool can follow it. Commands only loop over it (`/harness`, `/harness-eval`), and so does `harness_driver.py`, the only script
+   that calls a model through a provider (LiteLLM, `requirements-maintain.txt`), for the maintainer only: the models and limits
+   are in `data/harness_models.json`, the address and key only in environment variables.
    Every agent step is split into parts of `batch_size` items, each part a fresh agent with only its part's input.
 3. **A person decides what still fails, without editing the draft:** pass (stored as decided by a person), redraft
    with a note (the drafter's instruction), or keep_old. A draft waiting for review is never stored. A person's
    decision is never overwritten unless they agree (`--replace-human`).
 4. **Every harness has an eval set** (`data/evals/<harness>/`: accepted items, accepted items with a planted mistake,
    and the person's review decisions; generic content only, never client data). An evaluator prompt change or a new
-   model is run on it (`/harness-eval`) and checked against the harness's gate before it is trusted.
+   model is run on it (`/harness-eval`) and checked against the harness's gate before it is trusted. A model's exam is
+   three full runs that all pass; the driver refuses an evaluator without one where a harness stores passing drafts by itself.
 5. **Rules before prompts.** A new harness, or an existing one moving onto the process, starts from the sessions and
    PRs where a person made the decisions: its rules file (must-fix list, with worked examples from those decisions
    only) is written from them and reviewed by the person as text, before any agent runs. Where decisions conflict,
@@ -134,7 +137,7 @@ not needed to run the flows (`CLAUDE.md` covers that). The wiki (`wiki/`) explai
    flags are decided by the person before the eval set is built, and never serve as accepted cases until then. The
    eval set holds the person's own decisions only, never an evaluator's reasons copied as notes.
 7. **Cheap before costly.** Every rule a script can check is a script check or hint, not an agent's. A prompt is
-   tuned on the quick eval; the full eval runs once, when it is done, in as few parts as fit (`--batch-size`), since
+   tuned on the quick eval; the full eval runs once (three times for an exam), when it is done, in as few parts as fit (`--batch-size`), since
    each agent first reads the prompt and rules. The evaluator never sees the stored item (no comparing to find a
    planted mistake). After a rules change, `--recheck` updates the reasons waiting for review.
    **Say the cost first:** before any maintenance run with agents, the person is told how many agents it takes and the

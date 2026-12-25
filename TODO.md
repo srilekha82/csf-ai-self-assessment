@@ -9,7 +9,7 @@
 | 5 | Documentation | Written after 1–4: the client run; which steps need no Claude; rebuilding the banks (the customisable/fixed table); scripts listed as client run vs bank building; known limitations | 1–1.5 |
 | 6 | Hand-over basics and BOM | Pinned versions and Python version; bom.json (sources, banks, models, rule hashes) and an SBOM; v0.1 tag and changelog; issue templates; NOTICE after CIS; secret scanning and Dependabot | 0.5–1 |
 | 7 | User-friendly client run | Keep Python only. Simplest: run.py as a guided wizard (asks each step, shows status, opens the files). Heavier: a small local web form; not needed yet. | 0.5–1 |
-| 8 | Model-independent bank building | The driver: calls a model API with the existing prompts; provider and model as settings; pilot or eval set before trusting a new model | 1–2 |
+| 8 | Model-independent bank building | Choose the models in `data/harness_models.json` and run each evaluator's exam ([Harnesses](wiki/Harnesses.md#with-any-model)) | 0.5–1 |
 | 9 | Health report (optional) | One page: sources, bank status, open review items, tests, changes since release | 1 |
 | 10 | GitHub Pages | Exec cut using the sample, then share | 1–2 |
 

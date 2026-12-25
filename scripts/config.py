@@ -105,6 +105,7 @@ AI_ROWS_REVIEW_XLSX = AI_AUTHORING / "review_questionnaire_rows.xlsx"   # the ro
 # Agent harnesses (harness.py): one process for every drafter and evaluator, and their eval sets
 HARNESS_COMMON = _rules(DATA / "harnesses" / "common.json")   # what every harness shares: verdicts, decisions, wordings
 HARNESSES = HARNESS_COMMON.parent        # one file per harness, <harness>.json: its module, prompts, checks, folders, eval gate
+HARNESS_MODELS = _rules(DATA / "harness_models.json")   # the models harness_driver.py calls, its limits and wording
 EVALS = DATA / "evals"                   # one eval set per harness: <harness>/cases.json and results/ (generic content only)
 HARNESS_WORK = "work"                    # in a harness's build folder: work/<harness>/ (gitignored, cleared after a run)
 HARNESS_REVIEW = "review"                # in a harness's build folder: review/<harness>.json, the drafts waiting for a person

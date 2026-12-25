@@ -1,0 +1,4 @@
+# For the maintainer only: scripts/harness_driver.py calls models through it (wiki: Harnesses, With any model). Never in the
+# package, and not needed for anything else. Pinned to one version. Never 1.107.0: that release contained malware.
+-r requirements.txt
+litellm==1.112.9

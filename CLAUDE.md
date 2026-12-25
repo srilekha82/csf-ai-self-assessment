@@ -46,6 +46,7 @@ Maintainer and other commands:
   only run the tool:** `scripts/build_package.py` (`wiki/Package.md`).
 - **An agent harness (draft, check, review what fails), e.g. the AI RMF rows:** `/harness <name> [items]`
   (`scripts/harness.py list`); measure its evaluator on the eval set: `/harness-eval <name>` (`wiki/Harnesses.md`).
+  With any model, from the shell: `scripts/harness_driver.py` (`wiki/Harnesses.md`, With any model).
 - **The roadmap's dependency tree (what comes first):** `/dependencies <items>` has links redrafted by their
   harness for you to review (rarely redone).
 

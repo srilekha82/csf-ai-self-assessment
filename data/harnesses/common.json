@@ -1,5 +1,5 @@
 {
-  "description": "What every agent harness shares (scripts/harness.py; wiki: Harnesses). Each harness is its own file in this folder, <harness>.json. `verdicts`: what the evaluator may say on a check; `severities`: how bad a fail is (must_fix fails the item; minor is a note, never a fail; a fail with none is must_fix); `max_fix_attempts`: how often a file with problems goes back to its agent; `decisions`: what a person may decide in the review sheet; `review_columns`: the review sheet's columns; `texts`: every wording the harness script writes; `question_words`: the wording every question harness refuses (refused_words) or points out to its evaluator (hints).",
+  "description": "What every agent harness shares (scripts/harness.py; wiki: Harnesses). Each harness is its own file in this folder, <harness>.json. `verdicts`: what the evaluator may say on a check; `severities`: how bad a fail is (must_fix fails the item; minor is a note, never a fail; a fail with none is must_fix); `max_fix_attempts`: how often a file with problems goes back to its agent; `exam_runs`: how many full eval runs an evaluator model's exam is, all of which must pass; `decisions`: what a person may decide in the review sheet; `review_columns`: the review sheet's columns; `texts`: every wording the harness script writes; `question_words`: the wording every question harness refuses (refused_words) or points out to its evaluator (hints).",
   "verdicts": [
     "pass",
     "fail",
@@ -10,6 +10,7 @@
     "minor"
   ],
   "max_fix_attempts": 2,
+  "exam_runs": 3,
   "decisions": {
     "pass": "store the draft as decided by you; no agent overwrites it",
     "redraft": "the drafter redrafts it with your note as your instruction, and the evaluator checks it again",

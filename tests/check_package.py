@@ -40,6 +40,16 @@ def fill(book: Path) -> None:
 
 
 class Package(unittest.TestCase):
+    def test_nothing_that_calls_a_model_for_the_maintainer_gets_in(self):
+        import build_package
+        from config import HARNESS_MODELS, PACKAGE, read_json
+        files, problems = build_package.contents(read_json(PACKAGE), "0")
+        self.assertEqual(problems, [])
+        driver = ("scripts/harness_driver.py", HARNESS_MODELS.relative_to(ROOT).as_posix(), "requirements-maintain.txt")
+        for name in driver:
+            self.assertTrue((ROOT / name).is_file(), name)   # renamed: then change it here too
+        self.assertEqual([f for f, data in files.items() if f in driver or b"litellm" in data.lower()], [])
+
     def test_from_the_intake_to_the_reports(self):
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
             r = subprocess.run([sys.executable, str(ROOT / "scripts" / "build_package.py"), "--out", tmp], capture_output=True, text=True)

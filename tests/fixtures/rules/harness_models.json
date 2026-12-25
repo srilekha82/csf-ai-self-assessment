@@ -1,0 +1,43 @@
+{
+  "description": "The models harness_driver.py calls (maintenance only; wiki: Harnesses, With any model). harnesses: per harness of data/harnesses/, one drafter and one evaluator model, by LiteLLM's name (provider/model); empty: not chosen yet, and the driver refuses to run it. There is no fallback: a run never changes model. max_cost_usd, max_run_tokens: when one run stops; the tokens count only where the cost of a call is not known (a local model). request: sent with every call, as LiteLLM names it (max_tokens: the longest reply; timeout: seconds). texts: the wording around a prompt: how each file is shown, and what is asked for at the end. Never an address or a key: they come from the environment variables HARNESS_API_BASE and HARNESS_API_KEY.",
+  "max_cost_usd": 5.0,
+  "max_run_tokens": 1000000,
+  "request": {
+    "max_tokens": 32000,
+    "timeout": 900
+  },
+  "texts": {
+    "file": "=== File: {name} ===\n{text}\n=== End of {name} ===",
+    "reply": "All the files you need are above. You cannot open or write files: your reply itself is saved to the output path. Reply with the JSON object the prompt asks for and nothing else: no words before or after it, no code fence."
+  },
+  "harnesses": {
+    "ai_rmf_mapping": {
+      "drafter": "fake/drafter",
+      "evaluator": "fake/evaluator"
+    },
+    "ai_rmf_questions": {
+      "drafter": "fake/drafter",
+      "evaluator": "fake/evaluator"
+    },
+    "category_profiles": {
+      "drafter": "fake/drafter",
+      "evaluator": "fake/evaluator"
+    },
+    "dependency_tree": {
+      "drafter": "fake/drafter",
+      "evaluator": "fake/evaluator"
+    },
+    "exposure_rules": {
+      "drafter": "fake/drafter",
+      "evaluator": "fake/evaluator"
+    },
+    "external_ai_questions": {
+      "drafter": "fake/drafter",
+      "evaluator": "fake/evaluator"
+    },
+    "questionnaire_rows": {
+      "drafter": "fake/drafter",
+      "evaluator": "fake/evaluator"
+    }
+  }
+}

@@ -494,7 +494,7 @@ class HarnessRun(unittest.TestCase):
         answer(s, lambda inp: verdicts(inp["items"], fail))
         s = step("ev")
         self.assertEqual(s["step"], "done")
-        result = json.loads(next((config.EVALS / "questionnaire_rows" / "results").glob("full.json")).read_text())
+        result = json.loads(next((config.EVALS / "questionnaire_rows" / "results").glob("e.json")).read_text())["runs"][0]
         n = len(planted)
         self.assertEqual(result["scores"]["caught"], 1.0)
         self.assertEqual(result["scores"]["right_check"], round((n - 1) / n, 3))
