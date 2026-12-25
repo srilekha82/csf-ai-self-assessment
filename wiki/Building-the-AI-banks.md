@@ -57,18 +57,18 @@ changed. What passes is stored; what still fails waits for you in `authoring/rev
 - **To change a question yourself:** `questions_foundation.xlsx` or `questions_areas.xlsx`, then `sheet_io.py import`. It is
   stored as decided by you.
 - **Afterwards, the rows:** a questionnaire row names its bank questions by number, so redraft the rows of the subcategories
-  that changed (`/harness questionnaire_rows <ids>`).
+  that changed: the data checks name them, and `/harness questionnaire_rows` with `--missing` lists them.
 
 ## Show lines
 Bank questions carry no evidence line. What the client is asked to show is the "Show:" line of its row in
-`questionnaire_rows.json`, written with the row. After a rebuild, rows for new subcategories are drafted by
-`/harness questionnaire_rows` (`--missing`; changed ones by id, with your agreement to replace them) ([Harnesses](Harnesses.md)).
+`questionnaire_rows.json`, written with the row. After a rebuild, rows for new subcategories, and rows whose
+questions changed, are drafted by `/harness questionnaire_rows` (`--missing`; the ones you decided with your agreement to replace them) ([Harnesses](Harnesses.md)).
 
 ## External AI
 You decide each threat, its impact and why it matters more in `questions_external.xlsx`; agents write questions only for
 threats set to pass, on the [External AI questions harness](Harnesses.md#the-external-ai-questions-harness). Every draft waits
 for you in `authoring/review_external_ai_questions.xlsx`. Afterwards the points the client ticks (`questionnaire_rows.json`
-`external`) follow the new questions.
+`external`) follow the new questions; the data checks name the rows that have not.
 
 ## What needs redoing
 - `check_freshness.py --ai-bank` prints one line per stage (parsed sources, each bank, AI areas, mapping):

@@ -180,6 +180,12 @@ words about building AI where a user reads them, ids or role tags in client text
 short, the same bullet twice) are the ones the data checks run on the committed file; a bullet that may ask who does
 it or where it is recorded is a hint.
 
+**Up to date with the banks.** Each row stores a fingerprint of the bank questions it was written from, those of its joined
+subcategories included (`written_from`; `rows_harness.basis`), noted when its run starts. When a question changes in any way, a data
+check fails and names the row, and `--missing` lists it. Rows you decided still need your agreement (`--replace-human`). A row that
+still fits as it is needs no run: set its `written_from` to the fingerprint the data check prints. The External AI rows
+carry one too; no harness writes those, so you correct them in `questionnaire_rows.json` and set the fingerprint the same way.
+
 **The shorter questionnaire.** Most clients see a row without its bullets: a Low or Medium outcome is a short row or a
 quick line, showing only the core question. So the core question must stand on its own (rule R1, evaluator
 check 3, and a planted case). The client ticks the numbers of the bullets they do, so each bullet asks one thing
@@ -266,7 +272,8 @@ change waits for you (`always_review`). Both agents read `prompts/question_writi
   where something is kept, "your AI", "your agents" or "your models", a framework code, and a question asked word for word
   elsewhere. The wording every question harness refuses is in `data/harnesses/common.json` (`question_words`).
 - **Afterwards, the points.** The client ticks points (`questionnaire_rows.json` `external`), not the questions. The review
-  sheet shows them beside each change: they have to follow, and you approve them.
+  sheet shows them beside each change: they have to follow, and you approve them. A data check names the rows that have not
+  followed yet (`written_from`, as for the questionnaire rows).
 - Threat, impact and why it matters more stay yours, in `questions_external.xlsx`; the harness never changes them.
 
 ## The dependency tree harness

@@ -460,6 +460,12 @@ def assemble(d: Path) -> Path:
     return dump(d / "record.json", record)
 
 
+def written_from(batch: dict, item: str) -> dict:
+    """What an item was written from (its module's fingerprint, in prepare's `written_from`), noted when the run started:
+    what changes before the draft is stored must still show."""
+    return {"written_from": batch["written_from"][item]} if "written_from" in batch else {}
+
+
 def e_same(h: Harness, item: str, value) -> bool:
     """True when a draft is what is stored now: nothing to decide."""
     return audit.json_sha(value) == audit.json_sha(h.module.current(item)[0])
@@ -480,7 +486,8 @@ def finish_build(h: Harness, d: Path, state: dict, record_path: Path) -> None:
         return problems
 
     def store(data):
-        passed = {i: {"value": e["value"], "decided_by": "agent"} for i, e in data.items() if i in stores}
+        passed = {i: {"value": e["value"], "decided_by": "agent", **written_from(batch, i)}
+                  for i, e in data.items() if i in stores}
         path = h.module.store(passed) if passed else h.review_file
         pending = h.pending()
         for i in [*passed, *unchanged]:
@@ -489,7 +496,7 @@ def finish_build(h: Harness, d: Path, state: dict, record_path: Path) -> None:
             if i not in passed and i not in unchanged:
                 pending[i] = {"value": e["value"], "status": e["status"], "reasons": e.get("reasons", {}),
                               "notes": e.get("notes", {}), "decided_by": "agent", "decision": None,
-                              "note": None}
+                              "note": None, **written_from(batch, i)}
         h.save_pending(pending)
         return path, (f"{len(passed)} stored, {len(data) - len(passed) - len(unchanged)} waiting for your review"
                       + (f", {len(unchanged)} unchanged" if unchanged else ""))
@@ -513,7 +520,7 @@ def finish_build(h: Harness, d: Path, state: dict, record_path: Path) -> None:
 
 
 def next_check(h: Harness, d: Path, state: dict) -> None:
-    evalin = load(d / "evalin.json")
+    evalin, batch = load(d / "evalin.json"), load(d / "batch.json")
     parts = [{"context": evalin["context"], "checks": evalin["checks"], "items": {i: evalin["items"][i] for i in c}}
              for c in chunks(list(evalin["items"]), state.get("batch_size") or h.cfg["batch_size"])]
     verdicts = stage(h, d, state, "eval1", "evaluator", state["evaluator_model"], parts,
@@ -535,7 +542,8 @@ def next_check(h: Harness, d: Path, state: dict) -> None:
         for i, e in data.items():
             if e["status"] != "pass":
                 pending[i] = {"value": e["value"], "status": e["status"], "reasons": e["reasons"],
-                              "notes": e.get("notes", {}), "check": True, "decided_by": h.module.current(i)[1], "decision": None, "note": None}
+                              "notes": e.get("notes", {}), "check": True, "decided_by": h.module.current(i)[1], "decision": None, "note": None,
+                              **written_from(batch, i)}
         h.save_pending(pending)
         return h.review_file, f"{sum(e['status'] == 'pass' for e in data.values())} pass, " \
                               f"{sum(e['status'] != 'pass' for e in data.values())} waiting for your review"
@@ -579,7 +587,7 @@ def start_recheck(h: Harness, args, ev, d: Path) -> None:
 
 
 def next_recheck(h: Harness, d: Path, state: dict) -> None:
-    evalin = load(d / "evalin.json")
+    evalin, batch = load(d / "evalin.json"), load(d / "batch.json")
     parts = [{"context": evalin["context"], "checks": evalin["checks"], "items": {i: evalin["items"][i] for i in c}}
              for c in chunks(list(evalin["items"]), h.cfg["batch_size"])]
     verdicts = stage(h, d, state, "eval1", "evaluator", state["evaluator_model"], parts,
@@ -605,7 +613,8 @@ def next_recheck(h: Harness, d: Path, state: dict) -> None:
                 pending.pop(i)
                 gone.append(i)
                 continue
-            p.update(status=e["status"], reasons=e["reasons"], notes=e.get("notes", {}), rechecked=True)
+            p.update(status=e["status"], reasons=e["reasons"], notes=e.get("notes", {}), rechecked=True,
+                     **written_from(batch, i))
         h.save_pending(pending)
         return h.review_file, f"{len(gone)} no longer fail and left the review, {len(data) - len(gone)} still waiting"
 
@@ -908,8 +917,9 @@ def import_sheet(h: Harness) -> None:
         return problems
 
     def store(data):
-        passed = {i: {"value": pending[i]["value"], "decided_by": "human"} for i, e in data.items()
-                  if e["decision"] == "pass"}
+        passed = {i: {"value": pending[i]["value"], "decided_by": "human",
+                      **({"written_from": pending[i]["written_from"]} if "written_from" in pending[i] else {})}
+                  for i, e in data.items() if e["decision"] == "pass"}
         path = h.module.store(passed) if passed else h.review_file
         new_cases = []
         for i, e in data.items():

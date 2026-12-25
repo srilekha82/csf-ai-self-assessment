@@ -36,8 +36,8 @@ subcategories the user names. Drafts that pass are stored; list for the user wha
 still fails waits in `data/ai/authoring/review_ai_rmf_questions.xlsx`. After their decisions are imported:
 1. `.venv/bin/python ./scripts/sheet_io.py export area_questions` and `... export foundation_questions` (the sheets for
    changes the user makes directly). If one refuses, ask whether it is finished, import it, then export.
-2. The questionnaire rows built from changed questions: the review sheet names them. Offer
-   `/harness questionnaire_rows <ids>`; they are the user's, so it needs their OK (`--replace-human`).
+2. The questionnaire rows built from changed questions: the data checks name them. Offer
+   `/harness questionnaire_rows` with `--missing`; they are the user's, so it needs their OK (`--replace-human`).
 3. `.venv/bin/python ./scripts/check_freshness.py --ai-bank`: `bank foundation` and `bank areas` must be `current`;
    `incomplete` names what is left.
 
@@ -48,7 +48,7 @@ Threats are the user's (`questions_external.xlsx`); agents write only questions.
 1. `.venv/bin/python ./scripts/sheet_io.py export external_questions` (if it refuses, ask whether the sheet is finished, import
    it, then export).
 2. The points the client ticks (`data/ai/questionnaire_rows.json` `external`) are written from these questions: propose the
-   changed ones to the user, and store only what they approve.
+   changed ones to the user, and store only what they approve, each with the `written_from` the data check prints.
 
 ## Step 6 — Report
 What was rebuilt or skipped, the counts (passed, needs human review), and what is left. List each subcategory that

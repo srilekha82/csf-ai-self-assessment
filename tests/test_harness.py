@@ -166,6 +166,87 @@ class HarnessRun(unittest.TestCase):
                 "--evaluator-model", "e")
         self.assertIn("decided by a person", str(e.exception))
 
+    def reword(self, sid: str, bank: str = "ai_rmf_foundation") -> None:
+        """One bank question worded in another way, as a rebuilt bank would have it."""
+        path = self.tmp / "banks" / f"question_bank_{bank}.json"
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        doc["subcategories"][sid]["questions"][0]["question_text"] += " Tell us how often."
+        path.write_text(json.dumps(doc), encoding="utf-8")
+
+    def fingerprints(self) -> None:
+        """Every row stored again as written from the banks as they are now, and one External AI row with them."""
+        (self.tmp / "banks" / "question_bank_external.json").write_text(json.dumps({"subcategories": {
+            i: {"questions": [{"question_text": f"How do you handle {i}?"}]} for i in ("PR.AA-02", "PR.AT-01")}}), encoding="utf-8")
+        patch = mock.patch.object(R, "AI_BANK_EXTERNAL", self.tmp / "banks" / "question_bank_external.json")
+        patch.start()
+        self.addCleanup(patch.stop)
+        R.store({i: {"value": R.current(i)[0], "decided_by": R.current(i)[1]} for i in ROWS})
+        rows = json.loads((self.tmp / "rows.json").read_text(encoding="utf-8"))
+        rows["external"] = {"PR.AA-02": {}, "PR.AT-01": {}}
+        (self.tmp / "rows.json").write_text(json.dumps(rows), encoding="utf-8")
+        for i, (_, today) in R.changed_external_rows().items():
+            rows["external"][i]["written_from"] = today
+        (self.tmp / "rows.json").write_text(json.dumps(rows), encoding="utf-8")
+
+    def data_check(self) -> str:
+        """What the data check (check_data.py) says of the rows in the temp folder; "" when it passes."""
+        import check_data
+        result = unittest.TestResult()
+        for kind in ("ai_rmf", "external"):
+            check_data.QuestionnaireRows(f"test_no_bank_question_changed_since_its_{kind}_row_was_written").run(result)
+        self.assertEqual((result.testsRun, result.errors), (2, []))
+        return "".join(text for _, text in result.failures)
+
+    def test_a_reworded_bank_question_fails_the_check_and_lists_its_row(self):
+        self.assertEqual(set(R.missing_ids()), set(ROWS))   # a row with no fingerprint counts as changed
+        self.fingerprints()
+        self.assertEqual((self.data_check(), R.missing_ids()), ("", []))
+        self.assertNotIn("written_from", json.dumps(R.current("GOVERN 1.1")[0]))   # not part of the value
+
+        self.reword("GOVERN 4.2")   # joined into GOVERN 1.3: that row was written from it
+        said = self.data_check()
+        self.assertIn("GOVERN 1.3: written from other bank questions", said)
+        self.assertFalse([i for i in ("GOVERN 1.1", "MAP 1.1", "PR.AA-02") if i in said], said)
+        with self.assertRaises(SystemExit) as e:   # listed, and still the person's to give away
+            run("start", "questionnaire_rows", "--tag", "t", "--missing", "--drafter-model", "d", "--evaluator-model", "e")
+        self.assertIn("decided by a person: GOVERN 1.3.", str(e.exception))
+        run("start", "questionnaire_rows", "--tag", "t", "--missing", "--drafter-model", "d", "--evaluator-model", "e",
+            "--replace-human")
+        s = step("t")
+        self.assertEqual(list(json.loads(Path(s["tasks"][0]["inputs"][0]).read_text())["items"]), ["GOVERN 1.3"])
+        self.assertNotIn("written_from", Path(s["tasks"][0]["inputs"][0]).read_text())
+        answer(s, lambda inp: {"GOVERN 1.3": R.current("GOVERN 1.3")[0]})
+        answer(step("t"), lambda inp: verdicts(inp["items"]))
+        self.assertEqual(step("t")["step"], "done")
+        self.assertEqual((self.data_check(), R.missing_ids()), ("", []))   # redrafted: up to date again
+
+    def test_a_reworded_external_question_fails_the_check_and_names_its_row(self):
+        self.fingerprints()
+        self.reword("PR.AT-01", "external")
+        said = self.data_check()
+        self.assertIn("PR.AT-01: written from other bank questions", said)
+        self.assertNotIn("PR.AA-02", said)
+        self.assertEqual(R.missing_ids(), [])   # no harness drafts the External AI rows
+
+    def test_a_question_reworded_after_the_draft_still_shows(self):
+        self.fingerprints()
+        run("start", "questionnaire_rows", "--tag", "t", "--ids", "GOVERN 1.1", "MAP 1.1", "--drafter-model", "d",
+            "--evaluator-model", "e", "--replace-human")
+        good = {i: R.current(i)[0] for i in ("GOVERN 1.1", "MAP 1.1")}
+        answer(step("t"), lambda inp: good)
+        self.reword("GOVERN 1.1")                    # while the run is going on
+        for _ in range(2):                           # both turns: MAP 1.1 waits for the person
+            answer(step("t"), lambda inp: verdicts(inp["items"], {"MAP 1.1": {"6": "a fragment"}}))
+            if json.loads(run("next", "questionnaire_rows", "--tag", "t"))["step"] == "agents":
+                answer(step("t"), lambda inp: {i: good[i] for i in inp["items"]})
+        self.assertEqual(list(R.changed_rows()), ["GOVERN 1.1"])
+        self.reword("MAP 1.1", "ai_rmf_areas")       # while the draft waits for review
+        wb = openpyxl.load_workbook(config.AI_ROWS_REVIEW_XLSX)
+        wb["Review"]["G2"] = "pass"
+        wb.save(config.AI_ROWS_REVIEW_XLSX)
+        run("review", "import", "questionnaire_rows")
+        self.assertEqual(list(R.changed_rows()), ["GOVERN 1.1", "MAP 1.1"])
+
     def test_a_whole_run_then_the_review(self):
         tag = "t1"
         H.REGISTRY["harnesses"]["questionnaire_rows"]["batch_size"] = 1   # one item per agent: two parts per step

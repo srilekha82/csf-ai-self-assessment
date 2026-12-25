@@ -225,6 +225,21 @@ class QuestionnaireRows(unittest.TestCase):
         self.assertEqual([p for sid, spec in self.layout["ai_rmf"].items()
                           for p in rows_harness.build_word_problems(sid, spec)], [])
 
+    def no_row_changed(self, rows: dict, what_to_do: str) -> None:
+        lines = [f"{sid}: written from other bank questions than today's (fingerprint {old}, today {today})"
+                 for sid, (old, today) in rows.items()]
+        self.assertFalse(lines, "\n" + "\n".join([*lines, what_to_do]))
+
+    def test_no_bank_question_changed_since_its_ai_rmf_row_was_written(self):
+        import rows_harness
+        self.no_row_changed(rows_harness.changed_rows(), "Redraft them: /harness questionnaire_rows (--missing lists "
+                            "them). A row that still fits as it is: set its written_from to today's fingerprint.")
+
+    def test_no_bank_question_changed_since_its_external_row_was_written(self):
+        import rows_harness
+        self.no_row_changed(rows_harness.changed_external_rows(), "No harness writes these rows: correct each one in "
+                            "questionnaire_rows.json, then set its written_from to today's fingerprint.")
+
     def test_every_external_subcategory_has_a_row(self):
         bank = json.loads(OPT.AI_BANK_EXTERNAL.read_text(encoding="utf-8"))["subcategories"]
         layout = self.layout["external"]

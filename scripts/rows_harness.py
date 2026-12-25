@@ -16,7 +16,9 @@ Output:    data/ai/questionnaire_rows.json (store)
 One item is one row as the client sees it: a subcategory (its id), with the subcategories joined into it. An item's
 value is {subcategory: its entry in questionnaire_rows.json} for the row and those joined into it. A stored entry
 carries decided_by: agent (stored because it passed the evaluator) or human (a person decided it); a data check
-fails an entry without it. Only rows a person decided are the eval set's gold (accepted cases and planted bases).
+fails an entry without it. Only rows a person decided are the eval set's gold (accepted cases and planted bases). A row
+also carries written_from, the fingerprint of the bank questions it was written from (basis): once one of them is
+reworded, a data check fails and `--missing` lists the row. The External AI rows, which a person writes, carry one too.
 
 The hooks harness.py calls: all_ids, missing_ids, prepare, validate, views, show, current, store, eval_cases, hints.
 """
@@ -29,7 +31,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import audit  # noqa: E402
-from config import (AI_AREA_LABELS, AI_AREAS, AI_BANKS, AI_CORE, AI_QUESTION_BANKS, AI_QUESTION_RULES,  # noqa: E402
+from config import (AI_AREA_LABELS, AI_AREAS, AI_BANK_EXTERNAL, AI_BANKS, AI_CORE, AI_QUESTION_BANKS, AI_QUESTION_RULES,  # noqa: E402
                     AI_QUESTIONNAIRE_ROWS, AI_SCOPE_RULES, HARNESSES, ai_bank_path)
 from ai_bank_common import core_subcategories  # noqa: E402
 
@@ -90,9 +92,9 @@ def all_ids() -> list[str]:
 
 
 def missing_ids() -> list[str]:
-    """The bank subcategories with no row yet (a bank rebuilt since)."""
-    lay = layout()
-    return [s for s in all_ids() if s not in lay]
+    """The bank subcategories with no row yet, and the rows whose bank questions changed since they were written."""
+    lay, changed = layout(), changed_rows()
+    return [s for s in all_ids() if s not in lay or s in changed]
 
 
 def current(item: str) -> tuple[dict | None, str | None]:
@@ -100,8 +102,13 @@ def current(item: str) -> tuple[dict | None, str | None]:
     lay = layout()
     if item not in lay:
         return None, None
-    value = {s: {k: v for k, v in lay[s].items() if k != "decided_by"} for s in [item] + joined(item, lay)}
-    return value, lay[item]["decided_by"]   # who decided is not part of the value: an evaluator never sees it
+    value = {s: _written(lay[s]) for s in [item] + joined(item, lay)}
+    return value, lay[item]["decided_by"]
+
+
+def _written(spec: dict) -> dict:
+    """An entry without what the script records beside it: not part of the value, so no agent sees it."""
+    return {k: v for k, v in spec.items() if k not in ("decided_by", "written_from")}
 
 
 def _bank_questions(sid: str, bank: str, rec: dict) -> list[dict]:
@@ -134,7 +141,7 @@ def prepare(ids: list[str]) -> dict:
             "stored": current(item)[0],
         }
     return {"context": {"roles": qdefs["roles"]["kinds"], "producer_flags": qdefs["producer_flags"], "ai_areas": areas},
-            "items": items}
+            "items": items, "written_from": {i: basis(i, e["subcategories"]) for i, e in items.items()}}
 
 
 # ── the script's checks ─────────────────────────────────────────────────────
@@ -320,13 +327,15 @@ def show(value: dict | None) -> str:
 # ── store ───────────────────────────────────────────────────────────────────
 
 def store(entries: dict) -> Path:
-    """Write rows into questionnaire_rows.json: {row: {"value": {subcategory: entry}, "decided_by": agent|human}}.
-    Each entry is stored with decided_by; the file keeps the core's order."""
+    """Write rows into questionnaire_rows.json: {row: {"value": {subcategory: entry}, "decided_by": agent|human,
+    "written_from": the fingerprint of the questions the draft was written from (today's when not given)}}.
+    Each entry is stored with decided_by, the row's own also with written_from; the file keeps the core's order."""
     doc = _load(AI_QUESTIONNAIRE_ROWS)
     lay = doc["ai_rmf"]
-    for e in entries.values():
+    for item, e in entries.items():
         for sid, spec in e["value"].items():
-            lay[sid] = {**{k: v for k, v in spec.items() if k != "decided_by"}, "decided_by": e["decided_by"]}
+            lay[sid] = {**_written(spec), "decided_by": e["decided_by"]}
+        lay[item]["written_from"] = e.get("written_from") or basis(item, e["value"])
     order = list(core())
     doc["ai_rmf"] = dict(sorted(lay.items(), key=lambda kv: order.index(kv[0]) if kv[0] in order else len(order)))
     AI_QUESTIONNAIRE_ROWS.write_text(dumps(doc), encoding="utf-8")
@@ -496,6 +505,23 @@ def basis(item: str, value: dict) -> str:
     eval set names them by number, so it can only be judged while they are the same."""
     bk = banks()
     return audit.json_sha({s: bk[b][s]["questions"] for s in sorted(value) if (b := _bank_of(s, bk))})
+
+
+def changed_rows() -> dict[str, tuple[str | None, str]]:
+    """{AI RMF row: (its stored fingerprint, today's)} of the rows whose bank questions changed since they were written."""
+    lay = layout()
+    today = {i: basis(i, dict.fromkeys([i] + joined(i, lay))) for i, spec in lay.items() if "joined_into" not in spec}
+    return _changed(lay, today)
+
+
+def changed_external_rows() -> dict[str, tuple[str | None, str]]:
+    """The same for the External AI rows, each written from its subcategory's questions in the External AI bank."""
+    rows, bank = _load(AI_QUESTIONNAIRE_ROWS)["external"], _load(AI_BANK_EXTERNAL)["subcategories"]
+    return _changed(rows, {i: audit.json_sha({i: bank.get(i, {}).get("questions")}) for i in rows})
+
+
+def _changed(rows: dict, today: dict) -> dict[str, tuple[str | None, str]]:
+    return {i: (rows[i].get("written_from"), code) for i, code in today.items() if rows[i].get("written_from") != code}
 
 
 def covers(item: str, value: dict) -> list[str]:

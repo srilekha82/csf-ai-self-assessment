@@ -1,5 +1,5 @@
 {
- "description": "How the AI RMF and External AI sheets show the bank questions: one row per subcategory. Each row has one core question (organisation-wide AI RMF rows: one per role, consumer / producer / both, and none where it has one), its 'Show:' evidence line and its bullets ('Cover in your answer'). A bullet's `from` lists the bank questions (1-based, in the bank's order) it stands for; pick_questions.py shows it when at least one of them is picked for the client, and tags it with the client's areas those questions cover. Every bank question is a bullet's source or is listed in `not_bullets` (merged into another bullet or dropped, with why); tests/check_data.py checks it, so a rebuilt bank fails until this file is updated. Foundation bullets carry `roles`: who gets them (a general bullet goes to users and builders even where its bank question is tagged consumer only; user-only bullets are about AI the client uses or buys). A bullet with no `from` is new text: `roles` (foundation) or `areas` (area bank) say who gets it. `joined_into`: the subcategory is answered in another row (one answer covers both). `themes`: the bullets of a row that covers several AI areas, grouped; each theme lists only the client's areas and is left out when none apply. external: the External AI sheet's rows, with the threat's short name shown in the AI threat column. An area row may carry question_shadow_ai and show_shadow_ai: its question and Show line when Shadow AI (invisible_usage) is the only one of the client's areas the row covers, e.g. for an organisation with no AI. An organisation-wide row may add a core question and Show line for `none` (no AI in use, or unsure), with bullets whose roles are none; `show` is then one per role too.",
+ "description": "How the AI RMF and External AI sheets show the bank questions: one row per subcategory. Each row has one core question (organisation-wide AI RMF rows: one per role, consumer / producer / both, and none where it has one), its 'Show:' evidence line and its bullets ('Cover in your answer'). A bullet's `from` lists the bank questions (1-based, in the bank's order) it stands for; pick_questions.py shows it when at least one of them is picked for the client, and tags it with the client's areas those questions cover. Every bank question is a bullet's source or is listed in `not_bullets` (merged into another bullet or dropped, with why); tests/check_data.py checks it, so a rebuilt bank fails until this file is updated. Foundation bullets carry `roles`: who gets them (a general bullet goes to users and builders even where its bank question is tagged consumer only; user-only bullets are about AI the client uses or buys). A bullet with no `from` is new text: `roles` (foundation) or `areas` (area bank) say who gets it. `joined_into`: the subcategory is answered in another row (one answer covers both). `themes`: the bullets of a row that covers several AI areas, grouped; each theme lists only the client's areas and is left out when none apply. external: the External AI sheet's rows, with the threat's short name shown in the AI threat column. An area row may carry question_shadow_ai and show_shadow_ai: its question and Show line when Shadow AI (invisible_usage) is the only one of the client's areas the row covers, e.g. for an organisation with no AI. An organisation-wide row may add a core question and Show line for `none` (no AI in use, or unsure), with bullets whose roles are none; `show` is then one per role too. `written_from`: the fingerprint of the bank questions a row was written from, those joined into it included (rows_harness.py); a data check fails when they have changed since.",
  "ai_rmf": {
   "GOVERN 1.1": {
    "bank": "foundation",
@@ -41,7 +41,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "65206440477e1b8e"
   },
   "GOVERN 1.2": {
    "bank": "foundation",
@@ -95,7 +96,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "35a3abcb43f5355d"
   },
   "GOVERN 1.3": {
    "bank": "foundation",
@@ -132,7 +134,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "b3fccc51c5a98477"
   },
   "GOVERN 1.4": {
    "bank": "foundation",
@@ -160,7 +163,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "710dc22690fd0edd"
   },
   "GOVERN 1.5": {
    "bank": "foundation",
@@ -192,7 +196,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "38569961e8cf24d4"
   },
   "GOVERN 1.6": {
    "bank": "foundation",
@@ -225,7 +230,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "8d67b6c03bdc5278"
   },
   "GOVERN 1.7": {
    "bank": "foundation",
@@ -263,7 +269,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "e42f371d738cacac"
   },
   "GOVERN 2.1": {
    "bank": "foundation",
@@ -292,7 +299,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "5a4e4f6ebb9dd697"
   },
   "GOVERN 2.2": {
    "bank": "foundation",
@@ -316,7 +324,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "ea91292368874e6c"
   },
   "GOVERN 2.3": {
    "bank": "foundation",
@@ -343,7 +352,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "852b2e5a1629d44d"
   },
   "GOVERN 3.1": {
    "bank": "foundation",
@@ -369,7 +379,8 @@
      "roles": ["producer"]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "75416f07e794895b"
   },
   "GOVERN 3.2": {
    "bank": "foundation",
@@ -400,7 +411,8 @@
      "roles": ["consumer", "producer"]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "78ce6cf6ae2c4762"
   },
   "GOVERN 4.1": {
    "bank": "foundation",
@@ -436,7 +448,8 @@
      "roles": ["consumer", "producer"]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "55a232bd5af0d1bb"
   },
   "GOVERN 4.2": {
    "bank": "foundation",
@@ -495,7 +508,8 @@
      "roles": ["consumer", "producer"]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "2068e95205808950"
   },
   "GOVERN 5.1": {
    "bank": "foundation",
@@ -526,7 +540,8 @@
      "roles": ["producer"]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "cf7755958757b7ea"
   },
   "GOVERN 5.2": {
    "bank": "foundation",
@@ -579,7 +594,8 @@
      "roles": ["producer"]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "5a0b7fd63878a6bc"
   },
   "GOVERN 6.2": {
    "bank": "foundation",
@@ -610,7 +626,8 @@
      "roles": ["consumer", "producer"]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "93652167e13cb551"
   },
   "MAP 1.1": {
    "bank": "areas",
@@ -670,7 +687,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "10f824cb1eeaa84f"
   },
   "MAP 1.2": {
    "bank": "areas",
@@ -682,7 +700,8 @@
      "from": [1]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "bd638d80b24467c8"
   },
   "MAP 1.3": {
    "bank": "foundation",
@@ -721,7 +740,8 @@
      "from": [1]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "3b3c7b756e615eb7"
   },
   "MAP 1.5": {
    "bank": "foundation",
@@ -752,7 +772,8 @@
      "roles": ["consumer", "producer"]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "2e8ea95de6471ae8"
   },
   "MAP 1.6": {
    "bank": "areas",
@@ -832,7 +853,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "dd431b6605ae52f8"
   },
   "MAP 2.1": {
    "bank": "areas",
@@ -849,7 +871,8 @@
      "areas": ["model_building"]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "214113b47b934c62"
   },
   "MAP 2.2": {
    "bank": "areas",
@@ -904,7 +927,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "0c6c404fe5d8231f"
   },
   "MAP 2.3": {
    "bank": "areas",
@@ -929,7 +953,8 @@
      "areas": ["test_tuning_data", "source_data"]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "31cbe6f31f44b56c"
   },
   "MAP 3.1": {
    "bank": "areas",
@@ -985,7 +1010,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "0bceda7e933e59e6"
   },
   "MAP 3.2": {
    "bank": "areas",
@@ -1063,7 +1089,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "23a5feac3261dd3f"
   },
   "MAP 3.4": {
    "bank": "foundation",
@@ -1094,7 +1121,8 @@
      "roles": ["producer"]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "a7200d02c02706ad"
   },
   "MAP 3.5": {
    "bank": "areas",
@@ -1139,7 +1167,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "44807079d63441b7"
   },
   "MAP 4.1": {
    "bank": "areas",
@@ -1221,7 +1250,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "edc71e0e3c6cbd6a"
   },
   "MAP 4.2": {
    "bank": "areas",
@@ -1308,7 +1338,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "2d2296e7394352e8"
   },
   "MAP 5.1": {
    "bank": "areas",
@@ -1389,7 +1420,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "dafc438d39256a91"
   },
   "MAP 5.2": {
    "bank": "areas",
@@ -1401,7 +1433,8 @@
      "from": [1]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "f881f71405ba64f6"
   },
   "MEASURE 1.1": {
    "bank": "foundation",
@@ -1432,7 +1465,8 @@
      "roles": ["consumer", "producer"]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "ba928e0c1f13c9f4"
   },
   "MEASURE 1.2": {
    "bank": "foundation",
@@ -1463,7 +1497,8 @@
      "roles": ["consumer", "producer"]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "81856d77a9d67fcb"
   },
   "MEASURE 1.3": {
    "bank": "areas",
@@ -1498,7 +1533,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "b2af26e6e46de3ae"
   },
   "MEASURE 2.1": {
    "bank": "areas",
@@ -1510,7 +1546,8 @@
      "from": [1, 2]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "8093d5778e20c2ae"
   },
   "MEASURE 2.2": {
    "bank": "areas",
@@ -1526,7 +1563,8 @@
      "from": [2]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "b2516d01d8b5fc10"
   },
   "MEASURE 2.3": {
    "bank": "areas",
@@ -1566,7 +1604,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "90a9762384f34079"
   },
   "MEASURE 2.4": {
    "bank": "areas",
@@ -1663,7 +1702,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "1b1e77d75caf64ca"
   },
   "MEASURE 2.5": {
    "bank": "areas",
@@ -1684,7 +1724,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "b77f98f81a9af7b7"
   },
   "MEASURE 2.6": {
    "bank": "areas",
@@ -1750,7 +1791,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "5b856b5731982e64"
   },
   "MEASURE 2.7": {
    "bank": "areas",
@@ -1833,7 +1875,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "ab35f8f9dc248eb0"
   },
   "MEASURE 2.8": {
    "bank": "areas",
@@ -1926,7 +1969,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "07d8483490cca1c7"
   },
   "MEASURE 2.9": {
    "bank": "areas",
@@ -1943,7 +1987,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "c58257e4d85c7f4f"
   },
   "MEASURE 2.10": {
    "bank": "areas",
@@ -2016,7 +2061,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "a0e5c9357072e0e9"
   },
   "MEASURE 2.11": {
    "bank": "areas",
@@ -2029,7 +2075,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "75c2c1373dd14fd0"
   },
   "MEASURE 2.12": {
    "bank": "areas",
@@ -2055,7 +2102,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "f061113a729b4f1c"
   },
   "MEASURE 2.13": {
    "bank": "areas",
@@ -2072,7 +2120,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "0891a304d8a3d014"
   },
   "MEASURE 3.1": {
    "bank": "foundation",
@@ -2104,7 +2153,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "bd453871a667b692"
   },
   "MEASURE 3.2": {
    "bank": "foundation",
@@ -2131,7 +2181,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "36f2bb92f5a74d31"
   },
   "MEASURE 3.3": {
    "bank": "areas",
@@ -2177,7 +2228,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "7d8512b159327c0e"
   },
   "MEASURE 4.1": {
    "bank": "foundation",
@@ -2204,7 +2256,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "6a592a41ad0ee8fb"
   },
   "MEASURE 4.2": {
    "bank": "areas",
@@ -2217,7 +2270,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "336561da2ba47fee"
   },
   "MEASURE 4.3": {
    "bank": "areas",
@@ -2230,7 +2284,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "fb0a1b897a5b84ee"
   },
   "MANAGE 1.1": {
    "bank": "areas",
@@ -2283,7 +2338,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "013b86b039b1e9b0"
   },
   "MANAGE 1.2": {
    "bank": "foundation",
@@ -2305,7 +2361,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "ba9b4a9371b48872"
   },
   "MANAGE 1.3": {
    "bank": "foundation",
@@ -2332,7 +2389,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "4375f2dccf1e96a1"
   },
   "MANAGE 1.4": {
    "bank": "foundation",
@@ -2369,7 +2427,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "a884f8d9f1667b6c"
   },
   "MANAGE 2.1": {
    "bank": "foundation",
@@ -2401,7 +2460,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "3e4c6349fb4e3d35"
   },
   "MANAGE 2.2": {
    "bank": "areas",
@@ -2494,7 +2554,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "6124c21bb119a60b"
   },
   "MANAGE 2.3": {
    "bank": "areas",
@@ -2565,7 +2626,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "ac13be72c3c77085"
   },
   "MANAGE 2.4": {
    "bank": "areas",
@@ -2643,7 +2705,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "901ff064b79bef96"
   },
   "MANAGE 3.1": {
    "bank": "areas",
@@ -2694,7 +2757,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "886e218b5cd16b5c"
   },
   "MANAGE 3.2": {
    "bank": "areas",
@@ -2707,7 +2771,8 @@
     }
    ],
    "not_bullets": {},
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "420684b98e57cf24"
   },
   "MANAGE 4.1": {
    "bank": "areas",
@@ -2763,7 +2828,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "59a7833063de4ce7"
   },
   "MANAGE 4.2": {
    "bank": "areas",
@@ -2799,7 +2865,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "75c975a253fd273f"
   },
   "MANAGE 4.3": {
    "bank": "areas",
@@ -2877,7 +2944,8 @@
      ]
     }
    ],
-   "decided_by": "human"
+   "decided_by": "human",
+   "written_from": "1f3d008e9cef9171"
   }
  },
  "external": {
@@ -2894,7 +2962,8 @@
      "text": "enforcement, e.g. AI crawler rules, API limits, spotting misuse, legal follow-up",
      "from": [2]
     }
-   ]
+   ],
+   "written_from": "5826afc31ab930bd"
   },
   "GV.OC-04": {
    "short_name": "Losing customers to AI answers",
@@ -2909,7 +2978,8 @@
      "text": "other ways for customers to reach you if an AI platform stops sending them",
      "from": [2]
     }
-   ]
+   ],
+   "written_from": "df672c45cdcf44e3"
   },
   "GV.RM-02": {
    "short_name": "AI exposure missing from risk appetite",
@@ -2920,7 +2990,8 @@
      "text": "a stated level for AI-enabled fraud and impersonation, content taken by AI, and dependence on AI platforms between you and customers",
      "from": [1]
     }
-   ]
+   ],
+   "written_from": "b15f6f1bb535f57e"
   },
   "GV.RR-02": {
    "short_name": "No one can block outside agents",
@@ -2935,7 +3006,8 @@
      "text": "the people who must act told they have it",
      "from": [1]
     }
-   ]
+   ],
+   "written_from": "217467a42aa79b72"
   },
   "ID.AM-02": {
    "short_name": "AI agents reaching your systems",
@@ -2946,7 +3018,8 @@
      "text": "the way in recorded for each system outsiders can reach, e.g. an API or an MCP server in front of cloud resources",
      "from": [1]
     }
-   ]
+   ],
+   "written_from": "968f562e6b1319ca"
   },
   "ID.RA-03": {
    "short_name": "New AI threats not assessed",
@@ -2957,7 +3030,8 @@
      "text": "AI-enabled attackers, other organisations' agents and scrapers, and AI platforms between you and customers",
      "from": [1]
     }
-   ]
+   ],
+   "written_from": "ab1e3a421b734660"
   },
   "ID.RA-04": {
    "short_name": "Risk ratings understate AI",
@@ -2968,7 +3042,8 @@
      "text": "likelihood and impact rated again for personalised phishing, deepfake calls, automated probing, and an AI platform cutting off customers",
      "from": [1]
     }
-   ]
+   ],
+   "written_from": "4731ae42ce5110fb"
   },
   "PR.AA-02": {
    "short_name": "Deepfakes passing identity checks",
@@ -2983,7 +3058,8 @@
      "text": "used for password resets and changes of bank details",
      "from": [1]
     }
-   ]
+   ],
+   "written_from": "5b317958acb7e0e8"
   },
   "PR.AT-01": {
    "short_name": "AI phishing and fake voices",
@@ -2994,7 +3070,8 @@
      "text": "AI-made messages, voices and videos that seem to come from a manager or supplier they know",
      "from": [1]
     }
-   ]
+   ],
+   "written_from": "297df6bee0c58a68"
   },
   "PR.DS-01": {
    "short_name": "AI scrapers profiling you",
@@ -3009,7 +3086,8 @@
      "text": "stored data outsiders could reach found and protected (open storage, shared links or backups closed, data encrypted)",
      "from": [2]
     }
-   ]
+   ],
+   "written_from": "95d23ad87918a8a9"
   },
   "RS.MA-01": {
    "short_name": "Incidents caused by outside AI",
@@ -3024,7 +3102,8 @@
      "text": "the plan updated from each new AI-enabled attack, yours and public ones",
      "from": [2]
     }
-   ]
+   ],
+   "written_from": "dd8a7ccf7bdabf6a"
   },
   "RS.AN-03": {
    "short_name": "Agents misled by hidden instructions",
@@ -3035,7 +3114,8 @@
      "text": "records of which agent acted, what it read and what it did",
      "from": [1]
     }
-   ]
+   ],
+   "written_from": "4591c8e977066e8a"
   }
  }
 }

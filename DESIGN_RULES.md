@@ -233,7 +233,8 @@ shape, the row kinds and the limit) and `data/common/questionnaire_text.json` (t
 13. **External AI stays its own sheet.** It is never merged into the CSF sheet. A row may name the CSF category it
     relates to.
 14. **The layout follows the banks.** Every bank question is a bullet's source or is listed in `not_bullets` (merged
-    into another bullet, or dropped, with why). `tests/check_data.py` fails after a bank rebuild until the layout is
+    into another bullet, or dropped, with why), and every row stores a fingerprint of the bank questions it was written
+    from (`written_from`). `tests/check_data.py` fails after a bank rebuild, or a reworded question, until the layout is
     updated; until then a subcategory the layout lacks is shown with its first question as the question, so nothing
     picked is lost. `tests/check_picks.py` pins the rows per typical client: a change there is a change to the
     client's questionnaire and is reviewed.
