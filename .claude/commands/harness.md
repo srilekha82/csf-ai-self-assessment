@@ -19,7 +19,7 @@ decided are refused: leave them out, or add `--replace-human` only if the user a
 `--redraft`. A harness with `always_review` needs no `--replace-human`: every change waits for the user. To check what is stored, with no drafter (`--check`, all items or the ids named): only
 `--evaluator-model`; what fails waits in the review sheet as stored (pass or redraft), nothing stored changes.
 After the rules or checks change, `--recheck` (only `--evaluator-model`) judges again the undecided review lines
-judged under older checks; only their reasons change.
+judged under older checks; only their reasons change (a draft then counts as checked against today's bank questions).
 ```bash
 .venv/bin/python ./scripts/harness.py start <h> --tag <t> (--ids ... | --missing | --all | --redraft) \
     --drafter-model <drafter model id> --evaluator-model <evaluator model id>

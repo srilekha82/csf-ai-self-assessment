@@ -246,6 +246,8 @@ class HarnessRun(unittest.TestCase):
         wb.save(config.AI_ROWS_REVIEW_XLSX)
         run("review", "import", "questionnaire_rows")
         self.assertEqual(list(R.changed_rows()), ["GOVERN 1.1", "MAP 1.1"])
+        case = json.loads((config.EVALS / "questionnaire_rows" / "cases.json").read_text(encoding="utf-8"))["cases"][0]
+        self.assertNotEqual(case["basis"], R.basis("MAP 1.1", good["MAP 1.1"]))   # judged on the questions it was written from
 
     def test_a_whole_run_then_the_review(self):
         tag = "t1"

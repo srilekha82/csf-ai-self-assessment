@@ -23,7 +23,8 @@ Usage: .venv/bin/python ./scripts/harness.py <command> <harness> [options]
                        fails waits in the review sheet as stored (pass or redraft); nothing stored changes
   start <h> --tag T --recheck [--current-too] --evaluator-model M
                        re-check: the evaluator judges again the undecided lines of the review sheet (after the rules
-                       changed); only their reasons change
+                       changed); only their reasons change (and what the draft counts as written from: the
+                       evaluator judged it against today's)
   next <h> --tag T     the next step. Script steps are done here; the agent steps still to do are printed as JSON
                        ({"step": "agents", "tasks": [{"role", "prompt", "inputs", "output", "model", "instruction"}]})
                        and the command stops: run every task (each a fresh agent; they can run side by side), then
@@ -564,7 +565,7 @@ def next_check(h: Harness, d: Path, state: dict) -> None:
 def start_recheck(h: Harness, args, ev, d: Path) -> None:
     """Re-check: the evaluator judges again the lines waiting for your review that you have not decided yet (after the
     rules or checks changed), each as it waits (a draft, or the stored item for a check-only line). Only their reasons
-    change; no decision is made and nothing stored changes. A line already judged under the current checks (it
+    change, and `written_from`, since each is judged against what it would be written from today; no decision is made and nothing stored changes. A line already judged under the current checks (it
     carries `notes`, which only the severity checks write) is skipped, unless --current-too."""
     pending = h.pending()
     ids = [i for i, e in pending.items() if e.get("decision") is None and (args.current_too or "notes" not in e)]
@@ -604,7 +605,7 @@ def next_recheck(h: Harness, d: Path, state: dict) -> None:
         return [f"{i}: no longer waiting undecided, or changed since the re-check started" for i, e in data.items()
                 if i not in pending or pending[i].get("decision") is not None or pending[i]["value"] != e["value"]]
 
-    def store(data):   # only the reasons change: a check-only line that now passes leaves the sheet (it is fine as
+    def store(data):   # only the reasons and written_from change: a check-only line that now passes leaves the sheet (it is fine as
         pending = h.pending()   # stored); a draft that now passes stays, for you to store (pass) or drop (keep_old)
         gone = []
         for i, e in data.items():
@@ -926,7 +927,8 @@ def import_sheet(h: Harness) -> None:
             p = pending[i]
             new_cases.append({"item": i, "value": p["value"], "source": "human",
                               **({"covers": h.module.covers(i, p["value"])} if hasattr(h.module, "covers") else {}),
-                              **({"basis": h.module.basis(i, p["value"])} if hasattr(h.module, "basis") else {}),
+                              **({"basis": p.get("written_from") or h.module.basis(i, p["value"])}
+                                 if hasattr(h.module, "basis") else {}),
                               "expected": {"verdict": "pass" if e["decision"] == "pass" else "fail", "checks": []},
                               "note": f"{e['decision']}: {e['note']}" if e["note"] else e["decision"]})
             if e["decision"] == "redraft":

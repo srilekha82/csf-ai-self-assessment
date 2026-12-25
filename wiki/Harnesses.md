@@ -309,7 +309,8 @@ note goes to the drafter with `--redraft`). Items already waiting for your revie
 
 **Re-check** (`--recheck`): after the rules or checks change, the evaluator judges again the lines waiting in the
 review sheet that you have not decided, so you review against current reasons. Lines already judged under the current
-checks are skipped (`--current-too` re-judges them as well). Only reasons change: no decision is made and nothing
+checks are skipped (`--current-too` re-judges them as well). Only reasons change, and the draft then counts as
+written from today's bank questions (`written_from`), since it was judged against them: no decision is made and nothing
 stored changes. A check-only line that now passes leaves the review (fine as stored); a draft that now passes says so
 in the sheet, and you choose pass (store it) or keep_old.
 
@@ -326,7 +327,8 @@ The pieces:
 1. Its file, `data/harnesses/<harness>.json`: its module, item, prompts (and its rules file or files), checks, batch size,
    folders (constants in `scripts/config.py`), eval set, its quick subset and gate.
 2. A module with the hooks: `all_ids`, `missing_ids`, `current` (the stored value and who decided it), `prepare` (the
-   drafter's input), `validate` (the script's checks), `views` (what the evaluator sees beside the draft), `show` (the
+   drafter's input; optionally with `written_from`, a fingerprint per item of what it is written from, which no agent sees and
+   `store` gets back), `validate` (the script's checks), `views` (what the evaluator sees beside the draft), `show` (the
    review sheet's text), `store`, `eval_cases`; optionally `hints` (what its script suspects, for the evaluator),
    `flags` (what a draft would change, for the review sheet only), `eval_group` and `eval_apart` (which eval cases no
    evaluator may get together) and
